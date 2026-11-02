@@ -1,0 +1,65 @@
+/* Files (Proposed, 18 Oct 2026, cdA0ywcHCrA). Colour lives in the previews and type pills only. */
+.files-tools { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px }
+.files-right { flex-wrap: wrap; flex: none; max-width: 100% }
+
+.files-right .files-search { min-width: 200px; width: 240px } .files-right .files-sort { width: auto; height: 36px; border-radius: var(--pill); padding: 0 12px; flex: none }
+.files-group { margin-bottom: 24px }
+.files-heading { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); line-height: 20px; font-weight: var(--fw-medium); margin-bottom: 8px; --icon-size: var(--icon-md); --fw-b: 600 }
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px }
+.files-card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; min-width: 0 }
+.files-card:hover { box-shadow: var(--shadow-2) }
+.files-preview-button { display: block; width: 100%; height: 150px; overflow: hidden; background: var(--card-soft); border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; padding: 0 }
+.files-preview-button:focus-visible { outline: none; box-shadow: inset var(--action-ring) }
+.files-caption { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; min-width: 0 }
+.files-caption .min-width-0 { display: flex; flex-direction: column }
+.files-title { font-size: var(--fs-small); font-weight: var(--fw-medium); display: block; --fw-b: 600; line-height: var(--lh-small) }
+.files-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; --icon-size: var(--icon-md); background: var(--hover) }
+.files-access { color: var(--faint); --icon-size: var(--icon-md); flex: none }
+.tone-red { color: var(--red) } .files-icon.tone-red, .files-pill.tone-red { background: var(--red-bg) }
+.tone-blue { color: var(--blue) } .files-icon.tone-blue, .files-pill.tone-blue { background: var(--blue-bg) }
+.tone-green { color: var(--green) } .files-icon.tone-green, .files-pill.tone-green { background: var(--green-bg) }
+.tone-amber { color: var(--amber) } .files-icon.tone-amber, .files-pill.tone-amber { background: #fff1d6 }
+.tone-ink { color: var(--ink) }
+.files-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--pill); font-size: var(--fs-caption); white-space: nowrap; background: var(--hover); flex: none; --fw-b: 500; line-height: var(--lh-caption) }
+.files-list { padding: 4px 12px }
+.files-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0 } .files-row:last-child { border-bottom: 0 }
+.files-row-text { display: flex; flex-direction: column; text-decoration: none; text-align: left; align-items: flex-start }
+.files-row-text b { font-weight: var(--fw-medium); max-width: 100% }
+/* Previews */
+.files-deck { display: flex; flex-direction: column; gap: 12px }
+.files-slide { position: relative; aspect-ratio: 16 / 9; background: var(--pop); color: #fff; border-radius: 10px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden }
+.files-slide small { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #8fd18f; line-height: 16px; --fw-b: 500 }
+.files-slide b { font-size: 20px; line-height: 28px; font-weight: var(--fw-semibold); --fw-b: 600 }
+.files-slide span { font-size: var(--fs-small); color: var(--faint); max-width: 46ch; --fw-b: 600; line-height: var(--lh-small) }
+.files-slide-count { position: absolute; right: 12px; bottom: 8px; font-style: normal; font-size: 12px; color: var(--faint); line-height: 16px; --fw-b: 500 }
+.files-deck.sm { height: 100% } .files-deck.sm .files-slide { height: 100%; aspect-ratio: auto; border-radius: 0; padding: 14px 16px; gap: 4px }
+.files-deck.sm .files-slide b { font-size: 16px; line-height: 24px; --fw-b: 600 } .files-deck.sm .files-slide span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 20px; --fw-b: 600 }
+.files-sheet { overflow-x: auto } .files-sheet table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.files-sheet th, .files-sheet td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top }
+.files-sheet th { background: var(--green-bg); font-weight: var(--fw-b, 600) }
+.files-sheet.sm { padding: 10px; overflow: hidden } .files-sheet.sm table { font-size: 14px; table-layout: fixed; line-height: 20px; --fw-b: 600 } .files-sheet.sm td, .files-sheet.sm th { padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.files-email { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+.files-email p { white-space: pre-wrap; font-size: var(--fs-small); color: var(--text); --fw-b: 600; line-height: var(--lh-small) }
+.files-email.sm { border: 0; border-radius: 0; height: 100%; padding: 12px 14px; gap: 2px } .files-email.sm p { font-size: 14px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; line-height: 20px; --fw-b: 600 }
+.files-site { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 0 0 16px; background: var(--surface); overflow: hidden }
+.files-site-bar { display: flex; gap: 4px; padding: 8px 10px; background: var(--blue-bg) } .files-site-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--p-neutral-300) }
+.files-site b { font-size: 20px; padding: 8px 16px 0; line-height: 28px; --fw-b: 600 } .files-site span { padding: 0 16px; font-size: var(--fs-small); color: var(--text); --fw-b: 600; line-height: var(--lh-small) }
+.files-site.sm { border: 0; border-radius: 0; height: 100%; padding-bottom: 8px; gap: 4px } .files-site.sm b { font-size: 14px; padding: 4px 12px 0; line-height: 20px; --fw-b: 600 } .files-site.sm span { font-size: 14px; padding: 0 12px; line-height: 20px; --fw-b: 600 }
+.files-doc { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+.files-doc b { font-size: 20px; line-height: 28px; --fw-b: 600 } .files-doc p { font-size: var(--fs-small); color: var(--text); --fw-b: 600; line-height: var(--lh-small) }
+.files-doc.sm { border: 0; border-radius: 0; height: 100%; padding: 14px 16px; gap: 4px; overflow: hidden } .files-doc.sm b { font-size: 14px; line-height: 20px; --fw-b: 600 } .files-doc.sm p { font-size: 14px; line-height: 20px; --fw-b: 600 }
+.files-view-meta { margin-bottom: 12px }
+.files-note { flex-basis: 100% }
+.files-share { display: flex; flex-direction: column; gap: 4px; margin-top: 12px }
+.files-share-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); text-align: left; min-height: 44px }
+.files-share-row:hover { background: var(--hover) } .files-share-row.on { border-color: var(--ink) }
+.files-share-row b { display: block; font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .files-share-row small { display: block }
+@media (max-width: 640px) {
+  .files-right { width: 100%; flex: 1 1 100% } .files-right .files-search { flex: 1; width: auto; min-width: 0 }
+  .files-grid { grid-template-columns: 1fr 1fr; gap: 8px } .files-preview-button { height: 110px }
+  .files-row .files-pill { display: none }
+}
+@media (max-width: 420px) { .files-grid { grid-template-columns: 1fr } }
+/* Doc sections (19 Oct 2026): a small heading over each paragraph. */
+.files-doc p .files-doc-heading, .files-doc.sm p .files-doc-heading { display: block; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: var(--muted); margin-bottom: 2px; line-height: 20px; --fw-b: 600 }
+/* Account page: Made by Raya rows are buttons that look like table rows. */

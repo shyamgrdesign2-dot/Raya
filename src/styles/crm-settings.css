@@ -1,0 +1,89 @@
+/* CRM settings (Proposed, 22 Oct 2026): data model, mail and calendar, API and webhooks, trash and duplicates.
+   Sits inside the Settings page, so it uses the Settings tokens (--line, --muted, --surface) and its card + set-line rows.
+   Readable text 13px and up, controls 32px tall. */
+.crm-settings-lead { font-size: 14px; line-height: 20px; max-width: 640px; --fw-b: 600 }
+.crm-settings-note { font-size: 12px; line-height: 16px; margin: 0 0 8px; --fw-b: 500 }
+.crm-settings-head { align-items: center; margin-bottom: 4px } .crm-settings-head .sub { margin: 0 }
+.crm-settings-stack { display: flex; flex-direction: column; gap: 12px }
+.crm-settings-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; --fw-b: 600 } .crm-settings-field > b { font-weight: var(--fw-medium) }
+.crm-settings-field textarea.input { resize: vertical; min-height: 64px }
+.crm-settings-value { font-size: 14px; color: var(--muted); white-space: nowrap; line-height: 20px; --fw-b: 600 }
+.crm-settings-address { font-weight: var(--fw-regular); font-size: 14px; line-height: 20px; --fw-b: 600 }
+.crm-settings-h3 { font-size: 14px; font-weight: var(--fw-medium); margin: 16px 0 0; line-height: 20px; --fw-b: 600 }
+.crm-settings-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 14px; --icon-size: var(--icon-sm); line-height: 20px; --fw-b: 600 } .crm-settings-breadcrumb [aria-current] { font-weight: var(--fw-medium) }
+.crm-settings-segment button { height: 32px } .crm-settings-segment button:disabled { opacity: .45; cursor: not-allowed }
+
+/* Rows that open something */
+.crm-settings-row-button { width: 100%; text-align: left; cursor: pointer; border-radius: 0 } .crm-settings-row-button:hover { background: var(--card-soft) }
+
+/* Fields table */
+.crm-settings-field-table { display: flex; flex-direction: column }
+.crm-settings-field-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2.2fr) 240px 32px; gap: 16px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; --fw-b: 600 }
+.crm-settings-field-row:last-child { border-bottom: 0 }
+.crm-settings-field-head { padding: 4px 0 8px; font-size: 14px; color: var(--muted); align-items: center; line-height: 20px; --fw-b: 600 }
+.crm-settings-definition { display: inline; text-align: left; font-size: 14px; line-height: 20px; color: var(--text); background: none; border: 0; padding: 0; cursor: text; --icon-size: var(--icon-sm); --fw-b: 600 }
+.crm-settings-definition .icon-glyph, .crm-settings-definition svg { opacity: 0; margin-left: 6px; vertical-align: -2px; color: var(--muted) }
+.crm-settings-definition:hover .icon-glyph, .crm-settings-definition:hover svg, .crm-settings-definition:focus-visible svg { opacity: 1 }
+.crm-settings-auto { display: flex; flex-direction: column; gap: 6px; align-items: flex-start } .crm-settings-auto small { font-size: 12px; line-height: 16px; max-width: 240px; --fw-b: 500 }
+
+/* New field */
+.crm-settings-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px }
+.crm-settings-type { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 14px; text-align: left; --icon-size: var(--icon-md); line-height: 20px; --fw-b: 600 }
+.crm-settings-type:hover { background: var(--card-soft); border-color: var(--line-strong) }
+.crm-settings-dry { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 14px; --icon-size: var(--icon-sm); line-height: 20px; --fw-b: 600 }
+
+/* Banners: a backfill that runs on its own, the MCP note */
+.crm-settings-banner { padding: 12px 14px; border-radius: 12px; background: var(--card-soft); border: 1px solid var(--line); font-size: 14px; line-height: 20px; margin: 8px 0 0; align-items: center; --fw-b: 600 }
+section.crm-settings-banner { margin: 0 0 4px }
+
+/* Pipeline stages */
+.crm-settings-stage { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line) } .crm-settings-stage:last-child { border-bottom: 0 }
+.crm-settings-order { display: flex; flex-direction: column; gap: 2px }
+.crm-settings-stage-name { width: min(240px, 100%); height: 32px; font-size: 14px; padding: 0 10px; border-radius: 8px; line-height: 20px; --fw-b: 600 }
+.crm-settings-probability .input { width: 72px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 14px; line-height: 20px; --fw-b: 600 }
+.crm-settings-stage .chip, .crm-settings-chips .chip { font-size: 12px; gap: 2px; padding-right: 2px; line-height: 16px; --fw-b: 500 }
+.crm-settings-remove { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: none; border: 0; color: var(--muted); cursor: pointer; --icon-size: var(--icon-xs) }
+.crm-settings-remove:hover { background: var(--line); color: var(--ink) }
+.crm-settings-stage .pill-select { height: 28px; font-size: 12px; line-height: 16px; --fw-b: 500 }
+
+/* Capture */
+.crm-settings-domain { width: min(280px, 100%); height: 32px; padding: 0 10px; border-radius: 8px }
+.crm-settings-chips { padding: 4px 0 }
+
+/* Developers */
+.crm-settings-monospace { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: var(--ink); line-height: 20px; --fw-b: 600 }
+.crm-settings-url-row { align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-soft) }
+.crm-settings-hook { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; --icon-size: var(--icon-md); line-height: 20px; --fw-b: 600 }
+.crm-settings-delete { --icon-size: var(--icon-sm) }
+.crm-settings-tools { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 4px; font-size: 14px; line-height: 20px; --fw-b: 600 }
+.crm-settings-tools .crm-settings-monospace { min-width: 140px }
+.crm-settings-code { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft) }
+.crm-settings-code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 20px; color: var(--ink); white-space: pre; --fw-b: 600 }
+.crm-settings-code pre code { font-family: inherit }
+.crm-settings-copy { position: absolute; top: 6px; right: 6px; background: var(--surface) }
+
+/* Duplicates */
+.crm-settings-duplicate { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; --fw-b: 600 } .crm-settings-duplicate:last-child { border-bottom: 0 }
+.crm-settings-merge { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft) }
+.crm-settings-mrow { display: grid; grid-template-columns: 96px 1fr 1fr; gap: 8px; align-items: center }
+.crm-settings-mval { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; font-size: 14px; cursor: pointer; line-height: 20px; --fw-b: 600 }
+.crm-settings-mval.on { border-color: var(--ink) } .crm-settings-mval.on .set-radio { border: 5px solid var(--ink) }
+.crm-settings-mval:disabled { cursor: default; opacity: .7 }
+
+@media (max-width: 720px) {
+  .crm-settings-field-row { grid-template-columns: 1fr 32px; gap: 8px } .crm-settings-field-row > :nth-child(2), .crm-settings-field-row > :nth-child(3) { grid-column: 1 / -1 }
+  .crm-settings-field-head { display: none }
+  .crm-settings-mrow { grid-template-columns: 1fr } .crm-settings-tools .crm-settings-monospace { min-width: 0 }
+  .set-main .crm-settings-segment button { height: 40px }
+}
+
+/* Text buttons in settings: 32px hit area without moving the layout (Fitts pass). */
+.crm-settings-breadcrumb .link-button, .link-button.crm-settings-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; margin: 0 -4px }
+
+/* Type scale (22 Oct 2026): names in 13px rows take 500, not the global b weight of 600. */
+.crm-settings-field-table b, .crm-settings-delete b, b.crm-settings-url { font-weight: 500 }
+/* MCP: what each tool returns, and the channel-rule try panel (23 Oct 2026). Tokens only. */
+.crm-settings-ret { font-size: 12px; line-height: 16px; color: var(--text-muted) }
+.crm-settings-try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px }
+.crm-settings-result { width: 100%; margin: 0; padding: 12px; border-radius: 10px; background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--text-default); font-size: 12px; line-height: 16px; white-space: pre-wrap; overflow-wrap: anywhere }

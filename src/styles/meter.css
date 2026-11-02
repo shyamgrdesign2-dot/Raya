@@ -1,0 +1,33 @@
+/* Meter (components/ui.jsx Meter, 23 Oct 2026): the 1 bar for an amount of a whole, everywhere in the app.
+   A native <progress>, so the fill needs no inline style. Variants are classes that set 2 variables:
+     size   meter-size-small 4px, meter-size-medium 6px (default), meter-size-large 8px
+     tone   meter-tone-brand (default), success, warning, danger, neutral, faint
+   Layered meters (MeterStack): a stacked part sits over the base on a clear track; a marker draws 1 line at its value. Tokens only. */
+.meter { --meter-height: 6px; --meter-fill-color: var(--primary-brand); --meter-track-color: var(--bg-muted);
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; height: var(--meter-height); margin: 0; border: 0;
+  border-radius: 9999px; background: var(--meter-track-color); overflow: hidden; color: var(--meter-fill-color) }
+.meter::-webkit-progress-bar { background: var(--meter-track-color); border-radius: 9999px }
+.meter::-webkit-progress-value { background: var(--meter-fill-color); border-radius: 9999px; transition: width .25s ease }
+.meter::-moz-progress-bar { background: var(--meter-fill-color); border-radius: 9999px }
+
+.meter-size-small { --meter-height: 4px }
+.meter-size-medium { --meter-height: 6px }
+.meter-size-large { --meter-height: 8px }
+
+.meter-tone-brand { --meter-fill-color: var(--primary-brand) }
+.meter-tone-success { --meter-fill-color: var(--success-solid) }
+.meter-tone-warning { --meter-fill-color: var(--warning-icon) }
+.meter-tone-danger { --meter-fill-color: var(--danger-solid) }
+.meter-tone-neutral { --meter-fill-color: var(--icon-default) }
+.meter-tone-faint { --meter-fill-color: var(--border-strong) }
+
+/* MeterStack: meters drawn on top of each other in 1 track. */
+.meter-stack { position: relative; display: block; width: 100%; min-width: 0 }
+.meter-stack > .meter-layer { position: absolute; inset: 0; --meter-track-color: transparent; background: transparent }
+.meter-stack > .meter-marker { position: absolute; left: 0; right: 0; top: -4px; height: calc(var(--meter-height) + 8px); --meter-track-color: transparent;
+  background: transparent; border-radius: 0; overflow: visible }
+.meter-marker::-webkit-progress-bar { background: transparent }
+.meter-marker::-webkit-progress-value { background: transparent; border-radius: 0; box-shadow: inset -2px 0 0 var(--text-default) }
+.meter-marker::-moz-progress-bar { background: transparent; border-radius: 0; box-shadow: inset -2px 0 0 var(--text-default) }
+
+@media (prefers-reduced-motion: reduce) { .meter::-webkit-progress-value { transition: none } }

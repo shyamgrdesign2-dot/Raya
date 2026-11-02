@@ -1,0 +1,27 @@
+/* Signals (pages/Signals.jsx, 25 Oct 2026, after Clarify's Signals cards). Layout only; colours in theme.css.
+   Geometry (30 Oct 2026): margin M, gutter G, R1 and S1/S2 from geometry.css and system.css (docs/drawings/). */
+/* align-items start: a card is as tall as its own signals, not its neighbour's */
+.signals-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--card-pad); padding: 0 var(--ds-margin) 96px }
+.signals-card { border-radius: var(--r-card); padding: var(--card-pad); min-width: 0 }
+.signals-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-semibold) }
+.signals-icon { width: 28px; height: 28px; border-radius: var(--ds-r); display: grid; place-items: center; --icon-size: 16px }
+.signals-count { font-size: var(--fs-small); font-weight: var(--fw-regular) }
+.signals-list { list-style: none; margin: 0; padding: 0 }
+/* The signal reads at full card width; its 2 actions sit in a row under it (30 Oct 2026: a side column squeezed the text to ~180px on a phone) */
+.signals-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 }
+.signals-row + .signals-row { border-top: 1px solid var(--line) }
+.signals-co { font-weight: var(--fw-medium) }
+.signals-text { margin: 2px 0 0 }
+.signals-meta { margin: 2px 0 0; font-size: var(--fs-small); line-height: 20px }
+.signals-empty { margin: 0; font-size: var(--fs-body) }
+@media (max-width: 900px) { .signals-grid { grid-template-columns: 1fr } }
+.signals-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.signals-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--card-pad); padding: var(--card-pad) var(--ds-margin) }
+.signals-source { display: flex; align-items: center; gap: 12px; padding: var(--card-pad-sm); border-radius: var(--r-card); border: var(--card-b) solid var(--line) }
+.signals-source small { display: block; font-size: var(--fs-small); line-height: 20px }
+.signals-source b { white-space: nowrap }
+/* A kind with no signals yet: 1 short full-width line after the cards that have some */
+.signals-card-empty { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: var(--card-pad-sm) var(--card-pad) }
+.signals-card-empty .signals-head { margin: 0 }
+/* The Recommended chip sits beside the source name, so the description keeps the card's width */
+.signals-source-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }

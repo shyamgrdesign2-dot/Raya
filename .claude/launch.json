@@ -1,0 +1,53 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "raya-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "mailguard",
+      "runtimeExecutable": "/Users/mothi.venkatesh/Documents/raya/mailguard-service/.venv/bin/uvicorn",
+      "runtimeArgs": [
+        "mailguard.api:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8017"
+      ],
+      "port": 8017
+    },
+    {
+      "name": "raya-api",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/mothi.venkatesh/Documents/raya/mavis-backend && exec .venv/bin/mavis raya serve --port 8020"
+      ],
+      "port": 8020
+    },
+    {
+      "name": "raya-api-sample",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/mothi.venkatesh/Documents/raya/mavis-backend && RAYA_DB_PATH=/private/tmp/claude-503/raya-demo/raya.db exec .venv/bin/mavis raya serve --port 8020"
+      ],
+      "port": 8020
+    },
+    {
+      "name": "raya-app-preview",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/mothi.venkatesh/Documents/raya/raya-app && exec npx vite preview --port 4185 --strictPort"
+      ],
+      "port": 4185
+    }
+  ]
+}

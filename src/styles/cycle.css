@@ -1,0 +1,32 @@
+/* Sales cycle page (22 Oct 2026, pages/Cycle.jsx). 3 numbers, then tables and lists. Numbers earn their space: each says what it counts. */
+.sales-cycle-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px var(--ds-margin) 48px; display: flex; flex-direction: column; gap: 28px }
+.sales-cycle-body > * { max-width: none }
+.sales-cycle-lede { margin: 0; font-size: 14px; line-height: 20px; color: var(--p-neutral-600) }
+.sales-cycle-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.sales-cycle-number { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--p-neutral-200); border-radius: 16px; background: var(--p-neutral-50) }
+.sales-cycle-key { font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --fw-b: 500 }
+.sales-cycle-number b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--p-neutral-900); font-variant-numeric: tabular-nums }
+.sales-cycle-number b.sales-cycle-word, .sales-cycle-number b.sales-cycle-wait { font-size: 20px; line-height: 28px }
+.sales-cycle-subtitle { font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --fw-b: 500 }
+.sales-cycle-subtitle.good { color: var(--ds-accent) }
+.sales-cycle-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--p-neutral-900) }
+.sales-cycle-count { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--p-neutral-500) }
+.sales-cycle-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px }
+.sales-cycle-table th, .sales-cycle-table td { padding: 8px 12px; border-bottom: 1px solid var(--p-neutral-200); text-align: left; font-weight: 400 }
+.sales-cycle-table thead th { font-size: 12px; line-height: 16px; color: var(--p-neutral-600) }
+.sales-cycle-table tbody th { color: var(--p-neutral-900); font-weight: 500 }
+.sales-cycle-table .num { text-align: right; font-variant-numeric: tabular-nums }
+.sales-cycle-table small { color: var(--p-neutral-500); font-size: 12px }
+.sales-cycle-table td.over { color: var(--amber); font-weight: 600 }
+.sales-cycle-list { list-style: none; margin: 0; padding: 0 }
+.sales-cycle-list li { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--p-neutral-200) }
+.sales-cycle-deal { font-size: 14px; line-height: 20px; font-weight: 500; text-align: left }
+.sales-cycle-why { font-size: 14px; line-height: 20px; color: var(--p-neutral-700) }
+.sales-cycle-none { margin: 0; font-size: 14px; line-height: 20px; color: var(--p-neutral-600) }
+.sales-cycle-src { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.sales-cycle-src li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 80px 180px; align-items: center; gap: 12px; font-size: 14px; line-height: 20px }
+.sales-cycle-src b { font-weight: 500 }
+.sales-cycle-src .num { text-align: right; font-variant-numeric: tabular-nums }
+.sales-cycle-src small { font-size: 12px; line-height: 16px; color: var(--p-neutral-500) }
+.sales-cycle-foot { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --icon-size: var(--icon-sm); --fw-b: 500 }
+@media (max-width: 720px) { .sales-cycle-numbers { grid-template-columns: 1fr } .sales-cycle-list li, .sales-cycle-src li { grid-template-columns: 1fr } }

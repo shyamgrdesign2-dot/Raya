@@ -1,0 +1,58 @@
+/* Components (22 Oct 2026, Mothi: "across app all components are reusable components with variables"). Loaded last (main.jsx).
+   The 1 source for buttons. No other sheet sets a button's height, padding, radius, border, fill, ink, type or icon size: page
+   sheets may only place a button (margin, width, alignment). To change how buttons look, change a variable here.
+
+   Markup: <button className="btn [variant] [size]">
+   - variant: none (secondary: white with a border), primary (green), ghost (no fill, no border), danger (pink).
+     Old names still work and map to these: secondary and soft = none, tertiary and link = ghost, fill on danger = danger.
+     danger-text = ghost with pink ink. on (or aria-pressed) = selected.
+   - size: every button is 32px (--btn-h). sm and lg are kept so old markup stays valid; they change nothing.
+     On phones (640px and below) every button is 40px, the touch target.
+   Icons inside a button are --btn-icon (16px, icon scale on :root). */
+:root {
+  --btn-h: var(--ds-h, 32px); --btn-px: 12px; --btn-gap: 6px; --btn-r: 12px;
+  --btn-fs: 14px; --btn-lh: 20px; --btn-fw: 500; --btn-icon: var(--icon-md, 16px);
+  /* Secondary, the default */
+  --btn-bg: #FFFFFF; --btn-ink: var(--p-neutral-900); --btn-line: var(--ds-line);
+  --btn-bg-hover: var(--ds-hover); --btn-line-hover: var(--ds-line-hover); --btn-ink-hover: var(--p-neutral-900);
+  --btn-bg-press: var(--ds-press);
+}
+@media (max-width: 640px) { :root { --btn-h: 40px } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--btn-gap); flex: none;
+  height: var(--btn-h); min-height: var(--btn-h); padding: 0 var(--btn-px); border-radius: var(--btn-r);
+  border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--btn-ink);
+  font-size: var(--btn-fs); line-height: var(--btn-lh); font-weight: var(--btn-fw); --fw-b: 600; white-space: nowrap;
+  box-shadow: none; cursor: pointer; --icon-size: var(--btn-icon);
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.btn:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-line-hover); color: var(--btn-ink-hover) }
+.btn:active:not(:disabled) { background: var(--btn-bg-press) }
+.btn:focus-visible { box-shadow: none }
+
+/* Variants: each sets variables only. */
+.btn.primary {
+  --btn-bg: var(--ds-pri); --btn-ink: var(--ds-on-pri); --btn-line: var(--ds-pri);
+  --btn-bg-hover: var(--ds-pri-hover); --btn-line-hover: var(--ds-pri-hover); --btn-ink-hover: var(--ds-on-pri); --btn-bg-press: var(--ds-pri-press);
+}
+.btn.ghost, .btn.tertiary, .btn.link {
+  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-neutral-700);
+  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-neutral-900);
+}
+.btn.danger {
+  --btn-bg: var(--p-pink-800); --btn-ink: var(--p-neutral-50); --btn-line: var(--p-pink-800);
+  --btn-bg-hover: var(--p-pink-900); --btn-line-hover: var(--p-pink-900); --btn-ink-hover: var(--p-neutral-50); --btn-bg-press: var(--p-pink-900);
+}
+.btn.danger-text {
+  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-pink-800);
+  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-pink-900);
+}
+.btn.on, .btn[aria-pressed="true"] {
+  --btn-bg: var(--ds-selected); --btn-ink: var(--ds-selected-ink); --btn-line: var(--p-neutral-400);
+  --btn-bg-hover: var(--ds-selected); --btn-ink-hover: var(--ds-selected-ink);
+}
+.btn:disabled, .btn[aria-disabled="true"] {
+  --btn-bg: var(--ds-dis-bg); --btn-line: var(--ds-dis-line); --btn-ink: var(--ds-dis-ink);
+  cursor: not-allowed; opacity: 1;
+}

@@ -1,0 +1,13 @@
+/* Notifications drawer (22 Oct 2026): tabs under the head, then the Updates list. Same look as the Activity log rows (crm.css .al-). */
+.approvals-drawer-tabs { padding: 8px 20px; border-bottom: 1px solid var(--p-neutral-200); background: #FFFFFF }
+.notification-list { list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px solid var(--p-neutral-200); border-radius: 12px; overflow: hidden }
+.notification-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--p-neutral-100) }
+.notification-row:first-child { border-top: 0 }
+.notification-row.unread { background: var(--p-neutral-100) }
+.notification-row.unread::before { content: ''; position: absolute; left: 6px; top: 22px; width: 6px; height: 6px; border-radius: 50%; background: var(--p-green-600) }
+.notification-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; --icon-size: var(--icon-sm); background: var(--p-neutral-100); color: var(--p-neutral-700) }
+.notification-icon.warn { background: var(--p-amber-100, #FDF1D8); color: var(--p-amber-800, #8A5300) }
+.notification-what { flex: 1; min-width: 0 }
+.notification-what p { margin: 0; font-size: 14px; line-height: 20px; color: var(--p-neutral-900) }
+.notification-when { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--p-neutral-600) }
+.notification-row .btn { flex: none }

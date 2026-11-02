@@ -1,0 +1,22 @@
+/* Live call screen (Proposed, 18 Oct 2026, after Rox 1O76ZwInJCc @ 17.88s). */
+.call-screen { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 16px; align-items: start }
+.call-screen-left { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.call-screen-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.call-screen-who { display: flex; align-items: center; gap: 12px; min-width: 0 }
+.call-screen-who-text { display: flex; flex-direction: column; min-width: 0 }
+.call-screen-initial { width: 40px; height: 40px; border-radius: 50%; background: var(--hover); display: grid; place-items: center; font-weight: var(--fw-semibold); flex: none }
+.call-screen .call-screen-go { width: 100%; justify-content: center; height: 40px }
+.call-screen-live { display: flex; align-items: center; gap: 8px; background: var(--hover); border-radius: 12px; padding: 6px 6px 6px 12px; font-variant-numeric: tabular-nums }
+.call-screen-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: grok-pulse 1s infinite ease-in-out; flex: none }
+.call-screen .call-screen-end { background: var(--danger); color: #fff; border-color: var(--danger); height: 38px }
+.call-screen .call-screen-end:hover { background: var(--danger); filter: brightness(.94) }
+.call-screen-log { display: flex; flex-direction: column; gap: 8px }
+.call-screen-outcomes { display: flex; flex-wrap: wrap; gap: 6px }
+.call-screen .call-screen-outcomes .chip { height: 38px; border: 1px solid var(--line); cursor: pointer }
+.call-screen-past p { margin: 4px 0 0; overflow-wrap: anywhere }
+.call-screen-script { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--surface) }
+.call-screen-section b { font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.call-screen-section ul, .call-screen-question ol { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.call-screen-section li, .call-screen-question li { overflow-wrap: anywhere }
+.call-screen-question { margin-top: 8px }
+@media (max-width: 720px) { .call-screen { grid-template-columns: minmax(0, 1fr) } }

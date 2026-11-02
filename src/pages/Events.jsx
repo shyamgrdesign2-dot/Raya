@@ -1,0 +1,467 @@
+import { useMemo, useState } from 'react'
+import { useStore } from '../store'
+import Icon from '../icons'
+import { PageHead } from '../components/PageHead'
+import { Menu, Meter, Modal, Tabs } from '../components/ui'
+import { openApprovals } from '../components/ReviewTable'
+import { recordPath } from '../components/Suggestion'
+import { newId } from '../data/crmViews'
+import { parseCsv } from '../contactImport'
+import { BADGE_SCANNERS, CALL_AFTER_DAYS, FOLLOWUP_STEPS, WINDOW_DAYS, channelFor, warmPath, INVITE_STEPS, LEAD_FIELDS, REGION, SAMPLE_EXPORT, SCANNERS, SEED_BOOTH_LEADS, boothLeadsOf, callDue, daysTo, eventOf, eventsOf, fill,
+  guessLeadField, inviteList, leadState, matchLead, phaseOf, rankLeads, regionOf, results, sentAtOf } from '../data/events'
+import '../styles/events.css'
+
+/* Events, the whole lifecycle (25 Oct 2026; roadmap 1, 2, 5 to 9, 11, 12; docs/clarify-ux-by-roadmap.md M4).
+   #/events lists them with what each returned. #/events/<id>?tab= is 1 event:
+   overview (the 3 stages and the next step), invites (ranked CRM people near the event) and outreach (the invite drafts) before it,
+   booth (import a scanner export, map once per scanner, match to the CRM) at it, followups (ranked booth leads, follow-up drafts from
+   the booth note, the call queue) and results (replies, meetings, pipeline) after it. Every email is a draft that waits in Approvals.
+   Clarify has no event object; the ranked tables and the step editor copy its Lead Finder and Campaign editor. */
+
+const usd = n => '$' + Number(n || 0).toLocaleString('en-US')
+const day = ymd => new Date(ymd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const short = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+const draftsFor = (state, id, origin) => (state.drafts || []).filter(d => d.origin === origin && d.eventId === id)
+const PHASE = { before: 'Upcoming', at: 'On now', after: 'Done' }
+const STATE_LABEL = { new: 'Not contacted', waiting: 'Waiting for approval', sent: 'Follow-up sent', replied: 'Replied', meeting: 'Meeting booked', closed: 'Not interested' }
+const MATCH_LABEL = { person: 'In Raya', account: 'Account in Raya', new: 'New' }
+// The next step for an event, from the stage the calendar is in. The list and the overview both lead with it.
+function nextStep(state, e) {
+  const p = phaseOf(e), leads = boothLeadsOf(state, e.id)
+  if (p === 'before') return ['Pick who to invite', 'invites']
+  if (!leads.length) return ['Import booth leads', 'booth']
+  const due = leads.filter(l => { const d = callDue(state, l); return d && d <= new Date().toISOString() }).length
+  if (due) return [`${due} ${due === 1 ? 'call' : 'calls'} due`, 'followups']
+  if (leads.some(l => leadState(state, l) === 'new')) return ['Write follow-ups', 'followups']
+  return p === 'at' ? ['Import more leads', 'booth'] : ['See results', 'results']
+}
+const phaseWords = e => { const d = daysTo(e), p = phaseOf(e); return p === 'before' ? (d === 1 ? 'Tomorrow' : `In ${d} days`) : p === 'at' ? 'On now' : `${-d} days ago` }
+
+// Write helpers: events and booth leads move into state on the first change (until then they are the seed).
+function useEventWrites() {
+  const { state, dispatch } = useStore()
+  return {
+    setEvents: fn => dispatch({ type: 'set', key: 'events', value: fn(eventsOf(state)) }),
+    setLeads: (id, fn) => { const all = state.boothLeads || SEED_BOOTH_LEADS; dispatch({ type: 'set', key: 'boothLeads', value: { ...all, [id]: fn(all[id] || []) } }) },
+  }
+}
+
+export function Events({ id, tab }) {
+  if (id) return <EventPage key={id} id={id} tab={tab || 'overview'} />
+  return <EventList />
+}
+
+function EventList() {
+  const { state, go } = useStore()
+  const [adding, setAdding] = useState(false)
+  const list = [...eventsOf(state)].sort((a, b) => (phaseOf(a) === 'after') - (phaseOf(b) === 'after') || (phaseOf(a) === 'after' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)))
+  return (
+    <>
+      <PageHead hero title="Events" desc="Every show, from who to invite to what it returned.">
+        <button className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" />New event</button>
+      </PageHead>
+      <div className="crm-body">
+        <table className="autofill-table events-table">
+          <thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">City</th><th scope="col">Booth leads</th><th scope="col">Followed up</th><th scope="col">Meetings</th><th scope="col">Pipeline</th><th scope="col">Cost</th><th scope="col">Next step</th></tr></thead>
+          <tbody>{list.map(e => { const r = results(state, e); return (
+            <tr key={e.id}>
+              <td><button className="link-button events-name" onClick={() => go('/events/' + e.id)}><Icon name="calendar" />{e.name}</button></td>
+              <td><span className={'chip events-phase ' + phaseOf(e)}>{PHASE[phaseOf(e)]}</span> <span className="crm-meta">{day(e.date)}</span></td>
+              <td>{e.city}</td><td>{r.leads || '–'}</td><td>{r.leads ? `${r.followed} of ${r.leads}` : '–'}</td><td>{r.meetings || '–'}</td>
+              <td>{r.pipeline ? usd(r.pipeline) : '–'}</td><td>{usd(e.cost)}</td>
+              <td>{(([label, t]) => <button className="link-button" onClick={() => go(`/events/${e.id}${t === 'overview' ? '' : '?tab=' + t}`)}>{label}</button>)(nextStep(state, e))}</td>
+            </tr>) })}</tbody>
+        </table>
+      </div>
+      {adding && <EventModal onClose={() => setAdding(false)} />}
+    </>
+  )
+}
+
+// New event and Edit details: the record's fields. Region comes from the city when Raya knows it, so the invite list can find people.
+function EventModal({ e, onClose }) {
+  const { go, notify } = useStore()
+  const { setEvents } = useEventWrites()
+  const [f, setF] = useState(() => e ? { ...e } : { name: '', city: '', region: '', date: '', days: 1, cost: '', booth: '', boothNo: '', audience: '', goal: '' })
+  const up = (k, v) => setF(x => ({ ...x, [k]: v, ...(k === 'city' && regionOf(v) ? { region: regionOf(v) } : {}) }))
+  const ok = f.name.trim() && f.city.trim() && f.date
+  const save = () => {
+    const rec = { ...f, name: f.name.trim(), city: f.city.trim(), days: Math.max(1, Number(f.days) || 1), cost: Number(String(f.cost).replace(/\D/g, '')) || 0 }
+    if (e) { setEvents(list => list.map(x => x.id === e.id ? rec : x)); notify('Event saved.') }
+    else { const id = newId('ev'); setEvents(list => [...list, { ...rec, id }]); notify(`${rec.name} added.`); go('/events/' + id) }
+    onClose()
+  }
+  const field = (k, label, props = {}) => <label className="events-field"><span>{label}</span><input className="input" value={f[k]} onChange={ev => up(k, ev.target.value)} {...props} /></label>
+  return (
+    <Modal title={e ? 'Edit event' : 'New event'} onClose={onClose} foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!ok} onClick={save}>{e ? 'Save' : 'Add event'}</button></>}>
+      <div className="events-form">
+        {field('name', 'Name', { autoFocus: true, placeholder: 'RevOps Summit Chicago' })}
+        <div className="events-form-two">
+          {field('city', 'City', { placeholder: 'Chicago, Illinois' })}
+          <label className="events-field"><span>Region</span><select className="input select" value={f.region} onChange={ev => up('region', ev.target.value)}><option value="">Pick a region</option>{Object.keys(REGION).map(r => <option key={r}>{r}</option>)}</select></label>
+        </div>
+        <div className="events-form-two">
+          {field('date', 'First day', { type: 'date' })}
+          {field('days', 'Days', { type: 'number', min: 1 })}
+        </div>
+        <div className="events-form-two">
+          {field('cost', 'Cost in dollars', { inputMode: 'numeric', placeholder: '12000' })}
+          {field('boothNo', 'Booth', { placeholder: 'B14' })}
+        </div>
+        {field('booth', 'Booth team', { placeholder: 'Ben, Alex Morgan' })}
+        {field('audience', 'Audience')}
+        {field('goal', 'Goal', { placeholder: '10 booth meetings' })}
+      </div>
+    </Modal>
+  )
+}
+
+function EventPage({ id, tab }) {
+  const { state, go, send, dispatch, notify } = useStore()
+  const { setEvents } = useEventWrites()
+  const e = eventOf(state, id)
+  const [editing, setEditing] = useState(false)
+  const invites = useMemo(() => e ? inviteList(state, e) : [], [state.opps, e])
+  if (!e) return <div className="crm-body"><p className="crm-none">This event is not here anymore. <button className="link-button" onClick={() => go('/events')}>Back to Events</button></p></div>
+  const leads = boothLeadsOf(state, id)
+  const inviteDrafts = draftsFor(state, id, 'event')
+  const due = leads.filter(l => { const d = callDue(state, l); return d && d <= new Date().toISOString() }).length
+  const setTab = t => go(`/events/${id}${t === 'overview' ? '' : '?tab=' + t}`)
+  const ask = () => dispatch({ type: 'set', key: 'sideChat', value: send(phaseOf(e) === 'before' ? `Who should I invite to ${e.name}?` : `Follow up with the booth leads from ${e.name}`) })
+  // Delete keeps the booth leads and drafts (Undo brings the event back with them). Sent emails stay in Activity either way.
+  const remove = () => { const before = eventsOf(state); setEvents(list => list.filter(x => x.id !== id)); go('/events')
+    notify(`${e.name} deleted.`, { label: 'Undo', onClick: () => setEvents(() => before) }) }
+  return (
+    <div className="events-page">
+      <PageHead title={e.name} back="/events">
+        <span className={'chip events-phase ' + phaseOf(e)}>{phaseWords(e)}</span>
+        <button className="btn" onClick={ask}><Icon name="chat" />Ask Raya</button>
+        <Menu align="right" width={200} items={[{ label: 'Edit details', icon: 'edit', onClick: () => setEditing(true) }, '-',
+          { label: 'Delete event', icon: 'trash', danger: true, onClick: remove }]}
+          trigger={({ open, toggle }) => <button className="icon-button" aria-label="Event options" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="dotsH" /></button>} />
+      </PageHead>
+      <Tabs className="page-tabs" value={tab} onChange={setTab} tabs={[
+        { id: 'overview', label: 'Overview' },
+        { id: 'invites', label: 'Who to invite', count: invites.length },
+        { id: 'outreach', label: 'Invites', count: inviteDrafts.length || null },
+        { id: 'booth', label: 'Booth leads', count: leads.length || null },
+        { id: 'followups', label: 'Follow-ups', count: due || null },
+        { id: 'results', label: 'Results' }]} />
+      <div className="events-split">
+        <div className="events-main">
+          {tab === 'invites' ? <InviteTab e={e} list={invites} />
+            : tab === 'outreach' ? <OutreachTab e={e} drafts={inviteDrafts} onPick={() => setTab('invites')} />
+              : tab === 'booth' ? <BoothTab e={e} leads={leads} />
+                : tab === 'followups' ? <FollowupsTab e={e} leads={leads} onImport={() => setTab('booth')} />
+                  : tab === 'results' ? <ResultsTab e={e} />
+                    : <Overview e={e} invites={invites} inviteDrafts={inviteDrafts} leads={leads} due={due} setTab={setTab} />}
+        </div>
+        {tab === 'overview' && <aside className="events-side" aria-label="Event details">
+          <div className="row gap8"><h2 className="grow">Details</h2><button className="btn sm ghost" onClick={() => setEditing(true)}><Icon name="edit" />Edit</button></div>
+          {[['pin', 'City', e.city], ['calendar', 'Date', `${day(e.date)}${e.days > 1 ? `, ${e.days} days` : ''}`], ['people', 'Audience', e.audience], ['wallet', 'Cost', usd(e.cost)],
+            ['personAdd', 'Booth team', e.booth], ['flag', 'Booth', e.boothNo], ['checklist', 'Goal', e.goal]].map(([ic, k, v]) => (
+            <div key={k} className="events-kv"><span className="events-k"><Icon name={ic} />{k}</span><span className={'events-v' + (v ? '' : ' empty')}>{v || 'Not set'}</span></div>))}
+        </aside>}
+      </div>
+      {editing && <EventModal e={e} onClose={() => setEditing(false)} />}
+    </div>
+  )
+}
+
+// The 3 stages, each with its numbers and 1 action. The stage the calendar is in leads with the primary button.
+function Overview({ e, invites, inviteDrafts, leads, due, setTab }) {
+  const { state } = useStore()
+  const p = phaseOf(e), r = results(state, e)
+  const sentInv = inviteDrafts.filter(d => d.status === 'sent').length, waitInv = inviteDrafts.filter(d => d.status === 'pending').length
+  const notYet = leads.filter(l => leadState(state, l) === 'new').length
+  const ORDER = ['before', 'at', 'after'], past = id => ORDER.indexOf(id) < ORDER.indexOf(p)
+  const stages = [
+    { id: 'before', title: 'Before the event', line: 'Fill the booth with people already in your CRM.',
+      stats: [[invites.length, 'near the event'], [invites.filter(x => x.score === 'High').length, 'high fit'], [sentInv, 'invites sent'], [waitInv, 'waiting for approval']],
+      action: past('before') ? null : ['Pick who to invite', 'invites'] },
+    { id: 'at', title: 'At the event', line: 'Bring every booth lead and note into Raya the same day.',
+      stats: [[leads.length, 'booth leads'], [r.matched, 'matched to the CRM'], [leads.length - r.matched, 'new to Raya']],
+      action: [leads.length ? 'Import more leads' : 'Import booth leads', 'booth'] },
+    { id: 'after', title: 'After the event', line: 'Follow up within 48 hours, then call who does not reply.',
+      stats: [[notYet, 'not contacted'], [r.followed, 'followed up'], [due, 'calls due'], [r.meetings, 'meetings booked']],
+      action: [due ? 'Open the call queue' : 'Write follow-ups', 'followups'] },
+  ]
+  return (
+    <div className="events-overview">
+      <ol className="events-stages">{stages.map(st => (
+        <li key={st.id} className={'events-stage' + (st.id === p ? ' now' : '')} aria-current={st.id === p ? 'step' : undefined}>
+          <div className="events-stage-head"><b>{st.title}</b>{st.id === p ? <span className="chip events-phase at">Now</span> : past(st.id) && <span className="chip events-phase after">Done</span>}</div>
+          <p>{st.line}</p>
+          <dl className="events-stats">{st.stats.map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+          {st.action && <button className={'btn' + (st.id === p ? ' primary' : '')} onClick={() => setTab(st.action[1])}>{st.action[0]}</button>}
+        </li>))}</ol>
+      <button className="events-results-line" onClick={() => setTab('results')}>
+        <Icon name="metrics" /><span className="grow">{r.leads ? `${r.replies} ${r.replies === 1 ? 'reply' : 'replies'}, ${r.meetings} ${r.meetings === 1 ? 'meeting' : 'meetings'} and ${usd(r.pipeline)} pipeline so far, on ${usd(e.cost)} spent.` : `Results show here once booth leads are in. Cost so far: ${usd(e.cost)}.`}</span><Icon name="right" />
+      </button>
+    </div>
+  )
+}
+
+// Who to invite (Event Invite List): Clarify's Lead Finder table, with Score and Why.
+function InviteTab({ e, list }) {
+  const { state, go } = useStore()
+  const [picked, setPicked] = useState(() => new Set())
+  const [drafting, setDrafting] = useState(false)
+  if (drafting) return <StepEditor e={e} kind="invite" people={list.filter(p => picked.has(p.id))} onBack={() => setDrafting(false)} onDone={() => { setPicked(new Set()); setDrafting(false); go(`/events/${e.id}?tab=outreach`) }} />
+  return (
+    <>
+      <div className="crm-bar row gap8">
+        <span className="crm-meta">{list.length} people in your CRM near {e.city.split(',')[0]}, best first</span><span className="grow" />
+        <button className="btn" onClick={() => setPicked(new Set(list.filter(p => p.score === 'High').map(p => p.id)))}>Pick all High</button>
+        <button className="btn primary" disabled={!picked.size} onClick={() => setDrafting(true)}>Draft {picked.size || ''} {picked.size === 1 ? 'invite' : 'invites'}</button>
+      </div>
+      {!list.length ? <div className="empty"><h3>Nobody nearby yet</h3><p>People show here once their city is in the CRM and the event has a region.</p></div>
+        : <PickTable rows={list} picked={picked} setPicked={setPicked} label="Who to invite" cols={[
+          ['Person', p => <><b>{p.name}</b><div className="crm-meta">{p.title}</div></>],
+          ['Company', p => p.deal ? <button className="link-button" onClick={() => go(recordPath('deal', p.deal.Id))}>{p.company}</button> : p.company],
+          ['City', p => p.city], ['Score', p => <ScoreChip s={p.score} />], ['Why', p => <span className="events-why">{p.why}</span>],
+          ['Who knows them', p => <span className="events-why">{warmPath(state, p) || 'No one yet'}</span>], ['Channel', p => <Channel c={channelFor(p, e)} />]]} />}
+    </>
+  )
+}
+
+// Invites sent for this event: every draft and its state.
+function OutreachTab({ e, drafts, onPick }) {
+  if (!drafts.length) return <div className="empty"><h3>No invites yet</h3><p>Invites you draft for {e.name} show here with their state.</p><button className="btn primary" onClick={onPick}>Pick who to invite</button></div>
+  return <DraftList drafts={drafts} title="Invites" />
+}
+
+// Booth leads (Event Import and Match and Merge): the imported list, matched to the CRM.
+function BoothTab({ e, leads }) {
+  const { state, go } = useStore()
+  const [importing, setImporting] = useState(false)
+  return (
+    <>
+      <div className="crm-bar row gap8">
+        <span className="crm-meta">{leads.length ? `${leads.length} booth leads, ${leads.filter(l => l.match !== 'new').length} matched to the CRM` : 'No booth leads yet'}</span><span className="grow" />
+        {leads.length > 0 && <button className="btn" onClick={() => go(`/events/${e.id}?tab=followups`)}>Follow up</button>}
+        <button className="btn primary" onClick={() => setImporting(true)}><Icon name="upload" />Import booth leads</button>
+      </div>
+      {!leads.length ? <div className="empty"><h3>No booth leads yet</h3><p>Drop the export from Popl, iCapture, Captello or any CSV. Raya maps the columns once per scanner and matches each lead to the CRM.</p><button className="btn primary" onClick={() => setImporting(true)}><Icon name="upload" />Import booth leads</button></div>
+        : <div className="plays-scroll" tabIndex={0} role="region" aria-label="Booth leads"><table className="autofill-table events-table">
+          <thead><tr><th scope="col">Person</th><th scope="col">Company</th><th scope="col">Booth note</th><th scope="col">In Raya</th><th scope="col">State</th><th scope="col">Scanner</th></tr></thead>
+          <tbody>{leads.map(l => <tr key={l.id}>
+            <td><b>{l.name}</b><div className="crm-meta">{l.title || l.email}</div></td>
+            <td>{l.accountId ? <button className="link-button" onClick={() => go('/accounts/' + l.accountId)}>{l.company}</button> : l.company || '–'}</td>
+            <td className="events-why">{l.note || '–'}</td>
+            <td><span className={'chip events-match ' + l.match}>{MATCH_LABEL[l.match]}</span></td>
+            <td><StateChip s={leadState(state, l)} /></td>
+            <td className="crm-meta">{l.scanner}</td>
+          </tr>)}</tbody></table></div>}
+      {importing && <ImportModal e={e} onClose={() => setImporting(false)} />}
+    </>
+  )
+}
+
+// Import: 1 source (scanner and file), 2 columns (saved per scanner), 3 match (person, account or new). Duplicates by email are skipped.
+function ImportModal({ e, onClose }) {
+  const { state, dispatch, notify } = useStore()
+  const { setLeads } = useEventWrites()
+  const [step, setStep] = useState(0)
+  const [scanner, setScanner] = useState(SCANNERS[0])
+  const [rows, setRows] = useState(null), [fileName, setFileName] = useState('')
+  const [map, setMap] = useState([]), [keep, setKeep] = useState(true)
+  const saved = (state.scannerMaps || {})[scanner]
+  const load = (text, name) => {
+    const t = parseCsv(text); if (t.length < 2) return notify('That file has no rows to import.')
+    const head = t[0]; setRows(t); setFileName(name)
+    setMap(head.map(h => saved && h in saved ? saved[h] : guessLeadField(h)))
+    setStep(1)
+  }
+  const head = rows?.[0] || [], body = rows?.slice(1) || []
+  const existing = new Set(boothLeadsOf(state, e.id).map(l => String(l.email || '').toLowerCase()))
+  const parsed = body.map(r => { const v = k => { const i = map.indexOf(k); return i >= 0 ? (r[i] || '').trim() : '' }
+    const name = v('name') || [v('first'), v('last')].filter(Boolean).join(' ')
+    return { name, first: v('first') || name.split(' ')[0], email: v('email'), phone: v('phone'), company: v('company'), title: v('title'), city: v('city'), country: v('country'), note: v('note') } }).filter(x => x.name || x.email)
+  const matched = parsed.map(x => ({ ...x, ...matchLead(x), company: x.company || matchLead(x).company, title: x.title || matchLead(x).title, dupe: existing.has(x.email.toLowerCase()) }))
+  const fresh = matched.filter(x => !x.dupe)
+  const finish = () => {
+    if (keep) dispatch({ type: 'set', key: 'scannerMaps', value: { ...(state.scannerMaps || {}), [scanner]: Object.fromEntries(head.map((h, i) => [h, map[i]])) } })
+    setLeads(e.id, list => [...list, ...fresh.map(x => ({ id: newId('bl'), scanner, importedAt: new Date().toISOString(), ...x, dupe: undefined }))])
+    notify(`${fresh.length} booth ${fresh.length === 1 ? 'lead' : 'leads'} added to ${e.name}.${keep ? ` Columns saved for ${scanner}.` : ''}`)
+    onClose()
+  }
+  return (
+    <Modal title="Import booth leads" onClose={onClose} foot={<>
+      {step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}><Icon name="left" />Back</button>}<span className="grow" />
+      {step === 1 && <button className="btn primary" disabled={!map.includes('email') || !(map.includes('name') || map.includes('first'))} onClick={() => setStep(2)}>Match to the CRM</button>}
+      {step === 2 && <button className="btn primary" disabled={!fresh.length} onClick={finish}>Add {fresh.length} {fresh.length === 1 ? 'lead' : 'leads'}</button>}</>}>
+      <ol className="events-import-steps">{['Source', 'Columns', 'Match'].map((s, i) => <li key={s} className={i === step ? 'now' : i < step ? 'done' : ''}>{i + 1}. {s}</li>)}</ol>
+      {step === 0 && <div className="events-form">
+        <label className="events-field"><span>Scanner</span><select className="input select" value={scanner} onChange={ev => setScanner(ev.target.value)}>{SCANNERS.map(s => <option key={s}>{s}</option>)}</select></label>
+        {saved && <p className="crm-meta"><Icon name="check" />Columns for {scanner} are saved from last time.</p>}
+        <label className="events-drop"><Icon name="upload" /><span>Choose a CSV export</span><input type="file" accept=".csv,text/csv" onChange={async ev => { const f = ev.target.files?.[0]; if (f) load(await f.text(), f.name) }} /></label>
+        <button className="link-button" onClick={() => load(SAMPLE_EXPORT, 'Sample Popl export')}>Use a sample {scanner === 'CSV or spreadsheet' ? 'export' : scanner + ' export'}</button>
+      </div>}
+      {step === 1 && <div className="events-form">
+        <p className="crm-meta">{fileName}: {body.length} rows. Each column goes to 1 field.</p>
+        <table className="autofill-table events-map"><thead><tr><th scope="col">Column in the file</th><th scope="col">First row</th><th scope="col">Goes to</th></tr></thead>
+          <tbody>{head.map((h, i) => <tr key={h + i}><td>{h}</td><td className="crm-meta">{body[0]?.[i]}</td>
+            <td><select className="input select" aria-label={`Field for ${h}`} value={map[i]} onChange={ev => setMap(m => m.map((x, j) => j === i ? ev.target.value : x))}>{LEAD_FIELDS.map(([k, l]) => <option key={l} value={k}>{l}</option>)}</select></td></tr>)}</tbody></table>
+        <label className="row gap8"><input type="checkbox" checked={keep} onChange={() => setKeep(!keep)} />Save these columns for {scanner}</label>
+      </div>}
+      {step === 2 && <div className="events-form">
+        <p className="crm-meta">{matched.filter(x => x.match === 'person').length} already in Raya, {matched.filter(x => x.match === 'account').length} at an account in Raya, {matched.filter(x => x.match === 'new').length} new{matched.some(x => x.dupe) ? `, ${matched.filter(x => x.dupe).length} already on this event (skipped)` : ''}.</p>
+        <ul className="events-match-list">{matched.map((x, i) => <li key={i} className={x.dupe ? 'dupe' : ''}><span className="grow min-width-0"><b>{x.name}</b> <span className="crm-meta">{[x.title, x.company].filter(Boolean).join(', ')}</span></span>
+          <span className={'chip events-match ' + x.match}>{x.dupe ? 'Skipped' : MATCH_LABEL[x.match]}</span></li>)}</ul>
+      </div>}
+    </Modal>
+  )
+}
+
+// Follow-ups (Booth Shortlist, Follow-up Drafts, Call Queue, Outreach Tracking).
+function FollowupsTab({ e, leads, onImport }) {
+  const { state, go } = useStore()
+  const { setLeads } = useEventWrites()
+  const ranked = useMemo(() => rankLeads(state, leads), [state.opps, leads])
+  const [picked, setPicked] = useState(() => new Set())
+  const [drafting, setDrafting] = useState(false)
+  if (!leads.length) return <div className="empty"><h3>No booth leads yet</h3><p>Follow-ups start from the leads you met at the booth.</p><button className="btn primary" onClick={onImport}><Icon name="upload" />Import booth leads</button></div>
+  if (drafting) return <StepEditor e={e} kind="followup" people={ranked.filter(l => picked.has(l.id))} onBack={() => setDrafting(false)} onDone={() => { setPicked(new Set()); setDrafting(false) }} />
+  const open = ranked.filter(l => leadState(state, l) === 'new')
+  const log = (l, outcome) => setLeads(e.id, list => list.map(x => x.id !== l.id ? x : outcome === 'No answer' || outcome === 'Left a message' ? { ...x, calls: [...(x.calls || []), { at: new Date().toISOString(), outcome }] }
+    : { ...x, outcome, calls: [...(x.calls || []), { at: new Date().toISOString(), outcome: STATE_LABEL[outcome] }] }))
+  const now = new Date().toISOString()
+  // The queue: follow-ups with no reply, replies to book, and leads the channel rule sent to a call (no email, or WhatsApp not connected).
+  const callable = l => leadState(state, l) === 'sent' || (leadState(state, l) === 'new' && l.callAsk)
+  const queue = ranked.filter(l => callable(l) || leadState(state, l) === 'replied').map(l => ({ l, due: l.callAsk && leadState(state, l) === 'new' ? now : callDue(state, l) })).sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')))
+  return (
+    <>
+      <section className="events-queue" aria-label="Call queue">
+        <h2>Call queue</h2>
+        <p className="crm-meta">A call is due {CALL_AFTER_DAYS} days after a follow-up with no reply. Log what happened and the lead moves on.</p>
+        {!queue.length ? <p className="crm-none">Nobody to call yet. Leads join after their follow-up is sent.</p> : <ul className="events-queue-list">{queue.map(({ l, due }) => { const st = leadState(state, l), late = due && due <= now; return (
+          <li key={l.id} className={'events-queue-row' + (late ? ' due' : '')}>
+            <span className="grow min-width-0"><b>{l.name}</b> <span className="crm-meta">{l.company}</span>
+              <span className="events-queue-meta">{st === 'replied' ? 'Replied. Book the meeting.' : st === 'new' ? `${l.callAsk}.${l.phone ? ' ' + l.phone : ''}` : `Follow-up sent ${short(sentAtOf(state, l))}, no reply.${l.calls?.length ? ` Last call: ${l.calls.at(-1).outcome}, ${short(l.calls.at(-1).at)}.` : ''}`}</span></span>
+            {callable(l) && <span className={'chip events-due' + (late ? ' late' : '')}>{late ? 'Call now' : `Call ${short(due)}`}</span>}
+            {callable(l) && <Menu align="right" width={200} items={['Replied', 'No answer', 'Left a message', 'Not interested'].map(o => ({ label: o, onClick: () => log(l, o === 'Replied' ? 'replied' : o === 'Not interested' ? 'closed' : o) }))}
+              trigger={({ open, toggle }) => <button className="btn sm" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="call" />Log call</button>} />}
+            <button className="btn sm" onClick={() => log(l, 'meeting')}>Meeting booked</button>
+          </li>) })}</ul>}
+      </section>
+      <section aria-label="Shortlist">
+        <div className="crm-bar row gap8">
+          <span className="crm-meta">{ranked.length} booth leads, best first. {open.length} not contacted yet.</span><span className="grow" />
+          <button className="btn" disabled={!open.length} onClick={() => setPicked(new Set(open.slice(0, 20).map(l => l.id)))}>Pick the best {Math.min(20, open.length)}</button>
+          <button className="btn primary" disabled={!picked.size} onClick={() => setDrafting(true)}>Draft {picked.size || ''} {picked.size === 1 ? 'follow-up' : 'follow-ups'}</button>
+        </div>
+        <PickTable rows={ranked} picked={picked} setPicked={setPicked} label="Booth leads, best first" canPick={l => leadState(state, l) === 'new'} cols={[
+          ['Person', l => <><b>{l.name}</b><div className="crm-meta">{l.title}</div></>],
+          ['Company', l => l.accountId ? <button className="link-button" onClick={() => go('/accounts/' + l.accountId)}>{l.company}</button> : l.company || '–'],
+          ['Booth note', l => <span className="events-why">{l.note || '–'}</span>], ['Score', l => <ScoreChip s={l.score} />], ['Channel', l => <Channel c={channelFor(l, e)} />],
+          ['Why', l => <span className="events-why">{l.why}</span>], ['State', l => <StateChip s={leadState(state, l)} />]]} />
+      </section>
+    </>
+  )
+}
+
+// Results (Event ROI): within 90 days of the event, from the booth leads and the deals at the accounts they work at.
+function ResultsTab({ e }) {
+  const { state, go } = useStore()
+  const r = results(state, e)
+  const funnel = [['Booth leads', r.leads], ['Matched to the CRM', r.matched], ['Followed up', r.followed], ['Replied', r.replies], ['Meeting booked', r.meetings]]
+  return (
+    <div className="events-overview">
+      <div className="events-tiles">
+        {[[usd(r.pipeline), 'Pipeline'], [r.won.length ? usd(r.wonAmount) : '–', `Won${r.won.length ? ` (${r.won.length})` : ''}`], [r.meetings, 'Meetings booked'], [r.costPerMeeting != null ? usd(r.costPerMeeting) : '–', 'Cost per meeting'], [r.perDollar != null ? usd(r.perDollar) : '–', 'Pipeline per $1 spent']].map(([v, l]) => (
+          <div key={l} className="events-tile"><b>{v}</b><span>{l}</span></div>))}
+      </div>
+      <section className="events-funnel" aria-label="Funnel">
+        <h2>From booth to meeting</h2>
+        {funnel.map(([l, n]) => <div key={l} className="events-funnel-row"><span className="events-funnel-label">{l}</span><Meter value={n} max={Math.max(1, r.leads)} label={l} /><b>{n}</b></div>)}
+      </section>
+      <section className="events-funnel" aria-label="Pipeline">
+        <h2>Pipeline at the accounts you met</h2>
+        {!r.deals.length ? <p className="crm-none">No open deals at these accounts yet.</p> : <ul className="events-queue-list">{r.deals.map(o => <li key={o.Id} className="events-queue-row">
+          <button className="link-button grow" onClick={() => go(recordPath('deal', o.Id))}>{o.Name}</button><span className="chip">{o.StageName}</span><b>{usd(o.Amount)}</b></li>)}</ul>}
+        <p className="crm-meta">Open deals and deals won at accounts matched to a booth lead, from {day(e.date)} to {day(r.windowEnd)} ({WINDOW_DAYS} days). Cost {usd(e.cost)}.</p>
+      </section>
+    </div>
+  )
+}
+
+// A ranked table with a checkbox per row. canPick: rows that can be picked (others show their state instead).
+function PickTable({ rows, picked, setPicked, cols, label, canPick = () => true }) {
+  const able = rows.filter(canPick), all = able.length > 0 && able.every(r => picked.has(r.id))
+  const flip = id => setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
+  return (
+    <div className="plays-scroll" tabIndex={0} role="region" aria-label={label}>
+      <table className="autofill-table events-table">
+        <thead><tr><th scope="col"><input type="checkbox" aria-label="Pick all" checked={all} disabled={!able.length} onChange={() => setPicked(all ? new Set() : new Set(able.map(r => r.id)))} /></th>{cols.map(([h]) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{rows.map(r => <tr key={r.id} className={picked.has(r.id) ? 'on' : ''}>
+          <td>{canPick(r) && <input type="checkbox" aria-label={`Pick ${r.name}`} checked={picked.has(r.id)} onChange={() => flip(r.id)} />}</td>
+          {cols.map(([h, f]) => <td key={h}>{f(r)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  )
+}
+
+// The step editor for invites and follow-ups: Edit or Preview as any picked person, then 1 draft each into Approvals.
+function StepEditor({ e, kind, people, onBack, onDone }) {
+  const { dispatch, notify } = useStore()
+  const { setLeads } = useEventWrites()
+  const [steps, setSteps] = useState(kind === 'invite' ? INVITE_STEPS : FOLLOWUP_STEPS)
+  const [mode, setMode] = useState('edit'), [as, setAs] = useState(people[0]?.id)
+  const who = people.find(p => p.id === as) || people[0]
+  const edit = (i, k, v) => setSteps(s => s.map((x, j) => j === i ? { ...x, [k]: v } : x))
+  const byMail = people.filter(p => channelFor(p, e).kind === 'email'), other = people.filter(p => channelFor(p, e).kind !== 'email')
+  const send = () => {
+    const ids = {}
+    byMail.forEach(p => { const id = newId('drf'); ids[p.id] = id
+      dispatch({ type: 'draftCreate', draft: { id, origin: kind === 'invite' ? 'event' : 'eventFollowup', eventId: e.id, whoId: p.personId || p.id, leadId: kind === 'invite' ? undefined : p.id,
+        toAddress: p.email, subject: fill(steps[0].subject, p, e), body: fill(steps[0].body, p, e), status: 'pending', source: { title: e.name },
+        ...(kind === 'followup' && BADGE_SCANNERS.includes(p.scanner) ? { verifiedBy: 'badge' } : {}) } }) })
+    const asks = Object.fromEntries(other.map(p => [p.id, channelFor(p, e).why.replace(/\.$/, '')]))
+    if (kind === 'followup') setLeads(e.id, list => list.map(l => ids[l.id] ? { ...l, draftId: ids[l.id] } : asks[l.id] ? { ...l, callAsk: asks[l.id] } : l))
+    notify(`${byMail.length} ${kind === 'invite' ? 'invite' : 'follow-up'}${byMail.length === 1 ? ' waits' : 's wait'} for your approval. Nothing was sent.${other.length ? ` ${other.length} ${kind === 'followup' ? 'moved to the call queue' : 'left out: no email channel'}.` : ''}`, { label: 'Review', onClick: openApprovals })
+    onDone()
+  }
+  return (
+    <div className="events-editor">
+      <div className="row gap8 events-editor-bar">
+        <button className="btn ghost" onClick={onBack}><Icon name="left" />Back</button>
+        <div className="seg" role="group" aria-label="Mode"><button className={mode === 'edit' ? 'on' : ''} aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}><Icon name="edit" />Edit</button><button className={mode === 'preview' ? 'on' : ''} aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}><Icon name="mail" />Preview</button></div>
+        {mode === 'preview' && <label className="row gap8 crm-meta">As<select className="input select" value={who?.id} onChange={ev => setAs(ev.target.value)}>{people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+        <span className="grow" />
+        <button className="btn primary" disabled={!byMail.length && kind === 'invite'} onClick={send}>Send {byMail.length} for approval</button>
+      </div>
+      {other.length > 0 && <p className="crm-meta events-vars"><Icon name="call" />{other.map(p => `${p.name}: ${channelFor(p, e).why}`).join(' · ')}{kind === 'followup' ? ' They go to the call queue.' : ''}</p>}
+      {mode === 'preview' && who && <p className="crm-meta events-vars">Best time for {who.name}: {channelFor(who, e).why}.</p>}
+      {mode === 'edit' && <p className="crm-meta events-vars">Fills per person: {'{first_name}'}, {'{company}'}, {'{event}'}, {'{date}'}, {'{booth}'}{kind === 'followup' ? ', {note}' : ''}.</p>}
+      {steps.map((st, i) => (
+        <section key={st.label} className="events-step" aria-label={`Step ${i + 1}, ${st.label}`}>
+          {st.wait && <p className="crm-meta events-wait"><Icon name="clock" />{st.wait} days later, if no reply. Raya drafts it then, for your approval.</p>}
+          <div className="events-step-card">
+            <div className="events-step-head"><Icon name="mail" />Step {i + 1} · {st.label}</div>
+            <div className="events-step-body">
+              <div className="events-line"><span>To</span>{mode === 'preview' ? <span>{who.name} &lt;{who.email}&gt;</span> : <span className="crm-meta">{people.map(p => p.name).join(', ')}</span>}</div>
+              <div className="events-line"><span>Subject</span>{mode === 'edit' ? <input className="input" aria-label={`Step ${i + 1} subject`} value={st.subject} onChange={ev => edit(i, 'subject', ev.target.value)} /> : <b>{fill(st.subject, who, e)}</b>}</div>
+              {mode === 'edit' ? <textarea className="input events-text" aria-label={`Step ${i + 1} body`} value={st.body} onChange={ev => edit(i, 'body', ev.target.value)} /> : <div className="events-text preview">{fill(st.body, who, e)}</div>}
+            </div>
+          </div>
+        </section>))}
+    </div>
+  )
+}
+
+function DraftList({ drafts, title }) {
+  const n = k => drafts.filter(d => d.status === k).length
+  return (
+    <section className="events-overview" aria-label={title}>
+      <div className="events-tiles">{[[n('pending'), 'Waiting for approval'], [n('sent'), 'Sent'], [n('skipped'), 'Rejected'], [drafts.filter(d => d.held).length, 'Held at send']].map(([v, l]) => <div key={l} className="events-tile"><b>{v}</b><span>{l}</span></div>)}</div>
+      <ul className="events-queue-list">{drafts.map(d => <li key={d.id} className="events-queue-row"><span className="grow min-width-0"><b>{d.toAddress}</b> <span className="crm-meta">{d.subject}</span>{d.held && <span className="events-queue-meta">Held: {d.held}</span>}</span>
+        <span className={'chip events-state ' + d.status}>{d.status === 'pending' ? 'Waiting' : d.status === 'sent' ? 'Sent' : 'Rejected'}</span></li>)}</ul>
+      {n('pending') > 0 && <button className="btn" onClick={openApprovals}><Icon name="bell" />Review in Notifications</button>}
+    </section>
+  )
+}
+
+const Channel = ({ c }) => <span className="events-why"><b>{c.label}</b> {c.why}</span>
+const ScoreChip = ({ s }) => <span className={'chip events-score ' + s.toLowerCase()}>{s}</span>
+const StateChip = ({ s }) => <span className={'chip events-lead ' + s}>{STATE_LABEL[s]}</span>

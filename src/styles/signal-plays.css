@@ -1,0 +1,41 @@
+/* Signal plays (Proposed, 18 Oct 2026). Capability reference only, no Rox video. Reuses .pl-* from plays.css for cards and tables. */
+.plays-tabs { margin-bottom: 16px }
+.trigger-form { display: flex; flex-direction: column; gap: 20px }
+.trigger-form section { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.signal-plays-triggers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px }
+.signal-plays-trigger { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); min-height: 44px; min-width: 0 }
+.signal-plays-trigger b { display: block; font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .signal-plays-trigger small { display: block; font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.signal-plays-trigger.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.signal-plays-trigger:focus-visible { outline: none; box-shadow: var(--action-ring) }
+@media (max-width: 640px) { .signal-plays-triggers { grid-template-columns: minmax(0, 1fr) } }
+.signal-plays-params { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px }
+.signal-plays-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-small); flex: 1 1 180px; min-width: 0; --fw-b: 600; line-height: var(--lh-small) }
+.signal-plays-field.wide { flex-basis: 100% }
+.signal-plays-field > span { color: var(--muted); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.signal-plays-chain { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px }
+.signal-plays-chain li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.signal-plays-chain li.off { background: var(--hover) } .signal-plays-chain li.off b { color: var(--muted) }
+.signal-plays-chain b { font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.signal-plays-number { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); font-size: 14px; flex: none; line-height: 20px; --fw-b: 600 }
+.signal-plays-config { padding-left: 30px; min-width: 0 }
+@media (max-width: 640px) { .signal-plays-config { padding-left: 0 } }
+.trigger-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; --icon-size: var(--icon-md); min-width: 0 }
+.trigger-flow .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.trigger-off { opacity: .55 }
+.signal-plays-note { padding: 10px 12px; border-radius: 12px; background: var(--run-bg); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.signal-plays-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px }
+.signal-plays-kpis div { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .signal-plays-kpis b { font-size: 20px; font-weight: var(--fw-semibold); line-height: 28px; --fw-b: 600 }
+@media (max-width: 900px) { .signal-plays-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 480px) { .signal-plays-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.signal-plays-deals { list-style: none; padding: 0; margin: 8px 0 0 } .signal-plays-deals li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0 }
+.signal-plays-deals b { font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.signal-plays-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px }
+@media (max-width: 480px) { .signal-plays-results { grid-template-columns: minmax(0, 1fr) } }
+.signal-plays-result { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.signal-plays-acc { font-weight: var(--fw-semibold); text-align: left; min-width: 0 }
+.signal-plays-why { display: flex; gap: 6px; align-items: flex-start; --icon-size: var(--icon-md) } .signal-plays-why b { font-weight: var(--fw-medium) }
+.signal-plays-did { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.signal-plays-did li { display: flex; gap: 8px; align-items: flex-start; --icon-size: var(--icon-md); min-width: 0; overflow-wrap: anywhere }
+.signal-plays-did li b { display: block; font-weight: var(--fw-medium) }
+.signal-plays-did li.off { color: var(--faint) }
+.signal-plays-did li.ok > .icon-glyph { color: var(--ok) } .signal-plays-did li.bad > .icon-glyph { color: var(--bad) } .signal-plays-did li.warn > .icon-glyph { color: var(--warn) }

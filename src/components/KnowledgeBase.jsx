@@ -1,0 +1,164 @@
+/* Knowledge base (23 Oct 2026, the CRM version). What Raya sells with and writes records from, in 1 column:
+   - Your selling facts: what you sell, competitors, pricing, sales process and 3 sample emails (Lightfield's setup asks for these).
+   - Sources: what Raya can read (CRM, email, calendar, call transcripts, Slack) and external data (Apollo, LinkedIn, signals).
+     Anything not connected says so, with a Connect link. Nothing is shown as working when it is not.
+   - Uploaded files, with Add file.
+   - Ask: answers only from the items above, and names the item it used. Word matching, no model call.
+   Notebook layout (sources list, chat, Studio tiles) is gone. */
+import { useRef, useState } from 'react'
+import Icon from '../icons'
+import { useStore } from '../store'
+import { appFor, holdsNeed } from '../connect'
+import { roleOf } from '../admin'
+import { readableDoc, userDocs, docFromUpload } from '../knowledge'
+import { MAX_FILES, fmtSize, readUpload } from '../uploads'
+import { rel } from '../time'
+
+// Your selling facts. hint says what to write; Raya reads them when it writes a draft or a record.
+const FACTS = [
+  { id: 'what', label: 'What you sell', hint: 'What do you sell, and who is it for?' },
+  { id: 'competitors', label: 'Competitors', hint: 'Who do you compete with, and how do you win?' },
+  { id: 'pricing', label: 'Pricing', hint: 'What does it cost? Plans, prices, discounts.' },
+  { id: 'process', label: 'Sales process', hint: 'How does a deal move from first call to signed?' },
+  { id: 'samples', label: '3 sample emails', hint: 'What do good emails look like? Raya copies the tone.' },
+]
+// Sources Raya reads. need is the connector need (data.js NEEDS); a need with no connected app shows as not connected.
+const SOURCES = [
+  { need: 'crm', label: 'CRM', what: 'Accounts, deals and contacts' },
+  { need: 'email', label: 'Gmail or Outlook', what: 'Email threads' },
+  { need: 'calendar', label: 'Calendar', what: 'Meetings and invites' },
+  { need: 'calls', label: 'Call transcripts', what: 'From Gong, Fathom, Meet, Zoom and similar' },
+  { need: 'chat', label: 'Slack', what: 'Team messages' },
+]
+const EXTERNAL = [
+  { need: 'prospects', label: 'Apollo', what: 'Prospect lists and company data' },
+  { need: 'social', label: 'LinkedIn', what: 'Company and person activity' },
+  { need: 'signals', label: 'PredictLeads, Crunchbase and G2', what: 'Hiring, leadership, funding and review signals' },
+]
+const WEEK = 7 * 24 * 3600 * 1000
+// A source older than this shows as stale. Decided 23 Oct 2026.
+const STALE_MS = 3 * 24 * 3600 * 1000
+const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
+
+export default function KnowledgeBase() {
+  const { state, dispatch, notify, go } = useStore()
+  const facts = state.crmFacts || {}
+  const docs = userDocs(state)
+  const [editing, setEditing] = useState(null), [draft, setDraft] = useState('')
+  const [question, setQuestion] = useState(''), [answers, setAnswers] = useState(null)
+  const fileRef = useRef()
+
+  const saveFact = id => {
+    dispatch({ type: 'set', key: 'crmFacts', value: { ...facts, [id]: draft.trim() } })
+    setEditing(null)
+    notify(draft.trim() ? 'Saved. Raya uses it from now on.' : 'Cleared.')
+  }
+  const addFiles = async files => {
+    const list = [...files].slice(0, MAX_FILES)
+    if (!list.length) return
+    const read = await Promise.all(list.map(readUpload))
+    const added = read.map(f => docFromUpload(state, f))
+    dispatch({ type: 'kbAdd', docs: added })
+    const ok = added.filter(readableDoc).length
+    notify([ok && `${plural(ok, 'file')} added. Raya answers from ${ok === 1 ? 'it' : 'them'}.`, ok < added.length && `${plural(added.length - ok, 'file')} can't be read yet.`].filter(Boolean).join(' '))
+  }
+  // Word matching over the facts and the readable files. Each answer names the item it came from.
+  const ask = () => {
+    const words = question.toLowerCase().split(/\W+/).filter(w => w.length > 2)
+    const items = [...(canSeeFacts ? FACTS.map(f => ({ id: f.id, from: f.label, text: facts[f.id] || '' })) : []), ...docs.filter(readableDoc).flatMap(d => (d.pages || []).map(p => ({ id: d.id, from: d.name, text: p.text || '' })))]
+    const hits = items.filter(it => it.text).map(it => ({ ...it, score: words.filter(w => (it.text + ' ' + it.from).toLowerCase().includes(w)).length })).filter(it => it.score).sort((a, b) => b.score - a.score)
+    setAnswers(hits.slice(0, 3))
+    const used = hits.slice(0, 3).map(h => ({ id: h.id, at: new Date().toISOString(), where: 'ask' }))
+    if (used.length) dispatch({ type: 'set', key: 'kbUsage', value: [...used, ...usage].slice(0, 500) })
+  }
+  const sourceOn = need => holdsNeed(state, need)
+  // Org facts are visible to editors only: managers and admins (the roles that approve writes). Members never see them.
+  const canSeeFacts = roleOf(state) !== 'member'
+  // Last sync of a connected source, read from its connection (store.jsx lastSyncAt).
+  const syncOf = need => { const c = holdsNeed(state, need) ? state.conn?.[appFor(state, need)] : null; return c ? { at: c.lastSyncAt || null } : null }
+  // Usage: each answer logs the fact it used, so the count shows real use. Only this page logs use so far.
+  const usage = state.kbUsage || []
+  const usedThisWeek = id => usage.filter(u => u.id === id && Date.now() - Date.parse(u.at) < WEEK).length
+
+  return (
+    <>
+      <div className="page-hero row gap8"><h1 className="grow">Knowledge base</h1></div>
+      <div className="page-body kb-page">
+        <p className="kb-lead muted">Raya learns from these. It answers only from them.</p>
+
+        <section className="kb-sec kb-facts" aria-labelledby="kb-facts">
+          <h2 id="kb-facts" className="kb-head">About your business</h2>
+          {!canSeeFacts && <div className="kb-card"><p className="kb-value">Only managers and admins can see these facts.</p></div>}
+          {canSeeFacts && FACTS.map(f => {
+            const value = facts[f.id] || ''
+            const isOn = editing === f.id
+            return <div key={f.id} className="kb-card">
+              <div className="kb-card-head row gap8">
+                <b className="grow">{f.label}</b>
+                <span className={'kb-status ' + (value ? 'ok' : 'missing')}>{value ? 'Added' : 'Missing'}</span>
+                {!isOn && <button className="btn sm" onClick={() => { setEditing(f.id); setDraft(value) }}>{value ? 'Edit' : 'Add'}</button>}
+              </div>
+              {!isOn && <p className="kb-value">{value || f.hint}</p>}
+              {isOn && <div className="kb-edit">
+                <textarea className="input" rows={4} aria-label={f.label} value={draft} onChange={e => setDraft(e.target.value)} placeholder={f.hint} />
+                <div className="row gap8"><button className="btn primary sm" onClick={() => saveFact(f.id)}>Save</button><button className="btn sm" onClick={() => setEditing(null)}>Cancel</button></div>
+              </div>}
+              <p className="kb-used muted">{usedThisWeek(f.id) ? `Used in ${plural(usedThisWeek(f.id), 'answer')} this week` : 'Not used yet'}</p>
+            </div>
+          })}
+        </section>
+
+        <section className="kb-sec" aria-labelledby="kb-sources">
+          <h2 id="kb-sources" className="kb-head">Where Raya learns from</h2>
+          {SOURCES.map(s => <SourceRow key={s.need} label={s.label} what={s.what} on={sourceOn(s.need)} sync={syncOf(s.need)} onConnect={() => go('/agents/connectors')} />)}
+          <p className="kb-sub muted">Other sources</p>
+          {EXTERNAL.map(s => <SourceRow key={s.need} label={s.label} what={s.what} on={sourceOn(s.need)} sync={syncOf(s.need)} onConnect={() => go('/agents/connectors')} />)}
+          <div className="kb-row row gap8">
+            <Icon name="chain" />
+            <span className="grow"><b>Seamless</b><span className="muted"> · Contact data</span></span>
+            <span className="kb-status missing">No connector yet</span>
+          </div>
+        </section>
+
+        <section className="kb-sec" aria-labelledby="kb-files">
+          <div className="row gap8 kb-head-row">
+            <h2 id="kb-files" className="kb-head grow">Your files</h2>
+            <button className="btn sm" onClick={() => fileRef.current?.click()}><Icon name="upload" />Add file</button>
+            <input ref={fileRef} type="file" multiple hidden accept=".txt,.md,.csv,.pdf,.docx" onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
+          </div>
+          {!docs.length && <p className="muted kb-sub">Price sheets, decks, event lists. Raya reads them here.</p>}
+          {docs.map(d => <div key={d.id} className="kb-row row gap8">
+            <Icon name="file" /><span className="grow"><b>{d.name}</b><span className="muted"> · {fmtSize(d.size || 0)} · added {rel(d.addedAt)}</span></span>
+            <span className={'kb-status ' + (readableDoc(d) ? 'ok' : 'missing')}>{readableDoc(d) ? 'Read' : "Can't read yet"}</span>
+          </div>)}
+        </section>
+
+        <section className="kb-sec" aria-labelledby="kb-ask">
+          <h2 id="kb-ask" className="kb-head">Ask</h2>
+          <div className="row gap8">
+            <input className="input grow" aria-label="Ask your knowledge base" value={question} placeholder="Ask a question" onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && question.trim()) ask() }} />
+            <button className="btn primary" disabled={!question.trim()} onClick={ask}>Ask</button>
+          </div>
+          {answers && !answers.length && <p className="kb-sub muted">Raya has no answer yet. Add it above.</p>}
+          {answers?.map((a, i) => <div key={i} className="kb-card">
+            <p className="kb-value">{a.text}</p>
+            <p className="kb-used muted">Source: {a.from}</p>
+          </div>)}
+        </section>
+      </div>
+    </>
+  )
+}
+
+function SourceRow({ label, what, on, sync, onConnect }) {
+  // Connected sources show when they last synced. Older than 3 days is stale, and a source that never synced says so.
+  const at = sync?.at ? Date.parse(sync.at) : 0
+  const stale = on && (!at || Date.now() - at > STALE_MS)
+  const state = !on ? ['Not connected', 'missing'] : !at ? ['Not synced yet', 'warn'] : stale ? [`Stale: synced ${rel(sync.at)}`, 'warn'] : [`Synced ${rel(sync.at)}`, 'ok']
+  return <div className="kb-row row gap8">
+    <Icon name={on ? 'checkCircle' : 'info'} />
+    <span className="grow"><b>{label}</b><span className="muted"> · {what}</span></span>
+    <span className={'kb-status ' + state[1]}>{state[0]}</span>
+    {!on && <button className="btn sm" onClick={onConnect}>Connect</button>}
+  </div>
+}

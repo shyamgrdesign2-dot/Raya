@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/mailguard/health", "destination": "/off.json" },
+    { "source": "/raya/health", "destination": "/off.json" }
+  ]
+}

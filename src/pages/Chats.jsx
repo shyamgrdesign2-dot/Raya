@@ -1,0 +1,56 @@
+/* All chats (#/chats, 22 Oct 2026, chat lifecycle): every chat, searchable, in 2 tabs. Active: what Recents shows, pinned first.
+   Archived: out of Recents, kept here; Restore puts a chat back. Each row: title, status or what it made, when it last moved, and the
+   same ⋮ menu as Recents (RecentChats.jsx chatActions). */
+import { useState } from 'react'
+import { useStore } from '../store'
+import Icon from '../icons'
+import { MoreMenu, Tabs } from '../components/ui'
+import { chatActions } from '../components/RecentChats'
+import { skillOf, skillsNow } from '../data/skills'
+import { STATUS_WORDS, chatStatus, isArchived, outputsOf, recentsOf, whenOf, lastAt } from '../chatLife'
+import { loopWords, whenWords } from '../loop'
+import '../styles/crm.css'
+import '../styles/recents.css'
+
+const skillName = id => skillOf(skillsNow(), id)?.name || 'Skill result'
+
+export function Chats() {
+  const store = useStore(), { state, go } = store
+  const [tab, setTab] = useState('active')
+  const [q, setQ] = useState('')
+  const [renaming, setRenaming] = useState(null)
+  const save = (c, v) => { const t = v.trim(); if (t && t !== c.title) store.dispatch({ type: 'chatPatch', id: c.id, patch: { title: t } }); setRenaming(null) }
+  const archived = state.chats.filter(isArchived).sort((a, b) => Date.parse(lastAt(b)) - Date.parse(lastAt(a)))
+  const loops = state.chats.filter(c => c.loop && !isArchived(c))
+  const base = tab === 'active' ? recentsOf(state.chats) : tab === 'loops' ? loops : archived
+  const list = base.filter(c => !q.trim() || c.title.toLowerCase().includes(q.trim().toLowerCase()))
+  return (
+    <>
+      <div className="page-hero row gap8">
+        <h1 className="grow">Chats</h1>
+        <button className="btn primary" onClick={() => go('/home')}><Icon name="plus" />New chat</button>
+      </div>
+      <div className="crm-bar row gap8">
+        <Tabs tabs={[{ id: 'active', label: 'Active', count: recentsOf(state.chats).length }, { id: 'loops', label: 'Loops', count: loops.length }, { id: 'archived', label: 'Archived', count: archived.length }]} value={tab} onChange={setTab} />
+        <span className="grow" />
+        <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search chats" aria-label="Search chats" /></label>
+      </div>
+      <div className="chat-list-body">
+        {list.length ? <ul className="chat-list-list">
+          {list.map(c => { const st = chatStatus(c, false), outs = outputsOf(c, skillName)
+            return (
+              <li key={c.id} className="chat-list-row">
+                {renaming === c.id ? <input className="input grow" autoFocus defaultValue={c.title} aria-label="Chat name" onBlur={e => save(c, e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') save(c, e.target.value); if (e.key === 'Escape') setRenaming(null) }} /> : <>
+                <button className="chat-list-open" onClick={() => go('/chat/' + c.id)}>
+                  <span className="chat-list-title">{c.pinned && <Icon name="pin" fill className="chat-list-pin" title="Pinned" />}{c.title}</span>
+                  <span className="chat-list-meta">{c.loop && <span className={'chat-list-loop ' + c.loop.status}><Icon name="loop" />{loopWords(c.loop)}{c.loop.status === 'on' ? ` · next ${whenWords(c.loop.nextAt)}` : c.loop.status === 'paused' ? ' · paused' : ' · finished'}</span>}{st ? <span className={'chat-list-status ' + st}>{STATUS_WORDS[st]}</span> : outs[0] ? <span className="row gap6"><Icon name={outs[0].icon} />{outs[0].label}{outs.length > 1 ? ` +${outs.length - 1}` : ''}</span> : null}<span>{whenOf(c)}</span></span>
+                </button>
+                <MoreMenu label={`${c.title}: chat options`} items={chatActions(c, { ...store, onRename: () => setRenaming(c.id) })} /></>}
+              </li>
+            ) })}
+        </ul> : <div className="empty"><Icon name="chat" /><h3>{q ? 'No chat matches' : tab === 'archived' ? 'Nothing archived' : 'No chats yet'}</h3><p>{tab === 'archived' ? 'Archive a chat from its ⋮ menu to keep it out of Recents.' : 'Ask Raya something on Home to start one.'}</p></div>}
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,44 @@
+/* Setup guide and sidebar pill (22 Oct 2026), measured on DevRev's settings/setup: header 16/24 over 14/20, 48px tabs with an 8px
+   radius, 88px task cards on #202227 with a 16px radius and a 0 of n ring, 11px counts. */
+.setup-guide { display: flex; flex-direction: column; min-height: 100% }
+.setup-guide-ring-track { fill: none; stroke: var(--l-b3); stroke-width: 2 }
+.setup-guide-ring-progress { fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round }
+.setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--red) }
+.setup-guide-ring { flex: none }
+.setup-guide-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--l-b3); display: grid; place-items: center; --icon-size: var(--icon-xs); flex: none }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+/* Sidebar foot pill: a ring then "Setup 3 / 8", 40px, pill radius, hairline border. */
+
+/* Settings back row: "‹ Settings" in the sidebar head, as on DevRev. */
+.side-back { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 14px; color: var(--l-t1); flex: 1; --icon-size: var(--icon-md); line-height: 20px; --fw-b: 600 }
+.side-back:hover { background: var(--l-bg3) }
+
+/* Section header icons sit in a 24px chip, as DevRev's Support and PLuG headers do. */
+
+/* Setup page (redesigned 22 Oct 2026): progress bar, Up next card, 3 groups of steps on 1 page. Full width on the 24px margin. */
+.setup-guide-hero h1 { font-size: 20px; line-height: 28px; font-weight: 600 }
+.setup-guide-left { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--p-neutral-600) }
+.setup-guide-body { padding: 16px var(--ds-margin, 24px) 40px; display: flex; flex-direction: column; gap: 24px }
+.setup-guide-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px }
+.setup-guide-bar span { height: 6px; border-radius: 3px; background: var(--p-neutral-200) } .setup-guide-bar span.on { background: var(--p-green-700) }
+.setup-guide-next { display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--p-neutral-300); box-shadow: var(--shadow-1) }
+.setup-guide-next-key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--p-green-800); --icon-size: var(--icon-sm) }
+.setup-guide-next h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--p-neutral-900) }
+.setup-guide-next p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--p-neutral-700) }
+.setup-guide-sec-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--p-neutral-900) }
+.setup-guide-sec-count { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--p-neutral-600) }
+.setup-guide-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--p-neutral-200); border-radius: 12px; background: var(--p-neutral-50) }
+.setup-guide-step { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-top: 1px solid var(--p-neutral-100) }
+.setup-guide-step:first-child { border-top: 0 }
+.setup-guide-step b { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--p-neutral-900) }
+.setup-guide-why { display: block; font-size: 12px; line-height: 16px; color: var(--p-neutral-600); margin-top: 2px }
+.setup-guide-step.done b { color: var(--p-neutral-600); font-weight: 400 }
+.setup-guide-step.now { background: var(--p-neutral-100) }
+.setup-guide-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--p-neutral-400); display: grid; place-items: center; --icon-size: var(--icon-xs); flex: none }
+.setup-guide-step.done .setup-guide-check { background: var(--p-green-700); border-color: var(--p-green-700); color: var(--p-neutral-50) }
+.setup-guide-tag { flex: none; height: 24px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--p-neutral-600); background: var(--p-neutral-100) }
+.setup-guide-tag.now { color: var(--p-green-800); background: var(--p-neutral-200) }
+/* Progress ring (sidebar pill and anywhere else): green as it fills, never red. */
+.setup-guide-ring:not(.full) .setup-guide-ring-progress, .setup-guide-ring .setup-guide-ring-progress { stroke: var(--p-green-600) }
+.side-dark .setup-guide-ring-track { stroke: var(--p-neutral-700) }

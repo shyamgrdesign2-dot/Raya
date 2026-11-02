@@ -1,0 +1,59 @@
+/* Connections as an app catalog (22 Oct 2026, pages/Workspace.jsx Connectors, after Pipedrive's Marketplace). White cards on the grey
+   page, 1px lines, 12 to 16px radius. 14/20 body, 12/16 meta, 16/24 card names, 20/28 hero. 32px controls, 40px search. */
+.plugin-catalog.plugin-catalog-cat { max-width: none; gap: 32px }
+.plugin-catalog-hero { display: flex; align-items: flex-start; gap: 24px; padding: 24px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--p-neutral-200) }
+.plugin-catalog-hero h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--l-t1) }
+.plugin-catalog-hero p { margin: 4px 0 16px; max-width: 560px; font-size: 14px; line-height: 20px; color: var(--l-t2) }
+.plugin-catalog-hero-search { display: flex; align-items: center; gap: 8px; max-width: 560px; height: 40px; padding: 0 8px 0 12px; border-radius: 12px; border: 1px solid var(--p-neutral-300); background: #FFFFFF; color: var(--l-t3); --icon-size: var(--icon-md) }
+.plugin-catalog-hero-search:focus-within { border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus) }
+.plugin-catalog-hero-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--l-t1) }
+.plugin-catalog-hero-search input:focus-visible { outline: none }
+.plugin-catalog-manage { flex: none }
+.plugin-catalog-count { margin-left: 6px; font-size: 12px; line-height: 16px; color: var(--l-t3); font-weight: 500 }
+.plugin-catalog-alert { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: var(--p-amber-50); box-shadow: 0 0 0 1px var(--p-amber-200); font-size: 14px; line-height: 20px; color: var(--p-amber-900); --icon-size: var(--icon-md); --fw-b: 600 }
+.plugin-catalog-alert > .icon-glyph { color: var(--p-amber-700) }
+.plugin-catalog-crumbs { display: flex; flex-direction: column; align-items: flex-start; gap: 4px }
+.plugin-catalog-crumbs .link-button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 14px; color: var(--l-t3); --icon-size: var(--icon-sm) }
+.plugin-catalog-cat .plugin-catalog-heading { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--l-t1) }
+
+.plugin-catalog-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px }
+.plugin-catalog-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 168px; padding: 16px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--p-neutral-200); text-align: left; transition: box-shadow .12s }
+.plugin-catalog-card:hover { box-shadow: 0 0 0 1px var(--p-neutral-400), var(--shadow-2) }
+.plugin-catalog-card-top { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; margin-bottom: 8px }
+.plugin-catalog-card b { max-width: 100%; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--l-t1) }
+.plugin-catalog-card-line { flex: 1; font-size: 14px; line-height: 20px; color: var(--l-t2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; --fw-b: 600 }
+.plugin-catalog-state { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 9999px; background: var(--p-neutral-100); color: var(--p-neutral-700); font-size: 12px; line-height: 16px; white-space: nowrap; --fw-b: 500 }
+.plugin-catalog-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.plugin-catalog-state.on { background: var(--p-green-50); color: var(--p-green-800) }
+.plugin-catalog-state.warn { background: var(--p-amber-50); color: var(--p-amber-800) }
+
+/* Connected: the same rows, as a grid of cards. */
+.plugin-catalog-cat .plugin-catalog-list.plugin-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; border: 0; background: none }
+.plugin-catalog-cat .plugin-catalog-grid .plugin-catalog-row { border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--p-neutral-200) }
+.plugin-catalog-cat .plugin-catalog-grid .plugin-catalog-row + .plugin-catalog-row { border-top: 0 }
+.plugin-catalog-cat #cx-talk .plugin-catalog-list { max-width: 760px }
+.plugin-catalog-cat .plugin-catalog-group + .plugin-catalog-group { margin-top: 24px }
+.plugin-catalog-cat .plugin-catalog-group-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px }
+.plugin-catalog-cat .plugin-catalog-group-heading h3 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--l-t3) }
+
+/* App detail */
+.plugin-catalog-detail-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 16px }
+.plugin-catalog-detail-heading > span { display: flex; flex-direction: column; align-items: flex-start; gap: 4px }
+.plugin-catalog-detail-heading b { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--l-t1) }
+.plugin-catalog-detail-heading small { font-size: 12px; line-height: 16px; color: var(--l-t3) }
+.plugin-catalog-detail-can { margin: 0; display: flex; flex-direction: column; gap: 12px }
+.plugin-catalog-detail-can div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--p-neutral-100) }
+.plugin-catalog-detail-can dt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; color: var(--l-t3); --icon-size: var(--icon-sm) }
+.plugin-catalog-detail-can dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--l-t1) }
+@media (max-width: 720px) { .plugin-catalog-hero { flex-direction: column } }
+/* Raya's own mark (Meeting bot): the sidebar logo's green, the spark in near-black. */
+.plugin-catalog-hero-row { display: flex; align-items: center; gap: 8px; max-width: 760px }
+.plugin-catalog-hero-row .plugin-catalog-hero-search { flex: 1; max-width: none }
+.plugin-catalog-goal-pick { flex: none; height: 40px }
+.plugin-catalog-goal-pick.select-button { height: 40px; min-height: 40px; border-radius: 12px }
+@media (max-width: 720px) { .plugin-catalog-hero-row { flex-direction: column; align-items: stretch } }
+.plugin-catalog-detail-line { margin: 0 0 16px; font-size: 14px; line-height: 20px; color: var(--l-t1) }
+/* Connected, split Team and Personal (25 Oct 2026, after Clarify's Connectors). */
+.plugin-catalog-scope + .plugin-catalog-scope { margin-top: 20px }
+.plugin-catalog-scope-heading { margin: 8px 0 0; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-semibold) }
+.plugin-catalog-scope-sub { margin: 0 0 8px; font-size: var(--fs-small); line-height: 20px }

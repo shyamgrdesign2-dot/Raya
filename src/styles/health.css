@@ -1,0 +1,16 @@
+/* Customers page (pages/Customers.jsx). 4px grid. Colour does 1 job per band: green healthy, yellow watch, red at risk. */
+.status.risk { background: var(--red-bg); color: var(--bad) }
+.health-list { display: flex; flex-direction: column; gap: 12px }
+.health-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; width: 100%; text-align: left; padding: 12px 16px; min-height: 48px }
+.health-score { font-size: var(--fs-h3); line-height: 24px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; --fw-b: 600 }
+.health-parts { display: grid; grid-template-columns: 112px 1fr 48px; gap: 8px 12px; align-items: center }
+.health-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+@media (max-width: 640px) {
+  .health-parts { grid-template-columns: 1fr 48px }
+  .health-parts .health-bar { grid-column: 1 / -1; order: 3 }
+}
+/* A row that is also a .tr (table row) keeps its 2-column grid, so the arrow sits at the right edge (19 Oct 2026). */
+.health-row.tr, .card.health-row { display: grid }
+.card.health-row.tr { border: 1px solid var(--line) }
+/* Customer health card (pages/Customers.jsx): the row is the card's full width; the detail is inset 16px; a fact spans the row. */
+.customer-health-card { padding: 0 } .customer-health-detail { padding: 0 16px 16px } .customer-health-fact { grid-column: 1 / -1 }

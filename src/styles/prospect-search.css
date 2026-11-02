@@ -1,0 +1,4 @@
+/* Company-filter search chips (Proposed, 18 Oct 2026, after the Unify reference: capability only). Outbound plan and Review matches. */
+.outbound-plan-chips { margin: 8px 0; min-width: 0 }
+.outbound-plan-chips .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; --icon-size: var(--icon-sm) }
+.outbound-plan-chips .chip.muted { color: var(--muted); background: var(--surface); border: 1px dashed var(--line) }

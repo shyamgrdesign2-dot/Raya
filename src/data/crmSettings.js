@@ -1,0 +1,159 @@
+/* CRM settings data (Proposed, 22 Oct 2026). Demo data only: every count, key, rate and date below is made up for the prototype.
+   Matches Lightfield's data model (field definitions, autonomy), capture settings (creation rule, backsync, visibility, do-not-track),
+   open platform (REST, SDKs, CLI, MCP) and Twenty's metadata model, API keys with a role, signed webhooks, trash and merge.
+   Raya does it better: Auto is earned per field from a track record, backfills land as suggestions, MCP writes go to Approvals,
+   system senders never become people, and every merge picks field by field.
+   State lives in this module (a small external store), so it survives moving between the 4 settings pages in 1 session. */
+import { useSyncExternalStore } from 'react'
+import { OPPORTUNITY_STAGES } from '../data'
+
+// Auto is earned: at least 10 decisions and 90% approved without an edit (common brief rule).
+export const AUTO_BAR = { decisions: 10, rate: 90 }
+export const autoGate = t => {
+  if (!t || !t.decisions) return { ok: false, why: 'No decisions yet. Raya needs 10 to earn Auto.' }
+  const rate = Math.round(t.unedited / t.decisions * 100)
+  if (t.decisions < AUTO_BAR.decisions) return { ok: false, rate, why: `${t.decisions} of 10 decisions so far.` }
+  if (rate < AUTO_BAR.rate) return { ok: false, rate, why: `${rate}% approved unedited. Auto needs 90%.` }
+  return { ok: true, rate, why: '' }
+}
+export const trackLine = t => !t || !t.decisions ? 'No decisions yet' : `${t.decisions} decisions, ${Math.round(t.unedited / t.decisions * 100)}% approved unedited`
+
+// The 14 field types a new field can take. icon: names from icons.jsx MAP.
+export const FIELD_TYPES = [
+  ['text', 'Text', 'title'], ['number', 'Number', 'metrics'], ['currency', 'Currency', 'amount'], ['date', 'Date', 'calendar'],
+  ['select', 'Select', 'chev'], ['multi', 'Multi-select', 'checklist'], ['email', 'Email', 'mail'], ['phone', 'Phone', 'call'],
+  ['url', 'Link', 'link'], ['relation', 'Relation', 'chain'], ['person', 'Person', 'user'], ['rich', 'Rich text', 'notes'],
+  ['checkbox', 'Checkbox', 'checkCircle'], ['rating', 'Rating', 'star'],
+].map(([id, label, icon]) => ({ id, label, icon }))
+export const typeLabel = id => ({ owner: 'Person', url: 'Link' }[id] || FIELD_TYPES.find(t => t.id === id)?.label || id)
+
+// Track record per field: decisions Raya made on it and how many were approved without an edit. Demo numbers.
+export const TRACK = {
+  'deal.StageName': { decisions: 18, unedited: 17 }, 'deal.Amount': { decisions: 7, unedited: 7 }, 'deal.CloseDate': { decisions: 22, unedited: 17 },
+  'deal.NextStep': { decisions: 31, unedited: 29 }, 'company.Industry': { decisions: 40, unedited: 39 }, 'company.NumberOfEmployees': { decisions: 12, unedited: 10 },
+  'company.raya.tier': { decisions: 9, unedited: 9 }, 'company.raya.fitScore': { decisions: 64, unedited: 61 }, 'company.raya.nextStep': { decisions: 14, unedited: 11 },
+  'person.Title': { decisions: 26, unedited: 25 }, 'person.AccountId': { decisions: 11, unedited: 11 }, 'person.raya.stance': { decisions: 15, unedited: 12 },
+  'person.MailingCity': { decisions: 48, unedited: 47 }, 'renewal.renewalDate': { decisions: 6, unedited: 6 }, 'renewal.health': { decisions: 13, unedited: 12 },
+}
+
+// A custom object, seeded so the list shows what one looks like. Renewals are first class.
+const RENEWALS = {
+  id: 'renewal', label: 'Renewals', one: 'Renewal', icon: 'refresh', custom: true, count: 9,
+  fields: [
+    { key: 'name', label: 'Name', type: 'text', primary: true, def: 'Company and contract year, for example Brightline Health 2027.', autonomy: 'off' },
+    { key: 'company', label: 'Company', type: 'relation', def: 'The customer that renews.', autonomy: 'off' },
+    { key: 'renewalDate', label: 'Renewal date', type: 'date', def: 'When does the current contract end? Take it from the signed order form only.', autonomy: 'suggest' },
+    { key: 'value', label: 'Contract value', type: 'currency', def: 'What is the yearly contract value in USD at renewal?', autonomy: 'suggest' },
+    { key: 'health', label: 'Health', type: 'select', def: 'Is this customer healthy? Green, Amber or Red, judged from usage and the last 2 meetings.', autonomy: 'suggest' },
+    { key: 'champion', label: 'Champion', type: 'person', def: 'Who argues for us inside the customer?', autonomy: 'suggest' },
+  ],
+}
+
+const PIPELINE = OPPORTUNITY_STAGES.filter(s => !s.IsClosed).map((s, i) => ({
+  id: 's' + i, name: s.MasterLabel, prob: s.DefaultProbability ?? [10, 20, 40, 60, 80][i] ?? 50,
+  rules: [[], ['Next step'], ['Amount', 'Close date'], ['Amount', 'Decision maker'], ['Decision maker', 'Close date']][i] || [],
+}))
+export const RULE_FIELDS = ['Amount', 'Close date', 'Next step', 'Decision maker', 'Champion', 'Success criteria', 'Paper process']
+
+export const CREATE_RULES = [['off', 'Off'], ['reply', 'When someone replies'], ['reach', 'When you reach out'], ['always', 'Always']]
+export const HISTORY = [30, 90, 180, 365, 730]
+export const RECORDING = [['external', 'External only'], ['all', 'All meetings'], ['off', 'Off']]
+
+// Demo API key, clearly fake. Never a real secret.
+export const fakeKey = () => 'raya_test_' + Array.from({ length: 24 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('')
+export const ROLES = [['admin', 'Admin', 'Read and write every object, settings included'], ['member', 'Member', 'Read and write records'], ['read', 'Read only', 'Read records, no writes']]
+export const EXPIRY = [['30', '30 days'], ['90', '90 days'], ['365', '1 year'], ['never', 'Never']]
+export const EVENTS = [['record.created', 'Record created'], ['record.updated', 'Record updated'], ['suggestion.approved', 'Suggestion approved'], ['deal.stage_changed', 'Deal stage changed']]
+export const MCP_URL = 'https://mcp.raya.ai/v1/workspace/demo'
+/* MCP tools (23 Oct 2026, after Rox Tether): [name, what it does, action, what it returns]. action follows channels.js: read, suggest and
+   draft work from any client; approve and send are Raya only and answer 403 CHANNEL_REQUIRED with a link. Results are handles (id + link),
+   not copies. propose_update carries read_at; a person's newer edit to the field answers 409 PRECONDITION_FAILED. */
+export const MCP_TOOLS = [
+  ['search_records', 'Find companies, people and deals', 'read', 'ids and links'],
+  ['get_record', 'Read 1 record with its history', 'read', 'record, read_at'],
+  ['context_sync', 'What changed since your last call', 'read', 'typed events, cursor'],
+  ['list_suggestions', 'See what waits in Approvals', 'read', 'ids and links'],
+  ['propose_update', 'Suggest a field change with a source', 'suggest', 'id and link, or 409'],
+  ['create_note', 'Draft a note on a record', 'draft', 'id and link'],
+  ['approve_suggestion', 'Approve a waiting change', 'approve', '403, link to Raya'],
+  ['send_email', 'Send an approved draft', 'send', '403, link to Raya'],
+]
+export const SNIPPETS = {
+  python: `pip install raya-sdk
+
+from raya import Raya
+raya = Raya(api_key="raya_test_...")
+
+deals = raya.deals.list(stage="Proposal")
+raya.suggestions.create(
+    object="deal", record_id=deals[0].id,
+    field="Amount", value=640000,
+    source="Call with Ines Duarte, 21 Oct",
+)  # waits in Approvals`,
+  typescript: `npm install @raya/sdk
+
+import { Raya } from "@raya/sdk"
+const raya = new Raya({ apiKey: "raya_test_..." })
+
+const deals = await raya.deals.list({ stage: "Proposal" })
+await raya.suggestions.create({
+  object: "deal", recordId: deals[0].id,
+  field: "Amount", value: 640000,
+  source: "Call with Ines Duarte, 21 Oct",
+}) // waits in Approvals`,
+  cli: `npm install -g @raya/cli
+raya login --key raya_test_...
+raya deals list --stage Proposal
+raya fields describe deal.StageName`,
+}
+
+const ago = (d, h = 0) => new Date(Date.now() - d * 864e5 - h * 3600e3).toISOString()
+
+const INITIAL = () => ({
+  objects: {},            // { [object]: { fields: [...] } } overrides for the 3 built-in objects, filled on first edit
+  customs: [RENEWALS],
+  backfills: [],
+  pipeline: PIPELINE,
+  mailboxes: [
+    { id: 'gmail', app: 'Gmail', address: 'ben@raya.ai', create: 'reach', history: 30, store: 'full', recording: 'external' },
+    { id: 'outlook', app: 'Outlook', address: 'ben@raya-ops.com', create: 'reply', history: 90, store: 'details', recording: 'off' },
+  ],
+  noTrack: ['gmail.com', 'outlook.com', 'yahoo.com', 'legal-counsel.com', 'hr.raya.ai'],
+  skipped: [
+    { id: 'k1', from: 'no-reply@docusign.net', name: 'DocuSign', rule: 'No-reply address', n: 14 },
+    { id: 'k2', from: 'news@saastr.com', name: 'SaaStr', rule: 'Newsletter (List-Unsubscribe header)', n: 22 },
+    { id: 'k3', from: 'notifications@github.com', name: 'GitHub', rule: 'Tool notification', n: 61 },
+    { id: 'k4', from: 'billing@stripe.com', name: 'Stripe', rule: 'Billing system', n: 6 },
+    { id: 'k5', from: 'marta@pellam.co', name: 'Marta Ruiz', rule: 'Bulk send to 40+ people', n: 3 },
+  ],
+  keys: [
+    { id: 'k1', name: 'Zapier', role: 'member', prefix: 'raya_test_7hq2', created: ago(40), lastUsed: ago(0, 2), expires: ago(-50) },
+    { id: 'k2', name: 'Warehouse sync', role: 'read', prefix: 'raya_test_m4xk', created: ago(90), lastUsed: ago(1, 5), expires: null },
+  ],
+  hooks: [
+    { id: 'h1', url: 'https://hooks.acme-ops.dev/raya', events: ['record.created', 'deal.stage_changed'], secret: 'whsec_test_9f2c4a7e1b', on: true },
+  ],
+  deliveries: [
+    { id: 'd1', event: 'deal.stage_changed', at: ago(0, 1), status: 200, ms: 182, body: 'Brightline Health, Renewal + upsell: Evaluation to Proposal' },
+    { id: 'd2', event: 'record.created', at: ago(0, 4), status: 500, ms: 3012, body: 'Person: Ines Duarte' },
+    { id: 'd3', event: 'record.created', at: ago(1, 2), status: 200, ms: 141, body: 'Company: Northstar Bio' },
+  ],
+  trash: [
+    { id: 't1', object: 'person', name: 'Dana Fields', by: 'Taylor Reed', at: ago(2) },
+    { id: 't2', object: 'deal', name: 'Quarry Labs, Pilot (old)', by: 'You', at: ago(6) },
+    { id: 't3', object: 'company', name: 'Orbit Systems (test)', by: 'Riley Parker', at: ago(21) },
+  ],
+  dups: [
+    { id: 'p1', object: 'person', key: 'Same email: priya.n@acme.com', a: { Name: 'Priya Natarajan', Title: 'VP Sales Operations', Company: 'Acme Corp', Phone: '' },
+      b: { Name: 'Priya N.', Title: 'VP Sales Ops', Company: 'Acme Corp', Phone: '+1 312 555 0148' } },
+    { id: 'p2', object: 'company', key: 'Same domain: northstarbio.com', a: { Name: 'Northstar Bio', Industry: 'Biotech', Employees: '420', Owner: 'Jordan Blake' },
+      b: { Name: 'Northstar Biosciences', Industry: 'Life sciences', Employees: '', Owner: 'Jordan Blake' } },
+  ],
+})
+
+let S = INITIAL()
+const subs = new Set()
+export const getCs = () => S
+export const setCs = fn => { S = typeof fn === 'function' ? fn(S) : { ...S, ...fn }; subs.forEach(f => f()) }
+const subscribe = cb => { subs.add(cb); return () => subs.delete(cb) }
+export const useCs = () => useSyncExternalStore(subscribe, getCs)

@@ -1,0 +1,15 @@
+/* Controls (24 Oct 2026, design system): the switch is a 32px control with its 22px track drawn inside, so the hit area is 32px
+   everywhere. Breadcrumb links are 32px tall. Loaded last (main.jsx). */
+/* Switch (docs/design-system.md, Controls): the button is the 22px pill (Neutral 300 off, Neutral 400 on hover, Green 800 on),
+   the 16px knob is the <i>, and ::after is the 38px hit area, so the pill stays small and the tap target does not. The focus ring is
+   the app's 1 ring (focus.css) around the pill. 24 Oct 2026: theme.css and styles.css had filled a 32px button under a separate track. */
+html .toggle, html .toggle:hover, html .toggle.on, html .toggle.on:hover, html .toggle:disabled { width: 36px; height: 22px; border: 0; border-radius: 999px; position: relative; flex: none; padding: 0; background: var(--p-neutral-300); transition: background .15s }
+html .toggle::before { content: none }
+html .toggle:hover { background: var(--p-neutral-400) }
+html .toggle.on, html .toggle.on:hover { background: var(--ds-pri) }
+html .toggle.on:hover { background: var(--ds-pri-hover) }
+html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--p-neutral-200); cursor: not-allowed }
+.toggle i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-1); transition: left .15s }
+.toggle.on i { left: 17px }
+.toggle::after { content: ''; position: absolute; inset: -8px -4px }
+.crm-breadcrumb .link-button { min-height: var(--ds-h); display: inline-flex; align-items: center }

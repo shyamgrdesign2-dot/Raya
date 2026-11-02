@@ -1,0 +1,28 @@
+/* Loops (22 Oct 2026, components/Loop.jsx). The bar sits on top of the chat; runs are split by a quiet 'Run n' line. */
+.loop-bar { display: flex; align-items: center; gap: 10px; max-width: 760px; width: calc(100% - 32px); margin: 12px auto 0; padding: 10px 12px; border: 1px solid var(--ds-callout-line); border-radius: 12px; background: var(--ds-callout) }
+.loop-bar.paused { border-color: var(--ds-line); background: #FFFFFF }
+.loop-bar.done { border-color: var(--ds-line); background: var(--ds-hover) }
+.loop-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--p-neutral-100); color: var(--ds-accent); --icon-size: var(--icon-lg) }
+.loop-bar.paused .loop-icon, .loop-bar.done .loop-icon { color: var(--p-neutral-600) }
+.loop-bar b { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--p-neutral-900) }
+.loop-subtitle { display: block; font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --fw-b: 500 }
+
+.loop-mark { display: flex; align-items: center; gap: 12px; margin: 20px 0 4px; color: var(--p-neutral-500); font-size: 12px; line-height: 16px; --icon-size: var(--icon-xs); --fw-b: 500 }
+.loop-mark::before, .loop-mark::after { content: ''; flex: 1; border-top: 1px solid var(--p-neutral-200) }
+.loop-mark span { display: inline-flex; align-items: center; gap: 6px }
+
+.loop-channel { margin-top: 8px; font-size: 14px; line-height: 20px; --icon-size: var(--icon-sm); --fw-b: 600 }
+.loop-channel.same { display: flex; align-items: center; gap: 6px; color: var(--p-neutral-600) }
+.loop-channel.new { padding: 10px 12px; border-radius: 12px; background: var(--ds-callout); border: 1px solid var(--ds-callout-line); color: var(--p-neutral-900) }
+.loop-channel.new b { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--p-neutral-900) } .loop-channel.new b .icon-glyph { color: var(--ds-accent) }
+.loop-channel.new ul { margin: 4px 0 0; padding-left: 20px }
+
+.loop-form { display: flex; flex-direction: column; gap: 6px }
+.loop-label { margin-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--p-neutral-900); --fw-b: 600 }
+.loop-label:first-child { margin-top: 0 }
+.loop-hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --fw-b: 500 }
+.loop-segment { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 2px; border-radius: 12px; background: var(--ds-hover) }
+.loop-segment button.on { background: #FFFFFF; color: var(--p-neutral-900); box-shadow: var(--shadow-1) }
+.loop-at { width: 120px } .loop-count { width: 72px } .loop-date { width: 160px }
+.loop-cost { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--p-neutral-600); --icon-size: var(--icon-sm); --fw-b: 500 }
+@media (max-width: 640px) { .loop-bar { flex-wrap: wrap } }

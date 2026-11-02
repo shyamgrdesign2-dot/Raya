@@ -1,0 +1,404 @@
+import { useEffect, useRef, useState } from 'react'
+import { SECTION_OF } from './SectionTabs'
+import { createPortal } from 'react-dom'
+import Icon from '../icons'
+import { DEFAULT_JOBS, JOBS, NAV, NEEDS, ROLES } from '../data'
+import { useStore } from '../store'
+import { Menu, Meter, Modal } from './ui'
+import Face, { FaceStack } from './Face'
+import { outcomeOf, threadsOf } from '../handoff'
+import { threadLine, threadMates } from '../handoff'
+import { TEAMMATE, routedMate, teamOf, teamPath } from '../teammates'
+import { RunCard, SuccessStrip } from './Outputs'
+import { BookedChips, DocAnswer, SlotsCard, TriageCard, UserLine } from './Assist'
+import { JourneyProposal } from './JourneySequence'
+import { SegmentProposal } from './SegmentCard'
+import { DemoButton, OutboundRunLive } from './OutboundRun'
+import { current, firstWin } from '../metrics'
+import { crmReq } from '../jobs'
+import { appFor, has } from '../connect'
+import { searchHint, searchKeys } from './GlobalSearch'
+import { Help, WhatsNew, markNewsSeen, newsUnseen } from './RailPanels'
+import PlanCard from './PlanCard'
+import { creditsOf, fmtCredits, planOf, withFrom } from '../billing'
+import { accountName, liveId } from '../model'
+import { InsightAnswer } from './Insights'
+import { RfpCard } from './RfpCard'
+import { SettingsNav } from './SettingsNav'
+import { NotificationsRow } from './ReviewTable'
+import { OBJECTS } from '../crm'
+import { SEED_VIEWS } from '../data/crmViews'
+import { activeRun, nowLine, runsOf, syncPct, syncing } from '../sync'
+import { SkillRunCard, SkillAskReply } from './SkillRun'
+import { RecentChats } from './RecentChats'
+import { LoopMark, LoopChanges } from './Loop'
+import { fmtSize } from '../uploads'
+import { guideOf } from '../guide'
+import { ReplyBar } from './ReplyBar'
+import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
+import { STEP_MS as RUN_STEP_MS } from '../jobs'
+import { Ring } from './Ring'
+
+/* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
+   them. Signal plays became a sequence's Start when tab. */
+export const navFor = state => NAV_ALL.filter(n => n !== '-')
+/* The nav, plus Plays (Proposed, 18 Oct 2026, after Rox GefvL2XtDEI) after Opportunities. RFP autofill and Files were here too:
+   RFP is now a job you ask Raya for in chat, and Files is a tab of Knowledge base, with Docs and Memory (18 Oct 2026). */
+// Customers is a tab of Accounts (components/SectionTabs.jsx). Plays replaced Journeys, Sequences and the Team-plan Plays (19 Oct 2026).
+const WORK_NAV = [
+]
+const NAV_ALL = (() => { const i = NAV.findIndex(n => n.id === 'opportunities'); return [...NAV.slice(0, i + 1), ...WORK_NAV, ...NAV.slice(i + 1)] })()
+
+export function Logo() {
+  return <span className="logo-box"><Icon name="spark" /></span>
+}
+
+/* Profile menu, as on Sarvam Indus: rail foot on desktop, top bar at 900px and below. Opens above the row. Real items first
+   (Settings, Plans and billing, Support, Report a problem), then the 'Prototype only' items, then Log out. Confirms are portalled to body so the rail's hover and stacking do not touch them. */
+// onNews and onHelp (22 Oct 2026): What's new and Help moved from the sidebar foot into this menu (Mothi). Without them (top bar on phones),
+// Help goes to Support and What's new is left out.
+export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
+  const { state, go, dispatch, notify, reset, signOut } = useStore()
+  const [confirm, setConfirm] = useState(null)
+  const g = guideOf(state)
+  const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
+  return (
+    <>
+      {/* Grouped (22 Oct 2026, Mothi: "too clumsy"): who you are on top, then account, then help, then prototype tools, then Log out.
+         1 line per row; extra detail sits on the right as meta, never as a 2nd line. Support lives inside Help. */}
+      <Menu align={align} width={260} items={[
+        { label: state.user.Name, sub: state.user.Email, lead: <span className="avatar user-menu-avatar">{state.user.Name[0]}</span>, onClick: () => go('/settings/profile') },
+        '-',
+        // Setup (Mothi, 22 Oct 2026: moved from the sidebar foot into this menu). Gone when every step is done.
+        ...(g.done < g.total ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
+        { label: 'Settings', icon: 'gear', onClick: () => go('/settings') },
+        { label: 'Plans and billing', icon: 'wallet', meta: `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
+        '-',
+        ...(onNews ? [{ label: "What's new", icon: 'news', meta: unseen ? 'New' : undefined, onClick: onNews }] : []),
+        { label: 'Help', icon: 'help', onClick: onHelp || (() => go('/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1)))) },
+        { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
+        ...(state.gettingStartedHidden ? [{ label: 'Show getting started', icon: 'checklist', onClick: () => { dispatch({ type: 'set', key: 'gettingStartedHidden', value: false }); go('/home') } }] : []),
+        '-',
+        { heading: 'Prototype only' },
+        { label: 'Start as new user', icon: 'refresh', onClick: () => setConfirm('fresh') },
+        { label: 'Switch to repeat user', icon: 'history', onClick: () => { reset('repeat'); go('/home'); notify('Repeat user loaded') } },
+        '-',
+        { label: 'Log out', icon: 'logout', danger: true, onClick: () => signOut() },
+]} trigger={({ toggle, open }) => (
+        <button className="user-button" onClick={toggle} aria-label={`${state.user.Name}, profile menu${unseen ? ', new updates' : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{state.user.Name[0]}{unseen && <i className="rail-new" aria-hidden="true" />}</span><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></button>
+      )} />
+      {confirm === 'fresh' && createPortal(
+        <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>
+          <p>This clears teammates, chats, drafts and connections in this browser. The activation log is kept.</p>
+        </Modal>, document.body)}
+    </>
+  )
+}
+
+// Status words on sidebar rows (19 Oct 2026): Working, Needs you, Paused. The sidebar Team section that also used them was removed 22 Oct 2026.
+const SideWord = ({ w }) => w ? <span className={'side-word ' + w.tone}>{w.text}</span> : null
+
+/* Sync card (25 Oct 2026, roadmap 24, after Clarify's "Syncing Gmail, imported N emails" card): while a connected app syncs, the
+   sidebar foot shows which app and how far along, on every page. Opens Home, where the full sync panel is. */
+function SideSync() {
+  const { state, go } = useStore()
+  if (!syncing(state)) return null
+  const run = activeRun(state) || runsOf(state).find(r => r.status !== 'done')
+  const pct = syncPct(state)
+  return <button className="side-sync" onClick={() => go('/home')} aria-label={`Syncing ${run?.app || ''}, ${pct}%`}><b>Syncing {run?.app}</b><span>{nowLine(run) || 'Starting'}</span><Meter value={pct} size="small" label="Sync progress" /></button>
+}
+
+/* Favorites (25 Oct 2026, roadmap 20, after Clarify's starred lists): views starred on a list page (Crm.jsx RecordIndex), 1 row each,
+   with the object's icon. Only once 1 exists. A renamed view shows its new name; a deleted one leaves (the page unpins it). */
+function FavViews() {
+  const { state, route, go } = useStore()
+  const pins = (state.favViews || []).map(p => ({ ...p, v: (state.crmViews?.[p.object] || SEED_VIEWS[p.object] || []).find(v => v.id === p.id) })).filter(p => p.v)
+  if (!pins.length) return null
+  const here = route.path + '?' + new URLSearchParams(route.query).toString()
+  return (
+    <section className="side-favorites" aria-label="Favorites">
+      <div className="recent-heading"><span>Favorites</span></div>
+      {pins.map(p => <button key={p.object + p.id} className={'nav-row' + (here === p.to ? ' on' : '')} aria-current={here === p.to ? 'page' : undefined} title={p.v.name} onClick={() => go(p.to)}><Icon name={OBJECTS[p.object].icon} /><span className="grow truncate">{p.v.name}</span></button>)}
+    </section>
+  )
+}
+
+/* Team threads in the sidebar (Proposed): only once 1 exists. 1 row per thread: stacked faces, its title, and a dot: blue pulsing
+   while they hand off, yellow while its outcome waits for your approval. The header opens the list, + starts a new one. */
+function SideThreads() {
+  const { state, route, go } = useStore()
+  const list = threadsOf(state)
+  if (!list.length) return null
+  return (
+    <>
+      <div className="recent-heading"><button className="team-heading-link" title="See every team thread" onClick={() => go('/team-thread')}>Team threads</button><button className="icon-button sm" aria-label="New team thread" title="New team thread" onClick={() => go('/team-thread/new')}><Icon name="plus" /></button></div>
+      <div className="side-agents">
+        {list.slice(0, 5).map(t => { const at = '/team-thread/' + t.id, on = route.path === at, wait = outcomeOf(state, t)?.waiting, line = threadLine(state, t); return (
+          <button key={t.id} className={'nav-row team-row team-thread-side' + (on ? ' on' : '')} onClick={() => go(at)} aria-current={on ? 'page' : undefined} title={`${t.title}, ${line}`}>
+            <FaceStack mates={threadMates(state, t)} size={20} max={2} dot={false} /><span className="grow truncate">{t.title}</span>
+            <SideWord w={t.status === 'working' ? { text: 'Working', tone: 'run' } : wait ? { text: 'Needs you', tone: 'need' } : null} />
+          </button>
+        ) })}
+      </div>
+    </>
+  )
+}
+
+/* Sidebar: title, search (App.jsx opens it), new chat (to Home, where every chat starts) and collapse, nav rows, Team, Recent chats (once there are any). */
+/* Settings back row (22 Oct 2026, after DevRev): in Settings the sidebar head is "‹ Settings", back to the page you came from
+   (Settings.jsx keeps it in sessionStorage), so the main menu is 1 click away. */
+function SettingsBack() {
+  const { go } = useStore()
+  const back = () => { let to = '/home'; try { to = sessionStorage.getItem('raya_settings_back') || '/home' } catch {} go(to) }
+  return <button className="side-back" onClick={back} aria-label="Back to the main menu"><Icon name="prev" />Settings</button>
+}
+
+/* Sidebar sections (22 Oct 2026): a divider, then the section's rows, each with its own icon. No header row (Mothi, 22 Oct 2026:
+   the Records and Automate labels came out). The label stays as the group's name for screen readers. */
+const NAV_SECTIONS = []
+function NavSection({ sec, items, row }) {
+  if (!items.length) return null
+  return (
+    <div className="nav-sec" role="group" aria-label={sec.label}>
+      {items.map(row)}
+    </div>
+  )
+}
+
+// The sidebar row a route lights (24 Oct 2026). Pages that moved under a row light that row; old links keep working.
+const ROW_OF = { meetings: 'accounts', accounts: 'accounts', contacts: 'accounts', opportunities: 'pipeline', pipeline: 'pipeline', automations: 'agents', skills: 'agents', team: 'agents', 'team-thread': 'agents', agents: 'agents', autofill: 'knowledge', knowledge: 'knowledge', settings: 'settings' }
+const navOf = route => { const p = route.parts[0]; if (p === 'crm') return route.parts[1] === 'deals' ? 'pipeline' : 'accounts'; return ROW_OF[p] || SECTION_OF[p] || p || 'home' }
+export function Sidebar({ collapsed, onCollapse, onSearch }) {
+  const { state, route, go } = useStore()
+  // A questionnaire's review table sits under Vault, where its file is.
+  // Sequences sit under Journeys in the sidebar (19 Oct 2026).
+  // A tab of a section (Customers) lights its section (SectionTabs.jsx SECTION_OF).
+  const cur = navOf(route)
+  // New user: only the core pages, the rest under 'Show more' (Vault and Preferences too). The page you are on always shows. Repeat user: everything.
+  const [more, setMore] = useState(false)
+  const pages = navFor(state)
+  const beginner = state.stage === 'new'
+  const shown = beginner && !more ? pages.filter(n => cur === n.id || n.core) : pages
+  const hidden = pages.length - shown.length
+  const row = n => <button key={n.id} className={'nav-row' + (n.id === 'home' ? ' nav-new' : '') + (cur === n.id ? ' on' : '')} aria-current={cur === n.id ? 'page' : undefined} title={collapsed ? n.label : undefined} onClick={() => go('/' + n.id)}><Icon name={n.icon} fill={cur === n.id} />{n.label}</button>
+  // Settings sits in the foot with the profile (18 Oct 2026), not in the nav.
+  const you = shown.filter(n => n.group === 'you' && n.id !== 'settings')
+  // Settings (18 Oct 2026, after Clay): the same sidebar shows the settings groups instead of the app nav.
+  const inSettings = cur === 'settings'
+  const [panel, setPanel] = useState(null)
+  const [unseen, setUnseen] = useState(newsUnseen)
+  const openNews = () => { setPanel('news'); markNewsSeen(); setUnseen(false) }
+  return (
+    <aside className={'side side-dark' + (collapsed ? ' mini' : '')} aria-label="Sidebar">
+      <div className="side-head">{inSettings ? <SettingsBack /> : <WorkspaceMenu />}<button className="icon-button side-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={onCollapse}><Icon name={collapsed ? 'sidebarOpen' : 'sidebar'} /></button></div>
+      <div className="side-scroll">
+      {inSettings ? <SettingsNav /> : <>
+      <nav className="nav">
+        <button className="nav-row side-search" onClick={onSearch} title={searchHint} aria-label="Search"><Icon name="search" /><span className="grow">Search</span><kbd>{searchKeys}</kbd></button>
+        {shown.filter(n => n.group !== 'you' && !n.section).map(n => n.id === 'home' ? <Frag key="home">{row(n)}<NotificationsRow collapsed={collapsed} /></Frag> : row(n))}
+        {NAV_SECTIONS.map(sec => <NavSection key={sec.id} sec={sec} items={shown.filter(n => n.group !== 'you' && n.section === sec.id)} row={row} />)}
+        {beginner && (hidden > 0 || more) && <button className="nav-row more-row" onClick={() => setMore(m => !m)}><Icon name={more ? 'up' : 'chev'} />{more ? 'Show less' : `Show ${hidden} more`}</button>}
+        {you.map(row)}
+      </nav>
+      {/* Team section removed from the sidebar (Mothi, 22 Oct 2026). Teammates stay reachable from #/agents, Home and search. */}
+      <FavViews />
+      <SideThreads />
+      <RecentChats />
+      </>}
+      </div>
+      {/* Foot (18 Oct 2026, 1 sidebar): What's new and Help, the plan, then the profile row, which opens Settings, billing and Log out. */}
+      <div className="side-foot">
+        {/* Settings, What's new and Help live in the profile menu (Mothi, 22 Oct 2026: "they are in Ben dropdown"). */}
+        <SideSync />
+        <PlanCard />
+        <div className="side-user"><UserMenu onNews={openNews} onHelp={() => setPanel('help')} unseen={unseen} /></div>
+      </div>
+      {panel === 'news' && <WhatsNew onClose={() => setPanel(null)} />}
+      {panel === 'help' && <Help onClose={() => setPanel(null)} onSearch={onSearch} />}
+    </aside>
+  )
+}
+
+/* Workspace switcher (18 Oct 2026), top of the sidebar. The prototype has 1 workspace, so the menu shows it ticked, then its settings,
+   invites and plan. No other workspace is listed or created. */
+
+function WorkspaceMenu() {
+  const { state, go } = useStore()
+  const name = (state.user.Name || 'Your').split(' ')[0] + "'s workspace", plan = planOf(state)
+  return (
+    <Menu width={248} items={[
+      { heading: 'Workspace' },
+      { label: name, sub: `${plan.name} plan`, check: true, onClick: () => go('/home') },
+      '-',
+      { label: 'Workspace settings', icon: 'gear', onClick: () => go('/settings') },
+      { label: 'Plans and billing', icon: 'wallet', onClick: () => go(withFrom('/settings/plans', 'workspace_menu')) },
+    ]} trigger={({ open, toggle }) => (
+      <button className="workspace-switcher-button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={`Workspace: ${name}`}>
+        <Logo /><span className="workspace-switcher-text"><b>Raya</b><small className="truncate">{name}</small></span><Icon name="chev" />
+      </button>
+    )} />
+  )
+}
+
+/* What Raya read in uploaded files (18 Oct 2026, uploads.js summarize): 1 card per file, its facts, and a preview of what it read. */
+function FilesReply({ m }) {
+  return (
+    <div className="stack8 mt8">{m.files.map(f => (
+      <div key={f.id} className="card file-result-card">
+        <div className="row gap8"><Icon name="file" /><b className="grow truncate">{f.name}</b><small className="muted nowrap">{typeof f.size === 'number' ? fmtSize(f.size) : ''}</small><span className={'chip' + (f.readable ? ' confidence' : '')}>{f.readable ? 'Read' : 'Not read'}</span></div>
+        {f.lines.map(l => <p key={l} className="small">{l}</p>)}
+        {f.head && <div className="plays-scroll file-result-table" tabIndex={0} role="region" aria-label={`First rows of ${f.name}`}><table className="autofill-table"><thead><tr>{f.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{f.rows.map((r, i) => <tr key={i}>{f.head.map((_, j) => <td key={j}>{r[j] || ''}</td>)}</tr>)}</tbody></table></div>}
+        {f.preview?.length > 0 && <pre className="file-result-preformatted">{f.preview.join('\n')}</pre>}
+      </div>
+    ))}</div>
+  )
+}
+
+/* Chat thread. A job run renders as a RunCard, an outbound run as OutboundRunLive; the success strip sits under the output that earned this run's first win.
+   Routed replies (Proposed): 'pick' asks for a company, 'jobs' lists what Raya can run, 'connect' asks for the 1 app a job needs. */
+export function Thread({ chat }) {
+  const { state, go } = useStore()
+  const end = useRef()
+  // Events logged before the data model change keep their old message ids: liveId maps them to today's.
+  const win = firstWin(current(state.analytics)), winMsg = liveId(state, 'message', win?.msgId)
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [chat.messages.length, chat.pending])
+  // Chief of Staff routes it (Proposed, 18 Oct 2026): 1 chip above the first reply that ran a teammate's job.
+  const routed = chat.messages.find(m => routedMate(m))
+  // The last Raya reply always shows its actions; earlier ones show them on hover.
+  const lastAi = [...chat.messages].reverse().find(m => m.role !== 'user' && m.kind !== 'loopMark')
+  // Topic chips (23 Oct 2026, after Claude Duet): the first Raya message after each ask carries what the group is about, with its state.
+  const topicOf = m => { const i = chat.messages.indexOf(m), prev = chat.messages[i - 1]; if (!prev || prev.role !== 'user') return null
+    const t = prev.text || chat.title; return t.length > 48 ? t.slice(0, 46) + '…' : t }
+  const runState = m => { const k = m.result?.steps?.length || 0, t = Date.now() - Date.parse(m.startedAt || 0); return k && t < k * RUN_STEP_MS ? 'working' : 'done' }
+  return (
+    <div className="thread-col">
+      {chat.messages.map(m => m.role === 'user' ? <UserLine key={m.id} m={m} /> : <Frag key={m.id}>{routed === m && <RouteChip chat={chat} mate={routedMate(m)} />}{m.kind === 'loopMark' ? <LoopMark m={m} /> : m.kind === 'run' ? (
+        <div key={m.id} className="answer run-answer">
+          {topicOf(m) && <TopicChip label={topicOf(m)} state={runState(m)} />}
+          <RunCard chat={chat} m={m} />
+          {win && winMsg === m.id && <SuccessStrip ev={win} />}
+          <ReplyBar chat={chat} m={m} last={m === lastAi} extra={m.result?.title} />
+        </div>
+      ) : m.kind === 'outbound' ? (
+        <div key={m.id} className="answer run-answer">
+          <OutboundRunLive chat={chat} m={m} />
+          {win && winMsg === m.id && <SuccessStrip ev={win} />}
+          <ReplyBar chat={chat} m={m} last={m === lastAi} />
+        </div>
+      ) : (
+        <div key={m.id} className="answer">
+          {/* Elapsed time (Proposed, 18 Oct 2026, after Rox's "Thought for 36s", UMiPGZ15ALg @ 0:56). Home replies land after a fixed 1100 ms
+             (store.jsx), so this is the prototype's pace, not a model's time. */}
+          {topicOf(m) && <TopicChip label={topicOf(m)} state="done" />}
+          {/* Short bubbles that land 1 after another (Claude Duet). Lines join as the last bubble. */}
+          {m.text ? <Bubbles text={m.text} fresh={isFresh(m)}>{m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}</Bubbles>
+            : m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}
+          {m.kind === 'triage' && <TriageCard chat={chat} m={m} />}
+          {m.kind === 'insight' && <InsightAnswer chat={chat} m={m} />}
+          {m.kind === 'rfp' && <RfpCard m={m} />}
+          {m.kind === 'files' && <FilesReply m={m} />}
+          {m.kind === 'slots' && <SlotsCard chat={chat} m={m} />}
+          {m.kind === 'booked' && <BookedChips chat={chat} m={m} />}
+          {m.kind === 'doc' && <DocAnswer m={m} />}
+          {m.kind === 'journeyProposal' && <JourneyProposal chat={chat} m={m} />}
+          {m.kind === 'segmentProposal' && <SegmentProposal chat={chat} m={m} />}
+          {m.kind === 'pick' && <PickReply chat={chat} m={m} />}
+          {m.kind === 'skillRun' && <SkillRunCard m={m} />}
+          {m.loopRun && <LoopChanges m={m} />}
+          {m.kind === 'skillAsk' && <SkillAskReply chat={chat} m={m} />}
+          {m.kind === 'jobs' && <JobsReply chat={chat} />}
+          {m.kind === 'connect' && <ConnectReply chat={chat} m={m} />}
+          {m.card?.kind === 'outbound' && (
+            <div className="plan-card">
+              <div className="row gap8 faint small"><Face teammate={TEAMMATE.sachin} size={24} dot={false} />Outbound Prospector · Outbound</div>
+              <b>{m.card.title}</b>
+              <p className="muted small clamp2">{m.card.desc}</p>
+              {/* Start Prospecting stays primary: its prospects follow this prompt, the RevOps demo run would not. */}
+              <div className="row gap8 wrap">
+                <button className="btn primary sm" onClick={() => go('/agents/new/outbound?p=' + encodeURIComponent(m.card.prompt))}>Start Prospecting</button>
+                <DemoButton from="chat" className="btn sm" />
+              </div>
+            </div>
+          )}
+          {m.link && <button className="btn sm" onClick={() => go(m.link.to)}>{m.link.label}<Icon name="right" /></button>}
+          <ReplyBar chat={chat} m={m} last={m === lastAi} />
+          {m === lastAi && <QuickReplies chat={chat} m={m} />}
+        </div>
+      )}</Frag>)}
+      {/* Thinking, then the scaffold of the answer (Claude Duet): replaces the 1 grey dot. */}
+      {chat.pending && <PendingReply chat={chat} />}
+      <div ref={end} />
+    </div>
+  )
+}
+
+const Frag = ({ children }) => <>{children}</>
+
+/* 'Chief of Staff sent this to Outbound Prospector': both faces, and Switch to hand the same ask to another teammate on your team (their chat). */
+function RouteChip({ chat, mate }) {
+  const { state, go, teammateAsk } = useStore()
+  const ask = chat.messages.find(m => m.role === 'user')?.text || ''
+  const others = teamOf(state).map(x => x.t).filter(t => t.id !== mate.id)
+  const vad = TEAMMATE.vad
+  return (
+    <div className="route-chip" role="note" aria-label={`Chief of Staff sent this to ${mate.name}`}>
+      <FaceStack mates={[{ t: vad }, { t: mate }]} size={20} dot={false} label={`Chief of Staff and ${mate.name}`} />
+      <span>Chief of Staff sent this to <b>{mate.name}</b></span>
+      {others.length > 0 && <Menu align="left" width={220} items={others.map(t => ({ label: t.name, lead: <Face teammate={t} size={20} dot={false} />, sub: t.role, onClick: () => { teammateAsk(t.id, ask); go(teamPath(t.id)) } }))}
+        trigger={({ toggle, open }) => <button className="link-button route-switch" onClick={toggle} aria-haspopup="menu" aria-expanded={open}>Switch<Icon name="chev" /></button>} />}
+    </div>
+  )
+}
+
+/* 'Which company?': each chip runs the job on that account in this chat. */
+function PickReply({ chat, m }) {
+  const { dispatch, runJob } = useStore()
+  const pick = id => { dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { pickedId: id } }); runJob(m.jobId, { whatId: id }, { chatId: chat.id, say: accountName(id) }) }
+  return <div className="chat-chips">{(m.whatIds || []).map(id => <button key={id} className={'btn' + (m.pickedId === id ? ' primary' : '')} onClick={() => pick(id)}><span className="favicon">{accountName(id)[0]}</span>{accountName(id)}</button>)}</div>
+}
+
+/* No job matched: the jobs Raya can run, in the user's role order. A company job asks for its company:
+   a new user goes to that job card on Home, a repeat user (no job cards on Home) gets the question here. */
+function JobsReply({ chat }) {
+  const { state, go, send, runJob } = useStore()
+  const order = ROLES.find(r => r.id === state.role)?.jobs || DEFAULT_JOBS
+  const crm = has(state, 'crm')
+  const run = j => {
+    if (j.input) return state.stage === 'new' ? go('/home?job=' + j.id) : send(j.title, chat.id, { job: j.id })
+    runJob(j.id, j.id === 'pipeline_risk' ? { source: crm ? 'crm' : 'sample' } : {}, { chatId: chat.id, say: j.title })
+  }
+  return <div className="chat-chips">{order.map(id => JOBS.find(j => j.id === id)).filter(Boolean).map(j => (
+    <button key={j.id} className="btn" onClick={() => run(j)}><Icon name={j.icon} />{j.title}{j.id === 'pipeline_risk' && !crm && <span className="faint">· sample deals</span>}</button>
+  ))}</div>
+}
+
+/* A job needs an app the user has not connected. Once it is connected, the button runs the job instead.
+   The morning brief asks for a CRM too (m.brief): its connect opens the brief, and so does the button once connected. */
+function ConnectReply({ chat, m }) {
+  const { state, go, runJob, openConnect, send } = useStore()
+  const label = NEEDS[m.need].label, on = has(state, m.need)
+  // An assistant job (store.jsx assist) asks for its app, then runs the same line again in this chat once it is connected.
+  if (m.retry) return (
+    <div className="chat-chips">
+      {on ? <button className="btn primary" disabled={chat.pending} onClick={() => send(m.retry.text, chat.id)}><Icon name="refresh" />{m.retry.label}</button>
+        : <button className="btn primary" onClick={() => openConnect({ need: m.need, reason: m.text, doneLabel: m.retry.label, onDone: () => send(m.retry.text, chat.id) })}>Connect {m.need === 'docs' ? 'Google Workspace' : label}</button>}
+    </div>
+  )
+  if (m.brief) return (
+    <div className="chat-chips">
+      {on ? <button className="btn primary" onClick={() => go('/brief')}><Icon name="brief" />Open brief</button>
+        : <button className="btn primary" onClick={() => openConnect({ need: 'crm', reason: 'Connect your CRM so Raya can prepare your morning brief.', job: 'brief', doneLabel: 'Open my brief', onDone: () => go('/brief') })}>Connect {label}</button>}
+    </div>
+  )
+  const connect = () => m.need === 'crm' ? openConnect(crmReq(runJob, chat.id))
+    : openConnect({ need: m.need, reason: `Connect your ${label.toLowerCase()} so Raya can prep your meetings.` })
+  return (
+    <div className="chat-chips">
+      {on ? (m.need === 'crm'
+        ? <button className="btn primary" onClick={() => runJob('pipeline_risk', { source: 'crm' }, { chatId: chat.id, say: `Check my ${appFor(state, 'crm')} deals` })}><Icon name="flag" />Check my {appFor(state, 'crm')} deals</button>
+        : null)
+        : <button className="btn primary" onClick={connect}>Connect {label}</button>}
+      {m.alt && <button className="btn" onClick={() => runJob(m.alt.jobId, m.alt.input, { chatId: chat.id, say: m.alt.label })}>{m.alt.label}</button>}
+    </div>
+  )
+}

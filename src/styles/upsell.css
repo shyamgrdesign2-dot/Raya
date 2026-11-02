@@ -1,0 +1,20 @@
+/* The upsell strategy brief (Proposed, 18 Oct 2026, lzdEAqML-u8 @ 0:37.1 to 0:51.5). */
+.upsell-brief { gap: 14px }
+.upsell-gate { padding: 8px 12px; border-radius: 10px; font-size: var(--fs-small); line-height: 20px; --icon-size: var(--icon-lg); --fw-b: 600 }
+.upsell-gate.pass { background: var(--done-bg); color: var(--done) } .upsell-gate.pass span { color: var(--ink) }
+.upsell-gate.stop { background: var(--human-bg); color: var(--warn) } .upsell-gate.stop span { color: var(--ink) }
+.upsell-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.upsell-heading { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-small); line-height: 20px; font-weight: var(--fw-medium); --fw-b: 600 }
+.upsell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.upsell-list li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 12px; position: relative; overflow-wrap: anywhere }
+.upsell-list li::before { content: ''; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint) }
+.upsell-gap > span:first-child, span.upsell-gap { color: var(--warn) }
+li.upsell-gap::before { background: var(--warn) }
+.upsell-phases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.upsell-phase { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.upsell-objection b { font-weight: var(--fw-semibold) }
+.upsell-points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px }
+.upsell-points li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere }
+.upsell-ask { margin: 0; padding: 10px 12px; border-left: 3px solid var(--run); background: var(--run-bg); border-radius: 0 10px 10px 0; font-size: var(--fs-small); line-height: 20px; --fw-b: 600 }
+.upsell-review { font-size: var(--fs-caption); line-height: 16px; color: var(--muted); --icon-size: var(--icon-sm); margin: 0; --fw-b: 500 }
+@media (max-width: 600px) { .upsell-phases { grid-template-columns: 1fr } }

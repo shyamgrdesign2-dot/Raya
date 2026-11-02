@@ -1,0 +1,33 @@
+/* RFP autofill (Proposed, 18 Oct 2026, 82KLSJ1IlEQ). Grey for AI work, blue for human review, green for done. */
+.mb12 { margin-bottom: 12px }
+
+.autofill-status { margin: 4px 0; --icon-size: var(--icon-sm) } .autofill-status.reviewing { background: var(--run-bg); color: var(--run) } .autofill-status.completed { background: var(--done-bg); color: var(--done) }
+.autofill-table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.autofill-table th, .autofill-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle }
+.autofill-table th { font-size: var(--fs-caption); color: var(--muted); font-weight: var(--fw-medium); white-space: nowrap; --fw-b: 500; line-height: var(--lh-caption) }
+.autofill-table tr:last-child td { border-bottom: 0 } .autofill-table b { font-weight: var(--fw-medium) }
+
+.autofill-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 8px }
+.autofill-prog { display: flex; flex-direction: column; gap: 4px; width: 200px; max-width: 100% }
+.autofill-search { margin-left: auto; min-width: 200px; width: 280px }
+.autofill-questions { display: flex; flex-direction: column; gap: 12px; max-width: 880px }
+.autofill-question { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); min-width: 0 }
+.autofill-question.approved { border-color: var(--green-bg) } .autofill-question.pending { background: var(--card-soft) }
+.autofill-question-text { font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
+.autofill-approval { flex: none; white-space: nowrap }
+.autofill-conf.high { background: var(--done-bg); color: var(--done) } .autofill-conf.medium { background: var(--run-bg); color: var(--run) }
+.autofill-conf.low { background: var(--red-bg); color: var(--red) } .autofill-conf.human { background: var(--ink); color: var(--on-ink, #fff) }
+.autofill-src { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); font-size: var(--fs-caption); font-weight: var(--fw-medium); display: grid; place-items: center; flex: none; --fw-b: 500; line-height: var(--lh-caption) }
+.autofill-src:hover { background: var(--hover) } .autofill-src.on { background: var(--ink); color: var(--on-ink, #fff); border-color: var(--ink) }
+.autofill-quote { border-left: 3px solid var(--line-strong); padding: 4px 12px; color: var(--text); margin: 0 }
+.autofill-response { background: var(--card-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px }
+.autofill-response p { font-size: var(--fs-small); white-space: pre-wrap; --fw-b: 600; line-height: var(--lh-small) }
+.autofill-question-foot { align-items: center }
+.autofill-comment-box { display: flex; flex-direction: column; gap: 8px; width: 100%; position: relative; align-items: flex-end }
+.autofill-mention { position: absolute; bottom: 100%; left: 0; margin-bottom: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop); padding: 4px; display: flex; flex-direction: column; min-width: 200px; z-index: var(--z-2) }
+.autofill-mention button { text-align: left; padding: 8px 10px; border-radius: 8px; font-size: var(--fs-small); min-height: 36px; --fw-b: 600; line-height: var(--lh-small) } .autofill-mention button:hover, .autofill-mention button:focus-visible { background: var(--hover) }
+.autofill-comments { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 12px }
+.autofill-comments p { font-size: var(--fs-small); margin-top: 2px; white-space: pre-wrap; --fw-b: 600; line-height: var(--lh-small) } .autofill-at { color: var(--run); font-weight: var(--fw-semibold) }
+@media (max-width: 640px) {
+  .autofill-search { margin-left: 0; width: 100%; min-width: 0 } .autofill-prog { width: calc(50% - 8px) }
+}

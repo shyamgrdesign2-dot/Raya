@@ -1,0 +1,447 @@
+import { Children, isValidElement, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import Icon from '../icons'
+import { LOGOS } from '../logos.generated'
+import { COMMANDS } from '../assist'
+// The composer's + menu (Proposed, 18 Oct 2026, QcB8AyMTFzg @ 12.75s): Add files, Saved prompts, Skills.
+import { FileChips, PlusMenu } from './ComposerPlus'
+import { MAX_FILES, fileMeta, readUpload } from '../uploads'
+
+function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+
+// A media query's live value. The listener goes on unmount. Used by #/demo and the chat calendar card.
+/* A chat's composer area (.chat-foot) publishes its height as --foot-h on <html> while it is on screen, with .has-foot.
+   The thread pads its end by it (the last line is never under the composer) and toasts sit above it. onResize(oldH, newH). */
+export function useFootSpace(ref, onResize) {
+  const cb = useRef(onResize); cb.current = onResize
+  useEffect(() => {
+    const el = ref.current, root = document.documentElement
+    if (!el) return
+    let h = 0
+    // --foot-top: from the bottom of the window to the composer area's top edge, for toasts (the app shell may inset the chat).
+    const set = () => {
+      const b = el.getBoundingClientRect(), k = Math.ceil(b.height)
+      root.style.setProperty('--foot-top', Math.ceil(window.innerHeight - b.top) + 'px')
+      if (k === h) return
+      const old = h; h = k; root.style.setProperty('--foot-h', k + 'px'); cb.current?.(old, k)
+    }
+    root.classList.add('has-foot'); set()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null
+    ro?.observe(el); window.addEventListener('resize', set)
+    return () => { ro?.disconnect(); window.removeEventListener('resize', set); root.classList.remove('has-foot'); root.style.removeProperty('--foot-h'); root.style.removeProperty('--foot-top') }
+  }, [ref])
+}
+
+export function useMedia(query) {
+  const read = () => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches
+  const [on, setOn] = useState(read)
+  useEffect(() => {
+    const m = window.matchMedia?.(query)
+    if (!m) return
+    const f = () => setOn(m.matches)
+    f()
+    if (m.addEventListener) { m.addEventListener('change', f); return () => m.removeEventListener('change', f) }
+    m.addListener(f)
+    return () => m.removeListener(f)
+  }, [query])
+  return on
+}
+
+// label: the dialog's name when title is not plain text (a title built from Dots and a name).
+/* Dialog focus (WCAG 2.1.2, 2.4.3): on open, focus moves into the dialog (its first field or button, else the dialog); Tab and
+   Shift+Tab wrap inside it; on close, focus goes back to what opened it, when that is still on the page. */
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+export function useDialogFocus(ref, active = true) {
+  // The opener survives StrictMode's second effect run, which starts with focus already inside the dialog.
+  const opener = useRef(null)
+  if (opener.current == null && active && typeof document !== 'undefined') opener.current = document.activeElement
+  useEffect(() => {
+    if (!active) return
+    const from = opener.current, box = ref.current
+    if (!box) return
+    const items = () => [...box.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null || el === document.activeElement)
+    if (!box.contains(document.activeElement)) { const list = items(), pick = list.find(el => !el.matches('[aria-label="Close"]')) || list[0]; (pick || box).focus({ preventScroll: true }) }
+    const trap = e => {
+      if (e.key !== 'Tab' || !box.isConnected) return
+      const list = items(); if (!list.length) { e.preventDefault(); return }
+      const first = list[0], last = list[list.length - 1]
+      if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) { e.preventDefault(); first.focus() }
+    }
+    box.addEventListener('keydown', trap)
+    return () => { box.removeEventListener('keydown', trap); // Restore only once the dialog is really gone (StrictMode re-runs effects on a live dialog), and only if focus is lost or still inside.
+      if (from && from !== document.body) requestAnimationFrame(() => { if (!box.isConnected && from.isConnected && (document.activeElement === document.body || !document.activeElement)) from.focus?.({ preventScroll: true }) }) }
+  }, [active])
+}
+
+/* size: small (440px), medium (520px, the default) or large (640px). On a phone every size is the screen less a 16px margin. */
+export function Modal({ title, label, onClose, children, size = 'medium', foot }) {
+  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
+  const box = useRef()
+  useDialogFocus(box)
+  // A portal to <body>: a modal opened inside a side panel (the deal record's Close) sits above the panel, not under its stacking context.
+  return createPortal(
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)}>
+        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+        <div className="modal-body">{children}</div>
+        {foot && <div className="modal-foot">{foot}</div>}
+      </div>
+    </div>, document.body)
+}
+
+/* Blast radius (Proposed, 18 Oct 2026, after Rox's 'This will add 18204 accounts', mKk4glxynss @ 1:28). Before a bulk action that acts
+   at once, 1 dialog states what happens in numbers, then Back or the action. lines: [{ text, sub?, tone? ('skip' | 'warn') }].
+   danger: the action button is red (delete). Nothing happens until the action is clicked. */
+export function BlastConfirm({ title, lines, label, danger, onConfirm, onClose }) {
+  return (
+    <Modal title={title} onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Back</button>
+      <button className={'btn ' + (danger ? 'danger fill' : 'primary')} onClick={() => { onConfirm(); onClose() }}>{label}</button></>}>
+      <ul className="blast">{lines.filter(Boolean).map((l, i) => <li key={i} className={l.tone ? 'blast-' + l.tone : ''}><b>{l.text}</b>{l.sub && <small className="muted">{l.sub}</small>}</li>)}</ul>
+    </Modal>
+  )
+}
+
+/* Popover menu. items: [{label, icon, lead, sub, danger, onClick}] or '-'. lead: a node in place of the icon (a teammate's face). head: an optional line above the items that is not a button.
+   Placement (fixed 15 Oct 2026): the menu renders in a portal on <body> at position: fixed, measured from the trigger every frame while
+   open. So no scrolling or rounded container clips it, it follows the trigger on scroll and while the rail widens, it opens upward when
+   there is no room below, and it shifts sideways to stay 8px inside the viewport. align: 'left' or 'right' (which trigger edge it lines
+   up with); add ' up' to prefer opening upward. The wrap gets .open while open: CSS that reacts to an open menu uses .menu-wrap.open.
+   Keyboard, as a menu button: opening focuses the ticked item (else the first), Up, Down, Home and End move, Tab closes,
+   Esc and a pick put focus back on the trigger (the wrap's first child) when it was inside the menu. */
+const GAP = 6, EDGE = 8
+function placeMenu(trigger, menu, align, width, fit) {
+  const r = trigger.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight
+  // fit: a dropdown list is at least as wide as the field it opens from (Select).
+  const w = Math.min(fit ? Math.max(width, r.width) : width, vw - EDGE * 2), h = menu ? menu.scrollHeight : 0
+  const left = Math.max(EDGE, Math.min(align.includes('right') ? r.right - w : r.left, vw - w - EDGE))
+  const below = vh - r.bottom - GAP - EDGE, above = r.top - GAP - EDGE
+  const up = align.includes('up') ? above >= Math.min(h, 160) || above > below : h > below && above > below
+  const room = Math.max(120, Math.min(520, up ? above : below)) // 520 (was 360): long menus fit without squeezing rows
+  // Runtime geometry only, as variables that .menu reads (styles/system.css). No CSS property is set inline.
+  return { '--menu-left': left + 'px', '--menu-width': w + 'px', '--menu-max-height': room + 'px',
+    '--menu-top': up ? 'auto' : r.bottom + GAP + 'px', '--menu-bottom': up ? vh - r.top + GAP + 'px' : 'auto' }
+}
+/* Select (18 Oct 2026): the 1 dropdown. A drop-in for <select>: same <option> children, same value, same onChange(e) with
+   e.target.value, so every call site keeps its handler. It opens the app's own Menu (placed, keyboard, Escape, a tick on the
+   pick) instead of the browser's list, so every dropdown looks and behaves the same. className styles the trigger as before
+   ('input select', 'pill-select', 'files-sort'). prefix: a muted word before the value ('Show', 'From'). */
+const textOf = n => n == null || n === false ? '' : typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(textOf).join('') : isValidElement(n) ? textOf(n.props.children) : ''
+const optionsOf = children => {
+  const out = []
+  const walk = c => Children.forEach(c, ch => { if (!isValidElement(ch)) return; if (ch.type === 'option') { const label = textOf(ch.props.children); out.push({ value: String(ch.props.value ?? label), label, disabled: !!ch.props.disabled }) } else walk(ch.props.children) })
+  walk(children)
+  return out
+}
+export function Select({ value, onChange, children, className = '', disabled, title, prefix, align = 'left', id, ...rest }) {
+  const opts = optionsOf(children)
+  const cur = opts.find(o => o.value === String(value ?? '')) || opts[0]
+  const label = rest['aria-label']
+  const width = Math.min(320, Math.max(180, ...opts.map(o => o.label.length * 8 + 56)))
+  const pick = v => { if (v === cur?.value) return; onChange?.({ target: { value: v }, currentTarget: { value: v } }) }
+  return (
+    <Menu align={align} width={width} fit items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, onClick: o.disabled ? undefined : () => pick(o.value) }))}
+      trigger={({ open, toggle }) => (
+        <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || ''}` : undefined}
+          title={title} disabled={disabled} onClick={toggle} onKeyDown={e => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) { e.preventDefault(); toggle() } }}>
+          {prefix && <span className="select-preformatted">{prefix}</span>}<span className="select-value">{cur?.label || 'Select'}</span><Icon name="chev" />
+        </button>
+      )} />
+  )
+}
+
+export function Menu({ trigger, items, align = 'left', width = 220, head, fit }) {
+  const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState(null)
+  const ref = useRef(), box = useRef()
+  const opts = () => [...(box.current?.querySelectorAll('.menu-item') || [])]
+  const close = () => { const inside = box.current?.contains(document.activeElement); setOpen(false); if (inside) ref.current?.firstElementChild?.focus?.() }
+  // Follow the trigger while open: scrolling, resizing and the rail's width transition all move it. Only a real change re-renders.
+  useEffect(() => {
+    if (!open) { setPos(null); return }
+    let raf, last = ''
+    const tick = () => {
+      const t = ref.current?.firstElementChild
+      if (t) { const p = placeMenu(t, box.current, align, width, fit), k = JSON.stringify(p); if (k !== last) { last = k; setPos(p) } }
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [open, align, width, fit])
+  // Focus once the menu is placed (focusing it off-screen would scroll the page).
+  useEffect(() => {
+    if (!open || !pos || box.current?.contains(document.activeElement)) return
+    const its = opts(); (its.find(b => b.classList.contains('on')) || its[0])?.focus({ preventScroll: true })
+  }, [open, !!pos])
+  useEffect(() => {
+    if (!open) return
+    const off = e => { if (!ref.current?.contains(e.target) && !box.current?.contains(e.target)) setOpen(false) }
+    const k = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } }
+    document.addEventListener('mousedown', off); document.addEventListener('touchstart', off, { passive: true }); window.addEventListener('keydown', k, true)
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); window.removeEventListener('keydown', k, true) }
+  }, [open])
+  const onKey = e => {
+    const its = opts(), n = its.length, i = its.indexOf(document.activeElement), down = e.key === 'ArrowDown'
+    if (e.key === 'Tab') { setOpen(false); return }
+    // key: a letter that runs the item while the menu is open (shown as meta, as in Claude's chat menu).
+    const hit = !e.metaKey && !e.ctrlKey && !e.altKey && items.find(it => it?.key && it.key === e.key.toLowerCase())
+    if (hit) { e.preventDefault(); close(); hit.onClick(); return }
+    if (!n) return
+    if (down || e.key === 'ArrowUp') { e.preventDefault(); its[i < 0 ? (down ? 0 : n - 1) : (i + (down ? 1 : n - 1)) % n].focus() }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); its[e.key === 'Home' ? 0 : n - 1].focus() }
+  }
+  return (
+    <span className={'menu-wrap' + (open ? ' open' : '')} ref={ref}>
+      {trigger({ open, toggle: () => setOpen(o => !o) })}
+      {open && createPortal(
+        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={box} onKeyDown={onKey}
+          style={pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }}>
+          {head && <div className="menu-head row gap8">{head}</div>}
+          {/* { heading }: a small group label, not a button (the keyboard skips it). */}
+          {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
+            // check (true/false): a pick-1 list, the tick column is kept so labels line up. meta: a muted count on the right.
+            <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} onClick={() => { close(); it.onClick?.() }}>
+              {it.check !== undefined ? <span className="menu-check">{it.check && <Icon name="check" />}</span> : it.lead || (it.icon && <Icon name={it.icon} />)}
+              <span className="grow">{it.label}{it.sub && <small>{it.sub}</small>}</span>
+              {it.meta != null && <span className="menu-meta">{it.meta}</span>}
+            </button>
+          ))}
+        </div>, document.body)}
+    </span>
+  )
+}
+
+/* The more menu (Proposed, 15 Oct 2026): every row, card and header shows at most 1 visible action; the rest sit here, behind ⋯.
+   ☰ is only the mobile nav. label names what the menu is for ('Outbound Prospector: more actions'). A keyboard-accessible Menu. */
+export function MoreMenu({ items, label = 'More actions', align = 'right', width = 220, size, onOpen }) {
+  return <Menu align={align} width={width} items={items} trigger={({ open, toggle }) => (
+    <button className={'icon-button act-more' + (size === 'sm' ? ' sm' : '')} aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open}
+      onClick={e => { e.stopPropagation(); onOpen?.(); toggle() }} onKeyDown={e => e.stopPropagation()}><Icon name="dotsH" /></button>)} />
+}
+
+export function Tabs({ tabs, value, onChange, className = '' }) {
+  return (
+    <div className={'tabs ' + className} role="tablist">
+      {tabs.map(t => { const id = t.id ?? t, label = t.label ?? t; return (
+        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{label}{t.count != null && <span className="tab-count">{t.count}</span>}</button>
+      ) })}
+    </div>
+  )
+}
+
+export function Toggle({ on, onChange, label }) {
+  return <button role="switch" aria-checked={on} aria-label={label} className={'toggle' + (on ? ' on' : '')} onClick={onChange}><i /></button>
+}
+
+/* 1 letter, the first name's first letter (19 Oct 2026): 2 letters spilled out of small circles.
+   The tone is 1 of 6 badge pairs from the palette (styles/ui-identity.css), picked by the name, so a person keeps their colour
+   and every pair passes AA by construction (23 Oct 2026, was 6 hex colours outside the palette). */
+export function Avatar({ name }) {
+  const ini = (String(name || '').trim()[0] || '?').toUpperCase()
+  return <span className={'avatar avatar-tone-' + (hash(String(name || '')) % 6 + 1)}>{ini}</span>
+}
+
+/* Real brand mark from logos.generated.js (npm run logos). size picks a class (styles/ui-identity.css) that sets the tile and its
+   corner radius together: 14, 16, 20, 24, 32, 36, 40 (default) or 56. With no mark, a neutral letter tile. */
+const LOGO_SIZES = [14, 16, 20, 24, 32, 36, 40, 56]
+export function Logo({ name, size = 40 }) {
+  const tile = 'logo-tile logo-size-' + (LOGO_SIZES.includes(size) ? size : 40)
+  // Meeting bot is Raya's own recorder, so it wears Raya's mark (22 Oct 2026, official logos only).
+  if (name === 'Meeting bot') return <span className={tile + ' logo-raya'} title={name}><Icon name="spark" fill /></span>
+  const logo = LOGOS[name]
+  // A tile logo fills its square; a mark sits in a white tile at 58%, or bare and full size at 24px and under.
+  if (logo) return <span className={tile + (logo.kind === 'tile' ? ' logo-full-bleed' : ' logo-img' + (size <= 24 ? ' bare' : ''))} title={name}><img src={logo.src} alt="" /></span>
+  return <span className={tile + ' logo-letter'} title={name}>{name[0]}</span>
+}
+
+/* Bold (**x**) and numbered lines. */
+export function Rich({ text }) {
+  return <div className="rich">{text.split('\n').map((line, i) => (
+    <p key={i}>{line.split(/(\*\*[^*]+\*\*)/).map((s, j) => s.startsWith('**') ? <b key={j}>{s.slice(2, -2)}</b> : s)}</p>
+  ))}</div>
+}
+
+/* Empty state (18 Oct 2026, design talks): a ghosted preview of what will appear, 1 line, then the action. body is kept for callers
+   but not shown: the preview and the button carry it. Pass body only when it is state the user must read (show: true). */
+export function Empty({ icon = 'spark', title, body, show, children }) {
+  return (
+    <div className="empty">
+      <div className="empty-ghost" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="example-row"><span className="example-dot">{i === 0 && <Icon name={icon} />}</span><span className="example-bars"><i /><i /></span></span>)}</div>
+      <h3>{title}</h3>{body && show && <p className="muted">{body}</p>}{children && <div className="row gap8 center mt8">{children}</div>}
+    </div>
+  )
+}
+
+/* Composer, Indus style: + left, mode pill, mic, round send (grey when empty, black when ready).
+   onText(v) reports the draft as it changes, so Home can suggest jobs while the user types.
+   value + readOnly (#/demo): shows value as typed by the demo clock, send turns ready when it is non-empty, nothing edits or sends.
+   tabIndex goes on every control, so the demo stage has nothing to tab to.
+   onCommand (Proposed, after the earlier live app): a line that starts with '/' goes to onCommand instead of onSend (store.jsx command).
+   While the first word is typed, a popover lists the commands that match: Up and Down move, Enter or Tab picks, Esc closes. */
+/* The composer. placeholder: 1 string, or a list of tips that rotate every TIP_MS while the box is empty (Grok-style, Proposed
+   16 Oct 2026). Reduced motion: the first tip stays. mentions: [{ id, label, kind, sub }]. Typing @ opens a picker of accounts,
+   people, teammates and files (mentions.js); a pick inserts '@Name ' as text. Slash commands (assist.js COMMANDS) work as before.
+   + (Proposed, 18 Oct 2026): Add files (simulated chips), Saved prompts and Skills (ComposerPlus.jsx). A prompt or skill replaces the
+   draft and waits for Send. Files clear on send. The demo's read-only composer keeps a plain +. */
+const TIP_MS = 4000
+const COMPOSER_MODES = [
+  { id: 'teammate', label: 'Agent', sub: 'Does the work. Changes wait for your approval.' },
+  { id: 'ask', label: 'Ask only', sub: 'Answers questions. Changes nothing.' },
+]
+export function Composer({ onSend, onCommand, placeholder = 'Ask a question, type @ to add context', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef }) {
+  const [own, setV] = useState(initial)
+  const [files, setFiles] = useState([])
+  const put = t => { setV(t); requestAnimationFrame(() => { const el = ref.current; if (!el) return; el.focus(); el.setSelectionRange(t.length, t.length); setCaret(t.length) }) }
+  const v = value ?? own
+  const ref = useRef()
+  const [hi, setHi] = useState(0), [shut, setShut] = useState(false), [caret, setCaret] = useState(0)
+  const tips = Array.isArray(placeholder) ? placeholder : null
+  const still = useMedia('(prefers-reduced-motion: reduce)')
+  const [tip, setTip] = useState(0)
+  useEffect(() => { if (!tips || still || v) return; const id = setInterval(() => setTip(i => (i + 1) % tips.length), TIP_MS); return () => clearInterval(id) }, [tips?.length, still, !v])
+  const shownTip = tips ? tips[still ? 0 : tip % tips.length] : placeholder
+  useEffect(() => { if (inputRef) inputRef.current = ref.current })
+  useEffect(() => { if (autoFocus) ref.current?.focus() }, [autoFocus])
+  // The composer grows with its text up to 220px: measured at auto, then set as --textarea-height (styles.css .composer textarea).
+  useEffect(() => { const el = ref.current; if (!el) return; el.style.setProperty('--textarea-height', 'auto'); el.style.setProperty('--textarea-height', Math.min(el.scrollHeight, 220) + 'px'); onTyping?.(!!v); onText?.(v) }, [v])
+  const word = onCommand && !readOnly && /^\/\S*$/.test(v) ? v.toLowerCase() : null
+  const cmds = word != null && !shut ? COMMANDS.filter(c => c[0].startsWith(word)) : []
+  // An @ right before the caret, at the start or after a space: the word after it filters the picker.
+  const at = mentions?.length && !readOnly && !cmds.length ? /(?:^|\s)@([\w'-]*)$/.exec(v.slice(0, caret)) : null
+  const q = at ? at[1].toLowerCase() : ''
+  const picks = at && !shut ? mentions.filter(m => !q || m.label.toLowerCase().split(/[\s,]+/).some(w => w.startsWith(q)) || m.label.toLowerCase().startsWith(q)).slice(0, 6) : []
+  useEffect(() => { setHi(0); setShut(false) }, [word, at?.[0]])
+  // Files go with the message (18 Oct 2026): a message can be only files. Sample files (the picker) carry no text, as before.
+  const ready = files.filter(f => !f.error)
+  // 1 send per typed message: 2 clicks in the same tick read the same value before it clears.
+  const sending = useRef(false)
+  const submit = () => {
+    const t = v.trim(); if ((!t && !ready.length) || disabled || readOnly || sending.current) return
+    sending.current = true; requestAnimationFrame(() => { sending.current = false })
+    if (onCommand && t.startsWith('/') && !ready.length) { setV(''); onCommand(t); return }
+    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
+  }
+  // Upload from the computer, drop on the composer, or paste. Read in the browser (uploads.js); at most MAX_FILES per message.
+  const fileIn = useRef(), [drag, setDrag] = useState(false)
+  const addFiles = async list => {
+    const picked = [...(list || [])]; if (!picked.length || readOnly) return
+    const read = await Promise.all(picked.slice(0, Math.max(0, MAX_FILES - files.length)).map(readUpload))
+    setFiles(f => [...f, ...read].slice(0, MAX_FILES)); ref.current?.focus()
+  }
+  const dropProps = readOnly ? {} : {
+    onDragOver: e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); setDrag(true) } },
+    onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false) },
+    onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
+  }
+  const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
+  // Dictation: the browser's own speech recognition (Chrome). Words land in the box; nothing sends until Send.
+  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
+  useEffect(() => () => rec.current?.abort?.(), [])
+  const dictate = () => {
+    if (mic === 'on') { rec.current?.stop(); return }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
+    const r = new SR(), base = v ? v.replace(/\s*$/, ' ') : ''
+    r.interimResults = true; r.lang = 'en-IN'
+    r.onresult = e => setV(base + [...e.results].map(x => x[0].transcript).join(''))
+    r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
+    r.onend = () => { setMic('off'); ref.current?.focus() }
+    try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
+  }
+  useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
+  // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
+  const pick = c => { if (c[2]) { setV(c[0] + ' '); ref.current?.focus() } else { setV(''); onCommand(c[0]) } }
+  const mention = m => {
+    const start = caret - at[1].length - 1, next = v.slice(0, start) + '@' + m.label + ' ' + v.slice(caret)
+    setV(next); const c = start + m.label.length + 2
+    requestAnimationFrame(() => { ref.current?.focus(); ref.current?.setSelectionRange(c, c); setCaret(c) })
+  }
+  const list = cmds.length ? cmds : picks
+  const onKey = e => {
+    // The 'no match' note under an @ closes on Escape too, like the list.
+    if (e.key === 'Escape' && at && !shut && !list.length) { e.preventDefault(); setShut(true); return }
+    if (list.length) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setHi(i => (i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length); return }
+      if (e.key === 'Escape') { e.preventDefault(); setShut(true); return }
+      if (cmds.length && ((e.key === 'Enter' && !e.shiftKey && v.trim() !== cmds[hi][0]) || e.key === 'Tab')) { e.preventDefault(); pick(cmds[hi]); return }
+      if (picks.length && ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab')) { e.preventDefault(); mention(picks[hi]); return }
+    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+  }
+  const track = e => setCaret(e.target.selectionStart ?? e.target.value.length)
+  return (
+    <div className={'composer' + (big ? ' big' : '') + (drag ? ' drop' : '')} {...dropProps}>
+      {drag && <div className="composer-drop" aria-hidden="true"><Icon name="up" />Drop files to attach</div>}
+      <input ref={fileIn} type="file" multiple hidden onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
+      {cmds.length > 0 && <div className="cmd-popover" role="listbox" aria-label="Commands">
+        {cmds.map((c, i) => <button key={c[0]} type="button" role="option" aria-selected={i === hi} className={'cmd-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => pick(c)}><b>{c[0]}{c[2] ? ' <app>' : ''}</b><span className="muted">{c[1]}</span></button>)}
+        <small className="faint cmd-foot">Works in any chat. Nothing goes without a confirm.</small>
+      </div>}
+      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Accounts, people and teammates">
+        {picks.map((m, i) => <button key={m.kind + m.id} type="button" role="option" aria-selected={i === hi} className={'cmd-item at-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => mention(m)}>
+          {m.face || <span className="at-icon"><Icon name={m.kind === 'account' ? 'accounts' : m.kind === 'file' ? 'file' : 'user'} /></span>}<b className="truncate">{m.label}</b><span className="muted truncate">{m.sub}</span></button>)}
+        <small className="faint cmd-foot">Up and down to move, Enter to add.</small>
+      </div>}
+      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No account, person or teammate starts with “{at[1]}”.</small></div>}
+      {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
+      <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
+      <div className="row composer-bar">
+        {readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
+          : <PlusMenu text={v} onInsert={put} files={files} onFiles={setFiles} onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} tabIndex={tabIndex} />}
+        <span className="grow" />
+        {/* Mode (18 Oct 2026): Teammate does the work and queues changes for approval; Ask only answers and changes nothing. Sent with the message. */}
+        <Menu align="right up" width={260} items={COMPOSER_MODES.map(m => ({ label: m.label, sub: m.sub, check: mode === m.id, onClick: () => setMode(m.id) }))}
+          trigger={({ toggle, open }) => <button className="mode-pill" aria-label={'Mode: ' + modeLabel} aria-haspopup="menu" aria-expanded={open} disabled={readOnly} tabIndex={tabIndex} onClick={toggle}>{modeLabel}<Icon name="chev" /></button>} />
+        <button className={'icon-button' + (mic === 'on' ? ' on' : '')} aria-label={mic === 'on' ? 'Stop dictation' : 'Dictate'} aria-pressed={mic === 'on'} disabled={readOnly} tabIndex={tabIndex} onClick={dictate}><Icon name="mic" /></button>
+        <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>
+      </div>
+      {micNote && <small className="muted composer-note" role="status">{micNote}</small>}
+      {mode === 'ask' && !micNote && <small className="muted composer-note">Ask only: Raya answers and changes nothing.</small>}
+    </div>
+  )
+}
+
+/* Lettered choices (Proposed, 16 Oct 2026, after Grok's in-chat questions): the standard for any question asked in a chat.
+   options: [{ value, label, sub? }]. A, B, C… on the left; tap or press the letter to pick, Enter or Submit to answer. Once answered
+   (picked) the card stays as a record: the answer is marked and nothing can be picked again. onDismiss adds a close button. */
+const LETTERS = 'ABCDEFGHIJ'
+export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial }) {
+  const [sel, setSel] = useState(initial ?? null)
+  const box = useRef()
+  const done = picked != null
+  useEffect(() => { if (autoFocus && !done) box.current?.focus({ preventScroll: true }) }, [autoFocus, done])
+  const go = () => { if (!done && sel != null) onSubmit(sel) }
+  const onKey = e => {
+    if (done || e.metaKey || e.ctrlKey || e.altKey) return
+    const i = LETTERS.indexOf(e.key.toUpperCase())
+    if (e.key.length === 1 && i >= 0 && i < options.length) { e.preventDefault(); setSel(options[i].value); return }
+    if (e.key === 'Enter' && sel != null) { e.preventDefault(); go() }
+  }
+  return (
+    <div className={'choices' + (done ? ' done' : '')} ref={box} tabIndex={done ? -1 : 0} onKeyDown={onKey} role="group" aria-label={label || question || 'Choose 1'}>
+      {(question || onDismiss) && <div className="choices-head">{question && <b className="grow">{question}</b>}{onDismiss && !done && <button className="icon-button sm" aria-label="Dismiss" onClick={onDismiss}><Icon name="x" /></button>}</div>}
+      {note && <small className="muted choices-note">{note}</small>}
+      <div className="choices-list" role="radiogroup" aria-label={label || question || 'Options'}>
+        {options.map((o, i) => { const on = done ? picked === o.value : sel === o.value; return (
+          <button key={String(o.value)} type="button" role="radio" aria-checked={on} disabled={done && !on} className={'choice' + (on ? ' on' : '')} onClick={() => { if (!done) setSel(o.value) }} onDoubleClick={() => { if (!done) onSubmit(o.value) }}>
+            <span className="choice-key" aria-hidden="true">{LETTERS[i]}</span><span className="grow min-width-0">{o.label}{o.sub && <small className="muted block">{o.sub}</small>}</span>{on && <Icon name="check" />}
+          </button>
+        ) })}
+      </div>
+      {!done && <div className="choices-foot"><small className="faint grow choices-hint">Letter, then Enter</small><button type="button" className="btn sm secondary" disabled={sel == null} onClick={go}>{submitLabel}</button></div>}
+    </div>
+  )
+}
+
+export const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+
+/* Meter (23 Oct 2026): the 1 bar for an amount of a whole (styles/meter.css). A native <progress>, so no inline style.
+   label names it for screen readers; a meter whose number is printed beside it passes no label and is hidden from them.
+   size: small, medium, large. tone: brand, success, warning, danger, neutral, faint. layer and marker are for MeterStack. */
+export function Meter({ value = 0, max = 100, size = 'medium', tone = 'brand', label, layer, marker, className = '' }) {
+  const top = max > 0 ? max : 1
+  return <progress className={`meter meter-size-${size} meter-tone-${tone}${layer ? ' meter-layer' : ''}${marker ? ' meter-marker' : ''}${className ? ' ' + className : ''}`}
+    value={Math.max(0, Math.min(value, top))} max={top} aria-label={label} aria-hidden={label ? undefined : true} />
+}
+/* MeterStack: a base meter with layers over it (stacked parts, or a marker line). Children are Meters with layer or marker set. */
+export const MeterStack = ({ className = '', children }) => <span className={'meter-stack' + (className ? ' ' + className : '')}>{children}</span>
