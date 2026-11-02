@@ -8,6 +8,8 @@ A clickable React prototype of the Raya sales app. Some screens were captured fr
 
 **19 Oct 2026:** the Meetings pages (calendar, meeting pages, rundown) and Recordings (Calls, call analysis) were removed. Old `#/meetings` and `#/calls` links land on Home. Booking stays as an outcome: outbound runs and Journeys still book, and counts still show. Call-recording connectors and the jobs that read recordings stay.
 
+**2 Nov 2026 (Reference product, not built):** Rox launched what it calls the first revenue agent with recursive self-improvement (RSI) for revenue tasks. Source: Ishan Mukherjee (Rox CEO), [LinkedIn post](https://www.linkedin.com/posts/ishanm_today-were-launching-the-1st-ever-revenue-share-7516253619969560576-cKNO/), posted about 19 Oct 2026, read 2 Nov 2026. rox.com had no article on it on 2 Nov 2026; its 2 October posts cover an outbound reward model (12 Oct) and Living Evals (14 Oct), which is Rox engineers growing their eval suite from production traces, not the product feature. What the post claims: the agent watches for requests a user repeats, suggests a workflow built on that user's criteria, and runs only what the user approves. Comments on the post raise 2 things worth keeping: a repeated request can be a data problem (stale account data), and automating the workaround can make it permanent; and "RSI" here means learning from repeated prompts, not a self-modifying system. Raya gap: Raya has approvals (bell and drawer, Activity log) and Journeys, but nothing watches repeated chat requests and proposes a Journey from them. Status: Gap. No design yet. See the honesty ledger in [RESEARCH.md](RESEARCH.md).
+
 ## Data model
 
 Shapes follow [DATA_MODEL.md](DATA_MODEL.md) (schemaVersion 2, SEED_VERSION 6). Read it before changing a record.
