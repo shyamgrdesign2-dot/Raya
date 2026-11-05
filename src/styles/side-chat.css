@@ -20,3 +20,11 @@
 /* Sync card in the sidebar foot (Shell.jsx SideSync, 25 Oct 2026, after Clarify's "Syncing Gmail" card): only while a sync runs. */
 .side-sync { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; font-size: var(--fs-small); line-height: 20px; width: 100%; text-align: left }
 .side.mini .side-sync { display: none }
+/* Upcoming meeting card in the sidebar foot (Shell.jsx UpcomingMeeting, Nov 2026): on now or within 60 minutes, else hidden. */
+.upcoming-meeting { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+.upcoming-meeting-head { display: flex; align-items: flex-start; gap: 4px }
+.upcoming-meeting-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 6px; padding-left: 4px }
+.upcoming-meeting-title { font-size: var(--fs-small); line-height: 20px; font-weight: var(--fw-semibold); color: var(--ink) }
+.upcoming-meeting-meta { font-size: var(--fs-caption); line-height: 16px; color: var(--text-secondary) }
+.upcoming-meeting-join { width: 100%; justify-content: center }
+.side.mini .upcoming-meeting { display: none }

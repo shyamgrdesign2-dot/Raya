@@ -20,7 +20,7 @@ Revised 22 Oct 2026 (Mothi): 14 is the base, then 16 and 20; 12 only for tiny de
 | 14px base | 20px | 400, 500, 600 | body, rows, labels, buttons, inputs, nav, sidebar |
 | 16px | 24px | 400, 600 | lead, section and card titles |
 | 20px | 28px | 600 | page titles, big numbers |
-- Font: DM Sans with the alternate a, g and y (ss02, ss03, ss05). Do not change it.
+- Font: Geist (variable, 100 to 900, public/fonts), set 4 Nov 2026 at Mothi's ask. Change it only when Mothi asks.
 - Every rule that sets a size sets its line height and `--fw-b` (bold at that size: 500 at 12px, 600 above). `b` and `strong` read `--fw-b`.
 - Exceptions: initials inside avatars and brand marks (logo tiles, the LinkedIn badge).
 - Weight hierarchy: page titles and headings semibold. Card and tile titles, the name in a list row, form labels, the active nav row and the selected tab medium. Body, descriptions and property values regular.

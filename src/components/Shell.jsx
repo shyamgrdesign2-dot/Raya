@@ -3,6 +3,7 @@ import { SECTION_OF } from './SectionTabs'
 import { createPortal } from 'react-dom'
 import Icon from '../icons'
 import { DEFAULT_JOBS, JOBS, NAV, NEEDS, ROLES } from '../data'
+import { nextMeeting } from '../calendar'
 import { useStore } from '../store'
 import { Menu, Meter, Modal } from './ui'
 import Face, { FaceStack } from './Face'
@@ -97,6 +98,33 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
 
 // Status words on sidebar rows (19 Oct 2026): Working, Needs you, Paused. The sidebar Team section that also used them was removed 22 Oct 2026.
 const SideWord = ({ w }) => w ? <span className={'side-word ' + w.tone}>{w.text}</span> : null
+
+/* Upcoming meeting card (Nov 2026, after Slack's call card): the meeting on now or starting within 60 minutes, in the sidebar foot.
+   Join opens its call link when it has one (raya.joinUrl, https only), else its brief. The X hides it until the page reloads.
+   It re-checks every 30 seconds, so "In 1 min" turns into "Live now" without a click. */
+const startsIn = (at, now) => { const d = Date.parse(at) - now; return d <= 0 ? 'Live now' : `In ${Math.ceil(d / 60e3)} min` }
+function UpcomingMeeting() {
+  const { state, go } = useStore()
+  const [now, setNow] = useState(() => Date.now())
+  const [hidden, setHidden] = useState(null)
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30e3); return () => clearInterval(t) }, [])
+  const m = nextMeeting(state, now)
+  if (!m || m.id === hidden) return null
+  const n = m.whoIds.length, join = m.event?.raya?.joinUrl
+  return (
+    <section className="upcoming-meeting" aria-label="Upcoming meeting">
+      <div className="upcoming-meeting-head">
+        <div className="upcoming-meeting-text grow">
+          <b className="upcoming-meeting-title truncate" title={m.title}>{m.title}</b>
+          <small className="upcoming-meeting-meta">{startsIn(m.at, now)} · {n} {n === 1 ? 'person' : 'people'}</small>
+        </div>
+        <button className="icon-button sm" aria-label="Hide this meeting" title="Hide" onClick={() => setHidden(m.id)}><Icon name="x" /></button>
+      </div>
+      {/^https:\/\//.test(join || '') ? <a className="btn primary upcoming-meeting-join" href={join} target="_blank" rel="noopener noreferrer">Join meeting</a>
+        : <button className="btn primary upcoming-meeting-join" onClick={() => go('/meetings/' + m.id)}>Open brief</button>}
+    </section>
+  )
+}
 
 /* Sync card (25 Oct 2026, roadmap 24, after Clarify's "Syncing Gmail, imported N emails" card): while a connected app syncs, the
    sidebar foot shows which app and how far along, on every page. Opens Home, where the full sync panel is. */
@@ -209,6 +237,7 @@ export function Sidebar({ collapsed, onCollapse, onSearch }) {
       {/* Foot (18 Oct 2026, 1 sidebar): What's new and Help, the plan, then the profile row, which opens Settings, billing and Log out. */}
       <div className="side-foot">
         {/* Settings, What's new and Help live in the profile menu (Mothi, 22 Oct 2026: "they are in Ben dropdown"). */}
+        <UpcomingMeeting />
         <SideSync />
         <PlanCard />
         <div className="side-user"><UserMenu onNews={openNews} onHelp={() => setPanel('help')} unseen={unseen} /></div>

@@ -99,3 +99,10 @@ export function busyTitle(s, at, min = 30) {
   const x = span(at, min), ev = calendarEvents(s, [at]).find(e => { const y = span(e.at, e.min); return x.start < y.end && y.start < x.end })
   return ev?.title || null
 }
+
+/* The meeting the sidebar card shows (Nov 2026): the first meeting with people in it that is on now or starts within `ahead` minutes.
+   now is passed in, so the card can re-check on a timer. A meeting runs from its start for its length. */
+export function nextMeeting(s, now = Date.now(), ahead = 60) {
+  return meetingRows(s).filter(r => r.whoIds?.length && Date.parse(r.at) + r.min * MIN > now && Date.parse(r.at) <= now + ahead * MIN)
+    .sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0] || null
+}

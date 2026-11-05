@@ -22,7 +22,7 @@ export async function page(b, w, h = 900) {
   p.on('framenavigated', f => { if (f === p.mainFrame() && !f.url().startsWith(BASE.replace(/\/$/, '')) && f.url() !== 'about:blank') console.log(`LEFT APP ${w} -> ${f.url().slice(0, 160)}`) })
   // Hermetic (26 Oct 2026): requests to other hosts (Google Fonts, logo CDNs) get an empty answer instead of the network. A dropping
   // network made fonts fail to load (console errors) and aborted page loads mid-flight (detached frames), failing suites at random routes.
-  // The app's own files still load from BASE; DM Sans falls back to the system sans in tests, which no check measures.
+  // The app's own files still load from BASE; Geist falls back to the system sans in tests, which no check measures.
   const own = new URL(BASE).origin
   await p.setRequestInterception(true)
   p.on('request', r => { const u = r.url(); if (u.startsWith(own) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); r.respond({ status: 200, contentType: /\.css|css2/.test(u) ? 'text/css' : 'text/plain', body: '' }) })

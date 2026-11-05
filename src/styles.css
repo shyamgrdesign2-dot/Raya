@@ -1,9 +1,8 @@
-/* Style copied in full from the Indus clone (../indus-clone/src/styles.css): DM Sans with ss02 ss03 ss05,
+/* Style copied in full from the Indus clone (../indus-clone/src/styles.css): the font (now Geist),
    the 10-step type scale, Indus colours, tags and composer. Layout classes stay this app's own. */
-/* DM Sans (OFL, public/fonts/OFL.txt), variable 100 to 1000, with the alternate a, g and y (ss02, ss03, ss05). Back from Geist on 22 Oct 2026 at Mothi's ask. */
-/* woff2 first (23 Oct 2026, performance pass): 89 KB and 113 KB instead of 240 KB and 285 KB. TTF stays as the fallback. */
-@font-face { font-family: 'DM Sans'; src: url('/fonts/DMSans-VF.woff2') format('woff2'), url('/fonts/DMSans-VF.ttf') format('truetype'); font-weight: 100 1000; font-style: normal; font-display: swap }
-@font-face { font-family: 'DM Sans'; src: url('/fonts/DMSans-Italic-VF.woff2') format('woff2'), url('/fonts/DMSans-Italic-VF.ttf') format('truetype'); font-weight: 100 1000; font-style: italic; font-display: swap }
+/* Geist (Vercel, OFL, public/fonts/Geist-OFL.txt), variable 100 to 900, from the geist 1.3.1 package. Back to Geist on 4 Nov 2026 at Mothi's ask
+   (DM Sans from 22 Oct to 4 Nov). woff2 first, TTF as the fallback. Geist has no italic file, so the browser slants the upright. */
+@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'), url('/fonts/Geist-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap }
 :root {
   /* Spacing grid (16 Oct 2026): every padding, margin and gap is a multiple of 4px. 1px borders and 2px rings stay as they are. */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
@@ -14,7 +13,7 @@
   --line: #e6e6e6; --line-strong: #ccc; --hover: #f0f0f0; --btn: #141414;
   --new-bg: #e3f1d8; --new-ink: #385418; --danger: #d92d20; --ok: #2f7d32; --bad: #b3380a; --warn: #b45309;
   --pill: 9999px; --r-card: 20px; --r-compose: 24px; --r-shell: 12px;
-  --font: 'DM Sans', system-ui, sans-serif;
+  --font: 'Geist', system-ui, sans-serif;
   /* Type scale (22 Oct 2026, Mothi: sizes tied to 4px line heights, fewer weights the further from base). Nothing a user reads is under 13px.
      13/20: 400, 500 (meta, labels, table rows, chips)   14/20 base: 400, 500, 600 (body, buttons, inputs, nav)
      16/24: 400, 600 (lead, section and card titles)   20/28: 600 (page titles)   28/36: 600 (greeting, big numbers)
