@@ -4,7 +4,7 @@ import { isIndexed } from './data/autofill'
 import { summarize } from './uploads'
 import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react'
 import {
-  ACCOUNTS, AGENT_IDS, CAT_COLOR, CLOSE_IN, CLOSED_LOST, CLOSED_WON, CONTACTS, CURRENT_USER_ID, DEFAULT_TOOLS, EMAIL_MESSAGES, LEADS, MEETINGS,
+  ACCOUNTS, AGENT_IDS, CLOSE_IN, CLOSED_LOST, CLOSED_WON, CONTACTS, CURRENT_USER_ID, DEFAULT_TOOLS, EMAIL_MESSAGES, LEADS, MEETINGS,
   OPPORTUNITIES, OPP_MOVES, OTHER_CONTACTS, OUTBOUND_PLAN, OUTBOUND_RUN, OUTBOUND_STEPS, PITCH, SCHEMA_VERSION, SEED_CONN, SEED_DRAFTS,
   SEED_ENROLLMENTS, SEED_IDS, SEED_LEAD_SOURCE, SEED_NEXT_STEP, SEED_REVIEW_ITEMS, SEED_RISKS, SEED_RUN_IDS, SEED_VERSION, SEQUENCES, SEQUENCE_IDS, SHARED_OWNER_ID,
   SIGNALS, TUNING_SETTINGS, USERS, inDays, seedOpps,
@@ -51,9 +51,10 @@ import { recordFor, runSkill } from './skillRun'
 import { openedOf } from './cycle'
 // Loops (22 Oct 2026): a chat that repeats its request on a schedule, like a Codex task.
 import { changesSince, finished, loopWords, nextRun, parseLoopAsk, whenWords } from './loop'
-import { changedSince, crmOf, decide as crmDecide, fieldOf as crmField, seedSuggestions, withEdit as crmWithEdit } from './crm'
+import { changedSince, crmOf, decide as crmDecide, fieldOf as crmField, getPath as crmGet, recordOf as crmRecord, seedSuggestions, withEdit as crmWithEdit } from './crm'
 import { allowed as channelAllows } from './channels'
 import { DEFAULT_STEPS as JOURNEY_STEPS, ensurePlays, hasRhythm, newJourney, afterEnroll as journeyAfterEnroll, endRun as journeyEnd, journeyById, openRun as journeyOpenRun, seedJourneys, seedRuns as seedJourneyRuns, startRuns, taskDone as journeyTaskDone, tick as journeyTick } from './journey'
+import { currencyOf, setCurrency } from './locale'
 
 // seedOpps lives in data.js so jobs can read sample deals without importing the store.
 export { seedOpps }
@@ -83,10 +84,10 @@ const SEED_AGENTS = [
   { id: AGENT_IDS.ny, seed: 'a-ny', needs: ['email'], kind: 'outbound', ownerId: ME, visibility: 'private', name: 'NY AI Startup CTOs', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s1, sendMode: 'followups', clean: 2, seeded: true, createdAt: daysAgo(30), tuning: NY_TUNING, counts: { prospects: 48, sent: 112, replies: 9, meetings: 3 }, brief: { target: 'CTOs and co-founder CTOs of AI startups in New York', goal: 'Book a 30 minute discovery call', positioning: 'Clean pipeline data so your AI acts on the right leads' } },
   { id: AGENT_IDS.inbound, seed: 'a-inbound', needs: ['email'], kind: 'inbound', ownerId: SHARED_OWNER_ID, visibility: 'shared', name: 'Demo request responder', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s3, seeded: true, createdAt: daysAgo(33), counts: { prospects: 131, sent: 131, replies: 64, meetings: 22 }, brief: { target: 'Every inbound demo request', goal: 'Qualify and book within 5 minutes', positioning: 'Speed to lead' } },
   // Names, "On Home" badges and Active status captured from the Agents > Custom screenshot.
-  { id: AGENT_IDS.org, seed: 'a-org', needs: ['crm'], kind: 'custom', name: 'Update Org Chart', status: 'running', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 8:00', createdAt: daysAgo(41), prompt: 'Every Monday, update the org chart for my top accounts from new hires and role changes.', counts: { runs: 6 }, tools: DEFAULT_TOOLS, color: '#3b9cf0' },
-  { id: AGENT_IDS.rsvp, seed: 'a-rsvp', needs: [], kind: 'custom', name: 'CRO Summit RSVP Form Intake', status: 'running', ownerId: ME, visibility: 'private', schedule: 'When a form is submitted', createdAt: daysAgo(38), prompt: 'When someone RSVPs to the CRO Summit, match them to an account and alert the owner.', counts: { runs: 41 }, tools: DEFAULT_TOOLS, color: '#9b6cf0' },
-  { id: AGENT_IDS.deal, seed: 'a-deal', needs: ['crm'], kind: 'custom', name: 'Deal Update', status: 'running', ownerId: ME, visibility: 'private', onHome: true, schedule: 'Every day at 7:00', createdAt: daysAgo(35), prompt: 'Every morning, summarize what changed on my open deals.', counts: { runs: 23 }, tools: DEFAULT_TOOLS, color: '#8a8a8a' },
-  { id: AGENT_IDS.upsell, seed: 'a-upsell', needs: ['crm'], kind: 'custom', name: 'Upsell Opportunity Demo Report', status: 'running', ownerId: SHARED_OWNER_ID, visibility: 'shared', onHome: true, schedule: 'Every Friday at 16:00', createdAt: daysAgo(31), prompt: 'Every Friday, find customers with upsell potential and generate an HTML interactive report.', counts: { runs: 4 }, tools: DEFAULT_TOOLS, color: '#3b9cf0' },
+  { id: AGENT_IDS.org, seed: 'a-org', needs: ['crm'], kind: 'custom', name: 'Update Org Chart', status: 'running', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 8:00', createdAt: daysAgo(41), prompt: 'Every Monday, update the org chart for my top accounts from new hires and role changes.', counts: { runs: 6 }, tools: DEFAULT_TOOLS },
+  { id: AGENT_IDS.rsvp, seed: 'a-rsvp', needs: [], kind: 'custom', name: 'CRO Summit RSVP Form Intake', status: 'running', ownerId: ME, visibility: 'private', schedule: 'When a form is submitted', createdAt: daysAgo(38), prompt: 'When someone RSVPs to the CRO Summit, match them to an account and alert the owner.', counts: { runs: 41 }, tools: DEFAULT_TOOLS },
+  { id: AGENT_IDS.deal, seed: 'a-deal', needs: ['crm'], kind: 'custom', name: 'Deal Update', status: 'running', ownerId: ME, visibility: 'private', onHome: true, schedule: 'Every day at 7:00', createdAt: daysAgo(35), prompt: 'Every morning, summarize what changed on my open deals.', counts: { runs: 23 }, tools: DEFAULT_TOOLS },
+  { id: AGENT_IDS.upsell, seed: 'a-upsell', needs: ['crm'], kind: 'custom', name: 'Upsell Opportunity Demo Report', status: 'running', ownerId: SHARED_OWNER_ID, visibility: 'shared', onHome: true, schedule: 'Every Friday at 16:00', createdAt: daysAgo(31), prompt: 'Every Friday, find customers with upsell potential and generate an HTML interactive report.', counts: { runs: 4 }, tools: DEFAULT_TOOLS },
   { id: AGENT_IDS.forecast, seed: 'a-forecast', needs: ['crm', 'chat'], templateId: 'forecast', kind: 'custom', name: 'Weekly Forecast', status: 'paused', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 9:00', createdAt: daysAgo(42), prompt: 'Every Monday at 9am, generate a weekly sales forecast and send it via Slack.', counts: { runs: 5 }, tools: DEFAULT_TOOLS },
 ]
 // Google Workspace covers mail and calendar in 1 sign-in, so once it connects, the single-scope Gmail and Google Calendar rows fold
@@ -767,7 +768,7 @@ function core(s, a) {
     case 'supportSend': { const x = mask(a.message || ''); return ev({ ...s, support: [{ id: newId('tkt'), createdAt: now(), ownerId: s.user.Id, topic: a.topic, message: x.text, route: a.route || null, status: 'sent' }, ...(s.support || [])] }, 'support_sent', { topic: a.topic }) }
     // Settings > Notifications: per-event switches on prefs (drafts waiting, runs finished, low credits).
     case 'profileSave': {
-      const n = withPrefs(s, { timezone: a.timezone, currency: a.currency, savedAt: now() })
+      const n = withPrefs(s, { timezone: a.timezone, savedAt: now() })
       return ev({ ...n, user: { ...n.user, ...splitName(a.name), Email: a.email } }, 'profile_saved')
     }
     // key: 'pitch' | 'role' | 'gettingStartedHidden'.
@@ -1086,7 +1087,7 @@ function core(s, a) {
       if (!f) return s
       const n = crmWithEdit(s, a)
       if (n === s || a.object !== 'deal') return n
-      return core(n, { type: 'oppUpdate', id: a.id, patch: { [a.field]: a.value }, log: { text: `${f.label} changed by ${a.by === 'raya' ? 'Raya, approved by you' : 'you'}.${a.source?.from ? ` Source: ${a.source.kind} from ${a.source.from}.` : ''}` } })
+      return core(n, { type: 'oppUpdate', id: a.id, patch: { [a.field]: a.value }, log: { text: `${f.label} changed by ${a.edited ? 'you, editing Raya\'s suggestion' : a.by === 'raya' ? 'Raya, approved by you' : 'you'}.${a.source?.from ? ` Source: ${a.source.kind} from ${a.source.from}.` : ''}` } })
     }
     /* crmApprove { id, value?, force?, channel? } (23 Oct 2026, Rox Tether): approving happens in the app only (channels.js), and the write
        carries when Raya read the record. A person's newer edit to the field refuses it unless force (the user chose Approve over my edit). */
@@ -1096,8 +1097,20 @@ function core(s, a) {
       if (!channelAllows('approve', a.channel)) return ev(s, 'channel_required', { action: 'approve', channel: a.channel, field: x.field })
       if (!a.force && (x.conflict || changedSince(s, x.object, x.recordId, x.field, x.at || x.source?.at))) return ev(s, 'precondition_failed', { field: x.field })
       const v = a.value ?? x.value
-      const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: v, by: 'raya', source: { ...x.source, quote: x.quote } })
-      return ev(crmDecide(n, x.id, 'applied', { appliedValue: v, edited: v !== x.value }), 'crm_suggestion_approved', { field: x.field, edited: v !== x.value })
+      // 9 Nov 2026 (happy-flow test): keep the value it replaced, so Undo puts it back in 1 click; an edited value is credited to you.
+      const prevValue = crmGet(crmRecord(s, x.object, x.recordId) || {}, x.field) ?? null
+      const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: v, by: 'raya', edited: v !== x.value, source: { ...x.source, quote: x.quote } })
+      return ev(crmDecide(n, x.id, 'applied', { appliedValue: v, edited: v !== x.value, prevValue }), 'crm_suggestion_approved', { field: x.field, edited: v !== x.value })
+    }
+    /* crmUndo { id } (9 Nov 2026): undo an approved change. The field goes back to the value it replaced, logged as yours. The suggestion
+       stays approved, marked undoneAt, so Activity shows both decisions. Not if the field changed again since: that would undo someone's later edit. */
+    case 'crmUndo': {
+      const x = crmOf(s).suggestions.find(u => u.id === a.id)
+      if (!x || x.status !== 'applied' || x.undoneAt || !('prevValue' in x)) return s
+      if (crmGet(crmRecord(s, x.object, x.recordId) || {}, x.field) !== x.appliedValue) return ev(s, 'precondition_failed', { field: x.field })
+      const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: x.prevValue ?? '', by: 'you', source: { kind: 'undo' } })
+      const c = crmOf(n)
+      return ev({ ...n, crm: { ...c, suggestions: c.suggestions.map(u => u.id === x.id ? { ...u, undoneAt: new Date().toISOString() } : u) } }, 'crm_suggestion_undone', { field: x.field })
     }
     case 'crmSkip': { const x = crmOf(s).suggestions.find(u => u.id === a.id); return x?.status === 'pending' ? ev(crmDecide(s, x.id, 'skipped'), 'crm_suggestion_skipped', { field: x.field }) : s }
     case 'crmRestore': { const x = crmOf(s).suggestions.find(u => u.id === a.id); return x?.status === 'skipped' ? crmDecide(s, x.id, 'pending') : s }
@@ -1142,8 +1155,13 @@ function core(s, a) {
     case 'chatPending': return mapChat(s, a.chatId, c => ({ ...c, pending: a.pending }))
     case 'chatMessageUpdate': return mapChat(s, a.chatId, c => ({ ...c, messages: c.messages.map(m => m.id === a.id ? { ...m, ...a.patch } : m) }))
     // { draft }: a Draft (see contract). createdAt and ownerId default here.
-    case 'draftCreate': return { ...s, drafts: [{ createdAt: now(), ownerId: s.user.Id, ...a.draft }, ...s.drafts] }
+    // Idempotent (8 Nov 2026, tests/modules/chat-tools: a double click on Approve made 2 sent emails): a draft whose id already exists
+    // is updated in place, so a retry or a 2nd click never writes a 2nd record.
+    case 'draftCreate': return s.drafts.some(d => d.id === a.draft.id) ? { ...s, drafts: s.drafts.map(d => d.id === a.draft.id ? { ...d, ...a.draft } : d) }
+      : { ...s, drafts: [{ createdAt: now(), ownerId: s.user.Id, ...a.draft }, ...s.drafts] }
     case 'draftUpdate': return { ...s, drafts: s.drafts.map(d => d.id === a.id ? { ...d, ...a.patch } : d) }
+    // Undo a decline (8 Nov 2026): the declined draft is removed, and the card asks again.
+    case 'draftRemove': return { ...s, drafts: s.drafts.filter(d => d.id !== a.id) }
     // Approve and send from Review. An approval with no edits counts toward the agent's autopilot offer.
     case 'draftApprove': {
       const d = s.drafts.find(x => x.id === a.id)
@@ -1214,6 +1232,8 @@ function core(s, a) {
        The first non-sample keep of a new-user segment is its first_win. Its accounts join user.raya.myAccountIds.
        Analytics props keep their names (job, chatId, msgId). */
     case 'keep': {
+      // The same action on the same draft or output is kept once (a double click, a retry).
+      if (s.kept.some(k => k.kind === a.item.kind && k.action === a.item.action && ((a.item.draftId && k.draftId === a.item.draftId) || (!a.item.draftId && a.item.messageId && k.messageId === a.item.messageId)))) return s
       const at = now(), item = { id: newId('kep'), createdAt: at, ownerId: s.user.Id, ...a.item }, seg = current(s.analytics)
       const log = [...(s.analytics || []), clean({ name: item.sample ? 'sample_kept' : 'output_kept', at, stage: s.stage, kind: item.kind, job: item.jobId, action: item.action })]
       if (!item.sample && s.stage === 'new' && seg && !seg.events.some(e => e.name === 'first_win'))
@@ -1309,7 +1329,7 @@ function core(s, a) {
       if (!x) {
         agentId = newId('agt'); sequenceId = newId('seq')
         const settings = TUNING_SETTINGS.map(z => z.id === 'reply' || z.id === 'meet' ? { ...z, value: true } : z)
-        n = core(n, { type: 'agentCreate', id: agentId, agent: { kind: 'outbound', ownerId: s.user.Id, visibility: 'private', fromRun: true, teammateId: 'sachin', name: OUTBOUND_RUN.job, desc: OUTBOUND_RUN.desc, seed: OUTBOUND_RUN.seed, color: OUTBOUND_RUN.color,
+        n = core(n, { type: 'agentCreate', id: agentId, agent: { kind: 'outbound', ownerId: s.user.Id, visibility: 'private', fromRun: true, teammateId: 'sachin', name: OUTBOUND_RUN.job, desc: OUTBOUND_RUN.desc, seed: OUTBOUND_RUN.seed,
           status: 'running', schedule: 'On demand', needs: ['email', 'calendar'], sendMode: 'review', clean: edited ? 0 : 1, sequenceId, counts: { prospects: fresh, sent: k, replies: 0, meetings: 0, runs: 0 }, onHome: true, lastRunId: r.id,
           brief: { target: r.prompt, goal: 'Book a 30 minute intro' }, tuning: { summary: tuningSummary({ kind: 'outbound', prompt: r.prompt }), settings } } })
         n = core(n, { type: 'seqCreate', seq: { id: sequenceId, name: OUTBOUND_RUN.job, ownerId: s.user.Id, agentId, agentKind: 'outbound', counts: { enrolled: k, replies: 0, meetings: 0 }, active: true, steps: OUTBOUND_STEPS } })
@@ -1391,6 +1411,8 @@ export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, load)
   // Latest state for callbacks that run after a dispatch, such as a ConnectSheet onDone.
   const stateRef = useRef(state); stateRef.current = state
+  // The workspace currency (locale.js) for every money formatter below this, set before children render (9 Nov 2026).
+  setCurrency(currencyOf(state))
   const getState = () => stateRef.current
   // Timers started before a reset belong to the old run: later() drops them once the user starts over.
   const epoch = useRef(0)
@@ -1437,7 +1459,7 @@ export function StoreProvider({ children }) {
     if (opts.files?.length && !forced) filesReply(id, text, opts.files, opts.mode)
     else if (opts.mode === 'ask' && !forced && wouldAct(text)) later(() => {
       dispatch({ type: 'chatPending', chatId: id, pending: false })
-      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, text: 'Ask only is on, so I changed nothing. Switch the mode to Teammate and send it again to have me do this.' } })
+      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, text: 'Ask only is on, so I changed nothing. Switch the mode to Agent and send it again to have me do this.' } })
     }, 700)
     else if (!forced && isReminderAsk(text)) remind(id, text)
     else if (!forced && opts.mode !== 'ask' && eventInAsk(text, eventsOf(getState()))) eventInvites(id, text)
@@ -1607,7 +1629,8 @@ export function StoreProvider({ children }) {
        The answer is worked out at render (components/Insights.jsx), so it stays current. They need the CRM. */
     const q = insightAsk(text)
     if (q) {
-      if (q !== 'route' && !has(s, 'crm')) { ask('crm', "I can't see your deals yet. Connect your CRM and I'll answer from them.", 'Ask again'); return true }
+      // No CRM: say so, offer to connect, and (as the risk job does) offer the sample deals now, so a new user sees a real result first.
+      if (q !== 'route' && !has(s, 'crm')) { say({ text: "I can't see your deals yet. Connect your CRM and I'll answer from them, or try it on sample deals now.", kind: 'connect', need: 'crm', retry: { label: 'Ask again', text }, alt: { label: 'Try on sample deals', jobId: 'pipeline_risk', input: { source: 'sample' } } }); return true }
       // A named account scopes the answer to it (the account agent's question): 'What changed at Acme Corp?'.
       const acc = q === 'changes' ? accountIn(text) : null
       say({ kind: 'insight', q, accountId: acc, text: acc ? `What changed at ${ACCOUNTS.find(a => a.Id === acc)?.Name}.` : INSIGHT_LEAD[q] }); track('insight_asked', { q, account: !!acc }); return true
@@ -1773,7 +1796,8 @@ export function StoreProvider({ children }) {
     }
     // The run reads the prompt the user typed (text), never a copy read back from state.
     if (m.job === 'outbound') return runOutbound({ chatId: id, prompt: text })
-    if (m.job === 'pipeline_risk') return has(s, 'crm') ? runJob('pipeline_risk', { source: 'crm' }, { chatId: id })
+    // An expired CRM sign-in still runs: its 1st step fails inline with the reason and Reconnect (jobs.js pipelineRisk).
+    if (m.job === 'pipeline_risk') return has(s, 'crm') || holdsNeed(s, 'crm') ? runJob('pipeline_risk', { source: 'crm' }, { chatId: id })
       : say({ text: "I can't see your deals yet. Connect your CRM and I'll check each open deal for risk.", kind: 'connect', need: 'crm', alt: { label: 'Try on sample deals', jobId: 'pipeline_risk', input: { source: 'sample' } } })
     if (m.job) {
       const job = jobFor(m.job)
@@ -1782,8 +1806,15 @@ export function StoreProvider({ children }) {
     }
     if (m.meetings) {
       if (!has(s, 'calendar')) return say({ text: "I can't see your calendar yet.", kind: 'connect', need: 'calendar' })
-      const n = meetingRows(s).filter(x => isToday(x.at)).length
-      return say({ text: `You have ${n} ${n === 1 ? 'meeting' : 'meetings'} today.` })
+      // 9 Nov 2026 (happy-flow test): "Prep me for my next meeting" got only a count. Now: today's meetings with times, the next one,
+      // and Open brief on it. The brief lives on the Meetings page (data/meetings.js meetingOf maps the calendar id to it).
+      const hm = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+      const rows = meetingRows(s).filter(x => x.state !== 'done').sort((x, y) => Date.parse(x.at) - Date.parse(y.at))
+      const today = rows.filter(x => isToday(x.at)), next = rows.find(x => Date.parse(x.at) + x.min * 60e3 > Date.now()) || null, n = today.length
+      const list = today.map(x => `${x.title} at ${hm(x.at)}`).join('; ')
+      const lead = n ? `You have ${n} ${n === 1 ? 'meeting' : 'meetings'} today: ${list}.` : 'You have no meetings today.'
+      return say({ text: next ? `${lead} Next: ${next.title}${isToday(next.at) ? ` at ${hm(next.at)}` : ''}. Its brief has who is coming, what changed and what to ask.` : lead,
+        link: next ? { label: 'Open brief', to: '/meetings/' + next.id } : { label: 'Open Meetings', to: '/meetings' } })
     }
     if (m.enrich) return say({ text: 'I can answer that for every account.', link: { label: 'Add a column', to: '/accounts?ask=' + encodeURIComponent(text) } })
     if (m.outbound) return say(OUTBOUND_REPLY(text))
@@ -1794,7 +1825,7 @@ export function StoreProvider({ children }) {
   const blockedByCredits = () => {
     if (!outOfCredits(getState())) return false
     track('run_blocked_credits', { origin: window.location.hash.slice(1) })
-    notify('Out of credits. Add credits to keep your teammates working.', { label: 'Add credits', onClick: () => go('/settings/billing?from=out_of_credits&back=' + encodeURIComponent(window.location.hash.slice(1))) })
+    notify('Out of credits. Add credits to keep your agents working.', { label: 'Add credits', onClick: () => go('/settings/billing?from=out_of_credits&back=' + encodeURIComponent(window.location.hash.slice(1))) })
     return true
   }
   const track = (name, props = {}) => dispatch({ type: 'event', name, props: Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) })
@@ -1810,14 +1841,16 @@ export function StoreProvider({ children }) {
   const runJob = (jobId, input = {}, opts = {}) => {
     if (jobId === 'outbound') return runOutbound({ chatId: opts.chatId, say: opts.say, prompt: OUTBOUND_RUN.prompt })
     if (blockedByCredits()) return opts.chatId || null
-    dispatch({ type: 'creditSpend', jobId, teammateId: teammateIdFor({ templateId: jobId, name: jobId.replace(/_/g, ' ') }) })
+    // The result is worked out first: a run that fails (an expired sign-in) costs nothing.
+    const result = jobResult(jobId, input, getState())
+    if (!result?.fail) dispatch({ type: 'creditSpend', jobId, teammateId: teammateIdFor({ templateId: jobId, name: jobId.replace(/_/g, ' ') }) })
     let id = opts.chatId
     if (!id) {
       id = newId('cht')
       dispatch({ type: 'chatCreate', id, title: titleFor(jobId, input) })
       dispatch({ type: 'chatMessage', chatId: id, message: { role: 'user', text: jobFor(jobId)?.title || titleFor(jobId, input) } })
     } else if (opts.say) dispatch({ type: 'chatMessage', chatId: id, message: { role: 'user', text: opts.say } })
-    dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', kind: 'run', jobId, input, startedAt: now(), result: jobResult(jobId, input, getState()), demo: true } })
+    dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', kind: 'run', jobId, input, startedAt: now(), result, demo: true } })
     track('job_run_start', { job: jobId, account: input.whatId, source: input.source, template: input.templateId })
     if (!opts.chatId) go('/chat/' + id)
     return id
@@ -1963,8 +1996,11 @@ export function StoreProvider({ children }) {
   // A template agent starts running, pinned to Home, and runs once now so it shows an output on day 1.
   // The job goes to the teammate who owns the role (teammates.js ROLE_OWNER). A first job hires them.
   const startTemplate = t => {
+    // 1 job per template (8 Nov 2026, tests/modules/agents-team.test.mjs): a direct link to a template already added made a 2nd job.
+    const have = (getState().agents || []).find(a => a.templateId === t.id)
+    if (have) { notify(`${jobName(t.title)} is already set up.`); return have.id }
     const id = newId('agt'), tid = teammateIdFor({ templateId: t.id }), hired = jobsOf(getState(), tid).length > 0
-    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: jobName(t.title), status: 'running', schedule: t.schedule, prompt: t.desc, templateId: t.id, teammateId: tid, needs: t.needs, tools: DEFAULT_TOOLS, color: CAT_COLOR[t.cat], onHome: true, counts: { runs: 0 } } })
+    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: jobName(t.title), status: 'running', schedule: t.schedule, prompt: t.desc, templateId: t.id, teammateId: tid, needs: t.needs, tools: DEFAULT_TOOLS, onHome: true, counts: { runs: 0 } } })
     track('agent_created', { agent: id, template: t.id })
     // A first job for a teammate you have not met yet: the first meeting (meet.js) leads, and its first-task offer starts the run.
     // A teammate you already know runs the new job once now, as before.

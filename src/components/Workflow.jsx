@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../styles/workflow.css'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Menu, Toggle, Select } from './ui'
+import { Menu, Toggle, Select, Segmented } from './ui'
 import { has } from '../connect'
 import { rel } from '../time'
 import { AgentOutput } from './Outputs'
@@ -78,9 +78,7 @@ function FieldRow({ f, vars, onChange }) {
   return (
     <div className="workflow-field">
       <span className="workflow-flabel truncate">{f.label}</span>
-      <div className="seg sm" role="radiogroup" aria-label={f.label + ': static or mapped'}>{[['static', 'Static'], ['mapped', 'Mapped']].map(([m, l]) => (
-        <button key={m} type="button" role="radio" aria-checked={f.mode === m} className={f.mode === m ? 'on' : ''} onClick={() => onChange({ ...f, mode: m, value: m === 'mapped' ? opts[0] || '' : '' })}>{l}</button>
-      ))}</div>
+      <Segmented size="sm" label={f.label + ': static or mapped'} value={f.mode} onChange={m => onChange({ ...f, mode: m, value: m === 'mapped' ? opts[0] || '' : '' })} opts={[{ id: 'static', label: 'Static' }, { id: 'mapped', label: 'Mapped' }]} />
       {f.mode === 'static'
         ? <input className="input" value={f.value} aria-label={f.label} onChange={e => onChange({ ...f, value: e.target.value })} />
         : <Select className="input" value={f.value} aria-label={f.label} onChange={e => onChange({ ...f, value: e.target.value })}>{opts.map(o => <option key={o} value={o}>{o.replace(/^\{\{\s*|\s*\}\}$/g, '')}</option>)}</Select>}
@@ -125,7 +123,7 @@ function TriggerConfig({ wf, jobId, setTrigger }) {
         {TRIGGERS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</Select><small className="muted">{trigMeta(t.type).help}</small></label>
       {t.type === 'meeting' && <>
         <div className="workflow-labeled-field"><span>When</span><div className="row gap8 wrap">
-          <div className="seg" role="radiogroup" aria-label="Before or after">{[['before', 'Before'], ['after', 'After']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={(t.when || 'before') === v} className={(t.when || 'before') === v ? 'on' : ''} onClick={() => setTrigger({ ...t, when: v })}>{l}</button>)}</div>
+          <Segmented label="Before or after" value={t.when || 'before'} onChange={v => setTrigger({ ...t, when: v })} opts={[{ id: 'before', label: 'Before' }, { id: 'after', label: 'After' }]} />
           <Select className="input workflow-lead" value={t.leadMin || 30} aria-label="How long" onChange={e => setTrigger({ ...t, leadMin: +e.target.value })}>{LEADS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         </div></div>
         <p className="small muted">{nf ? (nf.at <= Date.now() ? `${nf.row.title} is inside the window now. It fires as soon as the job is live.` : `Next: ${nf.row.title}. Fires ${fmtWhen(new Date(nf.at).toISOString())}.`) : 'No meeting ahead in your calendar.'} Checked while Raya is open. Simulated.</p>

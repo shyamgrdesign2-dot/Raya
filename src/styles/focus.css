@@ -4,7 +4,7 @@
    - A boxed field on click: the box takes a Green 700 border and a 3px Green 100 ring.
    - A table cell on keyboard focus: 2px inset Green 700.
    Loaded last (main.jsx), so these rules win over the older focus rules in the page files. */
-:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
 /* Every box that holds a field, in 1 list (26 Oct 2026). The field inside draws no ring, ever: !important because the bare-field rule in
    system.css (input:not([type=checkbox]):not([type=radio]):focus-visible) is more specific than ".box input" and used to win, so every
    boxed field drew its own ring inside the box's. A new box goes here and in the :focus-within list below; tests/focus-rings.test.mjs
@@ -12,15 +12,15 @@
 :is(.set-input, .crm-search, .side-find, .search, label.search, .select-button, .ask-pill, .composer, .explore-describe, .message-to, .osearch,
   .workflow-compose, .build-top, .command-palette-input, .plugin-catalog-hero-search, .record-table td, .crm-settings-field-table)
   :is(input, textarea, select):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
-.set-input:focus-within, .crm-search:focus-within, .side-find:focus-within, .search:focus-within, label.search:focus-within,
-.select-button:focus-within, .ask-pill:focus-within {
-  outline: none; border-color: var(--ds-focus); box-shadow: 0 0 0 3px var(--p-green-100) }
+.set-input:focus-within, .crm-search:focus-within, .search:focus-within, label.search:focus-within, .select-button:focus-within, .ask-pill:focus-within, .explore-describe:focus-within, .osearch:focus-within, .workflow-compose:focus-within, .build-top:focus-within, .plugin-catalog-hero-search:focus-within, :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible) {
+  outline: none; border-width: 1px; border-style: solid; border-color: var(--border-focus); box-shadow: 0 0 0 var(--line-3) var(--primary-bg) }
+/* border-width above: an older devrev.css rule set "border: 0" on a focused .input, so the field lost its border and 2px of width. */
 /* The cell ring is an outline, not an inset shadow (26 Oct 2026, Mothi: "I still see it in all table edit fields"). An inset shadow paints
    under the cell's children, so an editor with a background hid its top and bottom and the ring read as 2 green bars, a box in a box.
    An outline paints over the children, so the ring stays whole. */
-.record-table td:focus-visible, .record-table td.on:focus-visible, .record-table td:focus-within { box-shadow: none; outline: 2px solid var(--ds-focus); outline-offset: -2px }
+.record-table td:focus-visible, .record-table td.on:focus-visible, .record-table td:focus-within { box-shadow: none; outline: 2px solid var(--border-focus); outline-offset: -2px }
 /* A field editing inside a cell draws no ring of its own: the cell's inset ring is the 1 ring (24 Oct 2026: the field's own :focus rule in
    system.css outranked the reset above, so an editing cell showed 3 rings). A bad value turns the cell's ring pink rather than adding one. */
 .record-table td .crm-field-input, .record-table td .crm-field-input:focus, .record-table td .crm-field-input:focus-visible,
 .record-table td .crm-field-input.bad { outline: none; box-shadow: none; border: 0; background-color: transparent }
-.record-table td:focus-within:has(.crm-field-input.bad) { outline-color: var(--p-pink-800) }
+.record-table td:focus-within:has(.crm-field-input.bad) { outline-color: var(--danger-text) }

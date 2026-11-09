@@ -1,49 +1,49 @@
 /* Welcome as a chat (25 Oct 2026, pages/Welcome.jsx, after Clarify's onboarding). A 640px chat card over the real app, blurred:
    Raya's lines, the user's answers as quoted cards, 1 question card at a time with numbered options, then the workspace proposal.
    32px controls, 14/20 body, 12/16 help, 20/28 heading. Colours in theme.css. */
-.welcome-scrim { position: fixed; inset: 0; z-index: var(--z-70); display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 8vh) 16px 24px; overflow: auto;
-  background: color-mix(in srgb, var(--gray-50) 60%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px) }
-.welcome-card { width: 100%; max-width: 640px; max-height: 100%; display: flex; flex-direction: column; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-4); overflow: hidden }
-.welcome-chat-head { display: flex; align-items: center; gap: 12px; height: 56px; flex: none; padding: 0 16px; border-bottom: 1px solid var(--border-default) }
-.welcome-chat-head h1 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600 }
-.welcome-chat-dots { list-style: none; display: flex; gap: 8px; margin: 0; padding: 0 }
-.welcome-chat-dots li { width: 6px; height: 6px; border-radius: 50% }
-.welcome-chat-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 20px }
-.welcome-chat-note { margin: 0; font-size: 12px; line-height: 16px }
+.welcome-scrim { position: fixed; inset: 0; z-index: var(--z-70); display: flex; align-items: flex-start; justify-content: center; padding: max(var(--s-6), 8vh) var(--s-4) var(--s-6); overflow: auto;
+  background: color-mix(in srgb, var(--gray-50) 60%, transparent); backdrop-filter: blur(calc(var(--s-1) * 1.5)); -webkit-backdrop-filter: blur(6px) }
+.welcome-card { width: 100%; max-width: var(--s-160); max-height: 100%; display: flex; flex-direction: column; border-radius: var(--radius-12); background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-4); overflow: hidden }
+.welcome-chat-head { display: flex; align-items: center; gap: var(--s-3); height: var(--s-14); flex: none; padding: 0 var(--s-4); border-bottom: 1px solid var(--border-default) }
+.welcome-chat-head h1 { margin: 0; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold) }
+.welcome-chat-dots { list-style: none; display: flex; gap: var(--s-2); margin: 0; padding: 0 }
+.welcome-chat-dots li { width: var(--s-2); height: var(--s-2); border-radius: var(--radius-pill) }
+.welcome-chat-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-5) var(--s-6) var(--s-6); display: flex; flex-direction: column; gap: var(--s-3); font-size: var(--fs-body); line-height: var(--lh-body) }
+.welcome-chat-note { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption) }
 .welcome-chat-rep { margin: 0 }
-.welcome-chat-pair { display: flex; flex-direction: column; gap: 8px }
-.welcome-chat-asked { display: flex; align-items: center; gap: 8px; margin: 0 }
-.welcome-chat-answer { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 8px 12px; border-radius: 12px }
-.welcome-chat-answer small { font-size: 12px; line-height: 16px }
-.welcome-q { border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px }
-.welcome-q h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; line-height: 20px; font-weight: 600 }
-.welcome-q-text { display: flex; gap: 8px }
+.welcome-chat-pair { display: flex; flex-direction: column; gap: var(--s-2) }
+.welcome-chat-asked { display: flex; align-items: center; gap: var(--s-2); margin: 0 }
+.welcome-chat-answer { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12) }
+.welcome-chat-answer small { font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.welcome-q { border-radius: var(--radius-12); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3) }
+.welcome-q h2 { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
+.welcome-q-text { display: flex; gap: var(--s-2) }
 .welcome-q-text .input { flex: 1 }
-.welcome-q-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px }
-.welcome-num { width: 16px; flex: none; font-size: 12px; line-height: 20px; text-align: center }
-.welcome-chips { display: flex; flex-wrap: wrap; gap: 8px }
-.welcome-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--p-neutral-300); border-radius: 9999px; font-size: 14px; line-height: 20px; --icon-size: var(--icon-md); --fw-b: 600 }
-.welcome-options { display: flex; flex-direction: column; gap: 8px }
-.welcome-option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--p-neutral-300); border-radius: 10px; text-align: left; font-size: 14px; line-height: 20px; --fw-b: 600 }
-.welcome-option b { display: block; font-weight: 500 }
-.welcome-option small { display: block; font-size: 12px; line-height: 16px }
-.welcome-proposal { border-radius: 12px; overflow: hidden }
-.welcome-proposal-head { display: flex; align-items: center; gap: 12px; padding: 16px }
-.welcome-proposal-head b { display: block; font-size: 16px; line-height: 24px; font-weight: 600 }
-.welcome-proposal-head small { display: block; font-size: 12px; line-height: 16px }
-.welcome-proposal-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; --icon-size: 20px }
-.welcome-proposal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px 12px }
-.welcome-proposal h3 { margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 500 }
+.welcome-q-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.welcome-num { width: var(--s-4); flex: none; font-size: var(--fs-caption); line-height: var(--lh-body); text-align: center }
+.welcome-chips { display: flex; flex-wrap: wrap; gap: var(--s-2) }
+.welcome-chip { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); padding: 0 var(--s-3); border: 1px solid var(--gray-200); border-radius: var(--radius-pill); font-size: var(--fs-body); line-height: var(--lh-body); --icon-size: var(--icon-md); --fw-b: 600 }
+.welcome-options { display: flex; flex-direction: column; gap: var(--s-2) }
+.welcome-option { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-11); padding: var(--s-2) var(--s-3); border: 1px solid var(--gray-200); border-radius: var(--radius-12); text-align: left; font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
+.welcome-option b { display: block; font-weight: var(--fw-medium) }
+.welcome-option small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.welcome-proposal { border-radius: var(--radius-12); overflow: hidden }
+.welcome-proposal-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) }
+.welcome-proposal-head b { display: block; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold) }
+.welcome-proposal-head small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.welcome-proposal-icon { width: var(--s-10); height: var(--s-10); border-radius: var(--radius-12); display: grid; place-items: center; flex: none; --icon-size: 20px }
+.welcome-proposal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); padding: 0 var(--s-4) var(--s-3) }
+.welcome-proposal h3 { margin: 0 0 var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium) }
 .welcome-proposal ul { list-style: none; margin: 0; padding: 0 }
-.welcome-proposal li { display: flex; align-items: center; gap: 8px; min-height: 28px }
-.welcome-proposal-team { padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px }
-.welcome-mate { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-default); background: var(--bg-surface); cursor: pointer }
-.welcome-mate small { display: block; font-size: 12px; line-height: 16px }
-.welcome-mate input { width: 16px; height: 16px; margin: 0; accent-color: var(--ds-accent) }
-.welcome-proposal-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border-default) }
+.welcome-proposal li { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-7) }
+.welcome-proposal-team { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2) }
+.welcome-mate { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); border: 1px solid var(--border-default); background: var(--bg-surface); cursor: pointer }
+.welcome-mate small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.welcome-mate input { margin: 0 }
+.welcome-proposal-foot { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border-default) }
 @media (max-width: 600px) { .welcome-proposal-cols { grid-template-columns: 1fr } .welcome-chat-dots { display: none } }
 
 /* Start free (Auth.jsx): the promise, 2 ticks and no card, as on Pipedrive's sign-up. */
-.auth-ticks { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; color: var(--p-neutral-700); --icon-size: var(--icon-md) }
-.auth-ticks li { display: flex; align-items: center; gap: 8px } .auth-ticks .icon-glyph { color: var(--ds-accent) }
-.auth-free { display: inline-block; margin: 12px 0 4px; padding: 2px 10px; border-radius: 9999px; background: var(--p-neutral-100); font-size: 12px; line-height: 20px; color: var(--p-neutral-800); --fw-b: 500 }
+.auth-ticks { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-700); --icon-size: var(--icon-md) }
+.auth-ticks li { display: flex; align-items: center; gap: var(--s-2) } .auth-ticks .icon-glyph { color: var(--green-600) }
+.auth-free { display: inline-block; margin: var(--s-3) 0 var(--s-1); padding: 2px var(--s-3); border-radius: var(--radius-pill); background: var(--gray-100); font-size: var(--fs-caption); line-height: var(--lh-body); color: var(--gray-800); --fw-b: 500 }

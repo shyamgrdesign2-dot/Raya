@@ -8,9 +8,10 @@ import { movements, stalls } from './brief'
 import { missing, openRisks, probOf } from './deals'
 import { ICP, LEADS, NEED_LABEL, USER_IDS } from './data'
 import { filterVisible } from './access'
+import { fmtMoneyShort } from './locale'
 
 const T = iso => Date.parse(iso) || 0
-const money = n => '$' + (n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : Math.round(n / 1e3) + 'K')
+const money = fmtMoneyShort // workspace currency (locale.js)
 const dealSrc = o => ({ kind: 'deal', label: o.Name, to: '/opportunities/' + o.Id })
 const KIND = { email: 'mail', call: 'call', event: 'meet', note: 'notes' }
 // The newest call, email or meeting on a deal, as a source chip.

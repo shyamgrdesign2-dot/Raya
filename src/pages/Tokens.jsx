@@ -24,16 +24,12 @@ function States({ group }) {
       <span className="tokens-page-status"><b className="tokens-page-text-secondary">Secondary</b><small>--text-secondary</small></span>
       <span className="tokens-page-status"><b className="tokens-page-text-muted">Muted</b><small>--text-muted</small></span>
       <span className="tokens-page-status"><b className="tokens-page-text-disabled">Disabled</b><small>--text-disabled</small></span>
-      <span className="tokens-page-status tokens-page-row tokens-page-row-hover"><b>Hover row</b><small>--bg-hover</small></span>
+      <span className="tokens-page-status tokens-page-row tokens-page-row-hover"><b>Hover row</b><small>--bg-subtle</small></span>
       <span className="tokens-page-status tokens-page-row tokens-page-row-selected"><b>Selected row</b><small>--bg-selected</small></span>
-      <span className="tokens-page-status tokens-page-row tokens-page-row-disabled"><b>Disabled</b><small>--bg-disabled</small></span>
+      <span className="tokens-page-status tokens-page-row tokens-page-row-disabled"><b>Disabled</b><small>--bg-selected</small></span>
       <span className="tokens-page-status tokens-page-row tokens-page-edge tokens-page-row-focus"><b>Focus</b><small>--border-focus</small></span>
     </div>)
-  if (group === 'Secondary') return (
-    <div className="tokens-page-states">
-      <span className="tokens-page-button sec">Default</span><span className="tokens-page-button sec hov">Hover</span><span className="tokens-page-button sec prs">Pressed</span>
-      <span className="tokens-page-button sec is-disabled">Disabled</span><span className="tokens-page-button ghost">Ghost</span>
-    </div>)
+  if (group === 'Sidebar') return null
   return (
     <div className={'tokens-page-states family-states-' + F}>
       <span className="tokens-page-button fam">{group === 'Danger' ? 'Delete' : 'Default'}</span><span className="tokens-page-button fam hov">Hover</span>

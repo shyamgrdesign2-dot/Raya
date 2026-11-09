@@ -11,8 +11,8 @@ import { TEAMMATE } from '../teammates'
 import '../styles/side-chat.css'
 
 /* Ask Raya beside any page (25 Oct 2026, roadmap 16, after Clarify's chat panel; docs/clarify-ux-by-roadmap.md M1).
-   The chat opens as a panel between the sidebar and the page and stays open while you move between pages, so a result card on the left
-   opens its list or record on the right. The record on screen rides along as a chip in the composer and is sent with the ask.
+   The chat opens as a panel at the right of the page (8 Nov 2026; it sat between the sidebar and the page before) and stays open while
+   you move between pages, so a result card on the right opens its list or record on the left. The record on screen rides along as a chip in the composer and is sent with the ask.
    state.sideChat: null (closed), 'new' (empty panel) or a chat id. #/chat/<id> is the same chat full page. */
 
 // The record or meeting on screen, as { label, icon, path }. Null on pages that are not 1 record.
@@ -52,7 +52,8 @@ export function SideChat() {
         {chat && <button className="icon-button" aria-label="Open full page" title="Open full page" onClick={() => { close(); go('/chat/' + chat.id) }}><Icon name="link" /></button>}
         <button className="icon-button" aria-label="Close chat" title="Close" onClick={close}><Icon name="x" /></button>
       </header>
-      {chat?.messages.length ? <div className="side-chat-thread"><Thread chat={chat} /></div> : (
+      {/* role=log + polite: screen reader users hear each reply (Nov 2026 committee: replies were silent). */}
+      {chat?.messages.length ? <div className="side-chat-thread" role="log" aria-live="polite" aria-relevant="additions"><Thread chat={chat} /></div> : (
         <div className="side-chat-empty">
           <Face teammate={TEAMMATE.vad} size={40} dot={false} />
           <h3>How can I help?</h3>

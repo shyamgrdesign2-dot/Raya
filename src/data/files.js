@@ -12,6 +12,7 @@ import { ACCOUNT_IDS as A, ACCOUNTS, OPPORTUNITIES, PROMISE } from '../data'
 import { daysAgo } from '../time'
 import { accountName, personById } from '../model'
 import { TEAMMATE, teammateIdFor, jobName } from '../teammates'
+import { fmtMoneyShort } from '../locale'
 
 const FILE_TYPES = [
   { id: 'deck', label: 'Slide deck', icon: 'screen', tone: 'red' },
@@ -32,7 +33,7 @@ export const shareOf = (state, id) => state.fileShare?.[id] || 'private'
 
 const fid = n => 'fil_0000000000RAYASEED' + String(n).padStart(8, '0')
 const acct = id => ACCOUNTS.find(a => a.Id === id)
-const usd = n => '$' + Math.round(n / 1000) + 'K'
+const usd = fmtMoneyShort // workspace currency (locale.js)
 
 // Sample files (Demo). No numbers in them that the seed data does not hold.
 const SEED = () => {

@@ -28,7 +28,7 @@ async function tables(p, where) {
         res[k] = await p.evaluate((i, h) => { const t = document.querySelectorAll('main .data-table-scroll[role=table]')[i], b = t?.querySelectorAll('.data-table-head button.data-table-header-cell')[h]; return b?.closest('[role=columnheader]')?.getAttribute('aria-sort') }, ti, hi)
       }
       const line = await p.evaluate(i => document.querySelectorAll('main .data-table-scroll[role=table]')[i]?.parentElement.querySelector('.data-table-toolbar')?.innerText || '', ti)
-      if (res[0] !== 'ascending' || res[1] !== 'descending' || (line && !/sorted by/.test(line) && !/selected/.test(line))) bad.sort.push(`${where} t${ti} "${hs[hi]}" ${res.join('/')} ${line.slice(0, 40)}`)
+      if (res[0] !== 'ascending' || res[1] !== 'descending' || (line && !/sorted by/i.test(line) && !/selected/.test(line))) bad.sort.push(`${where} t${ti} "${hs[hi]}" ${res.join('/')} ${line.slice(0, 40)}`)
     }
     // Select all, then Clear.
     const sel = await p.evaluate(i => {

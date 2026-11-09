@@ -39,11 +39,11 @@ const PARK_DAYS = 30
 export const RUNS_PER_ACCOUNT = 12
 export const LIMITS = [
   'Every CRM write waits for approval.',
-  'Emails wait in Review until you let the teammate send on its own.',
+  'Emails wait in Review until you let the agent send on its own.',
   'Pricing, discounts and contract terms: always a person.',
   'Replies Raya cannot read go to a person.',
   'The do-not-contact list wins over every rule.',
-  `At most ${RUNS_PER_ACCOUNT} teammate runs per account, then it waits for you.`,
+  `At most ${RUNS_PER_ACCOUNT} agent runs per account, then it waits for you.`,
 ]
 export const TEMPLATES = {
   newlogo: {
@@ -400,7 +400,7 @@ export function tick(s) {
     const used = r.log.filter(x => x.kind === 'action' && x.by && x.by !== 'you').length
     if (r.due?.cap) continue
     if (used >= RUNS_PER_ACCOUNT * (1 + (r.capRaises || 0)) && (!r.due || r.due.kind === 'wait')) {
-      set({ ...push(n, r, line(n, r, 'decision', 'rule', `${used} teammate runs on this account. Waiting for you before it uses more credits.`, 'Run cap reached → a person decides')), status: 'waiting', due: { kind: 'task', cap: true, text: `Allow ${RUNS_PER_ACCOUNT} more runs on this account`, since: clockIso(n) } }); continue
+      set({ ...push(n, r, line(n, r, 'decision', 'rule', `${used} agent runs on this account. Waiting for you before it uses more credits.`, 'Run cap reached → a person decides')), status: 'waiting', due: { kind: 'task', cap: true, text: `Allow ${RUNS_PER_ACCOUNT} more runs on this account`, since: clockIso(n) } }); continue
     }
     // The deal closed in the CRM: the strongest signal, any stage.
     const deal = r.dealId ? (n.opps || []).find(o => o.Id === r.dealId) : (n.opps || []).find(o => o.AccountId === r.accountId && o.IsClosed && T(o.raya?.closedAt) >= T(r.startedAt))

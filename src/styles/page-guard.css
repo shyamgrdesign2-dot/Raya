@@ -1,0 +1,28 @@
+/* Page safety net (components/PageGuard.jsx, 8 Nov 2026): crash and not-found screens, the loading skeleton, the shortcut sheet. Tokens only. */
+.page-guard { max-width: var(--s-110); margin: var(--s-24) auto; padding: 0 var(--s-4); display: flex; flex-direction: column; align-items: center; gap: var(--s-3); text-align: center }
+.page-guard h1 { margin: var(--s-1) 0 0; font-size: var(--fs-h3); line-height: var(--lh-h1); font-weight: var(--fw-semibold) }
+.page-guard p { margin: 0 0 var(--s-2); color: var(--text-secondary); font-size: var(--fs-body); line-height: var(--lh-body) }
+.page-guard-icon { width: var(--s-10); height: var(--s-10); display: grid; place-items: center; border-radius: var(--radius-12); background: var(--gray-100); color: var(--gray-700) }
+
+.page-skeleton { opacity: 0; animation: sk-in .2s ease .2s forwards }
+.page-skeleton-hero { display: flex; align-items: center; gap: var(--s-2); min-height: var(--bar-h); padding: var(--s-3) var(--ds-margin); border-bottom: 1px solid var(--border-default) }
+.page-skeleton-rows { padding: var(--s-2) var(--ds-margin) }
+.page-skeleton-row { display: flex; align-items: center; gap: var(--s-3); height: var(--s-10); border-bottom: 1px solid var(--gray-100) }
+.sk { display: block; height: var(--s-3); border-radius: var(--radius-12); background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: sk-shine 1.4s linear infinite }
+.sk-title { width: var(--s-30); height: var(--s-5) } .sk-btn { width: var(--s-24); height: var(--s-8); border-radius: var(--radius-12) } .sk-box { width: var(--s-4); height: var(--s-4); border-radius: var(--radius-12); flex: none } .sk-meta { width: var(--s-16); margin-left: auto; flex: none }
+@keyframes sk-in { to { opacity: 1 } }
+@keyframes sk-shine { to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none } .page-skeleton { animation: none; opacity: 1 } }
+@media (max-width: 640px) { .page-skeleton-hero, .page-skeleton-rows { padding-left: var(--s-4); padding-right: var(--s-4) } }
+
+.shortcut-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-6); margin: 0; align-items: center }
+.shortcut-list dt { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
+.shortcut-list dd { margin: 0; display: flex; gap: var(--s-1); justify-content: flex-end }
+.shortcut-group + .shortcut-group { margin-top: var(--s-5) }
+.shortcut-group h3 { margin: 0 0 var(--s-2); font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-secondary) }
+.shortcut-list kbd { min-width: var(--s-6); height: var(--s-6); padding: 0 var(--s-2); display: inline-grid; place-items: center; border: 1px solid var(--border-default); border-bottom-width: 1px; border-radius: var(--radius-12); background: var(--bg-surface); font: inherit; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-default) }
+/* No inline styles (8 Nov 2026): the dl rows and the skeleton line widths live here. */
+.shortcut-pair { display: contents }
+.page-skeleton-row .sk-line { width: 64% }
+.page-skeleton-row:nth-child(1) .sk-line { width: 72% } .page-skeleton-row:nth-child(2) .sk-line { width: 56% } .page-skeleton-row:nth-child(4) .sk-line { width: 48% }
+.page-skeleton-row:nth-child(5) .sk-line { width: 60% } .page-skeleton-row:nth-child(6) .sk-line { width: 52% }

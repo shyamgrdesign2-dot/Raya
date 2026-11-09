@@ -33,6 +33,8 @@ import { meetingOf } from './data/meetings'
 // Approvals as notifications plus an Activity log (22 Oct 2026, Mothi: no Approvals tab).
 import { ActivityPage, ApprovalsDrawer, NotificationsBell } from './components/ReviewTable'
 import { AskPill, SideChat } from './components/SideChat'
+import { NotFound, PageError, PageSkeleton } from './components/PageGuard'
+import { ShortcutSheet, useShortcuts } from './components/Shortcuts'
 import { eventOf } from './data/events'
 // Unique page titles per view (a11y, WCAG 2.4.2): skill and automation names.
 import { skillOf, skillsNow } from './data/skills'
@@ -91,7 +93,7 @@ function viewTitle(state, route) {
   if (p0 === 'agents' && p1 === 'a') return 'Job settings'
   if (p0 === 'agents') return AGENT_TABS[p1] ? 'Agents: ' + AGENT_TABS[p1] : 'Agents'
   if (p0 === 'team' && p1 === 'new') return 'New message'
-  if (p0 === 'team') return p1 && TEAMMATE[p1] ? nameOf(state, TEAMMATE[p1]) : 'Teammates'
+  if (p0 === 'team') return p1 && TEAMMATE[p1] ? nameOf(state, TEAMMATE[p1]) : 'Agents'
   if (p0 === 'team-thread') return p1 === 'new' ? 'New team thread' : p1 ? threadById(state, p1)?.title || 'Team thread' : 'Team threads'
   if (p0 === 'accounts') return p1 ? accountById(p1)?.Name || 'Account' : 'Accounts'
   if (p0 === 'pipeline') return 'Pipeline'
@@ -123,6 +125,12 @@ function viewTitle(state, route) {
 
 // The mobile nav menu shows what waits in Review under its label, and 'New brief' while a brief is unread.
 
+const KNOWN_ROUTES = new Set(['home', 'welcome', 'brief', 'review', 'chat', 'agents', 'team-thread', 'team', 'accounts', 'pipeline', 'contacts', 'get-started',
+  'today', 'events', 'signals', 'activity', 'crm', 'opportunities', 'knowledge', 'customers', 'setup', 'journeys', 'plays', 'autofill', 'meetings',
+  'skills', 'automations', 'import', 'chats', 'cycle', 'tokens', 'settings',
+  // Old links, moved on by the effects in App: never shown as not found.
+  'onboarding', 'apps', 'connectors', 'preferences', 'people', 'calls', 'reports', 'dashboards', 'upnext', 'for-review', 'files', 'vault', 'sequences'])
+
 export default function App() {
   const { state, route, go, toast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, agentPending, confirmAsk, askFor } = useStore()
   // Collapsed (18 Oct 2026): the sidebar shrinks to an icon strip instead of hiding, so nothing floats over the page. Kept per browser.
@@ -141,6 +149,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', k, true)
   }, [searching])
   const [p0, p1, p2, p3] = route.parts
+  // ? shows the shortcut sheet, G then a letter goes to a page (components/Shortcuts.jsx). The user menu opens the sheet too.
+  const keys = useShortcuts()
+  useEffect(() => { const h = () => keys.show(); window.addEventListener('raya:shortcuts', h); return () => window.removeEventListener('raya:shortcuts', h) }, [])
   // Title and a polite announcement on every route change. The first load is not announced.
   const title = viewTitle(state, route)
   const [said, setSaid] = useState(''), firstLoad = useRef(true)
@@ -228,6 +239,7 @@ export default function App() {
   const overlays = <>
     {connectReq && <ConnectSheet key={connectReq.id} req={connectReq} onClose={closeConnect} />}
     {searching && <GlobalSearch onClose={closeSearch} />}
+    {keys.open && state.session && <ShortcutSheet onClose={keys.close} />}
     {approvals && state.session && <ApprovalsDrawer onClose={() => setApprovals(false)} />}
     {inviteOpen && state.session && <InviteModal onClose={() => setInviteOpen(false)} />}
     {/* Slash commands (store.jsx command): each destructive one opens its confirm here, on every page. */}
@@ -289,6 +301,8 @@ export default function App() {
   else if (p0 === 'cycle') page = <Cycle />
   else if (p0 === 'tokens') page = <Tokens />
   else if (p0 === 'settings') page = <Settings key={p1 || 'hub'} section={p1} query={route.query} />
+  // Every route above, plus the old links the effects above move on. Anything else is a page that does not exist (8 Nov 2026).
+  else if (!KNOWN_ROUTES.has(p0)) page = <NotFound onSearch={openSearch} />
 
   return (
     <div className="app-col">
@@ -311,15 +325,17 @@ export default function App() {
       <div className="app">
         {/* 1 sidebar (18 Oct 2026): the rail is gone; workspace, nav, What's new, Help and profile all live in the dark sidebar. */}
         <Sidebar collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onSearch={openSearch} />
-        <div className="shell">
-          {/* Ask Raya beside the page (25 Oct 2026, after Clarify): stays open while you move between pages. */}
-          <SideChat />
+        <div className={'shell' + (state.sideChat ? ' shell-chat-open' : '')}>
           <main className="main" id="main" tabIndex={-1} key={run}>
             {/* Admin console banners (Proposed): writes paused, connected to a sandbox, prototype role view. */}
             <AdminBanner />
-            <Suspense fallback={null}>{page}</Suspense>
+            {/* 1 crash shows a way back, not a blank app; keyed on the route so the next page starts clean. Skeleton while a page's code loads. */}
+            <PageError key={route.path}><Suspense fallback={<PageSkeleton />}>{page}</Suspense></PageError>
             <AskPill />
           </main>
+          {/* Ask Raya beside the page (25 Oct 2026, after Clarify): stays open while you move between pages.
+              Right of the page since 8 Nov 2026, like an agent panel: the page keeps its place by the nav, the chat sits beside it. */}
+          <SideChat />
         </div>
       </div>
       {p0 === 'welcome' && <Suspense fallback={null}><Welcome /></Suspense>}

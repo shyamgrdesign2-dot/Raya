@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Modal, MoreMenu, Select } from './ui'
+import { Modal, MoreMenu, Select, Segmented } from './ui'
 import { EVERY, TIMES, loopWords, perMonth, untilWords, whenWords } from '../loop'
 import { allSkills, matchSkill, skillsNow } from '../data/skills'
 import '../styles/loop.css'
@@ -52,7 +52,7 @@ function LoopSheet({ chat, onClose }) {
     notify(l ? 'Loop updated.' : `Loop on: ${loopWords({ every, at }).toLowerCase()}.`); onClose()
   }
   const seg = (value, set, opts, label) => (
-    <div className="seg loop-segment" role="radiogroup" aria-label={label}>{opts.map(([v, t]) => <button key={v} role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={() => set(v)}>{t}</button>)}</div>)
+    <Segmented className="loop-segment" label={label} value={value} onChange={set} opts={opts.map(([v, t]) => ({ id: v, label: t }))} />)
   return (
     <Modal title={l ? 'Edit loop' : 'Repeat this chat'} label="Loop" onClose={onClose} size="medium"
       foot={<><span className="loop-cost grow"><Icon name="bolt" />About {plural(per, 'credit')} a run, about {month} a month</span><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!prompt.trim()} onClick={save}><Icon name="loop" />{l ? 'Save loop' : 'Start loop'}</button></>}>

@@ -1,0 +1,83 @@
+/* Record grid (9 Nov 2026, after Airtable's grid view; components/RecordTable.jsx). Loaded last, scoped to .airtable-grid.
+   Measured on Airtable: 32px rows, 6px cell padding, 13px text, 1px lines on every cell, a grey 32px header with a type icon,
+   a narrow number column whose number turns into the checkbox and an expand button on hover, the active cell drawn as a 2px box. */
+.record-table-wrap:has(.airtable-grid) { border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface) }
+.record-table.airtable-grid { table-layout: fixed; width: var(--rt-w); min-width: 100%; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
+.airtable-grid .rt-col { width: var(--w) }
+.airtable-grid th, .airtable-grid td { height: var(--s-8); padding: 0 var(--s-2); border-right: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); font-size: var(--fs-body); line-height: var(--lh-body) }
+.airtable-grid tr > :first-child { padding-left: 0 }
+.airtable-grid th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: var(--fw-medium); --fw-b: 500; position: sticky; top: 0 }
+.airtable-grid .record-table-sort { height: var(--s-8); padding: 0; gap: var(--s-2); min-width: 0; width: 100%; --icon-size: var(--icon-sm) }
+.airtable-grid .record-table-sort:hover { background: none; color: var(--text-default) }
+.airtable-grid th:hover { background: var(--bg-selected) }
+.airtable-grid .rt-type { flex: none; display: inline-flex; color: var(--text-muted) }
+/* Resize: a 8px strip on the header's right edge. */
+.airtable-grid th { position: sticky }
+.airtable-grid .rt-resize { position: absolute; top: 0; right: calc(var(--s-1) * -1); width: var(--s-2); height: 100%; cursor: col-resize; z-index: var(--z-4); touch-action: none }
+.airtable-grid .rt-resize:hover, .airtable-grid .rt-resize:active { background: var(--info-solid) }
+/* Number column: number at rest; checkbox and expand on hover, on a picked row, or while the row has the active cell. */
+.airtable-grid .record-table-check { width: auto; min-width: 0; padding: 0 0 0 var(--ds-table-x) !important; text-align: left }
+.airtable-grid td.record-table-check { display: table-cell }
+.airtable-grid td.record-table-check > * { vertical-align: middle }
+.airtable-grid .rt-num { display: inline-block; min-width: var(--s-6); text-align: center; color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-variant-numeric: tabular-nums }
+.airtable-grid td.record-table-check input, .airtable-grid .rt-expand { display: none }
+.airtable-grid tbody tr:hover td.record-table-check .rt-num, .airtable-grid tbody tr.picked td.record-table-check .rt-num { display: none }
+.airtable-grid tbody tr:hover td.record-table-check input, .airtable-grid tbody tr.picked td.record-table-check input { display: inline-block; margin: 0 var(--s-1) }
+.airtable-grid .rt-num { min-width: var(--s-4); text-align: left }
+.airtable-grid tbody tr:hover .rt-expand { display: inline-grid; flex: none }
+.airtable-grid .rt-expand { place-items: center; width: var(--s-6); height: var(--s-6); padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; --icon-size: var(--icon-sm) }
+.airtable-grid .rt-expand:hover { color: var(--text-default); border-color: var(--border-hover) }
+/* Frozen name column: the standard line after it (resting edges are --border-default); the scroll shadow marks it once the grid scrolls. */
+.airtable-grid th.record-table-primary, .airtable-grid td.record-table-primary { min-width: 0 }
+.airtable-grid.sel th.record-table-primary, .airtable-grid.sel td.record-table-primary { left: var(--s-12) }
+.airtable-grid .record-table-title a { font-weight: var(--fw-regular); --fw-b: 400 }
+/* Rows: hover tint; the active cell is a 2px box; a picked row is selected. */
+.airtable-grid tbody tr:hover > td { background: var(--bg-subtle) }
+.airtable-grid tbody tr.picked > td { background: var(--bg-selected) }
+html .airtable-grid td.on { box-shadow: none; outline: 1px solid var(--info-solid); outline-offset: -1px }
+html .record-table.airtable-grid:not(:focus-within) td.on { outline: none }
+/* Editing is keyboard focus: the cell keeps the 2px field ring (the documented exception to 1px lines). */
+html .airtable-grid td.editing:focus-within { outline: 2px solid var(--field-focus-border); outline-offset: -2px }
+/* Add field and add row. */
+.airtable-grid .rt-add-field { padding: 0; text-align: center; border-right: 0 }
+.airtable-grid th.rt-add-field .icon-button { width: 100%; height: var(--s-8); border-radius: 0 }
+.airtable-grid .rt-add-row td { padding: 0 0 0 var(--ds-table-x); border-right: 0; border-bottom: 1px solid var(--border-default) }
+.airtable-grid .rt-add-button { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); padding: 0 var(--s-3); border: 0; background: none; color: var(--text-muted); font-size: var(--fs-body); line-height: var(--lh-body); cursor: pointer; --icon-size: var(--icon-sm) }
+.airtable-grid .rt-add-button:hover { color: var(--text-default) }
+.airtable-grid tbody tr.rt-add-row:hover > td { background: var(--bg-subtle) }
+/* Footer: the record count and per-column totals, 11 to 12px like Airtable's summary bar. */
+.airtable-grid tfoot td { height: var(--s-8); background: var(--bg-surface); border-bottom: 0; border-right-color: transparent; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.airtable-grid tfoot td:nth-child(2) { padding-left: var(--s-2) }
+.airtable-grid .record-table-group td { height: var(--s-8); background: var(--bg-subtle) }
+/* The shared DataTable (Events, Pipeline, Review, Opportunities) gets the grid's column lines; its row heights stay (Row height menu). */
+.data-table-row > .data-cell { border-right: 1px solid var(--border-default) }
+/* Form view (9 Nov 2026, RecordViews.jsx FormView): the form in a centred card, the field list beside it. */
+.form-view { display: flex; align-items: flex-start; justify-content: center; gap: var(--s-6); padding: var(--s-6) 0; flex-wrap: wrap }
+.form-view-card { flex: 1 1 var(--s-120); max-width: var(--w-read); display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-6); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface) }
+.form-view-head h2 { margin: 0 0 var(--s-1); font-size: var(--fs-h3); line-height: var(--lh-h3) }
+.form-view-head p { margin: 0 }
+.form-view-foot { display: flex; justify-content: flex-end }
+.form-view-fields { flex: 0 1 var(--s-70); display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12) }
+.form-view-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+/* Provenance popover and mark (9 Nov 2026, RecordViews.jsx ProvMark). 1 quote block with its source as the caption, 8px between parts. */
+.provenance-popover { display: flex; flex-direction: column; gap: var(--s-2) }
+.provenance-head { display: flex; align-items: center; gap: var(--s-2); --icon-size: var(--icon-sm) }
+.provenance-head > .icon-glyph { color: var(--primary-solid) }
+.provenance-head b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); --fw-b: 600 }
+.provenance-field { color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.provenance-quote { display: flex; flex-direction: column; gap: var(--s-1); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle) }
+.provenance-quote blockquote { margin: 0; padding: 0; border: 0; color: var(--text-default); font-size: var(--fs-body); line-height: var(--lh-body) }
+.provenance-quote figcaption { color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.provenance-popover .provenance-why { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.provenance-popover .provenance-ok { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--primary-text) }
+.provenance-popover .provenance-links { margin: 0; gap: var(--s-2); padding-top: var(--s-1) }
+/* The mark in a cell: a 24px button with a vertical-only hit area, so it never covers the value next to it. Open: a tint, not a ring. */
+.record-table .provenance-mark { width: var(--s-8); height: var(--s-8); margin: calc(var(--s-1) * -1) 0 }
+.record-table .provenance-mark[aria-expanded="true"] { background: var(--bg-selected); color: var(--text-default) }
+.record-table .provenance-cell { gap: var(--s-1) }
+/* 1 ring at a time: a control inside a cell shows its own focus; the cell then keeps only its 1px active box, not a 2px outline too. */
+html .airtable-grid td:focus-within:not(:focus-visible):not(:has(.crm-field-input, input, textarea, .select-button)) { outline: none }
+html .airtable-grid td.on:focus-within:not(:focus-visible):not(:has(.crm-field-input, input, textarea, .select-button)) { outline: 1px solid var(--info-solid); outline-offset: -1px }
+/* Data tables are square (9 Nov 2026, Mothi): a grid is a working surface, not a card. Cards, inputs and menus keep 12. */
+.table, .data-table-scroll, .record-table-wrap, .record-table-wrap:has(.airtable-grid), .journey-table, .platform-table, .tokens-page-table,
+.automation-table-wrap, .page-body .data-table-scroll { border-radius: 0 }

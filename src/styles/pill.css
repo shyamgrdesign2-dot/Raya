@@ -1,0 +1,30 @@
+/* Pills (9 Nov 2026, inspired by Peerlist's skills picker). 3 kinds, 1 shape: 32 tall, pill radius, 1px line, 14/500.
+   .pill            a picked value. Its .pill-x removes it.
+   .pill.add        a suggestion. Its .pill-plus (green) adds it; the whole pill is the button.
+   .pill-picker     the box that holds picked pills and the typed search, with a limit on the right ("Up to 10").
+   Small buttons get a 40px hit area from ::after, so the 20px circle stays easy to hit. */
+.pill { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); max-width: 100%; padding: 0 var(--s-1) 0 var(--s-3); border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: var(--bg-surface); color: inherit; font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); white-space: nowrap; --icon-size: var(--icon-sm); --fw-b: 500 }
+.pill > .truncate { min-width: 0 }
+.pill-logo { flex: none; width: var(--s-5); height: var(--s-5); object-fit: contain }
+.pill-x, .pill-plus { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--s-5); height: var(--s-5); padding: 0; border: 0; border-radius: var(--radius-pill); cursor: pointer; --icon-size: var(--icon-sm) }
+.pill-x::after, .pill-plus::after { content: ''; position: absolute; inset: calc(var(--s-2) * -1) }
+.pill-x { background: var(--border-default); color: var(--text-secondary) }
+.pill-x:hover { background: var(--border-strong); color: inherit }
+.pill-plus { background: var(--primary-bg); color: var(--primary-solid) }
+button.pill.add { cursor: pointer }
+button.pill.add:hover { border-color: var(--border-strong); background: var(--bg-subtle) }
+button.pill.add:hover .pill-plus { background: var(--primary-border) }
+.pill:focus-visible, .pill-x:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
+.pill-row { display: flex; flex-wrap: wrap; gap: var(--s-2) }
+.pill-field { display: flex; flex-direction: column; gap: var(--s-2) }
+.pill-field-head { display: flex; align-items: baseline; gap: var(--s-2) }
+.pill-field-head label { flex: 1; font-weight: var(--fw-medium) }
+.pill-field-limit { color: var(--text-secondary); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.pill-picker { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-height: var(--s-12); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-2); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); cursor: text }
+.pill-picker:focus-within { border-color: var(--field-focus-border); box-shadow: var(--field-focus-ring) }
+/* The box shows focus; its text box draws nothing (1 ring per field). */
+html .pill-picker input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
+.pill-picker input { flex: 1 1 var(--s-30); min-width: var(--s-20); height: var(--s-8); border: 0; outline: 0; background: none; font: inherit; font-size: var(--fs-body); color: inherit }
+.pill-picker .pill-field-limit { flex: none; margin-left: auto; padding-right: var(--s-1) }
+.pill-suggest { display: flex; flex-direction: column; gap: var(--s-2) }
+.pill-suggest > span { color: var(--text-secondary); font-size: var(--fs-caption); line-height: var(--lh-caption) }

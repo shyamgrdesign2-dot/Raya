@@ -1,16 +1,25 @@
 /* Settings layout (23 Oct 2026): every settings page follows the design tokens. Loaded last (main.jsx), so it wins over the
    older files. Margin is --ds-margin (40px, 16px under 900px). Controls are --ds-h (32px). Tokens only, no fixed page offsets. */
 .set-page > .set-top { padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
-.set-page > .set-main { max-width: 760px; margin: 0; padding: 24px var(--ds-margin) 40px; gap: 16px }
-.set-main .settings-tabs { padding: 0; margin: 0 0 16px }
+.set-page > .set-main { max-width: var(--s-190); margin: 0; padding: var(--s-6) var(--ds-margin) var(--s-10); gap: var(--s-4) }
+.set-main .settings-tabs { padding: 0; margin: 0 0 var(--s-4) }
 /* Controls: 32px tall (--ds-h). Inputs, search and table fields. */
-.set-main .input, .set-main .set-input, .set-main select.input, .set-main .select-button, .set-main .crm-search,
-.set-main .search.row, .set-main .side-find, .set-main .crm-settings-field-table input:not([type="checkbox"]) {
+/* 9 Nov 2026: not textareas. They grow with their rows (min 80px); this rule had made every settings textarea 1 line. */
+.set-main .input:not(textarea), .set-main .set-input, .set-main select.input, .set-main .select-button, .set-main .crm-search, .set-main .search.row, .set-main .crm-settings-field-table input:not([type="checkbox"]) {
   height: var(--ds-h); min-height: var(--ds-h) }
 .set-main .crm-settings-remove { width: var(--ds-h); height: var(--ds-h) }
 .set-main label.search, .set-main label.search input { height: var(--ds-h) }
 /* Settings top bar (24 Oct 2026): solid, so content scrolling under it does not show through. */
-.set-page > .set-top { background: var(--surface) }
+.set-page > .set-top { background: var(--bg-surface) }
 /* Plan and credits use the full content width, so the four plans sit in one row with equal height (24 Oct 2026). */
 .set-page > .set-main.set-wide { max-width: none }
-.plan-grid { grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); align-items: stretch }
+.plan-grid { grid-template-columns: repeat(auto-fit, minmax(var(--s-58), 1fr)); align-items: stretch }
+/* Support form (9 Nov 2026): Attach and Send on 1 row that ends where the fields end. */
+.set-main .support-actions { display: flex; align-items: center; gap: var(--s-3); max-width: var(--ds-form) }
+/* Currency and regions (9 Nov 2026): 1 row per region, name then places, remove at the end. */
+.set-main .locale-regions { list-style: none; margin: var(--s-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); max-width: var(--ds-form) }
+.set-main .locale-region { display: flex; align-items: center; gap: var(--s-2) }
+.set-main .locale-region .input:first-child { flex: none; width: var(--s-35) }
+.set-main .locale-region .input.grow { flex: 1; min-width: 0; max-width: none }
+.set-main .locale-add { align-self: flex-start }
+.set-main .locale-region { align-items: flex-start }

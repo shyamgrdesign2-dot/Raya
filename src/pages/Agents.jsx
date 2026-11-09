@@ -5,7 +5,7 @@ import { AGENT_GROUPS, BUILD_PROMPT, BUILD_SUGGESTIONS, CLARIFY, DEFAULT_TOOLS, 
 import { useStore } from '../store'
 import { SkillsSection } from './Skills'
 import { Connectors } from './Workspace'
-import { Avatar, BlastConfirm, Empty, Logo, Menu, Modal, MoreMenu, Tabs, Toggle, useDialogFocus } from '../components/ui'
+import { Avatar, BlastConfirm, Empty, Logo, Menu, Modal, MoreMenu, Tabs, Toggle, useDialogFocus, Segmented } from '../components/ui'
 import DataTable from '../components/DataTable'
 import { OutboundPrompt, PerfChart, StepList, TuningCard } from './Outbound'
 import { TUNING_SETTINGS } from '../data'
@@ -38,9 +38,9 @@ function NewAgentMenu() {
   return (
     <Menu align="right" width={280} items={[
       { label: 'From the Marketplace', icon: 'agents', sub: 'Ready-made jobs, skills and connectors', onClick: () => go('/agents/marketplace') },
-      { label: 'Describe it', icon: 'spark', sub: 'Say what should happen. Raya drafts the steps.', onClick: () => go('/agents/new/custom') },
+      { label: 'Describe it', icon: 'botSparkle', sub: 'Say what should happen. Raya drafts the steps.', onClick: () => go('/agents/new/custom') },
       { label: 'Build step by step', icon: 'edit', sub: 'Start from a blank trigger and add each step.', onClick: () => go('/agents/new/custom?build=1') },
-    ]} trigger={({ open, toggle }) => <button className="btn primary" onClick={toggle} aria-haspopup="menu" aria-expanded={open}><Icon name="plus" />New job<Icon name="chev" /></button>} />
+    ]} trigger={({ open, toggle }) => <button className="btn primary" onClick={toggle} aria-haspopup="menu" aria-expanded={open}><Icon name="botAdd" />New job<Icon name="chev" /></button>} />
   )
 }
 
@@ -101,9 +101,7 @@ export function Agents({ tab }) {
       <div className="page-body">
         {t === 'team' ? <Team />
         : t === 'marketplace' ? <div className="stack16">
-          <div className="seg jobs-kind" role="radiogroup" aria-label="Marketplace section">{MARKET.map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={sec === k} className={sec === k ? 'on' : ''} onClick={() => go(marketPath(k))}>{l}</button>
-          ))}</div>
+          <Segmented className="jobs-kind" label="Marketplace section" value={sec} onChange={k => go(marketPath(k))} opts={MARKET.map(([k, l]) => ({ id: k, label: l }))} />
           {sec === 'jobs' ? <Explore />
           : sec === 'automations' ? <AutoStart onTurnOn={tp => go('/automations/' + addAuto({ name: tp.name, object: tp.object, def: tp.def() }))} inUse={name => autoAll.find(a => a.name === name)} onOpen={a => go('/automations/' + a.id)} first={autoAll.length === 0} />
           : sec === 'skills' ? <SkillsSection />
@@ -111,9 +109,7 @@ export function Agents({ tab }) {
         </div>
         : t === 'runs' ? <Runs />
         : <div className="stack16">
-          <div className="seg jobs-kind" role="radiogroup" aria-label="Kind of job">{JOB_KINDS.map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => go(jobsPath(k))}>{l}</button>
-          ))}</div>
+          <Segmented className="jobs-kind" label="Kind of job" value={kind} onChange={k => go(jobsPath(k))} opts={JOB_KINDS.map(([k, l]) => ({ id: k, label: l }))} />
         {list.length ? (
           kind === 'outbound' || (kind === 'all' && list.some(a => a.kind === 'outbound')) ? <div className="stack16"><DemoEntry /><AgentTable key={kind} list={list} autos={kind === 'all'} /></div> : <AgentTable key={kind} list={list} autos={kind === 'all'} />
         ) : kind === 'all' ? (
@@ -268,15 +264,18 @@ function Explore() {
   const sampleOk = t => templateOutput(t.id, state, { sample: true }).lines.length > 0
   return (
     <>
+      {/* 1 search field (8 Nov 2026): describe or search on the left, the job scope inside it on the right. Right-aligned menu: on a
+          phone the field ends the row, so a left-aligned menu would run off the screen. */}
       <div className="explore-top">
-        <label className="explore-describe"><Icon name="spark" />
-          <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && words && !found.length) custom() }} placeholder="Describe a job" aria-label="Describe a job, or search jobs" />
-          {q && <button className="icon-button sm" aria-label="Clear" onClick={() => { setQ(''); if (route.query.q != null) go(exploreUrl(job?.id)) }}><Icon name="x" /></button>}
-        </label>
-        {/* Right-aligned: on a phone the button ends the row, so a left-aligned menu would run off the screen. */}
-        <Menu align="right" width={232} items={[{ label: 'All jobs', meta: TEMPLATES.filter(hit).length, check: !job, onClick: () => go(exploreUrl()) }, '-',
-          ...AGENT_GROUPS.map(g => ({ label: g.label, meta: inGroup(g).length, check: job === g, onClick: () => go(exploreUrl(g.id)) }))]}
-          trigger={({ open: on, toggle }) => <button className="btn explore-job" onClick={toggle} aria-haspopup="menu" aria-expanded={on} aria-label={'Job: ' + label}>{label}<Icon name="chev" /></button>} />
+        <div className="explore-search" role="search">
+          <label className="explore-describe"><Icon name="spark" />
+            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && words && !found.length) custom() }} placeholder="Describe a job" aria-label="Describe a job, or search jobs" />
+            {q && <button className="icon-button sm" aria-label="Clear" onClick={() => { setQ(''); if (route.query.q != null) go(exploreUrl(job?.id)) }}><Icon name="x" /></button>}
+          </label>
+          <Menu align="right" width={232} items={[{ label: 'All jobs', meta: TEMPLATES.filter(hit).length, check: !job, onClick: () => go(exploreUrl()) }, '-',
+            ...AGENT_GROUPS.map(g => ({ label: g.label, meta: inGroup(g).length, check: job === g, onClick: () => go(exploreUrl(g.id)) }))]}
+            trigger={({ open: on, toggle }) => <button className="explore-scope" onClick={toggle} aria-haspopup="menu" aria-expanded={on} aria-label={'Job: ' + label}>{label}<Icon name="chev" /></button>} />
+        </div>
       </div>
       {!words && !job && <Roster />}
       {sugs.length > 0 && <section className="explore-group" aria-labelledby="explore-suggestion">
@@ -347,7 +346,7 @@ function Runs() {
     <div className="stack16">
       <div className="row gap8 wrap">
         <Menu width={232} items={[{ label: 'All agents', meta: all.length, check: !who, onClick: () => pick('') }, '-', ...mates.map(t => ({ label: t.name, meta: all.filter(x => x.tid === t.id).length, check: who === t.id, onClick: () => pick(t.id) }))]}
-          trigger={({ open, toggle }) => <button className="btn" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={'Teammate: ' + label}>{label}<Icon name="chev" /></button>} />
+          trigger={({ open, toggle }) => <button className="btn" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={'Agent: ' + label}>{label}<Icon name="chev" /></button>} />
         <span className="muted small">{rows.length} {rows.length === 1 ? 'run' : 'runs'}</span>
       </div>
       <div className="explore-list runs-list" role="list">{rows.map(({ r, a, tid, h, th, by }) => {
@@ -390,7 +389,7 @@ function Roster() {
   const card = t0 => { const t = withAlias(state, t0), on = isHired(state, t.id); return { t, on } }
   return (
     <section className="explore-group roster" aria-labelledby="xp-leads">
-      <h2 id="xp-leads" className="explore-heading">Lead teammates</h2>
+      <h2 id="xp-leads" className="explore-heading">Lead agents</h2>
       <div className="lead-row">{LEADS.map(card).map(({ t, on }) => (
         <div key={t.id} className="card lead-card">
           <Face teammate={t} size={56} state={on ? 'active' : undefined} dot={on} words={on ? `${t.name}, on your team` : t.name} />
@@ -561,11 +560,11 @@ function AgentTable({ list, autos: showAutos = false }) {
         <div className="search row gap6"><Icon name="search" /><input placeholder="Search..." value={q} onChange={e => setQ(e.target.value)} aria-label="Search jobs" /></div>
         <button className={'fchip' + (scope === 'me' ? ' on' : '')} onClick={() => setScope('me')}>My jobs</button>
         <button className={'fchip' + (scope === 'shared' ? ' on' : '')} onClick={() => setScope('shared')}>Shared</button>
-        <div className="seg jobs-kind" role="radiogroup" aria-label="Status">{STATUS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={status === k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}</button>)}</div>
+        <Segmented className="jobs-kind" label="Status" value={status} onChange={setStatus} opts={STATUS.map(([k, l]) => ({ id: k, label: l }))} />
         <span className="grow" />
       </div>
       {/* Shared jobs work for the whole team: the natural place to bring the team in (growth loop, Proposed). */}
-      {scope === 'shared' && <p className="muted small row gap8 wrap">Shared teammates work for your whole team.<button className="link-button" onClick={() => { track('invite_prompt_clicked', { from: 'shared_jobs' }); setInviteOpen(true) }}>Invite a teammate</button></p>}
+      {scope === 'shared' && <p className="muted small row gap8 wrap">Shared agents work for your whole team.<button className="link-button" onClick={() => { track('invite_prompt_clicked', { from: 'shared_jobs' }); setInviteOpen(true) }}>Invite a teammate</button></p>}
       {askDel && <BlastConfirm title={`Delete ${n(askDel.rs.length, 'job')}?`} label={`Delete ${n(askDel.rs.length, 'job')}`} danger onClose={() => setAskDel(null)}
         onConfirm={() => { askDel.rs.forEach(a => dispatch({ type: 'agentDelete', id: a.id })); notify('Deleted ' + askDel.rs.length); askDel.done() }}
         lines={[{ text: `Deletes ${n(askDel.rs.length, 'job')}`, sub: askDel.rs.slice(0, 3).map(jobName).join(' · ') + (askDel.rs.length > 3 ? ` and ${askDel.rs.length - 3} more` : '') },
@@ -659,7 +658,7 @@ function JobSettings({ prompt, setPrompt, home, setHome, scope, setScope, tools,
       <section><h3 className="tools-title">Instructions</h3><textarea className="input mt12" rows={3} value={prompt} aria-label="Instructions" onChange={e => setPrompt(e.target.value)} />
         <label className="row gap12 home-toggle mt12"><Toggle on={home} label="Add to Home" onChange={() => setHome(h => !h)} />Add to Home</label></section>
       <section><h3 className="tools-title">Runs for</h3>
-        <div className="seg mt12" role="radiogroup" aria-label="Who it runs for">{SCOPES.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={scope === v} className={scope === v ? 'on' : ''} onClick={() => setScope(v)}>{l}</button>)}</div>
+        <Segmented className="mt12" label="Who it runs for" value={scope} onChange={setScope} opts={SCOPES.map(([v, l]) => ({ id: v, label: l }))} />
         <small className="muted mt8 block">{SCOPE_LINE[scope]}</small></section>
       <ToolsCard tools={tools} onChange={setTools} />
     </div>
@@ -694,8 +693,9 @@ export function NewCustom() {
   return (
     <>
       <PageHead back={jobsPath('custom')} title="New custom job"></PageHead>
-      <div className="stepper row">{['Describe', 'Clarify', 'Build and test'].map((s, i) => <span key={s} className={'stage-step' + (i === stage ? ' on' : i < stage ? ' done' : '')}><i>{i < stage ? <Icon name="check" /> : i + 1}</i>{s}</span>)}</div>
       <div className="page-body tinted">
+        {/* The steps sit in the same column as the form below them (Nov 2026: they used to start 28px left of it). */}
+        <div className="narrow-box"><div className="stepper row">{['Describe', 'Clarify', 'Build and test'].map((s, i) => <span key={s} className={'stage-step' + (i === stage ? ' on' : i < stage ? ' done' : '')}><i>{i < stage ? <Icon name="check" /> : i + 1}</i>{s}</span>)}</div></div>
         {stage === 0 && <div className="narrow-box"><BuildBox initial={prompt || BUILD_PROMPT} onSubmit={(v, h) => { setPrompt(v); setHome(h); setStage(1) }} /></div>}
         {stage === 1 && (
           <div className="narrow-box stack16">
@@ -809,10 +809,12 @@ export function AgentDetail({ id }) {
           <button className="btn" onClick={() => openConnect({ need, reason: `${who.name} needs your ${needWord(need)} for ${jobName(a)}.` })}>Connect {NEEDS[need].label}</button></div>}
         {tab === 'overview' && (isCustom ? (
           <div className="stack16">
-            <div className="kpis"><div><small>Schedule</small><b>{a.schedule}</b></div><div><small>Runs</small><b>{cnt(a, 'runs')}</b></div><div><small>Last run</small><b>{last || log[0] ? fmtWhen((last || log[0]).at) : cnt(a, 'runs') ? 'Not recorded' : 'No runs yet'}</b></div></div>
+            <div className="kpis"><div><small>Schedule</small><b>{a.schedule}</b></div><div><small>Runs</small><b>{cnt(a, 'runs')}</b></div><div><small>Last run</small><b>{last || log[0] ? fmtWhen((last || log[0]).at) : cnt(a, 'runs') ? 'Before this log' : 'No runs yet'}</b></div></div>
             <div className="card">
               <div className="row gap8 wrap"><h4 className="sub flush grow">Latest output</h4>{runNow}</div>
-              <div className="mt12">{last ? <AgentOutput entry={last} /> : pending ? <p className="muted">Running for the first time.</p> : <p className="muted">No runs yet.</p>}</div>
+              {/* 9 Nov 2026 (happy-flow test): seeded runs have a count but no kept output; say so, not "No runs yet" beside "Runs 5". */}
+              <div className="mt12">{last ? <AgentOutput entry={last} /> : pending ? <p className="muted">Running for the first time.</p>
+                : earlier > 0 ? <p className="muted">{earlier} earlier {earlier === 1 ? 'run was' : 'runs were'} before Raya kept outputs here. Run now to see the latest.</p> : <p className="muted">No runs yet.</p>}</div>
             </div>
             <div className="card"><h4 className="sub">Prompt</h4><p>{a.prompt}</p></div>
           </div>

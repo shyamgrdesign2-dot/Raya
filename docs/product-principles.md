@@ -23,8 +23,8 @@ Decided 16 Oct 2026 by the founder. For designers, engineers and anyone writing 
 
 1. **Chat first.** The home is 1 question and a composer. Threads are the main surface.
 2. **Fast and plain.** Short replies, first person, calm, a little wit, never cute. No exclamation marks.
-3. **Little chrome.** 1 blue primary action per view; everything else in ⋯.
-4. **Teammates as people.** Named, with faces, each with their own chat.
+3. **Little chrome.** 1 primary action per view, green fill (docs/design-system.md); everything else in ⋯. (Was "blue" until 8 Nov 2026: the design system chose green and the app follows it.)
+4. **Agents as people.** Named, with faces, each with their own chat. (Called teammates until 23 Oct 2026: docs/agents-ia.md.)
 5. **Consent first.** Say exactly what will be read and what will not change before doing it.
 
 ## What Raya adds that Grok does not
@@ -35,7 +35,7 @@ Decided 16 Oct 2026 by the founder. For designers, engineers and anyone writing 
 
 ## Copy rules (also in memory)
 
-"Approval", never "OK". "Teammate", never "agent". No em dashes. Numbers as digits. Revenue words: deals, pipeline, accounts, meetings, follow-ups, quota.
+"Approval", never "OK". "Agent" is the product word since 23 Oct 2026 (docs/agents-ia.md); the old rule "Teammate, never agent" is retired. No em dashes. Numbers as digits. Revenue words: deals, pipeline, accounts, meetings, follow-ups, quota.
 
 ## Website voice (16 Oct 2026)
 

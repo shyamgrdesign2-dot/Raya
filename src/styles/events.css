@@ -2,79 +2,96 @@
    Geometry (30 Oct 2026): margin M, R1, R2 and S1/S2 from geometry.css and system.css (docs/drawings/). */
 .events-page { display: flex; flex-direction: column; min-height: 0; flex: 1 }
 .events-split { display: flex; flex: 1; min-height: 0 }
-.events-main { flex: 1; min-width: 0; overflow-y: auto; padding-bottom: 96px }
-.events-side { width: 320px; flex: none; overflow-y: auto; padding: 16px; border-left: 1px solid var(--line) }
-.events-side h2 { margin: 0; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-semibold) }
-.events-kv { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 8px 0; font-size: var(--fs-body); line-height: 20px }
-.events-k { display: flex; align-items: flex-start; gap: 8px }
+.events-main { flex: 1; min-width: 0; overflow-y: auto; padding-bottom: var(--s-24) }
+.events-side { width: var(--s-80); flex: none; overflow-y: auto; padding: var(--s-4); border-left: 1px solid var(--border-default) }
+.events-side h2 { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
+.events-kv { display: grid; grid-template-columns: var(--s-28) 1fr; gap: var(--s-2); padding: var(--s-2) 0; font-size: var(--fs-body); line-height: var(--lh-body) }
+.events-k { display: flex; align-items: flex-start; gap: var(--s-2) }
 .events-table { width: 100% }
 /* break-word, not the inherited anywhere: short words like a city stay whole and the auto table sizes columns by them */
 .events-table td { vertical-align: middle; overflow-wrap: break-word }
-.events-name { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--fw-medium) }
-.events-why { display: block; max-width: 360px }
+.events-name { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-medium) }
+.events-why { display: block; max-width: var(--s-90) }
+/* The Channel column's reason kept 63px beside Ask Raya (8 Nov 2026, tests/modules/meetings-events-signals.test.mjs). It gets 160px;
+   the table scrolls in its box when that does not fit. */
+.events-why { min-width: var(--s-40) }
 
 /* Overview: 3 stages side by side, the current one marked */
-.events-overview { padding: var(--card-pad) var(--ds-margin); max-width: 1120px }
-.events-stages { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
-.events-stage { border-radius: var(--r-card); padding: var(--card-pad); display: flex; flex-direction: column; gap: 12px }
-.events-stage-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-lead); line-height: 24px }
+.events-overview { padding: var(--card-pad) var(--ds-margin); max-width: var(--s-280) }
+.events-stages { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4) }
+.events-stage { border-radius: var(--radius-12); padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--s-3) }
+.events-stage-head { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-lead); line-height: var(--lh-lead) }
 .events-stage p { margin: 0 }
-.events-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 0; flex: 1 }
+.events-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); margin: 0; flex: 1 }
 /* column-reverse puts the number on top; flex-end pins it to the top so numbers in a row line up */
 .events-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
-.events-stats dt { font-size: var(--fs-small); line-height: 20px }
-.events-stats dd { margin: 0; font-size: var(--fs-h1); line-height: 28px; font-weight: var(--fw-semibold) }
+.events-stats dt { font-size: var(--fs-small); line-height: var(--lh-body) }
+.events-stats dd { margin: 0; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold) }
 .events-stage .btn { align-self: flex-start }
-.events-results-line { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 var(--card-pad); border-radius: var(--r-card); text-align: left }
+.events-results-line { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--s-12); padding: 0 var(--card-pad); border-radius: var(--radius-12); text-align: left }
 
-.events-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px }
-.events-tile { border-radius: var(--r-card); padding: var(--card-pad); display: flex; flex-direction: column; gap: 4px }
-.events-tile b { font-size: var(--fs-h1); line-height: 28px; font-weight: var(--fw-semibold) }
-.events-tile span { font-size: var(--fs-small); line-height: 20px }
+.events-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--s-40), 1fr)); gap: var(--s-4); margin-bottom: var(--s-6) }
+.events-tile { border-radius: var(--radius-12); padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--s-1) }
+.events-tile b { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold) }
+.events-tile span { font-size: var(--fs-small); line-height: var(--lh-body) }
 
 /* Forms: new event, edit, import */
-.events-form { display: flex; flex-direction: column; gap: 12px }
-.events-form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-.events-field { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
-.events-field > span { font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-medium) }
-.events-import-steps { list-style: none; display: flex; gap: 16px; margin: 0 0 16px; padding: 0; font-size: var(--fs-small); line-height: 20px }
-.events-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 120px; border-radius: var(--r-card); cursor: pointer; --icon-size: 20px }
+.events-form { display: flex; flex-direction: column; gap: var(--s-3) }
+.events-form-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) }
+.events-field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0 }
+.events-field > span { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium) }
+.events-import-steps { list-style: none; display: flex; gap: var(--s-4); margin: 0 0 var(--s-4); padding: 0; font-size: var(--fs-small); line-height: var(--lh-body) }
+.events-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--s-30); border-radius: var(--radius-12); cursor: pointer; --icon-size: 20px }
 .events-drop input { position: absolute; width: 1px; height: 1px; opacity: 0 }
 .events-drop:focus-within { box-shadow: var(--shadow-focus) }
 .events-map { width: 100% }
 .events-map .input { width: 100% }
-.events-match-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto }
-.events-match-list li { display: flex; align-items: center; gap: 8px; min-height: 40px }
+.events-match-list { list-style: none; margin: 0; padding: 0; max-height: var(--s-80); overflow-y: auto }
+.events-match-list li { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-10) }
 
 /* Follow-ups: call queue; Results: funnel */
 .events-queue, .events-funnel { padding: var(--card-pad) var(--ds-margin) 0 }
-.events-queue h2, .events-funnel h2 { margin: 8px 0 4px; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-semibold) }
-.events-funnel { padding: 0 0 16px }
-.events-queue-list { list-style: none; margin: 8px 0 var(--card-pad); padding: 0 }
-.events-queue-row { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px var(--card-pad-sm); border-radius: var(--r-card) }
-.events-queue-row + .events-queue-row { margin-top: 8px }
-.events-queue-meta { display: block; font-size: var(--fs-small); line-height: 20px }
-.events-funnel-row { display: grid; grid-template-columns: 160px 1fr 48px; align-items: center; gap: 12px; min-height: 32px }
+.events-queue h2, .events-funnel h2 { margin: var(--s-2) 0 var(--s-1); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
+.events-funnel { padding: 0 0 var(--s-4) }
+.events-queue-list { list-style: none; margin: var(--s-2) 0 var(--card-pad); padding: 0 }
+.events-queue-row { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-12); padding: var(--s-2) var(--card-pad-sm); border-radius: var(--radius-12) }
+.events-queue-row + .events-queue-row { margin-top: var(--s-2) }
+/* Narrow screens: the text keeps at least 200px and the actions wrap under it, never squeezing the name to 1 letter a line. */
+.events-queue-row { flex-wrap: wrap } .events-queue-row > .grow { flex: 1 1 var(--wrap-min) }
+.events-queue > p.crm-meta, .events-funnel > p.crm-meta { white-space: normal }
+.events-queue-meta { display: block; font-size: var(--fs-small); line-height: var(--lh-body) }
+.events-funnel-row { display: grid; grid-template-columns: var(--s-40) 1fr var(--s-12); align-items: center; gap: var(--s-3); min-height: var(--s-8) }
 .events-funnel-row b { text-align: right }
 
 /* Step editor */
-.events-editor { padding: var(--card-pad) var(--ds-margin); max-width: 760px; margin: 0 auto }
-.events-editor-bar { margin-bottom: 8px; flex-wrap: wrap }
-.events-vars { margin: 0 0 16px }
-.events-step { margin-bottom: 16px }
-.events-wait { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 16px }
-.events-step-card { border-radius: var(--r-card); overflow: hidden }
-.events-step-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; font-size: var(--fs-small); line-height: 20px }
-.events-step-body { margin: 0 var(--card-inset) var(--card-inset); border-radius: var(--r-card-inner); padding: var(--card-pad-sm) var(--card-pad) var(--card-pad); display: flex; flex-direction: column; gap: 8px }
-.events-line { display: flex; align-items: center; gap: 12px; min-height: 32px }
-.events-line > span:first-child { width: 64px; flex: none }
+.events-editor { padding: var(--card-pad) var(--ds-margin); max-width: var(--s-190); margin: 0 auto }
+.events-editor-bar { margin-bottom: var(--s-2); flex-wrap: wrap }
+.events-vars { margin: 0 0 var(--s-4) }
+.events-step { margin-bottom: var(--s-4) }
+.events-wait { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2) var(--s-4) }
+.events-step-card { border-radius: var(--radius-12); overflow: hidden }
+.events-step-head { display: flex; align-items: center; gap: var(--s-2); height: var(--s-10); padding: 0 var(--s-4); font-size: var(--fs-small); line-height: var(--lh-body) }
+.events-step-body { margin: 0 var(--card-inset) var(--card-inset); border-radius: var(--radius-12); padding: var(--card-pad-sm) var(--card-pad) var(--card-pad); display: flex; flex-direction: column; gap: var(--s-2) }
+.events-line { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-8) }
+.events-line > span:first-child { width: var(--s-16); flex: none }
 .events-line .input { flex: 1 }
-.events-text { width: 100%; min-height: 160px; line-height: 24px; white-space: pre-wrap }
-.events-text.preview { padding: 8px 0 0 }
+.events-text { width: 100%; min-height: var(--s-40); line-height: var(--lh-lead); white-space: pre-wrap }
+.events-text.preview { padding: var(--s-2) 0 0 }
 
 @media (max-width: 1100px) { .events-stages { grid-template-columns: 1fr } }
 @media (max-width: 900px) {
   .events-side { display: none }
   .events-tiles, .events-form-two { grid-template-columns: repeat(2, 1fr) }
-  .events-funnel-row { grid-template-columns: 112px 1fr 40px }
+  .events-funnel-row { grid-template-columns: var(--s-28) 1fr var(--s-10) }
 }
+
+/* A stage that has not started (8 Nov 2026): 1 quiet line where the counts will be. */
+.events-stage-later { margin: 0; color: var(--text-secondary); font-size: var(--fs-small); line-height: var(--lh-body); flex: 1 }
+
+/* Events list in 2 groups (9 Nov 2026): Upcoming, then Done. */
+.events-group { display: flex; flex-direction: column; gap: var(--s-3) }
+.events-group + .events-group { margin-top: var(--s-8) }
+.events-when { display: inline-flex; align-items: baseline; gap: var(--s-2); min-width: 0; white-space: nowrap }
+.events-group .data-table-toolbar .section-label { flex: 1 }
+.events-group .data-table-toolbar > .grow { display: none }
+.events-group .data-table-scroll { min-height: 0 }

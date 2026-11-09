@@ -11,10 +11,15 @@ export default function PlanCard() {
   const n = fmtCredits(creditsOf(state)), plan = planOf(state), left = `${n} ${creditsOf(state) === 1 ? 'credit' : 'credits'} left`
   const paid = plan.id !== 'starter'
   // 1 row in the sidebar foot (18 Oct 2026): plan and credits open Billing; on Starter, Upgrade opens Plans. The gradient card is gone.
+  // 9 Nov 2026 (Mothi: "it's not a component, spacing is bad"): 1 card, 1 border. Credits and plan on the left (opens Billing), Upgrade on
+  // the right on Starter. No title tooltip: the card already says it. Collapsed rail: the wallet icon only.
   return (
-    <div className="plan-card plan-row">
-      <button className="plan-credits" onClick={() => go(withFrom('/settings/billing', 'rail_credits'))} title={`${plan.name} plan · ${left}`} aria-label={`${plan.name} plan, ${left}. Credits and billing`}><Icon name="wallet" /><span className="grow truncate">{n} {creditsOf(state) === 1 ? 'credit' : 'credits'}</span></button>
-      {!paid && <button className="plan-up" onClick={() => go(withFrom('/settings/plans', 'rail_card'))}>Upgrade</button>}
+    <div className="credits-card">
+      <button className="credits-card-main" onClick={() => go(withFrom('/settings/billing', 'rail_credits'))} aria-label={`${plan.name} plan, ${left}. Credits and billing`}>
+        <Icon name="wallet" />
+        <span className="credits-card-text"><b className="truncate">{n} {creditsOf(state) === 1 ? 'credit' : 'credits'}</b><small className="truncate">{plan.name} plan</small></span>
+      </button>
+      {!paid && <button className="credits-card-up" onClick={() => go(withFrom('/settings/plans', 'rail_card'))}>Upgrade</button>}
     </div>
   )
 }

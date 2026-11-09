@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Logo, Meter } from '../components/ui'
+import { Logo, Meter, Segmented } from '../components/ui'
 import { PageHead } from '../components/PageHead'
 import ImportContacts from '../components/ImportContacts'
 import { has } from '../connect'
@@ -83,7 +83,7 @@ function StepCapture({ s, put }) {
         {RULES.map(([v, l, sub]) => <label key={v} className="setup-option row top gap8"><input type="radio" name="rule" checked={c.rule === v} onChange={() => set({ rule: v })} /><span><span>{l}</span><small className="block muted">{sub}</small></span></label>)}
       </fieldset>
       <fieldset className="setup-field"><legend className="small"><b>Read past email</b></legend>
-        <div className="seg" role="radiogroup" aria-label="How far back">{WINDOWS.map(([d, l]) => <button key={d} role="radio" aria-checked={c.days === d} className={c.days === d ? 'on' : ''} onClick={() => set({ days: d })}>{l}</button>)}</div>
+        <Segmented label="How far back" value={c.days} onChange={d => set({ days: d })} opts={WINDOWS.map(([d, l]) => ({ id: d, label: l }))} />
       </fieldset>
       <fieldset className="setup-field"><legend className="small"><b>What Raya keeps</b></legend>
         <label className="setup-option row top gap8"><input type="radio" name="vis" checked={c.visibility === 'full'} onChange={() => set({ visibility: 'full' })} /><span><span>Full email</span><small className="block muted">Needed for quotes as evidence.</small></span></label>
@@ -142,7 +142,7 @@ function StepReady({ s, put }) {
       <ul className="setup-next">
         {deals > 0 && <li className="row gap12"><Icon name="opps" /><span className="grow min-width-0"><b>Review {deals} possible {deals === 1 ? 'deal' : 'deals'}</b><small className="block muted">Found in email. You decide which become deals.</small></span><button className="btn primary" onClick={() => { put({ doneAt: s.doneAt || new Date().toISOString() }); go('/opportunities') }}>Review deals</button></li>}
         <li className="row gap12"><Icon name="upload" /><span className="grow min-width-0"><b>Add a spreadsheet</b><small className="block muted">Raya matches it to what the inbox built.</small></span><button className="btn" onClick={() => setImporting(true)}>Import</button></li>
-        <li className="row gap12"><Icon name="agenda" /><span className="grow min-width-0"><b>See today's follow-ups</b><small className="block muted">Your teammates start from here.</small></span><button className={'btn ' + (deals ? '' : 'primary')} onClick={done}>Go to Home</button></li>
+        <li className="row gap12"><Icon name="agenda" /><span className="grow min-width-0"><b>See today's follow-ups</b><small className="block muted">Your agents start from here.</small></span><button className={'btn ' + (deals ? '' : 'primary')} onClick={done}>Go to Home</button></li>
       </ul>
       {importing && <ImportContacts onClose={() => setImporting(false)} />}
     </section>

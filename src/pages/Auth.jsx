@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from '../icons'
 import { TRUST, USERS, SHARED_OWNER_ID } from '../data'
 import { useStore } from '../store'
-import { Logo } from '../components/ui'
+import { Logo, Segmented } from '../components/ui'
 import { Logo as RayaMark } from '../components/Shell'
 import { CHANNELS, DEMO_INVITE, INVITE_USES, SIGNIN_METHODS, channelLabel, linkLeft, mmss, safeNext } from '../account'
 
@@ -21,7 +21,7 @@ function inviteOf(state, code) {
     return { ok: true, code: c, inviter: state.user.Name }
   }
   if (c === DEMO_INVITE) return { ok: true, code: c, inviter: USERS.find(u => u.Id === SHARED_OWNER_ID).Name, demo: true }
-  return { ok: false, why: 'This invite link does not work. Ask your teammate for a new one.' }
+  return { ok: false, why: 'Ask your teammate for a new link.' }
 }
 
 function AuthShell({ children }) {
@@ -53,7 +53,7 @@ export function InviteLanding({ code }) {
   return (
     <AuthShell>
       <h1 className="auth-heading">{inv.inviter} invited you to Raya</h1>
-      <p className="muted">Hire AI teammates for pipeline, renewals and the CRM.</p>
+      <p className="muted">Hire AI agents for pipeline, renewals and the CRM.</p>
       <p className="small muted mt8">You join as a Member.</p>
       {state.session && <p className="auth-note mt16">Signed in as {state.user.Name}. Accepting starts a new account.</p>}
       <div className="auth-actions"><button className="btn primary auth-button" onClick={accept}>Accept invite</button></div>
@@ -81,14 +81,12 @@ export function SignIn({ invite, mode, next: rawNext }) {
   const had = state.stage === 'repeat' || state.agents.length > 0
   return (
     <AuthShell>
-      {!joining && <div className="seg auth-tabs" role="tablist" aria-label="Start free or sign in">{MODES.map(m => (
-        <button key={m.id} type="button" role="tab" aria-selected={tab === m.id} className={tab === m.id ? 'on' : ''} onClick={() => setTab(m.id)}>{m.label}</button>
-      ))}</div>}
+      {!joining && <Segmented mode="tabs" className="auth-tabs" label="Start free or sign in" value={tab} onChange={setTab} opts={MODES.map(m => ({ id: m.id, label: m.label }))} />}
       {joining ? <>
         <h1 className="auth-heading">Join {inv.inviter} on Raya</h1>
         <p className="muted">Join as a Member. No password.</p>
       </> : fresh ? <>
-        <h1 className="auth-heading">Close more deals with AI teammates</h1>
+        <h1 className="auth-heading">Close more deals with AI agents</h1>
         <ul className="auth-ticks"><li><Icon name="check" />Pipeline, renewals and CRM upkeep, done for you</li><li><Icon name="check" />Nothing sends or changes without your approval</li></ul>
         <p className="auth-free">14-day free trial. No credit card.</p>
       </> : <>

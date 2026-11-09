@@ -1,13 +1,13 @@
 /* Dashboards (Proposed, 22 Oct 2026). Linear tokens from styles/linear.css, sizes as crm.css: 13px body, 12px meta, .5px hairlines. */
-.import-error-row-title { color: var(--l-t1); display: block; overflow: hidden; text-overflow: ellipsis }
+.import-error-row-title { color: var(--text-default); display: block; overflow: hidden; text-overflow: ellipsis }
 .import-error-row-meta { display: block; overflow: hidden; text-overflow: ellipsis }
-.crm-field-pill.tone-warning { color: var(--amber); border-color: lch(78% 60 80 / .4) }
+.crm-field-pill.tone-warning { color: var(--warning-text); border-color: lch(78% 60 80 / .4) }
 
 /* Add tile */
 
-.raya-note { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--l-t2); margin: 10px 0 0; --icon-size: var(--icon-sm); --fw-b: 600 }
-.raya-note .icon-glyph, .raya-note svg { color: var(--l-acc-text); flex: none; margin-top: 2px }
-.raya-note.warn svg { color: var(--amber) }
+.raya-note { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); margin: var(--s-3) 0 0; --icon-size: var(--icon-sm); --fw-b: 600 }
+.raya-note .icon-glyph, .raya-note svg { color: var(--primary-text); flex: none; margin-top: 2px }
+.raya-note.warn svg { color: var(--warning-text) }
 
 @media (max-width: 720px) { /* the board name gets its own line instead of clipping to "Dashbo" */
 }

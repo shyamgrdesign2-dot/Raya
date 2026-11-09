@@ -10,6 +10,8 @@
    Suggestion = { id, object, recordId, field, value, quote, source: { kind: 'email' | 'meeting', from, at, title? }, why, status, decidedAt? }
    A suggestion is written only on approval, except on a field set to Auto. Demo data: every quote is seed text. */
 import { ACCOUNTS, CONTACTS, USERS, STAGES, CLOSED_WON, CLOSED_LOST, CLOSE_IN, ACCOUNT_IDS as A, CONTACT_IDS as C, SEED_IDS, LEAD_SOURCES } from './data'
+import { fmtMoney } from './locale'
+import { extraFields } from './schema'
 
 const O = SEED_IDS.opp
 const OWNERS = USERS.map(u => ({ value: u.Id, label: u.Name }))
@@ -18,7 +20,12 @@ const HEALTH = ['Healthy', 'Watch', 'At risk'].map(v => ({ value: v, label: v })
 const TIERS = ['Tier 1', 'Tier 2', 'Tier 3'].map(v => ({ value: v, label: v }))
 const SOURCES = LEAD_SOURCES.map(v => ({ value: v, label: v }))
 const DEAL_STAGES = [...STAGES, CLOSED_WON, CLOSED_LOST].map(v => ({ value: v, label: v }))
-const companyOptions = () => ACCOUNTS.map(a => ({ value: a.Id, label: a.Name }))
+// Records made in this browser (data/crmViews.js registers them, 8 Nov 2026): a company made by Convert to deal is a Company option, and
+// recordOf finds it, so a deal or person linked to it shows its name, not its id.
+let localOf = () => []
+export const registerLocal = fn => { localOf = fn }
+const companyOptions = () => [...localOf('company'), ...ACCOUNTS].map(a => ({ value: a.Id, label: a.Name }))
+const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'].map(v => ({ value: v, label: v }))
 
 // key: where the value lives on the record ('raya.tier' is nested). primary: the record's title column.
 export const OBJECTS = {
@@ -62,8 +69,27 @@ export const OBJECTS = {
       { key: 'OwnerId', label: 'Owner', type: 'owner', options: OWNERS, def: 'The rep who owns the deal.', autonomy: 'off' },
     ],
   },
+  /* Leads (8 Nov 2026, Frappe CRM parity, docs/crm-parity-frappe-2026-11-08.md): a person and a company name not yet worked as a deal.
+     Convert to deal (pages/Crm.jsx ConvertLeadModal) makes the company (or links an existing one), the person and the deal, then marks
+     the lead Converted. Status is Raya's own list. */
+  lead: {
+    id: 'lead', label: 'Leads', one: 'Lead', icon: 'personAdd',
+    fields: [
+      { key: 'Name', label: 'Name', type: 'text', primary: true, def: 'Full name of the person.', autonomy: 'off' },
+      { key: 'Company', label: 'Company', type: 'text', def: 'Where they work, as they wrote it. Matched to a company on convert.', autonomy: 'off' },
+      { key: 'Title', label: 'Title', type: 'text', def: 'Job title.', autonomy: 'suggest' },
+      { key: 'Email', label: 'Email', type: 'email', def: 'Work email.', autonomy: 'off' },
+      { key: 'Status', label: 'Status', type: 'select', options: LEAD_STATUSES, def: 'New, Contacted, Qualified or Unqualified. Converted once it becomes a deal.', autonomy: 'suggest' },
+      { key: 'LeadSource', label: 'Lead source', type: 'select', options: SOURCES, def: 'Where the lead came from.', autonomy: 'off' },
+      { key: 'OwnerId', label: 'Owner', type: 'owner', options: OWNERS, def: 'Who works the lead.', autonomy: 'off' },
+    ],
+  },
 }
-export const fieldOf = (object, key) => OBJECTS[object]?.fields.find(f => f.key === key) || null
+// Order of the object tabs on #/crm: a lead comes before the deal it becomes.
+export const OBJECT_ORDER = ['lead', 'company', 'person', 'deal']
+// Built-in fields, then the ones an admin added in Settings > Data model (schema.js, 9 Nov 2026).
+export const fieldsAllOf = object => [...(OBJECTS[object]?.fields || []), ...extraFields(object)]
+export const fieldOf = (object, key) => OBJECTS[object]?.fields.find(f => f.key === key) || extraFields(object).find(f => f.key === key) || null
 export const primaryOf = object => OBJECTS[object].fields.find(f => f.primary)
 export const optionsOf = f => typeof f.options === 'function' ? f.options() : f.options || []
 
@@ -78,20 +104,31 @@ const SEED_EXTRA = {
   [A.northstar]: { tier: 'Tier 1', nextStep: 'Send pricing for the full rollout' }, [A.helix]: { tier: 'Tier 2' }, [A.brightline]: { tier: 'Tier 1' },
 }
 export const crmOf = s => s.crm || { edits: {}, history: [], suggestions: [] }
-const base = (s, object) => object === 'company' ? ACCOUNTS.map(a => ({ ...a, raya: { ...(a.raya || {}), ...(SEED_EXTRA[a.Id] || {}) } }))
+// Leads (Demo): made-up people at made-up companies. No real person or company.
+const LEADS = [
+  { Id: 'ld_01', Name: 'Arjun Mehta', Company: 'Corvid Freight', Title: 'Head of Sales Ops', Email: 'arjun@corvidfreight.com', Status: 'New', LeadSource: 'Web', OwnerId: USERS[0].Id },
+  { Id: 'ld_02', Name: 'Hana Okafor', Company: 'Pellucid Labs', Title: 'VP Revenue', Email: 'hana@pellucidlabs.io', Status: 'Contacted', LeadSource: 'Event', OwnerId: USERS[1].Id },
+  { Id: 'ld_03', Name: 'Tomás Rivera', Company: 'Ferrow Systems', Title: 'CRO', Email: 'tomas@ferrow.com', Status: 'Qualified', LeadSource: 'Referral', OwnerId: USERS[2].Id },
+  { Id: 'ld_04', Name: 'Mei Tanaka', Company: 'Quillon Health', Title: 'Sales Director', Email: 'mei.t@quillonhealth.com', Status: 'New', LeadSource: 'Outbound', OwnerId: USERS[0].Id },
+  { Id: 'ld_05', Name: 'Oskar Brandt', Company: 'Veldt Analytics', Title: 'Founder', Email: 'oskar@veldt.ai', Status: 'Unqualified', LeadSource: 'Web', OwnerId: USERS[1].Id },
+  { Id: 'ld_06', Name: 'Nadia Haddad', Company: 'Acme Corp', Title: 'Director of Procurement', Email: 'nadia.h@acme.com', Status: 'Contacted', LeadSource: 'Partner', OwnerId: USERS[2].Id },
+].map(l => ({ ...l, raya: {} }))
+const base = (s, object) => object === 'lead' ? LEADS : object === 'company' ? ACCOUNTS.map(a => ({ ...a, raya: { ...(a.raya || {}), ...(SEED_EXTRA[a.Id] || {}) } }))
   : object === 'person' ? CONTACTS.filter(c => c.AccountId) : (s.opps || [])
 // Records of 1 object with the user's edits laid over (deals carry their own edits). Newest edit wins.
 export function recordsOf(s, object) {
   const edits = crmOf(s).edits[object] || {}
   return base(s, object).map(r => Object.entries(edits[r.Id] || {}).reduce((row, [k, v]) => setPath(row, k, v), r))
 }
-export const recordOf = (s, object, id) => recordsOf(s, object).find(r => r.Id === id) || null
+export const recordOf = (s, object, id) => recordsOf(s, object).find(r => r.Id === id) || localOf(object).find(r => r.Id === id) || null
 export const titleOf = (s, object, id) => { const r = recordOf(s, object, id); return r ? getPath(r, primaryOf(object).key) : '' }
 
-const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 export function display(f, v) {
   if (v == null || v === '') return ''
-  if (f.type === 'currency') return USD.format(Number(v))
+  // A formula shows its result in the format the admin picked (schema.js); true and false read Yes and No.
+  if (f.type === 'formula') return typeof v === 'boolean' ? (v ? 'Yes' : 'No') : display({ ...f, type: f.format || (typeof v === 'number' ? 'number' : 'text') }, v)
+  if (f.type === 'yesno') return v === true || v === 'true' ? 'Yes' : 'No'
+  if (f.type === 'currency') return fmtMoney(v) // workspace currency (locale.js)
   if (f.type === 'number') return Number(v).toLocaleString('en-US')
   if (f.type === 'date') { const d = new Date(v + (String(v).length === 10 ? 'T00:00:00' : '')); return Number.isNaN(+d) ? String(v) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) }
   if (f.type === 'select' || f.type === 'owner' || f.type === 'relation') return optionsOf(f).find(o => o.value === v)?.label || String(v)
@@ -122,11 +159,11 @@ export const suggestionFor = (s, object, recordId, field) => pendingOf(s, object
 
 /* ---------- Writes (pure; store.jsx calls them) ---------- */
 // An edit to a company or person: lay the value over the seed and log a Change. Deals go through oppUpdate in store.jsx.
-export function withEdit(s, { object, id, field, value, by = 'you', source }) {
+export function withEdit(s, { object, id, field, value, by = 'you', source, edited }) {
   const c = crmOf(s), from = getPath(recordOf(s, object, id) || {}, field)
   if (from === value) return s
   const edits = object === 'deal' ? c.edits : { ...c.edits, [object]: { ...(c.edits[object] || {}), [id]: { ...((c.edits[object] || {})[id] || {}), [field]: value } } }
-  const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: value, by, ...(source ? { source } : {}), at: new Date().toISOString() }
+  const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: value, by, ...(edited ? { edited: true } : {}), ...(source ? { source } : {}), at: new Date().toISOString() }
   // An edit that already sets a pending suggestion's value resolves it, so Approvals never offers a change that does nothing.
   // A person's edit to a different value no longer skips the suggestion silently (23 Oct 2026, after Rox Tether's preconditions):
   // it stays pending, marked conflict, so Approvals says "You changed this after Raya read it" and Keep mine is the default.
@@ -162,4 +199,5 @@ export const appliedFor = (s, object, recordId, field) => crmOf(s).suggestions.f
   .sort((a, b) => String(b.decidedAt || '').localeCompare(String(a.decidedAt || '')))[0] || null
 
 // Route slug to object (#/crm/<slug>). Moved from pages/Crm.jsx (23 Oct 2026, performance pass): App.jsx titles use it.
-export const OBJECT_OF = { companies: 'company', people: 'person', deals: 'deal' }
+export const OBJECT_OF = { companies: 'company', people: 'person', deals: 'deal', leads: 'lead' }
+export const SLUG_OF = { company: 'companies', person: 'people', deal: 'deals', lead: 'leads' }

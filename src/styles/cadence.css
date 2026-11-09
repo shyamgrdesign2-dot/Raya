@@ -1,14 +1,14 @@
 /* Multi-step sequences and replies (Proposed, 19 Oct 2026): components/Cadence.jsx. */
-.cadence-clock { padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 12px }
-.cadence-due, .cadence-replies, .cadence-line { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column }
-.cadence-due li, .cadence-replies li { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0 }
+.cadence-clock { padding: var(--s-2) var(--s-3); border: 1px dashed var(--border-default); border-radius: var(--radius-12) }
+.cadence-due, .cadence-replies, .cadence-line { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-direction: column }
+.cadence-due li, .cadence-replies li { padding: var(--s-3) 0; border-top: 1px solid var(--border-default); min-width: 0 }
 .cadence-due li:first-child, .cadence-replies li:first-child { border-top: 0 }
-.cadence-line li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0; flex-wrap: wrap }
+.cadence-line li { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) 0; border-top: 1px solid var(--border-default); min-width: 0; flex-wrap: wrap }
 .cadence-line li:first-child { border-top: 0 }
-.cadence-line .cadence-due > span:last-child { color: var(--warn); font-weight: var(--fw-semibold) }
-.cadence-line .cadence-stopped, .cadence-line .cadence-skipped { color: var(--faint) }
-.cadence-line .cadence-held > span:last-child { color: var(--bad) }
-.status.cadence-ok { background: var(--done-bg); color: var(--ok) }
-.status.cadence-bad { background: var(--red-bg); color: var(--bad) }
-.status.cadence-warm { background: var(--human-bg); color: var(--warn) }
-.mt4 { margin-top: 4px }
+.cadence-line .cadence-due > span:last-child { color: var(--warning-text); font-weight: var(--fw-semibold) }
+.cadence-line .cadence-stopped, .cadence-line .cadence-skipped { color: var(--text-muted) }
+.cadence-line .cadence-held > span:last-child { color: var(--danger-text) }
+.status.cadence-ok { background: var(--primary-bg); color: var(--primary-text) }
+.status.cadence-bad { background: var(--danger-bg-subtle); color: var(--danger-text) }
+.status.cadence-warm { background: var(--warning-bg-subtle); color: var(--warning-text) }
+.mt4 { margin-top: var(--s-1) }

@@ -3,13 +3,213 @@
 /* Switch (docs/design-system.md, Controls): the button is the 22px pill (Neutral 300 off, Neutral 400 on hover, Green 800 on),
    the 16px knob is the <i>, and ::after is the 38px hit area, so the pill stays small and the tap target does not. The focus ring is
    the app's 1 ring (focus.css) around the pill. 24 Oct 2026: theme.css and styles.css had filled a 32px button under a separate track. */
-html .toggle, html .toggle:hover, html .toggle.on, html .toggle.on:hover, html .toggle:disabled { width: 36px; height: 22px; border: 0; border-radius: 999px; position: relative; flex: none; padding: 0; background: var(--p-neutral-300); transition: background .15s }
+html .toggle, html .toggle:hover, html .toggle.on, html .toggle.on:hover, html .toggle:disabled { width: var(--s-9); height: var(--s-6); border: 0; border-radius: var(--radius-pill); position: relative; flex: none; padding: 0; background: var(--gray-200); transition: background .15s }
 html .toggle::before { content: none }
-html .toggle:hover { background: var(--p-neutral-400) }
-html .toggle.on, html .toggle.on:hover { background: var(--ds-pri) }
-html .toggle.on:hover { background: var(--ds-pri-hover) }
-html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--p-neutral-200); cursor: not-allowed }
-.toggle i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-1); transition: left .15s }
-.toggle.on i { left: 17px }
-.toggle::after { content: ''; position: absolute; inset: -8px -4px }
+html .toggle:hover { background: var(--text-disabled) }
+html .toggle.on, html .toggle.on:hover { background: var(--primary-solid) }
+html .toggle.on:hover { background: var(--green-600) }
+html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--gray-200); cursor: not-allowed }
+.toggle i { position: absolute; top: var(--s-1); left: var(--s-1); width: var(--s-4); height: var(--s-4); border-radius: var(--radius-pill); background: var(--bg-surface); box-shadow: var(--shadow-1); transition: left .15s }
+.toggle.on i { left: var(--s-4) }
+.toggle::after { content: ''; position: absolute; inset: calc(var(--s-2) * -1) calc(var(--s-1) * -1) }
 .crm-breadcrumb .link-button { min-height: var(--ds-h); display: inline-flex; align-items: center }
+
+/* Line tabs: <Tabs variant="line"> (ui.jsx), 8 Nov 2026, from Peerlist. Capitals on a rule; the selected tab takes green text and a
+   green underline that sits on the rule. A count reads "• 2" in the tab's own colour. Every value is a --tab-line-* token. */
+.tabs.tabs-line { gap: var(--tab-line-gap); border-bottom: var(--line-1) solid var(--tab-line-rule); background: none; padding-top: 0; padding-bottom: 0; border-radius: 0; flex-wrap: wrap }
+.tabs-line .tab { height: var(--tab-line-h); padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--tab-line-fs); line-height: var(--tab-line-lh); --fw-b: var(--tab-line-fw); font-weight: var(--tab-line-fw); text-transform: var(--tab-line-case); color: var(--tab-line-text); border-bottom: var(--tab-line-underline-w) solid transparent; margin-bottom: calc(var(--line-1) * -1) }
+.tabs-line .tab:hover { background: none; color: var(--tab-line-text); border-bottom-color: var(--tab-line-underline-hover) }
+.tabs-line .tab.on, .tabs-line .tab[aria-selected="true"] { background: none; color: var(--tab-line-text-on); border-bottom-color: var(--tab-line-underline) }
+.tabs-line .tab :is(.tab-count, .tab-number), .tabs-line .tab.on :is(.tab-count, .tab-number), .tabs-line .tab[aria-selected="true"] :is(.tab-count, .tab-number) { font: inherit; color: inherit; background: none; padding: 0; margin: 0; min-width: 0; height: auto; border-radius: 0 }
+.tabs-line :is(.tab-count, .tab-number)::before { content: '•'; margin: 0 var(--tab-line-count-gap) }
+/* Icons in line tabs (object tabs): 16px, 8 from the label. */
+.tabs-line .tab > .icon-glyph { width: var(--icon-sm); height: var(--icon-sm); margin-right: var(--s-2) }
+
+/* Section label: <SectionLabel> (ui.jsx). The rule is a hairline that fills the row after the name; it labels a section, it does not
+   separate rows, so it is the 1 kind of line allowed beyond the 3 per screen (tests/system.test.mjs). Colours are existing tokens. */
+.section-label { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-3) }
+.section-label-title { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-secondary); white-space: nowrap }
+.section-label-title .icon-glyph { color: var(--text-disabled) }
+.section-label-count { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.section-label-rule { flex: 1 1 auto; min-width: var(--s-6); height: var(--line-1); background: var(--border-default) }
+
+/* Empty table body: <TableEmpty> (ui.jsx). Centred in the table under its header row. */
+.table-empty-row > td { padding: var(--s-10) var(--s-4) !important; border: 0 !important; background: var(--bg-surface) }
+.table-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); text-align: center; max-width: var(--w-read); margin: 0 auto }
+.table-empty-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--s-10); height: var(--s-10); border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--text-disabled); margin-bottom: var(--s-2); --icon-size: var(--icon-xl) }
+.table-empty-icon .icon-glyph { width: var(--icon-xl); height: var(--icon-xl) }
+.table-empty-title { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.table-empty-body { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); white-space: normal }
+
+/* Filter sheet: <FilterSheet> (RecordViews.jsx), UX from AutoSend's Filter by: groups under section labels, pick-1 fields as a grid
+   of checkboxes, nothing applies until Apply; the foot splits Cancel and Apply across the full width. */
+.filter-sheet-group + .filter-sheet-group { margin-top: var(--s-6) }
+.filter-sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--s-10) * 4), 1fr)); gap: var(--s-3) var(--s-4) }
+.filter-sheet-option { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-8); cursor: pointer; min-width: 0 }
+.filter-sheet-option input { flex: none; margin: 0 }
+.filter-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); width: 100% }
+.filter-sheet-foot .btn { width: 100%; justify-content: center }
+
+/* Settings section: <SettingsSection> (ui.jsx). Header on the subtle fill, body on the surface, 1 rounded box; the edge is the box's
+   outline (all 4 sides), never a rule between header and body. Every value is an existing token. */
+.set-block { background: var(--bg-surface); border-radius: var(--radius-12); box-shadow: 0 0 0 var(--line-1) var(--border-default); overflow: hidden; margin: 0 0 var(--s-6) }
+.set-block-head { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-4) var(--card-pad); background: var(--bg-subtle) }
+.set-block.head-only .set-block-head { align-items: center }
+.set-block-text { flex: 1 1 auto; min-width: 0 }
+.set-block-title { margin: 0; font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--text-default) }
+.set-block-why { margin: var(--s-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); white-space: normal }
+.set-block-action { flex: none; display: flex; align-items: center; gap: var(--s-2) }
+.set-block-body { padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--s-4) }
+.set-block.danger .set-block-title { color: var(--danger-text) }
+.set-block-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) }
+@media (max-width: 700px) { .set-block-grid { grid-template-columns: 1fr } .set-block-head { flex-wrap: wrap } }
+
+/* Copy field: <CopyField> (ui.jsx). */
+.copy-field-box { background: var(--gray-100); cursor: default }
+.copy-field-value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-default); user-select: all }
+.copy-field-box .icon-button { flex: none }
+
+/* Compact picture row: a 40px picture, Upload, and an icon-only Delete that shows only when there is a picture. */
+.set-pic-row { display: flex; align-items: center; gap: var(--s-3) }
+.set-pic-row .set-avatar { width: var(--s-10); height: var(--s-10); font-size: var(--fs-lead); line-height: var(--lh-lead) }
+.set-pic-row .set-avatar.square { border-radius: var(--radius-12) }
+.set-required { color: var(--danger-text); margin-left: var(--s-1); font-weight: var(--fw-medium) }
+/* Inside a settings section the header already starts the block: content keeps no rule or top padding of its own. */
+.set-block-body > .data-rules { border-top: 0; padding-top: 0; margin-top: 0 }
+/* Danger section: its action is an outline in the danger colours; the red fill is kept for the confirm that follows. */
+.set-block.danger .set-block-action .btn.danger { background: var(--bg-surface); color: var(--danger-text); border-color: var(--danger-solid); box-shadow: none }
+.set-block.danger .set-block-action .btn.danger:hover { background: var(--danger-bg) }
+/* Lists inside a settings section: rows split by space and a hover fill, not a rule (Memory, Sources). */
+.set-block-body .vault-list { margin-top: 0 }
+.set-block-body .vault-row { border-top: 0; padding: var(--s-3) var(--s-2); margin: 0 calc(var(--s-2) * -1); border-radius: var(--radius-12) }
+.set-block-body .vault-row:hover, .set-block-body .vault-row:focus-within { background: var(--bg-subtle) }
+/* A danger button inside a section (Forget all, Delete account) is an outline; the red fill is kept for the confirm that follows. */
+.set-block .btn.danger:not(.fill) { background: var(--bg-surface); color: var(--danger-text); border-color: var(--danger-solid); box-shadow: none }
+.set-block .btn.danger:not(.fill):hover { background: var(--danger-bg) }
+/* List rows inside a section (.tr, .set-line): flush with the section's text, no gap between them; hover fills the row. */
+.set-block-body > :is(.tr, .set-line) + :is(.tr, .set-line) { margin-top: calc(var(--s-4) * -1) }
+.set-block-body > .tr, .set-block-body > div > .tr { padding: var(--s-2) var(--s-2); margin-left: calc(var(--s-2) * -1); margin-right: calc(var(--s-2) * -1); border-radius: var(--radius-12) }
+
+/* Checkbox (8 Nov 2026): every <input type="checkbox"> is 1 drawn box on --check-* tokens. The tick and the dash (indeterminate) are
+   the Fluent glyphs from the icon library, masked so they take --check-mark. Focus: the app's 2px ring, keyboard only. The label
+   around it is the hit area. `html` lifts this above per-page sizes, so every checkbox is the same 16px. */
+html input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: var(--check-size); height: var(--check-size); margin: 0; border: var(--check-line) solid var(--check-border); border-radius: var(--check-radius); background: var(--check-bg); cursor: pointer; vertical-align: middle; transition: background-color .12s, border-color .12s }
+html input[type="checkbox"]:hover { border-color: var(--check-border-hover) }
+html input[type="checkbox"]:is(:checked, :indeterminate) { background: var(--check-on-bg); border-color: var(--check-on-bg) }
+html input[type="checkbox"]:is(:checked, :indeterminate):hover { background: var(--check-on-bg-hover); border-color: var(--check-on-bg-hover) }
+html input[type="checkbox"]:is(:checked, :indeterminate)::after { content: ''; position: absolute; inset: var(--line-1); background: var(--check-mark); -webkit-mask: var(--glyph-check) center / contain no-repeat; mask: var(--glyph-check) center / contain no-repeat }
+html input[type="checkbox"]:indeterminate::after { -webkit-mask-image: var(--glyph-minus); mask-image: var(--glyph-minus) }
+html input[type="checkbox"]:focus { outline: none }
+html input[type="checkbox"]:focus-visible { outline: var(--line-2) solid var(--border-focus); outline-offset: var(--line-2) }
+html input[type="checkbox"]:disabled { cursor: not-allowed; background: var(--check-disabled-bg); border-color: var(--check-disabled-border) }
+html input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { background: var(--check-disabled-mark) }
+/* Check options in a row: box to label 8, option to option 24, so each label clearly belongs to its own box. The label is the hit
+   area (32px tall). */
+.check-group { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6) }
+.check-option { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--s-8); cursor: pointer; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
+/* The same box for a whole row that acts as a checkbox (a button with role="checkbox", e.g. Loop in agents): a <span class="check-box">
+   inside it draws the box and follows the row's aria-checked. Same tokens, same Fluent tick as the input. */
+.check-box { flex: none; position: relative; display: inline-block; width: var(--check-size); height: var(--check-size); border: var(--check-line) solid var(--check-border); border-radius: var(--check-radius); background: var(--check-bg); transition: background-color .12s, border-color .12s }
+[role="checkbox"]:hover > .check-box { border-color: var(--check-border-hover) }
+[role="checkbox"][aria-checked="true"] > .check-box { background: var(--check-on-bg); border-color: var(--check-on-bg) }
+[role="checkbox"][aria-checked="true"] > .check-box::after { content: ''; position: absolute; inset: var(--line-1); background: var(--check-mark); -webkit-mask: var(--glyph-check) center / contain no-repeat; mask: var(--glyph-check) center / contain no-repeat }
+[role="checkbox"][aria-checked="mixed"] > .check-box { background: var(--check-on-bg); border-color: var(--check-on-bg) }
+[role="checkbox"][aria-checked="mixed"] > .check-box::after { content: ''; position: absolute; inset: var(--line-1); background: var(--check-mark); -webkit-mask: var(--glyph-minus) center / contain no-repeat; mask: var(--glyph-minus) center / contain no-repeat }
+
+/* Field focus: every typing box (and an open dropdown) on click or Tab shows --field-focus-border and --field-focus-ring, never green.
+   1 list for every box that holds a field; the older green rules in focus.css, system.css, devrev.css, crm.css, skills.css,
+   automations.css and connections.css lose to this one (loaded last; !important where they used it). The composer keeps its lift. */
+html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible),
+html .crm-field-input:focus,
+html :is(.set-input, .crm-search, .side-find, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to, .osearch,
+  .workflow-compose, .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer):focus-within,
+html .select-button.input:is([aria-expanded="true"], :focus-visible),
+html .select-button[aria-expanded="true"] {
+  border-color: var(--field-focus-border) !important; box-shadow: var(--field-focus-ring) !important; outline: none !important }
+html .composer:focus-within { box-shadow: var(--shadow-3) !important }
+html .command-palette-input:focus-within { box-shadow: inset 0 calc(var(--line-2) * -1) 0 var(--field-focus-border) }
+/* A field inside a box draws nothing of its own on focus (the box shows it). */
+html :is(.set-input, .crm-search, .side-find, .search, .select-button, .ask-pill, .composer, .explore-describe, .message-to, .osearch,
+  .workflow-compose, .build-top, .command-palette-input, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask)
+  :is(input, textarea, select):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
+/* A table cell being edited is a field: neutral like the rest. Moving between cells with the keyboard keeps the --border-focus ring. */
+html .record-table td:focus-within:has(.crm-field-input, input, textarea, .select-button) { outline-color: var(--field-focus-border) }
+html .record-table td:focus-within:has(.crm-field-input.bad) { outline-color: var(--danger-solid) }
+/* Line tabs inside a bar that already draws the rule (object tabs in .crm-bar): the tabs fill the bar's height and use its line, so the
+   underline sits on it and there is 1 rule, not 2. */
+html .crm-bar:has(> .tabs-line) { padding-top: 0; padding-bottom: 0; min-height: var(--s-12) }
+html .crm-bar > .tabs.tabs-line { border-bottom: 0; align-self: stretch }
+html .crm-bar > .tabs.tabs-line .tab { height: auto; align-self: stretch; margin-bottom: 0 }
+/* Line tabs stay on 1 row so every underline sits on the rule; more tabs than fit scroll sideways (no visible scrollbar). */
+html .tabs.tabs-line { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none }
+html .tabs.tabs-line::-webkit-scrollbar { display: none }
+html .tabs.tabs-line .tab { flex: none }
+
+/* The Explore search field: the box takes the field focus; its inner label draws nothing. */
+html .explore-search:focus-within { border-color: var(--field-focus-border) }
+html .explore-describe:focus-within { border: 0 !important; box-shadow: none !important }
+
+/* Activity rail on record pages (Timeline in pages/Crm.jsx): each icon sits on 1 vertical line that runs from its bottom edge to the
+   next icon's top edge, so every activity touches the thread. The last one ends the line. Every value is a --timeline-* token. */
+.timeline > li { position: relative }
+.timeline .timeline-icon { position: relative; z-index: var(--z-1); width: var(--timeline-icon); height: var(--timeline-icon); box-shadow: 0 0 0 var(--line-1) var(--border-strong) }
+.timeline > li:not(:last-child)::before { content: ''; position: absolute; left: calc(var(--timeline-icon) / 2 - var(--timeline-line-w) / 2);
+  top: calc(var(--s-2) + var(--timeline-icon)); bottom: calc(var(--s-2) * -1); width: var(--timeline-line-w); background: var(--border-strong) }
+
+/* Tasks tab (RecordViews.jsx TasksTab): 1 add line, then rows. The add line is the field look; due and owner are chips inside it. */
+.task-add { display: flex; align-items: center; gap: var(--s-2); height: var(--s-10); padding: 0 var(--s-1) 0 var(--s-3); border: var(--line-1) solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-subtle) }
+.task-add:hover:not(:focus-within) { border-color: var(--border-hover) }
+.task-add:focus-within { border-color: var(--field-focus-border) }
+.task-add > .icon-glyph { color: var(--text-disabled) }
+.task-add input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
+.task-add input::placeholder { color: var(--text-muted) }
+.task-chip { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-8); padding: 0 var(--s-2); border: 0; border-radius: var(--radius-12); background: none; color: var(--text-muted); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); cursor: pointer }
+.task-chip.set { color: var(--text-secondary) }
+.task-chip:hover, .task-chip[aria-expanded="true"] { background: var(--bg-subtle); color: var(--text-default) }
+.task-avatar { flex: none; display: inline-grid; place-items: center; width: var(--s-5); height: var(--s-5); border-radius: var(--radius-pill); background: var(--bg-selected); color: var(--text-secondary); font-size: var(--fs-caption); line-height: var(--lh-caption); font-style: normal; font-weight: var(--fw-semibold) }
+.task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
+.task-row { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-10); padding: 0 var(--s-2); margin: 0 calc(var(--s-2) * -1); border-radius: var(--radius-12) }
+.task-row:hover { background: var(--bg-subtle) }
+.task-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s-3); cursor: pointer; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
+.task-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.task-row.done .task-title span { color: var(--text-muted); text-decoration: line-through }
+.task-due { flex: none; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.task-due.late { color: var(--danger-text); font-weight: var(--fw-medium) }
+.task-done-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-8); padding: 0 var(--s-2); margin-left: calc(var(--s-2) * -1); border: 0; border-radius: var(--radius-12); background: none; color: var(--text-secondary); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); cursor: pointer }
+.task-done-toggle:hover { background: var(--bg-subtle) }
+.task-deal { flex: none; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+/* Boxes added later (Explore search, Tasks add line): the box shows the focus, the input inside draws no ring of its own. */
+html :is(.task-add, .explore-search) :is(input, textarea):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; border: 0 !important }
+/* A chat link that no longer exists (Workspace.jsx Chat): 1 quiet line above the new-chat composer. */
+.chat-gone { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-4); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.chat-gone .icon-glyph { color: var(--text-disabled) }
+/* Prompt boxes (8 Nov 2026, Mothi: "promptbox border 1px instead of 2px everywhere"): 1px border, and any lift is --shadow-lift, which
+   has no ring. --shadow-3 carries a 1px ring for borderless menus; on a bordered box it doubled the edge to 2px. */
+html :is(.composer, .ask-pill, .build-top, .skill-ask, .automation-compose, .workflow-compose, .outbound-prompt, .explore-search, .task-add) { border-width: var(--line-1) }
+html :is(.chat .composer, .side-chat .composer, .ask-pill) { box-shadow: var(--shadow-lift) !important }
+html .composer:focus-within { box-shadow: var(--field-focus-ring), var(--shadow-lift) !important; transition: none } /* the ring shows at once, not after a fade */
+
+/* Run endings (Outputs.jsx RunCard, 8 Nov 2026, after OpenDots): a step can fail, a run can be stopped, a draft can be declined. */
+.approval-card-badge.skip { background: var(--gray-100); color: var(--text-muted-on-muted) }
+.tool-call-status.fail { color: var(--danger-text); font-weight: var(--fw-medium) }
+.tool-call-status.stop, .tool-call-status.skip { color: var(--text-muted) }
+.tool-call-row.skip .tool-call-name { color: var(--text-muted) }
+.tool-call-row.fail .tool-call-note { color: var(--danger-text) }
+.run-stop { flex: none }
+.run-end { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); padding: var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.run-end p { margin: 0 }
+.run-failed .run-end { background: var(--danger-bg-subtle); color: var(--danger-text) }
+
+/* Column picker (8 Nov 2026, RecordViews.jsx ColumnPicker) */
+.column-picker { display: flex; flex-direction: column; gap: var(--s-3) }
+.column-picker-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: var(--s-75); overflow-y: auto }
+.column-picker-row { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-10) }
+.column-picker-row label { display: flex; align-items: center; gap: var(--s-2); flex: 1; min-width: 0; cursor: pointer }
+.column-picker-row input { flex: none; margin: 0 }
+.column-picker-move { display: inline-flex; gap: var(--s-1); flex: none }
+
+/* Record page: trashed banner and lead conversion (8 Nov 2026, pages/Crm.jsx) */
+.record-page-trashed { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-4); padding: var(--s-3); border-radius: var(--radius-12); background: var(--danger-bg-subtle); color: var(--danger-text); font-size: var(--fs-body); line-height: var(--lh-body) }
+.record-page-trashed span { flex: 1 }
+.convert-summary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.convert-summary li { display: flex; align-items: center; gap: var(--s-2) }

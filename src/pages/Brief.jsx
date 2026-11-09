@@ -7,7 +7,7 @@ import { appFor, briefUnread, has, needWord, sectionLive } from '../connect'
 import { counts, movements, people, priorities, stageNorms, stalls, windowOf } from '../brief'
 import { deliveryLabel, fmtDay, fmtTime, fmtWhen, rel } from '../time'
 import { current, firstWin } from '../metrics'
-import { Avatar, Logo, Modal, money, Meter, MeterStack } from '../components/ui'
+import { Avatar, Logo, Modal, money, Meter, MeterStack, Segmented } from '../components/ui'
 import { UpdateCard } from '../components/Outputs'
 import { PageHead } from '../components/PageHead'
 import { Diff } from '../components/Outputs'
@@ -352,7 +352,7 @@ function BriefDelivery({ onClose }) {
     <Modal title="Brief delivery" onClose={close} size="medium"
       foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save</button></>}>
       <h4 className="sub">Time</h4>
-      <div className="seg sm brief-times" role="radiogroup" aria-label="Brief time">{BRIEF_TIMES.map(x => <button key={x} role="radio" aria-checked={time === x} className={time === x ? 'on' : ''} onClick={() => setTime(x)}>{x}</button>)}</div>
+      <Segmented size="sm" className="brief-times" label="Brief time" value={time} onChange={setTime} opts={BRIEF_TIMES.map(x => ({ id: x, label: x }))} />
       <small className="muted mt8">Next brief: {deliveryLabel(time)}.</small>
       <h4 className="sub mt24">Send to</h4>
       <div className="stack0">

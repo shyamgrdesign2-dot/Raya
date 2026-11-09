@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { changedSince, crmOf, display, fieldOf, getPath, recordOf, titleOf } from '../crm'
+import { changedSince, crmOf, display, fieldOf, getPath, recordOf, titleOf, SLUG_OF } from '../crm'
 import { opportunityById, reviewSource, roleOf, whoName } from '../model'
 import { rel } from '../time'
 import { useStore } from '../store'
@@ -14,7 +14,7 @@ export function updatesOf(state, { status = 'pending', object, recordId } = {}) 
   const crm = crmOf(state).suggestions.map(x => {
     const r = recordOf(state, x.object, x.recordId)
     return r && { key: x.id, kind: 'crm', object: x.object, recordId: x.recordId, f: fieldOf(x.object, x.field), current: getPath(r, x.field), value: x.value,
-      quote: x.quote, source: x.source, why: x.why, status: x.status, decidedAt: x.decidedAt, appliedValue: x.appliedValue,
+      quote: x.quote, source: x.source, why: x.why, status: x.status, decidedAt: x.decidedAt, appliedValue: x.appliedValue, undoneAt: x.undoneAt, canUndo: 'prevValue' in x,
       conflict: x.status === 'pending' ? x.conflict || conflictOf(changedSince(state, x.object, x.recordId, x.field, x.at || x.source?.at)) : null }
   })
   const review = (state.reviewItems || []).filter(u => u.kind === 'crmUpdate' || !u.kind).map(u => {
@@ -35,14 +35,16 @@ export function updatesOf(state, { status = 'pending', object, recordId } = {}) 
 }
 // A person's edit made after Raya read the record (crm.js changedSince), as the card shows it. null when there is none.
 const conflictOf = h => h && { from: h.from, value: h.to, by: h.by, at: h.at }
-export const recordPath = (object, id) => `/crm/${object === 'company' ? 'companies' : object === 'person' ? 'people' : 'deals'}/${id}`
+export const recordPath = (object, id) => `/crm/${SLUG_OF[object] || 'deals'}/${id}`
 const updateTitle = (state, u) => titleOf(state, u.object, u.recordId)
 
 export function useDecide() {
   const { dispatch, notify } = useStore()
   return {
     // force: the user chose Approve over my edit on a card that shows the conflict.
-    approve: (u, v, force) => { dispatch(u.kind === 'crm' ? { type: 'crmApprove', id: u.key, value: v, force } : { type: 'updateApprove', id: u.key, value: v, force, origin: 'for_review' }); notify(`${u.f.label} updated.`) },
+    approve: (u, v, force) => { dispatch(u.kind === 'crm' ? { type: 'crmApprove', id: u.key, value: v, force } : { type: 'updateApprove', id: u.key, value: v, force, origin: 'for_review' })
+      notify(`${u.f.label} updated.`, u.kind === 'crm' ? { label: 'Undo', onClick: () => { dispatch({ type: 'crmUndo', id: u.key }); notify(`${u.f.label} is back to what it was.`) } } : undefined) },
+    undo: u => { dispatch({ type: 'crmUndo', id: u.key }); notify(`${u.f.label} is back to what it was.`) },
     keepMine: u => { dispatch(u.kind === 'crm' ? { type: 'crmSkip', id: u.key } : { type: 'updateSkip', id: u.key, origin: 'for_review' }); notify('Kept your edit.') },
     skip: u => { dispatch(u.kind === 'crm' ? { type: 'crmSkip', id: u.key } : { type: 'updateSkip', id: u.key, origin: 'for_review' }); notify('Rejected. The record is unchanged.') },
     restore: u => dispatch(u.kind === 'crm' ? { type: 'crmRestore', id: u.key } : { type: 'updateRestore', id: u.key }),

@@ -1,30 +1,49 @@
-/* Ask Raya beside any page (components/SideChat.jsx, 25 Oct 2026). 400px panel at the left of the shell, then the page. */
-.side-chat { width: 400px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--surface) }
-.side-chat-head { height: 56px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line) }
-.side-chat-head h2 { font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-semibold); margin: 0 }
-.side-chat-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 16px }
+/* Ask Raya beside any page (components/SideChat.jsx, 25 Oct 2026). 400px panel at the right of the shell, after the page (8 Nov 2026). */
+.side-chat { width: var(--s-100); flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border-default); background: var(--bg-surface) }
+/* The panel takes 400px from the page (8 Nov 2026, tests/modules/home-chat.test.mjs): layouts that switch on window width at 1100px
+   or less got squeezed to 1 word per line beside it. Under 1500px wide, main is under 860px with the panel open, so those layouts
+   take their narrow form. */
+@media (max-width: 1500px) {
+  .shell-chat-open .events-stages { grid-template-columns: 1fr }
+  .shell-chat-open .automation-body.automation-new { grid-template-columns: minmax(0, 1fr) }
+  .shell-chat-open .automation-new-side { position: static }
+  .shell-chat-open .skill-page2, .shell-chat-open .skill-cards, .shell-chat-open .skill-detail-two-columns { grid-template-columns: 1fr }
+  .shell-chat-open .skill-side { position: static }
+}
+/* List headers with the panel open (8 Nov 2026): 1 row at the shared header height. Sales cycle and Import go icon-only (their names
+   stay as tooltips and accessible names); the suggestions count keeps its words. Was a 2-row header that broke the line across columns. */
+@media (max-width: 1800px) {
+  .shell-chat-open .page-hero .hero-icon-btn { font-size: 0; gap: 0; padding: 0 var(--s-3) }
+  .shell-chat-open .page-hero > .crm-search { flex: 1 1 var(--s-30); max-width: var(--s-60); min-width: var(--s-24) }
+}
+.side-chat-head { height: var(--bar-h); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-4); border-bottom: 1px solid var(--border-default) }
+.side-chat-head h2 { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); margin: 0 }
+.side-chat-thread { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-4) }
 .side-chat-thread .thread-col { max-width: none }
-.side-chat-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px }
-.side-chat-empty h3 { font-size: var(--fs-h3); line-height: 28px; font-weight: var(--fw-semibold); margin: 4px 0 8px }
+.side-chat-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-4) }
+.side-chat-empty h3 { font-size: var(--fs-h3); line-height: var(--lh-h1); font-weight: var(--fw-semibold); margin: var(--s-1) 0 var(--s-2) }
 .side-chat-ask { max-width: 100%; justify-content: flex-start }
 .side-chat-ask .icon-glyph { flex: none }
-.side-chat-foot { flex: none; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px }
-.side-chat-context { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; font-size: var(--fs-caption); line-height: 16px; max-width: 100% }
-.ask-pill { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 384px; max-width: calc(100% - 32px); height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 16px; border-radius: 999px; border: 1px solid var(--line); box-shadow: var(--shadow-3); z-index: 5 }
-.ask-pill input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; font-size: var(--fs-body); outline: none }
+.side-chat-foot { flex: none; padding: var(--s-2) var(--s-3) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2) }
+.side-chat-context { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); max-width: 100% }
+.ask-pill { position: absolute; left: 50%; bottom: var(--s-4); transform: translateX(-50%); width: var(--s-96); max-width: calc(100% - var(--s-8)); height: var(--s-12); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-1) 0 var(--s-4); border-radius: var(--radius-pill); border: 1px solid var(--border-default); box-shadow: var(--shadow-3); z-index: 5 }
+.ask-pill input { flex: 1; min-width: 0; height: var(--s-10); border: 0; background: none; font-size: var(--fs-body); outline: none }
 @media (max-width: 900px) {
   .side-chat { position: absolute; inset: 0; width: auto; z-index: 20 }
   /* Phones: the pill would cover list rows (axe target-size). Ask from search in the top bar instead. */
   .ask-pill { display: none }
 }
 /* Sync card in the sidebar foot (Shell.jsx SideSync, 25 Oct 2026, after Clarify's "Syncing Gmail" card): only while a sync runs. */
-.side-sync { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; font-size: var(--fs-small); line-height: 20px; width: 100%; text-align: left }
+.side-sync { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2) var(--s-3); margin-bottom: var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-small); line-height: var(--lh-body); width: 100%; text-align: left }
 .side.mini .side-sync { display: none }
 /* Upcoming meeting card in the sidebar foot (Shell.jsx UpcomingMeeting, Nov 2026): on now or within 60 minutes, else hidden. */
-.upcoming-meeting { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
-.upcoming-meeting-head { display: flex; align-items: flex-start; gap: 4px }
-.upcoming-meeting-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 6px; padding-left: 4px }
-.upcoming-meeting-title { font-size: var(--fs-small); line-height: 20px; font-weight: var(--fw-semibold); color: var(--ink) }
-.upcoming-meeting-meta { font-size: var(--fs-caption); line-height: 16px; color: var(--text-secondary) }
+.upcoming-meeting { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); margin-bottom: var(--s-2); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface) }
+.upcoming-meeting-head { display: flex; align-items: flex-start; gap: var(--s-1) }
+.upcoming-meeting-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: var(--s-1); padding-left: var(--s-1) }
+.upcoming-meeting-title { font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.upcoming-meeting-meta { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-secondary) }
 .upcoming-meeting-join { width: 100%; justify-content: center }
 .side.mini .upcoming-meeting { display: none }
+
+/* Toasts sit above the Ask bar when it shows (9 Nov 2026, happy-flow test: the toast covered it). */
+body:has(.ask-pill) .toast { bottom: calc(var(--s-16) + var(--s-4)) }

@@ -2,6 +2,7 @@ import { ACCOUNTS, CONTACTS, EMAIL_MESSAGES, LEADS } from '../data'
 import { accountById, emailVerified, personByEmail, userName } from '../model'
 import { meetingRows } from '../calendar'
 import { guessField } from '../contactImport'
+import { placesOf } from '../locale'
 
 /* Events, the whole lifecycle (25 Oct 2026; roadmap rows 1, 2, 5 to 9, 11, 12; docs/clarify-ux-by-roadmap.md M4).
    Before: the event is a record (city, date, audience, cost, booth team), and the invite list ranks CRM people in its region.
@@ -15,14 +16,9 @@ const ymdIn = days => new Date(Date.now() + days * DAY).toISOString().slice(0, 1
 const isoAgo = days => new Date(Date.now() - days * DAY).toISOString()
 const todayYmd = () => new Date().toISOString().slice(0, 10)
 
-// Region: the cities a rep can reach for a booth meeting. The seed people live in these cities.
-export const REGION = {
-  Midwest: ['Chicago', 'Detroit'],
-  Northeast: ['Boston', 'New York'],
-  West: ['San Francisco Bay Area', 'Seattle', 'Portland', 'Los Angeles', 'Denver'],
-  South: ['Austin', 'Dallas'],
-}
-export const regionOf = city => Object.keys(REGION).find(r => REGION[r].includes(String(city || '').split(',')[0].trim())) || ''
+/* Region: the places a rep can reach for a booth meeting. 9 Nov 2026: an admin sets them in Settings > Workspace (locale.js
+   regionsOf); a new workspace starts with the seed's 4 US regions, where the seed people live. */
+
 
 const SEED_EVENTS = [
   { id: 'ev-chicago', name: 'RevOps Summit Chicago', city: 'Chicago, Illinois', region: 'Midwest', date: ymdIn(18), days: 2,
@@ -49,9 +45,9 @@ const INTENT = /\b(pricing|price|demo|budget|trial|pilot|quarter|q[1-4]|switch|r
    Points: an open deal at their company (3), a good fit (2, or fit score 80+), a verified email (1, else the draft is held at send).
    High is 5 points or more, Medium 3 or 4, Low below 3. Why lists the reasons in the order the points were given. */
 export function inviteList(state, e) {
-  const towns = REGION[e.region] || []
+  const towns = placesOf(state, e.region).map(x => x.trim().toLowerCase())
   const open = (state.opps || []).filter(o => !o.IsClosed)
-  return [...CONTACTS, ...LEADS].filter(p => p.Email && towns.includes(cityOf(p))).map(p => {
+  return [...CONTACTS, ...LEADS].filter(p => p.Email && towns.includes(String(cityOf(p) || '').trim().toLowerCase())).map(p => {
     const acctId = p.AccountId || p.raya?.accountId || null
     const deal = acctId ? open.find(o => o.AccountId === acctId) : null
     const fit = p.raya?.fit === true || (p.raya?.fitScore || 0) >= 80

@@ -1,84 +1,84 @@
 /* Sequencing inside a journey (components/JourneySequence.jsx) and the Journeys / Sequences tabs (19 Oct 2026). */
 
-.journey-sequence-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
-.journey-sequence-steps li { display: grid; grid-template-columns: 24px 108px 60px minmax(160px, 1fr) 124px 52px 28px; gap: 10px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); min-width: 0 }
+.journey-sequence-steps { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-12); overflow: hidden }
+.journey-sequence-steps li { display: grid; grid-template-columns: var(--s-6) var(--s-27) var(--s-15) minmax(var(--s-40), 1fr) var(--s-31) var(--s-13) var(--s-7); gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); min-width: 0 }
 .journey-sequence-steps li:first-child { border-top: 0 }
-.journey-sequence-number { width: 22px; height: 22px; border-radius: 50%; background: var(--hover); display: grid; place-items: center; font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
-.journey-sequence-day { display: flex; align-items: center; gap: 6px }
-.journey-sequence-day .input { width: 52px; padding: 6px 8px }
-.journey-sequence-subject { padding: 6px 10px; min-width: 0 }
+.journey-sequence-number { width: var(--s-6); height: var(--s-6); border-radius: var(--radius-pill); background: var(--bg-subtle); display: grid; place-items: center; font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
+.journey-sequence-day { display: flex; align-items: center; gap: var(--s-2) }
+.journey-sequence-day .input { width: var(--s-13); padding: var(--s-1) var(--s-2) }
+.journey-sequence-subject { padding: var(--s-1) var(--s-3); min-width: 0 }
 .journey-sequence-auto { white-space: nowrap }
-.journey-sequence-count { color: var(--warn); white-space: nowrap; text-align: right }
-.journey-sequence-person { padding: 10px 0; border-top: 1px solid var(--line) }
+.journey-sequence-count { color: var(--warning-text); white-space: nowrap; text-align: right }
+.journey-sequence-person { padding: var(--s-3) 0; border-top: 1px solid var(--border-default) }
 .journey-sequence-person:first-of-type { border-top: 0 }
 
 @media (max-width: 700px) {
-  .journey-sequence-steps li { grid-template-columns: 24px minmax(0, 1fr) auto 32px; }
+  .journey-sequence-steps li { grid-template-columns: var(--s-6) minmax(0, 1fr) auto var(--s-8); }
   .journey-sequence-steps li .journey-sequence-subject { grid-column: 2 / -1 } .journey-sequence-steps li .journey-sequence-day { grid-column: 2 } .journey-sequence-count { grid-column: 2 / -2; text-align: left }
 }
-.journey-sequence-due { padding: 8px 12px; border-radius: 10px; background: var(--human-bg); border: 1px solid var(--human-line) }
+.journey-sequence-due { padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--warning-bg-subtle); border: 1px solid var(--warning-border) }
 
-.journey-sequence-steps li.journey-sequence-header-cell { padding: 6px 12px; background: var(--hover); color: var(--muted); font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
-.journey-sequence-day .input { width: 56px }
+.journey-sequence-steps li.journey-sequence-header-cell { padding: var(--s-1) var(--s-3); background: var(--bg-subtle); color: var(--text-muted); font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
+.journey-sequence-day .input { width: var(--s-14) }
 @media (max-width: 700px) { .journey-sequence-steps li.journey-sequence-header-cell { display: none } }
-.journey-sequence-property { max-width: 560px }
+.journey-sequence-property { max-width: var(--s-140) }
 
 /* Journey brief (19 Oct 2026): the chat proposal as 4 numbered lines. */
-.journey-sequence-property .journey-brief-eyebrow { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; --fw-b: 500; line-height: var(--lh-caption) }
-.journey-brief-title { font-size: 20px; line-height: 28px; margin: 4px 0 2px; --fw-b: 600 }
-.journey-brief-brief { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column }
-.journey-brief-brief > li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line) }
+.journey-sequence-property .journey-brief-eyebrow { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; --fw-b: 500; line-height: var(--lh-caption) }
+.journey-brief-title { font-size: var(--fs-h1); line-height: var(--lh-h1); margin: var(--s-1) 0 2px; --fw-b: 600 }
+.journey-brief-brief { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: flex; flex-direction: column }
+.journey-brief-brief > li { display: flex; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--border-default) }
 .journey-brief-brief b { font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
-.journey-brief-count { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--hover); display: grid; place-items: center; font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
-.journey-brief-action { padding-top: 12px; border-top: 1px solid var(--line) }
+.journey-brief-count { flex: none; width: var(--s-6); height: var(--s-6); border-radius: var(--radius-pill); background: var(--bg-subtle); display: grid; place-items: center; font-size: var(--fs-caption); font-weight: var(--fw-medium); --fw-b: 500; line-height: var(--lh-caption) }
+.journey-brief-action { padding-top: var(--s-3); border-top: 1px solid var(--border-default) }
 /* Turn on confirm (components/TurnOn.jsx). */
-.turn-on-heading { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; --fw-b: 500; line-height: var(--lh-caption) }
+.turn-on-heading { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 var(--s-2); --fw-b: 500; line-height: var(--lh-caption) }
 
-.turn-on-icon { vertical-align: -3px; margin-right: 4px }
-.turn-on-blocked { color: var(--human, var(--warn)); margin: 8px 0 0 }
-.journey-brief-moves { margin: 6px 0 0; padding-left: 18px } .journey-brief-moves li { padding: 2px 0 }
-.turn-on-limits { margin: 0; padding-left: 18px } .turn-on-limits li { padding: 2px 0 }
+.turn-on-icon { vertical-align: calc(var(--line-3) * -1); margin-right: var(--s-1) }
+.turn-on-blocked { color: var(--warning-text); margin: var(--s-2) 0 0 }
+.journey-brief-moves { margin: var(--s-2) 0 0; padding-left: var(--s-5) } .journey-brief-moves li { padding: 2px 0 }
+.turn-on-limits { margin: 0; padding-left: var(--s-5) } .turn-on-limits li { padding: 2px 0 }
 /* Contacts segments (19 Oct 2026). */
 
 .seg-count { font-size: var(--fs-caption); color: inherit; opacity: .75; --fw-b: 500; line-height: var(--lh-caption) }
-.seg-head { padding: 0 28px 12px }
-.seg-rule { margin: 2px 4px 2px 0 }
-.seg-preview ul { margin: 0; padding-left: 18px }
-@media (max-width: 640px) { .seg-head { padding-left: 16px; padding-right: 16px } }
+.seg-head { padding: 0 var(--s-7) var(--s-3) }
+.seg-rule { margin: 2px var(--s-1) 2px 0 }
+.seg-preview ul { margin: 0; padding-left: var(--s-5) }
+@media (max-width: 640px) { .seg-head { padding-left: var(--s-4); padding-right: var(--s-4) } }
 @media (max-width: 640px) { .seg-head { flex-direction: column; align-items: flex-start } }
 
 /* Contacts toolbar (19 Oct 2026): segment picker, search, filters, Save as segment. Wraps on narrow screens. */
-.contact-toolbar-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; height: auto }
-.contact-toolbar-segment { font-weight: var(--fw-semibold) } .contact-toolbar-segment .seg-count { margin-left: 2px; color: var(--muted); font-weight: var(--fw-regular) }
-.contact-toolbar-search { min-width: 200px }
+.contact-toolbar-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); height: auto }
+.contact-toolbar-segment { font-weight: var(--fw-semibold) } .contact-toolbar-segment .seg-count { margin-left: 2px; color: var(--text-muted); font-weight: var(--fw-regular) }
+.contact-toolbar-search { min-width: var(--s-50) }
 /* Import contacts (19 Oct 2026). */
-.contact-import-steps { list-style: none; margin: 0 0 16px; padding: 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: var(--fs-small); color: var(--muted); --fw-b: 600; line-height: var(--lh-small) }
-.contact-import-steps li { display: flex; align-items: center; gap: 6px } .contact-import-steps li.on { color: var(--ink); font-weight: var(--fw-semibold) }
-.contact-import-steps span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
-.contact-import-steps li.on span { background: var(--ink); color: var(--on-ink, #fff) } .contact-import-steps li.done span { background: var(--done); color: #fff }
-.contact-import-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; border: 1.5px dashed var(--line-strong, var(--line-strong)); border-radius: 14px; text-align: center; cursor: pointer }
-.contact-import-drop.on, .contact-import-drop:hover { border-color: var(--action-500, var(--accent)); background: #f6f9ff }
+.contact-import-steps { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: flex; gap: var(--s-4); flex-wrap: wrap; font-size: var(--fs-small); color: var(--text-muted); --fw-b: 600; line-height: var(--lh-small) }
+.contact-import-steps li { display: flex; align-items: center; gap: var(--s-2) } .contact-import-steps li.on { color: var(--text-default); font-weight: var(--fw-semibold) }
+.contact-import-steps span { width: var(--s-6); height: var(--s-6); border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--bg-subtle); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.contact-import-steps li.on span { background: var(--text-default); color: var(--text-inverse) } .contact-import-steps li.done span { background: var(--primary-text); color: var(--white) }
+.contact-import-drop { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-4); border: 1.5px dashed var(--border-default); border-radius: var(--radius-12); text-align: center; cursor: pointer }
+.contact-import-drop.on, .contact-import-drop:hover { border-color: var(--primary-solid); background: var(--info-bg-subtle) }
 .contact-import-drop:focus-within { box-shadow: var(--action-ring) }
-.contact-import-map { border: 1px solid var(--line); border-radius: 12px; max-height: 320px; overflow: auto }
-.contact-import-mapping-row { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 12px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); min-width: 0 }
-.contact-import-mapping-row > span { min-width: 0 } .contact-import-mapping-head { border-top: 0; font-size: var(--fs-caption); color: var(--muted); font-weight: var(--fw-medium); position: sticky; top: 0; background: var(--surface); z-index: var(--z-1); --fw-b: 500; line-height: var(--lh-caption) }
-.contact-import-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
-.contact-import-summary > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px }
-.contact-import-summary b { font-size: 20px; line-height: 28px; --fw-b: 600 } .contact-import-summary small { color: var(--muted) } .contact-import-summary .warn b { color: var(--human, var(--amber)) }
+.contact-import-map { border: 1px solid var(--border-default); border-radius: var(--radius-12); max-height: var(--s-80); overflow: auto }
+.contact-import-mapping-row { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border-default); min-width: 0 }
+.contact-import-mapping-row > span { min-width: 0 } .contact-import-mapping-head { border-top: 0; font-size: var(--fs-caption); color: var(--text-muted); font-weight: var(--fw-medium); position: sticky; top: 0; background: var(--bg-surface); z-index: var(--z-1); --fw-b: 500; line-height: var(--lh-caption) }
+.contact-import-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2) }
+.contact-import-summary > div { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-3); display: flex; flex-direction: column; gap: 2px }
+.contact-import-summary b { font-size: var(--fs-h1); line-height: var(--lh-h1); --fw-b: 600 } .contact-import-summary small { color: var(--text-muted) } .contact-import-summary .warn b { color: var(--warning-text) }
 @media (max-width: 640px) { .contact-import-mapping-row { grid-template-columns: 1fr 1fr } .contact-import-mapping-row > span:nth-child(2) { display: none } .contact-import-summary { grid-template-columns: 1fr } }
 /* Connect first, then sync (19 Oct 2026, components/Sync.jsx). */
-.connection-list { display: flex; flex-direction: column; gap: 12px }
-.connection-list-heading { font-size: 20px; margin: 0; line-height: 28px; --fw-b: 600 }
-.connection-list-items { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px }
-.connection-list-row { padding: 12px 14px; border-top: 1px solid var(--line); align-items: center } .connection-list-row:first-child { border-top: 0 }
+.connection-list { display: flex; flex-direction: column; gap: var(--s-3) }
+.connection-list-heading { font-size: var(--fs-h1); margin: 0; line-height: var(--lh-h1); --fw-b: 600 }
+.connection-list-items { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-12) }
+.connection-list-row { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border-default); align-items: center } .connection-list-row:first-child { border-top: 0 }
 .connection-list-row small { display: block }
-.connection-list-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; flex: none }
+.connection-list-icon { width: var(--s-8); height: var(--s-8); border-radius: var(--radius-12); background: var(--bg-subtle); display: grid; place-items: center; flex: none }
 .connection-list .link-button { align-self: flex-start }
-.side-panel { display: flex; flex-direction: column; gap: 10px }
-.sync-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
-.sync-toast { position: fixed; top: 16px; right: 16px; z-index: var(--z-60); width: min(360px, calc(100vw - 32px)); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #17181c; color: var(--ink); box-shadow: var(--shadow-3) }
-.sync-toast b { display: block; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .sync-toast span.truncate { display: block; font-size: var(--fs-small); color: var(--text); --fw-b: 600; line-height: var(--lh-small) } .sync-toast small { display: block; color: var(--faint); margin-top: 2px }
-.sync-toast .icon-button { color: var(--text) }
-.sync-spin { width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: var(--surface); animation: sync-spin .8s linear infinite; flex: none }
+.side-panel { display: flex; flex-direction: column; gap: var(--s-3) }
+.sync-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3) }
+.sync-toast { position: fixed; top: var(--s-4); right: var(--s-4); z-index: var(--z-60); width: min(var(--s-90), calc(100vw - var(--s-8))); display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-4); border-radius: var(--radius-12); background: var(--bg-inverse); color: var(--text-default); box-shadow: var(--shadow-3) }
+.sync-toast b { display: block; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .sync-toast span.truncate { display: block; font-size: var(--fs-small); color: var(--text-secondary); --fw-b: 600; line-height: var(--lh-small) } .sync-toast small { display: block; color: var(--text-muted); margin-top: 2px }
+.sync-toast .icon-button { color: var(--text-secondary) }
+.sync-spin { width: var(--s-4); height: var(--s-4); margin-top: 2px; border-radius: var(--radius-pill); border: 2px solid var(--side-line-strong); border-top-color: var(--bg-surface); animation: sync-spin .8s linear infinite; flex: none }
 @keyframes sync-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .sync-spin { animation: none } }

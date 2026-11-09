@@ -24,7 +24,7 @@ export function guideOf(s) {
     { id: 'yours', label: 'Make it yours', steps: [
       { id: 'edit', title: 'Edit a field yourself', why: 'Your edit is pinned. Raya can suggest, never overwrite.', done: crmOf(s).history.some(h => h.by === 'you'), go: '/crm/deals' },
       { id: 'invite', title: 'Invite a teammate', why: 'Raya works best when the whole team sells from it.', done: (s.invites || []).some(i => !i.revokedAt), go: '/settings/team' },
-      { id: 'hire', title: 'Hire an AI teammate', why: 'Hand a job like renewals or follow-ups to a teammate.', done: s.agents.some(a => a.visibility !== 'shared'), go: '/agents/explore' },
+      { id: 'hire', title: 'Hire an AI agent', why: 'Hand a job like renewals or follow-ups to an agent.', done: s.agents.some(a => a.visibility !== 'shared'), go: '/agents/explore' },
     ] },
   ]
   for (const t of sections) { t.total = t.steps.length; t.done = t.steps.filter(x => x.done).length }

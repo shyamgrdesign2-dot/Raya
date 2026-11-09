@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Select, Toggle, Tabs, MoreMenu, Menu, Modal } from '../components/ui'
+import { Select, Toggle, Tabs, MoreMenu, Menu, Modal, BlastConfirm, Segmented } from '../components/ui'
 import { recordsOf, titleOf, display } from '../crm'
 import { rel } from '../time'
 import { GROUPS, OUTPUTS, READS, ON, useSkills, allSkills, matchSkill, descOf, readMd, frontOf, applyChange, skillOf, runsOf, addSkill, saveSkill, removeSkill, addRun, slugOf, evidenceOf, accountName } from '../data/skills'
@@ -39,12 +39,12 @@ function copySkill(store, sk, { notify, go }) {
   notify('Copy made. It is yours to change.'); go('/skills/' + nid)
 }
 
-function NewSkillMenu({ onUpload }) {
+function NewSkillMenu({ onUpload, quiet }) {
   const { go } = useStore()
   return <Menu align="right" width={280} items={[
     { label: 'Describe it', sub: 'Say what it should do. Raya writes it.', icon: 'spark', onClick: () => go('/skills/new') },
     { label: 'Upload a skill file', sub: 'A SKILL.md file, or a .zip with one inside', icon: 'upload', onClick: onUpload },
-  ]} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New skill<Icon name="chev" /></button>} />
+  ]} trigger={({ open, toggle }) => <button className={quiet ? 'btn' : 'btn primary'} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New skill<Icon name="chev" /></button>} />
 }
 
 // Upload: a SKILL.md is read for its name and description; a .zip is named after the file (the demo cannot unpack it).
@@ -89,9 +89,10 @@ function Library({ query, embedded = false }) {
   const { go, notify } = useStore()
   const store = useSkills()
   const [q, setQ] = useState(query.q || '')
-  const [tab, setTab] = useState(['mine', 'raya'].includes(query.tab) ? query.tab : 'all')
+  // All, Mine and From Raya were tabs that repeated the filter's "Made by" (8 Nov 2026, declutter). Old ?tab= links set Made by instead.
+  const tab = 'all'
   const [topic, setTopic] = useState(GROUPS.some(g => g.id === query.group) ? query.group : 'all')
-  const [by, setBy] = useState('anyone')
+  const [by, setBy] = useState(query.tab === 'mine' ? 'me' : query.tab === 'raya' ? 'raya' : 'anyone')
   const [upload, setUpload] = useState(false)
   const all = allSkills(store)
   const inTab = s => tab === 'all' || (tab === 'mine' ? isMine(s) : s.builtIn)
@@ -101,23 +102,21 @@ function Library({ query, embedded = false }) {
       && (!t || (s.name + ' ' + descOf(s)).toLowerCase().includes(t)))
   }, [store, q, tab, topic, by])
   const filtered = topic !== 'all' || by !== 'anyone'
-  const tabs = [{ id: 'all', label: 'All', count: all.length }, { id: 'mine', label: 'Mine', count: all.filter(isMine).length }, { id: 'raya', label: 'From Raya', count: all.filter(s => s.builtIn).length }]
   return (
     <>
-      <div className={embedded ? 'row gap8' : 'page-hero row gap8'}>
-        {embedded ? <h2 className="sub grow">Skills</h2> : <h1 className="grow">Skills</h1>}
-        <NewSkillMenu onUpload={() => setUpload(true)} />
-      </div>
+      {/* Inside Agents > Marketplace the tab already says Skills (8 Nov 2026, declutter): no repeated heading, New skill sits in the bar. */}
+      {!embedded && <div className="page-hero row gap8"><h1 className="grow">Skills</h1><NewSkillMenu onUpload={() => setUpload(true)} /></div>}
       <div className="skill-lib">
         <p className="skill-lede">Skills are jobs Raya knows how to do, like prepping a call or reviewing a deal. Ask in chat and Raya picks the right one. You can also run one yourself.</p>
         <div className="skill-lib-bar">
-          <Tabs tabs={tabs} value={tab} onChange={setTab} />
+          <span className="skill-count muted small">{list.length} {list.length === 1 ? 'skill' : 'skills'}{filtered ? ' match' : ''}</span>
           <span className="grow" />
           <Menu align="right" width={240} items={[
             { heading: 'Topic' }, { label: 'Any topic', check: topic === 'all', onClick: () => setTopic('all') }, ...GROUPS.map(g => ({ label: g.label, check: topic === g.id, onClick: () => setTopic(g.id) })),
             '-', { heading: 'Made by' }, ...[['anyone', 'Anyone'], ['raya', 'Raya'], ['me', 'Me'], ['team', 'My team']].map(([k, l]) => ({ label: l, check: by === k, onClick: () => setBy(k) })),
           ]} trigger={({ open, toggle }) => <button className={'icon-button skill-filter' + (filtered ? ' on' : '')} aria-label="Filter skills" title="Filter" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="filter" fill={filtered} /></button>} />
           <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" /></label>
+          {/* Quiet here: New job is the page's 1 primary action. */}{embedded && <NewSkillMenu quiet onUpload={() => setUpload(true)} />}
         </div>
         {list.length ? <ul className="skill-cards">
           {list.map(s => { const n = usedThisWeek(store, s.id)
@@ -260,7 +259,7 @@ function SkillPage({ id }) {
   const { state, go, notify, send } = useStore()
   const store = useSkills()
   const sk = skillOf(store, id)
-  const [tab, setTab] = useState('how')
+  const [tab, setTab] = useState('how'), [del, setDel] = useState(false)
   const [draft, setDraft] = useState(sk?.md || '')
   useEffect(() => { setDraft(sk?.md || '') }, [sk?.md])
   const example = useMemo(() => {
@@ -285,7 +284,7 @@ function SkillPage({ id }) {
         <MoreMenu label="More" items={[
           { label: 'Make a copy', icon: 'dup', onClick: copy },
           { label: 'Download', icon: 'down', onClick: () => download(sk) },
-          ...(!sk.builtIn ? ['-', { label: 'Delete skill', icon: 'trash', danger: true, onClick: () => { removeSkill(sk.id); notify('Skill deleted.'); go('/skills') } }] : []),
+          ...(!sk.builtIn ? ['-', { label: 'Delete skill', icon: 'trash', danger: true, onClick: () => setDel(true) }] : []),
         ]} />
       </div>
       <div className="skill-page2">
@@ -338,12 +337,12 @@ function SkillPage({ id }) {
 
           {tab === 'activity' && <div className="skill-detail-panel">
             {runs.length ? <>
-              <p className="skill-detail-paragraph">{runs.length} {runs.length === 1 ? 'run' : 'runs'}{auto ? `, ${auto} of them picked by Raya or a teammate on their own` : ''}.</p>
+              <p className="skill-detail-paragraph">{runs.length} {runs.length === 1 ? 'run' : 'runs'}{auto ? `, ${auto} of them picked by Raya or an agent on their own` : ''}.</p>
               <ul className="skill-runs skill-detail-runs">{runs.slice(0, 20).map(r => (
                 <li key={r.id}><span className="skill-detail-who"><Icon name={/Raya|Manager|Prospector|Responder|Analyst|Engineer|Coordinator|Scout|Builder|Agent|Staff/.test(r.by) ? 'spark' : 'user'} /></span>
                   <span className="grow min-width-0"><b>{byWords(r.by)}</b> on {titleOf(state, r.object, r.recordId) || 'a removed record'}</span>
                   <span className="crm-meta">{rel(r.at)} · {credits(r.credits)}</span></li>))}</ul>
-            </> : <div className="empty"><Icon name="history" /><h3>No runs yet</h3><p>Runs show here, whether you start them, Raya picks this skill in chat, or a teammate uses it.</p></div>}
+            </> : <div className="empty"><Icon name="history" /><h3>No runs yet</h3><p>Runs show here, whether you start them, Raya picks this skill in chat, or an agent uses it.</p></div>}
           </div>}
 
           {tab === 'file' && <div className="skill-detail-panel skill-file-body">
@@ -367,6 +366,10 @@ function SkillPage({ id }) {
           ) : <ChangeIt sk={sk} />}
         </div>
       </div>
+      {/* Delete asks first (8 Nov 2026, tests/modules/agents-team.test.mjs), as automations do. */}
+      {del && <BlastConfirm title={`Delete ${sk.name}`} danger label="Delete skill" onClose={() => setDel(false)}
+        lines={[{ text: 'Agents stop using this skill.', sub: 'Past runs stay in Activity. This cannot be undone.', tone: 'warn' }]}
+        onConfirm={() => { removeSkill(sk.id); notify('Skill deleted.'); go('/skills') }} />}
     </>
   )
 }
@@ -478,7 +481,7 @@ function NewSkill() {
                 <input id="sk-n" className="input" value={f.name} onChange={e => up({ name: e.target.value })} placeholder="Seat count finder" />
                 <label className="skill-label" htmlFor="sk-w">Description</label>
                 <textarea id="sk-w" className="input" rows={3} value={f.description} onChange={e => up({ description: e.target.value })} placeholder="Lists every seat count the customer mentioned and ranks expansion options. Use it before a renewal call." />
-                <p className="skill-hint">Raya reads this to decide when to use the skill, in chat and in teammates. Say what it does, then when to use it, in the words your team uses.</p>
+                <p className="skill-hint">Raya reads this to decide when to use the skill, in chat and in agents. Say what it does, then when to use it, in the words your team uses.</p>
               </section>
 
               <section className="skill-sec" aria-labelledby="sk-s2">
@@ -504,9 +507,7 @@ function NewSkill() {
                     <ul>{RULES.map(r => <li key={r}><Icon name="lock" />{r}</li>)}</ul></div>
                 </>}
                 <span className="skill-label" id="sk-o-l">What it hands back</span>
-                <div className="seg skill-segment" id="sk-o" role="radiogroup" aria-labelledby="sk-o-l">
-                  {Object.entries(OUTPUTS).map(([k, v]) => <button key={k} role="radio" aria-checked={f.output === k} className={f.output === k ? 'on' : ''} onClick={() => up({ output: k })}>{v}</button>)}
-                </div>
+                <Segmented className="skill-segment" id="sk-o" labelledBy="sk-o-l" value={f.output} onChange={k => up({ output: k })} opts={Object.entries(OUTPUTS).map(([k, v]) => ({ id: k, label: v }))} />
                 <span className="skill-label" id="sk-on-l">Runs on</span>
                 <div className="row gap8 wrap" role="group" aria-labelledby="sk-on-l">
                   {['deal', 'company'].map(o => <label key={o} className={'skill-check' + (f.on.includes(o) ? ' on' : '')}><input type="checkbox" checked={f.on.includes(o)} onChange={e => up({ on: e.target.checked ? [...f.on, o] : f.on.filter(x => x !== o) })} />{ON[o]}</label>)}
@@ -552,7 +553,7 @@ function NewSkill() {
           </aside>
 
           <div className="skill-savebar">
-            <span className="crm-meta grow">{ok ? 'Ready. Once saved, Raya can use it in chat and in teammates.' : `Add ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to save.`}</span>
+            <span className="crm-meta grow">{ok ? 'Ready. Once saved, Raya can use it in chat and in agents.' : `Add ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to save.`}</span>
             <button className="btn ghost" onClick={() => go('/skills')}>Cancel</button>
             <button className="btn primary" disabled={!ok} onClick={save}>Save skill</button>
           </div>

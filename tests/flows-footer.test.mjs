@@ -124,23 +124,24 @@ ok('3 Esc closes Help, focus back on Ben', !(await p.$('.modal')) && await focus
 // 4. Credits row and Upgrade.
 await fresh(p, '/home')
 const s4 = await st(p)
-const row = await p.evaluate(() => document.querySelector('.plan-credits')?.textContent.trim())
+// 9 Nov 2026: the credits card reads "N credits left" over the plan name (components/PlanCard.jsx).
+const row = await p.evaluate(() => document.querySelector('.credits-card-main b')?.textContent.trim().replace(/ left$/, ''))
 await go(p, '/settings/workspace', 500)
 await go(p, '/settings/billing', 500) // Credits and usage is a tab under Plan and credits
 const setRow = await p.evaluate(() => document.querySelector('.credit-big')?.textContent || '')
 ok('4 credits row equals state and Credits and usage', row === `${s4.billing.credits} credits` && setRow === s4.billing.credits.toLocaleString('en-US'), `${row} | ${setRow} | state ${s4.billing.credits}`)
-await go(p, '/home', 400); await p.click('.plan-credits'); await wt(500)
+await go(p, '/home', 400); await p.click('.credits-card-main'); await wt(500)
 ok('4 credits row opens Billing', /^#\/settings\/billing\?from=rail_credits/.test(await hash(p)), await hash(p))
 await shot(p, 'credits', 1, 'billing')
 await copy(p, '4 billing', 'main')
-await go(p, '/home', 400); await p.click('.plan-up'); await wt(500)
+await go(p, '/home', 400); await p.click('.credits-card-up'); await wt(500)
 ok('4 Upgrade opens plans with from', /^#\/settings\/plans\?from=rail_card/.test(await hash(p)), await hash(p))
 await shot(p, 'credits', 2, 'plans')
 await p.evaluate(() => [...document.querySelectorAll('main .btn.primary')].find(x => /^Upgrade to Pro$/.test(x.textContent.trim()))?.click()); await wt(400)
 await shot(p, 'credits', 3, 'checkout'); keep('checkout', await audit(p, '.modal')); await copy(p, '4 checkout', '.modal')
 await p.evaluate(() => [...document.querySelectorAll('.modal .btn.primary')].find(x => /Confirm upgrade/.test(x.textContent))?.click()); await wt(700)
 const s4b = await st(p)
-const foot = await p.evaluate(() => ({ up: !!document.querySelector('.plan-up'), t: document.querySelector('.plan-credits')?.getAttribute('aria-label') }))
+const foot = await p.evaluate(() => ({ up: !!document.querySelector('.credits-card-up'), t: document.querySelector('.credits-card-main')?.getAttribute('aria-label') }))
 ok('4 confirm upgrade changes plan, footer reflects it', s4b.billing.plan === 'pro' && !foot.up && foot.t.startsWith('Pro plan') && foot.t.includes(`${s4b.billing.credits.toLocaleString('en-US')} credits`), JSON.stringify({ plan: s4b.billing.plan, ...foot }))
 await shot(p, 'credits', 4, 'upgraded')
 
@@ -228,7 +229,7 @@ for (const [i, [re, want]] of MENU.entries()) {
   await go(p, '/crm/deals', 400); await openUser(p); await pick(p, re)
   const h = await hash(p)
   let extra = true
-  if (/Report/.test(re)) extra = await p.evaluate(() => /Something broke/.test(document.querySelector('.set-main .pref-field')?.textContent || '') && document.querySelector('.set-main input[type=checkbox]')?.checked && /Attach this page/.test(document.querySelector('.set-main .pref-check')?.textContent || ''))
+  if (/Report/.test(re)) extra = await p.evaluate(() => /Something broke/.test(document.querySelector('.set-main .pref-field')?.textContent || '') && document.querySelector('.set-main input[type=checkbox]')?.checked && /Attach (this page|the page you were on)/.test(document.querySelector('.set-main .pref-check')?.textContent || ''))
   ok(`6 ${re.slice(1)}`, want(h) && extra, h)
   await shot(p, 'profile', 3 + i, re.slice(1).replace(/\W+/g, '-').toLowerCase())
 }

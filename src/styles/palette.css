@@ -2,65 +2,30 @@
    this sheet. Values read from the sheet's hex labels, checked against the swatch pixels. Loaded last (main.jsx), so these primitives
    feed every theme token below. No colour outside the sheet is used, so there is no pure white: Neutral 50 is the lightest surface.
    Contrast pairs were chosen for WCAG AA: dark text on Green 600 buttons, Green 800 for green text, Pink 800 for danger. */
-:root {
-  --p-green-50: #EFF8F5; --p-green-100: #D3F8E7; --p-green-200: #ACF6D3; --p-green-300: #6FF8B7; --p-green-400: #29FA98; --p-green-500: #00E077;
-  --p-green-600: #00AD5C; --p-green-700: #008547; --p-green-800: #005C31; --p-green-900: #01371E; --p-green-950: #022213;
-  --p-neutral-50: #F8F7F7; --p-neutral-100: #F0EFEF; --p-neutral-200: #DFDDDD; --p-neutral-300: #C1BDBD; --p-neutral-400: #979191; --p-neutral-500: #6D6969;
-  --p-neutral-600: #4E4B4B; --p-neutral-700: #393737; --p-neutral-800: #2C2A2A; --p-neutral-900: #1F1E1E; --p-neutral-950: #121212;
-  --p-amber-50: #FEF8F1; --p-amber-100: #FDF0D8; --p-amber-200: #FCE2B0; --p-amber-300: #FCD07E; --p-amber-400: #FBBE48; --p-amber-500: #FBAE1E;
-  --p-amber-600: #DC9104; --p-amber-700: #A97004; --p-amber-800: #744E06; --p-amber-900: #473006; --p-amber-950: #291D05;
-  --p-cyan-50: #EDFAFC; --p-cyan-100: #D0F3FA; --p-cyan-200: #9FEAF9; --p-cyan-300: #62E0F9; --p-cyan-400: #18D6FB; --p-cyan-500: #02BADF;
-  --p-cyan-600: #02AACC; --p-cyan-700: #027F97; --p-cyan-800: #035363; --p-cyan-900: #03313A; --p-cyan-950: #031C21;
-  --p-pink-50: #FFF1F3; --p-pink-100: #FFE3E8; --p-pink-200: #FFD0D9; --p-pink-300: #FFBBC9; --p-pink-400: #FFA4B7; --p-pink-500: #FF8FA7;
-  --p-pink-600: #F07895; --p-pink-700: #D6607D; --p-pink-800: #A8425C; --p-pink-900: #732239; --p-pink-950: #4B0E21;
-}
 
 /* Light app: surfaces, lines and text from the neutral ramp; the brand is Green 600; status from amber, cyan and pink. */
-:root, .side-dark {
-  --l-bg: var(--p-neutral-100); --l-base: var(--p-neutral-50); --l-bg2: var(--p-neutral-100); --l-bg3: var(--p-neutral-100); --l-bg4: var(--p-neutral-200);
-  --l-ctl: var(--p-neutral-100); --l-ctl-quiet: var(--p-neutral-100); --l-ctl-on: var(--p-neutral-200); --l-nav-on: var(--p-neutral-200);
-  --l-pop: var(--p-neutral-50); --l-pop-on: var(--p-neutral-100);
-  --l-b1: var(--p-neutral-100); --l-b2: var(--p-neutral-200); --l-b3: var(--p-neutral-300); --l-b-panel: var(--p-neutral-200); --l-b-pop: var(--p-neutral-200);
-  --l-t1: var(--p-neutral-900); --l-t2: var(--p-neutral-700); --l-t3: var(--p-neutral-500); --l-t4: var(--p-neutral-400);
-  --l-acc: var(--p-green-600); --l-acc-hover: var(--p-green-500); --l-acc-ink: var(--p-neutral-950); --l-acc-tint: var(--p-neutral-200); --l-acc-text: var(--p-green-800);
-  --dv-nav: var(--p-neutral-600); --dv-input: var(--p-neutral-100);
-  --focus: var(--p-green-700);
-  --green: var(--p-green-800); --green-bg: var(--p-neutral-100);
-  --amber: var(--p-amber-800); --amber-bg: var(--p-amber-50); --human-line: var(--p-amber-300);
-  --blue: var(--p-cyan-800); --blue-bg: var(--p-cyan-50); --teal: var(--p-cyan-800); --teal-bg: var(--p-cyan-50);
-  --red: var(--p-pink-800); --red-bg: var(--p-pink-50); --purple: var(--p-pink-900); --purple-bg: var(--p-pink-50);
-  --on-ink: var(--p-neutral-50);
+.side-dark { /* root values live in the Tokens block, styles.css */
+
 }
 /* Sidebar alone stays dark, from the dark end of the neutral ramp. Its active row uses Neutral 800; text Neutral 300 and 50. */
 .side-dark {
-  --l-bg: var(--p-neutral-950); --l-base: var(--p-neutral-900); --l-bg2: var(--p-neutral-900); --l-bg3: var(--p-neutral-900); --l-bg4: var(--p-neutral-800);
-  --l-ctl: var(--p-neutral-800); --l-ctl-quiet: var(--p-neutral-900); --l-ctl-on: var(--p-neutral-700); --l-nav-on: var(--p-neutral-800);
-  --l-b1: var(--p-neutral-800); --l-b2: var(--p-neutral-800); --l-b3: var(--p-neutral-700);
-  --l-t1: var(--p-neutral-50); --l-t2: var(--p-neutral-100); --l-t3: var(--p-neutral-400); --l-t4: var(--p-neutral-600);
-  --l-acc-text: var(--p-green-400);
-  --dv-nav: var(--p-neutral-300); --dv-input: var(--p-neutral-900);
-  --ink: var(--l-t1); --text: var(--l-t2); --muted: var(--l-t3); --faint: var(--l-t3); --faint2: var(--l-t4); --placeholder: var(--l-t3);
-  --line: var(--l-b2); --line-strong: var(--l-b3); --hover: var(--l-ctl); --surface: var(--l-base); --panel: var(--l-bg2);
-  --red: var(--p-pink-400); --green: var(--p-green-400); --amber: var(--p-amber-400); --blue: var(--p-cyan-400);
-  --on-ink: var(--p-neutral-900);
-  background: var(--p-neutral-950)
+
+  background: var(--gray-900)
 }
-.app > .side.side-dark { background: var(--p-neutral-950) }
-.app { background: var(--p-neutral-50) }
-.side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--p-green-600); color: var(--p-neutral-950) }
-
-
+.app > .side.side-dark { background: var(--gray-900) }
+.app { background: var(--gray-50) }
+.side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--primary-solid); color: var(--gray-900) }
 
  
-.toast { background: var(--p-neutral-900); color: var(--p-neutral-50) }
-.record-table-suggestion { background: var(--p-green-600) }
-.crm-field-pill.tone-info { color: var(--p-green-800); border-color: var(--p-neutral-300) }
-.crm-field-pill.tone-good { color: var(--p-green-800); border-color: var(--p-neutral-300) } .crm-field-pill.tone-bad { color: var(--p-pink-800); border-color: var(--p-pink-200) }
-.suggestion-quote { border-left-color: var(--p-green-600) }
-.record-table td.on { box-shadow: inset 0 0 0 1px var(--p-green-600) }
-.record-table td.on:focus-visible { box-shadow: inset 0 0 0 2px var(--p-green-700) }
-.crm-field-input { border-color: var(--p-green-600); box-shadow: 0 0 0 2px var(--p-neutral-200) }
-:focus-visible { outline-color: var(--p-green-700) }
-.setup-guide-ring-progress { stroke: var(--p-green-600) } .setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--p-pink-700) }
+.toast { background: var(--gray-900); color: var(--gray-50) }
+.record-table-suggestion { background: var(--primary-solid) }
+.crm-field-pill.tone-info { color: var(--green-600); border-color: var(--gray-200) }
+.crm-field-pill.tone-good { color: var(--green-600); border-color: var(--gray-200) } .crm-field-pill.tone-bad { color: var(--danger-text); border-color: var(--danger-border) }
+.suggestion-quote { border-left-color: var(--primary-solid) }
+.record-table td.on { box-shadow: inset 0 0 0 1px var(--primary-solid) }
+.record-table td.on:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-solid) }
+.crm-field-input { border-color: var(--primary-solid); box-shadow: 0 0 0 1px var(--gray-200) }
+:focus-visible { outline-color: var(--primary-solid) }
+.setup-guide-ring-progress { stroke: var(--primary-solid) } .setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--danger-solid) }
 
 /* The Peerlist palette and every colour role now live in styles/theme.css (loaded last). */

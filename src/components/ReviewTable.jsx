@@ -95,7 +95,7 @@ export function ApprovalsDrawer({ onClose }) {
     <div className="approvals-drawer-overlay" onMouseDown={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
       <aside className="approvals-drawer" role="dialog" aria-modal="true" aria-labelledby="ap-h">
         <header className="approvals-drawer-head">
-          <div className="grow min-width-0"><h2 id="ap-h">Notifications</h2><p>{tab === 'updates' ? 'What your teammates and connected tools did. Nothing to decide here.'
+          <div className="grow min-width-0"><h2 id="ap-h">Notifications</h2><p>{tab === 'updates' ? 'What your agents and connected tools did. Nothing to decide here.'
             : pendingCount(state) ? `${pendingCount(state)} waiting for you. Nothing changes until you approve.` : 'Nothing waiting.'}</p></div>
           <button className="icon-button" aria-label="Close" onClick={onClose} autoFocus><Icon name="x" /></button>
         </header>
@@ -124,7 +124,7 @@ export function ApprovalsDrawer({ onClose }) {
               </div>
             </li>)}</ul>
           </section>}
-          {batched.length > 0 && <button className="link-button approvals-drawer-batch" onClick={() => { onClose(); go('/review') }}><Icon name="people" />{batched.length} {batched.length === 1 ? 'email' : 'emails'} from teammates wait in Review as a batch</button>}
+          {batched.length > 0 && <button className="link-button approvals-drawer-batch" onClick={() => { onClose(); go('/review') }}><Icon name="people" />{batched.length} {batched.length === 1 ? 'email' : 'emails'} from agents wait in Review as a batch</button>}
           </>}
         </div>
         <footer className="approvals-drawer-foot"><button className="btn ghost" onClick={() => { onClose(); go('/activity') }}><Icon name="history" />Activity log</button></footer>
@@ -136,7 +136,7 @@ export function ApprovalsDrawer({ onClose }) {
 /* ---------- Activity (#/activity): every decision and sent email, newest first, for future reference. ---------- */
 export function ActivityPage({ filter = 'all' }) {
   const { state, go } = useStore()
-  const { restore } = useDecide()
+  const { restore, undo } = useDecide()
   const decided = updatesOf(state, { status: 'done' }).map(u => ({ kind: 'update', at: u.decidedAt, u }))
   const mails = (state.drafts || []).filter(d => (d.status === 'sent' || d.status === 'skipped') && (d.sentAt || d.decidedAt)).map(d => ({ kind: 'mail', at: d.sentAt || d.decidedAt, d }))
   const all = [...decided, ...mails].filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))
@@ -150,9 +150,9 @@ export function ActivityPage({ filter = 'all' }) {
         <div className="grow min-width-0"><h1>Activity</h1><p className="approval-feed-summary">Every change you approved or rejected, and every email sent, with the words behind it.</p></div>
         <button className="btn" onClick={openApprovals}><Icon name="bell" />Approvals{pendingCount(state) > 0 ? ` ${pendingCount(state)}` : ''}</button>
       </div>
-      <div className="crm-bar row gap8"><div className="seg" role="group" aria-label="Show">{F.map(([id, l]) => <button key={id} aria-pressed={filter === id} className={filter === id ? 'on' : ''} onClick={() => go('/activity' + (id === 'all' ? '' : '?f=' + id))}>{l}</button>)}</div></div>
+      <div className="crm-bar row gap8"><div className="activity-filter" role="group" aria-label="Show">{F.map(([id, l]) => <button key={id} aria-pressed={filter === id} onClick={() => go('/activity' + (id === 'all' ? '' : '?f=' + id))}>{l}</button>)}</div></div>
       <div className="crm-body approval-feed-body">
-        {!shown.length && <div className="empty"><h3>No activity yet</h3><p>Approvals, rejections and sent emails are logged here.</p></div>}
+        {!shown.length && <div className="activity-empty"><h3>No activity yet</h3><p>Approvals, rejections and sent emails are logged here.</p></div>}
         {Object.entries(byDay).map(([d, list]) => (
           <section key={d} aria-label={d}>
             <h2 className="activity-log-day">{d}</h2>
@@ -166,6 +166,9 @@ export function ActivityPage({ filter = 'all' }) {
                 </div>
                 <span className="activity-log-at">{new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
                 {x.u.status === 'skipped' && <button className="btn sm" onClick={() => restore(x.u)}>Bring back</button>}
+                {/* 9 Nov 2026: an approved change undoes in 1 click here; once undone, the row says so. */}
+                {x.u.status === 'applied' && x.u.kind === 'crm' && (x.u.undoneAt ? <span className="activity-log-at">Undone</span>
+                  : x.u.canUndo && <button className="btn sm" onClick={() => undo(x.u)}>Undo</button>)}
               </li>) : (
               <li key={x.d.id} className="activity-log-row">
                 <span className={'activity-log-icon ' + (x.d.status === 'sent' ? 'applied' : 'skipped')}><Icon name={x.d.status === 'sent' ? 'send' : 'x'} /></span>

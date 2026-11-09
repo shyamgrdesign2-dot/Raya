@@ -1,6 +1,6 @@
 import Icon from '../icons'
 import { fmtClock, fmtWhen, ymd } from '../time'
-import { Logo } from './ui'
+import { Logo, cssVars } from './ui'
 import Face from './Face'
 import { TEAMMATE } from '../teammates'
 
@@ -48,8 +48,8 @@ export default function WeekCalendar({ days = [], events = [], t = Infinity, dro
     const cls = 'week-calendar-event ' + e.kind + (drops[e.id] != null ? ' new' : '') + (dropping(e) ? ' week-calendar-drop' : '')
     const text = e.kind !== 'booked' ? e.title : `${fmtClock(e.at)} ${e.title}`
     return onEvent && e.to
-      ? <button key={e.id} type="button" className={cls} style={style} aria-label={`${e.title}, ${fmtWhen(e.at)}`} onClick={() => onEvent(e)}>{text}</button>
-      : <span key={e.id} className={cls} style={style} title={`${e.title}, ${fmtWhen(e.at)}`}>{text}</span>
+      ? <button key={e.id} type="button" className={cls} ref={cssVars(style)} aria-label={`${e.title}, ${fmtWhen(e.at)}`} onClick={() => onEvent(e)}>{text}</button>
+      : <span key={e.id} className={cls} ref={cssVars(style)} title={`${e.title}, ${fmtWhen(e.at)}`}>{text}</span>
   }
   return (
     <div className={'week-calendar ' + variant + (compact ? ' compact' : '')}>
@@ -67,15 +67,15 @@ export default function WeekCalendar({ days = [], events = [], t = Infinity, dro
       <div className="week-calendar-legend"><span><i className="busy" />Your calendar</span><span><i className="booked" />Booked by Raya</span>{Object.keys(drops).length > 0 && <span><i className="booked new" />Booked by this run</span>}</div>
       <div className="week-calendar-scroll">
         <div className="week-calendar-grid">
-          <div className="week-calendar-row wk-heads" style={cols}>
+          <div className="week-calendar-row wk-heads" ref={cssVars(cols)}>
             <span />
             {days.map(d => {
               const on = ymd(d) === today, x = new Date(d)
               return <div key={d} className="week-calendar-day-heading"><small>{x.toLocaleDateString('en-GB', WEEKDAY)}</small><b className={on ? 'today' : ''} aria-current={on ? 'date' : undefined}>{x.getDate()}</b></div>
             })}
           </div>
-          <div className="week-calendar-row week-calendar-body" style={cols}>
-            <div className="week-calendar-gutter" aria-hidden="true">{hours.map(h => <span key={h} style={{ '--hour-index': h - H0 }}>{h}:00</span>)}</div>
+          <div className="week-calendar-row week-calendar-body" ref={cssVars(cols)}>
+            <div className="week-calendar-gutter" aria-hidden="true">{hours.map(h => <span key={h} ref={cssVars({ '--hour-index': h - H0 })}>{h}:00</span>)}</div>
             {days.map(d => {
               const day = ymd(d)
               const list = lanes(events.filter(e => ymd(e.at) === day && shown(e)).map(e => ({ ...e, start: Date.parse(e.at), end: Date.parse(e.at) + e.min * 60e3 }))
@@ -83,7 +83,7 @@ export default function WeekCalendar({ days = [], events = [], t = Infinity, dro
               return (
                 <div key={d} className="week-calendar-col">
                   {list.map(ev)}
-                  {day === today && nowMin >= H0 * 60 && nowMin <= H1 * 60 && <i className="week-calendar-now" style={{ '--now-minute': nowMin - H0 * 60 }} aria-hidden="true" />}
+                  {day === today && nowMin >= H0 * 60 && nowMin <= H1 * 60 && <i className="week-calendar-now" ref={cssVars({ '--now-minute': nowMin - H0 * 60 })} aria-hidden="true" />}
                 </div>
               )
             })}

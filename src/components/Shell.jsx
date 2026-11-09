@@ -16,8 +16,8 @@ import { JourneyProposal } from './JourneySequence'
 import { SegmentProposal } from './SegmentCard'
 import { DemoButton, OutboundRunLive } from './OutboundRun'
 import { current, firstWin } from '../metrics'
-import { crmReq } from '../jobs'
-import { appFor, has } from '../connect'
+import { crmReq, runStatus } from '../jobs'
+import { appFor, has, holdsNeed } from '../connect'
 import { searchHint, searchKeys } from './GlobalSearch'
 import { Help, WhatsNew, markNewsSeen, newsUnseen } from './RailPanels'
 import PlanCard from './PlanCard'
@@ -37,7 +37,6 @@ import { fmtSize } from '../uploads'
 import { guideOf } from '../guide'
 import { ReplyBar } from './ReplyBar'
 import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
-import { STEP_MS as RUN_STEP_MS } from '../jobs'
 import { Ring } from './Ring'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
@@ -76,7 +75,8 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
         { label: 'Plans and billing', icon: 'wallet', meta: `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
         '-',
         ...(onNews ? [{ label: "What's new", icon: 'news', meta: unseen ? 'New' : undefined, onClick: onNews }] : []),
-        { label: 'Help', icon: 'help', onClick: onHelp || (() => go('/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1)))) },
+        { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
+        { label: 'Help', icon: 'help', onClick: onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
         { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
         ...(state.gettingStartedHidden ? [{ label: 'Show getting started', icon: 'checklist', onClick: () => { dispatch({ type: 'set', key: 'gettingStartedHidden', value: false }); go('/home') } }] : []),
         '-',
@@ -90,7 +90,7 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
       )} />
       {confirm === 'fresh' && createPortal(
         <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>
-          <p>This clears teammates, chats, drafts and connections in this browser. The activation log is kept.</p>
+          <p>This clears agents, chats, drafts and connections in this browser. The activation log is kept.</p>
         </Modal>, document.body)}
     </>
   )
@@ -108,8 +108,10 @@ function UpcomingMeeting() {
   const [now, setNow] = useState(() => Date.now())
   const [hidden, setHidden] = useState(null)
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30e3); return () => clearInterval(t) }, [])
+  // 9 Nov 2026 (happy-flow test): only meetings Raya can know about. A calendar on record (connected or expired), or a meeting an agent
+  // booked. A new account with nothing connected showed a seeded 'Live now' call it never had.
   const m = nextMeeting(state, now)
-  if (!m || m.id === hidden) return null
+  if (!m || m.id === hidden || !(holdsNeed(state, 'calendar') || m.kind === 'booking')) return null
   const n = m.whoIds.length, join = m.event?.raya?.joinUrl
   return (
     <section className="upcoming-meeting" aria-label="Upcoming meeting">
@@ -298,7 +300,8 @@ export function Thread({ chat }) {
   // Topic chips (23 Oct 2026, after Claude Duet): the first Raya message after each ask carries what the group is about, with its state.
   const topicOf = m => { const i = chat.messages.indexOf(m), prev = chat.messages[i - 1]; if (!prev || prev.role !== 'user') return null
     const t = prev.text || chat.title; return t.length > 48 ? t.slice(0, 46) + '…' : t }
-  const runState = m => { const k = m.result?.steps?.length || 0, t = Date.now() - Date.parse(m.startedAt || 0); return k && t < k * RUN_STEP_MS ? 'working' : 'done' }
+  // The topic chip follows the run: working until it ends (finished, failed or stopped; jobs.js runStatus).
+  const runState = m => { if (!m.result?.steps?.length) return 'done'; const x = runStatus(m).state; return x === 'running' ? 'working' : x === 'failed' ? 'needs' : 'done' }
   return (
     <div className="thread-col">
       {chat.messages.map(m => m.role === 'user' ? <UserLine key={m.id} m={m} /> : <Frag key={m.id}>{routed === m && <RouteChip chat={chat} mate={routedMate(m)} />}{m.kind === 'loopMark' ? <LoopMark m={m} /> : m.kind === 'run' ? (
@@ -370,9 +373,10 @@ function RouteChip({ chat, mate }) {
   const others = teamOf(state).map(x => x.t).filter(t => t.id !== mate.id)
   const vad = TEAMMATE.vad
   return (
-    <div className="route-chip" role="note" aria-label={`Chief of Staff sent this to ${mate.name}`}>
+    // 9 Nov 2026 (happy-flow test): say who is on it, not the internal hand-off ("Chief of Staff sent this to ...").
+    <div className="route-chip" role="note" aria-label={`${mate.name} is on this`}>
       <FaceStack mates={[{ t: vad }, { t: mate }]} size={20} dot={false} label={`Chief of Staff and ${mate.name}`} />
-      <span>Chief of Staff sent this to <b>{mate.name}</b></span>
+      <span><b>{mate.name}</b> is on this</span>
       {others.length > 0 && <Menu align="left" width={220} items={others.map(t => ({ label: t.name, lead: <Face teammate={t} size={20} dot={false} />, sub: t.role, onClick: () => { teammateAsk(t.id, ask); go(teamPath(t.id)) } }))}
         trigger={({ toggle, open }) => <button className="link-button route-switch" onClick={toggle} aria-haspopup="menu" aria-expanded={open}>Switch<Icon name="chev" /></button>} />}
     </div>
@@ -411,6 +415,7 @@ function ConnectReply({ chat, m }) {
     <div className="chat-chips">
       {on ? <button className="btn primary" disabled={chat.pending} onClick={() => send(m.retry.text, chat.id)}><Icon name="refresh" />{m.retry.label}</button>
         : <button className="btn primary" onClick={() => openConnect({ need: m.need, reason: m.text, doneLabel: m.retry.label, onDone: () => send(m.retry.text, chat.id) })}>Connect {m.need === 'docs' ? 'Google Workspace' : label}</button>}
+      {!on && m.alt && <button className="btn" onClick={() => runJob(m.alt.jobId, m.alt.input, { chatId: chat.id, say: m.alt.label })}>{m.alt.label}</button>}
     </div>
   )
   if (m.brief) return (

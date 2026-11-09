@@ -1,39 +1,39 @@
 /* Record privacy and Access trace (Proposed, 18 Oct 2026, Rox SECfT2o7ixY 0:36 to 1:03). Tokens only. */
-.record-access-card .mt4 { margin-top: 4px }
+.record-access-card .mt4 { margin-top: var(--s-1) }
 .record-access-rules { display: flex; flex-direction: column }
-.record-access-rule { padding: 10px 0; border-bottom: 1px solid var(--line); min-height: 44px }
-.record-access-rule:last-child { border-bottom: 0 }
-.record-access-sent { font-size: var(--fs-small); color: var(--ink); overflow-wrap: anywhere; --fw-b: 600; line-height: var(--lh-small) }
+.record-access-rule { padding: var(--s-3) 0; min-height: var(--s-11) }
+.record-access-rule:last-child {}
+.record-access-sent { font-size: var(--fs-small); color: var(--text-default); overflow-wrap: anywhere; --fw-b: 600; line-height: var(--lh-small) }
 .record-access-rule .pill-select { max-width: 46%; flex-shrink: 0 }
-.record-access-org summary { cursor: pointer; color: var(--muted); min-height: 38px; display: flex; align-items: center; gap: 4px }
-.record-access-org-row { padding: 6px 0 }
+.record-access-org summary { cursor: pointer; color: var(--text-muted); min-height: var(--s-10); display: flex; align-items: center; gap: var(--s-1) }
+.record-access-org-row { padding: var(--s-2) 0 }
 .record-access-org-row .avatar { flex-shrink: 0 }
-.record-access-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-.record-access-field { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.record-access-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) }
+.record-access-field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0 }
 .record-access-field .pill-select { width: 100%; max-width: 100% }
-.record-access-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 28px 12px }
-.record-access-empty > span:first-child { font-size: 20px; line-height: 28px; --fw-b: 600 }
-.record-access-share { padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
-.record-access-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column }
-.record-access-item { width: 100%; min-height: 48px; background: none }
-.record-access-item:hover, .record-access-item.on { background: var(--hover) }
+.record-access-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-1); padding: var(--s-7) var(--s-3) }
+.record-access-empty > span:first-child { font-size: var(--fs-h1); line-height: var(--lh-h1); --fw-b: 600 }
+.record-access-share { padding: var(--s-2) 0; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default) }
+.record-access-list { max-height: var(--s-90); overflow-y: auto; display: flex; flex-direction: column }
+.record-access-item { width: 100%; min-height: var(--s-12); background: none }
+.record-access-item:hover, .record-access-item.on { background: var(--bg-subtle) }
 .record-access-item .chip, .record-access-item .status { flex-shrink: 0 }
-.record-access-none { padding: 16px 4px }
-.record-access-chain { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.record-access-node { display: flex; flex-direction: column; min-width: 0; max-width: 100%; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
-.record-access-node.user { border-color: var(--run); background: var(--run-bg) }
-.record-access-node.team { border-color: var(--done); background: var(--done-bg) }
-.record-access-node.record { border-color: var(--warn) }
-.record-access-edge { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--muted); text-transform: uppercase; --icon-size: var(--icon-md); --fw-b: 500; line-height: var(--lh-caption) }
-.record-access-edge.bad { color: var(--bad) }
-.record-access-why { margin: 0; padding-left: 18px; color: var(--ink) }
-.record-access-reply { padding: 12px; border-radius: 12px; background: var(--hover) }
+.record-access-none { padding: var(--s-4) var(--s-1) }
+.record-access-chain { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) }
+.record-access-node { display: flex; flex-direction: column; min-width: 0; max-width: 100%; padding: var(--s-1) var(--s-3); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface) }
+.record-access-node.user { border-color: var(--primary-text); background: var(--primary-bg-subtle) }
+.record-access-node.team { border-color: var(--primary-text); background: var(--primary-bg) }
+.record-access-node.record { border-color: var(--warning-text) }
+.record-access-edge { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-muted); text-transform: uppercase; --icon-size: var(--icon-md); --fw-b: 500; line-height: var(--lh-caption) }
+.record-access-edge.bad { color: var(--danger-text) }
+.record-access-why { margin: 0; padding-left: var(--s-5); color: var(--text-default) }
+.record-access-reply { padding: var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle) }
 @media (max-width: 600px) {
   .record-access-pick { grid-template-columns: 1fr }
   .record-access-selected { flex-wrap: wrap }
-  .record-access-selected .record-access-sent { flex-basis: calc(100% - 40px) }
-  .record-access-selected .pill-select { max-width: 100%; margin-left: 36px }
+  .record-access-selected .record-access-sent { flex-basis: calc(100% - var(--s-10)) }
+  .record-access-selected .pill-select { max-width: 100%; margin-left: var(--s-9) }
 }
 .record-access-share { display: flex; width: 100% }
 /* Org chart depth: 20px a level, 5 levels drawn (RecordAccess.jsx). */
-.org-depth-1 { padding-left: 20px } .org-depth-2 { padding-left: 40px } .org-depth-3 { padding-left: 60px } .org-depth-4 { padding-left: 80px } .org-depth-5 { padding-left: 100px }
+.org-depth-1 { padding-left: var(--s-5) } .org-depth-2 { padding-left: var(--s-10) } .org-depth-3 { padding-left: var(--s-15) } .org-depth-4 { padding-left: var(--s-20) } .org-depth-5 { padding-left: var(--s-25) }

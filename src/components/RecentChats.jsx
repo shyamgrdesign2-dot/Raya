@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Menu } from './ui'
+import { Menu, cssVars } from './ui'
 import { skillOf, skillsNow } from '../data/skills'
 import { STATUS_WORDS, chatStatus, outputsOf, recentsOf, whenOf } from '../chatLife'
 import { loopWords, whenWords } from '../loop'
@@ -87,7 +87,7 @@ function RecentRow({ c }) {
           <button className="recent-chats-more-button" aria-label={`${c.title}: chat options`} aria-haspopup="menu" aria-expanded={open} onClick={() => { leave(); toggle() }}><Icon name="dots" /></button>)} />
       </span>
       {hover && createPortal(
-        <div className="recent-chats-card" role="tooltip" style={{ '--hover-card-top': hover.top + 'px', '--hover-card-left': hover.left + 'px' }}>
+        <div className="recent-chats-card" role="tooltip" ref={cssVars({ '--hover-card-top': hover.top + 'px', '--hover-card-left': hover.left + 'px' })}>
           <b>{c.title}</b>
           <span className="recent-chats-card-when">{status ? STATUS_WORDS[status] + ' · ' : ''}{whenOf(c)}</span>
           {c.loop && c.loop.status !== 'done' && <span className="recent-chats-card-loop"><Icon name="loop" />{loopWords(c.loop)}{c.loop.status === 'on' ? ` · next ${whenWords(c.loop.nextAt)}` : ' · paused'}</span>}

@@ -316,7 +316,7 @@ function Editor({ id }) {
         ]} />
       </div>
       <div className="crm-bar row gap8">
-        <div className="tabs" role="tablist" aria-label="Automation">
+        <div className="tabs tabs-line" role="tablist" aria-label="Automation">
           {TABS.map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={'tab' + (tab === t.id ? ' on' : '')} onClick={() => setTab(t.id)}>{t.label}{t.id === 'runs' && <span className="tab-number">{(runs[a.id]?.length || 0) + seedRuns(a).length}</span>}</button>)}
         </div>
         <span className="grow" />
@@ -492,7 +492,7 @@ function TestTab({ a, def, editing, state }) {
       {res && (
         <div aria-live="polite">
           <div className="automation-stats">
-            <div><b>{res.credits}</b><span>credits this run</span></div>
+            <div><b>{res.credits}</b><span>credits a live run would use. This test used none.</span></div>
             <div><b>{perMonth * res.credits}</b><span>credits a month at about {perMonth} runs</span></div>
             <div><b>{writes.filter(w => w.write.mode !== 'blocked').length}</b><span>changes for review</span></div>
             <div><b>{emails.length}</b><span>{emails.length === 1 ? 'email' : 'emails'} drafted</span></div>

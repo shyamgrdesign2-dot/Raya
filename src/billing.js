@@ -65,7 +65,7 @@ export function usageOf(s, at = new Date()) {
 }
 
 /* ?from= and ?back=: where the user came from. back is the hash path they were on (rail entries), from is the entry point. */
-const NAMES = { ...Object.fromEntries(NAV.filter(n => n !== '-').map(n => [n.id, n.label])), home: 'Home', team: 'your teammate', chat: 'your chat', settings: 'Settings', meetings: 'Meetings', brief: 'your brief', review: 'Review', vault: 'Vault' }
+const NAMES = { ...Object.fromEntries(NAV.filter(n => n !== '-').map(n => [n.id, n.label])), home: 'Home', team: 'your agent', chat: 'your chat', settings: 'Settings', meetings: 'Meetings', brief: 'your brief', review: 'Review', vault: 'Vault' }
 export function backOf(query = {}) {
   const back = query.back && query.back.startsWith('/') && !query.back.startsWith('/settings/plans') ? query.back : null
   const place = FROM_PLACES[query.from]

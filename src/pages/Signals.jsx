@@ -16,6 +16,8 @@ import '../styles/signals.css'
    (docs/signal-provider-comparison.md): job openings, including DevOps roles, and leadership hires per company, by webhook. Crunchbase
    adds funding, acquisitions and new leaders; G2 adds buyers researching the category. Connecting 1 turns the feed live: its signals join the cards, with the source and when it
    last checked. Demo: the connection and its signals are simulated, like every connector here; which provider to buy is still open. */
+// Which source feeds each kind (LIVE below). An empty kind names it.
+const KIND_SOURCE = { leaders: ['Crunchbase', 'PredictLeads'], hiring: ['PredictLeads'], funding: ['Crunchbase'], company: ['Crunchbase'], intent: ['G2'] }
 const KINDS = [
   { id: 'leaders', title: 'New leaders', icon: 'personAdd', types: ['Leadership change'] },
   { id: 'hiring', title: 'Hiring and headcount', icon: 'people', types: ['Hiring', 'Headcount'] },
@@ -67,22 +69,19 @@ export function Signals() {
       status: 'pending', source: { title: `Signal: ${sig.type}` } } })
     notify(`Revive email to ${p.Name} waits for your approval. Nothing was sent.`, { label: 'Review', onClick: openApprovals })
   }
-  const newest = [...SIGNALS.map(x => ({ ...x, source: 'Sample' })), ...liveOf(live)].sort((a, b) => String(b.detectedAt).localeCompare(String(a.detectedAt)))
+  const newest = [...SIGNALS.map(x => ({ ...x, source: 'Sample data' })), ...liveOf(live)].sort((a, b) => String(b.detectedAt).localeCompare(String(a.detectedAt)))
+  // An empty kind says what would fill it (checklist: give feedback, say what happens next), and names the source that feeds it.
+  const emptyLine = k => { const srcs = KIND_SOURCE[k.id]; return srcs.some(a => live.includes(a)) ? 'Nothing new at your accounts yet.' : `Connect ${srcs.join(' or ')} to see these.` }
   return (
     <>
-      <PageHead hero title="Signals" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample signals stay marked.` : 'Job changes, hiring and funding at your accounts. Sample signals until a source is connected.'} />
-      <section className="crm-body signals-sources" aria-label="Signal sources">
-        {sources.map(a => { const app = APPS.find(x => x.name === a), on = live.includes(a); return (
-          <div key={a} className="signals-source">
-            <Logo name={a} size={24} /><span className="grow min-width-0"><span className="signals-source-name"><b>{a}</b>{a === 'PredictLeads' && !on && <span className="chip events-state sent">Recommended</span>}</span><small>{app?.line}</small></span>
-            {on ? <span className="chip events-state sent">Connected</span> : <button className="btn sm" onClick={() => openConnect({ need: 'signals', app: a, reason: app?.desc })}>Connect</button>}
-          </div>) })}
-      </section>
+      <PageHead hero title="Signals" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample data stays marked.` : 'Job changes, hiring and funding at your accounts. Sample data until a source is connected.'} />
+      {/* The page header stays put; this area scrolls. .main hides overflow, so a page that is taller than the window needs its own scroll box. */}
+      <div className="signals-scroll">
       <div className="crm-body signals-grid">
         {KINDS.map(k => ({ k, list: newest.filter(s => k.types.includes(s.type)) })).sort((x, y) => !x.list.length - !y.list.length).map(({ k, list }) => (
           <section key={k.id} className={'signals-card' + (list.length ? '' : ' signals-card-empty')} aria-label={k.title}>
             <h2 className="signals-head"><span className={'signals-icon ' + k.id}><Icon name={k.icon} /></span>{k.title}<span className="signals-count">{list.length}</span></h2>
-            {!list.length ? <p className="signals-empty">None yet.</p> : <ul className="signals-list">{list.map(s => { const co = accountById(s.whatId)?.Name || 'Account', d = drafted(s.id), to = reviveTo(s); return (
+            {!list.length ? <p className="signals-empty">{emptyLine(k)}</p> : <ul className="signals-list">{list.map(s => { const co = accountById(s.whatId)?.Name || 'Account', d = drafted(s.id), to = reviveTo(s); return (
               <li key={s.id} className="signals-row">
                 <div className="grow min-width-0">
                   <button className="link-button signals-co" onClick={() => go('/accounts/' + s.whatId)}>{co}</button>
@@ -90,12 +89,22 @@ export function Signals() {
                   <p className="signals-meta">{signalWhen(s)} · {s.source}{s.nextStep ? ` · Next: ${s.nextStep}` : ''}</p>
                 </div>
                 <div className="signals-actions">
-                  {d ? <span className={'chip events-state ' + d.status}>{d.status === 'pending' ? 'Revive waiting' : d.status === 'sent' ? 'Revive sent' : 'Revive rejected'}</span>
-                    : <button className="btn sm" disabled={!to} title={to ? `To ${to.Name}` : 'No email on file at this account'} onClick={() => revive(co, s)}><Icon name="mail" />Draft revive</button>}
-                  <button className="btn sm ghost" onClick={() => ask(co, s)}><Icon name="chat" />Ask Raya</button>
+                  {d ? <span className={'chip events-state ' + d.status}>{d.status === 'pending' ? 'Email waiting' : d.status === 'sent' ? 'Email sent' : 'Email rejected'}</span>
+                    : <button className="btn sm" disabled={!to} title={to ? `Draft an email to ${to.Name}` : 'No one at this account has an email on file'} onClick={() => revive(co, s)}><Icon name="mail" />Draft email</button>}
+                  <button className="btn sm ghost" aria-label={`Ask about ${co}: ${s.text}`} onClick={() => ask(co, s)}><Icon name="chat" />Ask about this</button>
                 </div>
               </li>) })}</ul>}
           </section>))}
+      </div>
+      {/* Sources come after the signals (Nov 2026: the feed is the page, connecting a source is the setup under it). */}
+      <section className="crm-body signals-sources" aria-label="Signal sources">
+        <h2 className="signals-sources-head">Sources</h2>
+        {sources.map(a => { const app = APPS.find(x => x.name === a), on = live.includes(a); return (
+          <div key={a} className="signals-source">
+            <Logo name={a} size={24} /><span className="grow min-width-0"><span className="signals-source-name"><b>{a}</b>{a === 'PredictLeads' && !on && <span className="chip events-state sent">Recommended</span>}</span><small>{app?.line}</small></span>
+            {on ? <span className="chip events-state sent">Connected</span> : <button className="btn sm" onClick={() => openConnect({ need: 'signals', app: a, reason: app?.desc })}>Connect</button>}
+          </div>) })}
+      </section>
       </div>
     </>
   )

@@ -10,6 +10,7 @@ import { appFor, holdsNeed } from './connect'
 import { dayMonth, fmtDate, fmtShortDay } from './time'
 import { channelOf, prefsOf, reachLabel } from './account'
 import { voiceLines, voiceProfile } from './voice'
+import { currencyCode, fmtMoneyShort } from './locale'
 
 export const VAULT_TABS = [['people', 'People'], ['accounts', 'Accounts'], ['deals', 'Deals'], ['facts', 'Facts'], ['prefs', 'Preferences']]
 // Sources: the need a source reads, and how its chip reads.
@@ -29,7 +30,8 @@ const fromLabel = (s, src) => src === 'you' ? 'You told Raya' : src === 'thread'
 // A stable seed-format id per key, so an item keeps its id across reloads before the user touches it.
 const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
 export const memId = key => 'mem_0000000000RAYASEED' + String(hash(key) % 1e8).padStart(8, '0')
-const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+const money = fmtMoneyShort
 
 // Every item the sources can give now, before the user's choices.
 function derive(s) {
@@ -89,7 +91,7 @@ function derive(s) {
   // Your voice (Proposed, 18 Oct 2026, after Unify's "Written in your voice"): what Raya learned from edits in this browser (voice.js).
   const v = voiceProfile(s)
   if (p.ownTone && v.n) you('voice', `${v.ready ? `Your voice, from ${v.n} examples` : `Learning your voice, ${v.n} of ${v.need} examples`}: ${voiceLines(v).slice(0, 3).join(' ')}`)
-  you('zone', `Works in ${p.timezone}. Amounts in ${p.currency}.`)
+  you('zone', `Works in ${p.timezone}. Amounts in ${currencyCode()}.`) // the workspace currency (locale.js)
   if (s.pitch) you('pitch', `Pitches with: ${s.pitch}`)
   for (const ch of ['slack', 'telegram']) if (channelOf(s, ch).linked) you('ch:' + ch, `Reach me on ${ch === 'slack' ? 'Slack' : 'Telegram'}${channelOf(s, ch).handle ? ' as ' + channelOf(s, ch).handle : ''}.`)
   return out

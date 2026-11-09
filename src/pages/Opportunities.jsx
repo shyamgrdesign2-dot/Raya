@@ -8,7 +8,7 @@ import { appFor, crmText, evidenceText, has } from '../connect'
 import { dayDiff, fmtDate, now, rel, ymd } from '../time'
 import { reviewSource } from '../model'
 import { seedOpps, useStore } from '../store'
-import { Avatar, BlastConfirm, Empty, Menu, Modal, MoreMenu, money, Select } from '../components/ui'
+import { Avatar, BlastConfirm, Empty, Menu, Modal, MoreMenu, money, Select, Segmented } from '../components/ui'
 import { PageHead } from '../components/PageHead'
 import DataTable from '../components/DataTable'
 import { editToast, writeBackGate, writeNote } from '../admin'
@@ -163,7 +163,7 @@ export function Opportunities({ id }) {
       <div className="toolbar stack16">
         <div className="kpis">{kpis.map(([l, v, s]) => <div key={l} title={s}><small>{l}</small><b>{v}</b>{/\d+ deals?$/.test(s) && <small className="faint">{s}</small>}</div>)}</div>
         <div className="viewbar row gap8 wrap">
-          <div className="seg" role="tablist">{[['board', 'Board', 'pipeline'], ['table', 'Table', 'column']].map(([v, l, ic]) => <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}><Icon name={ic} />{l}</button>)}</div>
+          <Segmented mode="tabs" label="Layout" value={view} onChange={setView} opts={[{ id: 'board', label: 'Board', icon: 'pipeline' }, { id: 'table', label: 'Table', icon: 'column' }]} />
           <span className="vertical-separator" />
           {FILTERS.map(([v, l]) => <button key={v} className={'fchip' + (filter === v ? ' on' : '')} onClick={() => setFilter(v)}>{l}</button>)}
           <span className="grow" />
@@ -389,7 +389,7 @@ function Timeline({ o, only }) {
   return (
     <div className="stack16">
       <div className="composer-card">
-        {!only && <div className="seg sm">{['call', 'email', 'note', 'task'].map(k => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}><Icon name={KIND[k][0]} />{{ call: 'Log a call', email: 'Email', note: 'Note', task: 'Task' }[k]}</button>)}</div>}
+        {!only && <Segmented mode="pressed" size="sm" label="Kind of activity" value={kind} onChange={setKind} opts={['call', 'email', 'note', 'task'].map(k => ({ id: k, icon: KIND[k][0], label: { call: 'Log a call', email: 'Email', note: 'Note', task: 'Task' }[k] }))} />}
         <textarea className="input mt8" rows={2} value={text} placeholder={{ call: 'What was discussed?', email: 'Summary of the email', note: 'Write a note', task: 'What needs doing?' }[kind]} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) add() }} />
         <div className="row gap8 mt8">{kind === 'task' && <><small className="muted">Due</small><input className="input date" type="date" value={due} onChange={e => setDue(e.target.value)} /></>}<span className="grow" /><button className="btn secondary sm" disabled={!text.trim()} onClick={add}>Save</button></div>
       </div>
@@ -686,7 +686,7 @@ function CloseDeal({ o, won: preset, onClose }) {
   return (
     <Modal title="Close this opportunity" onClose={onClose} size="small" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save</button></>}>
       <p className="muted small">{o.Name} · {money(o.Amount)}</p>
-      <div className="seg mt12" role="radiogroup">{[[true, 'Closed won'], [false, 'Closed lost']].map(([v, l]) => <button key={l} role="radio" aria-checked={won === v} className={won === v ? 'on' : ''} onClick={() => setWon(v)}>{l}</button>)}</div>
+      <Segmented className="mt12" label="Outcome" value={won} onChange={setWon} opts={[{ id: true, label: 'Closed won' }, { id: false, label: 'Closed lost' }]} />
       <div className="form mt12">
         {won && miss.length > 0 && <p className="path-err row gap6"><Icon name="info" />To close won, add: {miss.map(k => NEED_LABEL[k].toLowerCase()).join(', ')}. Or close it as lost.</p>}
         {!won && <label>Loss reason<Select id="loss-reason" className="input select" value={reason} aria-invalid={tried && !reason} aria-describedby={tried && !reason ? 'loss-why' : undefined} onChange={e => setReason(e.target.value)}><option value="">Select a reason</option>{LOSS_REASONS.map(r => <option key={r}>{r}</option>)}</Select>{tried && !reason && <small id="loss-why" className="bad row gap6" role="alert"><Icon name="info" />Pick a reason. It feeds win-loss reporting.</small>}</label>}

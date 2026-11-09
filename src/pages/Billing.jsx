@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import Icon from '../icons'
 import { CREDIT_PACKS, EXTRA_USER, PLANS, PRICE_TBD, RUN_COST, TOPUP_THRESHOLDS, planById, planCredits, priceNote, priceText, USAGE, packPriceText } from '../data'
 import { useStore } from '../store'
-import { Empty, Modal, Toggle, Select, Meter } from '../components/ui'
+import { Empty, Modal, Toggle, Select, Meter, Segmented } from '../components/ui'
 import Face from '../components/Face'
 import { backOf, billingOf, creditsOf, fmtCredits, planOf, usageOf } from '../billing'
 import { dayMonth, fmtClock } from '../time'
@@ -22,7 +22,6 @@ function useFrom(page, query) {
   useEffect(() => { const k = page + '|' + (query.from || ''); if (seen.k === k && Date.now() - seen.at < 1000) return; seen.k = k; seen.at = Date.now(); track('plans_viewed', { from: query.from || 'direct', page }) }, [page])
   return backOf(query)
 }
-const CreditsChip = ({ state }) => <span className="chip lg"><Icon name="wallet" />{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? "credit" : "credits"}</span>
 
 /* ---------- Plans and pricing ---------- */
 // Info icon with a short description. Shown on hover and on keyboard focus, and toggled by a tap (phones have no hover); the text is read
@@ -63,10 +62,7 @@ export function Plans({ query }) {
   const usage = '/settings/usage?from=plans&back=' + encodeURIComponent('/settings/plans')
   return (
     <div className="stack16">
-      <div className="row gap12 wrap set-head">
-        <div className="grow min-width-0"><h1 className="set-h1 flush">Plan</h1></div>
-        <span className="chip lg">{cur.name} plan</span><CreditsChip state={state} />
-      </div>
+      {/* No 2nd heading or chips (8 Nov 2026): the tab says Plan, the card says Current, the sidebar shows credits. */}
       {done && (
         <section className="card ok-card" role="status">
           <div className="row gap8"><Icon name="checkCircle" className="ok" /><b className="grow">You're on {planById(done.plan).name}. {fmtCredits(done.credits)} credits added.</b></div>
@@ -91,7 +87,7 @@ export function Plans({ query }) {
               </div>
               <div className="plan-cta">{isCur || lower ? <button className="btn" disabled>{isCur ? 'Current plan' : 'Included'}</button>
                 : p.id === 'enterprise' ? <button className="btn" onClick={() => setTalk(true)}>Talk to us</button>
-                : <button className="btn primary" onClick={() => setSheet(p.id)}>Upgrade to {p.name}</button>}</div>
+                : <button className={'btn' + (p.popular ? ' primary' : '')} onClick={() => setSheet(p.id)}>Upgrade to {p.name}</button>}</div>{/* 1 primary: the popular plan (8 Nov 2026). */}
               <ul className="checks plan-list">{p.benefits.map(x => <li key={x}><Icon name="check" /><span className="grow">{x}</span>{FEATURE_INFO[x] && <InfoHint label={x} text={FEATURE_INFO[x]} />}</li>)}</ul>
             </section>
           )
@@ -143,7 +139,7 @@ function Checkout({ plan, from, onClose, onDone }) {
       <p className="pref-warn row gap8"><Icon name="info" /><span className="grow">Demo. No payments taken.</span></p>
       <div className="tr row gap12 mt12"><span className="grow min-width-0"><b>{p.name}</b><small className="muted">{p.who}</small></span><span className="muted">{priceText(p)}</span></div>
       <div className="mt16"><h4 className="sub">Billing period</h4>
-        <div className="seg" role="radiogroup" aria-label="Billing period">{[['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={period === v} className={period === v ? 'on' : ''} onClick={() => setPeriod(v)}>{l}</button>)}</div>
+        <Segmented label="Billing period" value={period} onChange={setPeriod} opts={[{ id: 'monthly', label: 'Monthly' }, { id: 'yearly', label: 'Yearly' }]} />
         <small className="muted mt8 block">{period === 'monthly' ? `${priceText(p)}, billed ${p.price?.billed || 'monthly'}.` : `Yearly price: ${PRICE_TBD}.`}</small></div>
       <div className="mt16"><h4 className="sub">Seats</h4>
         {flat ? <p className="muted">{p.users} users and unlimited viewers, 1 shared allowance. Extra users ${EXTRA_USER.amount} a {EXTRA_USER.period}.</p> : <div className="stepper-count row gap8">
@@ -181,8 +177,6 @@ export function Billing({ query }) {
   const here = encodeURIComponent('/settings/billing')
   return (
     <div className="stack16">
-      <div className="row gap12 wrap set-head"><div className="grow min-width-0"><h1 className="set-h1 flush">Credits and usage</h1></div>
-        </div>
       {query.from === 'out_of_credits' && b.credits < RUN_COST && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span className="grow">Out of credits. Add credits to resume.</span></p>}
       <div className="bill-grid">
         <section className="card stack0 gap8 bill-card">
@@ -202,16 +196,6 @@ export function Billing({ query }) {
           <label className="pref-field"><span className="small muted">When credits fall below</span><Select className="input select" value={auto.threshold} onChange={e => setAuto({ threshold: Number(e.target.value) })}>{TOPUP_THRESHOLDS.map(t => <option key={t} value={t}>{fmtCredits(t)}</option>)}</Select></label>
           <label className="pref-field"><span className="small muted">Add</span><Select className="input select" value={auto.amount} onChange={e => setAuto({ amount: Number(e.target.value) })}>{CREDIT_PACKS.map(t => <option key={t} value={t}>{fmtCredits(t)} credits, {packPriceText(t)}</option>)}</Select></label>
         </div>}
-      </section>
-      <section className="card">
-        <h4 className="sub">Payment history</h4>
-        {!b.payments.length ? <Empty icon="wallet" title="No payments yet" body="Upgrades and credits you add show here." />
-          : b.payments.map(x => (
-            <div key={x.id} className="tr row gap12">
-              <span className="grow min-width-0"><b>{KIND[x.kind]}{x.plan ? `: ${planById(x.plan).name}` : ''}</b><small className="muted">{dayMonth(x.createdAt)}, {fmtClock(x.createdAt)} · +{fmtCredits(x.credits)} credits{x.seats ? ` · ${x.seats} ${x.seats === 1 ? 'seat' : 'seats'}, ${x.period}` : ''}</small></span>
-              <span className="muted small nowrap">{x.kind === 'upgrade' && x.period !== 'yearly' && planById(x.plan).price ? priceText(planById(x.plan)) : x.kind !== 'upgrade' ? packPriceText(x.credits) : PRICE_TBD}</span><span className="status">Simulated</span>
-            </div>
-          ))}
       </section>
       {adding && <TopUp from={query.from} onClose={() => setAdding(false)} />}
     </div>
@@ -233,6 +217,24 @@ function TopUp({ from, onClose }) {
   )
 }
 
+/* Payment history (8 Nov 2026): its own section, after usage, which matters more. An empty history is 1 line, not an illustration. */
+export function PaymentHistory() {
+  const { state } = useStore()
+  const b = state.billing
+  return (
+    <section className="card">
+        <h4 className="sub">Payment history</h4>
+        {!b.payments.length ? <p className="muted small">No payments yet. Upgrades and credits you add show here.</p>
+          : b.payments.map(x => (
+            <div key={x.id} className="tr row gap12">
+              <span className="grow min-width-0"><b>{KIND[x.kind]}{x.plan ? `: ${planById(x.plan).name}` : ''}</b><small className="muted">{dayMonth(x.createdAt)}, {fmtClock(x.createdAt)} · +{fmtCredits(x.credits)} credits{x.seats ? ` · ${x.seats} ${x.seats === 1 ? 'seat' : 'seats'}, ${x.period}` : ''}</small></span>
+              <span className="muted small nowrap">{x.kind === 'upgrade' && x.period !== 'yearly' && planById(x.plan).price ? priceText(planById(x.plan)) : x.kind !== 'upgrade' ? packPriceText(x.credits) : PRICE_TBD}</span><span className="status">Simulated</span>
+            </div>
+          ))}
+    </section>
+  )
+}
+
 /* ---------- Usage ---------- */
 export function Usage({ query, embedded }) {
   const { state, go } = useStore()
@@ -245,11 +247,11 @@ export function Usage({ query, embedded }) {
         </div>
       <div className="bill-grid">
         <section className="card stack0 gap8"><small className="muted">Used in {month}</small><b className="credit-big">{fmtCredits(u.total)}</b><small className="muted">{fmtCredits(u.runs)} {u.runs === 1 ? 'run' : 'runs'} × {RUN_COST} credit</small></section>
-        <section className="card stack0 gap8"><small className="muted">Credits left</small><b className="credit-big">{fmtCredits(creditsOf(state))}</b><button className="link-button bill-link" onClick={() => go('/settings/billing?from=usage&back=' + encodeURIComponent('/settings/usage'))}>Add credits</button></section>
+{!embedded &&         <section className="card stack0 gap8"><small className="muted">Credits left</small><b className="credit-big">{fmtCredits(creditsOf(state))}</b><button className="link-button bill-link" onClick={() => go('/settings/billing?from=usage&back=' + encodeURIComponent('/settings/usage'))}>Add credits</button></section>}
       </div>
       <section className="card">
-        <h4 className="sub">By teammate</h4>
-        {!u.byTeammate.length ? <Empty icon="agents" title="No runs this month" body="Credits each teammate uses show here." /> : u.byTeammate.map(x => (
+        <h4 className="sub">By agent</h4>
+        {!u.byTeammate.length ? <Empty icon="agents" title="No runs this month" body="Credits each agent uses show here." /> : u.byTeammate.map(x => (
           <div key={x.tid} className="use-row">
             <Face teammate={x.t} size={24} dot={false} /><b className="use-name truncate">{x.t.name}</b>
             <Meter value={x.runs} max={top} size="large" tone="neutral" className="use-bar" />

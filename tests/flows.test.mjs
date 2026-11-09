@@ -58,7 +58,7 @@ for (const w of [1440, 375]) {
   await p.evaluate(() => [...document.querySelectorAll('.connection-list .link-button')].find(b => /Skip/.test(b.textContent))?.click()); await wt(300)
   await p.evaluate(() => document.querySelector('.getting-started-pill')?.click()); await wt(300)
   const gs = await p.evaluate(() => [...document.querySelectorAll('.getting-started-item b')].map(x => x.textContent))
-  ok(`${w} getting started order`, gs.join('|') === 'Connect email and calendar|Add your first job|Meet your teammate|Approve your first piece of work|Come back to your morning brief', gs.join('|'))
+  ok(`${w} getting started order`, gs.join('|') === 'Connect email and calendar|Add your first job|Meet your agent|Approve your first piece of work|Come back to your morning brief', gs.join('|'))
   // Clean Home (22 Oct 2026, after Indus Cowork): 3 suggestion cards under the composer, nothing stacked below.
   const hxRows = await p.evaluate(() => [...document.querySelectorAll('.home-card b')].map(x => x.textContent.trim()))
   const stacked = await p.evaluate(() => !!document.querySelector('.hs-sec'))
@@ -100,7 +100,7 @@ for (const w of [1440, 375]) {
   ok(`${w} team thread hands off`, /^#\/team-thread\/thr_/.test(th) && hof > 0, `${th} handoffs=${hof}`)
   // 10. Admin console: write rules render; pause and resume writes, with a banner while paused.
   await fresh(p, '/settings/rules')
-  ok(`${w} write rules page`, await p.evaluate(() => /Write rules/.test(document.querySelector('.set-h1')?.textContent || '') && /approval/.test(document.querySelector('.set-main').textContent)))
+  ok(`${w} write rules page`, await p.evaluate(() => /People and approvals/.test(document.querySelector('.set-h1')?.textContent || '') && /Write rules/.test(document.querySelector('[aria-selected="true"]')?.textContent || '') && /approval/.test(document.querySelector('.set-main').textContent)))
   await go(p, '/settings/pause', 600)
   await clickText(p, '.admin-kill .btn', 'Pause all writes'); await wt(200); await clickText(p, '.modal .btn', 'Pause all writes'); await wt(600)
   const paused = (await st(p)).admin.paused?.on, banner = await p.evaluate(() => /paused/i.test(document.querySelector('main').textContent))
@@ -127,12 +127,10 @@ for (const w of [1440, 375]) {
   const rows = await p.evaluate(() => document.querySelectorAll('#cx-connected .plugin-catalog-row').length)
   await clickText(p, '#cx-connected .btn', '^Manage$'); await wt(400)
   ok(`${w} connectors: connected rows, Manage opens`, rows >= 4 && await p.evaluate(() => !!document.querySelector('.drawer, [role="dialog"]')), `rows=${rows}`)
-  // 14. Settings search.
-  // Settings search lives in the sidebar's settings nav (18 Oct 2026, after Clay). At 375 the sidebar hides: the top bar's section picker stands in.
+  // 14. Settings nav (8 Nov 2026: no search box; 6 sections). At 375 the sidebar hides: the top bar's section picker stands in.
   await go(p, '/settings', 600)
-  if (await p.evaluate(() => !!document.querySelector('.side-find input')?.offsetParent)) {
-    await p.type('.side-find input', 'quiet'); await wt(300)
-    ok(`${w} settings search finds Notifications`, await p.evaluate(() => [...document.querySelectorAll('.set-nav .nav-row .grow')].some(x => x.textContent.trim() === 'Notifications')))
+  if (await p.evaluate(() => !!document.querySelector('.set-nav')?.offsetParent)) {
+    ok(`${w} settings nav lists the sections, no search`, await p.evaluate(() => !document.querySelector('.set-nav input') && [...document.querySelectorAll('.set-nav .nav-row .grow')].some(x => x.textContent.trim() === 'Account')))
   } else ok(`${w} settings section picker on phones`, await p.evaluate(() => !!document.querySelector('.settings-picker-mobile .select-button')))
   await p.close()
 }

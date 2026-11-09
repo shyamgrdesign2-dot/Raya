@@ -6,7 +6,7 @@
    Everything here is demo data. Dates are relative to now. No real customers, metrics or emails. */
 import { useSyncExternalStore } from 'react'
 import { CONTACTS, CONTRACTS, MEETINGS, USERS, STAGES, CLOSED_WON, CLOSED_LOST, ACCOUNT_IDS as A, CONTACT_IDS as C, SEED_IDS, OPPORTUNITY_STAGES } from '../data'
-import { fieldOf, latestChange, appliedFor } from '../crm'
+import { fieldOf, latestChange, appliedFor, registerLocal } from '../crm'
 
 const daysAgo = d => new Date(Date.now() - d * 864e5).toISOString()
 const ymd = d => d.toISOString().slice(0, 10)
@@ -32,6 +32,8 @@ const OPS = {
     { id: 'after', label: 'is after', value: true, test: (v, x) => !empty(v) && dayOf(v) > dayOf(x) }, ...BASE],
   select: [
     { id: 'is', label: 'is', value: true, test: (v, x) => v === x },
+    // 'in': any of the ticked options (the Filter sheet's checkbox groups). Hidden from the 1-condition form (sheet: true).
+    { id: 'in', label: 'is any of', value: true, sheet: true, test: (v, x) => Array.isArray(x) && x.includes(v) },
     { id: 'isNot', label: 'is not', value: true, test: (v, x) => v !== x }, ...BASE],
 }
 export const opsOf = f => OPS[f.type === 'currency' ? 'number' : f.type === 'owner' || f.type === 'relation' ? 'select' : f.type === 'url' || f.type === 'email' ? 'text' : f.type] || OPS.text
@@ -39,7 +41,7 @@ export const opsOf = f => OPS[f.type === 'currency' ? 'number' : f.type === 'own
 // Fields a view can filter and sort on that are not table columns. Deals carry their renewal date (crm.js renewalOf) as __renewalDate.
 export const VIRTUAL = { deal: [{ key: '__renewalDate', label: 'Renewal date', type: 'date', def: 'When the current contract ends.' },
   // Sales cycle (22 Oct 2026, cycle.js): filter and sort on days open and days in stage.
-  { key: '__daysOpen', label: 'Days open', type: 'number', def: 'Days since the deal opened.' }, { key: '__inStage', label: 'Days in stage', type: 'number', def: 'Days in the current stage.' }], company: [], person: [] }
+  { key: '__daysOpen', label: 'Days open', type: 'number', def: 'Days since the deal opened.' }, { key: '__inStage', label: 'Days in stage', type: 'number', def: 'Days in the current stage.' }], company: [], person: [], lead: [] }
 
 /* ---------- Applying a view ---------- */
 const getPath = (row, key) => key.split('.').reduce((v, k) => v == null ? v : v[k], row)
@@ -68,22 +70,48 @@ export const SEED_VIEWS = {
     { id: 'v_open', name: 'Open deals', filters: [{ id: 'f1', key: 'StageName', op: 'isNot', value: CLOSED_WON }, { id: 'f2', key: 'StageName', op: 'isNot', value: CLOSED_LOST }], conj: 'and', sorts: [{ key: 'Amount', dir: 'desc' }], groupBy: 'StageName', layout: 'board' },
     { id: 'v_30', name: 'Closing in 30 days', filters: [{ id: 'f1', key: 'CloseDate', op: 'nextDays', value: 30 }], conj: 'and', sorts: [{ key: 'CloseDate', dir: 'asc' }], groupBy: null, layout: 'table' },
     { id: 'v_renew', name: 'Renewals in 120 days', note: 'Renewal date comes from the contract. Health is on each deal.', filters: [{ id: 'f1', key: '__renewalDate', op: 'nextDays', value: 120 }], conj: 'and', sorts: [{ key: '__renewalDate', dir: 'asc' }], groupBy: null, layout: 'table' }],
+  lead: [all,
+    { id: 'v_open', name: 'Open leads', filters: [{ id: 'f1', key: 'Status', op: 'in', value: ['New', 'Contacted', 'Qualified'] }], conj: 'and', sorts: [], groupBy: null, layout: 'board' }],
 }
 // Board columns group by this field when a view names none.
-export const BOARD_FIELD = { deal: 'StageName', company: 'raya.tier', person: 'raya.stance' }
+export const BOARD_FIELD = { deal: 'StageName', company: 'raya.tier', person: 'raya.stance', lead: 'Status' }
+
+/* ---------- Columns (8 Nov 2026, Frappe CRM parity: choose and order a view's columns) ----------
+   A view may hold columns: the keys shown, in order. Missing means every column in its default order. The primary column is always
+   first and cannot be hidden. A column added to the object later shows at the end. */
+export function columnsOf(fields, columns) {
+  const prim = fields.filter(f => f.primary), rest = fields.filter(f => !f.primary)
+  if (!Array.isArray(columns)) return [...prim, ...rest]
+  const byKey = Object.fromEntries(rest.map(f => [f.key, f]))
+  return [...prim, ...columns.map(k => byKey[k]).filter(Boolean)]
+}
 
 /* ---------- Session store: records made here, trash, notes, tasks, files ---------- */
-// No store action creates or trashes a record yet, so these live for the browser session (see the report: crmCreate, crmTrash).
-let local = { records: { company: [], person: [], deal: [] }, trash: [], notes: {}, tasks: {}, files: {}, done: [] }
+// No store action creates or trashes a record yet. Kept in this browser across reloads (8 Nov 2026, tests/modules/crm-records.test.mjs:
+// a new record vanished and a trashed one came back after reload). Same pattern as data/skills.js.
+const KEY = 'raya.crm.local.v1'
+const EMPTY = { records: { company: [], person: [], deal: [], lead: [] }, trash: [], notes: {}, tasks: {}, files: {}, done: [], converted: {} }
+let local = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.records) return { ...EMPTY, ...v, records: { ...EMPTY.records, ...v.records } } } catch { /* storage blocked */ } return EMPTY })()
 const subs = new Set()
-const set = fn => { local = fn(local); subs.forEach(f => f()) }
+const set = fn => { local = fn(local); try { localStorage.setItem(KEY, JSON.stringify(local)) } catch { /* storage blocked */ } subs.forEach(f => f()) }
+registerLocal(object => local.records[object] || [])
 export const useLocal = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => local)
 export const localRecord = (object, id) => local.records[object].find(r => r.Id === id) || null
 export const addRecord = (object, row) => set(s => ({ ...s, records: { ...s.records, [object]: [row, ...s.records[object]] } }))
 export const patchLocal = (object, id, key, value) => set(s => ({ ...s, records: { ...s.records, [object]: s.records[object].map(r => r.Id !== id ? r : setPath(r, key, value)) } }))
 const setPath = (row, key, value) => { const [h, ...rest] = key.split('.'); return rest.length ? { ...row, [h]: setPath(row[h] || {}, rest.join('.'), value) } : { ...row, [h]: value } }
-export const trashIds = ids => set(s => ({ ...s, trash: [...new Set([...s.trash, ...ids])] }))
-export const untrashIds = ids => set(s => ({ ...s, trash: s.trash.filter(x => !ids.includes(x)) }))
+// trashedAt (8 Nov 2026, tests/modules/crm-parity: a trashed record never showed in Settings > Trash, so it could not be restored
+// once the toast's Undo was gone): when each id went to the trash. Settings > Trash lists them, newest first, with Restore.
+export const trashIds = ids => set(s => ({ ...s, trash: [...new Set([...s.trash, ...ids])], trashedAt: { ...(s.trashedAt || {}), ...Object.fromEntries(ids.map(id => [id, new Date().toISOString()])) } }))
+export const untrashIds = ids => set(s => ({ ...s, trash: s.trash.filter(x => !ids.includes(x)), trashedAt: Object.fromEntries(Object.entries(s.trashedAt || {}).filter(([id]) => !ids.includes(id))) }))
+/* Convert a lead (8 Nov 2026): add the records made (a new company, the person, the deal) in 1 write, and remember lead -> deal, so the
+   lead page links to its deal. Undo takes all of them back to the trash and forgets the link. */
+export const convertLead = (leadId, made) => set(s => ({ ...s,
+  records: Object.fromEntries(Object.entries(s.records).map(([o, list]) => [o, made[o] ? [made[o], ...list] : list])),
+  converted: { ...(s.converted || {}), [leadId]: made.deal.Id } }))
+export const unconvertLead = (leadId, ids) => set(s => ({ ...s,
+  records: Object.fromEntries(Object.entries(s.records).map(([o, list]) => [o, list.filter(r => !ids.includes(r.Id))])),
+  converted: Object.fromEntries(Object.entries(s.converted || {}).filter(([k]) => k !== leadId)) }))
 export const addNote = (rid, note) => set(s => ({ ...s, notes: { ...s.notes, [rid]: [note, ...(s.notes[rid] || [])] } }))
 export const addTask = (rid, task) => set(s => ({ ...s, tasks: { ...s.tasks, [rid]: [...(s.tasks[rid] || []), task] } }))
 export const toggleDone = id => set(s => ({ ...s, done: s.done.includes(id) ? s.done.filter(x => x !== id) : [...s.done, id] }))

@@ -2,93 +2,82 @@
    settings/general, dark theme, read from computed styles on 22 Oct 2026). Loaded after linear.css: it re-points the same tokens to
    DevRev's blue-grey palette and swaps Linear's pill controls for DevRev's 8px ones. DevRev's own font (ChipText) is not public, so Inter
    stays. Rings stay 2px and quiet text stays at AA, over DevRev's own values. */
-:root, .side-dark {
-  --l-bg: #17181c; --l-base: #1c1d22; --l-bg2: #202227; --l-bg3: #26282e; --l-bg4: #2b2d34;
-  --l-ctl: #32353e; --l-ctl-quiet: #26282e; --l-ctl-on: #3c3f4a; --l-nav-on: #32353e;
-  --l-pop: #26282e; --l-pop-on: #32353e;
-  --l-b1: #272930; --l-b2: #32353e; --l-b3: #3d404b; --l-b-panel: #32353e; --l-b-input: transparent; --l-b-pop: #3d404b;
-  --l-t1: #eeeff1; --l-t2: #e1e3e8; --l-t3: #9498a8; --l-t4: #5c6070;
-  --dv-nav: #b6b9c3; --dv-input: #17181c; --dv-card-shadow: rgba(23, 24, 28, .25) 0 0 1px 0, rgba(23, 24, 28, .1) 0 4px 12px 0;
+.side-dark { /* root values live in the Tokens block, styles.css */
+
+
+--dv-card-shadow: rgba(23, 24, 28, .25) 0 0 1px 0, rgba(23, 24, 28, .1) 0 4px 12px 0;
   --dv-btn-shadow: rgba(23, 24, 28, .6) 0 1px 1px 0;
-  --r-card: 16px; --r-compose: 12px; --r-shell: 8px;
 }
-html, .app, .app > .side, .side, .side-dark { background: var(--l-bg) }
+html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 
 /* Shell: a 240px sidebar flush to a page panel with an 8px left radius and a hairline, as on DevRev. */
-.app > .side, .side { width: 240px; padding: 0 8px }
-.shell { margin: 0; border-radius: 8px 0 0 8px; border: 0; border-left: 1px solid var(--l-b2); box-shadow: none; background: var(--l-base) }
-.side-head { height: 53px; padding: 0 4px 0 2px; border-bottom: 1px solid var(--l-b2); margin: 0 -8px 6px; padding-left: 10px; padding-right: 8px }
+.app > .side, .side { width: var(--s-60); padding: 0 var(--s-2) }
+.shell { margin: 0; border-radius: var(--radius-12) 0 0 var(--radius-12); border: 0; border-left: 1px solid var(--border-default); box-shadow: none; background: var(--bg-surface) }
+.side-head { height: var(--s-13); padding: 0 var(--s-1) 0 2px; border-bottom: 1px solid var(--border-default); margin: 0 calc(var(--s-2) * -1) var(--s-2); padding-left: var(--s-3); padding-right: var(--s-2) }
 
 /* Rows: 32px, 2px apart, 6px radius, 0 8px padding, 16px icon then 8px, 13/20 at 400 in DevRev's grey; white on the active row. */
-.side-scroll .nav, .side-agents, .set-group { gap: 2px }
-.side .nav-row, .nav-row { height: 32px; padding: 0 8px; gap: 8px; border-radius: 6px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--dv-nav); --icon-size: var(--icon-md); --fw-b: 600 }
-.side-dark .nav-row .icon-glyph { color: var(--dv-nav) }
-.side-dark .nav-row:hover:not(.on) { background: var(--l-bg3); color: var(--l-t1) }
-.side-dark .nav-row.on, .nav-row.on { background: var(--l-nav-on); color: var(--l-t1); font-weight: 400 }
-.side-dark .nav-row.on .icon-glyph { color: var(--l-t1) }
-.side-dark .nav-row.nav-new { height: 32px; color: var(--dv-nav); font-weight: 400 }
+.side-scroll .nav, .side-agents { gap: 2px }
+.side .nav-row, .nav-row { height: var(--s-8); padding: 0 var(--s-2); gap: var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--text-secondary); --icon-size: var(--icon-md); --fw-b: 600 }
+.side-dark .nav-row .icon-glyph { color: var(--text-secondary) }
+.side-dark .nav-row:hover:not(.on) { background: var(--bg-subtle); color: var(--text-default) }
+.side-dark .nav-row.on, .nav-row.on { background: var(--bg-selected); color: var(--text-default); font-weight: var(--fw-regular) }
+.side-dark .nav-row.on .icon-glyph { color: var(--text-default) }
+.side-dark .nav-row.nav-new { height: var(--s-8); color: var(--text-secondary); font-weight: var(--fw-regular) }
 
 /* Sections: a divider, then rows with their own icons like every other nav row (22 Oct 2026: the header rows came out). */
-.nav-sec { display: flex; flex-direction: column; gap: 2px; margin: 6px -8px 0; padding: 6px 8px 0; border-top: 1px solid var(--l-b2) }
+.nav-sec { display: flex; flex-direction: column; gap: 2px; margin: var(--s-2) calc(var(--s-2) * -1) 0; padding: var(--s-1) var(--s-2) 0; border-top: 1px solid var(--border-default) }
 .side.mini .nav-sec { border-top: 0; margin-top: 0; padding-top: 0 }
-.recent-heading { height: 28px; margin: 6px -8px 0; padding: 6px 8px 0 16px; box-sizing: content-box; border-top: 1px solid var(--l-b2); font-size: 14px; font-weight: 400; color: var(--dv-nav); line-height: 20px; --fw-b: 600 }
-.team-heading-link { font-size: 14px; font-weight: 400; color: var(--dv-nav); line-height: 20px; --fw-b: 600 }
-.side-foot { border-top: 1px solid var(--l-b2); margin: 0 -8px; padding: 8px }
+.recent-heading { height: var(--s-7); margin: var(--s-2) calc(var(--s-2) * -1) 0; padding: var(--s-1) var(--s-2) 0 var(--s-4); box-sizing: content-box; border-top: 1px solid var(--border-default); font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.team-heading-link { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.side-foot { border-top: 1px solid var(--border-default); margin: 0 calc(var(--s-2) * -1); padding: var(--s-2) }
 
 /* Settings sidebar: groups split by a full-width divider, headers in the same grey, search as a DevRev field. */
 .set-nav { gap: 0 }
-.set-nav .set-group + .set-group { border-top: 1px solid var(--l-b2); margin: 6px -8px 0; padding: 6px 8px 0 }
-.set-group-heading { height: 28px; display: flex; align-items: center; padding: 0 8px; margin: 3px 0; font-size: 14px; color: var(--l-t3); line-height: 20px; --fw-b: 600 }
-.set-nav .nav-row { min-height: 32px }
-.side-find { height: var(--ds-h); border-radius: 8px; background: var(--dv-input); padding: 0 8px; margin: 0 0 6px; color: var(--l-t3); --icon-size: var(--icon-md) }
+.set-nav .nav-row { min-height: var(--s-8) }
 
 /* Page header: 57px, 12px 16px padding, 15/24 title at 400, hairline under. */
-.page-hero, .topbar, .set-top { min-height: 57px; height: auto; padding: 12px 16px; border-bottom: 1px solid var(--l-b2); background: transparent }
-.page-hero h1, .topbar h4 { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--l-t1); --fw-b: 600 }
-.page-hero p { font-size: 14px; color: var(--l-t3); line-height: 20px; --fw-b: 600 }
-.set-crumbs { font-size: 16px; color: var(--l-t3); --icon-size: var(--icon-md); line-height: 24px; --fw-b: 600 } .set-crumbs [aria-current] { color: var(--l-t1) }
-.set-back { border: 0; background: var(--l-ctl) }
+.page-hero, .topbar, .set-top { min-height: var(--bar-h); height: auto; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border-default); background: transparent }
+.page-hero h1, .topbar h4 { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-regular); color: var(--text-default); --fw-b: 600 }
+.page-hero p { font-size: var(--fs-body); color: var(--text-muted); line-height: var(--lh-body); --fw-b: 600 }
+.set-crumbs { font-size: var(--fs-lead); color: var(--text-muted); --icon-size: var(--icon-md); line-height: var(--lh-lead); --fw-b: 600 } .set-crumbs [aria-current] { color: var(--text-default) }
+.set-back { border: 0; background: var(--bg-subtle) }
 
 /* Fields: label above at 13/16, 4px gap, a 30px input on #17181c with an 8px radius and no border; text 14/22. */
-.set-field { gap: 4px; width: min(552px, 100%) }
-.set-field > b, .set-field > span:first-child, label > b { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--l-t1); --fw-b: 600 }
-.set-field > small { font-size: 12px; color: var(--l-t3); margin: 0 0 4px; line-height: 16px; --fw-b: 500 }
-.input, .set-input, .select-button, .select-button.input, .crm-search, .crm-field-input { min-height: var(--ds-h); height: var(--ds-h); padding: 0 8px; border: 0; border-radius: 8px; background: var(--dv-input); color: var(--l-t1); font-size: 14px; line-height: 20px; box-shadow: none; --fw-b: 600 }
-textarea.input { height: auto; padding: 4px 8px }
-.set-input { gap: 8px; --icon-size: var(--icon-md); color: var(--l-t3) } .set-input input { font-size: 14px; color: var(--l-t1); line-height: 20px; --fw-b: 600 }
-.input:focus, .set-input:focus-within, .select-button:focus-visible, .crm-field-input:focus { outline: 2px solid #5e69d1; outline-offset: 0; border: 0 }
-.crm-field-input.bad { outline: 2px solid var(--red) }
-.select-button .select-value { font-size: 14px; line-height: 20px; --fw-b: 600 }
+.set-field { gap: var(--s-1); width: min(var(--s-138), 100%) }
+.set-field > b, .set-field > span:first-child, label > b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--text-default); --fw-b: 600 }
+.set-field > small { font-size: var(--fs-caption); color: var(--text-muted); margin: 0 0 var(--s-1); line-height: var(--lh-caption); --fw-b: 500 }
+.input, .set-input, .select-button, .select-button.input, .crm-search, .crm-field-input { min-height: var(--ds-h); height: var(--ds-h); padding: 0 var(--s-2); border: 0; border-radius: var(--radius-12); background: var(--bg-subtle); color: var(--text-default); font-size: var(--fs-body); line-height: var(--lh-body); box-shadow: none; --fw-b: 600 }
+textarea.input { height: auto; padding: var(--s-1) var(--s-2) }
+.set-input { gap: var(--s-2); --icon-size: var(--icon-md); color: var(--text-muted) } .set-input input { font-size: var(--fs-body); color: var(--text-default); line-height: var(--lh-body); --fw-b: 600 }
+.input:focus, .set-input:focus-within, .select-button:focus-visible, .crm-field-input:focus { outline: 2px solid var(--border-focus); outline-offset: 0; border: 0 }
+.crm-field-input.bad { outline: 1px solid var(--danger-text) }
+.select-button .select-value { font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 
 /* Sections as cards: #202227, 16px radius, 24px padding, DevRev's soft shadow, 24px apart. Section titles 16/24 at 400. */
-.set-sec { background: var(--l-bg2); border: 0; border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--dv-card-shadow); gap: 16px }
-.set-sec:first-of-type, .set-tabs + .set-sec { padding-top: 24px }
-.set-sec > b, .set-sec > h2, .set-sec > h3 { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--l-t1); --fw-b: 600 }
-.set-page > .set-main { padding: 24px 36px 36px; max-width: 672px; margin: 0 auto }
-.set-h1 { font-size: 20px; line-height: 28px; font-weight: 600; margin-bottom: 16px; --fw-b: 600 }
-.card, .kpis > div, .plan-card, .suggestion { background: var(--l-bg2); border: 0; border-radius: 12px; box-shadow: var(--dv-card-shadow) }
-.card { padding: 16px }
+.set-page > .set-main { padding: var(--s-6) var(--s-9) var(--s-9); max-width: var(--s-168); margin: 0 auto }
+.set-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); margin-bottom: var(--s-4); --fw-b: 600 }
+.card, .kpis > div, .plan-card, .suggestion { background: var(--bg-subtle); border: 0; border-radius: var(--radius-12); box-shadow: var(--dv-card-shadow) }
+.card { padding: var(--s-4) }
 
 /* Key and value rows (DevRev's Fiscal Year block): 14/22, label in grey at a fixed width, value in white. */
-.set-line { padding: 8px 0; border-bottom: 0; gap: 24px; font-size: 14px; line-height: 20px; --fw-b: 600 }
-.set-line small { font-size: 12px; color: var(--l-t3); line-height: 16px; --fw-b: 500 }
-.record-page-property { grid-template-columns: 98px 1fr; padding: 0 }
-.record-page-label { font-size: 14px; color: var(--dv-nav); line-height: 20px; --fw-b: 600 }
-.record-page-value { font-size: 14px; color: var(--l-t1); min-height: 30px; border-radius: 8px; line-height: 20px; --fw-b: 600 }
-.record-page-value:hover { background: var(--dv-input) }
+.set-line { padding: var(--s-2) 0; border-bottom: 0; gap: var(--s-6); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
+.set-line small { font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 500 }
+.record-page-property { grid-template-columns: calc(var(--s-1) * 24.5) 1fr; padding: 0 }
+.record-page-label { font-size: var(--fs-body); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.record-page-value { font-size: var(--fs-body); color: var(--text-default); min-height: var(--s-8); border-radius: var(--radius-12); line-height: var(--lh-body); --fw-b: 600 }
+.record-page-value:hover { background: var(--bg-subtle) }
 
 .btn { --fw-b: 600 }
 
 .btn.sm { --fw-b: 600 }
 
-
-.tab, .seg button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 400; background: transparent; color: var(--dv-nav); line-height: 20px; --fw-b: 600 }
-.tab:hover, .seg button:hover { background: var(--l-bg3); color: var(--l-t1) }
-.tab.on, .seg button.on { background: var(--l-ctl); color: var(--l-t1) }
-.icon-button { border-radius: 8px; width: 32px; height: 32px } .icon-button.sm { width: 28px; height: 28px }
-.chip { border-radius: 6px }
-.menu { border-radius: 12px; padding: 4px } .menu-item { border-radius: 6px; min-height: 32px; font-size: 14px; line-height: 20px; --fw-b: 600 }
+.tab, .seg button { height: var(--s-8); padding: 0 var(--s-3); border-radius: var(--radius-12); font-size: var(--fs-body); font-weight: var(--fw-regular); background: transparent; color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.tab:hover, .seg button:hover { background: var(--bg-subtle); color: var(--text-default) }
+.tab.on, .seg button.on { background: var(--bg-subtle); color: var(--text-default) }
+.icon-button { border-radius: var(--radius-12); width: var(--s-8); height: var(--s-8) } .icon-button.sm { width: var(--s-7); height: var(--s-7) }
+.chip { border-radius: var(--radius-12) }
+.menu { border-radius: var(--radius-12); padding: var(--s-1) } .menu-item { border-radius: var(--radius-12); min-height: var(--s-8); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 
 /* Measured against DevRev (22 Oct 2026): icons at x18 and labels at x42, so section labels and child rows share 1 column. */
-.side .nav-row { padding-left: 10px }
+.side .nav-row { padding-left: var(--s-3) }
 

@@ -1,33 +1,32 @@
 /* Automations list and templates (22 Oct 2026, compact pass). 14/20 body, 12/16 meta, 32px controls, 1px neutral lines. */
-.automation-summary-line { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: var(--l-t3); --fw-b: 500 }
-
+.automation-summary-line { margin: 2px 0 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 500 }
 
 /* Your automations: a list grouped by state (22 Oct 2026, Mothi: "avoid tables"). White rows, 1px lines, the whole row opens it. */
 
 /* Templates */
-.auto-start { margin-top: 32px }
-.auto-start.first { margin-top: 8px }
-.auto-start-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 12px }
+.auto-start { margin-top: var(--s-8) }
+.auto-start.first { margin-top: var(--s-2) }
+.auto-start-head { display: flex; align-items: flex-end; gap: var(--s-4); margin-bottom: var(--s-3) }
 .auto-start-head .automation-heading { margin: 0 }
-.auto-start-note { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: var(--l-t3); --fw-b: 500 }
+.auto-start-note { margin: 2px 0 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 500 }
 .auto-start-tabs { flex: none }
-.auto-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none }
-.auto-start-template { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 12px; border: 1px solid var(--p-neutral-200); border-radius: 12px; background: var(--p-neutral-50); transition: border-color .12s }
-.auto-start-template:hover { border-color: var(--p-neutral-400) }
-.auto-start-trigger { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--l-t3); --icon-size: var(--icon-sm); --fw-b: 500 }
-.auto-start-name { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--l-t1) }
-.auto-start-why { flex: 1; font-size: 14px; line-height: 20px; color: var(--l-t2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; --fw-b: 600 }
-.auto-start-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--p-neutral-200) }
-.auto-start-meta { font-size: 12px; line-height: 16px; color: var(--l-t3); --fw-b: 500 }
+.auto-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-65), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none }
+.auto-start-template { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) var(--s-4) var(--s-3); border: 1px solid var(--gray-200); border-radius: var(--radius-12); background: var(--gray-50); transition: border-color .12s }
+.auto-start-template:hover { border-color: var(--text-disabled) }
+.auto-start-trigger { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); --fw-b: 500 }
+.auto-start-name { margin-top: 2px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.auto-start-why { flex: 1; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; --fw-b: 600 }
+.auto-start-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--gray-200) }
+.auto-start-meta { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 500 }
 @media (max-width: 720px) { .auto-start-head { flex-direction: column; align-items: flex-start } }
 
 /* Cards (22 Oct 2026): a grid per state, 3 across on a wide screen. White, 1px line, 12px radius, the whole card opens it. */
-.automation-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--p-neutral-100); color: var(--p-neutral-700); --icon-size: var(--icon-md) }
-.automation-state { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 9999px; font-size: 12px; line-height: 16px; --fw-b: 500 }
-.automation-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
-.automation-state.live { background: var(--p-green-50); color: var(--p-green-800) }
-.automation-state.draft { background: var(--p-neutral-100); color: var(--p-neutral-700) }
-.automation-state.paused { background: var(--p-amber-50); color: var(--p-amber-800) }
-.automation-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 20px; color: var(--l-t2); --fw-b: 600 }
+.automation-icon { flex: none; width: var(--s-8); height: var(--s-8); display: grid; place-items: center; border-radius: var(--radius-12); background: var(--gray-100); color: var(--gray-700); --icon-size: var(--icon-md) }
+.automation-state { flex: none; display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); font-size: var(--fs-caption); line-height: var(--lh-caption); --fw-b: 500 }
+.automation-state::before { content: ''; width: var(--s-2); height: var(--s-2); border-radius: var(--radius-pill); background: currentColor }
+.automation-state.live { background: var(--primary-bg-subtle); color: var(--green-600) }
+.automation-state.draft { background: var(--gray-100); color: var(--gray-700) }
+.automation-state.paused { background: var(--warning-bg-subtle); color: var(--warning-text-strong) }
+.automation-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); --fw-b: 600 }
 /* The list page scrolls itself: main hides overflow (Mothi, 22 Oct 2026: "unable to scroll"). */
 .automation.automation-scroll { height: 100%; min-height: 0; overflow-y: auto }

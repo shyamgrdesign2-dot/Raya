@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Avatar, Toggle } from '../components/ui'
+import { Avatar, Toggle, Segmented, SectionLabel } from '../components/ui'
 import { SuggestionCard, recordPath, updatesOf } from '../components/Suggestion'
 import { crmOf, display, fieldOf, recordsOf } from '../crm'
 import { CONTACTS } from '../data'
@@ -54,7 +54,7 @@ function Status({ m, state, u }) {
   const n = pendingCount(m, state, u), draft = !u.drafts[m.id]?.queued && m.followup
   return <>{n > 0 && <span className="meeting-list-chip act">{n} to approve</span>}{draft && <span className="meeting-list-chip act">Follow-up draft</span>}</>
 }
-function MeetingList() {
+function MeetingList({ inHub }) {
   const { state, go } = useStore()
   const u = useMeetUi()
   const [all, setAll] = useState(false)
@@ -72,11 +72,9 @@ function MeetingList() {
   const p = next?.prep
   return (
     <>
-      <div className="page-hero row gap8"><h1 className="grow">Meetings</h1>
-        <div className="tabs" role="tablist" aria-label="Which meetings">
-          <button role="tab" aria-selected={!all} className={'tab' + (!all ? ' on' : '')} onClick={() => setAll(false)}>External only</button>
-          <button role="tab" aria-selected={all} className={'tab' + (all ? ' on' : '')} onClick={() => setAll(true)}>All{hidden > 0 && <span className="tab-count"> {MEETINGS.length}</span>}</button>
-        </div>
+      <div className="page-hero row gap8">{/* In Accounts (inHub) the page h1 is "Accounts" and the tab says Meetings: 1 h1 per page (8 Nov 2026). */}{inHub ? <span className="grow" /> : <h1 className="grow">Meetings</h1>}
+        <Segmented label="Which meetings" value={all ? 'all' : 'external'} onChange={v => setAll(v === 'all')}
+          opts={[{ id: 'external', label: 'External only' }, { id: 'all', label: 'All', count: hidden > 0 ? MEETINGS.length : null }]} />
       </div>
       <div className="crm-body meeting-body meeting-list">
         {next && <section className="meeting-list-next" aria-labelledby="ml-next-h">
@@ -102,7 +100,7 @@ function MeetingList() {
         </section>}
         {groups.map(([label, rows]) => (
           <section key={label} className="meeting-group" aria-labelledby={'meeting-g-' + label}>
-            <h2 id={'meeting-g-' + label} className="meeting-group-heading">{label}<span className="meeting-prep-count">{rows.length}</span></h2>
+            <SectionLabel id={'meeting-g-' + label} icon={label === 'Past' ? 'clock' : 'calendar'} title={label} count={rows.length} />
             <div className="crm-list meeting-list-card">{rows.map(m => (
               <button key={m.id} className="crm-row meeting-list-row" onClick={() => go('/meetings/' + m.id)}>
                 <span className="meeting-list-time"><b>{isToday(m.at) ? fmtClock(m.at) : fmtShortDay(m.at)}</b>{!isToday(m.at) && <span>{fmtClock(m.at)}</span>}</span>
@@ -366,7 +364,7 @@ function Recap({ m }) {
   const TABS = [['summary', 'Summary'], ['transcript', 'Transcript'], ['actions', 'Action items']]
   return (
     <div className="meeting-main">
-      <div className="tabs" role="tablist" aria-label="Meeting">
+      <div className="tabs tabs-line" role="tablist" aria-label="Meeting">
         {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}{id === 'actions' && <span className="tab-number">{m.actions.length}</span>}</button>)}
       </div>
       <div className="meeting-pane" role="tabpanel">
@@ -392,12 +390,12 @@ function Unrecorded({ m }) {
   return <div className="meeting-main"><p className="crm-none">{m.external ? 'This meeting was not recorded.' : 'Internal meeting. Raya does not record or summarise internal meetings unless you turn it on.'}</p></div>
 }
 
-export function Meetings({ id }) {
+export function Meetings({ id, inHub }) {
   const { go } = useStore()
   useQueueSuggestions()
   const m = id ? meetingOf(id) : null
-  if (!id) return <MeetingList />
-  if (!m) return <div className="crm-body meeting-body"><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/meetings')}>Back to Meetings</button></p></div>
+  if (!id) return <MeetingList inHub={inHub} />
+  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/meetings')}>Back to Meetings</button></p></div>
   return (
     <div className="meeting-page">
       {!isPast(m) ? <Prep m={m} /> : <><Head m={m} />{m.transcript ? <Recap m={m} /> : <Unrecorded m={m} />}</>}

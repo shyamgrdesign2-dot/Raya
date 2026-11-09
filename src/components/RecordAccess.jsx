@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import '../styles/access.css'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Menu, Modal, Toggle, Select } from './ui'
+import { Menu, Modal, Toggle, Select, Segmented } from './ui'
 import {
   LEVELS, NO_ACCESS_REPLY, ORG, PRIVACY_OBJECTS, TEAMS, VIA_LABEL, allRecords, levelText, personName, recordName, recordRules,
   reportsOf, ruleText, sharedBy, titleOf, trace,
@@ -80,7 +80,7 @@ function AddRule({ onClose, onAdd }) {
   return (
     <Modal title="Add sharing rule" onClose={onClose} size="small"
       foot={<><span className="grow" /><span className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={() => onAdd(x)}>Add rule</button></span></>}>
-      <div className="seg sm" role="radiogroup" aria-label="Share by">{[['team', 'By team'], ['org', 'By org chart']].map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}</div>
+      <Segmented size="sm" label="Share by" value={kind} onChange={setKind} opts={[{ id: 'team', label: 'By team' }, { id: 'org', label: 'By org chart' }]} />
       <div className="row gap8 wrap mt12">
         {kind === 'team' && <Select className="pill-select" aria-label="Team" value={teamId} onChange={e => setTeam(e.target.value)}>{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
         <Select className="pill-select" aria-label="Records" value={object} onChange={e => setObject(e.target.value)}><option value="all">All records</option>{PRIVACY_OBJECTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</Select>

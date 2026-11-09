@@ -3,10 +3,11 @@ import Icon from '../icons'
 import { memoryItems } from '../memory'
 import { BRIEF_TIMES } from '../data'
 import { useStore } from '../store'
-import { Logo, Modal, Toggle, Select } from '../components/ui'
+import { Logo, Modal, Toggle, Select, SettingsSection, Segmented } from '../components/ui'
 import { CHANNELS, REACH, channelOf, methodLabel, prefsOf, reachLabel } from '../account'
 import { maskedCount } from '../safety'
 import { SlackMention } from '../components/SlackMention'
+import { ContactCard } from './Workspace'
 import { teamOf } from '../teammates'
 import { deliveryLabel, fmtDay, rel } from '../time'
 
@@ -15,7 +16,7 @@ import { deliveryLabel, fmtDay, rel } from '../time'
    The morning check-in time is the brief's own setting (User.raya.brief.time), not a copy: the brief card and this page edit 1 value.
    At that time Raya checks in with the morning brief, on the channel set in 'Where Raya reaches you first'. */
 
-const EVENTS = [['drafts', 'Drafts need approval', 'A teammate wrote something for you'], ['runs', 'Runs finished', 'A teammate finished a job run'], ['lowCredits', 'Low on credits', 'Your credits are running low']]
+const EVENTS = [['drafts', 'Drafts need approval', 'An agent wrote something for you'], ['runs', 'Runs finished', 'An agent finished a job run'], ['lowCredits', 'Low on credits', 'Your credits are running low']]
 
 /* Save 1 preference change at once, with an Undo toast that puts the old value back (redesigned 15 Oct 2026: no Save button). */
 function useAutosave() {
@@ -33,7 +34,6 @@ function useAutosave() {
    Every change saves on its own. The check-in time is the brief's own setting (User.raya.brief.time), not a copy. */
 export function Notifications() {
   const { state, p, save, dispatch, notify } = useAutosave()
-  const { go } = useStore()
   const brief = state.user.raya?.brief || {}, time = brief.time || '8:00'
   const [q, setQ] = useState(p.quiet)
   // Undo (or any other save) changes the stored value: follow it, so the switch never shows a stale state.
@@ -47,43 +47,46 @@ export function Notifications() {
   return (
     <>
       {slack && <SlackMention onClose={() => setSlack(false)} />}
-      <section className="card set-card">
-        <h4 className="sub">Reach me</h4>
-        <div className="set-line">
-          <span className="grow min-width-0" title="Nudges and drafts go here first"><b>Reach me first on</b></span>
-          <div className="seg" role="radiogroup" aria-label="Where Raya reaches you first">{REACH.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={p.reach === v} className={p.reach === v ? 'on' : ''} onClick={() => p.reach !== v && save({ reach: v }, `Raya reaches you on ${reachLabel(v)} first`)}>{l}</button>)}</div>
-        </div>
-        {unlinked.length > 0 && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span className="grow">{unlinked.map(ch => CHANNELS.find(c => c.id === ch).label).join(' and ')} {unlinked.length === 1 ? 'is' : 'are'} not linked</span><button className="btn sm" onClick={() => go('/connectors')}>Link</button></p>}
-        <div className="set-line">
-          <span className="grow min-width-0" title={`Next: ${deliveryLabel(time)}, on ${reachLabel(p.reach)}`}><b>Morning check-in</b></span>
+      {/* 8 Nov 2026 (UX and 4px grid): 3 sections, 1 heading style, every row says what it does (was a hover title).
+          Where Raya reaches you and Reach me were 2 sections about the same thing: 1 now, the channels first. */}
+      <section className="card set-card notif-sec" aria-labelledby="notif-reach-h">
+        <h2 id="notif-reach-h" className="notif-h">Where Raya reaches you</h2>
+        <ContactCard bare />
+        <Row label="Reach me first on" sub="Nudges and drafts go here first.">
+          <Segmented label="Where Raya reaches you first" value={p.reach} onChange={v => save({ reach: v }, `Raya reaches you on ${reachLabel(v)}`)} opts={REACH.map(([v, l]) => ({ id: v, label: l }))} />
+        </Row>
+        {unlinked.length > 0 && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span className="grow">{unlinked.map(ch => CHANNELS.find(c => c.id === ch).label).join(' and ')} {unlinked.length === 1 ? 'is' : 'are'} not linked</span></p>}
+        <Row label="Morning check-in" sub={`Your day in 1 message on ${reachLabel(p.reach)}. Next: ${deliveryLabel(time)}.`}>
           <Select className="input select set-pick" aria-label="Morning check-in time" value={time} onChange={e => setTime(e.target.value)}>{BRIEF_TIMES.map(t => <option key={t}>{t}</option>)}</Select>
-        </div>
-        <div className="set-line">
-          <span className="grow min-width-0" title="It reads the thread and starts"><b>@Raya in Slack</b></span>
+        </Row>
+        <Row label="@Raya in Slack" sub="Mention Raya in a thread. It reads the thread and starts.">
           <button className="btn" onClick={() => setSlack(true)}>Try it</button>
-        </div>
+        </Row>
       </section>
 
-      <section className="card set-card">
-        <h4 className="sub">Quiet hours</h4>
-        <div className="set-line">
-          <span className="grow min-width-0" title="Nudges wait. Raya keeps working."><b>Quiet at night</b></span>
+      <section className="card set-card notif-sec" aria-labelledby="notif-quiet-h">
+        <h2 id="notif-quiet-h" className="notif-h">Quiet hours</h2>
+        <Row label="Quiet at night" sub={q.on && quietOk(q) ? `Nudges wait from ${q.from} to ${q.until}. Raya keeps working.` : 'Nudges wait. Raya keeps working.'}>
           <Toggle on={q.on} label="Quiet hours" onChange={() => setQuiet({ on: !q.on })} />
-        </div>
-        {q.on && <div className="set-line">
-          <span className="grow min-width-0"><b>Hours</b>{!quietOk(q) && <small className="bad">Pick 2 different times</small>}</span>
+        </Row>
+        {q.on && <Row label="Hours" sub={!quietOk(q) ? <span className="bad">Pick 2 different times.</span> : null}>
           <span className="row gap8"><input className="input set-pick" type="time" aria-label="Quiet from" value={q.from} onChange={e => setQuiet({ from: e.target.value })} /><span className="muted">to</span><input className="input set-pick" type="time" aria-label="Quiet until" value={q.until} onChange={e => setQuiet({ until: e.target.value })} /></span>
-        </div>}
+        </Row>}
       </section>
 
-      <section className="card set-card">
-        <h4 className="sub">Message me when</h4>
+      <section className="card set-card notif-sec" aria-labelledby="notif-when-h">
+        <h2 id="notif-when-h" className="notif-h">Message me when</h2>
         {EVENTS.map(([k, l, sub]) => (
-          <div key={k} className="set-line"><span className="grow min-width-0" title={sub}><b>{l}</b></span><Toggle on={!!p.notify[k]} label={l} onChange={() => save({ notify: { ...p.notify, [k]: !p.notify[k] } }, `${l}: ${p.notify[k] ? 'off' : 'on'}`)} /></div>
+          <Row key={k} label={l} sub={sub + '.'}><Toggle on={!!p.notify[k]} label={l} onChange={() => save({ notify: { ...p.notify, [k]: !p.notify[k] } }, `${l}: ${p.notify[k] ? 'off' : 'on'}`)} /></Row>
         ))}
       </section>
     </>
   )
+}
+
+// 1 settings row: label and 1 line on what it does, the control on the right (8 Nov 2026).
+function Row({ label, sub, children }) {
+  return <div className="set-line notif-row"><span className="grow min-width-0"><b>{label}</b>{sub && <small className="muted">{sub}</small>}</span>{children}</div>
 }
 
 /* Settings > Writing style: write in the user's tone, or plain and neutral. Saves on change. */
@@ -110,10 +113,8 @@ export function SignInCard() {
   const g = ['Google Workspace', 'Gmail', 'Google Calendar'].map(a => state.conn?.[a]).find(c => c?.status === 'connected')
     || (state.session?.via === 'google' ? { accountEmail: state.user.Email } : null)
   return (
-    <section className="card">
-      <h4 className="sub">Sign in</h4>
-      {state.session && <small className="muted">{methodLabel(state.session.via)} · {rel(state.session.createdAt)}</small>}
-      <div className="mt8">
+    <SettingsSection id="set-signin" title="Sign in" why={state.session ? `Signed in with ${methodLabel(state.session.via)}, ${rel(state.session.createdAt)}. Link more ways in.` : 'The ways you can sign in.'}>
+      <div>
         {CHANNELS.map(c => { const l = channelOf(state, c.id); return (
           <div key={c.id} className="tr row gap12">
             <Logo name={c.logo} size={24} />
@@ -127,7 +128,7 @@ export function SignInCard() {
           {g ? <Icon name="checkCircle" className="ok" title="Confirmed" /> : <button className="btn sm" onClick={() => go('/connectors?cat=email')}>Confirm</button>}
         </div>
       </div>
-    </section>
+    </SettingsSection>
   )
 }
 
@@ -144,20 +145,15 @@ export function DataControls() {
   }
   return (
     <>
-      <section className="card set-card"><DataRules /></section>
-      <section className="card set-card">
-        <h4 className="sub">Your data</h4>
-        <div className="set-line"><span className="grow min-width-0"><b>Download my data</b><small className="muted">What Raya remembers about you, as a file.</small></span><button className="btn" onClick={download}>Download</button></div>
-      </section>
-      <section className="card set-card">
-        <h4 className="sub">Memory</h4>
-        <div className="set-line"><span className="grow min-width-0" title="Fix or forget anything"><b>What Raya remembers</b></span><button className="btn" onClick={() => go('/settings/memory')}>Open</button></div>
-      </section>
-      <section className="card set-card set-danger">
-        <h4 className="sub">Account</h4>
-        <div className="set-line"><span className="grow min-width-0"><b>Log out</b><small className="muted">This browser. Data stays.</small></span><button className="btn" onClick={() => signOut()}><Icon name="logout" />Log out</button></div>
-        <div className="set-line"><span className="grow min-width-0"><b>Delete account</b><small className="muted">Removes everything. No undo.</small></span><button className="btn danger" onClick={() => setAsk('delete')}>Delete account</button></div>
-      </section>
+      <SettingsSection id="set-rules" title="How Raya handles your data" why="What Raya does with what it reads, and what it never does."><DataRules /></SettingsSection>
+      <SettingsSection id="set-download" title="Download my data" why="What Raya remembers about you, as 1 file. Things you told it to forget are left out."
+        action={<button className="btn sm" onClick={download}><Icon name="download" />Download</button>} />
+      <SettingsSection id="set-memory" title="What Raya remembers" why="Fix or forget anything it learned from your email, calendar and chats."
+        action={<button className="btn sm" onClick={() => go('/settings/memory')}>Open</button>} />
+      <SettingsSection id="set-logout" title="Log out" why="This browser only. Your data stays."
+        action={<button className="btn sm" onClick={() => signOut()}><Icon name="logout" />Log out</button>} />
+      <SettingsSection id="set-delete" tone="danger" title="Delete account" why="Removes your account and everything Raya remembers. This cannot be undone."
+        action={<button className="btn sm danger" onClick={() => setAsk('delete')}>Delete account</button>} />
       {ask === 'delete' && <DeleteAccountModal onClose={() => setAsk(null)} />}
     </>
   )
@@ -174,7 +170,7 @@ export function DeleteAccountModal({ onClose }) {
     foot={<><span className="grow" /><span className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button><button className="btn danger fill" disabled={typed.trim() !== 'DELETE'} onClick={del}>Delete everything</button></span></>}>
     <p>This deletes your account and cannot be undone. Raya removes:</p>
     <ul className="data-cell-list">
-      <li>{tm} {tm === 1 ? 'teammate' : 'teammates'}, {state.agents.length} {state.agents.length === 1 ? 'job' : 'jobs'}, {state.chats.length} {state.chats.length === 1 ? 'chat' : 'chats'} and {state.drafts.length} {state.drafts.length === 1 ? 'draft' : 'drafts'}</li>
+      <li>{tm} {tm === 1 ? 'agent' : 'agents'}, {state.agents.length} {state.agents.length === 1 ? 'job' : 'jobs'}, {state.chats.length} {state.chats.length === 1 ? 'chat' : 'chats'} and {state.drafts.length} {state.drafts.length === 1 ? 'draft' : 'drafts'}</li>
       <li>{conns} {conns === 1 ? 'connection' : 'connections'} and what Raya learned from them</li>
       <li>Your preferences, reminders and invite links</li>
       <li>Every session. You are signed out.</li>
@@ -198,7 +194,6 @@ function DataRules() {
   const k = maskedCount(state)
   return (
     <div className="data-rules" aria-label="How Raya handles your data">
-      <div className="row gap8"><h4 className="sub flush grow">How Raya handles your data</h4></div>
       {RULES.map(r => (
         <div key={r.title} className="tr row top gap12">
           <span className="vault-icon"><Icon name={r.icon} /></span>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Select } from './ui'
 import { display, optionsOf, parse } from '../crm'
 
 /* 1 display and 1 input per field type (crm.js OBJECTS), reused by the table, the record page and suggestion cards (after Twenty's
@@ -19,15 +20,18 @@ export function FieldInput({ f, value, onCommit, onCancel, label }) {
   const [text, setText] = useState(value == null ? '' : String(value))
   const [bad, setBad] = useState(false)
   useEffect(() => { ref.current?.focus(); ref.current?.select?.() }, [])
-  const commit = t => { if (done.current) return; const v = parse(f, t); if (v === undefined) { setBad(true); return } done.current = true; onCommit(v) }
+  // A record's name cannot be emptied, and an amount cannot go below 0 (8 Nov 2026, tests/modules/crm-records.test.mjs).
+  const commit = t => { if (done.current) return; const v = parse(f, t); if (v === undefined || (f.primary && !v) || (f.type === 'currency' && v < 0)) { setBad(true); return } done.current = true; onCommit(v) }
   const cancel = () => { done.current = true; onCancel() }
   const keys = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); commit(text) } else if (e.key === 'Escape') { e.preventDefault(); cancel() } }
+  /* Pick-1 fields use the app's menu, not the OS dropdown (8 Nov 2026, Mothi: "fix the dropdown"). It opens at once; a pick saves; closing
+     without a pick (Escape, a click outside) cancels. setTimeout lets a pick's commit land before the close runs. "Choose" is a
+     placeholder, never a pickable row. */
   if (f.type === 'select' || f.type === 'owner' || f.type === 'relation') return (
-    <select ref={ref} className="crm-field-input" aria-label={label || f.label} value={value ?? ''} onKeyDown={keys}
-      onChange={e => commit(e.target.value)} onBlur={() => !done.current && cancel()}>
-      {value == null && <option value="">Choose…</option>}
+    <Select className="crm-field-input crm-field-select" aria-label={label || f.label} value={value ?? ''} placeholder="Choose" defaultOpen
+      onChange={e => commit(e.target.value)} onClose={() => setTimeout(() => { if (!done.current) cancel() }, 0)}>
       {optionsOf(f).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    </Select>
   )
   return <input ref={ref} className={'crm-field-input' + (bad ? ' bad' : '')} type={INPUT[f.type] || 'text'} aria-label={label || f.label} aria-invalid={bad || undefined}
     inputMode={f.type === 'number' || f.type === 'currency' ? 'decimal' : undefined} value={text}

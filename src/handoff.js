@@ -8,16 +8,18 @@
    ('asking' | 'working' | 'stopped' | 'done'), nextAt, working: [tid], live: { from, to, what } | null, handoffs: [Handoff], asks: [tid] }.
    Handoff (hof_): { id, createdAt, from ('user' | tid), to, what, credits }. A step: { k, from, to?, text, lines?, working, wait, spend?,
    what?, outcome?, learn? }. Names in text are tokens ({@isha}) filled at render (fill), so a rename follows. */
-import { CALL_NOTES, CONTACTS, EMAIL_MESSAGES, INBOUND, LEADS, MEETINGS, SEED_IDS, TEMPLATES, inDays, CLOSE_IN, DEFAULT_TOOLS, CAT_COLOR } from './data'
+import { CALL_NOTES, CONTACTS, EMAIL_MESSAGES, INBOUND, LEADS, MEETINGS, SEED_IDS, TEMPLATES, inDays, CLOSE_IN, DEFAULT_TOOLS } from './data'
 import { accountById, customerOf, displayName, firstName, newId, opportunityById, personById, roleOf, whoName, agentRunLog } from './model'
 import { dayDiff, fmtDate, fmtShortDay, now, rel } from './time'
 import { accountIn } from './jobs'
 import { TEAM, TEAMMATE, isHired, jobsOf, nameOf, rolesOf, withAlias } from './teammates'
+import { fmtMoneyShort } from './locale'
 
 const A = SEED_IDS.account, P = SEED_IDS.person, O = SEED_IDS.opp
 export const TAG = 'Watch them hand off. You only approve what leaves Raya.'
 export const EXPLAIN = 'Agents pass work between themselves. You only approve what leaves Raya.'
-const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+const money = fmtMoneyShort
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const T = id => `{@${id}}`
 // '{@isha} is asking {@gagan}…' with the names you call them (teammates.js nameOf).
@@ -96,7 +98,7 @@ export function advance(s, t) {
       text: `${T(id)} isn't on your team yet. ${who.role}: ${who.job.toLowerCase()}.`,
       options: [{ value: 'add', label: `Add ${T(id)}`, sub: `${T(id)} joins your team and this thread` }, { value: 'skip', label: `Go on without ${T(id)}` }] })] }
   }
-  if (!t.memberIds.length) return { ...t, status: 'done', messages: [...t.messages, msg({ role: 'system', text: 'Nobody on your team can take this yet. Add a teammate from ⋯.' })] }
+  if (!t.memberIds.length) return { ...t, status: 'done', messages: [...t.messages, msg({ role: 'system', text: 'Nobody on your team can take this yet. Add an agent from ⋯.' })] }
   // Fewer than 2: the lead asks who to loop in, from the teammates you have hired (lettered choices).
   if (t.memberIds.length < 2 && !t.messages.some(m => m.k === 'who')) {
     const others = (hiredAll(s)).filter(id => !t.memberIds.includes(id)).slice(0, 5)
@@ -130,7 +132,7 @@ export function answer(s, t, msgId, value) {
 function hireJob(tid) {
   const t = TEAMMATE[tid], role = TEMPLATES.find(x => x.id === (HIRE_ROLE[tid] ?? rolesOf(tid)[0]?.id))
   return { id: newId('agt'), agent: { kind: 'custom', name: role ? role.title : t.job, status: 'running', schedule: role?.schedule || 'On demand', prompt: role?.desc || t.persona,
-    templateId: role?.id, teammateId: tid, needs: role?.needs || [], tools: DEFAULT_TOOLS, color: role ? CAT_COLOR[role.cat] : t.color, counts: { runs: 0 }, fromThread: true } }
+    templateId: role?.id, teammateId: tid, needs: role?.needs || [], tools: DEFAULT_TOOLS, counts: { runs: 0 }, fromThread: true } }
 }
 
 /* ---------- The script ---------- */

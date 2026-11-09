@@ -1,20 +1,20 @@
 /* The upsell strategy brief (Proposed, 18 Oct 2026, lzdEAqML-u8 @ 0:37.1 to 0:51.5). */
-.upsell-brief { gap: 14px }
-.upsell-gate { padding: 8px 12px; border-radius: 10px; font-size: var(--fs-small); line-height: 20px; --icon-size: var(--icon-lg); --fw-b: 600 }
-.upsell-gate.pass { background: var(--done-bg); color: var(--done) } .upsell-gate.pass span { color: var(--ink) }
-.upsell-gate.stop { background: var(--human-bg); color: var(--warn) } .upsell-gate.stop span { color: var(--ink) }
-.upsell-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
-.upsell-heading { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-small); line-height: 20px; font-weight: var(--fw-medium); --fw-b: 600 }
-.upsell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
-.upsell-list li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 12px; position: relative; overflow-wrap: anywhere }
-.upsell-list li::before { content: ''; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint) }
-.upsell-gap > span:first-child, span.upsell-gap { color: var(--warn) }
-li.upsell-gap::before { background: var(--warn) }
-.upsell-phases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-.upsell-phase { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.upsell-brief { gap: var(--s-4) }
+.upsell-gate { padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); font-size: var(--fs-small); line-height: var(--lh-body); --icon-size: var(--icon-lg); --fw-b: 600 }
+.upsell-gate.pass { background: var(--primary-bg); color: var(--primary-text) } .upsell-gate.pass span { color: var(--text-default) }
+.upsell-gate.stop { background: var(--warning-bg-subtle); color: var(--warning-text) } .upsell-gate.stop span { color: var(--text-default) }
+.upsell-sec { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0 }
+.upsell-heading { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-medium); --fw-b: 600 }
+.upsell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.upsell-list li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: var(--s-3); position: relative; overflow-wrap: anywhere }
+.upsell-list li::before { content: ''; position: absolute; left: 0; top: var(--s-2); width: var(--s-1); height: var(--s-1); border-radius: var(--radius-pill); background: var(--text-muted) }
+.upsell-gap > span:first-child, span.upsell-gap { color: var(--warning-text) }
+li.upsell-gap::before { background: var(--warning-text) }
+.upsell-phases { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) }
+.upsell-phase { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); min-width: 0 }
 .upsell-objection b { font-weight: var(--fw-semibold) }
-.upsell-points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px }
+.upsell-points { margin: 0; padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2) }
 .upsell-points li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere }
-.upsell-ask { margin: 0; padding: 10px 12px; border-left: 3px solid var(--run); background: var(--run-bg); border-radius: 0 10px 10px 0; font-size: var(--fs-small); line-height: 20px; --fw-b: 600 }
-.upsell-review { font-size: var(--fs-caption); line-height: 16px; color: var(--muted); --icon-size: var(--icon-sm); margin: 0; --fw-b: 500 }
+.upsell-ask { margin: 0; padding: var(--s-2) var(--s-3); border-left: var(--line-3) solid var(--primary-text); background: var(--primary-bg-subtle); border-radius: 0 var(--radius-12) var(--radius-12) 0; font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }
+.upsell-review { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); margin: 0; --fw-b: 500 }
 @media (max-width: 600px) { .upsell-phases { grid-template-columns: 1fr } }

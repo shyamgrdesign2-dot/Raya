@@ -7,7 +7,8 @@ import { Meetings } from './Meetings'
 /* Accounts (24 Oct 2026, sidebar IA): companies, people and meetings in one place. Companies and People are the records
    (#/accounts?tab=companies|people). Meetings is the meeting list (#/accounts?tab=meetings). The account record page keeps
    its own tabs. */
-const TABS = [{ id: 'companies', label: 'Companies' }, { id: 'people', label: 'People' }, { id: 'meetings', label: 'Meetings' }]
+// Icons match the object tabs on #/crm (8 Nov 2026): the same tab row looked different on 2 screens.
+const TABS = [{ id: 'companies', label: 'Companies', icon: 'accounts' }, { id: 'people', label: 'People', icon: 'people' }, { id: 'meetings', label: 'Meetings', icon: 'calendar' }]
 export function AccountsHub({ tab = 'companies' }) {
   const { go } = useStore()
   const t = TABS.some(x => x.id === tab) ? tab : 'companies'
@@ -18,7 +19,7 @@ export function AccountsHub({ tab = 'companies' }) {
   if (t === 'meetings') return <div className="accounts-hub">
     <div className="page-hero row gap8"><h1 className="grow">Accounts</h1></div>
     <div className="crm-bar row gap8">{tabs}</div>
-    <Meetings />
+    <Meetings inHub />
   </div>
   // display: contents keeps the wrapper out of the layout; the class holds the phone header to one row (24 Oct 2026).
   return <div className="accounts-hub"><RecordIndex key={t} slug={t} title="Accounts" head={tabs} /></div>

@@ -121,17 +121,21 @@ export function ChapterChips({ active, onPick, keyboard = true }) {
 /* 1 tool row: icon, name, detail, then a blue dot and runLabel until doneAt, a green check and Done after.
    ic: an Icon name or a node (an app Logo), optional. note: a small muted line under the row. Outside a ToolCard it draws its own box.
    wait: before startAt the row shows a faint ring and this label (job steps, the connect sync). Without it the row appears at startAt. */
-export function ToolRow({ ic, name, detail, t, startAt = 0, doneAt, runLabel = 'Running', note, wait }) {
-  const waiting = t < startAt
+// status (8 Nov 2026): set by a run that ended early. 'failed' (the step broke: note says why), 'stopped' (you stopped it on this
+// step), 'skipped' (never reached). Without it the row follows the clock: waiting, running, done.
+const ENDED = { failed: ['fail', 'warn', 'Failed'], stopped: ['stop', 'pause', 'Stopped'], skipped: ['skip', null, 'Not run'] }
+export function ToolRow({ ic, name, detail, t, startAt = 0, doneAt, runLabel = 'Running', note, wait, status }) {
+  const ended = status && ENDED[status]
+  const waiting = !ended && t < startAt
   if (waiting && !wait) return null
-  const done = !waiting && t >= doneAt
+  const done = !ended && !waiting && t >= doneAt
   return (
-    <div className={'tool-call-row' + (waiting ? ' wait' : '')}>
+    <div className={'tool-call-row' + (waiting ? ' wait' : '') + (ended ? ' ' + ended[0] : '')}>
       <div className="tool-call-line">
         {ic != null && <span className="tool-call-icon">{typeof ic === 'string' ? <Icon name={ic} /> : ic}</span>}
         <span className="tool-call-name">{name}</span>
         {detail && <span className="tool-call-detail truncate">· {detail}</span>}
-        <span className={'tool-call-status ' + (waiting ? 'wait' : done ? 'done' : 'run')}>{waiting ? <><i className="tool-call-ring" />{wait}</> : done ? <><Icon name="check" />Done</> : <><i className="tool-call-dot" />{runLabel}</>}</span>
+        <span className={'tool-call-status ' + (ended ? ended[0] : waiting ? 'wait' : done ? 'done' : 'run')}>{ended ? <>{ended[1] && <Icon name={ended[1]} />}{ended[2]}</> : waiting ? <><i className="tool-call-ring" />{wait}</> : done ? <><Icon name="check" />Done</> : <><i className="tool-call-dot" />{runLabel}</>}</span>
       </div>
       {note && <p className="tool-call-note">{note}</p>}
     </div>

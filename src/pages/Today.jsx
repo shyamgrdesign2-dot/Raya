@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { atRisk, display, fieldOf, openTasks } from '../crm'
 import { meetingRows } from '../calendar'
+import { holdsNeed } from '../connect'
 import { opportunityById } from '../model'
 import { fmtClock, fmtDate, isToday, now, ymd } from '../time'
 import { useStore } from '../store'
@@ -22,19 +23,25 @@ export function Today({ tab = 'today' }) {
   const { state } = useStore()
   const tasks = openTasks(state)
   if (tab === 'tasks') return <AllTasks tasks={tasks} />
-  const meetings = meetingRows(state).filter(m => isToday(m.at)).sort((a, b) => a.at.localeCompare(b.at))
+  // Only meetings Raya can know about (9 Nov 2026, same rule as the sidebar card): a calendar on record, or one an agent booked.
+  const cal = holdsNeed(state, 'calendar')
+  const meetings = meetingRows(state).filter(m => isToday(m.at) && (cal || m.kind === 'booking')).sort((a, b) => a.at.localeCompare(b.at))
   const waiting = updatesOf(state).length + (state.drafts || []).filter(d => d.status === 'pending').length
   const today = ymd(now())
   const late = tasks.filter(t => t.ActivityDate && t.ActivityDate < today), due = tasks.filter(t => t.ActivityDate === today)
   const shown = [...late, ...due, ...tasks.filter(t => !late.includes(t) && !due.includes(t))].slice(0, 5)
   const hour = new Date().getHours(), hello = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening'
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
+  // The day in 1 line, without zeros (7 Nov 2026): "No meetings or tasks due today." reads better than "0 meetings and 0 tasks".
+  const todayLine = meetings.length || due.length
+    ? `You have ${[meetings.length && n(meetings.length, 'meeting'), due.length && n(due.length, 'task')].filter(Boolean).join(' and ')} due today.`
+    : 'No meetings or tasks due today.'
   return (
     <div className="scroll your-day">
       <div className="your-day-col">
         <p className="your-day-date">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>Your day</h1>
-        <p className="your-day-hello"><Face teammate={TEAMMATE.vad} size={24} dot={false} />{hello}, {(state.user.Name || '').split(' ')[0]}. You have {n(meetings.length, 'meeting')} and {n(due.length, 'task')} due today.{late.length ? ` ${late.length} overdue.` : ''}</p>
+        <p className="your-day-hello"><Face teammate={TEAMMATE.vad} size={24} dot={false} />{hello}, {(state.user.Name || '').split(' ')[0]}. {todayLine}{late.length ? ` ${late.length} overdue.` : ''}</p>
         <AskHere />
         {waiting > 0 && <section className="up-next-sec your-day-card" aria-label="Waiting for your approval">
           <button className="crm-row your-day-approve" onClick={openApprovals}><Icon name="spark" /><span className="grow">{waiting} {waiting === 1 ? 'change or draft waits' : 'changes and drafts wait'} for your approval</span><span className="btn sm">Review</span></button>

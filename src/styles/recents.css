@@ -1,56 +1,56 @@
 /* Recents in the dark sidebar and All chats (22 Oct 2026, after Claude's Recents). Rows match nav rows: 32px, 14/20, 8px radius.
    The title fades into the row instead of ending in '…'; the right slot holds 1 mark, swapped for ⋮ on hover or focus. */
-.recent-chats { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--p-neutral-800, #2a2a2a) }
-.recent-chats-heading { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 2px 0 10px }
-.recent-chats-fold { display: inline-flex; align-items: center; gap: 4px; height: 28px; font-size: 14px; line-height: 20px; color: var(--p-neutral-400, #9a9a9a); --icon-size: var(--icon-sm); --fw-b: 600 }
-.recent-chats-fold:hover { color: var(--p-neutral-100, #eee) }
+.recent-chats { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s-4); padding-top: var(--s-2); border-top: 1px solid var(--gray-800) }
+.recent-chats-heading { display: flex; align-items: center; justify-content: space-between; height: var(--s-8); padding: 0 2px 0 var(--s-3) }
+.recent-chats-fold { display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-7); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-disabled); --icon-size: var(--icon-sm); --fw-b: 600 }
+.recent-chats-fold:hover { color: var(--gray-100) }
 .recent-chats-fold .icon-glyph { opacity: 0; transition: opacity .12s } .recent-chats-heading:hover .recent-chats-fold .icon-glyph, .recent-chats-fold:focus-visible .icon-glyph, .recent-chats-fold[aria-expanded="false"] .icon-glyph { opacity: 1 }
-.recent-chats-heading .icon-button { color: var(--p-neutral-400, #9a9a9a); opacity: 0; transition: opacity .12s } .recent-chats-heading:hover .icon-button, .recent-chats-heading .icon-button:focus-visible { opacity: 1 }
-.recent-chats-subtitle { padding: 8px 10px 2px; font-size: 12px; line-height: 16px; color: var(--p-neutral-500, #7a7a7a); --fw-b: 500 }
+.recent-chats-heading .icon-button { color: var(--text-disabled); opacity: 0; transition: opacity .12s } .recent-chats-heading:hover .icon-button, .recent-chats-heading .icon-button:focus-visible { opacity: 1 }
+.recent-chats-subtitle { padding: var(--s-2) var(--s-3) 2px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); --fw-b: 500 }
 
-.recent-chats-row { position: relative; display: flex; align-items: center; height: 32px; border-radius: 8px; color: var(--p-neutral-300, #cfcfcf) }
-.recent-chats-row:hover, .recent-chats-row:focus-within { background: var(--p-neutral-800, #262626) }
-.recent-chats-row.on { background: var(--p-neutral-800, #262626); color: var(--p-neutral-50, #fff) }
-.recent-chats-open { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 10px; text-align: left; color: inherit; border-radius: 8px }
-.recent-chats-title { display: block; overflow: hidden; white-space: nowrap; font-size: 14px; line-height: 20px; --fw-b: 600;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent) }
-.recent-chats-row.is-unread .recent-chats-title, .recent-chats-row.is-needs .recent-chats-title { color: var(--p-neutral-50, #fff); font-weight: 500 }
-.recent-chats-mark, .recent-chats-more { flex: none; width: 28px; height: 28px; display: grid; place-items: center; margin-right: 2px; --icon-size: var(--icon-md); color: var(--p-neutral-500, #7a7a7a) }
+.recent-chats-row { position: relative; display: flex; align-items: center; height: var(--s-8); border-radius: var(--radius-12); color: var(--gray-200) }
+.recent-chats-row:hover, .recent-chats-row:focus-within { background: var(--gray-800) }
+.recent-chats-row.on { background: var(--gray-800); color: var(--gray-50) }
+.recent-chats-open { flex: 1; min-width: 0; height: 100%; padding: 0 var(--s-1) 0 var(--s-3); text-align: left; color: inherit; border-radius: var(--radius-12) }
+.recent-chats-title { display: block; overflow: hidden; white-space: nowrap; font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, var(--text-default) calc(100% - var(--s-6)), transparent) }
+.recent-chats-row.is-unread .recent-chats-title, .recent-chats-row.is-needs .recent-chats-title { color: var(--gray-50); font-weight: var(--fw-medium) }
+.recent-chats-mark, .recent-chats-more { flex: none; width: var(--s-7); height: var(--s-7); display: grid; place-items: center; margin-right: 2px; --icon-size: var(--icon-md); color: var(--gray-500) }
 .recent-chats-more { position: absolute; right: 0; opacity: 0; pointer-events: none }
 .recent-chats-row:hover .recent-chats-more, .recent-chats-row:focus-within .recent-chats-more, .recent-chats-more:has([aria-expanded="true"]) { opacity: 1; pointer-events: auto }
 .recent-chats-row:hover .recent-chats-mark, .recent-chats-row:focus-within .recent-chats-mark { opacity: 0 }
-.recent-chats-more-button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: var(--p-neutral-300, #cfcfcf); --icon-size: var(--icon-md) }
-.recent-chats-more-button:hover, .recent-chats-more-button[aria-expanded="true"] { background: var(--p-neutral-700, #333); color: var(--p-neutral-50, #fff) }
-.recent-chats-dot { width: 8px; height: 8px; border-radius: 50% }
-.recent-chats-dot.unread { background: var(--run, #1a66f0) }
-.recent-chats-dot.needs { background: var(--amber, #d29922) }
-.recent-chats-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--p-neutral-600, #555); border-top-color: var(--p-neutral-100, #eee); animation: rc-spin .8s linear infinite }
+.recent-chats-more-button { width: var(--s-7); height: var(--s-7); display: grid; place-items: center; border-radius: var(--radius-12); color: var(--gray-200); --icon-size: var(--icon-md) }
+.recent-chats-more-button:hover, .recent-chats-more-button[aria-expanded="true"] { background: var(--gray-700); color: var(--gray-50) }
+.recent-chats-dot { width: var(--s-2); height: var(--s-2); border-radius: var(--radius-pill) }
+.recent-chats-dot.unread { background: var(--primary-text) }
+.recent-chats-dot.needs { background: var(--warning-text) }
+.recent-chats-spin { width: var(--s-3); height: var(--s-3); border-radius: var(--radius-pill); border: 2px solid var(--gray-600); border-top-color: var(--gray-100); animation: rc-spin .8s linear infinite }
 @keyframes rc-spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .recent-chats-spin { animation: none } }
-.recent-chats-rename { width: 100%; height: 28px; margin: 0 2px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--p-neutral-500, #777); background: var(--p-neutral-900, #111); color: var(--p-neutral-50, #fff); font: inherit; font-size: 14px; line-height: 20px }
-.recent-chats-rename:focus { outline: none; border-color: var(--p-neutral-300, #ccc) }
+.recent-chats-rename { width: 100%; height: var(--s-7); margin: 0 2px; padding: 0 var(--s-2); border-radius: var(--radius-12); border: 1px solid var(--gray-500); background: var(--gray-900); color: var(--gray-50); font: inherit; font-size: var(--fs-body); line-height: var(--lh-body) }
+.recent-chats-rename:focus { outline: none; border-color: var(--gray-200) }
 
 /* Hover card: light, beside the row. */
 /* The hover card is a popover, not a 1-line tooltip: white, like the row menu (24 Oct 2026: theme.css painted every role=tooltip ink). */
-.recent-chats-card { color: var(--ink); position: fixed; top: var(--hover-card-top); left: var(--hover-card-left); z-index: var(--z-90); width: 280px; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ds-line); box-shadow: var(--shadow-3); pointer-events: none }
-.recent-chats-card b { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--p-neutral-900, #141414) }
-.recent-chats-card-when { font-size: 14px; line-height: 20px; color: var(--p-neutral-600, #666) }
-.recent-chats-card-outs { display: flex; align-items: center; gap: 8px; margin-top: 6px }
-.recent-chats-card-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--p-neutral-200, #e6e6e6); font-size: 14px; line-height: 20px; color: var(--p-neutral-900, #141414); --icon-size: var(--icon-sm); max-width: 200px; overflow: hidden; white-space: nowrap }
-.recent-chats-card-more { font-size: 14px; line-height: 20px; color: var(--p-neutral-600, #666) }
+.recent-chats-card { color: var(--text-default); position: fixed; top: var(--hover-card-top); left: var(--hover-card-left); z-index: var(--z-90); width: var(--s-70); display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: var(--radius-12); background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-3); pointer-events: none }
+.recent-chats-card b { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--gray-900) }
+.recent-chats-card-when { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-600) }
+.recent-chats-card-outs { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2) }
+.recent-chats-card-chip { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-7); padding: 0 var(--s-2); border-radius: var(--radius-12); border: 1px solid var(--gray-200); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-900); --icon-size: var(--icon-sm); max-width: var(--s-50); overflow: hidden; white-space: nowrap }
+.recent-chats-card-more { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-600) }
 
 .side.mini .recent-chats { display: none }
 
 /* All chats page */
-.chat-list-body { padding: 8px var(--ds-margin) 40px; max-width: 880px; width: 100%; margin: 0 auto }
+.chat-list-body { padding: var(--s-2) var(--ds-margin) var(--s-10); max-width: var(--s-220); width: 100%; margin: 0 auto }
 .chat-list-list { list-style: none; margin: 0; padding: 0 }
-.chat-list-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--l-b1) }
-.chat-list-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 4px; text-align: left; border-radius: 8px }
-.chat-list-open:hover .chat-list-title { text-decoration: underline; text-underline-offset: 3px }
-.chat-list-title { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--l-t1); --icon-size: var(--icon-sm); --fw-b: 600 }
-.chat-list-pin { color: var(--l-t3) }
-.chat-list-meta { display: flex; gap: 12px; font-size: 12px; line-height: 16px; color: var(--l-t3); --icon-size: var(--icon-xs); --fw-b: 500 }
-.chat-list-status.unread { color: var(--run, #1a66f0) } .chat-list-status.needs { color: var(--amber, #8a5300) } .chat-list-status.working { color: var(--l-t2) }
+.chat-list-row { display: flex; align-items: center; gap: var(--s-2); border-bottom: 1px solid var(--border-default) }
+.chat-list-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-1); text-align: left; border-radius: var(--radius-12) }
+.chat-list-open:hover .chat-list-title { text-decoration: underline; text-underline-offset: var(--line-3) }
+.chat-list-title { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-default); --icon-size: var(--icon-sm); --fw-b: 600 }
+.chat-list-pin { color: var(--text-muted) }
+.chat-list-meta { display: flex; gap: var(--s-3); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-xs); --fw-b: 500 }
+.chat-list-status.unread { color: var(--primary-text) } .chat-list-status.needs { color: var(--warning-text) } .chat-list-status.working { color: var(--text-secondary) }
 
-.recent-chats-card-loop { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--ds-accent); --icon-size: var(--icon-xs) }
-.chat-list-loop { display: inline-flex; align-items: center; gap: 4px; color: var(--ds-accent) } .chat-list-loop.paused, .chat-list-loop.done { color: var(--l-t3) }
+.recent-chats-card-loop { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--green-600); --icon-size: var(--icon-xs) }
+.chat-list-loop { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--green-600) } .chat-list-loop.paused, .chat-list-loop.done { color: var(--text-muted) }

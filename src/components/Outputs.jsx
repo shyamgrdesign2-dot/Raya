@@ -4,7 +4,7 @@ import { isHired, jobPath, ownerOfRole } from '../teammates'
 import Icon from '../icons'
 import { CONTACT_ROLES, DEFAULT_TOOLS, NEEDS, NEED_LABEL, ROLES, STAGES, TEMPLATES } from '../data'
 import { useStore } from '../store'
-import { STEP_MS, confidenceOf, crmReq, updateLabel } from '../jobs'
+import { STEP_MS, confidenceOf, crmReq, runStatus, updateLabel } from '../jobs'
 import { approvalsOf, namesOf, newRequest, pendingOf, phasesFor } from '../approvals'
 import { sendCheck } from '../deliverability'
 import { appFor, evidenceLabel, has, missingNeeds } from '../connect'
@@ -49,21 +49,23 @@ const COLLAPSE_MS = 300
 const sinceStart = iso => { const s = Date.parse(iso); return Number.isFinite(s) ? Date.now() - s : Infinity }
 
 export function RunCard({ chat, m }) {
-  const { dispatch, track } = useStore()
-  const r = m.result, steps = r?.steps || [], k = steps.length
+  const { dispatch, track, runJob, openConnect } = useStore()
+  const r = m.result, steps = r?.steps || []
   const [fired, tick] = useState(0)
   const [open, setOpen] = useState(null) // null follows the derived collapse; true or false once the reader clicks the header
-  const t = sinceStart(m.startedAt), endAt = k * STEP_MS, collapseAt = endAt + COLLAPSE_MS
-  const done = Math.min(k, Math.max(0, Math.floor(t / STEP_MS)))
-  const complete = done >= k, expanded = open ?? t < collapseAt
-  const next = t < endAt ? (done + 1) * STEP_MS : t < collapseAt ? collapseAt : null
+  // Where the run is (jobs.js runStatus): running, done, failed at a step, or stopped by you.
+  const rs = runStatus(m), k = rs.k, t = rs.t, collapseAt = rs.endT + COLLAPSE_MS
+  const complete = rs.state === 'done', ended = rs.state === 'failed' || rs.state === 'stopped'
+  // A run that ended early keeps its steps open, so you see where and why. A finished one folds to 1 line.
+  const expanded = open ?? (ended || sinceStart(m.startedAt) < collapseAt)
+  const next = rs.state === 'running' ? (rs.done + 1) * STEP_MS : complete && sinceStart(m.startedAt) < collapseAt ? collapseAt : null
   const wasComplete = useRef(complete), shown = useRef(false), out = useRef()
 
   useEffect(() => {
     if (next == null) return
     const id = setTimeout(() => tick(x => x + 1), Math.max(0, next - sinceStart(m.startedAt)))
     return () => clearTimeout(id)
-  }, [next, fired, m.startedAt])
+  }, [next, fired, m.startedAt, m.stoppedAt])
 
   useEffect(() => {
     if (!complete) return
@@ -75,19 +77,41 @@ export function RunCard({ chat, m }) {
     if (!wasComplete.current) out.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [complete])
 
+  // An early end is recorded once, so the rest of the chat (topic chip, status) updates when it happens, not on the next change.
+  useEffect(() => { if (ended && m.ended !== rs.state) dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { ended: rs.state } }) }, [ended, rs.state])
+  const stop = () => { dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { stoppedAt: new Date().toISOString() } }); track('job_run_stopped', { job: m.jobId, at: rs.done }) }
+  const again = say => runJob(m.jobId, m.input, { chatId: chat.id, say })
+  const head = rs.state === 'running' ? `Running ${k} ${k === 1 ? 'step' : 'steps'}` : rs.state === 'done' ? `Ran ${k} ${k === 1 ? 'step' : 'steps'}`
+    : rs.state === 'failed' ? `Stopped at step ${rs.done + 1} of ${k}` : `Stopped after ${rs.done} of ${k} ${k === 1 ? 'step' : 'steps'}`
+  // A row's state once the run ended early: done before the end, failed or stopped at it, not run after it.
+  const ended0 = i => !ended ? undefined : i < rs.done ? undefined : i === rs.done ? (rs.state === 'failed' ? 'failed' : 'stopped') : 'skipped'
+
   return (
-    <div className="run">
+    <div className={'run' + (ended ? ' run-' + rs.state : '')}>
       <section className="tool-call tool-call-steps" aria-live="polite">
         <div className="row gap8 full-width">
           {k ? <button type="button" className="tool-call-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
-            <Icon name="record" />{complete ? 'Ran' : 'Running'} {k} {k === 1 ? 'step' : 'steps'}<Icon name="chev" className={expanded ? 'flip' : ''} />
+            <Icon name={ended ? (rs.state === 'failed' ? 'warn' : 'pause') : 'record'} />{head}<Icon name="chev" className={expanded ? 'flip' : ''} />
           </button> : <p className="muted">This job is not in the prototype yet.</p>}
           <span className="grow" />
+          {rs.state === 'running' && <button type="button" className="btn sm run-stop" onClick={stop}><Icon name="stop" />Stop</button>}
         </div>
-        {k > 0 && expanded && <div className="tool-call-rows">{steps.map((s, i) => (
-          <ToolRow key={i} name={s} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" />
+        {k > 0 && expanded && <div className="tool-call-rows">{steps.map((st, i) => (
+          <ToolRow key={i} name={st} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" status={ended0(i)}
+            note={ended0(i) === 'failed' ? r.fail.reason : undefined} />
         ))}</div>}
       </section>
+      {rs.state === 'failed' && <div className="run-end" role="alert">
+        <p>Fix the sign-in, then try again. Nothing was charged.</p>
+        <div className="row gap8 wrap">
+          {r.fail.need && <button className="btn primary sm" onClick={() => openConnect({ need: r.fail.need, reason: r.fail.reason, doneLabel: 'Try again', onDone: () => again('Try again') })}>Reconnect {r.fail.app || NEEDS[r.fail.need]?.label}</button>}
+          <button className="btn sm" onClick={() => again('Try again')}><Icon name="refresh" />Try again</button>
+        </div>
+      </div>}
+      {rs.state === 'stopped' && <div className="run-end">
+        <p>You stopped this run after {rs.done} of {k} {k === 1 ? 'step' : 'steps'}. Nothing was saved.</p>
+        <div className="row gap8 wrap"><button className="btn sm" onClick={() => again('Run again')}><Icon name="refresh" />Run again</button></div>
+      </div>}
       {complete && r && <div ref={out} className="run-out">
         {r.kind === 'brief_email' && <>
           <BriefCard r={r} chatId={chat.id} msgId={m.id} job={m.jobId} />
@@ -181,6 +205,13 @@ export function DraftCard({ draft, chatId, msgId, job, mode }) {
     track('draft_sent', { job, account: d.whatId })
   }
 
+  // Decline: a skipped draft is recorded (so the agent learns you said no) and nothing goes out. Undo removes it and asks again.
+  const decline = () => {
+    const x = commit()
+    dispatch({ type: 'draftCreate', draft: { ...fromJob, ...x, status: 'skipped', decidedAt: now() } })
+    track('draft_declined', { job, account: d.whatId })
+    notify('Declined. Nothing was sent.', { label: 'Undo', onClick: () => dispatch({ type: 'draftRemove', id: x.id }) })
+  }
   // Approve is the confirmation (Claude Duet): it sends at once, asking for email first only when none is connected.
   const sendNow = () => { commit(); if (has(state, 'email')) return send()
     openConnect({ need: 'email', title: 'Send from your inbox', reason: 'Connect your email so Raya can send this draft from your address and track the reply.', job, doneLabel: 'Back to your draft', onDone: send }) }
@@ -206,9 +237,9 @@ export function DraftCard({ draft, chatId, msgId, job, mode }) {
   return (
     <ApprovalCard className="draft-card" lead={<Icon name="mail" />} title={`Email to ${to.name}`} sub={`${to.company} · ${cur.subject}`} meta="Waits for you"
       warn={d.held && status !== 'sent' ? `Held: ${d.held}` : null} detailLabel={buf ? 'Editing the email' : 'Read the email'} detail={email} forceOpen={!!buf}
-      decided={status !== 'unsaved'} badge={status === 'sent' ? `Sent ${fmtClock(d.sentAt)}` : 'Saved for later'} tone={status === 'sent' ? 'done' : 'later'}
-      decidedLinks={status === 'saved' ? <button className="link-button" onClick={sendNow}><Icon name="send" />Send now</button> : <span className="small muted">Sending is simulated.</span>}
-      approveLabel="Approve and send" approveIcon="send" onApprove={sendNow} onLater={save}
+      decided={status !== 'unsaved'} badge={status === 'sent' ? `Sent ${fmtClock(d.sentAt)}` : status === 'skipped' ? 'Declined' : 'Saved for later'} tone={status === 'sent' ? 'done' : status === 'skipped' ? 'skip' : 'later'}
+      decidedLinks={status === 'saved' ? <button className="link-button" onClick={sendNow}><Icon name="send" />Send now</button> : status === 'skipped' ? <button className="link-button" onClick={() => dispatch({ type: 'draftRemove', id: d.id })}><Icon name="undo" />Undo</button> : <span className="small muted">Sending is simulated.</span>}
+      approveLabel="Approve and send" approveIcon="send" onApprove={sendNow} onLater={save} laterLabel="Save for later" onDecline={decline}
       links={<><button className="link-button" onClick={toggleEdit}><Icon name="edit" />{buf ? 'Done editing' : 'Edit'}</button><button className="link-button" onClick={copy}><Icon name="copy" />Copy</button></>} />
   )
 }

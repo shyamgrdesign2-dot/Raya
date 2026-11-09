@@ -8,7 +8,8 @@ const set = require('@iconify-json/fluent/icons.json')
 
 // Raya icon name -> Fluent name (without the -20-regular suffix).
 const FLUENT = {
-  home: 'home', upload: 'arrow-upload', link: 'open', verified: 'checkmark-starburst', amount: 'money', chat: 'chat', agents: 'people-team',
+  home: 'home', upload: 'arrow-upload', link: 'open', verified: 'checkmark-starburst', amount: 'money', chat: 'chat', agents: 'bot', // 9 Nov 2026 (Mothi): agents are bots, not a people group
+ 
   accounts: 'building', people: 'people', send: 'send', calendar: 'calendar-ltr', opps: 'handshake', pipeline: 'board', apps: 'data-bar-vertical',
   connectors: 'plug-connected', plus: 'add', chev: 'chevron-down', right: 'chevron-right', left: 'arrow-left', x: 'dismiss',
   dots: 'more-vertical', dotsH: 'more-horizontal', mic: 'mic', up: 'arrow-up', down: 'arrow-down', sidebar: 'panel-left-contract',
@@ -26,7 +27,9 @@ const FLUENT = {
   chain: 'link', tune: 'options', personAdd: 'person-add', bell: 'alert', alarm: 'clock-alarm', key: 'key', undo: 'arrow-undo',
   enter: 'arrow-enter-left', loop: 'arrow-repeat-all', pin: 'pin', unread: 'mail-unread', stop: 'stop',
   // Module icons (23 Oct 2026): one per sidebar module and Settings section, named for what the module does.
-  newChat: 'chat-add', agenda: 'calendar-agenda', building: 'building', orgs: 'building-multiple', handshake: 'handshake', bot: 'bot',
+  newChat: 'chat-add', agenda: 'calendar-agenda', building: 'building', orgs: 'building-multiple', handshake: 'handshake', bot: 'bot', botAdd: 'bot-add', botSparkle: 'bot-sparkle',
+  // Field types in the record grid header (9 Nov 2026, after Airtable), and its expand-record button.
+  fText: 'text-t', fNumber: 'number-symbol', fSelect: 'chevron-circle-down', fCheck: 'checkbox-checked', fLink: 'people-link', expand: 'arrow-expand', function: 'math-formula', form: 'form',
   brain: 'brain-circuit', bookOpen: 'book-open', ribbon: 'ribbon',
 }
 

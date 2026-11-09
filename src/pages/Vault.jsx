@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Icon from '../icons'
 
 import { useStore } from '../store'
-import { Empty, Logo, Modal, Select } from '../components/ui'
+import { Empty, Logo, Modal, Select, SettingsSection } from '../components/ui'
 import { Files } from './Files'
 import KnowledgeBase from '../components/KnowledgeBase'
 import KnowledgeDocs from '../components/KnowledgeDocs'
@@ -62,7 +62,7 @@ export function Memory() {
   const list = bySrc.filter(x => x.tab === kind && (!t || x.text.toLowerCase().includes(t)))
   return (
     <div className="stack16">
-      <section className="card">
+      <SettingsSection id="set-mem" title="What Raya remembers" why="Learned from your email, calendar, CRM and chats. Confirm what is right, fix or forget the rest.">
         <div className="knowledge-base-tools">
           <Select prefix="Show" aria-label="Show" value={kind} onChange={e => setKind(e.target.value)}>
             {VAULT_TABS.map(([id, label]) => <option key={id} value={id}>{`${label} (${bySrc.filter(x => x.tab === id).length})`}</option>)}
@@ -77,7 +77,7 @@ export function Memory() {
             : t ? <Empty icon="search" title="No match" />
             : <Empty icon="bookOpen" title="Nothing here yet" />}
         </div>
-      </section>
+      </SettingsSection>
       <Sources />
     </div>
   )
@@ -144,8 +144,7 @@ function Sources() {
   }
   const forget = () => { const x = ask; setAsk(null); dispatch({ type: 'memSource', source: x, forget: true }); notify(`Raya forgot everything from ${sourceName(state, x)}`) }
   return (
-    <section className="card">
-      <h4 className="sub">Sources</h4>
+    <SettingsSection id="set-mem-src" title="Sources" why="Where Raya learned these. Forget everything from 1 source at once; the app stays connected.">
       {list.map(x => (
         <div key={x} className="tr vault-src row gap12 wrap">
           <SourceMark state={state} src={x} />
@@ -159,6 +158,6 @@ function Sources() {
         <p>Deletes {sourceCount(state, ask)} {sourceCount(state, ask) === 1 ? 'item' : 'items'} Raya learned from {sourceName(state, ask)}.</p>
         <p className="muted mt8">{ask === 'you' ? 'Your settings stay. Raya stops listing them here.' : `${sourceName(state, ask)} stays connected. Disconnect it in Connections to stop reading.`}</p>
       </Modal>}
-    </section>
+    </SettingsSection>
   )
 }

@@ -6,6 +6,7 @@ import { COMMANDS } from '../assist'
 // The composer's + menu (Proposed, 18 Oct 2026, QcB8AyMTFzg @ 12.75s): Add files, Saved prompts, Skills.
 import { FileChips, PlusMenu } from './ComposerPlus'
 import { MAX_FILES, fileMeta, readUpload } from '../uploads'
+import { fmtMoneyShort } from '../locale'
 
 function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
 
@@ -20,7 +21,8 @@ export function useFootSpace(ref, onResize) {
     let h = 0
     // --foot-top: from the bottom of the window to the composer area's top edge, for toasts (the app shell may inset the chat).
     const set = () => {
-      const b = el.getBoundingClientRect(), k = Math.ceil(b.height)
+      // Rounded up to the 4px grid: space laid out from it (the thread's bottom padding) stays on the grid.
+      const b = el.getBoundingClientRect(), k = Math.ceil(b.height / 4) * 4
       root.style.setProperty('--foot-top', Math.ceil(window.innerHeight - b.top) + 'px')
       if (k === h) return
       const old = h; h = k; root.style.setProperty('--foot-h', k + 'px'); cb.current?.(old, k)
@@ -133,25 +135,29 @@ const optionsOf = children => {
   walk(children)
   return out
 }
-export function Select({ value, onChange, children, className = '', disabled, title, prefix, align = 'left', id, ...rest }) {
+// placeholder (7 Nov 2026): with no value the trigger shows it in the placeholder colour, and it is not a pickable row in the menu.
+export function Select({ value, onChange, children, className = '', disabled, title, prefix, align = 'left', id, placeholder, defaultOpen, onClose, ...rest }) {
   const opts = optionsOf(children)
-  const cur = opts.find(o => o.value === String(value ?? '')) || opts[0]
+  const cur = opts.find(o => o.value === String(value ?? '')) || (placeholder ? null : opts[0])
   const label = rest['aria-label']
   const width = Math.min(320, Math.max(180, ...opts.map(o => o.label.length * 8 + 56)))
   const pick = v => { if (v === cur?.value) return; onChange?.({ target: { value: v }, currentTarget: { value: v } }) }
   return (
-    <Menu align={align} width={width} fit items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, onClick: o.disabled ? undefined : () => pick(o.value) }))}
+    <Menu align={align} width={width} fit defaultOpen={defaultOpen} onClose={onClose} items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, onClick: o.disabled ? undefined : () => pick(o.value) }))}
       trigger={({ open, toggle }) => (
-        <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || ''}` : undefined}
+        <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || placeholder || ''}` : undefined}
           title={title} disabled={disabled} onClick={toggle} onKeyDown={e => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) { e.preventDefault(); toggle() } }}>
-          {prefix && <span className="select-preformatted">{prefix}</span>}<span className="select-value">{cur?.label || 'Select'}</span><Icon name="chev" />
+          {prefix && <span className="select-preformatted">{prefix}</span>}<span className={'select-value' + (cur && cur.value !== '' ? '' : ' is-placeholder')}>{cur?.label || placeholder || 'Select'}</span><Icon name="chev" />
         </button>
       )} />
   )
 }
 
-export function Menu({ trigger, items, align = 'left', width = 220, head, fit }) {
-  const [open, setOpen] = useState(false)
+// defaultOpen: open on mount (a cell editor). onClose: called each time the menu closes, after any pick (8 Nov 2026, CrmField).
+export function Menu({ trigger, items, align = 'left', width = 220, head, fit, defaultOpen, onClose }) {
+  const [open, setOpen] = useState(!!defaultOpen)
+  const wasOpen = useRef(open)
+  useEffect(() => { if (wasOpen.current && !open) onClose?.(); wasOpen.current = open }, [open])
   const [pos, setPos] = useState(null)
   const ref = useRef(), box = useRef()
   const opts = () => [...(box.current?.querySelectorAll('.menu-item') || [])]
@@ -194,8 +200,7 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit })
     <span className={'menu-wrap' + (open ? ' open' : '')} ref={ref}>
       {trigger({ open, toggle: () => setOpen(o => !o) })}
       {open && createPortal(
-        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={box} onKeyDown={onKey}
-          style={pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }}>
+        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
           {head && <div className="menu-head row gap8">{head}</div>}
           {/* { heading }: a small group label, not a button (the keyboard skips it). */}
           {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
@@ -219,11 +224,14 @@ export function MoreMenu({ items, label = 'More actions', align = 'right', width
       onClick={e => { e.stopPropagation(); onOpen?.(); toggle() }} onKeyDown={e => e.stopPropagation()}><Icon name="dotsH" /></button>)} />
 }
 
-export function Tabs({ tabs, value, onChange, className = '' }) {
+/* Section tabs (8 Nov 2026, Mothi: the record tabs' look everywhere): 'line' by default, capitals on a rule with a green underline
+   when selected. 'pill' only for a small switch inside a section (a code sample's language). Filters are not tabs: they are a
+   segmented control or views. count 0 shows no count. */
+export function Tabs({ tabs, value, onChange, className = '', variant = 'line', label }) {
   return (
-    <div className={'tabs ' + className} role="tablist">
+    <div className={'tabs ' + (variant === 'line' ? 'tabs-line ' : '') + className} role="tablist" aria-label={label}>
       {tabs.map(t => { const id = t.id ?? t, label = t.label ?? t; return (
-        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{label}{t.count != null && <span className="tab-count">{t.count}</span>}</button>
+        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
       ) })}
     </div>
   )
@@ -263,6 +271,116 @@ export function Rich({ text }) {
 
 /* Empty state (18 Oct 2026, design talks): a ghosted preview of what will appear, 1 line, then the action. body is kept for callers
    but not shown: the preview and the button carry it. Pass body only when it is state the user must read (show: true). */
+/* Runtime numbers for CSS (8 Nov 2026, Mothi: "zero inline style"). A few values only exist at run time: a menu's position, a
+   calendar event's minutes, a table's column widths. Components never write style props; they pass those numbers here, and this
+   callback ref sets them as CSS variables on the element. Every look (colour, size, spacing) stays in the stylesheets. With a
+   second ref, both are set. Usage: <div ref={cssVars({ '--menu-top': 120 + 'px' })} /> */
+export function cssVars(vars, also) {
+  return el => {
+    if (also) { if (typeof also === 'function') also(el); else also.current = el }
+    if (!el) return
+    // Clear what the last call set and this one does not (a popover that flips from --popover-top to --popover-bottom).
+    for (const k of el.__cssVarKeys || []) if (!vars || !(k in vars)) el.style.removeProperty(k)
+    el.__cssVarKeys = vars ? Object.keys(vars) : []
+    for (const k in vars || {}) el.style.setProperty(k, String(vars[k]))
+  }
+}
+
+/* Settings section (8 Nov 2026, UX from AutoSend's project settings; Raya's own type and colours). A header with the section's name,
+   1 line on why it matters or what it does, and its own action on the right; the body below holds its fields. The header sits on the
+   subtle fill and the body on the surface, so a change of fill marks the edge, not a line. tone="danger": the last section on a page,
+   for actions that cannot be undone. A section with no children is 1 action (Download my data). */
+export function SettingsSection({ id, title, why, action, tone, children }) {
+  return (
+    <section className={'set-block' + (tone === 'danger' ? ' danger' : '') + (children ? '' : ' head-only')} aria-labelledby={id}>
+      <header className="set-block-head">
+        <div className="set-block-text"><h2 id={id} className="set-block-title">{title}</h2>{why && <p className="set-block-why">{why}</p>}</div>
+        {action && <div className="set-block-action">{action}</div>}
+      </header>
+      {children && <div className="set-block-body">{children}</div>}
+    </section>
+  )
+}
+/* Save for 1 section: a plain button until the section has unsaved changes, then the green primary (1 primary per view stays true
+   at rest). Discard appears beside it while there is something to discard. */
+export function SectionSave({ dirty, ok = true, onSave, onDiscard, label = 'Save' }) {
+  return <span className="row gap8">{dirty && onDiscard && <button className="btn sm" onClick={onDiscard}>Discard</button>}<button className={'btn sm' + (dirty ? ' primary' : '')} disabled={!dirty || !ok} onClick={onSave}>{label}</button></span>
+}
+/* A read-only value people paste elsewhere (an ID), with a Copy button. The field looks disabled because it cannot be edited. */
+export function CopyField({ label, hint, value, notify }) {
+  const copy = () => { try { navigator.clipboard?.writeText(value)?.catch?.(() => {}) } catch { /* clipboard blocked: the value stays selectable */ } notify?.(`${label} copied`) }
+  return (
+    <div className="set-field copy-field">
+      <b>{label}</b>{hint && <small className="muted">{hint}</small>}
+      <span className="set-input copy-field-box"><span className="copy-field-value" aria-label={label}>{value}</span><button className="icon-button" aria-label={`Copy ${label}`} title="Copy" onClick={copy}><Icon name="copy" /></button></span>
+    </div>
+  )
+}
+
+/* Segmented control (8 Nov 2026): the 1 component for 2 to 5 options that switch a view, filter or setting (External only or All,
+   Table or Board, Monthly or Yearly). Not for page sections: those are Tabs. Every hand-written .seg moved here.
+   opts: [{ id, label, icon?, count?, off? }] (off: why it cannot be picked, shown as its tooltip).
+   mode: 'radio' (default; a choice), 'pressed' (toggle buttons), 'tabs' (it switches panels, as on sign in). size: 'sm' for tight rows. */
+export function Segmented({ value, onChange, opts, label, labelledBy, id, mode = 'radio', size, className = '' }) {
+  const group = mode === 'tabs' ? 'tablist' : mode === 'pressed' ? 'group' : 'radiogroup'
+  const on = o => value === o.id
+  const aria = o => mode === 'tabs' ? { role: 'tab', 'aria-selected': on(o) } : mode === 'pressed' ? { 'aria-pressed': on(o) } : { role: 'radio', 'aria-checked': on(o) }
+  return (
+    <div id={id} className={'seg' + (size ? ' ' + size : '') + (className ? ' ' + className : '')} role={group} aria-label={label} aria-labelledby={labelledBy}>
+      {opts.map(o => <button key={String(o.id)} type="button" {...aria(o)} disabled={!!o.off} title={o.off || undefined}
+        className={on(o) ? 'on' : ''} onClick={() => !on(o) && onChange(o.id)}>{o.icon && <Icon name={o.icon} />}{o.label}{o.count != null && <span className="tab-count">{o.count}</span>}</button>)}
+    </div>
+  )
+}
+
+/* Section label (8 Nov 2026, UX from AutoSend's dashboard; Raya's own type and colours): an icon, the section's name and its count,
+   then a hairline to the right edge, so the label reads as the start of a section without a box around it. as: the heading level. */
+/* Pills (9 Nov 2026, styles/pill.css, after Peerlist's skills picker). A picked value with an x, a suggestion with a green +, and the
+   picker: picked pills plus a box to type a new one (Enter or a comma adds it), the limit on the right. logo: a brand mark, 20px.
+   Used for a region's places (Settings > Workspace). */
+function Pill({ label, logo, onRemove, onAdd }) {
+  if (onAdd) return <button type="button" className="pill add" aria-label={`Add ${label}`} onClick={onAdd}>{logo && <img className="pill-logo" src={logo} alt="" />}<span className="truncate">{label}</span><span className="pill-plus" aria-hidden="true"><Icon name="plus" /></span></button>
+  return <span className="pill">{logo && <img className="pill-logo" src={logo} alt="" />}<span className="truncate">{label}</span>{onRemove && <button type="button" className="pill-x" aria-label={`Remove ${label}`} onClick={onRemove}><Icon name="x" /></button>}</span>
+}
+export function PillPicker({ label, values, onChange, limit, placeholder, suggest = [], disabled }) {
+  const [text, setText] = useState(''), [active, setActive] = useState(false)
+  const full = limit && values.length >= limit
+  const add = v => { const t = String(v).trim(); if (!t || full || values.some(x => x.toLowerCase() === t.toLowerCase())) return; onChange([...values, t]); setText('') }
+  const left = suggest.filter(s => !values.some(x => x.toLowerCase() === s.toLowerCase())).slice(0, 8)
+  return (
+    // Suggestions show while you work in this picker, so a page of pickers does not repeat them under each one.
+    <div className="pill-field" onFocus={() => setActive(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setActive(false) }}>
+      {label && <div className="pill-field-head"><label>{label}</label>{limit && <span className="pill-field-limit">Up to {limit}</span>}</div>}
+      <div className="pill-picker">
+        {values.map(v => <Pill key={v} label={v} onRemove={disabled ? undefined : () => onChange(values.filter(x => x !== v))} />)}
+        {!disabled && !full && <input aria-label={label ? `Add to ${label}` : 'Add'} placeholder={values.length ? '' : placeholder} value={text} onChange={e => setText(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(text) } else if (e.key === 'Backspace' && !text && values.length) onChange(values.slice(0, -1)) }} onBlur={() => add(text)} />}
+      </div>
+      {!disabled && active && left.length > 0 && <div className="pill-suggest"><span>Suggested</span><div className="pill-row">{left.map(s => <Pill key={s} label={s} onAdd={() => add(s)} />)}</div></div>}
+    </div>
+  )
+}
+
+export function SectionLabel({ icon, title, count, id, as: H = 'h2', action }) {
+  return (
+    <div className="section-label">
+      <H id={id} className="section-label-title">{icon && <Icon name={icon} />}{title}{count != null && <span className="section-label-count">{count}</span>}</H>
+      <span className="section-label-rule" aria-hidden="true" />
+      {action}
+    </div>
+  )
+}
+
+/* Empty table body (8 Nov 2026, UX from AutoSend's Suppressions): the header row stays, so you still see what the table holds, and
+   the body says why it is empty and what will appear. 1 row spanning every column. */
+export function TableEmpty({ cols, icon = 'search', title, body, children }) {
+  return (
+    <tr className="table-empty-row"><td colSpan={cols}>
+      <div className="table-empty"><span className="table-empty-icon"><Icon name={icon} /></span><p className="table-empty-title">{title}</p>{body && <p className="table-empty-body">{body}</p>}{children && <div className="row gap8 center">{children}</div>}</div>
+    </td></tr>
+  )
+}
+
 export function Empty({ icon = 'spark', title, body, show, children }) {
   return (
     <div className="empty">
@@ -377,12 +495,12 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
         {cmds.map((c, i) => <button key={c[0]} type="button" role="option" aria-selected={i === hi} className={'cmd-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => pick(c)}><b>{c[0]}{c[2] ? ' <app>' : ''}</b><span className="muted">{c[1]}</span></button>)}
         <small className="faint cmd-foot">Works in any chat. Nothing goes without a confirm.</small>
       </div>}
-      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Accounts, people and teammates">
+      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Accounts, people and agents">
         {picks.map((m, i) => <button key={m.kind + m.id} type="button" role="option" aria-selected={i === hi} className={'cmd-item at-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => mention(m)}>
           {m.face || <span className="at-icon"><Icon name={m.kind === 'account' ? 'accounts' : m.kind === 'file' ? 'file' : 'user'} /></span>}<b className="truncate">{m.label}</b><span className="muted truncate">{m.sub}</span></button>)}
         <small className="faint cmd-foot">Up and down to move, Enter to add.</small>
       </div>}
-      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No account, person or teammate starts with “{at[1]}”.</small></div>}
+      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No account, person or agent starts with “{at[1]}”.</small></div>}
       {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
       <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
       <div className="row composer-bar">
@@ -433,7 +551,8 @@ export function Choices({ question, note, options, picked, onSubmit, onDismiss, 
   )
 }
 
-export const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+export const money = fmtMoneyShort
 
 /* Meter (23 Oct 2026): the 1 bar for an amount of a whole (styles/meter.css). A native <progress>, so no inline style.
    label names it for screen readers; a meter whose number is printed beside it passes no label and is hidden from them.

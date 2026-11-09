@@ -1,32 +1,32 @@
 /* Approval card (components/ApprovalCard.jsx, after Claude Duet). Tokens only. 16/24 title, 14/20 body, 12/16 meta, 32px actions (the system control height). */
-.approval-card { display: flex; flex-direction: column; gap: 12px; max-width: 560px; padding: 16px; border-radius: 16px; background: var(--bg-surface);
+.approval-card { display: flex; flex-direction: column; gap: var(--s-3); max-width: var(--s-140); padding: var(--s-4); border-radius: var(--radius-12); background: var(--bg-surface);
   box-shadow: 0 0 0 1px var(--border-default), var(--shadow-1) }
-.approval-card + .approval-card { margin-top: 8px }
-.approval-card-heading { display: flex; align-items: flex-start; gap: 12px; min-width: 0 }
-.approval-card-lead { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--bg-subtle); color: var(--icon-default); --icon-size: var(--icon-md) }
+.approval-card + .approval-card { margin-top: var(--s-2) }
+.approval-card-heading { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0 }
+.approval-card-lead { flex: none; display: grid; place-items: center; width: var(--s-8); height: var(--s-8); border-radius: var(--radius-12); background: var(--bg-subtle); color: var(--text-muted); --icon-size: var(--icon-md) }
 .approval-card-what { flex: 1; min-width: 0; display: flex; flex-direction: column }
-.approval-card-title { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-default); overflow-wrap: anywhere }
-.approval-card-subtitle { font-size: 14px; line-height: 20px; color: var(--text-muted); --fw-b: 600 }
-.approval-card-meta { flex: none; font-size: 12px; line-height: 16px; color: var(--text-muted); white-space: nowrap; padding-top: 4px }
-.approval-card-warn { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--warning-bg-subtle); color: var(--warning-text-on-subtle);
-  font-size: 14px; line-height: 20px; --icon-size: var(--icon-sm) }
-.approval-card-warn .icon-glyph { color: var(--warning-icon); margin-top: 3px }
-.approval-card-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--bg-subtle);
-  text-align: left; font-size: 14px; line-height: 20px; color: var(--text-default); --icon-size: var(--icon-md); --fw-b: 600 }
-.approval-card-row:hover { background: var(--bg-pressed) }
-.approval-card-row .icon-glyph { color: var(--icon-default); transition: transform .15s } .approval-card-row .icon-glyph.flip { transform: rotate(180deg) }
-.approval-card-detail { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--text-secondary) }
-.approval-card-actions { display: flex; flex-direction: column; gap: 8px }
+.approval-card-title { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--text-default); overflow-wrap: anywhere }
+.approval-card-subtitle { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-muted); --fw-b: 600 }
+.approval-card-meta { flex: none; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); white-space: nowrap; padding-top: var(--s-1) }
+.approval-card-warn { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--warning-bg-subtle); color: var(--warning-text);
+  font-size: var(--fs-body); line-height: var(--lh-body); --icon-size: var(--icon-sm) }
+.approval-card-warn .icon-glyph { color: var(--warning-solid); margin-top: var(--s-1) }
+.approval-card-row { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--s-10); padding: 0 var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle);
+  text-align: left; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default); --icon-size: var(--icon-md); --fw-b: 600 }
+.approval-card-row:hover { background: var(--bg-selected) }
+.approval-card-row .icon-glyph { color: var(--text-muted); transition: transform .15s } .approval-card-row .icon-glyph.flip { transform: rotate(180deg) }
+.approval-card-detail { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--s-1); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.approval-card-actions { display: flex; flex-direction: column; gap: var(--s-2) }
 .approval-card-actions .btn { width: 100%; justify-content: center }
-.approval-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px; line-height: 20px }
-.approval-card-links .link-button { min-height: 32px; display: inline-flex; align-items: center; gap: 4px; --icon-size: var(--icon-sm) }
+.approval-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); font-size: var(--fs-body); line-height: var(--lh-body) }
+.approval-card-links .link-button { min-height: var(--s-8); display: inline-flex; align-items: center; gap: var(--s-1); --icon-size: var(--icon-sm) }
 
 /* Decided: 1 line with a badge. */
-.approval-card.decided { gap: 8px; padding: 12px 16px }
-.approval-card.decided .approval-card-title { font-size: 14px; line-height: 20px }
-.approval-card-badge { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 9999px; font-size: 12px; line-height: 16px;
+.approval-card.decided { gap: var(--s-2); padding: var(--s-3) var(--s-4) }
+.approval-card.decided .approval-card-title { font-size: var(--fs-body); line-height: var(--lh-body) }
+.approval-card-badge { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); font-size: var(--fs-caption); line-height: var(--lh-caption);
   white-space: nowrap; --icon-size: var(--icon-xs); --fw-b: 500 }
-.approval-card-badge.done { background: var(--success-badge-bg); color: var(--success-badge-text) }
-.approval-card-badge.later { background: var(--bg-muted); color: var(--text-muted-on-muted) }
-.approval-card-badge.held { background: var(--warning-badge-bg); color: var(--warning-badge-text) }
+.approval-card-badge.done { background: var(--primary-bg); color: var(--primary-text-strong) }
+.approval-card-badge.later { background: var(--gray-100); color: var(--text-muted-on-muted) }
+.approval-card-badge.held { background: var(--warning-bg); color: var(--warning-text-strong) }
 @media (prefers-reduced-motion: reduce) { .approval-card-row .icon-glyph { transition: none } }

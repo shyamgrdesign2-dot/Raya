@@ -55,7 +55,7 @@ export function TurnOnConfirm({ name, mate, autoOn, outreach = true, people = []
           <p className="small muted">Nothing is sent, written or charged. {starts} of {accountIds.length} would start now, using {fmtCredits(starts * RUN_COST)} {starts * RUN_COST === 1 ? 'credit' : 'credits'}.{starts < accountIds.length ? ` ${accountIds.length - starts} would wait for you.` : ''}</p>
           <ul className="turn-on-dry-list">{firstMoves.map(m => <li key={m.id} className="row top gap8"><Icon name={m.ok ? 'checkCircle' : 'info'} className={m.ok ? 'ok' : 'turn-on-dry-wait'} /><span className="grow min-width-0"><b className="small">{accountName(m.id)}</b><small className="block">{m.text}</small></span></li>)}</ul>
         </section>}
-        <section aria-label="What the teammate decides">
+        <section aria-label="What the agent decides">
           <h4 className="turn-on-heading">What {who} decides</h4>
           <p className="small">{outreach
             ? `${who} plans each person's next move from their replies, meetings and signals, and tells you why. A reply or "not now" changes the plan.`
@@ -69,7 +69,7 @@ export function TurnOnConfirm({ name, mate, autoOn, outreach = true, people = []
         </section>
         <section aria-label="What it costs">
           <h4 className="turn-on-heading">What it costs</h4>
-          <p className="small">At most {fmtCredits(ceiling)} credits: {RUN_COST} per teammate run, up to {RUNS_PER_ACCOUNT} runs per account before {who} asks you. You have {fmtCredits(have)}.{have < ceiling ? ' That is less than the most it could use, so it may stop early. Top up in Credits and billing.' : ''}</p>
+          <p className="small">At most {fmtCredits(ceiling)} credits: {RUN_COST} per agent run, up to {RUNS_PER_ACCOUNT} runs per account before {who} asks you. You have {fmtCredits(have)}.{have < ceiling ? ' That is less than the most it could use, so it may stop early. Top up in Credits and billing.' : ''}</p>
         </section>
         <section aria-label="Limits">
           <h4 className="turn-on-heading">Limits {who} cannot change</h4>

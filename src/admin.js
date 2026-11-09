@@ -32,8 +32,8 @@ export const RAYA_STAGES = [...STAGES, CLOSED_WON, CLOSED_LOST]
 /* ---------- Roles ---------- */
 export const ROLES = [
   { id: 'admin', label: 'Admin', desc: 'Connects Salesforce, sets the rules.' },
-  { id: 'manager', label: 'Manager', desc: 'Approves team updates, hires shared teammates.' },
-  { id: 'member', label: 'Member', desc: 'Hires own teammates, approves own drafts.' },
+  { id: 'manager', label: 'Manager', desc: 'Approves team updates, hires shared agents.' },
+  { id: 'member', label: 'Member', desc: 'Hires own agents, approves own drafts.' },
 ]
 export const ROLE_LABEL = Object.fromEntries(ROLES.map(r => [r.id, r.label]))
 const RANK = { member: 1, manager: 2, admin: 3 }

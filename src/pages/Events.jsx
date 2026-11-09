@@ -2,14 +2,16 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
 import { PageHead } from '../components/PageHead'
-import { Menu, Meter, Modal, Tabs } from '../components/ui'
+import DataTable from '../components/DataTable'
+import { Menu, Meter, Modal, Select, SectionLabel, Tabs, Segmented } from '../components/ui'
 import { openApprovals } from '../components/ReviewTable'
 import { recordPath } from '../components/Suggestion'
 import { newId } from '../data/crmViews'
 import { parseCsv } from '../contactImport'
-import { BADGE_SCANNERS, CALL_AFTER_DAYS, FOLLOWUP_STEPS, WINDOW_DAYS, channelFor, warmPath, INVITE_STEPS, LEAD_FIELDS, REGION, SAMPLE_EXPORT, SCANNERS, SEED_BOOTH_LEADS, boothLeadsOf, callDue, daysTo, eventOf, eventsOf, fill,
-  guessLeadField, inviteList, leadState, matchLead, phaseOf, rankLeads, regionOf, results, sentAtOf } from '../data/events'
+import { BADGE_SCANNERS, CALL_AFTER_DAYS, FOLLOWUP_STEPS, WINDOW_DAYS, channelFor, warmPath, INVITE_STEPS, LEAD_FIELDS, SAMPLE_EXPORT, SCANNERS, SEED_BOOTH_LEADS, boothLeadsOf, callDue, daysTo, eventOf, eventsOf, fill,
+  guessLeadField, inviteList, leadState, matchLead, phaseOf, rankLeads, results, sentAtOf } from '../data/events'
 import '../styles/events.css'
+import { currencyCode, fmtMoney, regionFor, regionsOf } from '../locale'
 
 /* Events, the whole lifecycle (25 Oct 2026; roadmap 1, 2, 5 to 9, 11, 12; docs/clarify-ux-by-roadmap.md M4).
    #/events lists them with what each returned. #/events/<id>?tab= is 1 event:
@@ -18,11 +20,26 @@ import '../styles/events.css'
    the booth note, the call queue) and results (replies, meetings, pipeline) after it. Every email is a draft that waits in Approvals.
    Clarify has no event object; the ranked tables and the step editor copy its Lead Finder and Campaign editor. */
 
-const usd = n => '$' + Number(n || 0).toLocaleString('en-US')
+const usd = fmtMoney // workspace currency (locale.js)
 const day = ymd => new Date(ymd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 const short = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const draftsFor = (state, id, origin) => (state.drafts || []).filter(d => d.origin === origin && d.eventId === id)
-const PHASE = { before: 'Upcoming', at: 'On now', after: 'Done' }
+// The events list uses the shared DataTable, as Opportunities does: sortable columns, Fields, density and paging (Nov 2026).
+const EVENT_FIRST = go => ({ k: 'name', label: 'Event', icon: 'calendar', sort: e => e.name, cell: e => <button className="link-button events-name" onClick={() => go('/events/' + e.id)}><b className="truncate">{e.name}</b></button> })
+const EVENT_COLUMNS = go => [
+  // The group says Upcoming or Done (9 Nov 2026), so the cell says how far off: "In 18 days", "12 days ago"; On now keeps its chip.
+  { k: 'when', label: 'When', icon: 'calendar', w: 232, sort: e => e.date, cell: e => <span className="events-when">{phaseOf(e) === 'at' ? <span className="chip events-phase at">On now</span> : <span>{phaseWords(e)}</span>}<span className="crm-meta">{day(e.date)}</span></span>, csv: e => `${phaseWords(e)} ${day(e.date)}` },
+  { k: 'city', label: 'City', icon: 'pin', w: 200, sort: e => e.city, cell: e => e.city },
+  { k: 'leads', label: 'Booth leads', icon: 'people', w: 112, num: true, sort: e => e._r.leads, cell: e => e._r.leads || '–' },
+  { k: 'followed', label: 'Followed up', icon: 'send', w: 120, num: true, sort: e => e._r.followed, cell: e => e._r.leads ? `${e._r.followed} of ${e._r.leads}` : '–' },
+  { k: 'meetings', label: 'Meetings', icon: 'calendar', w: 104, num: true, sort: e => e._r.meetings, cell: e => e._r.meetings || '–' },
+  { k: 'pipeline', label: 'Pipeline', icon: 'amount', w: 120, num: true, sort: e => e._r.pipeline, cell: e => e._r.pipeline ? usd(e._r.pipeline) : '–', foot: rs => 'Sum ' + usd(rs.reduce((t, e) => t + e._r.pipeline, 0)) },
+  { k: 'cost', label: 'Cost', icon: 'amount', w: 128, num: true, sort: e => e.cost, cell: e => usd(e.cost), foot: rs => 'Sum ' + usd(rs.reduce((t, e) => t + (e.cost || 0), 0)) },
+  { k: 'next', label: 'Next step', icon: 'arrowR', w: 200, cell: e => { const [label, t] = e._next; return <button className="link-button" onClick={() => go(`/events/${e.id}${t === 'overview' ? '' : '?tab=' + t}`)}>{label}</button> } },
+]
+const EVENT_DEFAULT_COLS = ['when', 'city', 'leads', 'followed', 'meetings', 'pipeline', 'cost', 'next']
+// Before an event there are no results yet, so Upcoming leads with where, what it costs and the next step (Fields adds the rest).
+const UPCOMING_DEFAULT_COLS = ['when', 'city', 'cost', 'next']
 const STATE_LABEL = { new: 'Not contacted', waiting: 'Waiting for approval', sent: 'Follow-up sent', replied: 'Replied', meeting: 'Meeting booked', closed: 'Not interested' }
 const MATCH_LABEL = { person: 'In Raya', account: 'Account in Raya', new: 'New' }
 // The next step for an event, from the stage the calendar is in. The list and the overview both lead with it.
@@ -54,24 +71,28 @@ export function Events({ id, tab }) {
 function EventList() {
   const { state, go } = useStore()
   const [adding, setAdding] = useState(false)
-  const list = [...eventsOf(state)].sort((a, b) => (phaseOf(a) === 'after') - (phaseOf(b) === 'after') || (phaseOf(a) === 'after' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)))
+  // 2 groups (9 Nov 2026, Mothi): Upcoming (on now first, then soonest) to plan, Done (newest first) to count what each returned.
+  const all = eventsOf(state).map(e => ({ ...e, _r: results(state, e), _next: nextStep(state, e) }))
+  const upcoming = all.filter(e => phaseOf(e) !== 'after').sort((a, b) => (phaseOf(b) === 'at') - (phaseOf(a) === 'at') || a.date.localeCompare(b.date))
+  const done = all.filter(e => phaseOf(e) === 'after').sort((a, b) => b.date.localeCompare(a.date))
   return (
     <>
       <PageHead hero title="Events" desc="Every show, from who to invite to what it returned.">
         <button className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" />New event</button>
       </PageHead>
-      <div className="crm-body">
-        <table className="autofill-table events-table">
-          <thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">City</th><th scope="col">Booth leads</th><th scope="col">Followed up</th><th scope="col">Meetings</th><th scope="col">Pipeline</th><th scope="col">Cost</th><th scope="col">Next step</th></tr></thead>
-          <tbody>{list.map(e => { const r = results(state, e); return (
-            <tr key={e.id}>
-              <td><button className="link-button events-name" onClick={() => go('/events/' + e.id)}><Icon name="calendar" />{e.name}</button></td>
-              <td><span className={'chip events-phase ' + phaseOf(e)}>{PHASE[phaseOf(e)]}</span> <span className="crm-meta">{day(e.date)}</span></td>
-              <td>{e.city}</td><td>{r.leads || '–'}</td><td>{r.leads ? `${r.followed} of ${r.leads}` : '–'}</td><td>{r.meetings || '–'}</td>
-              <td>{r.pipeline ? usd(r.pipeline) : '–'}</td><td>{usd(e.cost)}</td>
-              <td>{(([label, t]) => <button className="link-button" onClick={() => go(`/events/${e.id}${t === 'overview' ? '' : '?tab=' + t}`)}>{label}</button>)(nextStep(state, e))}</td>
-            </tr>) })}</tbody>
-        </table>
+      <div className="page-body">
+        <section className="events-group" aria-label="Upcoming events">
+          {!upcoming.length && <SectionLabel icon="calendar" title="Upcoming" />}
+          {upcoming.length ? <DataTable id="events-upcoming" rows={upcoming} first={EVENT_FIRST(go)} columns={EVENT_COLUMNS(go)} defaultCols={UPCOMING_DEFAULT_COLS}
+            onRow={e => go('/events/' + e.id)} exportName="events-upcoming" empty="No upcoming events." noCount footText="Total" toolbar={<SectionLabel icon="calendar" title="Upcoming" count={upcoming.length} />} />
+            : <p className="crm-meta">No upcoming events. <button className="link-button" onClick={() => setAdding(true)}>Add 1</button></p>}
+        </section>
+        <section className="events-group" aria-label="Done events">
+          {!done.length && <SectionLabel icon="checkCircle" title="Done" />}
+          {done.length ? <DataTable id="events-done" rows={done} first={EVENT_FIRST(go)} columns={EVENT_COLUMNS(go)} defaultCols={EVENT_DEFAULT_COLS}
+            onRow={e => go('/events/' + e.id)} exportName="events-done" empty="No events done yet." noCount footText="Total" toolbar={<SectionLabel icon="checkCircle" title="Done" count={done.length} />} />
+            : <p className="crm-meta">No events done yet. Results show here after each one.</p>}
+        </section>
       </div>
       {adding && <EventModal onClose={() => setAdding(false)} />}
     </>
@@ -80,10 +101,11 @@ function EventList() {
 
 // New event and Edit details: the record's fields. Region comes from the city when Raya knows it, so the invite list can find people.
 function EventModal({ e, onClose }) {
-  const { go, notify } = useStore()
+  const { state, go, notify } = useStore()
   const { setEvents } = useEventWrites()
   const [f, setF] = useState(() => e ? { ...e } : { name: '', city: '', region: '', date: '', days: 1, cost: '', booth: '', boothNo: '', audience: '', goal: '' })
-  const up = (k, v) => setF(x => ({ ...x, [k]: v, ...(k === 'city' && regionOf(v) ? { region: regionOf(v) } : {}) }))
+  // The region follows the city when the workspace lists that place (Settings > Workspace, 9 Nov 2026).
+  const up = (k, v) => setF(x => ({ ...x, [k]: v, ...(k === 'city' && regionFor(state, v) ? { region: regionFor(state, v) } : {}) }))
   const ok = f.name.trim() && f.city.trim() && f.date
   const save = () => {
     const rec = { ...f, name: f.name.trim(), city: f.city.trim(), days: Math.max(1, Number(f.days) || 1), cost: Number(String(f.cost).replace(/\D/g, '')) || 0 }
@@ -97,19 +119,19 @@ function EventModal({ e, onClose }) {
       <div className="events-form">
         {field('name', 'Name', { autoFocus: true, placeholder: 'RevOps Summit Chicago' })}
         <div className="events-form-two">
-          {field('city', 'City', { placeholder: 'Chicago, Illinois' })}
-          <label className="events-field"><span>Region</span><select className="input select" value={f.region} onChange={ev => up('region', ev.target.value)}><option value="">Pick a region</option>{Object.keys(REGION).map(r => <option key={r}>{r}</option>)}</select></label>
+          {field('city', 'City', { placeholder: 'City' })}
+          <label className="events-field"><span>Region</span><Select className="input select" aria-label="Region" placeholder="Pick a region" value={f.region} onChange={ev => up('region', ev.target.value)}>{regionsOf(state).map(r => <option key={r.name}>{r.name}</option>)}</Select></label>
         </div>
         <div className="events-form-two">
-          {field('date', 'First day', { type: 'date' })}
+          {field('date', 'First day', { type: 'date', className: 'input' + (f.date ? '' : ' is-empty') })}
           {field('days', 'Days', { type: 'number', min: 1 })}
         </div>
         <div className="events-form-two">
-          {field('cost', 'Cost in dollars', { inputMode: 'numeric', placeholder: '12000' })}
+          {field('cost', `Cost (${currencyCode()})`, { inputMode: 'numeric', placeholder: '12000' })}
           {field('boothNo', 'Booth', { placeholder: 'B14' })}
         </div>
         {field('booth', 'Booth team', { placeholder: 'Ben, Alex Morgan' })}
-        {field('audience', 'Audience')}
+        {field('audience', 'Audience', { placeholder: 'RevOps leads and CRM admins' })}
         {field('goal', 'Goal', { placeholder: '10 booth meetings' })}
       </div>
     </Modal>
@@ -122,7 +144,7 @@ function EventPage({ id, tab }) {
   const e = eventOf(state, id)
   const [editing, setEditing] = useState(false)
   const invites = useMemo(() => e ? inviteList(state, e) : [], [state.opps, e])
-  if (!e) return <div className="crm-body"><p className="crm-none">This event is not here anymore. <button className="link-button" onClick={() => go('/events')}>Back to Events</button></p></div>
+  if (!e) return <div className="crm-body"><h1 className="record-page-title">Event not found</h1><p className="crm-none">This event is not here anymore. <button className="link-button" onClick={() => go('/events')}>Back to Events</button></p></div>
   const leads = boothLeadsOf(state, id)
   const inviteDrafts = draftsFor(state, id, 'event')
   const due = leads.filter(l => { const d = callDue(state, l); return d && d <= new Date().toISOString() }).length
@@ -174,7 +196,9 @@ function Overview({ e, invites, inviteDrafts, leads, due, setTab }) {
   const p = phaseOf(e), r = results(state, e)
   const sentInv = inviteDrafts.filter(d => d.status === 'sent').length, waitInv = inviteDrafts.filter(d => d.status === 'pending').length
   const notYet = leads.filter(l => leadState(state, l) === 'new').length
-  const ORDER = ['before', 'at', 'after'], past = id => ORDER.indexOf(id) < ORDER.indexOf(p)
+  const ORDER = ['before', 'at', 'after'], past = id => ORDER.indexOf(id) < ORDER.indexOf(p), later = id => ORDER.indexOf(id) > ORDER.indexOf(p)
+  // A stage that has not started shows when it opens, not a row of large zeros (8 Nov 2026, declutter; audit open item 4).
+  const OPENS = { at: 'Opens on the event day.', after: 'Opens after the event.' }
   const stages = [
     { id: 'before', title: 'Before the event', line: 'Fill the booth with people already in your CRM.',
       stats: [[invites.length, 'near the event'], [invites.filter(x => x.score === 'High').length, 'high fit'], [sentInv, 'invites sent'], [waitInv, 'waiting for approval']],
@@ -192,8 +216,8 @@ function Overview({ e, invites, inviteDrafts, leads, due, setTab }) {
         <li key={st.id} className={'events-stage' + (st.id === p ? ' now' : '')} aria-current={st.id === p ? 'step' : undefined}>
           <div className="events-stage-head"><b>{st.title}</b>{st.id === p ? <span className="chip events-phase at">Now</span> : past(st.id) && <span className="chip events-phase after">Done</span>}</div>
           <p>{st.line}</p>
-          <dl className="events-stats">{st.stats.map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
-          {st.action && <button className={'btn' + (st.id === p ? ' primary' : '')} onClick={() => setTab(st.action[1])}>{st.action[0]}</button>}
+          {later(st.id) ? <p className="events-stage-later">{OPENS[st.id]}</p> : <dl className="events-stats">{st.stats.map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{n}</dd></div>)}</dl>}
+          {st.action && !later(st.id) && <button className={'btn' + (st.id === p ? ' primary' : '')} onClick={() => setTab(st.action[1])}>{st.action[0]}</button>}
         </li>))}</ol>
       <button className="events-results-line" onClick={() => setTab('results')}>
         <Icon name="metrics" /><span className="grow">{r.leads ? `${r.replies} ${r.replies === 1 ? 'reply' : 'replies'}, ${r.meetings} ${r.meetings === 1 ? 'meeting' : 'meetings'} and ${usd(r.pipeline)} pipeline so far, on ${usd(e.cost)} spent.` : `Results show here once booth leads are in. Cost so far: ${usd(e.cost)}.`}</span><Icon name="right" />
@@ -293,7 +317,7 @@ function ImportModal({ e, onClose }) {
       {step === 2 && <button className="btn primary" disabled={!fresh.length} onClick={finish}>Add {fresh.length} {fresh.length === 1 ? 'lead' : 'leads'}</button>}</>}>
       <ol className="events-import-steps">{['Source', 'Columns', 'Match'].map((s, i) => <li key={s} className={i === step ? 'now' : i < step ? 'done' : ''}>{i + 1}. {s}</li>)}</ol>
       {step === 0 && <div className="events-form">
-        <label className="events-field"><span>Scanner</span><select className="input select" value={scanner} onChange={ev => setScanner(ev.target.value)}>{SCANNERS.map(s => <option key={s}>{s}</option>)}</select></label>
+        <label className="events-field"><span>Scanner</span><Select className="input select" aria-label="Scanner" value={scanner} onChange={ev => setScanner(ev.target.value)}>{SCANNERS.map(s => <option key={s}>{s}</option>)}</Select></label>
         {saved && <p className="crm-meta"><Icon name="check" />Columns for {scanner} are saved from last time.</p>}
         <label className="events-drop"><Icon name="upload" /><span>Choose a CSV export</span><input type="file" accept=".csv,text/csv" onChange={async ev => { const f = ev.target.files?.[0]; if (f) load(await f.text(), f.name) }} /></label>
         <button className="link-button" onClick={() => load(SAMPLE_EXPORT, 'Sample Popl export')}>Use a sample {scanner === 'CSV or spreadsheet' ? 'export' : scanner + ' export'}</button>
@@ -302,7 +326,7 @@ function ImportModal({ e, onClose }) {
         <p className="crm-meta">{fileName}: {body.length} rows. Each column goes to 1 field.</p>
         <table className="autofill-table events-map"><thead><tr><th scope="col">Column in the file</th><th scope="col">First row</th><th scope="col">Goes to</th></tr></thead>
           <tbody>{head.map((h, i) => <tr key={h + i}><td>{h}</td><td className="crm-meta">{body[0]?.[i]}</td>
-            <td><select className="input select" aria-label={`Field for ${h}`} value={map[i]} onChange={ev => setMap(m => m.map((x, j) => j === i ? ev.target.value : x))}>{LEAD_FIELDS.map(([k, l]) => <option key={l} value={k}>{l}</option>)}</select></td></tr>)}</tbody></table>
+            <td><Select className="input select" aria-label={`Field for ${h}`} value={map[i]} onChange={ev => setMap(m => m.map((x, j) => j === i ? ev.target.value : x))}>{LEAD_FIELDS.map(([k, l]) => <option key={l} value={k}>{l}</option>)}</Select></td></tr>)}</tbody></table>
         <label className="row gap8"><input type="checkbox" checked={keep} onChange={() => setKeep(!keep)} />Save these columns for {scanner}</label>
       </div>}
       {step === 2 && <div className="events-form">
@@ -426,8 +450,8 @@ function StepEditor({ e, kind, people, onBack, onDone }) {
     <div className="events-editor">
       <div className="row gap8 events-editor-bar">
         <button className="btn ghost" onClick={onBack}><Icon name="left" />Back</button>
-        <div className="seg" role="group" aria-label="Mode"><button className={mode === 'edit' ? 'on' : ''} aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}><Icon name="edit" />Edit</button><button className={mode === 'preview' ? 'on' : ''} aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}><Icon name="mail" />Preview</button></div>
-        {mode === 'preview' && <label className="row gap8 crm-meta">As<select className="input select" value={who?.id} onChange={ev => setAs(ev.target.value)}>{people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+        <Segmented mode="pressed" label="Mode" value={mode} onChange={setMode} opts={[{ id: 'edit', label: 'Edit', icon: 'edit' }, { id: 'preview', label: 'Preview', icon: 'mail' }]} />
+        {mode === 'preview' && <label className="row gap8 crm-meta">As<Select className="input select" aria-label="Preview as" value={who?.id} onChange={ev => setAs(ev.target.value)}>{people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></label>}
         <span className="grow" />
         <button className="btn primary" disabled={!byMail.length && kind === 'invite'} onClick={send}>Send {byMail.length} for approval</button>
       </div>

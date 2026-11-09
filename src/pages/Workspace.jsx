@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { APPS, CONNECTOR_GROUPS, CONSENT, FALLIBLE, OUTBOUND_RUN, TRUST, connectorGroup, groupApps } from '../data'
 import { COVERED_BY, INVITE_PROMPT, useStore } from '../store'
-import { Composer, Logo, Menu, Modal, Select, useFootSpace } from '../components/ui'
+import { Composer, Logo, Menu, Modal, MoreMenu, Select, useFootSpace } from '../components/ui'
+import { chatActions } from '../components/RecentChats'
+import { NameModal } from '../components/RecordViews'
 import { mentionList } from '../mentions'
 import { AppDrawer, STATUS } from '../components/ConnectSheet'
 import { CHANNELS, CHANNEL_LINK, channelOf, prefsOf } from '../account'
@@ -64,7 +66,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 /* Home suggestion cards (22 Oct 2026, Mothi: "make home screen clean like indus.sarvam.ai/indus"): 3 cards under the composer, each an
    icon, a title and 1 line. A card asks Raya in a new chat, like the chips it replaces. */
 const CARD_LINE = { triage: 'Sort what needs a reply today', brief_email: 'A 1 page brief on any company', outbound: 'Find, qualify and email new leads',
-  renewal: 'Plan the save with your teammates', pipeline_risk: 'Deals likely to slip, and why' }
+  renewal: 'Plan the save with your agents', pipeline_risk: 'Deals likely to slip, and why' }
 function HomeCards({ start }) {
   const { state } = useStore()
   const all = homeChips(state), cards = all.length > 3 ? all.slice(1) : all
@@ -92,6 +94,8 @@ function ChatHero({ children, examples }) {
   return (
     <div className="hero home-hero">
       <h1>{greeting()}{name ? `, ${name}` : ''}. What should we work on?</h1>
+      {/* 9 Nov 2026 (happy-flow test): the headline did not say what Raya does. */}
+      <p className="home-what">Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.</p>
       <div className="home-compose"><Composer big autoFocus initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder={HOME_TIPS} mentions={mentionList(state)} />
         <p className="home-fall">{FALLIBLE}</p></div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
@@ -147,15 +151,20 @@ function InviteLine() {
 function ChatFoot({ children }) { const foot = useRef(); useFootSpace(foot); return <div className="chat-foot" ref={foot}>{children}</div> }
 
 export function Chat({ id }) {
-  const { state, send, command, dispatch } = useStore()
+  const store = useStore(), { state, send, command, dispatch } = store
   const chat = state.chats.find(c => c.id === id)
+  const [renaming, setRenaming] = useState(false)
   // Lifecycle (chatLife.js): a chat on screen is read, including replies that land while it is open.
   const lastId = chat?.messages?.[chat.messages.length - 1]?.id
   useEffect(() => { if (chat) dispatch({ type: 'chatPatch', id: chat.id, patch: { lastReadAt: new Date().toISOString() } }) }, [chat?.id, lastId])
-  if (!chat) return <div className="scroll grok grok-new"><ChatHero /><div className="grok-foot"><Icon name="lock" />{TRUST}</div></div>
+  // A link to a chat that is gone (deleted, or from another browser) says so, then offers a new one. It never looks like a blank chat.
+  if (!chat) return <div className="scroll grok grok-new">{id && <p className="chat-gone" role="status"><Icon name="info" />That chat is gone: it was deleted, or it lives in another browser. Start a new one below.</p>}<ChatHero /><div className="grok-foot"><Icon name="lock" />{TRUST}</div></div>
+  // The chat's ⋮ in its header: the same actions as its row in Recents (RecentChats.jsx chatActions).
+  const actions = chatActions(chat, { ...store, onRename: () => setRenaming(true) })
   return (
     <>
-      <PageHead title={chat.title}><AgentBadge chat={chat} /><LoopButton chat={chat} /></PageHead>
+      <PageHead title={chat.title}><AgentBadge chat={chat} /><LoopButton chat={chat} /><MoreMenu label="Chat options" items={actions} /></PageHead>
+      {renaming && <NameModal title="Rename chat" initial={chat.title} action="Rename" onDone={t => dispatch({ type: 'chatPatch', id: chat.id, patch: { title: t } })} onClose={() => setRenaming(false)} />}
       <div className="chat grok">
         <LoopBar chat={chat} />
         <div className="thread"><Thread chat={chat} /></div>

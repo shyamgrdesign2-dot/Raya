@@ -1,54 +1,37 @@
 /* Light theme (Mothi, 22 Oct 2026). Loaded last (main.jsx): it re-points the theme tokens that linear.css and devrev.css define, so every
    surface, field and row keeps its DevRev layout and Lato type, on a light palette. Status colours and the accent are darker than in the
    dark theme so text on them passes WCAG AA on white. */
-:root, .side-dark {
-  --l-bg: #f5f5f7; --l-base: #ffffff; --l-bg2: #f9f9fb; --l-bg3: #f0f1f4; --l-bg4: #eceef2;
-  --l-ctl: #f0f1f4; --l-ctl-quiet: #f5f6f8; --l-ctl-on: #e5e7ec; --l-nav-on: #e8e9ee;
-  --l-pop: #ffffff; --l-pop-on: #f0f1f4;
-  --l-b1: #eceef1; --l-b2: #e2e4e9; --l-b3: #d3d6dd; --l-b-panel: #e2e4e9; --l-b-input: transparent; --l-b-pop: #e2e4e9;
-  --l-t1: #16171b; --l-t2: #2b2d33; --l-t3: #5f636c; --l-t4: #a3a7b0;
-  --l-acc: #5e6ad2; --l-acc-hover: #4f5bc4; --l-acc-ink: #ffffff; --l-acc-tint: rgba(94, 106, 210, .12); --l-acc-text: #4652b5;
+.side-dark { /* root values live in the Tokens block, styles.css */
+
+
   --l-shadow-ctl: rgba(16, 17, 20, .08) 0 1px 2px 0;
   --l-shadow-pop: rgba(16, 17, 20, .08) 0 0 0 1px, rgba(16, 17, 20, .12) 0 8px 24px;
-  --dv-nav: #4b4e57; --dv-input: #f3f4f6;
+
   --dv-card-shadow: rgba(16, 17, 20, .07) 0 0 0 1px, rgba(16, 17, 20, .04) 0 2px 6px;
   --dv-btn-shadow: rgba(16, 17, 20, .08) 0 1px 1px 0;
-  --red: #b42f29; --green: #1f7a4d; --blue: #2563c9; --amber: #9a5600; --purple: #7a46c2; --teal: #12715f;
-  --red-bg: rgba(196, 54, 47, .1); --green-bg: rgba(31, 122, 77, .1); --blue-bg: rgba(37, 99, 201, .1); --amber-bg: rgba(154, 86, 0, .1);
-  --purple-bg: rgba(122, 70, 194, .1); --teal-bg: rgba(18, 113, 95, .1);
-  --human-line: rgba(154, 86, 0, .3);
-  --on-ink: #ffffff;
+
 }
 html { color-scheme: light }
-html, .app, .app > .side, .side, .side-dark { background: var(--l-bg) }
+html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 .side-dark { color-scheme: light }
 
  
-.toast { background: var(--l-t1); color: #fff; box-shadow: var(--l-shadow-pop) }
-.record-table-suggestion { background: var(--l-acc) }
-.crm-field-pill.tone-info { color: var(--l-acc-text); border-color: rgba(94, 106, 210, .35) }
-.crm-field-pill.tone-good { border-color: rgba(31, 122, 77, .35) } .crm-field-pill.tone-bad { border-color: rgba(196, 54, 47, .35) }
-* { scrollbar-color: var(--l-b3) transparent }
+.toast { background: var(--text-default); color: var(--white); box-shadow: var(--l-shadow-pop) }
+.record-table-suggestion { background: var(--primary-solid) }
+.crm-field-pill.tone-info { color: var(--primary-text); border-color: var(--info-border) }
+.crm-field-pill.tone-good { border-color: var(--primary-border) } .crm-field-pill.tone-bad { border-color: var(--danger-border) }
+* { scrollbar-color: var(--border-default) transparent }
 
 /* Geist everywhere (Mothi, 4 Nov 2026), Geist's own letterforms with no stylistic sets. Declared in styles.css. */
-:root, .side-dark { --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
+.side-dark { /* root values live in the Tokens block, styles.css */ --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
 body, button, input, textarea, select, kbd, pre, code { font-family: var(--font); font-feature-settings: normal }
 
 /* Sidebar alone stays dark (Mothi, 22 Oct 2026): DevRev's dark sidebar tokens inside .side-dark, light everywhere else. Menus are
    portalled to <body>, so they open light. */
 .side-dark {
-  --l-bg: #17181c; --l-base: #1c1d22; --l-bg2: #202227; --l-bg3: #26282e; --l-bg4: #2b2d34;
-  --l-ctl: #32353e; --l-ctl-quiet: #26282e; --l-ctl-on: #3c3f4a; --l-nav-on: #32353e;
-  --l-b1: #272930; --l-b2: #32353e; --l-b3: #3d404b;
-  --l-t1: #eeeff1; --l-t2: #e1e3e8; --l-t3: #9a9eae; --l-t4: #5c6070;
-  --l-acc-text: #a9b0ff;
-  --dv-nav: #b6b9c3; --dv-input: #26282e;
-  --ink: var(--l-t1); --text: var(--l-t2); --muted: var(--l-t3); --faint: var(--l-t3); --faint2: var(--l-t4); --placeholder: var(--l-t3);
-  --line: var(--l-b2); --line-strong: var(--l-b3); --hover: var(--l-ctl); --surface: var(--l-base); --panel: var(--l-bg2);
-  --red: #f0827a; --green: #5dc792; --amber: #f2c25b; --blue: #7fb0ff;
-  --on-ink: var(--l-base);
-  background: var(--l-bg); color: var(--l-t1); color-scheme: dark
+
+  background: var(--bg-surface); color: var(--text-default); color-scheme: dark
 }
-.app { background: var(--l-base) }
-.app > .side.side-dark { background: #17181c }
+.app { background: var(--bg-surface) }
+.app > .side.side-dark { background: var(--bg-inverse) }
 .shell { border-left: 0 }

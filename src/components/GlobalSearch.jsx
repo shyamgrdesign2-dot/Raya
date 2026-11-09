@@ -150,7 +150,7 @@ export function GlobalSearch({ onClose }) {
       {/* A click inside keeps focus in the input, so the arrow keys keep working. */}
       <div className="command-palette" role="dialog" aria-modal="true" aria-label="Search" onMouseDown={e => e.target !== input.current && e.preventDefault()}>
         <div className="command-palette-input"><Icon name="search" />
-          <input ref={input} autoFocus value={q} placeholder="Search accounts, people, deals, teammates" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="command-palette-list" aria-autocomplete="list"
+          <input ref={input} autoFocus value={q} placeholder="Search accounts, people, deals, agents" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="command-palette-list" aria-autocomplete="list"
             aria-activedescendant={cur ? oid(cur) : undefined} onChange={e => { setQ(e.target.value); setActive(0); setMore({}) }} onKeyDown={onKey} />
           {/* Phones have no Esc: a Cancel button, shown at 640px and below. */}
           <button type="button" className="link-button command-palette-cancel" onClick={onClose}>Cancel</button>

@@ -6,6 +6,7 @@
    State lives in this module (a small external store), so it survives moving between the 4 settings pages in 1 session. */
 import { useSyncExternalStore } from 'react'
 import { OPPORTUNITY_STAGES } from '../data'
+import { setExtraFields } from '../schema'
 
 // Auto is earned: at least 10 decisions and 90% approved without an edit (common brief rule).
 export const AUTO_BAR = { decisions: 10, rate: 90 }
@@ -23,7 +24,7 @@ export const FIELD_TYPES = [
   ['text', 'Text', 'title'], ['number', 'Number', 'metrics'], ['currency', 'Currency', 'amount'], ['date', 'Date', 'calendar'],
   ['select', 'Select', 'chev'], ['multi', 'Multi-select', 'checklist'], ['email', 'Email', 'mail'], ['phone', 'Phone', 'call'],
   ['url', 'Link', 'link'], ['relation', 'Relation', 'chain'], ['person', 'Person', 'user'], ['rich', 'Rich text', 'notes'],
-  ['checkbox', 'Checkbox', 'checkCircle'], ['rating', 'Rating', 'star'],
+  ['checkbox', 'Checkbox', 'checkCircle'], ['rating', 'Rating', 'star'], ['formula', 'Formula', 'function'],
 ].map(([id, label, icon]) => ({ id, label, icon }))
 export const typeLabel = id => ({ owner: 'Person', url: 'Link' }[id] || FIELD_TYPES.find(t => t.id === id)?.label || id)
 
@@ -151,9 +152,22 @@ const INITIAL = () => ({
   ],
 })
 
-let S = INITIAL()
+/* 9 Nov 2026: the data model is kept in this browser (it used to reset on reload), and every field an admin added on a built-in object
+   is handed to schema.js, so it shows in the grid, filters, the board and forms, and can be edited (crm.js fieldOf finds it). */
+const KEY = 'raya_crm_settings_v1'
+const load = () => { const base = INITIAL(); try { const saved = JSON.parse(localStorage.getItem(KEY)); return saved && typeof saved === 'object' ? { ...base, objects: saved.objects || base.objects, customs: saved.customs || base.customs } : base } catch { return base } }
+// Settings types to the grid's types: a checkbox is yes or no, a person is an owner, a rating is a number, rich text and multi-select read as text.
+const GRID_TYPE = { checkbox: 'yesno', person: 'owner', rating: 'number', rich: 'text', multi: 'text', select: 'text' }
+const publish = s => setExtraFields(Object.fromEntries(Object.entries(s.objects || {}).map(([id, fields]) => [id, (fields || []).filter(f => f.added)
+  .map(f => ({ ...f, type: f.type === 'select' && f.options?.length ? 'select' : GRID_TYPE[f.type] || f.type, ...(f.type === 'formula' ? { ro: true } : {}) }))])))
+let S = load()
+publish(S)
 const subs = new Set()
 export const getCs = () => S
-export const setCs = fn => { S = typeof fn === 'function' ? fn(S) : { ...S, ...fn }; subs.forEach(f => f()) }
+export const setCs = fn => {
+  S = typeof fn === 'function' ? fn(S) : { ...S, ...fn }
+  try { localStorage.setItem(KEY, JSON.stringify({ objects: S.objects, customs: S.customs })) } catch {}
+  publish(S); subs.forEach(f => f())
+}
 const subscribe = cb => { subs.add(cb); return () => subs.delete(cb) }
 export const useCs = () => useSyncExternalStore(subscribe, getCs)

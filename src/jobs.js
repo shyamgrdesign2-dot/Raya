@@ -17,12 +17,14 @@ import { atTime, dayDiff, dayMonth, fmtDate, fmtShortDay, fmtTime, isToday, isTo
 import { meetingRows } from './calendar'
 // Signal-grounded drafts (Proposed, 18 Oct 2026, after Unify's drafts): prospectDraft's body. signals.js imports no page or store.
 import { groundedEmail } from './signals'
+import { fmtMoneyShort } from './locale'
 
 export const STEP_MS = 800
 
 const plural = (n, w, ws = w + 's') => `${n} ${n === 1 ? w : ws}`
 // Same format as money in components/ui.jsx: $420K, $1.2M.
-export const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+export const money = fmtMoneyShort
 // Same rule as Opportunities: an open deal's unresolved risks.
 const risksOf = o => !o.IsClosed ? (o.raya?.risks || []).filter(r => !r.resolved) : []
 const fitScore = a => a?.raya?.fitScore ?? 0
@@ -89,6 +91,10 @@ function signals() {
 // CRM reads state.opps, which connectResult imported when the CRM connected. The rows are a snapshot of this run.
 function pipelineRisk({ source }, state) {
   const crm = source === 'crm', app = crm ? appFor(state, 'crm') : null
+  // The CRM's sign-in expired: the run starts, and its 1st step (reading the deals) fails with the reason and the fix.
+  if (crm && state.conn?.[app]?.status === 'expired') return { kind: 'risks', source: 'crm', crm: app, rows: [],
+    steps: [`Read your open deals in ${app}.`, 'Checked the activity behind each deal.', 'Ranked the deals at risk.'],
+    fail: { at: 0, reason: `${app} sign-in expired, so Raya could not read your deals.`, need: 'crm', app } }
   const deals = crm ? state.opps || [] : seedOpps(), open = deals.filter(o => !o.IsClosed)
   const risky = open.filter(o => risksOf(o).length), n = risky.reduce((t, o) => t + risksOf(o).length, 0)
   return {
@@ -206,6 +212,20 @@ function upsellBrief({ whatId }, state) {
     anchor, evidence, outcomes, phases, objections, points, ask, metrics, bottom,
     review: 'Raya wrote this from your data. Edit it before the meeting. Nothing goes to the customer.',
   }
+}
+
+/* Where a run is (8 Nov 2026, after OpenDots: every tool step inline, a failed step says why, a run can be stopped).
+   A run is revealed from startedAt, 1 step per STEP_MS. It ends early when a step fails (result.fail = { at, reason, need, app })
+   or when you stop it (message.stoppedAt). state: 'running' | 'done' | 'failed' | 'stopped'. done: steps completed. t: time into
+   the run, held at its end. */
+export function runStatus(m, nowMs = Date.now()) {
+  const steps = m.result?.steps || [], k = steps.length, start = Date.parse(m.startedAt || 0), t = nowMs - start
+  const fail = m.result?.fail, failT = fail ? (fail.at + 1) * STEP_MS : Infinity
+  const stopT = m.stoppedAt ? Date.parse(m.stoppedAt) - start : Infinity
+  const endT = Math.min(k * STEP_MS, failT, stopT), over = t >= endT
+  const state = !over ? 'running' : stopT <= Math.min(k * STEP_MS, failT) ? 'stopped' : fail ? 'failed' : 'done'
+  const done = state === 'failed' ? fail.at : Math.min(k, Math.floor(Math.min(t, endT) / STEP_MS))
+  return { k, t: Math.min(t, endT), done, state, endT }
 }
 
 const RUN = { brief_email: briefEmail, lookalike, signals, pipeline_risk: pipelineRisk, template: templateRun, upsell_brief: upsellBrief }
@@ -863,7 +883,8 @@ const TPL_RULES = [
 export const templateFor = text => TPL_RULES.find(([re]) => re.test((text || '').toLowerCase()))?.[1] || null
 
 // A name for an agent from its prompt: 'Every Monday, find X. Then Y' gives 'Find X'.
-export const titleFrom = p => { const t = (p || '').replace(/^every \w+( at [^,]+)?,?\s*/i, '').split(/[,.]/)[0].trim(); return (t[0] || 'A').toUpperCase() + t.slice(1, 42) }
+// Breaks at a word, never mid-word (Nov 2026: "...identify accoun" in the header and the save toast).
+export const titleFrom = p => { const t = (p || '').replace(/^every \w+( at [^,]+)?,?\s*/i, '').split(/[,.]/)[0].trim(); const cut = t.length > 42 ? t.slice(0, 42).replace(/\s+\S*$/, '') : t; return (cut[0] || 'A').toUpperCase() + cut.slice(1) }
 
 /* The tuning brief restates the agent's own prompt, or its target and goal. Never the captured brief about other prospects.
    Lives here, not in a page, so the store can rewrite stale summaries on load (store.jsx refreshSeed). */

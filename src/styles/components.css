@@ -10,18 +10,13 @@
      On phones (640px and below) every button is 40px, the touch target.
    Icons inside a button are --btn-icon (16px, icon scale on :root). */
 :root {
-  --btn-h: var(--ds-h, 32px); --btn-px: 12px; --btn-gap: 6px; --btn-r: 12px;
-  --btn-fs: 14px; --btn-lh: 20px; --btn-fw: 500; --btn-icon: var(--icon-md, 16px);
   /* Secondary, the default */
-  --btn-bg: #FFFFFF; --btn-ink: var(--p-neutral-900); --btn-line: var(--ds-line);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: var(--ds-line-hover); --btn-ink-hover: var(--p-neutral-900);
-  --btn-bg-press: var(--ds-press);
 }
 @media (max-width: 640px) { :root { --btn-h: 40px } }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--btn-gap); flex: none;
-  height: var(--btn-h); min-height: var(--btn-h); padding: 0 var(--btn-px); border-radius: var(--btn-r);
+  height: var(--btn-h); min-height: var(--btn-h); padding: 0 var(--btn-px); border-radius: var(--radius-12);
   border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--btn-ink);
   font-size: var(--btn-fs); line-height: var(--btn-lh); font-weight: var(--btn-fw); --fw-b: 600; white-space: nowrap;
   box-shadow: none; cursor: pointer; --icon-size: var(--btn-icon);
@@ -33,26 +28,26 @@
 
 /* Variants: each sets variables only. */
 .btn.primary {
-  --btn-bg: var(--ds-pri); --btn-ink: var(--ds-on-pri); --btn-line: var(--ds-pri);
-  --btn-bg-hover: var(--ds-pri-hover); --btn-line-hover: var(--ds-pri-hover); --btn-ink-hover: var(--ds-on-pri); --btn-bg-press: var(--ds-pri-press);
+  --btn-bg: var(--primary-solid); --btn-ink: var(--text-inverse); --btn-line: var(--primary-solid);
+  --btn-bg-hover: var(--green-600); --btn-line-hover: var(--green-600); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--primary-text-strong);
 }
 .btn.ghost, .btn.tertiary, .btn.link {
-  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-neutral-700);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-neutral-900);
+  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--gray-700);
+  --btn-bg-hover: var(--bg-subtle); --btn-line-hover: transparent; --btn-ink-hover: var(--gray-900);
 }
 .btn.danger {
-  --btn-bg: var(--p-pink-800); --btn-ink: var(--p-neutral-50); --btn-line: var(--p-pink-800);
-  --btn-bg-hover: var(--p-pink-900); --btn-line-hover: var(--p-pink-900); --btn-ink-hover: var(--p-neutral-50); --btn-bg-press: var(--p-pink-900);
+  --btn-bg: var(--danger-text); --btn-ink: var(--gray-50); --btn-line: var(--danger-text);
+  --btn-bg-hover: var(--danger-text-strong); --btn-line-hover: var(--danger-text-strong); --btn-ink-hover: var(--gray-50); --btn-bg-press: var(--danger-text-strong);
 }
 .btn.danger-text {
-  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-pink-800);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-pink-900);
+  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--danger-text);
+  --btn-bg-hover: var(--bg-subtle); --btn-line-hover: transparent; --btn-ink-hover: var(--danger-text-strong);
 }
 .btn.on, .btn[aria-pressed="true"] {
-  --btn-bg: var(--ds-selected); --btn-ink: var(--ds-selected-ink); --btn-line: var(--p-neutral-400);
-  --btn-bg-hover: var(--ds-selected); --btn-ink-hover: var(--ds-selected-ink);
+  --btn-bg: var(--bg-selected); --btn-ink: var(--bg-inverse); --btn-line: var(--text-disabled);
+  --btn-bg-hover: var(--bg-selected); --btn-ink-hover: var(--bg-inverse);
 }
 .btn:disabled, .btn[aria-disabled="true"] {
-  --btn-bg: var(--ds-dis-bg); --btn-line: var(--ds-dis-line); --btn-ink: var(--ds-dis-ink);
+  --btn-bg: var(--gray-100); --btn-line: var(--gray-200); --btn-ink: var(--gray-600);
   cursor: not-allowed; opacity: 1;
 }

@@ -14,7 +14,7 @@ import { STATUS, OUTCOME, bucketOf, isOpen, journeyById, journeysOf, nextLine, o
 import { TEAMMATE, nameOf } from '../teammates'
 import Face from '../components/Face'
 import { ClockBar } from '../components/Cadence'
-import { Menu, Modal, Tabs } from '../components/ui'
+import { Menu, Modal, Tabs, cssVars, Segmented } from '../components/ui'
 import { planOf } from '../billing'
 import DataTable from '../components/DataTable'
 import { PageHead } from '../components/PageHead'
@@ -47,7 +47,7 @@ const STAGE_PLAIN = { reach: 'Reaching out', engage: 'In conversation', meet: 'M
 // It never wraps, whatever the stage names or how many. Stages with no open run fade. Owners live on the journey page.
 function Stages({ j, counts }) {
   return (
-    <ol className="journey-funnel" aria-label="Open runs by stage" style={{ '--stage-count': j.stages.length }}>{j.stages.map(st => {
+    <ol className="journey-funnel" aria-label="Open runs by stage" ref={cssVars({ '--stage-count': j.stages.length })}>{j.stages.map(st => {
       const n = counts?.[st.id] || 0
       return <li key={st.id} className={'journey-funnel-step' + (n ? '' : ' zero')} title={`${STAGE_PLAIN[st.id] || st.name}: ${n} open`}>
         <b>{n}</b><small>{STAGE_PLAIN[st.id] || st.name}</small>
@@ -179,7 +179,7 @@ export function PlayPage({ id, tab: t }) {
         {tab === 'settings' && <div className="stack16">
           <PlayGoal j={j} />
           <section className="card"><h4 className="sub">How it works</h4>
-            <p className="small muted">You set the goal and the limits. The teammates decide each next move per account, and say why.</p>
+            <p className="small muted">You set the goal and the limits. The agents decide each next move per account, and say why.</p>
             {/* Who owns which part, as people with jobs, not stages to configure. Wording comes from the current template. */}
             <ol className="journey-stage-list">{j.stages.map(st0 => { const st = TEMPLATES[j.template]?.stages.find(x => x.id === st0.id) || st0; return <li key={st.id} className="row top gap12">
               <Mate id={st.teammateId} size={32} />
@@ -218,7 +218,7 @@ function BoardHead({ j, runs, view, setView }) {
     <div className="journey-board-head row gap12 wrap">
       <p className="small grow min-width-0"><span className="muted">Goal:</span> {j.goal.text}</p>
       <span className="journey-board-stats small" aria-label="Counts"><b>{open.length}</b> open · <b className={need ? 'warn-text' : ''}>{need}</b> need you · <b>{won}</b> {j.template === 'renewal' ? 'renewed' : j.template === 'outreach' ? 'replied' : 'won'} · <b>{lost}</b> ended</span>
-      <div className="seg" role="radiogroup" aria-label="View">{[['board', 'Board'], ['list', 'List']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => pick(v)}>{l}</button>)}</div>
+      <Segmented label="View" value={view} onChange={pick} opts={[{ id: 'board', label: 'Board' }, { id: 'list', label: 'List' }]} />
     </div>
   )
 }
@@ -231,7 +231,7 @@ function Board({ j, runs, onList }) {
   const cols = j.stages.map(st => ({ id: st.id, name: STAGE_PLAIN[st.id] || st.name, teammateId: st.teammateId, rows: open.filter(r => r.stageId === st.id).sort(first) }))
   const byOutcome = closed.reduce((m, r) => { const k = (r.outcome ? OUTCOME[r.outcome.kind] : STATUS[r.status]).replace(/^Closed /, ''); m[k] = (m[k] || 0) + 1; return m }, {})
   return (<>
-    <div className="journey-board-board" role="list" aria-label="Board" tabIndex={0} style={{ '--board-column-count': cols.length }}>{cols.map(c => <section key={c.id} className="journey-board-col" role="listitem" aria-label={`${c.name}, ${c.rows.length}`}>
+    <div className="journey-board-board" role="list" aria-label="Board" tabIndex={0} ref={cssVars({ '--board-column-count': cols.length })}>{cols.map(c => <section key={c.id} className="journey-board-col" role="listitem" aria-label={`${c.name}, ${c.rows.length}`}>
       <header className="row gap6">{c.teammateId && <Mate id={c.teammateId} size={20} />}<b className="small grow truncate">{c.name}</b><span className="small muted">{c.rows.length}</span></header>
       {c.rows.length ? c.rows.map(r => <button key={r.id} className={'journey-board-card' + (r.status === 'waiting' ? ' you' : '')} onClick={() => go('/journeys/r/' + r.id)}>
         <b className="small journey-board-name">{accountName(r.accountId)}</b>

@@ -2,10 +2,10 @@
    coloured side stripe. Shadows are for popovers and modals only; a selected or focused item uses a border, not a glow. Radius:
    buttons 12px, inputs and icon buttons 8px, cards and panels 12px, pills 9999px. Loaded last (main.jsx). */
 :is(.crm-field-pill, .automation-tag, .automation-node, .automation-compose) { border-width: 1px }
-.automation-node { border-radius: 12px }
-html .automation-node.on, html .automation-node.on:hover, html .automation-editor .automation-node.on { border-color: var(--ds-focus); box-shadow: none }
-.automation-compose { border: 1px solid var(--ds-line); box-shadow: none; border-radius: 12px }
-.automation-new-side { border-radius: 12px }
-.automation-kbd { border-radius: 8px }
+.automation-node { border-radius: var(--radius-12) }
+html .automation-node.on, html .automation-node.on:hover, html .automation-editor .automation-node.on { border-color: var(--border-focus); box-shadow: none }
+.automation-compose { border: 1px solid var(--border-default); box-shadow: none; border-radius: var(--radius-12) }
+.automation-new-side { border-radius: var(--radius-12) }
+.automation-kbd { border-radius: var(--radius-12) }
 /* Cards and metric tiles (24 Oct 2026): a 1px line and no shadow, per docs/design-system.md. devrev.css had set a 0 border with a shadow. */
-.card, .kpis > div { border: 1px solid var(--ds-line); box-shadow: none; border-radius: 12px }
+.card, .kpis > div { border: 1px solid var(--border-default); box-shadow: none; border-radius: var(--radius-12) }

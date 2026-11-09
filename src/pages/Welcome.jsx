@@ -134,19 +134,19 @@ export function Welcome() {
           {!thinking && i >= QUESTIONS.length && <>
             <p className="welcome-chat-rep">Here is the workspace I'll set up for {a.company || 'you'}. Nothing runs until you say so.</p>
             <section className="welcome-proposal" aria-label="Proposed workspace">
-              <div className="welcome-proposal-head"><span className="welcome-proposal-icon"><Icon name="spark" /></span><div className="grow"><b>{a.company || 'Your'} sales workspace</b><small>{objects.length} objects, {lists.length} lists{recs.length ? `, ${recs.length} teammates to turn on` : ''}</small></div></div>
+              <div className="welcome-proposal-head"><span className="welcome-proposal-icon"><Icon name="spark" /></span><div className="grow"><b>{a.company || 'Your'} sales workspace</b><small>{objects.length} objects, {lists.length} lists{recs.length ? `, ${recs.length} agents to turn on` : ''}</small></div></div>
               <div className="welcome-proposal-cols">
                 <div><h3>Objects</h3><ul>{objects.map(o => <li key={o}><Icon name="check" />{o}</li>)}</ul></div>
                 <div><h3>Lists</h3><ul>{lists.map(l => <li key={l}><Icon name="check" />{l}</li>)}</ul></div>
               </div>
-              {recs.length > 0 && <div className="welcome-proposal-team"><h3>Teammates, off until you turn them on</h3>
+              {recs.length > 0 && <div className="welcome-proposal-team"><h3>Agents, off until you turn them on</h3>
                 {recs.map(t => { const mate = TEAMMATE[teammateIdFor({ templateId: t.id })], on = picked.includes(t.id); return (
                   <label key={t.id} className="welcome-mate">{mate && <Face teammate={mate} size={28} dot={false} />}<span className="grow min-width-0"><b>{t.title}</b><small>{t.desc || t.blurb || ''}</small></span>
                     <input type="checkbox" role="switch" checked={on} onChange={() => setPicked(p => toggle(p, t.id))} aria-label={`Turn on ${t.title}`} /></label>) })}</div>}
               <div className="welcome-proposal-foot"><button className="btn ghost" onClick={() => setI(0)}>Request changes</button><span className="grow" />
                 <button className="btn primary" disabled={making} onClick={() => setMaking(true)}>{making ? 'Setting up' : 'Approve'}</button></div>
             </section>
-            {making && <p className="welcome-chat-rep" role="status">Setting up your workspace{picked.length ? ` and ${picked.length} ${picked.length === 1 ? 'teammate' : 'teammates'}` : ''}.</p>}
+            {making && <p className="welcome-chat-rep" role="status">Setting up your workspace{picked.length ? ` and ${picked.length} ${picked.length === 1 ? 'agent' : 'agents'}` : ''}.</p>}
           </>}
           <div ref={end} />
         </div>

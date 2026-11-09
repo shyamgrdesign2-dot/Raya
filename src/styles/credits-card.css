@@ -1,0 +1,14 @@
+/* Credits card in the sidebar foot (9 Nov 2026, components/PlanCard.jsx). 1 card: 1px edge, 12 radius, 8px inside, 8px between parts.
+   Left: wallet, "83 credits left", "Starter plan" (opens Billing). Right: Upgrade on Starter. Loaded after the older sidebar files. */
+.credits-card { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 var(--s-1); padding: var(--s-1); border: 1px solid var(--side-bg-hover); border-radius: var(--radius-12) }
+.credits-card-main { display: flex; align-items: center; gap: var(--s-2); flex: 1; min-width: 0; min-height: var(--s-10); padding: 0 var(--s-2); border: 0; border-radius: var(--radius-12); background: none; color: var(--side-text); text-align: left; cursor: pointer; --icon-size: var(--icon-md) }
+.credits-card-main:hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.credits-card-main:focus-visible, .credits-card-up:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 0 }
+.credits-card-text { display: flex; flex-direction: column; min-width: 0 }
+.credits-card-text b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); --fw-b: 500 }
+.credits-card-text small { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--side-text-muted) }
+.credits-card-up { flex: none; height: var(--s-8); padding: 0 var(--s-2); border: 0; border-radius: var(--radius-12); background: var(--side-bg-hover); color: var(--text-inverse); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); --fw-b: 500; cursor: pointer; white-space: nowrap }
+.credits-card-up:hover { background: var(--side-veil-strong) }
+.side.mini .credits-card { justify-content: center; padding: 0; border: 0 }
+.side.mini .credits-card-main { flex: none; width: var(--s-10); justify-content: center; padding: 0 }
+.side.mini .credits-card-text, .side.mini .credits-card-up { display: none }

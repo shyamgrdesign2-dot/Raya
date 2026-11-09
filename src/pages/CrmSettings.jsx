@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { BlastConfirm, Modal, MoreMenu, Select, Tabs, Toggle } from '../components/ui'
-import { OBJECTS, recordsOf } from '../crm'
+import { BlastConfirm, Modal, MoreMenu, Segmented, Select, SettingsSection, Tabs, Toggle } from '../components/ui'
+import { OBJECTS, display, fieldsAllOf, getPath, primaryOf, recordsOf } from '../crm'
+import { FORMULA_FORMATS, formulaCheck, withFormulas } from '../schema'
+import { FUNCTIONS } from '../formula'
+import { untrashIds, useLocal } from '../data/crmViews'
 import { rel } from '../time'
 import { allowed, channelRequired } from '../channels'
 import { openApprovals } from '../components/ReviewTable'
@@ -37,14 +40,8 @@ function useCopy() {
   return (text, what = 'Copied') => { try { navigator.clipboard?.writeText(text)?.catch?.(() => {}) } catch {} notify(what) }
 }
 // A segmented radio group. opts: [[value, label, disabledReason?]].
-function Seg({ value, opts, onPick, label }) {
-  return (
-    <div className="seg crm-settings-segment" role="radiogroup" aria-label={label}>
-      {opts.map(([v, l, off]) => <button key={v} type="button" role="radio" aria-checked={value === v} disabled={!!off} title={off || undefined}
-        className={value === v ? 'on' : ''} onClick={() => value !== v && onPick(v)}>{l}</button>)}
-    </div>
-  )
-}
+// The shared segmented control (ui.jsx); opts here are [value, label, off].
+const Seg = ({ value, opts, onPick, label }) => <Segmented className="crm-settings-segment" label={label} value={value} onChange={onPick} opts={opts.map(([id, l, off]) => ({ id, label: l, off }))} />
 const Line = ({ title, sub, children }) => (
   <div className="set-line"><span className="grow min-width-0"><b>{title}</b>{sub && <small className="muted block">{sub}</small>}</span>{children}</div>
 )
@@ -117,7 +114,7 @@ function ObjectPage({ id, tab }) {
   return (
     <>
       <nav className="crm-settings-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/settings/data-model')}>Data model</button><Icon name="right" className="faint" /><span aria-current="page">{meta.label}</span></nav>
-      {id === 'deal' && <Tabs value={t} onChange={v => go(SLUG(id) + (v === 'stages' ? '&tab=stages' : ''))} tabs={[{ id: 'fields', label: 'Fields' }, { id: 'stages', label: 'Pipeline stages' }]} />}
+      {id === 'deal' && <Tabs variant="pill" value={t} onChange={v => go(SLUG(id) + (v === 'stages' ? '&tab=stages' : ''))} tabs={[{ id: 'fields', label: 'Fields' }, { id: 'stages', label: 'Pipeline stages' }]} />}
       {t === 'stages' ? <Stages /> : <Fields id={id} records={builtIn(id) ? recordsOf(state, id).length : meta.count || 0} />}
     </>
   )
@@ -179,14 +176,23 @@ const DRY = [
 ]
 function NewField({ id, records, onClose }) {
   const save = useSave()
+  const { state } = useStore()
   const [type, setType] = useState(null), [name, setName] = useState(''), [def, setDef] = useState('')
+  // Formula (9 Nov 2026): the formula, the format its result shows in, and a live check on 3 real records (schema.js, formula.js).
+  const [formula, setFormula] = useState(''), [format, setFormat] = useState('number')
+  const isFx = type?.id === 'formula'
+  const refFields = builtIn(id) ? fieldsAllOf(id).filter(f => f.type !== 'formula') : []
+  const fxField = { key: 'x_' + (name.trim().replace(/[^A-Za-z0-9]+/g, '_') || 'new'), label: name.trim() || 'New formula', type: 'formula', formula, format }
+  const check = isFx && formula.trim() ? formulaCheck(fxField, [...refFields, fxField]) : null
+  const sample = isFx && check?.ok && builtIn(id) ? withFormulas([...refFields, fxField], recordsOf(state, id).slice(0, 3)) : []
   const [unknown, setUnknown] = useState(true), [autonomy, setAutonomy] = useState('suggest'), [fill, setFill] = useState(false), [dry, setDry] = useState(false)
   const credits = records * 3 // demo rate: 3 credits per record read across 90 days
   const key = name.trim().replace(/[^A-Za-z0-9]+/g, '_')
   const create = () => {
     const label = name.trim()
     save(s => {
-      const n = putFields(s, id, [...fieldsOf(s, id), { key: 'x_' + key, label, type: type.id, def: def.trim(), autonomy, unknown, added: true }])
+      const n = putFields(s, id, [...fieldsOf(s, id), isFx ? { key: 'x_' + key, label, type: 'formula', formula: formula.trim(), format, def: def.trim(), autonomy: 'off', added: true }
+        : { key: 'x_' + key, label, type: type.id, def: def.trim(), autonomy, unknown, added: true }])
       return fill ? { ...n, backfills: [...n.backfills, { id: 'b' + Date.now(), object: id, field: 'x_' + key, label, credits, status: 'running' }] } : n
     }, fill ? `${label} added. Backfill started.` : `${label} added`)
     onClose()
@@ -199,9 +205,19 @@ function NewField({ id, records, onClose }) {
   )
   return (
     <Modal title={`New ${type.label.toLowerCase()} field`} onClose={onClose} size="medium"
-      foot={<><button className="btn ghost" onClick={() => setType(null)}><Icon name="left" />Type</button><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!name.trim() || !def.trim()} onClick={create}>{fill ? 'Add and fill' : 'Add field'}</button></>}>
+      foot={<><button className="btn ghost" onClick={() => setType(null)}><Icon name="left" />Type</button><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!name.trim() || (isFx ? !check?.ok : !def.trim())} onClick={create}>{fill ? 'Add and fill' : 'Add field'}</button></>}>
       <div className="crm-settings-stack">
         <label className="crm-settings-field"><b>Name</b><input className="input" autoFocus value={name} placeholder="Renewal risk" onChange={e => setName(e.target.value)} /></label>
+        {isFx ? <>
+          <label className="crm-settings-field"><b>Formula</b>
+            <textarea className="input crm-settings-formula" rows={3} value={formula} spellCheck={false} placeholder="{Amount} * {Probability} / 100" aria-invalid={check && !check.ok || undefined} aria-describedby="fx-help" onChange={e => setFormula(e.target.value)} />
+            <small id="fx-help" className={check && !check.ok ? 'bad' : 'muted'}>{check && !check.ok ? check.error : 'Put field names in braces. Use + - * / and & to join text.'}</small></label>
+          <div className="crm-settings-chips" aria-label="Fields you can use">{refFields.slice(0, 14).map(f => <button key={f.key} type="button" className="chip btnchip" onClick={() => setFormula(x => (x ? x.replace(/\s*$/, ' ') : '') + '{' + f.label + '}')}>{f.label}</button>)}</div>
+          <small className="muted">Functions: {FUNCTIONS.join(', ')}.</small>
+          <label className="crm-settings-field"><b>Show the result as</b><Select className="input select" aria-label="Show the result as" value={format} onChange={e => setFormat(e.target.value)}>{FORMULA_FORMATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></label>
+          {sample.length > 0 && <div className="crm-settings-dry" aria-live="polite"><small className="muted block">On 3 records. A formula is worked out, never written, and Raya never suggests it.</small>
+            {sample.map(r => <div key={r.Id} className="row gap8"><Icon name="function" /><b className="truncate">{getPath(r, primaryOf(id).key)}</b><span className="grow min-width-0 truncate">{display(fxField, r[fxField.key]) || 'Empty'}</span></div>)}</div>}
+        </> : <>
         <label className="crm-settings-field"><b>Definition</b><textarea className="input" rows={3} value={def} placeholder="Has the buyer named a reason they might not renew? Quote it." onChange={e => setDef(e.target.value)} />
           <small className="muted">Write it as a question. Raya follows it word for word.</small></label>
         <Line title="Allow unknown" sub="Raya leaves it empty when nobody said it, instead of guessing."><Toggle on={unknown} label="Allow unknown" onChange={() => setUnknown(!unknown)} /></Line>
@@ -217,6 +233,7 @@ function NewField({ id, records, onClose }) {
             {DRY.map(([r, l]) => <div key={r} className="row gap8"><Icon name={l.startsWith('Unknown') ? 'minus' : 'spark'} /><b>{r}</b><span className="muted grow min-width-0 truncate">{l}</span></div>)}
           </> : <button className="btn sm" disabled={!def.trim()} onClick={() => setDry(true)}><Icon name="play" />Try on 3 records</button>}
         </div>}
+        </>}
       </div>
     </Modal>
   )
@@ -278,8 +295,7 @@ export function Capture() {
           { text: `About ${Math.round((e + m) * k / 6).toLocaleString('en-US')} credits`, sub: 'Pause it any time from this page.' },
           { text: 'New people and field values arrive as suggestions', sub: 'Nothing is written until you approve.', tone: 'skip' }] })()} />}
       {cs.mailboxes.map(m => (
-        <section key={m.id} className="card set-card">
-          <h2 className="sub row gap8"><Icon name="mail" />{m.app}<span className="muted crm-settings-address">{m.address}</span></h2>
+        <SettingsSection key={m.id} id={'cap-' + m.id} title={m.app} why={`${m.address}. These choices apply to this mailbox only.`}>
           <Line title="Create records" sub="When a new company or person becomes a record.">
             <Select className="input select set-pick" aria-label={`Create records from ${m.app}`} value={m.create} onChange={e => putBox(m.id, { create: e.target.value }, `${m.app}: ${CREATE_RULES.find(r => r[0] === e.target.value)[1].toLowerCase()}`)}>
               {CREATE_RULES.map(([v, l]) => <option key={v} value={v}>{l}{v === 'reach' ? ' (default)' : ''}</option>)}</Select>
@@ -294,28 +310,24 @@ export function Capture() {
           <Line title="Meeting recording" sub="Raya joins as a notetaker and says so.">
             <Seg label={`Meeting recording for ${m.app}`} value={m.recording} onPick={v => putBox(m.id, { recording: v }, `Recording: ${RECORDING.find(r => r[0] === v)[1].toLowerCase()}`)} opts={RECORDING} />
           </Line>
-        </section>
+        </SettingsSection>
       ))}
 
-      <section className="card set-card">
-        <h2 className="sub">Do not track</h2>
-        <p className="muted crm-settings-note">Raya never reads mail or meetings with these domains. Use it for personal, legal and HR.</p>
+      <SettingsSection id="cap-do-not-track" title="Do not track" why="Raya never reads mail or meetings with these domains. Use it for personal, legal and HR.">
         <div className="row gap6 wrap crm-settings-chips">{cs.noTrack.map(d => <span key={d} className="chip">{d}<button className="crm-settings-remove" aria-label={`Track ${d} again`} onClick={() => save(s => ({ ...s, noTrack: s.noTrack.filter(x => x !== d) }), `${d} removed`)}><Icon name="x" /></button></span>)}</div>
         <form className="row gap8 mt8" onSubmit={e => { e.preventDefault(); okDom && addDom() }}>
           <input className="input crm-settings-domain" aria-label="Domain to stop tracking" placeholder="lawfirm.com" value={dom} onChange={e => setDom(e.target.value)} />
           <button className="btn sm" disabled={!okDom}>Add</button>
         </form>
-      </section>
+      </SettingsSection>
 
-      <section className="card set-card">
-        <h2 className="sub">Skipped senders</h2>
-        <p className="muted crm-settings-note">System senders never become people. If Raya got 1 wrong, say so.</p>
+      <SettingsSection id="cap-skipped-senders" title="Skipped senders" why="System senders never become people. If Raya got 1 wrong, say so.">
         {cs.skipped.length ? cs.skipped.map(k => (
           <Line key={k.id} title={k.name} sub={`${k.from} · ${k.rule} · ${nOf(k.n, 'email')}`}>
             <button className="btn sm" onClick={() => save(s => ({ ...s, skipped: s.skipped.filter(x => x.id !== k.id) }), `${k.name} will become a person, as a suggestion`)}>This is a person</button>
           </Line>
         )) : <p className="crm-none">Nothing skipped.</p>}
-      </section>
+      </SettingsSection>
     </>
   )
 }
@@ -397,7 +409,7 @@ export function Developers() {
 
       <section className="card set-card">
         <h2 className="sub">SDKs and CLI</h2>
-        <Tabs value={lang} onChange={setLang} tabs={[{ id: 'python', label: 'Python' }, { id: 'typescript', label: 'TypeScript' }, { id: 'cli', label: 'CLI' }]} />
+        <Tabs variant="pill" value={lang} onChange={setLang} tabs={[{ id: 'python', label: 'Python' }, { id: 'typescript', label: 'TypeScript' }, { id: 'cli', label: 'CLI' }]} />
         <div className="crm-settings-code"><button className="icon-button sm crm-settings-copy" aria-label="Copy code" onClick={() => copy(SNIPPETS[lang], 'Code copied')}><Icon name="copy" /></button><pre tabIndex={0} aria-label="Code sample"><code>{SNIPPETS[lang]}</code></pre></div>
       </section>
     </>
@@ -449,11 +461,17 @@ function NewHook({ onClose }) {
 }
 
 /* ======================= Trash and duplicates ======================= */
-const OBJ_ICON = { company: 'accounts', person: 'people', deal: 'opps' }
+const OBJ_ICON = { lead: 'personAdd', company: 'accounts', person: 'people', deal: 'opps' }
 const daysLeft = iso => Math.max(0, 30 - Math.floor((Date.now() - Date.parse(iso)) / 864e5))
 export function Trash() {
   const cs = useCs()
   const save = useSave()
+  const { state, notify } = useStore()
+  // Records you moved to the trash from a list (data/crmViews.js), with the demo's sample entries below them.
+  const loc = useLocal()
+  const mine = Object.keys(OBJ_ICON).flatMap(object => [...loc.records[object], ...recordsOf(state, object)].filter(r => loc.trash.includes(r.Id))
+    .map(r => ({ id: r.Id, object, name: getPath(r, primaryOf(object).key) || 'Untitled', at: loc.trashedAt?.[r.Id] || null })))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))
   const [open, setOpen] = useState(null), [pick, setPick] = useState({})
   const merge = p => {
     const keep = Object.fromEntries(Object.keys(p.a).map(k => [k, (pick[p.id]?.[k] ?? (p.a[k] ? 'a' : 'b')) === 'a' ? p.a[k] : p.b[k]]))
@@ -469,7 +487,7 @@ export function Trash() {
           <div key={p.id} className="crm-settings-duplicate">
             <div className="row gap12 wrap">
               <Icon name={OBJ_ICON[p.object]} />
-              <span className="grow min-width-0"><b>{p.a.Name} and {p.b.Name}</b><small className="muted block">{p.key}</small></span>
+              <span className="grow min-width-0 crm-settings-duplicate-text"><b>{p.a.Name} and {p.b.Name}</b><small className="muted block">{p.key}</small></span>
               <button className="btn sm" onClick={() => save(s => ({ ...s, dups: s.dups.filter(x => x.id !== p.id) }), 'Marked as not a duplicate')}>Not a duplicate</button>
               <button className="btn sm" aria-expanded={on} onClick={() => setOpen(on ? null : p.id)}>Merge</button>
             </div>
@@ -490,11 +508,16 @@ export function Trash() {
       <section className="card set-card">
         <h2 className="sub">Trash</h2>
         <p className="muted crm-settings-note">Deleted records stay here for 30 days, then Raya deletes them for good.</p>
+        {mine.map(t => (
+          <Line key={t.id} title={<span className="row gap8"><Icon name={OBJ_ICON[t.object]} />{t.name}</span>} sub={`Deleted by you${t.at ? ` · ${rel(t.at)} · ${nOf(daysLeft(t.at), 'day')} left` : ''}`}>
+            <button className="btn sm" onClick={() => { untrashIds([t.id]); notify(`${t.name} restored`) }}><Icon name="undo" />Restore</button>
+          </Line>
+        ))}
         {cs.trash.length ? cs.trash.map(t => (
           <Line key={t.id} title={<span className="row gap8"><Icon name={OBJ_ICON[t.object]} />{t.name}</span>} sub={`Deleted by ${t.by} · ${rel(t.at)} · ${nOf(daysLeft(t.at), 'day')} left`}>
             <button className="btn sm" onClick={() => save(s => ({ ...s, trash: s.trash.filter(x => x.id !== t.id) }), `${t.name} restored`)}><Icon name="undo" />Restore</button>
           </Line>
-        )) : <p className="crm-none">Trash is empty.</p>}
+        )) : !mine.length && <p className="crm-none">Trash is empty.</p>}
       </section>
     </>
   )

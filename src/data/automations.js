@@ -122,9 +122,11 @@ function seed() {
 }
 
 /* ---------- Store ---------- */
-let S = { autos: seed(), pausedAll: false, runs: {} }
+// Kept across reloads (8 Nov 2026, tests/modules/agents-team.test.mjs): new automations and Pause all were lost on reload. Same pattern as data/skills.js.
+const KEY = 'raya.automations.v1'
+let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.autos)) return { runs: {}, pausedAll: false, ...v } } catch { /* storage blocked */ } return { autos: seed(), pausedAll: false, runs: {} } })()
 const subs = new Set()
-const set = fn => { S = fn(S); subs.forEach(f => f()) }
+const set = fn => { S = fn(S); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { /* storage blocked */ } subs.forEach(f => f()) }
 export const useAutos = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => S)
 export const autoOf = id => S.autos.find(a => a.id === id)
 export const patch = (id, fn) => set(s => ({ ...s, autos: s.autos.map(a => a.id === id ? { ...a, ...fn(a) } : a) }))

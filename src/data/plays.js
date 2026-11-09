@@ -47,7 +47,7 @@ export function suggest(strategy) {
 function templatesFor(t, rival) {
   const hook = rival ? `teams moving off ${rival}` : /cro/i.test(t) ? 'new revenue leaders' : 'revenue teams like yours'
   return [
-    { id: 'tpl_1', subject: 'An idea for {{Company}}', body: `Hi {{FirstName}},\n\nWe work with ${hook}. Teammates do the busywork on deals and the CRM, and you approve what goes out.\n\nWorth 20 minutes next week?\n\nBen` },
+    { id: 'tpl_1', subject: 'An idea for {{Company}}', body: `Hi {{FirstName}},\n\nWe work with ${hook}. Agents do the busywork on deals and the CRM, and you approve what goes out.\n\nWorth 20 minutes next week?\n\nBen` },
     { id: 'tpl_2', subject: 'Re: an idea for {{Company}}', body: 'Hi {{FirstName}},\n\nFollowing up on my note. Happy to share how other teams set this up.\n\nBen' },
   ]
 }

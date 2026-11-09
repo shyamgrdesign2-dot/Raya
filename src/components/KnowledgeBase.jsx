@@ -45,7 +45,7 @@ export default function KnowledgeBase() {
   const facts = state.crmFacts || {}
   const docs = userDocs(state)
   const [editing, setEditing] = useState(null), [draft, setDraft] = useState('')
-  const [question, setQuestion] = useState(''), [answers, setAnswers] = useState(null)
+  const [question, setQuestion] = useState(''), [answers, setAnswers] = useState(null), [removing, setRemoving] = useState(null)
   const fileRef = useRef()
 
   const saveFact = id => {
@@ -72,6 +72,8 @@ export default function KnowledgeBase() {
     if (used.length) dispatch({ type: 'set', key: 'kbUsage', value: [...used, ...usage].slice(0, 500) })
   }
   const sourceOn = need => holdsNeed(state, need)
+  // Connected first, then the rest, keeping each group's own order.
+  const sourceRows = [...SOURCES, ...EXTERNAL].map(s => ({ ...s, on: sourceOn(s.need) })).sort((a, b) => Number(b.on) - Number(a.on))
   // Org facts are visible to editors only: managers and admins (the roles that approve writes). Members never see them.
   const canSeeFacts = roleOf(state) !== 'member'
   // Last sync of a connected source, read from its connection (store.jsx lastSyncAt).
@@ -92,32 +94,28 @@ export default function KnowledgeBase() {
           {canSeeFacts && FACTS.map(f => {
             const value = facts[f.id] || ''
             const isOn = editing === f.id
-            return <div key={f.id} className="kb-card">
+            return <div key={f.id} className={'kb-card' + (f.id === 'samples' ? ' kb-card-wide' : '')}>
               <div className="kb-card-head row gap8">
                 <b className="grow">{f.label}</b>
                 <span className={'kb-status ' + (value ? 'ok' : 'missing')}>{value ? 'Added' : 'Missing'}</span>
-                {!isOn && <button className="btn sm" onClick={() => { setEditing(f.id); setDraft(value) }}>{value ? 'Edit' : 'Add'}</button>}
+                {!isOn && <button className="btn sm" aria-label={`${value ? 'Edit' : 'Add'} ${f.label}`} onClick={() => { setEditing(f.id); setDraft(value) }}>{value ? 'Edit' : 'Add'}</button>}
               </div>
               {!isOn && <p className="kb-value">{value || f.hint}</p>}
               {isOn && <div className="kb-edit">
                 <textarea className="input" rows={4} aria-label={f.label} value={draft} onChange={e => setDraft(e.target.value)} placeholder={f.hint} />
                 <div className="row gap8"><button className="btn primary sm" onClick={() => saveFact(f.id)}>Save</button><button className="btn sm" onClick={() => setEditing(null)}>Cancel</button></div>
               </div>}
-              <p className="kb-used muted">{usedThisWeek(f.id) ? `Used in ${plural(usedThisWeek(f.id), 'answer')} this week` : 'Not used yet'}</p>
+              {usedThisWeek(f.id) > 0 && <p className="kb-used muted">{`Used in ${plural(usedThisWeek(f.id), 'answer')} this week`}</p>}
             </div>
           })}
         </section>
 
+        {/* One list (Nov 2026, was 2 blocks plus a dead row): connected sources first, then the ones to connect, same row layout. */}
         <section className="kb-sec" aria-labelledby="kb-sources">
-          <h2 id="kb-sources" className="kb-head">Where Raya learns from</h2>
-          {SOURCES.map(s => <SourceRow key={s.need} label={s.label} what={s.what} on={sourceOn(s.need)} sync={syncOf(s.need)} onConnect={() => go('/agents/connectors')} />)}
-          <p className="kb-sub muted">Other sources</p>
-          {EXTERNAL.map(s => <SourceRow key={s.need} label={s.label} what={s.what} on={sourceOn(s.need)} sync={syncOf(s.need)} onConnect={() => go('/agents/connectors')} />)}
-          <div className="kb-row row gap8">
-            <Icon name="chain" />
-            <span className="grow"><b>Seamless</b><span className="muted"> · Contact data</span></span>
-            <span className="kb-status missing">No connector yet</span>
-          </div>
+          <h2 id="kb-sources" className="kb-head">Sources</h2>
+          <p className="kb-sub muted">What Raya reads. Connected sources show when they last synced.</p>
+          {sourceRows.map(s => <SourceRow key={s.need} label={s.label} what={s.what} on={s.on} sync={syncOf(s.need)} onConnect={() => go('/agents/connectors')} />)}
+          <SourceRow label="Seamless" what="Contact data" on={false} soon />
         </section>
 
         <section className="kb-sec" aria-labelledby="kb-files">
@@ -130,16 +128,25 @@ export default function KnowledgeBase() {
           {docs.map(d => <div key={d.id} className="kb-row row gap8">
             <Icon name="file" /><span className="grow"><b>{d.name}</b><span className="muted"> · {fmtSize(d.size || 0)} · added {rel(d.addedAt)}</span></span>
             <span className={'kb-status ' + (readableDoc(d) ? 'ok' : 'missing')}>{readableDoc(d) ? 'Read' : "Can't read yet"}</span>
+            {/* Remove a file (8 Nov 2026): 2 clicks, as in KnowledgeDocs.jsx. kbRemove existed with no button here. */}
+            {removing === d.id
+              ? <><button className="btn danger fill sm" onClick={() => { dispatch({ type: 'kbRemove', id: d.id }); setRemoving(null); notify(`${d.name} removed`) }}>Remove</button><button className="btn sm" onClick={() => setRemoving(null)}>Keep</button></>
+              : <button className="icon-button" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setRemoving(d.id)}><Icon name="x" /></button>}
           </div>)}
         </section>
 
+        {/* Test an answer (Nov 2026, was "Ask"): only this knowledge, so it is not the global Ask bar. */}
         <section className="kb-sec" aria-labelledby="kb-ask">
-          <h2 id="kb-ask" className="kb-head">Ask</h2>
+          <h2 id="kb-ask" className="kb-head">Search your knowledge</h2>
+          <p className="kb-sub muted">Word search over the facts and files above. No model call, so an answer is only what you wrote.</p>
           <div className="row gap8">
-            <input className="input grow" aria-label="Ask your knowledge base" value={question} placeholder="Ask a question" onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && question.trim()) ask() }} />
-            <button className="btn primary" disabled={!question.trim()} onClick={ask}>Ask</button>
+            <input className="input grow" aria-label="Search your knowledge" aria-describedby="kb-ask-hint" value={question} placeholder="Search your facts and files" onChange={e => { setQuestion(e.target.value); if (!e.target.value.trim()) setAnswers(null) }} onKeyDown={e => { if (e.key === 'Enter' && question.trim()) ask() }} />
+            <button className="btn primary" disabled={!question.trim()} onClick={ask}>Search</button>
           </div>
-          {answers && !answers.length && <p className="kb-sub muted">Raya has no answer yet. Add it above.</p>}
+          {!question.trim() && <p id="kb-ask-hint" className="kb-sub muted">Type a word to search.</p>}
+          <div aria-live="polite">
+            {answers && !answers.length && <p className="kb-sub muted">No match. Add it above.</p>}
+          </div>
           {answers?.map((a, i) => <div key={i} className="kb-card">
             <p className="kb-value">{a.text}</p>
             <p className="kb-used muted">Source: {a.from}</p>
@@ -150,15 +157,16 @@ export default function KnowledgeBase() {
   )
 }
 
-function SourceRow({ label, what, on, sync, onConnect }) {
+function SourceRow({ label, what, on, sync, onConnect, soon }) {
   // Connected sources show when they last synced. Older than 3 days is stale, and a source that never synced says so.
+  // soon: a source with no connector yet, shown as coming with no Connect action.
   const at = sync?.at ? Date.parse(sync.at) : 0
   const stale = on && (!at || Date.now() - at > STALE_MS)
-  const state = !on ? ['Not connected', 'missing'] : !at ? ['Not synced yet', 'warn'] : stale ? [`Stale: synced ${rel(sync.at)}`, 'warn'] : [`Synced ${rel(sync.at)}`, 'ok']
+  const state = soon ? ['Coming soon', 'missing'] : !on ? ['Not connected', 'missing'] : !at ? ['Not synced yet', 'warn'] : stale ? [`Stale: synced ${rel(sync.at)}`, 'warn'] : [`Synced ${rel(sync.at)}`, 'ok']
   return <div className="kb-row row gap8">
     <Icon name={on ? 'checkCircle' : 'info'} />
     <span className="grow"><b>{label}</b><span className="muted"> · {what}</span></span>
     <span className={'kb-status ' + state[1]}>{state[0]}</span>
-    {!on && <button className="btn sm" onClick={onConnect}>Connect</button>}
+    {!on && !soon && <button className="btn sm" onClick={onConnect}>Connect</button>}
   </div>
 }
