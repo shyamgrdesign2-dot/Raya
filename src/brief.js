@@ -110,7 +110,9 @@ export function priorities(s) {
     const fresh = (o.activity || []).some(x => changeOf(x)?.type === 'created' && inWindow(w, activityTime(x)))
     const reason = `${stage}, ${probOf(o)}% probability.` + (st ? ` Idle ${st.idle} days, longer than usual.` : '')
       + (fresh ? (w.first ? ' New in the last 7 days.' : ' New since your last brief.') : '') + (risk ? ` Risk: ${risk.title}.` : '')
-    const action = o.NextStep?.trim() || (need ? `Add ${NEED_LABEL[need].toLowerCase()}` : 'Set a next step')
+    // A next step of only digits or 1 to 2 characters is not a step (9 Nov 2026: the brief showed "→ 1"): ask for one instead.
+    const ns = o.NextStep?.trim(), real = ns && ns.length > 2 && !/^\d+$/.test(ns)
+    const action = real ? ns : need ? `Add ${NEED_LABEL[need].toLowerCase()}` : 'Set a next step'
     return { o, stake, reason, action }
   })
 }

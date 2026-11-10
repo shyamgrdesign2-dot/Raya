@@ -21,7 +21,7 @@ function contextOf(state, route) {
   const rec = (object, id) => { const label = titleOf(state, object, id); return label ? { label, icon: OBJECTS[object].icon, path: route.path } : null }
   if (p0 === 'crm' && OBJECT_OF[p1] && p2) return rec(OBJECT_OF[p1], p2)
   if (p0 === 'accounts' && p1) return rec('company', p1)
-  if (p0 === 'meetings' && p1) { const m = meetingOf(p1); return m ? { label: m.title, icon: 'calendar', path: route.path } : null }
+  if (p0 === 'meetings' && p1) { const m = meetingOf(p1); return m ? { label: m.title, icon: 'meet', path: route.path } : null }
   return null
 }
 

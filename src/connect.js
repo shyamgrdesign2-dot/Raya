@@ -45,8 +45,8 @@ export const runnable = s => TEMPLATES.filter(t => !missingNeeds(s, t.needs).len
 
 // What a sync finds. Counts come from seed data only.
 const SYNC = {
-  crm: () => [`Imported ${ACCOUNTS.length} accounts, ${CONTACTS.length} contacts, ${OPPORTUNITIES.length} open deals.`],
-  email: () => [`Matched ${CONTACTS.filter(p => p.raya?.emailVerified).length} contacts from your threads.`],
+  crm: () => [`Imported ${ACCOUNTS.length} companies, ${CONTACTS.length} people, ${OPPORTUNITIES.length} open deals.`],
+  email: () => [`Matched ${CONTACTS.filter(p => p.raya?.emailVerified).length} people from your threads.`],
   // The calendar's own events: seeded meetings still to come (not on a past day, the calendar.js rule) and the user's internal events.
   calendar: () => [`Found ${MEETINGS.filter(m => dayDiff(m.StartDateTime) <= 0).length} upcoming meetings and ${CAL_EVENTS.length} internal events.`],
   // The recorded calls the call agents read (CALL_NOTES, Demo), so the sync and their first run agree.
@@ -55,7 +55,7 @@ const SYNC = {
   // The Demo documents Raya answers from (data.js DOCS).
   docs: () => [`Found ${DOCS.length} documents Raya can answer from.`],
   engagement: () => [`Found ${SEQUENCES.length} sequences to bring in as journeys.`],
-  payments: () => ['Matched payments to your accounts.'],
+  payments: () => ['Matched payments to your companies.'],
 }
 export const syncResult = app => needsOf(app).flatMap(n => SYNC[n]?.() || [])
 

@@ -26,7 +26,7 @@ export const trigMeta = id => TRIGGERS.find(t => t.id === id) || TRIGGERS[0]
 export const LEADS = [[15, '15 minutes'], [30, '30 minutes'], [120, '2 hours'], [1440, '24 hours']]
 export const DEAL_EVENTS = [['stage', 'changes stage'], ['created', 'is created'], ['noreply', 'has no reply for 2 weeks']]
 export const SCHEDULES = ['Every day at 9:00', 'Every Monday at 9:00', 'Every Sunday at 9:00']
-export const LOOP_OVER = ['each account', 'each attendee', 'each next step', 'each open deal']
+export const LOOP_OVER = ['each company', 'each attendee', 'each next step', 'each open deal']
 const leadWords = m => (LEADS.find(([v]) => v === m) || [m, m + ' minutes'])[1]
 
 // 1 line for the job's trigger. Saved as agent.schedule, so the Jobs table and Settings read the same words.
@@ -90,11 +90,11 @@ export function blank(kind, wf) {
 }
 // The natural gate for a trigger, written out.
 function gateFor(type) {
-  if (type === 'meeting' || type === 'transcript') return { text: "The meeting's account has an open deal", path: 'trigger.deal.stage' }
+  if (type === 'meeting' || type === 'transcript') return { text: "The meeting's company has an open deal", path: 'trigger.deal.stage' }
   if (type === 'webhook') return { text: 'The lead has an email', path: 'trigger.payload.email' }
   if (type === 'deal') return { text: 'The deal is still open', path: 'trigger.deal.stage' }
   if (type === 'column') return { text: 'The cell has an answer', path: 'trigger.cell.value' }
-  return { text: 'There is at least 1 account to check', path: 'workflow.accounts' }
+  return { text: 'There is at least 1 company to check', path: 'workflow.accounts' }
 }
 export const condCode = c => `{{ ${c.path} }} ${c.op === 'true' ? '== true' : c.op === 'false' ? '== false' : 'is not empty'}`
 
@@ -120,8 +120,8 @@ export function buildFrom(prompt = '', trigger = guessTrigger(prompt)) {
   switch (t.type) {
     case 'meeting': steps = t.when === 'after'
       ? [ai('Write the follow-up', 'Write a follow-up for {{ trigger.meeting.title }} with {{ trigger.meeting.attendees }}. Use only what the meeting notes say.', [field('Account', 'mapped', '{{ trigger.meeting.account }}')]), approval(), action('email', 'Draft the follow-up email')]
-      : [gate("The meeting's account has an open deal", 'trigger.deal.stage'),
-        ai('Write the pre-meeting brief', 'You are preparing me for {{ trigger.meeting.title }} at {{ trigger.meeting.start }}. The account is {{ trigger.meeting.account }}, the open deal is at {{ trigger.deal.stage }} for {{ trigger.deal.amount }}. Give me 3 talking points, the likely objection and the ask. Keep it scannable.', [field('Account', 'mapped', '{{ trigger.meeting.account }}'), field('Tone', 'static', 'Short and direct')]),
+      : [gate("The meeting's company has an open deal", 'trigger.deal.stage'),
+        ai('Write the pre-meeting brief', 'You are preparing me for {{ trigger.meeting.title }} at {{ trigger.meeting.start }}. The company is {{ trigger.meeting.account }}, the open deal is at {{ trigger.deal.stage }} for {{ trigger.deal.amount }}. Give me 3 talking points, the likely objection and the ask. Keep it scannable.', [field('Account', 'mapped', '{{ trigger.meeting.account }}'), field('Tone', 'static', 'Short and direct')]),
         action('notify', 'Send the brief to me')]
       break
     case 'transcript': { const find = ai('Find the next steps', 'Read {{ trigger.transcript.text }} from {{ trigger.meeting.title }}. List each next step, who owns it and the date said out loud. Do not guess.')
@@ -138,8 +138,8 @@ export function buildFrom(prompt = '', trigger = guessTrigger(prompt)) {
       break
     case 'column': steps = [gate('The cell has an answer', 'trigger.cell.value'), ai('Summarise the answer', 'Summarise {{ trigger.cell.value }} for {{ trigger.account.name }} in 2 lines.'), action('notify')]
       break
-    default: steps = [action('fetch', 'Get my accounts', [field('Owner', 'static', 'Me')]),
-      loop('each account', [ai('Write the draft', prompt ? 'Do this for {{ item.name }}: ' + prompt.slice(0, 180) : 'Write a short note for {{ item.name }}.'), approval()]),
+    default: steps = [action('fetch', 'Get my companies', [field('Owner', 'static', 'Me')]),
+      loop('each company', [ai('Write the draft', prompt ? 'Do this for {{ item.name }}: ' + prompt.slice(0, 180) : 'Write a short note for {{ item.name }}.'), approval()]),
       action('notify', 'Send me a summary')]
   }
   return { trigger: t, steps }
@@ -309,7 +309,7 @@ export function chatEdit(text, wf) {
   }
   if (/stop if|gate|only if|only when|only run|skip if/.test(p) && !has('gate')) { const g = gateFor(w.trigger.type); w = { ...w, steps: [gate(g.text, g.path), ...w.steps] }; lines.push(`New step 1: Stop if false. ${g.text}.`) }
   if (/for each|loop|each account|each attendee/.test(p) && !has('loop')) {
-    const over = /attendee/.test(p) ? 'each attendee' : 'each account', i = w.steps.findIndex(n => n.kind === 'ai')
+    const over = /attendee/.test(p) ? 'each attendee' : 'each company', i = w.steps.findIndex(n => n.kind === 'ai')
     if (i >= 0) { const body = w.steps.slice(i, i + 1); w = { ...w, steps: [...w.steps.slice(0, i), loop(over, body), ...w.steps.slice(i + 1)] }; lines.push(`"${body[0].title}" now runs for ${over}.`) }
     else { w = { ...w, steps: [...w.steps, loop(over, [ai('Write the draft', 'Write a short note for {{ item.name }}.')])] }; lines.push(`New loop: for ${over}.`) }
   }
@@ -360,7 +360,7 @@ export function briefFor(d, r) {
   const m = d.meeting, o = d.deal
   return { headline: `Brief for ${m.title}, ${m.start}.`, lines: [
     `${m.minutes} minutes${m.attendees ? ' with ' + m.attendees : ''}.`,
-    ...(m.account ? [`Account: ${m.account}.`] : []),
+    ...(m.account ? [`Company: ${m.account}.`] : []),
     ...(o ? [`Open deal: ${o.name}, ${o.stage}, ${o.amount}.`, ...(o.next_step ? [`Next step on file: ${o.next_step}.`] : [])] : ['No open deal on file.']),
     'Fired by the calendar trigger while Raya was open. Simulated, from the seed calendar.'] }
 }

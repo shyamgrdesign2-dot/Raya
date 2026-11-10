@@ -62,15 +62,10 @@ body { font-feature-settings: normal; text-rendering: optimizeLegibility; font-w
 .side-dark .nav-row.on, .nav-row.on { background: var(--bg-selected); color: var(--text-default); font-weight: var(--fw-medium) }
 .side-dark .nav-row.on .icon-glyph { color: var(--text-default) }
 .side-search kbd, .side-dark .side-search kbd { border: 0; background: none; color: var(--text-disabled); font-size: var(--fs-caption); padding: 0; line-height: var(--lh-caption); --fw-b: 500 }
-.side-agents { display: flex; flex-direction: column; gap: 1px }
 
 /* Section heads (Team, Recent chats): 28px, 12px/500 tertiary, 4px inset, 16px above. */
 .recent-heading { height: var(--s-7); margin-top: var(--s-4); padding: 0 var(--s-1) 0 var(--s-2); color: var(--text-muted); font-size: var(--fs-body); font-weight: var(--fw-medium); line-height: var(--lh-body); --fw-b: 600 }
-.team-heading-link { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text-muted); border-radius: var(--radius-12); padding: 0 var(--s-1); height: var(--s-7); margin-left: calc(var(--s-1) * -1); line-height: var(--lh-body); --fw-b: 600 }
-.team-heading-link:hover { color: var(--text-secondary) }
 .recent-heading .icon-button.sm { width: var(--s-6); height: var(--s-6); --icon-size: var(--icon-sm) }
-.side-word { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text-muted); line-height: var(--lh-body); --fw-b: 600 }
-.side-word.need { color: var(--warning-text) } .side-word.run { color: var(--info-text) }
 
 /* Foot: no rule, quiet rows, plan card as a Linear secondary surface. */
 .side-foot { border-top: 0; gap: 1px; padding: var(--s-2) 0 var(--s-3) }
@@ -161,11 +156,6 @@ kbd { font-family: var(--font) }
 /* Sidebar nav icons at 20px (23 Oct 2026, Mothi's ask). Fluent icons are drawn on a 20px grid, so 20px is their native size. Was 14px.
    Written with 3 classes because devrev.css loads after this file and sets the same property on .side .nav-row. */
 .side.side-dark .nav-row { --icon-size: var(--icon-lg) }
-.side-dark .nav-row.nav-new { height: var(--s-7); margin: 0; background: transparent; color: var(--text-secondary); font-weight: var(--fw-medium) }
-.side-dark .nav-row.nav-new .icon-glyph { color: var(--text-secondary) }
-.side-dark .nav-row.nav-new:hover, .side-dark .nav-row.nav-new.on { background: var(--bg-subtle); color: var(--text-default) }
-.side-word, .side-word.need, .side-word.run, .side-word.off { background: none; padding: 0; line-height: normal; font-weight: var(--fw-medium) }
-.side-word.need { color: var(--warning-text) } .side-word.run { color: var(--info-text) } .side-word.off { color: var(--text-disabled) }
 .page-hero .hero-actions { padding: 0 }
 
 /* Fluent icons (icons.jsx) fill the .icon-glyph box. Fluent's Regular icons are filled outlines about 1px wide at 20px, which reads thin
@@ -184,7 +174,7 @@ kbd { font-family: var(--font) }
    WCAG 2.2 AA bar. Rings are 2px in Linear's indigo; any text that was quaternary reads in tertiary (lch 62, about 6:1). */
 :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px }
 .side-dark { /* root values live in the Tokens block, styles.css */}
-kbd, .side-search kbd, .side-dark .side-search kbd, .side-word.off { color: var(--text-muted) }
+kbd, .side-search kbd, .side-dark .side-search kbd { color: var(--text-muted) }
 /* Indigo as text uses Linear's lighter badge ink (lch 80), which passes AA on every surface; fills keep the indigo. Focus rings on
    filled buttons are a 2px indigo shadow. */
 .side-dark { /* root values live in the Tokens block, styles.css */--action-ring: 0 0 0 2px rgb(94, 105, 209) }

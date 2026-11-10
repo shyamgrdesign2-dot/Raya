@@ -51,9 +51,9 @@ export function People() {
   const count = x => matchSegment(x.query, all).length
   if (!all.length) return (
     <>
-      <PageHead title="Contacts" hero></PageHead>
-      <Empty icon="people" title="No contacts yet">
-        <button className="btn primary" onClick={() => openConnect({ need: 'crm', reason: 'Connect your CRM to import your contacts.' })}>Connect CRM</button>
+      <PageHead title="People" hero></PageHead>
+      <Empty icon="people" title="No people yet">
+        <button className="btn primary" onClick={() => openConnect({ need: 'crm', reason: 'Connect your CRM to import your people.' })}>Connect CRM</button>
         <button className="btn" onClick={() => setImporting(true)}><Icon name="upload" />Import a CSV</button>
       </Empty>
       {importing && <ImportContacts onClose={() => setImporting(false)} />}
@@ -62,21 +62,21 @@ export function People() {
   const mine = segs.filter(x => !x.seeded)
   // 1 Filters menu holds every filter (Proposed, 21 Oct 2026: 6 pills in a row read clumsy and wrapped). Each filter is a group;
   // picking an option sets it, picking it again clears it. What is on shows below as chips, each 1 click to remove.
-  const ALL = [...FILTERS, { k: 'acct', label: 'Account', opts: accounts.map(([id, nm]) => [id, nm]) }]
+  const ALL = [...FILTERS, { k: 'acct', label: 'Company', opts: accounts.map(([id, nm]) => [id, nm]) }]
   const on = ALL.filter(x => f[x.k]).map(x => ({ k: x.k, label: x.label, val: x.opts.find(o => o[0] === f[x.k])?.[1] }))
   const filterItems = ALL.flatMap(x => [{ heading: x.label }, ...x.opts.map(o => ({ label: o[1], check: f[x.k] === o[0], onClick: () => setF(v => ({ ...v, [x.k]: v[x.k] === o[0] ? undefined : o[0] })) }))])
   return (
     <>
-      <PageHead title="Contacts" hero><button className="btn" onClick={() => setImporting(true)}><Icon name="upload" />Import contacts</button></PageHead>
+      <PageHead title="People" hero><button className="btn" onClick={() => setImporting(true)}><Icon name="upload" />Import people</button></PageHead>
       <div className="toolbar contact-toolbar-bar">
         <Menu width={300} items={[
-          { label: 'All contacts', check: !seg, meta: all.length, onClick: () => pick(null) },
+          { label: 'All people', check: !seg, meta: all.length, onClick: () => pick(null) },
           { heading: 'Starter segments' }, ...segs.filter(x => x.seeded).map(x => ({ label: x.name, check: seg?.id === x.id, meta: count(x), onClick: () => pick(x.id) })),
           { heading: 'Your segments' }, ...(mine.length ? mine.map(x => ({ label: x.name, check: seg?.id === x.id, meta: count(x), onClick: () => pick(x.id) })) : [{ label: 'None yet. Filter, then Save as segment.', check: false, onClick: () => {} }]),
           '-', { label: 'New segment', icon: 'plus', sub: 'Describe who, in your words', onClick: () => setMaking('') }]}
-          trigger={({ open, toggle }) => <button type="button" className="select-button contact-toolbar-segment" aria-haspopup="menu" aria-expanded={open} aria-label={`Segment: ${seg?.name || 'All contacts'}`} onClick={toggle}>
-            <Icon name="people" /><span className="select-preformatted">Segment</span><span className="select-value">{seg?.name || 'All contacts'}</span><span className="seg-count">{inSeg.length}</span><Icon name="chev" /></button>} />
-        <label className="search row gap6 contact-toolbar-search"><Icon name="search" /><input type="search" placeholder="Search name, title, company or email" value={q} onChange={e => setQ(e.target.value)} aria-label="Search contacts" /></label>
+          trigger={({ open, toggle }) => <button type="button" className="select-button contact-toolbar-segment" aria-haspopup="menu" aria-expanded={open} aria-label={`Segment: ${seg?.name || 'All people'}`} onClick={toggle}>
+            <Icon name="people" /><span className="select-preformatted">Segment</span><span className="select-value">{seg?.name || 'All people'}</span><span className="seg-count">{inSeg.length}</span><Icon name="chev" /></button>} />
+        <label className="search row gap6 contact-toolbar-search"><Icon name="search" /><input type="search" placeholder="Search name, title, company or email" value={q} onChange={e => setQ(e.target.value)} aria-label="Search people" /></label>
         <Menu width={280} items={filterItems}
           trigger={({ open, toggle }) => <button type="button" className={'select-button contact-toolbar-filter' + (on.length ? ' on' : '')} aria-haspopup="menu" aria-expanded={open} aria-label={on.length ? `Filters, ${on.length} on` : 'Filters'} onClick={toggle}>
             <Icon name="filter" /><span className="select-value">Filters</span>{on.length > 0 && <span className="seg-count">{on.length}</span>}<Icon name="chev" /></button>} />
@@ -94,7 +94,7 @@ export function People() {
         {!seg.seeded && <MoreMenu label={`${seg.name}: more actions`} size="sm" items={[{ label: 'Delete segment', icon: 'trash', danger: true, onClick: () => remove(seg) }]} />}
       </div>}
       <div className="page-body"><PeopleTable rows={rows} /></div>
-      {making != null && <NewSegment rows={all} initial={making} onClose={() => setMaking(null)} onSave={x => { dispatch({ type: 'set', key: 'segments', value: [...(state.segments || []), x] }); setMaking(null); pick(x.id); setQ(''); notify(`${x.name} saved. It updates as your contacts change.`) }} />}
+      {making != null && <NewSegment rows={all} initial={making} onClose={() => setMaking(null)} onSave={x => { dispatch({ type: 'set', key: 'segments', value: [...(state.segments || []), x] }); setMaking(null); pick(x.id); setQ(''); notify(`${x.name} saved. It updates as your people change.`) }} />}
       {journey && <NewJourney segmentId={journey.id} onClose={() => setJourney(null)} />}
       {importing && <ImportContacts onClose={() => setImporting(false)} onDone={() => { go('/contacts'); setQ(''); setF({ source: 'Imported' }) }} />}
     </>
@@ -117,7 +117,7 @@ function NewSegment({ rows, initial = '', onClose, onSave }) {
         {!query.trim() && <div className="row gap6 wrap">{examples.map(x => <button key={x} type="button" className="chip" onClick={() => setQuery(x)}>{x}</button>)}</div>}
         {rules.length > 0 && <div className="small"><span className="muted">Raya reads this as: </span>{rules.map(r => <span key={r.label} className="chip seg-rule">{r.label}</span>)}</div>}
         {rules.length > 0 && <div className="card seg-preview">
-          <b className="small">{hits.length === 1 ? '1 contact matches' : `${hits.length} contacts match`}</b>
+          <b className="small">{hits.length === 1 ? '1 contact matches' : `${hits.length} people match`}</b>
           {hits.length ? <ul className="small mt8">{hits.slice(0, 5).map(p => <li key={p.id}>{p.name} <span className="muted">· {p.title}, {p.company}</span></li>)}{hits.length > 5 && <li className="muted">and {hits.length - 5} more</li>}</ul>
             : <p className="small muted mt4">Nobody matches yet. Try fewer words, or a title like VP or Head.</p>}
         </div>}
@@ -131,11 +131,11 @@ function NewSegment({ rows, initial = '', onClose, onSave }) {
    accountId, place, fit, email, verified, stance, why }, and on a run lead fromRun, runId, chatId, inCrm and its own status.
    A lead written to the CRM shows 'In {crm}' after the name, so the run's 'N leads added to {crm}' chip can be checked row by row.
    The write is simulated, and the chip says so on hover. Column keys (k) are the saved Fields picks: they never change. */
-const PEOPLE_FIRST = { k: 'name', label: 'Contact', icon: 'user', w: 300, sort: p => p.name, cell: p => <span className="row gap8 min-width-0"><Avatar name={p.name} /><b className="truncate">{p.name}</b><span className="linkedin">in</span>{p.inCrm && <span className="chip in-crm" title={`Writing to ${p.inCrm} is simulated.`}><Logo name={p.inCrm} size={16} />In {p.inCrm}</span>}</span> }
+const PEOPLE_FIRST = { k: 'name', label: 'Person', icon: 'user', w: 300, sort: p => p.name, cell: p => <span className="row gap8 min-width-0"><Avatar name={p.name} /><b className="truncate">{p.name}</b><span className="linkedin">in</span>{p.inCrm && <span className="chip in-crm" title={`Writing to ${p.inCrm} is simulated.`}><Logo name={p.inCrm} size={16} />In {p.inCrm}</span>}</span> }
 // A Contact's account name, a Lead's company.
 const coOf = p => p.company || ''
 const PEOPLE_COLS = [
-  { k: 'account', label: 'Account', icon: 'accounts', w: 170, sort: coOf, cell: p => <span className="row gap6 min-width-0"><span className="favicon">{coOf(p)[0]}</span><span className="truncate">{coOf(p)}</span></span> },
+  { k: 'account', label: 'Company', icon: 'building', w: 170, sort: coOf, cell: p => <span className="row gap6 min-width-0"><span className="favicon">{coOf(p)[0]}</span><span className="truncate">{coOf(p)}</span></span> },
   { k: 'title', label: 'Title', icon: 'role', w: 190, sort: p => p.title, cell: p => <span className="truncate">{p.title}</span> },
   { k: 'loc', label: 'Location', icon: 'globe', w: 180, sort: p => p.place, cell: p => <span className="truncate muted">{p.place}</span> },
   { k: 'fit', label: 'Fit', icon: 'thumbUp', w: 120, sort: p => p.fit, cell: p => p.fit == null ? <span className="faint small">Not scored</span> : p.fit === 'Good Fit' ? <Icon name="thumbUp" fill className="ok" title="Good fit" /> : <Icon name="thumbDown" fill className="bad" title="Not a fit" /> },

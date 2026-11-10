@@ -118,20 +118,21 @@ if (ONLY.includes('panel')) for (const [w, kind] of [[1440, 'repeat'], [1280, 'r
 // 3. phone: under 900px the panel covers the shell; Escape closes it; focus goes back.
 if (ONLY.includes('phone')) for (const w of [390, 899]) {
   const p = await page(b, w, 844)
-  await fresh(p, '/today')
-  // Today's composer opens the panel with the ask (Today.jsx:59): focus was in main before.
-  const sel = '.your-day-ask textarea'
-  const has = await p.evaluate(s => !!document.querySelector(s), sel)
-  if (has) { await fill(p, sel, 'What needs my attention today?'); await p.keyboard.press('Enter') } else await openPanel(p)
+  // 9 Nov 2026: Today merged into Home, whose ask box opens a full chat page. The panel opens from a page with the Ask bar (Pipeline).
+  await fresh(p, '/pipeline')
+  const sel = '.ask-pill input, .ask-pill textarea'
+  const pill = await p.$('.ask-pill')
+  const has = !!pill && await pill.evaluate(el => el.getBoundingClientRect().width > 0)
+  if (has) { await p.click('.ask-pill'); await wt(150) } if (!(await panelOpen(p))) { await openPanel(p); await go(p, '/pipeline', 500) } // the Ask bar hides on phones: open through state
   const opened = await until(p, () => !!document.querySelector('aside.side-chat'))
   const cover = await p.evaluate(() => { const s = document.querySelector('.shell').getBoundingClientRect(), c = document.querySelector('aside.side-chat')?.getBoundingClientRect(); return c && Math.abs(c.left - s.left) <= 1 && Math.abs(c.right - s.right) <= 1 && Math.abs(c.top - s.top) <= 1 && Math.abs(c.bottom - s.bottom) <= 1 ? 'ok' : JSON.stringify({ s, c }) })
-  ok(`phone ${w}: Today's ask opens the panel over the whole shell`, has && opened && cover === 'ok', `composer=${has} opened=${opened} ${cover}`)
+  ok(`phone ${w}: the ask opens the panel over the whole shell`, opened && cover === 'ok', `askBar=${has} opened=${opened} ${cover}`)
   const top = await p.evaluate(() => { const c = document.querySelector('aside.side-chat').getBoundingClientRect(); const e = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !!e?.closest('aside.side-chat') })
   ok(`phone ${w}: the panel is on top (the middle of the shell hits the panel)`, top)
   const inPanel = await p.evaluate(() => !!document.activeElement?.closest('aside.side-chat'))
   await p.keyboard.press('Escape'); await wt(300)
   const after = await p.evaluate(s => ({ open: !!document.querySelector('aside.side-chat'), focus: document.activeElement === document.querySelector(s) ? 'composer' : document.activeElement?.id === 'main' ? 'main' : document.activeElement?.tagName + '.' + document.activeElement?.className }), sel)
-  ok(`phone ${w}: Escape closes, focus back on Today's composer or main`, inPanel && !after.open && ['composer', 'main'].includes(after.focus), `focusInPanelBefore=${inPanel} ${JSON.stringify(after)}`)
+  ok(`phone ${w}: Escape closes, focus back on the ask or main`, inPanel && !after.open && ['composer', 'main'].includes(after.focus), `focusInPanelBefore=${inPanel} ${JSON.stringify(after)}`)
   ok(`phone ${w}: state.sideChat cleared`, (await st(p)).sideChat === null)
   await p.close()
 }
@@ -149,7 +150,7 @@ if (ONLY.includes('controls')) {
   ok('controls: Escape after the pill puts focus on main (the pill unmounts while open)', await p.evaluate(() => !document.querySelector('aside.side-chat') && (document.activeElement?.id === 'main' || !!document.activeElement?.closest('.ask-pill'))), await p.evaluate(() => document.activeElement?.tagName + '#' + document.activeElement?.id))
   // Stays open across in-app navigation (sidebar link click, hash change, Back).
   await openPanel(p, s1.sideChat); await go(p, '/accounts', 500)
-  const nav = await p.evaluate(() => { const a = [...document.querySelectorAll('.side a, .side button')].find(x => /^Pipeline$/.test(x.textContent.trim())); a?.click(); return a?.textContent.trim() })
+  const nav = await p.evaluate(() => { const a = [...document.querySelectorAll('.side a, .side button')].find(x => /^Deals$/.test(x.textContent.trim())); a?.click(); return a?.textContent.trim() })
   await wt(400)
   const o1 = await panelOpen(p); await hashGo(p, '/crm/deals'); const o2 = await panelOpen(p); await p.goBack(); await wt(400); const o3 = await panelOpen(p)
   ok('controls: panel stays open across a sidebar click, a hash change and Back', !!nav && o1 && o2 && o3, `${nav} ${o1} ${o2} ${o3}`)

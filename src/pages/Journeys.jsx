@@ -61,7 +61,7 @@ function RunTable({ rows }) {
   if (!rows.length) return <p className="muted small">No runs here.</p>
   return (
     <div className="journey-table" role="table" aria-label="Runs">
-      <div className="journey-row journey-header-cell" role="row"><span role="columnheader">Account</span><span role="columnheader">Journey</span><span role="columnheader">Where</span><span role="columnheader">Status</span><span role="columnheader">Next</span></div>
+      <div className="journey-row journey-header-cell" role="row"><span role="columnheader">Company</span><span role="columnheader">Journey</span><span role="columnheader">Where</span><span role="columnheader">Status</span><span role="columnheader">Next</span></div>
       {rows.map(r => { const j = journeyById(state, r.journeyId), st = stageOf(j, r.stageId), deal = r.dealId && opportunityById(state, r.dealId)
         return <button key={r.id} className="journey-row" role="row" onClick={() => go('/journeys/r/' + r.id)}>
           <span role="cell" className="min-width-0"><b className="truncate">{accountName(r.accountId)}</b>{deal && <small className="muted truncate">{deal.StageName}{deal.Amount ? ' · ' + money(deal.Amount) : ''}</small>}</span>
@@ -96,14 +96,14 @@ export function JourneyList({ tab: t }) {
               <span className="row gap8"><b className="grow">{j.name}</b><span className={'status' + (j.status === 'live' ? ' running' : ' paused')}>{j.status === 'live' ? 'Live' : 'Paused'}</span></span>
               <span className="small muted">{j.goal.text}</span>
               <Stages j={j} counts={counts} />
-              <span className="small muted">{open.length === 1 ? '1 account in progress' : `${open.length} accounts in progress`} · {plural(mine.filter(r => bucketOf(r) === 'won').length, j.template === 'renewal' ? 'renewal' : 'win')}</span>
+              <span className="small muted">{open.length === 1 ? '1 company in progress' : `${open.length} companies in progress`} · {plural(mine.filter(r => bucketOf(r) === 'won').length, j.template === 'renewal' ? 'renewal' : 'win')}</span>
             </button> })}</div>
           {/* Shared plays (Growth plan, id team): a leader hands a research play to reps. Kept as their own pages under #/plays/<id>. */}
           {planOf(state).id === 'team' && (state.plays || []).length > 0 && <section className="card"><div className="row gap8"><h4 className="sub grow">Shared with reps</h4><button className="btn sm" onClick={() => go('/plays/new')}><Icon name="plus" />Share a play</button></div>
             <ul className="platform-list">{state.plays.map(x => <li key={x.id}><button className="link-button" onClick={() => go('/journeys/' + x.id)}>{x.name}</button></li>)}</ul></section>}
           <Tabs tabs={[{ id: 'open', label: `Open (${count('open')})` }, { id: 'won', label: `Won or replied (${count('won')})` }, { id: 'lost', label: `Lost (${count('lost')})` }, { id: 'winloss', label: 'What worked' }]} value={tab} onChange={x => go('/journeys' + (x === 'open' ? '' : '?tab=' + x))} />
-          {tab === 'winloss' ? js.map(j => <WinLoss key={j.id} journeyId={j.id} titled />) : <><p className="small muted">Open an account to see whose move it is and what happened.</p><RunTable rows={rows} /></>}
-          <p className="small faint">Sample data. Where a date was never recorded, the account shows Day N.</p>
+          {tab === 'winloss' ? js.map(j => <WinLoss key={j.id} journeyId={j.id} titled />) : <><p className="small muted">Open a company to see whose move it is and what happened.</p><RunTable rows={rows} /></>}
+          <p className="small faint">Sample data. Where a date was never recorded, the company shows Day N.</p>
         </div>
       </div>
     </>
@@ -125,10 +125,10 @@ function StartModal({ j, onClose }) {
   const mate = TEAMMATE[j.stages[0]?.teammateId]
   if (confirm) return <TurnOnConfirm name={j.name} mate={mate && { name: nameOf(state, mate) }} autoOn={q ? (q.autoOn ?? !!q.active) : false} outreach={hasRhythm(j)} people={people} accountIds={pick} onCancel={() => setConfirm(false)} onConfirm={go} />
   return (
-    <Modal title={`Add accounts to ${j.name}`} onClose={onClose} foot={<><BlockedNote id="start-why" text={blocked} /><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!!blocked} aria-describedby={blocked ? 'start-why' : undefined} onClick={() => setConfirm(true)}>Review and start</button></>}>
+    <Modal title={`Add companies to ${j.name}`} onClose={onClose} foot={<><BlockedNote id="start-why" text={blocked} /><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!!blocked} aria-describedby={blocked ? 'start-why' : undefined} onClick={() => setConfirm(true)}>Review and start</button></>}>
       {free.length ? <ul className="journey-pick">{free.map(a => <li key={a.Id}><label className="row gap8"><input type="checkbox" checked={pick.includes(a.Id)} onChange={() => flip(a.Id)} /><span className="grow">{a.Name}</span><span className="small muted">{a.Industry || (a.Type === 'Customer' ? 'Customer' : '')}</span></label></li>)}</ul>
-        : <p className="muted">Every account here already has an open run.</p>}
-      <p className="small muted mt8">Accounts with an open run in this journey are not listed: 1 open run per account.</p>
+        : <p className="muted">Every company here already has an open run.</p>}
+      <p className="small muted mt8">Companies with an open run in this journey are not listed: 1 open run per company.</p>
     </Modal>
   )
 }
@@ -143,7 +143,7 @@ function StartModal({ j, onClose }) {
 /* 3 tabs since 19 Oct 2026 (agentic, docs/adr-agentic-journeys.md): Accounts (where each account is and whose move it is), Contacts (who it
    reached) and Instructions (goal, how the teammate works and writes, sending, limits; the starting outreach plan sits under Advanced).
    Old ?tab=rhythm and ?tab=writing links open Instructions. */
-const PLAY_TABS = [['board', 'Accounts'], ['people', 'Contacts'], ['settings', 'Instructions']]
+const PLAY_TABS = [['board', 'Companies'], ['people', 'People'], ['settings', 'Instructions']]
 const TAB_ALIAS = { rhythm: 'settings', writing: 'settings' }
 export function PlayPage({ id, tab: t }) {
   const { state, dispatch, go, notify } = useStore()
@@ -164,9 +164,9 @@ export function PlayPage({ id, tab: t }) {
       <PageHead back="/journeys" title={j.name}>
         {/* Pause is safe, so it acts at once with Undo. Resume restarts sending, so it confirms who continues (TurnOn.jsx). */}
         <button className="btn" onClick={() => { if (j.status !== 'live') { setResuming(true); return } dispatch({ type: 'journeyToggle', id: j.id }); notify(`${j.name} paused. Runs stop moving and automatic steps are off.`, { label: 'Undo', onClick: () => dispatch({ type: 'journeyToggle', id: j.id }) }) }}><Icon name={j.status === 'live' ? 'pause' : 'play'} />{j.status === 'live' ? 'Pause' : 'Resume'}</button>
-        <button className="btn primary" onClick={() => setStarting(true)}><Icon name="plus" />Add accounts</button>
+        <button className="btn primary" onClick={() => setStarting(true)}><Icon name="plus" />Add companies</button>
       </PageHead>
-      <Tabs tabs={tabs.map(([id, label]) => ({ id, label: id === 'people' ? `Contacts (${people.length})` : label }))} value={tab} onChange={x => go('/journeys/' + j.id + (x === 'board' ? '' : '?tab=' + x))} className="page-tabs" />
+      <Tabs tabs={tabs.map(([id, label]) => ({ id, label: id === 'people' ? `People (${people.length})` : label }))} value={tab} onChange={x => go('/journeys/' + j.id + (x === 'board' ? '' : '?tab=' + x))} className="page-tabs" />
       <div className={'page-body' + (tab === 'board' ? '' : ' narrow')}>
         {tab === 'board' && <div className="stack16">
           {q && <DueNow q={q} />}
@@ -179,7 +179,7 @@ export function PlayPage({ id, tab: t }) {
         {tab === 'settings' && <div className="stack16">
           <PlayGoal j={j} />
           <section className="card"><h4 className="sub">How it works</h4>
-            <p className="small muted">You set the goal and the limits. The agents decide each next move per account, and say why.</p>
+            <p className="small muted">You set the goal and the limits. The agents decide each next move per company, and say why.</p>
             {/* Who owns which part, as people with jobs, not stages to configure. Wording comes from the current template. */}
             <ol className="journey-stage-list">{j.stages.map(st0 => { const st = TEMPLATES[j.template]?.stages.find(x => x.id === st0.id) || st0; return <li key={st.id} className="row top gap12">
               <Mate id={st.teammateId} size={32} />
@@ -193,7 +193,7 @@ export function PlayPage({ id, tab: t }) {
             <SeqSettings q={q} /></section>}
           {/* Less on screen at once (19 Oct 2026): writing style and start triggers are set once, so they fold until opened. */}
           {q && <details className="card journey-advance"><summary className="small"><b>How {byName(state, j.stages[0]?.teammateId)} writes</b> <span className="muted">· tone, length, what to mention</span></summary><div className="mt12"><SeqTuning q={q} /></div></details>}
-          {q && <details className="card journey-advance"><summary className="small"><b>Starts when</b> <span className="muted">· what adds an account on its own</span></summary><div className="mt12"><SeqTrigger q={q} /></div></details>}
+          {q && <details className="card journey-advance"><summary className="small"><b>Starts when</b> <span className="muted">· what adds a company on its own</span></summary><div className="mt12"><SeqTrigger q={q} /></div></details>}
           <section className="card"><h4 className="sub">Limits nobody can change</h4><ul className="journey-limits">{LIMITS.map(x => <li key={x} className="row gap8 small"><Icon name="lock" className="faint" />{x}</li>)}</ul></section>
           {q && <details className="card journey-advance"><summary className="small"><b>Advanced: the outreach Raya starts from</b> <span className="muted">· replies change what happens next for each person</span></summary>
             <div className="mt12"><JourneySequence j={j} /></div></details>}
@@ -236,7 +236,7 @@ function Board({ j, runs, onList }) {
       {c.rows.length ? c.rows.map(r => <button key={r.id} className={'journey-board-card' + (r.status === 'waiting' ? ' you' : '')} onClick={() => go('/journeys/r/' + r.id)}>
         <b className="small journey-board-name">{accountName(r.accountId)}</b>
         <small className="muted journey-board-next">{nextLine(r, state)}</small>
-        {r.status === 'waiting' && <small className="journey-board-you">Needs you</small>}</button>) : <p className="small journey-board-empty">No accounts</p>}
+        {r.status === 'waiting' && <small className="journey-board-you">Needs you</small>}</button>) : <p className="small journey-board-empty">No companies</p>}
     </section>)}</div>
     {closed.length > 0 && <p className="small muted">Closed: {Object.entries(byOutcome).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(' · ')}. <button className="link-button" onClick={onList}>See them in List</button></p>}
   </>)
@@ -246,12 +246,12 @@ function Board({ j, runs, onList }) {
 function RunList({ j, runs }) {
   const { state, go } = useStore()
   return <DataTable id="journey-runs" rows={runs} rowKey={r => r.id} onRow={r => go('/journeys/r/' + r.id)} exportName={j.name + ' runs'}
-    first={{ k: 'acct', label: 'Account', icon: 'accounts', w: 220, sort: r => accountName(r.accountId), cell: r => <b className="truncate">{accountName(r.accountId)}</b> }}
+    first={{ k: 'acct', label: 'Company', icon: 'building', w: 220, sort: r => accountName(r.accountId), cell: r => <b className="truncate">{accountName(r.accountId)}</b> }}
     columns={[
       { k: 'stage', label: 'Stage', icon: 'flag', w: 140, sort: r => stageIndex(j, r.stageId), cell: r => <span className="row gap6 min-width-0"><Mate id={stageOf(j, r.stageId)?.teammateId} size={20} />{stageOf(j, r.stageId)?.name}</span> },
       { k: 'status', label: 'Status', icon: 'checkCircle', w: 140, sort: r => r.status, cell: r => <Status r={r} /> },
       { k: 'next', label: 'Next', icon: 'right', w: 320, sort: r => nextLine(r, state), cell: r => <span className="truncate muted">{nextLine(r, state)}</span> },
-    ]} defaultCols={['stage', 'status', 'next']} empty="No accounts in this journey yet." />
+    ]} defaultCols={['stage', 'status', 'next']} empty="No companies in this journey yet." />
 }
 
 /* People: everyone in the journey's runs, 1 row each: their account, the account's stage, and where they are (their rhythm step, the
@@ -268,13 +268,13 @@ function journeyPeople(state, j, runs) {
 function PeopleList({ j, rows, onCall }) {
   const { go } = useStore()
   return <DataTable id="journey-people" rows={rows} rowKey={x => x.id} onRow={x => go('/journeys/r/' + x.run.id)} exportName={j.name + ' people'}
-    first={{ k: 'name', label: 'Person', icon: 'user', w: 200, sort: x => x.name, cell: x => <b className="truncate">{x.name}</b> }}
+    first={{ k: 'name', label: 'Person', icon: 'people', w: 200, sort: x => x.name, cell: x => <b className="truncate">{x.name}</b> }}
     columns={[
-      { k: 'account', label: 'Account', icon: 'accounts', w: 170, sort: x => x.account, cell: x => <span className="truncate">{x.account}</span> },
+      { k: 'account', label: 'Company', icon: 'building', w: 170, sort: x => x.account, cell: x => <span className="truncate">{x.account}</span> },
       { k: 'stage', label: 'Stage', icon: 'flag', w: 120, sort: x => stageIndex(j, x.run.stageId), cell: x => x.stage },
       { k: 'where', label: 'Where they are', icon: 'checkCircle', w: 200, sort: x => x.where, cell: x => <span className="truncate">{x.where}</span> },
       { k: 'title', label: 'Title', icon: 'role', w: 180, sort: x => x.title, cell: x => <span className="truncate muted">{x.title}</span> },
-    ]} defaultCols={['account', 'stage', 'where', 'title']} empty="Nobody yet. Add accounts and Raya picks the verified contacts at each one."
+    ]} defaultCols={['account', 'stage', 'where', 'title']} empty="Nobody yet. Add companies and Raya picks the verified people at each one."
     actions={hasRhythm(j) ? x => <button className="icon-button sm" aria-label={`Call ${x.name}`} title={`Call ${x.name}`} onClick={() => onCall(x.whoId)}><Icon name="call" /></button> : undefined} />
 }
 
@@ -309,7 +309,7 @@ export function RunPage({ id }) {
     <>
       <PageHead back={'/journeys/' + r.journeyId} title={accountName(r.accountId)}>
         <span className="muted small journey-run-subtitle">{sub}</span>
-        <button className="btn" onClick={() => go('/accounts/' + r.accountId)}>Open account</button>
+        <button className="btn" onClick={() => go('/accounts/' + r.accountId)}>Open company</button>
         {isOpen(r) && <Menu align="right" items={ends.map(([k, l]) => ({ label: l, onClick: () => { dispatch({ type: 'journeyEnd', id: r.id, kind: k }); notify(`${accountName(r.accountId)}: ${OUTCOME[k]}.`) } }))}
           trigger={({ toggle }) => <button className="icon-button" aria-label="End run" title="End run" onClick={toggle}><Icon name="dotsH" /></button>} />}
       </PageHead>
@@ -385,7 +385,7 @@ function Plan({ st, who }) {
 }
 
 // Each teammate's part, as a job (Instructions tab).
-const MILESTONE_JOB = { reach: 'Reaches out', engage: 'Answers replies', meet: 'Books and preps meetings', commit: 'Follows up to close', health: 'Checks account health', recap: 'Shares the value', commercials: 'Prepares the quote', signed: 'Gets it signed' }
+const MILESTONE_JOB = { reach: 'Reaches out', engage: 'Answers replies', meet: 'Books and preps meetings', commit: 'Follows up to close', health: 'Checks company health', recap: 'Shares the value', commercials: 'Prepares the quote', signed: 'Gets it signed' }
 /* Milestones, not stages (19 Oct 2026, docs/adr-agentic-journeys.md): each stage reads as the outcome reached ("Replied", "Meeting held"),
    with its date and the teammate who owns that part. Nothing here is a step to configure. The hover title says what moved it. */
 const MILESTONE = { reach: 'First contact', engage: 'Replied', meet: 'Meeting held', commit: 'Deal decided', health: 'Health checked', recap: 'Value shared', commercials: 'Quote sent', signed: 'Signed' }

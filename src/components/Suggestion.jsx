@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { changedSince, crmOf, display, fieldOf, getPath, recordOf, titleOf, SLUG_OF } from '../crm'
 import { opportunityById, reviewSource, roleOf, whoName } from '../model'
+import { stageGate } from '../data/crmViews'
 import { rel } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
 import { FieldInput, FieldValue } from './CrmField'
+import { StageGateModal } from './RecordViews'
 
 /* Suggested record updates (Proposed, 22 Oct 2026). 2 sources in 1 shape, so Approvals, the record page and Up next show them alike:
    crm suggestions (crm.js, any field on a company, person or deal) and the older Review items (state.reviewItems: deal stage, close
@@ -35,14 +37,20 @@ export function updatesOf(state, { status = 'pending', object, recordId } = {}) 
 }
 // A person's edit made after Raya read the record (crm.js changedSince), as the card shows it. null when there is none.
 const conflictOf = h => h && { from: h.from, value: h.to, by: h.by, at: h.at }
-export const recordPath = (object, id) => `/crm/${SLUG_OF[object] || 'deals'}/${id}`
+// An event's record page is its Events page, where it is planned (9 Nov 2026).
+export const recordPath = (object, id) => object === 'event' ? `/events/${id}` : `/crm/${SLUG_OF[object] || 'deals'}/${id}`
 const updateTitle = (state, u) => titleOf(state, u.object, u.recordId)
 
 export function useDecide() {
-  const { dispatch, notify } = useStore()
+  const { state, dispatch, notify } = useStore()
   return {
     // force: the user chose Approve over my edit on a card that shows the conflict.
-    approve: (u, v, force) => { dispatch(u.kind === 'crm' ? { type: 'crmApprove', id: u.key, value: v, force } : { type: 'updateApprove', id: u.key, value: v, force, origin: 'for_review' })
+    approve: (u, v, force) => {
+      // A stage move that needs entry fields or a loss reason opens the same gate form as a drag (P0-2, StageGateHost); the store
+      // refuses it without the form, so no path skips the rule.
+      const to = v ?? u.value
+      if (u.object === 'deal' && u.f?.key === 'StageName' && stageGate(recordOf(state, 'deal', u.recordId) || {}, to)) { window.dispatchEvent(new CustomEvent('raya:stagegate', { detail: { u, v: to, force } })); return }
+      dispatch(u.kind === 'crm' ? { type: 'crmApprove', id: u.key, value: v, force } : { type: 'updateApprove', id: u.key, value: v, force, origin: 'for_review' })
       notify(`${u.f.label} updated.`, u.kind === 'crm' ? { label: 'Undo', onClick: () => { dispatch({ type: 'crmUndo', id: u.key }); notify(`${u.f.label} is back to what it was.`) } } : undefined) },
     undo: u => { dispatch({ type: 'crmUndo', id: u.key }); notify(`${u.f.label} is back to what it was.`) },
     keepMine: u => { dispatch(u.kind === 'crm' ? { type: 'crmSkip', id: u.key } : { type: 'updateSkip', id: u.key, origin: 'for_review' }); notify('Kept your edit.') },
@@ -52,7 +60,7 @@ export function useDecide() {
 }
 
 // Source kinds (22 Oct 2026): email and meeting carry a quote; skill, automation, import and restore name what proposed the change.
-const KIND = { email: 'Email', meeting: 'Meeting', skill: 'Skill', automation: 'Automation', import: 'Import', restore: 'Field history' }
+const KIND = { email: 'Email', meeting: 'Meeting', skill: 'Skill', automation: 'Automation', import: 'Import', restore: 'Field history', draft: 'Saved as a draft' }
 export const sourceLine = s => !s ? '' : `${KIND[s.kind] || 'Meeting'}${s.from ? ' from ' + s.from : ''}${s.title ? ', ' + s.title : ''}${s.at ? ' · ' + rel(s.at) : ''}`
 
 // 1 suggestion: field, current value struck through, proposed value, the quote it came from, and Approve, Edit, Skip.
@@ -92,4 +100,22 @@ export function SuggestionCard({ u, showRecord, compact }) {
       </div>
     </article>
   )
+}
+
+/* The stage gate for approvals (10 Nov 2026, UX research P0-2). Mounted once in App. An Approve that moves a deal into a stage with
+   empty entry fields, or to Closed Lost, lands here: the same form a drag opens. Move writes the fields and the loss reason, then
+   approves through the gate (gated), so the store's check passes. Cancel writes nothing; the suggestion stays waiting. */
+export function StageGateHost() {
+  const { state, dispatch, notify } = useStore()
+  const [g, setG] = useState(null)
+  useEffect(() => { const h = e => setG(e.detail); window.addEventListener('raya:stagegate', h); return () => window.removeEventListener('raya:stagegate', h) }, [])
+  const row = g && recordOf(state, 'deal', g.u.recordId), need = row && stageGate(row, g.v)
+  if (!g || !row || !need) return null
+  return <StageGateModal row={row} stage={g.v} gate={need} onClose={() => setG(null)} onMove={x => {
+    x.fields.forEach(([f, val]) => dispatch({ type: 'crmEdit', object: 'deal', id: row.Id, field: f.key, value: val }))
+    if (need.loss) dispatch({ type: 'oppUpdate', id: row.Id, patch: { raya: { lossReason: x.lossReason, closeNote: x.closeNote || undefined } } })
+    dispatch(g.u.kind === 'crm' ? { type: 'crmApprove', id: g.u.key, value: g.v, force: g.force, gated: true } : { type: 'updateApprove', id: g.u.key, value: g.v, force: g.force, gated: true, origin: 'for_review' })
+    setG(null)
+    notify(`Moved to ${g.v}.${x.lossReason ? ` Loss reason: ${x.lossReason}.` : ''}`)
+  }} />
 }

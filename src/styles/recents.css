@@ -54,3 +54,17 @@
 
 .recent-chats-card-loop { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--green-600); --icon-size: var(--icon-xs) }
 .chat-list-loop { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--green-600) } .chat-list-loop.paused, .chat-list-loop.done { color: var(--text-muted) }
+
+/* Team conversations in the same list (9 Nov 2026): the faces lead the title, inside the same 32px row. */
+.recent-chats-team .recent-chats-open { display: flex; align-items: center; gap: var(--s-2) }
+.recent-chats-team .recent-chats-open .face-stack { flex: none }
+.recent-chats-team .recent-chats-title { flex: 1; min-width: 0 }
+.chat-list-team .chat-list-title { display: flex; align-items: center; gap: var(--s-2) }
+
+/* Threads heading (9 Nov 2026): the word opens All threads, the chevron beside it folds, + on the right starts a new thread.
+   The chevron shows on hover like before, and stays when folded. 28px targets inside the 32px heading. */
+.recent-chats-head { display: inline-flex; align-items: center; gap: 2px }
+.recent-chats-chev { width: var(--s-7); height: var(--s-7); display: grid; place-items: center; border-radius: var(--radius-12); color: var(--text-disabled); --icon-size: var(--icon-sm); opacity: 0; transition: opacity .12s }
+.recent-chats-heading:hover .recent-chats-chev, .recent-chats-chev:focus-visible, .recent-chats-chev[aria-expanded="false"] { opacity: 1 }
+.recent-chats-chev:hover { color: var(--gray-100) }
+.recent-chats-heading .icon-button { opacity: 1 }

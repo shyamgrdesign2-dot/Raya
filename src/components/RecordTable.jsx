@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { display, getPath, suggestionFor } from '../crm'
+import { OBJECTS, display, getPath, suggestionFor } from '../crm'
 import { useStore } from '../store'
 import Icon from '../icons'
 import { Menu, TableEmpty, cssVars } from './ui'
@@ -115,7 +115,7 @@ export default function RecordTable({ object, fields, rows, onOpen, sort: sortIn
               return (
                 <th key={f.key} scope="col" aria-sort={on ? (on.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={f.primary ? 'record-table-primary' : ''}>
                   <button className="record-table-sort" title={f.def} onClick={() => controlled ? onSort(f.key) : setOwn(on && on.dir === 'desc' ? null : { key: f.key, dir: on ? 'desc' : 'asc' })}>
-                    <span className="rt-type" aria-hidden="true"><Icon name={f.primary ? 'fText' : typeOf(f).icon} /></span><span className="truncate">{f.label}</span>{on && <span className="record-table-direction" aria-hidden="true"><Icon name={on.dir === 'asc' ? 'up' : 'down'} /></span>}
+                    <span className="rt-type" aria-hidden="true"><Icon name={f.primary ? 'fText' : f.type === 'relation' && OBJECTS[f.target] ? OBJECTS[f.target].icon : typeOf(f).icon} /></span><span className="truncate">{f.label}</span>{on && <span className="record-table-direction" aria-hidden="true"><Icon name={on.dir === 'asc' ? 'up' : 'down'} /></span>}
                   </button>
                   <span className="rt-resize" role="separator" aria-orientation="vertical" aria-label={`Resize ${f.label}`} onPointerDown={e => resize(e, f.key, wOf(f))} onDoubleClick={() => setWidths(w => { const n = { ...w }; delete n[f.key]; return n })} />
                 </th>

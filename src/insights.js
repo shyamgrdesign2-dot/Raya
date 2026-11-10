@@ -98,7 +98,7 @@ export function teamEmail(s) {
 export function routeInbound() {
   return LEADS.filter(l => l.LeadSource === 'Web').map(l => {
     const acc = l.raya?.accountId ? accountById(l.raya.accountId) : null, n = l.NumberOfEmployees
-    const to = acc ? { who: userName(acc.OwnerId), why: `${acc.Name} is an existing account. Its owner takes it.` }
+    const to = acc ? { who: userName(acc.OwnerId), why: `${acc.Name} is an existing company. Its owner takes it.` }
       : n == null ? { who: null, why: 'Company size unknown. Inbound Responder asks 1 question before routing.' }
       : n < ICP.minSize ? { who: null, why: `${n} people, under the ${ICP.minSize}-person ICP floor. Goes to nurture.` }
       : n >= 500 ? { who: userName(USER_IDS.alex), why: `${n} people. Enterprise.` } : { who: userName(USER_IDS.taylor), why: `${n} people. Mid-market.` }

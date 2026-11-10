@@ -5,10 +5,10 @@
 
 // Seed library. A user's own library replaces it in state.savedPrompts once they save, edit or delete 1.
 export const SEED_PROMPTS = [
-  { id: 'sp-review', title: 'Pipeline review', text: 'What changed across my accounts this week and what should I do?' },
+  { id: 'sp-review', title: 'Pipeline review', text: 'What changed across my companies this week and what should I do?' },
   { id: 'sp-forecast', title: 'Forecast risk', text: 'What are the biggest risks to the forecast this quarter?' },
   { id: 'sp-upsell', title: 'Upsell strategy', text: 'Write an upsell strategy brief for my next meeting with [Customer]' },
-  { id: 'sp-preread', title: 'Account pre-read', text: 'Research [Company] and draft a first email to the best contact' },
+  { id: 'sp-preread', title: 'Company pre-read', text: 'Research [Company] and draft a first email to the best contact' },
   { id: 'sp-followup', title: 'Follow-up email', text: 'Draft a follow-up email to [Person] at [Company] about [Topic]' },
   { id: 'sp-moved', title: 'What moved today', text: 'What moved today?' },
 ]
@@ -16,10 +16,10 @@ export const SEED_PROMPTS = [
 /* Skills: what Raya can do now, 1 line each. A pick puts its prompt in the composer; nothing runs until Send. */
 export const SKILLS = [
   { id: 'research', icon: 'search', title: 'Research a company', line: 'A brief, the best contact and a first email.', text: 'Research [Company] and draft a first email' },
-  { id: 'review', icon: 'history', title: 'Pipeline review', line: 'What changed, ranked by urgency, with a next step each.', text: 'What changed across my accounts this week and what should I do?' },
+  { id: 'review', icon: 'history', title: 'Pipeline review', line: 'What changed, ranked by urgency, with a next step each.', text: 'What changed across my companies this week and what should I do?' },
   { id: 'forecast', icon: 'flag', title: 'Forecast risk', line: 'Where the forecast is exposed, with the evidence.', text: 'What are the biggest risks to the forecast this quarter?' },
   { id: 'upsell', icon: 'signal', title: 'Upsell strategy brief', line: 'A pre-meeting plan for a customer, from their usage and deal.', text: 'Write an upsell strategy brief for my next meeting with [Customer]' },
-  { id: 'signals', icon: 'news', title: 'Buying signals', line: 'Funding, hiring and leadership changes on your accounts.', text: 'Show buying signals on target accounts' },
+  { id: 'signals', icon: 'news', title: 'Buying signals', line: 'Funding, hiring and leadership changes on your companies.', text: 'Show buying signals on target companies' },
   { id: 'triage', icon: 'inbox', title: 'Triage my inbox', line: 'Sorts your threads and drafts replies for your approval.', text: 'Triage my inbox' },
 ]
 

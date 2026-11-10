@@ -95,3 +95,15 @@
 .events-group .data-table-toolbar .section-label { flex: 1 }
 .events-group .data-table-toolbar > .grow { display: none }
 .events-group .data-table-scroll { min-height: 0 }
+
+/* Added fields on the event (9 Nov 2026): a value is a quiet link that edits in place; the add-field link sits under the list. */
+.events-kv > .link-button.events-v { display: flex; align-items: flex-start; justify-content: flex-start; text-align: left; min-height: var(--s-5); padding: 0; margin: 0; color: var(--text-default); font: inherit } /* the row (8px padding + 20px line) is the 36px target */
+.events-kv > .link-button.events-v.empty { color: var(--text-muted) }
+.events-all-fields { align-self: flex-start; min-height: var(--s-8); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-secondary) }
+
+/* History on the event's Details (9 Nov 2026, the trace): 1 line per change, newest first. */
+.events-history { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--border-default) }
+.events-history h3 { margin: 0 0 var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
+.events-history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.events-history-list li { display: flex; gap: var(--s-2); justify-content: space-between; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-secondary) }
+.events-history-list time { flex: none }

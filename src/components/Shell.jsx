@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { OBJECT_OF, customObjectsList } from '../crm'
+import { homeOf } from '../ia'
+import { useCs } from '../data/crmSettings'
 import { SECTION_OF } from './SectionTabs'
 import { createPortal } from 'react-dom'
 import Icon from '../icons'
@@ -7,8 +10,6 @@ import { nextMeeting } from '../calendar'
 import { useStore } from '../store'
 import { Menu, Meter, Modal } from './ui'
 import Face, { FaceStack } from './Face'
-import { outcomeOf, threadsOf } from '../handoff'
-import { threadLine, threadMates } from '../handoff'
 import { TEAMMATE, routedMate, teamOf, teamPath } from '../teammates'
 import { RunCard, SuccessStrip } from './Outputs'
 import { BookedChips, DocAnswer, SlotsCard, TriageCard, UserLine } from './Assist'
@@ -97,7 +98,6 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
 }
 
 // Status words on sidebar rows (19 Oct 2026): Working, Needs you, Paused. The sidebar Team section that also used them was removed 22 Oct 2026.
-const SideWord = ({ w }) => w ? <span className={'side-word ' + w.tone}>{w.text}</span> : null
 
 /* Upcoming meeting card (Nov 2026, after Slack's call card): the meeting on now or starting within 60 minutes, in the sidebar foot.
    Join opens its call link when it has one (raya.joinUrl, https only), else its brief. The X hides it until the page reloads.
@@ -123,7 +123,7 @@ function UpcomingMeeting() {
         <button className="icon-button sm" aria-label="Hide this meeting" title="Hide" onClick={() => setHidden(m.id)}><Icon name="x" /></button>
       </div>
       {/^https:\/\//.test(join || '') ? <a className="btn primary upcoming-meeting-join" href={join} target="_blank" rel="noopener noreferrer">Join meeting</a>
-        : <button className="btn primary upcoming-meeting-join" onClick={() => go('/meetings/' + m.id)}>Open brief</button>}
+        : <button className="btn primary upcoming-meeting-join" onClick={() => go('/meetings/' + m.id)}>Meeting brief</button>}
     </section>
   )
 }
@@ -150,27 +150,6 @@ function FavViews() {
       <div className="recent-heading"><span>Favorites</span></div>
       {pins.map(p => <button key={p.object + p.id} className={'nav-row' + (here === p.to ? ' on' : '')} aria-current={here === p.to ? 'page' : undefined} title={p.v.name} onClick={() => go(p.to)}><Icon name={OBJECTS[p.object].icon} /><span className="grow truncate">{p.v.name}</span></button>)}
     </section>
-  )
-}
-
-/* Team threads in the sidebar (Proposed): only once 1 exists. 1 row per thread: stacked faces, its title, and a dot: blue pulsing
-   while they hand off, yellow while its outcome waits for your approval. The header opens the list, + starts a new one. */
-function SideThreads() {
-  const { state, route, go } = useStore()
-  const list = threadsOf(state)
-  if (!list.length) return null
-  return (
-    <>
-      <div className="recent-heading"><button className="team-heading-link" title="See every team thread" onClick={() => go('/team-thread')}>Team threads</button><button className="icon-button sm" aria-label="New team thread" title="New team thread" onClick={() => go('/team-thread/new')}><Icon name="plus" /></button></div>
-      <div className="side-agents">
-        {list.slice(0, 5).map(t => { const at = '/team-thread/' + t.id, on = route.path === at, wait = outcomeOf(state, t)?.waiting, line = threadLine(state, t); return (
-          <button key={t.id} className={'nav-row team-row team-thread-side' + (on ? ' on' : '')} onClick={() => go(at)} aria-current={on ? 'page' : undefined} title={`${t.title}, ${line}`}>
-            <FaceStack mates={threadMates(state, t)} size={20} max={2} dot={false} /><span className="grow truncate">{t.title}</span>
-            <SideWord w={t.status === 'working' ? { text: 'Working', tone: 'run' } : wait ? { text: 'Needs you', tone: 'need' } : null} />
-          </button>
-        ) })}
-      </div>
-    </>
   )
 }
 
@@ -203,14 +182,18 @@ export function Sidebar({ collapsed, onCollapse, onSearch }) {
   // A questionnaire's review table sits under Vault, where its file is.
   // Sequences sit under Journeys in the sidebar (19 Oct 2026).
   // A tab of a section (Customers) lights its section (SectionTabs.jsx SECTION_OF).
-  const cur = navOf(route)
+  // A custom object an admin put in the sidebar (Settings > Data model) gets its own row after Accounts, to /crm/<id> (9 Nov 2026).
+  useCs()
+  const customRows = customObjectsList().filter(o => o.inSidebar).map(o => ({ id: 'crm/' + o.id, label: o.label, icon: o.icon, core: true }))
+  // A Records page or record lights the module its object belongs to (src/ia.js): Attendance lights Events, Renewals Companies.
+  const cur = route.parts[0] === 'crm' && route.parts[1] ? homeOf(OBJECT_OF[route.parts[1]] || route.parts[1]).nav || 'accounts' : navOf(route)
   // New user: only the core pages, the rest under 'Show more' (Vault and Preferences too). The page you are on always shows. Repeat user: everything.
   const [more, setMore] = useState(false)
-  const pages = navFor(state)
+  const pages = navFor(state).flatMap(n => n.id === 'accounts' ? [n, ...customRows] : [n])
   const beginner = state.stage === 'new'
   const shown = beginner && !more ? pages.filter(n => cur === n.id || n.core) : pages
   const hidden = pages.length - shown.length
-  const row = n => <button key={n.id} className={'nav-row' + (n.id === 'home' ? ' nav-new' : '') + (cur === n.id ? ' on' : '')} aria-current={cur === n.id ? 'page' : undefined} title={collapsed ? n.label : undefined} onClick={() => go('/' + n.id)}><Icon name={n.icon} fill={cur === n.id} />{n.label}</button>
+  const row = n => <button key={n.id} className={'nav-row' + (cur === n.id ? ' on' : '')} aria-current={cur === n.id ? 'page' : undefined} title={collapsed ? n.label : undefined} onClick={() => go('/' + n.id)}><Icon name={n.icon} fill={cur === n.id} />{n.label}</button>
   // Settings sits in the foot with the profile (18 Oct 2026), not in the nav.
   const you = shown.filter(n => n.group === 'you' && n.id !== 'settings')
   // Settings (18 Oct 2026, after Clay): the same sidebar shows the settings groups instead of the app nav.
@@ -232,7 +215,6 @@ export function Sidebar({ collapsed, onCollapse, onSearch }) {
       </nav>
       {/* Team section removed from the sidebar (Mothi, 22 Oct 2026). Teammates stay reachable from #/agents, Home and search. */}
       <FavViews />
-      <SideThreads />
       <RecentChats />
       </>}
       </div>

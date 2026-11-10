@@ -22,8 +22,8 @@ html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 .crm-field-pill.tone-good { border-color: var(--primary-border) } .crm-field-pill.tone-bad { border-color: var(--danger-border) }
 * { scrollbar-color: var(--border-default) transparent }
 
-/* Geist everywhere (Mothi, 4 Nov 2026), Geist's own letterforms with no stylistic sets. Declared in styles.css. */
-.side-dark { /* root values live in the Tokens block, styles.css */ --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
+/* Work Sans everywhere (Mothi, 10 Nov 2026; Geist before), its own letterforms with no stylistic sets. Declared in styles.css. */
+.side-dark { /* root values live in the Tokens block, styles.css */ --font: 'Work Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif }
 body, button, input, textarea, select, kbd, pre, code { font-family: var(--font); font-feature-settings: normal }
 
 /* Sidebar alone stays dark (Mothi, 22 Oct 2026): DevRev's dark sidebar tokens inside .side-dark, light everywhere else. Menus are

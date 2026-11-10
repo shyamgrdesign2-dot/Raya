@@ -8,7 +8,7 @@
   --w-wide: 1120px;
   /* Field focus (8 Nov 2026, Mothi: "I don't want green colour for input field on click"): a clicked or tabbed-into field, or an open
      dropdown, takes a darker neutral border, no green and no halo. Keyboard focus on buttons and links keeps --border-focus. */
-  --field-focus-border: var(--border-strong); --field-focus-ring: 0 0 0 var(--line-1) var(--field-focus-border); /* 9 Nov 2026: with the 1px border, a 2px grey edge keyboard users can see (a11y), never green */
+  --field-focus-border: var(--border-strong); --field-focus-ring: 0 0 0 0 transparent; /* 9 Nov 2026, later (Mothi: "its 2px borderline"): 1px lines everywhere, so a field shows focus by its 1px edge turning --border-strong, plus the caret. No outer ring. Never green. */
   /* Checkbox (8 Nov 2026): a 16px box; the tick and dash are the app's own Fluent glyphs (icons.generated.js check and minus, filled), drawn
      as a mask so they take the token colour. */
   --glyph-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m7.032 13.907l-3.471-3.905a.75.75 0 0 0-1.122.996l4 4.5a.75.75 0 0 0 1.091.032l10.5-10.5a.75.75 0 0 0-1.06-1.06z'/%3E%3C/svg%3E");
@@ -91,7 +91,7 @@
   --dv-btn-shadow: rgba(16, 17, 20, .08) 0 1px 1px 0;
   --dv-card-shadow: 0 1px 2px rgba(13, 16, 20, .06);
 
-  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Work Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fs-18: 18px;
   --fs-body: 14px;
   --fs-caption: 12px;
@@ -286,11 +286,17 @@
    --text-*, --bg-*, --border-*, --warning-*, --danger-*, --info-*, --success-*, --side-* tokens. Agent face tints are identity
    colours, 1 per agent. */
 
-/* Style copied in full from the Indus clone (../indus-clone/src/styles.css): the font (now Geist),
+/* Style copied in full from the Indus clone (../indus-clone/src/styles.css): the font (now Work Sans),
    the 10-step type scale, Indus colours, tags and composer. Layout classes stay this app's own. */
-/* Geist (Vercel, OFL, public/fonts/Geist-OFL.txt), variable 100 to 900, from the geist 1.3.1 package. Back to Geist on 4 Nov 2026 at Mothi's ask
-   (DM Sans from 22 Oct to 4 Nov). woff2 first, TTF as the fallback. Geist has no italic file, so the browser slants the upright. */
-@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'), url('/fonts/Geist-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap }
+/* Work Sans (Wei Huang, OFL, public/fonts/WorkSans-OFL.txt), variable 100 to 900, from @fontsource-variable/work-sans 5.3.0.
+   Switched from Geist on 10 Nov 2026 at Mothi's ask (Geist from 4 Nov, DM Sans from 22 Oct). Latin and Latin Extended, each loaded
+   only when the page uses its characters, and a real italic. The Geist files stay in public/fonts until nothing needs them. */
+@font-face { font-family: 'Work Sans'; src: url('/fonts/WorkSans-Variable.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face { font-family: 'Work Sans'; src: url('/fonts/WorkSans-Variable-LatinExt.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face { font-family: 'Work Sans'; src: url('/fonts/WorkSans-Variable-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
 :root {
   /* Spacing grid (16 Oct 2026): every padding, margin and gap is a multiple of 4px. 1px borders and 2px rings stay as they are. */
   /* Readability pass (19 Oct 2026): for sellers aged 30 to 55. Quiet text stays well above AA: muted 7.8:1, faint 6.5:1 on white.
@@ -370,7 +376,6 @@ small { display: block; font-size: var(--fs-small); line-height: var(--lh-body);
 .nav-row { display: flex; align-items: center; gap: var(--s-2); height: var(--s-9); padding: 0 var(--s-3); border-radius: var(--radius-pill); width: 100%; cursor: pointer; flex: none; font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 .nav-row:hover, .nav-row.on { background: var(--bg-subtle) }
 .recent-heading { display: flex; align-items: center; justify-content: space-between; height: var(--s-7); margin-top: var(--s-5); padding-left: var(--s-3); color: var(--text-muted); flex: none }
-.side-agents { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s-2); flex: none }
 
 .more-row { color: var(--text-muted) } .more-row .icon-glyph { color: var(--text-muted) }
 .recent { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s-2); flex: 1 1 auto; min-height: var(--s-15); overflow: auto }
@@ -1262,8 +1267,6 @@ span.outbound-approval-go.done { background: var(--bg-subtle); color: var(--text
 @keyframes dot-pulse { from { transform: scale(1); opacity: .6 } to { transform: scale(2.4); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .face-dot.working::after, .state-dot.working::after { animation: none; display: none } }
 /* Sidebar Team rows: face 24 and name. */
-.team-row { gap: var(--s-2); padding-left: var(--s-2) }
-.team-row .grow { min-width: 0 }
 /* A connector logo with its dot: green connected, yellow expired or waiting on admin. */
 .logo-dot { position: relative; display: inline-flex; flex: none }
 .logo-dot > .state-dot { position: absolute; right: -2px; bottom: -2px; width: var(--s-3); height: var(--s-3); box-shadow: 0 0 0 1px var(--bg-surface) }
@@ -1663,7 +1666,6 @@ span.outbound-approval-go.done { background: var(--bg-subtle); color: var(--text
 .insights-mail { width: 100% } .insights-body { white-space: pre-wrap; font: inherit; font-size: var(--fs-small); line-height: var(--lh-body); background: var(--bg-subtle); border-radius: var(--radius-12); padding: var(--s-3); margin: var(--s-2) 0 var(--s-3); --fw-b: 600 }
 @media (max-width: 640px) { .insights-concentration { grid-template-columns: 1fr } .src-chip { min-height: var(--s-9) } }
 /* Sidebar Team label opens the team page (the AI Teammates row is gone, 15 Oct 2026). Connectors inside Settings. */
-.team-heading-link { font: inherit; color: inherit; cursor: pointer; min-height: var(--s-8); padding: 0 var(--s-1); margin-left: calc(var(--s-1) * -1); border-radius: var(--radius-12) } .team-heading-link:hover { background: var(--bg-subtle); color: var(--text-default) }
 .plugin-catalog-embed { display: flex; flex-direction: column; gap: var(--s-4) }
 .home-setup-icon.sm { width: var(--s-5); height: var(--s-5); --icon-size: var(--icon-sm) }
 /* Live call and call review (Proposed, 15 Oct 2026). */
@@ -1750,8 +1752,6 @@ details.work summary::-webkit-details-marker { display: none } details.work[open
 .team-thread-dots { display: inline-flex; gap: var(--s-1) } .team-thread-dots i { width: var(--s-2); height: var(--s-2); border-radius: var(--radius-pill); background: var(--text-disabled); animation: grok-pulse 1s infinite ease-in-out }
 .team-thread-dots i:nth-child(2) { animation-delay: .15s } .team-thread-dots i:nth-child(3) { animation-delay: .3s }
 @keyframes tt-in { from { opacity: 0; transform: translateY(var(--s-1)) } }
-.team-thread-side .face-stack { flex: none }
-.team-thread-side .state-dot { margin-right: var(--s-1) }
 .loop-list { display: flex; flex-direction: column; border-top: 1px solid var(--border-default) }
 .loop-row { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-14); padding: var(--s-2) var(--s-1); border-bottom: 1px solid var(--border-default); text-align: left; width: 100% }
 .loop-row:hover { background: var(--bg-subtle) }
@@ -1805,8 +1805,6 @@ em, i, cite, address, dfn, var, blockquote, q { font-style: normal }
 .home-setup-line .diff { display: inline; } .home-setup-line .diff > * { margin-left: var(--s-1) }
 .spill.icon-only { width: var(--s-6); padding: 0; justify-content: center; border-radius: var(--radius-pill) }
 .brief-ghost { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2) 0; opacity: .8 } .brief-ghost .example-row + .example-row { opacity: .5 }
-.idle-bar { display: flex; align-items: center; gap: var(--s-3) }
-.idle-bar-track { flex: 1; max-width: var(--s-60) }
 .brief-opener { color: var(--text-default) }
 /* Hover-revealed actions: shown on hover or focus with a mouse; always shown on touch. */
 @media (hover: hover) and (pointer: fine) { .hover-action { opacity: 0; transition: opacity .12s } :is(.vault-row):is(:hover, :focus-within) .hover-action { opacity: 1 } }
@@ -1960,8 +1958,6 @@ main.main:focus { outline: none }
 .side.mini .workspace-switcher-button { justify-content: center; padding: 0; width: var(--s-12); height: var(--s-12) } .side.mini .workspace-switcher-button > :not(.logo-box) { display: none }
 .side.mini .nav-row { font-size: 0; justify-content: center; padding: 0; gap: 0; height: var(--s-10); border-radius: var(--radius-12) }
 .side.mini .nav-row kbd, .side.mini .more-row, .side.mini .recent-heading, .side.mini .recent { display: none }
-.side.mini .team-row > .grow, .side.mini .team-thread-side > .grow { display: none }
-.side.mini .side-agents { margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--border-default) }
 .side.mini .user-button { justify-content: center; padding: 0 } .side.mini .user-name, .side.mini .user-chev { display: none }
 
 /* Settings, after Clay (18 Oct 2026). The settings nav lives in the dark sidebar; the page is a top bar plus 1 column of sections
@@ -1994,10 +1990,6 @@ main.main:focus { outline: none }
 @media (max-width: 640px) { .settings-picker-mobile .select-preformatted { display: none } .settings-picker-mobile .select-button { width: 100% } .set-top { gap: var(--s-2); padding: 0 var(--s-3) } .settings-picker-mobile { min-width: 0; flex: 1 } .settings-picker-mobile .menu-wrap { max-width: 100% } }
 @media (max-width: 900px) { .settings-picker-mobile { flex: 1; min-width: 0 } .settings-picker-mobile > .menu-wrap { display: flex; width: 100% } .settings-picker-mobile .select-button { width: 100% } }
 /* + New and the composer's + are filled (18 Oct 2026), so the 2 ways to start are easy to find and hit. */
-.side-dark .nav-row.nav-new { background: var(--bg-surface); color: var(--text-default); font-weight: var(--fw-semibold); margin: var(--s-1) 0 var(--s-2); height: var(--s-10) }
-.side-dark .nav-row.nav-new .icon-glyph { color: var(--text-default) }
-.side-dark .nav-row.nav-new:hover, .side-dark .nav-row.nav-new.on { background: var(--bg-subtle); color: var(--text-default) }
-.side.mini .nav-row.nav-new { width: var(--s-10); height: var(--s-10); border-radius: var(--radius-pill); margin: var(--s-1) auto var(--s-2) }
 .composer .composer-plus-plus { background: var(--primary-solid); color: var(--white); width: var(--s-8); height: var(--s-8); --icon-size: var(--icon-lg) }
 .composer .composer-plus-plus:hover, .composer .composer-plus-plus[aria-expanded="true"] { background: var(--bg-surface); color: var(--white) }
 @media (max-width: 640px) { .composer .composer-plus-plus { width: var(--s-10); height: var(--s-10) } }
@@ -2007,16 +1999,10 @@ main.main:focus { outline: none }
    preview. 1px borders, the 4-size type scale, spacing on the 4px grid. Phone (container under 700px): the preview sits under the prompt. */
 
 /* Sidebar status words (19 Oct 2026): replace the colour dots on Team and Team thread rows. Dark rail colours, AA on the rail. */
-.side-word { flex: none; font-size: var(--fs-caption); line-height: 1; padding: var(--s-1) var(--s-2); border-radius: var(--radius-pill); font-weight: var(--fw-medium); white-space: nowrap; --fw-b: 500 }
-.side-word.need { background: var(--side-warn-bg); color: var(--side-warn) }
-.side-word.run { background: var(--side-info-bg); color: var(--blue-300) }
-.side-word.off { background: var(--side-veil); color: var(--text-muted) }
 /* Notifications row count (25 Oct 2026, after Clarify). Collapsed, it sits on the icon's top right like the old bell badge. */
 .nav-count { margin-left: auto; min-width: var(--s-5); height: var(--s-5); padding: 0 var(--s-2); border-radius: var(--radius-pill); font-size: var(--fs-caption); line-height: var(--lh-body); text-align: center; font-weight: var(--fw-medium); flex: none }
 .side.mini .nav-notify { position: relative; overflow: visible }
 .side.mini .nav-count { position: absolute; top: 2px; right: 2px; min-width: var(--s-4); height: var(--s-4); padding: 0 var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); margin: 0 }
-.side:not(.mini) .team-row .face-dot { display: none }
-.side.mini .side-word { display: none }
 
 /* DataTable, Carbon-style (19 Oct 2026): batch bar, select-all line, row height, pagination footer. */
 .data-table-toolbar.batch { background: var(--primary-solid); color: var(--white); border-radius: var(--radius-12); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4) }

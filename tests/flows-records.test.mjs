@@ -109,7 +109,7 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   await put(p, "s.drafts = s.drafts.map((d, i) => i < 2 ? { ...d, agentId: undefined, runId: undefined, origin: 'chat', ...(i === 0 ? { toAddress: 'lena.morris@limon.io' } : {}) } : d)")
   // An old #/for-review link lands on Up next with the drawer open.
   await go(p, '/for-review', 900)
-  ok(`${F}: #/for-review opens Today with the Notifications drawer`, (await hash()) === '#/today' && (await text(AP + ' #ap-h')) === 'Notifications', await hash())
+  ok(`${F}: #/for-review opens Home with the Notifications drawer`, (await hash()) === '#/home' && (await text(AP + ' #ap-h')) === 'Notifications', await hash())
   const s00 = await st(p), rows0 = await apRows(), mails0 = await apMails()
   const batched = s00.drafts.filter(d => d.status === 'pending' && (d.agentId || d.runId)).length
   const head = await text(AP + ' .approvals-drawer-head p'), n0 = await bellN()
@@ -441,7 +441,7 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   const marks = await p.evaluate(() => [...document.querySelectorAll('table.record-table .provenance-mark')].map(m => [m.className, m.getAttribute('title')]))
   ok(`${F}: table shows Raya, Pinned and Imported marks`, ['raya', 'you', 'import'].every(k => marks.some(m => m[0].includes(k))) && marks.some(m => m[1] === 'You set this. Raya can suggest, never overwrite.'), JSON.stringify(marks))
   const box = await p.evaluate(() => { const m = document.querySelector('table.record-table .provenance-mark'), r = m.getBoundingClientRect(), c = getComputedStyle(m); return { w: r.width, h: r.height, m: c.marginLeft, row: m.closest('tr').getBoundingClientRect().height } })
-  ok(`${F}: mark has a 32px hit area and keeps the row height`, box.w === 32 && box.h === 32 && box.m === '-8px' && box.row <= 41, JSON.stringify(box))
+  ok(`${F}: mark has a 32px hit area and keeps the row height`, box.w === 32 && box.h === 32 && box.m === '0px' && box.row <= 41 /* 9 Nov 2026: no side margin, so the mark never covers the value */, JSON.stringify(box))
   await click('table.record-table .provenance-mark', '^Next step: Set by Raya'); await wt(300)
   const pop = await text('.provenance-popover')
   ok(`${F}: popover shows quote, source, reason, approval, History and Open source`, /security pack/.test(pop) && /Email from Priya Natarajan/.test(pop) && /Approved by you/.test(pop) && /History/.test(pop) && /Open source/.test(pop), pop)

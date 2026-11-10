@@ -9,7 +9,9 @@ import { useStore } from '../store'
 import Icon from '../icons'
 import { Modal, Select, Tabs, Toggle, Meter } from '../components/ui'
 import { recordPath } from '../components/Suggestion'
-import { OBJECTS, recordsOf, getPath, display, fieldOf, primaryOf, optionsOf, historyOf } from '../crm'
+import { OBJECTS, recordsOf, getPath, display, fieldOf, primaryOf, optionsOf, historyOf, localRecords, isTrashed } from '../crm'
+import { addRecord, newId, patchTraced, removeRecords } from '../data/crmViews'
+import { listPathOf } from '../ia'
 import { STAGES, CLOSED_WON, CLOSED_LOST, USERS } from '../data'
 import { rel } from '../time'
 import { tempId } from '../model'
@@ -198,7 +200,8 @@ const SYSTEM = /(^|[._-])(no-?reply|noreply|notifications?|newsletter|mailer-dae
 const fp = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) }
 function dryRun(state, object, table, mapping, stageMap, overwrite, log) {
   const meta = OBJECTS[object], primary = primaryOf(object).key
-  const existing = recordsOf(state, object)
+  // A custom object (9 Nov 2026) also matches the records made in Raya, so a second import updates them instead of adding twins.
+  const existing = meta.custom ? [...localRecords(object), ...recordsOf(state, object)].filter(r => !isTrashed(r.Id)) : recordsOf(state, object)
   const prior = log.filter(x => !x.undone && x.object === object).flatMap(x => x.created)
   const companies = recordsOf(state, 'company')
   const keyOf = v => object === 'person' ? norm(v.Email || v.Name) : object === 'company' ? norm(String(v.Website || '').replace(/^(https?:\/\/)?(www\.)?/, '') || v.Name) : norm(v.Name)
@@ -249,8 +252,8 @@ const saveLog = l => { try { localStorage.setItem(LOG_KEY, JSON.stringify(l.slic
 
 /* ---------- Page ---------- */
 const CRMS = [
-  { id: 'salesforce', name: 'Salesforce', reads: 'Opportunities, accounts and contacts' }, { id: 'hubspot', name: 'HubSpot', reads: 'Deals, companies and contacts' },
-  { id: 'pipedrive', name: 'Pipedrive', reads: 'Deals, organizations and people' }, { id: 'zoho', name: 'Zoho CRM', reads: 'Deals, accounts and contacts' },
+  { id: 'salesforce', name: 'Salesforce', reads: 'Deals, companies and people' }, { id: 'hubspot', name: 'HubSpot', reads: 'Deals, companies and people' },
+  { id: 'pipedrive', name: 'Pipedrive', reads: 'Deals, organizations and people' }, { id: 'zoho', name: 'Zoho CRM', reads: 'Deals, companies and people' },
 ]
 export function Import({ query = {} }) {
   const { state, go, dispatch, notify } = useStore()
@@ -282,15 +285,18 @@ export function Import({ query = {} }) {
     if (run.undone) return
     // New deals the run created are removed first (by Id), then changed values go back. Companies and people are not created yet.
     const made = new Set(run.created.map(c => c.id).filter(Boolean))
-    if (made.size) dispatch({ type: 'oppsSet', opps: live.current.opps.filter(o => !made.has(o.Id)) })
-    for (const u of [...run.updated].reverse()) dispatch({ type: 'crmEdit', object: run.object, id: u.id, field: u.field, value: u.from, by: 'import' })
+    if (made.size && OBJECTS[run.object]?.custom) removeRecords(run.object, [...made])
+    else if (made.size) dispatch({ type: 'oppsSet', opps: live.current.opps.filter(o => !made.has(o.Id)) })
+    for (const u of [...run.updated].reverse()) writeValue(run.object, u.id, u.field, u.from)
     setLog(l => l.map(x => x.id === run.id ? { ...x, undone: true } : x))
     setDone(d => d && d.id === run.id ? { ...d, undone: true } : d)
     notify(`Import undone. ${run.updated.length} ${run.updated.length === 1 ? 'value' : 'values'} restored, ${run.created.length} new ${run.created.length === 1 ? 'record' : 'records'} removed.`)
   }
+  // A record made in Raya changes in the Records store; a synced one through crmEdit, the same path as your edits.
+  const writeValue = (object, id, field, value) => localRecords(object).some(r => r.Id === id) ? patchTraced(dispatch, object, id, field, value, 'import') : dispatch({ type: 'crmEdit', object, id, field, value, by: 'import' })
   const write = () => {
     const run = { id: 'imp_' + Math.random().toString(36).slice(2, 8), at: new Date().toISOString(), name: source?.name || 'Import', object, fp: plan.fp,
-      created: plan.newRows.map(r => ({ key: r.key, title: r.title, values: r.values, custom: r.custom, ...(object === 'deal' ? { id: tempId('Opportunity') } : {}) })),
+      created: plan.newRows.map(r => ({ key: r.key, title: r.title, values: r.values, custom: r.custom, ...(object === 'deal' ? { id: tempId('Opportunity') } : meta.custom ? { id: newId(object) } : {}) })),
       updated: plan.updated.flatMap(r => r.changes.map(c => ({ id: r.match.Id, title: r.title, ...c }))),
       counts: { new: plan.newRows.length, updated: plan.updated.length, unchanged: plan.unchanged.length, failing: plan.failing.length, kept: plan.kept } }
     setDone({ ...run, progress: 0 }); setStep(3)
@@ -307,7 +313,9 @@ export function Import({ query = {} }) {
     }
     const t = setTimeout(() => {
       const u = done.updated[done.progress], c = !u && done.created[done.progress - done.updated.length]
-      if (u) dispatch({ type: 'crmEdit', object: done.object, id: u.id, field: u.field, value: u.to, by: 'import' })
+      if (u) writeValue(done.object, u.id, u.field, u.to)
+      // A new record of a custom object goes to the Records store, the same place New on its list puts it.
+      else if (c?.id && OBJECTS[done.object]?.custom) addRecord(done.object, { Id: c.id, ...c.values, ...c.custom })
       // A new deal is written through oppCreate, the same path as New deal on Opportunities.
       else if (c?.id) dispatch({ type: 'oppCreate', opp: { Id: c.id, Name: c.values.Name, StageName: c.values.StageName || STAGES[0], CloseDate: c.values.CloseDate || '', NextStep: c.values.NextStep || '', ...(c.values.Amount != null ? { Amount: c.values.Amount } : {}), ...(c.values.AccountId ? { AccountId: c.values.AccountId } : {}), ...(c.values.OwnerId ? { OwnerId: c.values.OwnerId } : {}) } })
       setDone(d => ({ ...d, progress: d.progress + 1 }))
@@ -322,7 +330,8 @@ export function Import({ query = {} }) {
       <div className="page-hero row gap8"><h1 className="grow">Import {meta.label.toLowerCase()}</h1>
         {step > 0 && step < 3 && <button className="btn ghost" onClick={restart}>Start over</button>}</div>
       <div className="crm-bar row gap8">
-        <Tabs value={object} onChange={o => step < 3 || done?.finished ? pickObject(o) : null} tabs={Object.values(OBJECTS).map(o => ({ id: o.id, label: o.label }))} />
+        {/* Every object takes a file, custom ones too (9 Nov 2026). Events are planned on the Events page and Attendance is read from it, so neither is imported here. */}
+        <Tabs value={object} onChange={o => step < 3 || done?.finished ? pickObject(o) : null} tabs={Object.values(OBJECTS).filter(o => !['event', 'attendance'].includes(o.id)).map(o => ({ id: o.id, label: o.label }))} />
       </div>
       <div className="crm-body import-body">
         <ol className="import-steps" aria-label="Import steps">
@@ -543,7 +552,7 @@ function Result({ run, object, onUndo, onAgain }) {
       <div className="import-foot">
         {live ? <button className="btn ghost" onClick={onUndo}><Icon name="undo" />Undo import</button> : <span className="crm-meta">{run.undone ? 'Undone.' : 'Undo closed after 24 hours.'}</span>}
         <span className="grow" /><button className="btn" onClick={onAgain}>Import another</button>
-        <button className="btn primary" onClick={() => go('/crm/' + SLUG[object])}>View {meta.label.toLowerCase()}</button>
+        <button className="btn primary" onClick={() => go(listPathOf(object))}>View {meta.label.toLowerCase()}</button>
       </div>
     </div>
   )

@@ -61,7 +61,7 @@ export function InsightAnswer({ chat, m }) {
   if (m.q === 'team') return <TeamEmail chat={chat} />
   if (m.q === 'route') { const list = routeInbound(); return (
     <>
-      <small className="faint">Rule: account owner · 500+ Alex · 200 to 499 Taylor · under 200 nurture.</small>
+      <small className="faint">Rule: company owner · 500+ Alex · 200 to 499 Taylor · under 200 nurture.</small>
       <ul className="insights-route">{list.map(x => (
         <li key={x.l.Id}><span className="grow min-width-0"><b>{x.l.Name}</b> <span className="muted">{x.l.Title}, {x.l.Company}</span><small className="muted">{x.why}</small></span>
           <span className={'insights-tag ' + (x.qualified ? 'moved' : 'stalled')}>{x.who ? 'To ' + x.who : x.why.startsWith('Company size') ? 'Ask first' : 'Nurture'}</span></li>

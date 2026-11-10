@@ -95,7 +95,7 @@ await step('1 sign-in', async () => {
   const card = await p.evaluate(() => document.querySelector('section.upcoming-meeting')?.innerText.replace(/\n/g, ' / ') || '')
   const conns = Object.values(s.conn || {}).filter(c => c?.status === 'connected').length
   let opened = ''
-  if (card) { await click(/^Open brief$/, 'section.upcoming-meeting'); await wt(700); opened = (await hash()) + ' h1 "' + await p.evaluate(() => document.querySelector('main h1')?.textContent.trim()) + '"'; await shot('step1-new-user-meeting-card-opens'); await go(p, '/home', 600) }
+  if (card) { await click(/^Meeting brief$/, 'section.upcoming-meeting'); await wt(700); opened = (await hash()) + ' h1 "' + await p.evaluate(() => document.querySelector('main h1')?.textContent.trim()) + '"'; await shot('step1-new-user-meeting-card-opens'); await go(p, '/home', 600) }
   ok('1 trust: a new account with 0 apps connected shows no meeting in the sidebar', !card, `card "${card}" with ${conns} apps connected and ${s.bookings?.length || 0} bookings; Open brief went to ${opened}`)
   ok('1 clarity: Home has no spelled-out counts or code words', !spelled(t).length && !codeish(t).length, [...spelled(t), ...codeish(t)].join(','))
 })

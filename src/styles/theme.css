@@ -100,7 +100,7 @@ html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .me
 .ask-pill { background: var(--bg-surface) }
 .ask-pill input { color: var(--text-default) }
 /* Your day (pages/Today.jsx) */
-.your-day-date, .your-day-time, .your-day-meta, .your-day-due, .your-day-record, .your-day-empty, .your-day-foot { color: var(--text-secondary) }
+.your-day-time, .your-day-meta, .your-day-due, .your-day-record, .your-day-empty, .your-day-foot { color: var(--text-secondary) }
 .your-day-hello { color: var(--text-secondary) }
 .your-day-card { background: var(--bg-subtle); border: 1px solid var(--border-default) }
 .your-day-card-body { background: var(--bg-surface); border: 1px solid var(--border-default) }
@@ -120,12 +120,6 @@ html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .me
 .welcome-chat-dots li.now, .welcome-chat-dots li.done { background: var(--text-default) }
 .welcome-proposal-icon { background: var(--primary-bg); color: var(--green-600) }
 /* Signals and the sidebar sync card */
-.signals-card { background: var(--bg-subtle); border: 1px solid var(--border-default) }
-.signals-count, .signals-meta, .signals-empty, .signals-source small { color: var(--text-secondary) }
-.signals-icon.intent { background: var(--info-bg-subtle); color: var(--info-text) }
-.signals-icon.leaders { background: var(--info-bg-subtle); color: var(--info-text) }
-.signals-icon.hiring { background: var(--primary-bg); color: var(--green-600) }
-.signals-icon.funding, .signals-icon.company { background: var(--warning-bg-subtle); color: var(--warning-text) }
 .side-sync { background: var(--side-bg-hover); color: var(--text-inverse) }
 .plugin-catalog-scope-sub { color: var(--text-secondary) }
 /* Events (pages/Events.jsx) */
@@ -182,7 +176,7 @@ html :is(.autopilot-step-dots i.on, .setup-guide-bar span.on) { background: var(
 /* Number dots at 12px are medium (500); the type scale allows 400 or 500 at 12px, not 600. */
 html :is(.skill-detail-dot, .meeting-prep-count, .import-dot, .rank, .stage-step i, .setup-count) { font-weight: var(--fw-medium) }
 /* Meetings "next up": its accent line is the selected green, like every other chosen card. */
-html .meeting-list-next { border-color: var(--border-default); border-top: var(--line-3) solid var(--primary-solid) }
+html .meeting-list-next { border: 1px solid var(--border-default) } /* 9 Nov 2026: no 3px accent bar on the Next up card */
 /* Activity marks (unread, working, live, today, new): Peerlist green, from the Primary family (were Info blue through --run). */
 html :is(.recent-chats-dot.unread, .pulse, .enrich-dots.on i, .tool-call-dot, .face-dot.working, .state-dot.working, .rail-new, .week-calendar-now, .week-calendar-now::before, .read-ahead .read-dot) { background: var(--primary-brand) }
 html .week-calendar-day-heading b.today { background: var(--primary-solid); color: var(--text-inverse) }

@@ -64,7 +64,7 @@ export default function SeqTrigger({ q }) {
       </section>
       <PlayCredit p={saved} />
       {/* The last run's per-account detail folds away (19 Oct 2026): settings stay short, the detail is 1 click away. */}
-      {last ? <details className="journey-board-watch-list"><summary className="small">Last run: {last.results.length} {last.results.length === 1 ? 'account' : 'accounts'} matched. See the detail</summary><RunView p={saved} r={last} /></details> : <p className="muted small">Not run yet. Run it to see which accounts match today and who would join.</p>}
+      {last ? <details className="journey-board-watch-list"><summary className="small">Last run: {last.results.length} {last.results.length === 1 ? 'company' : 'companies'} matched. See the detail</summary><RunView p={saved} r={last} /></details> : <p className="muted small">Not run yet. Run it to see which companies match today and who would join.</p>}
     </div>
   )
 }

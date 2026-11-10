@@ -22,12 +22,13 @@ export const writeBackOn = s => { const c = crmName(s); return !!c && !!s.conn?.
 
 // What each Raya record is called in the CRM, and which way it syncs.
 const OBJECTS = {
-  Salesforce: [['Account', 'Account'], ['Contact', 'Contact'], ['Lead', 'Lead'], ['Opportunity', 'Opportunity'], ['Activity', 'Task and Event']],
-  HubSpot: [['Account', 'Company'], ['Contact', 'Contact'], ['Lead', 'Contact (lifecycle stage Lead)'], ['Opportunity', 'Deal'], ['Activity', 'Engagement']],
+  // Left: Raya's name (src/crm.js OBJECTS). Right: the CRM's own name, as its admins know it (9 Nov 2026, 1 name per object).
+  Salesforce: [['Company', 'Account'], ['Person', 'Contact'], ['Lead', 'Lead'], ['Deal', 'Opportunity'], ['Activity', 'Task and Event']],
+  HubSpot: [['Company', 'Company'], ['Person', 'Contact'], ['Lead', 'Contact (lifecycle stage Lead)'], ['Deal', 'Deal'], ['Activity', 'Engagement']],
 }
 export function objectMap(s) {
   const c = crmName(s), list = OBJECTS[c] || OBJECTS.Salesforce, wb = writeBackOn(s)
-  return list.map(([raya, crm]) => ({ raya, crm, dir: wb && raya !== 'Account' ? 'both' : 'in' }))
+  return list.map(([raya, crm]) => ({ raya, crm, dir: wb && raya !== 'Company' ? 'both' : 'in' }))
 }
 // HubSpot deal stages to Raya stages: shown so the admin can check them. Default pipeline names, as HubSpot ships them.
 export const HUBSPOT_STAGES = [['Appointment scheduled', 'Discovery'], ['Qualified to buy', 'Qualification'], ['Presentation scheduled', 'Demo'],
@@ -39,7 +40,7 @@ export function duplicates() {
   const out = []
   const byDomain = new Map()
   for (const a of ACCOUNTS) { const d = domainOf(a.Website); if (d) byDomain.set(d, [...(byDomain.get(d) || []), a]) }
-  for (const [d, list] of byDomain) if (list.length > 1) out.push({ kind: 'Accounts with the same domain', key: d, names: list.map(a => a.Name) })
+  for (const [d, list] of byDomain) if (list.length > 1) out.push({ kind: 'Companies with the same domain', key: d, names: list.map(a => a.Name) })
   const contactEmails = new Map(CONTACTS.filter(c => c.Email).map(c => [c.Email.toLowerCase(), c]))
   for (const l of LEADS) { const c = l.Email && contactEmails.get(l.Email.toLowerCase()); if (c) out.push({ kind: 'Lead that is already a contact', key: l.Email, names: [displayName(l), displayName(c)] }) }
   return out

@@ -20,7 +20,7 @@ export function Cycle() {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/crm/deals')}>Deals</button><Icon name="right" /><h1 aria-current="page">Sales cycle</h1></nav>
+        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/pipeline')}>Deals</button><Icon name="right" /><h1 aria-current="page">Sales cycle</h1></nav>
       </div>
       <div className="sales-cycle-body">
         <p className="sales-cycle-lede">How long your deals take to close, where they wait, and whether Raya is making it shorter. Counted from your closed deals; nothing here is estimated unless it says so.</p>

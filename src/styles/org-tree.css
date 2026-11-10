@@ -20,3 +20,6 @@ button.org-tree-title { cursor: pointer } button.org-tree-title:hover b, .org-tr
 .org-tree-meta strong { font-weight: var(--fw-medium); color: var(--tree-meta-strong) }
 .org-tree + .org-tree { margin-top: var(--s-5) }
 .org-tree-key { margin: var(--tree-gap) 0 0; white-space: normal }
+/* When the person was last contacted (9 Nov 2026): a quiet date at the row's right edge, so a scan down the list reads who is cold. */
+.org-tree-when { position: absolute; top: var(--s-1); right: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); white-space: nowrap }
+.org-tree-item:has(.org-tree-when) .org-tree-title { max-width: calc(100% - var(--s-40)) }

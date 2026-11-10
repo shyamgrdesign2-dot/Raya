@@ -37,10 +37,10 @@ function NewAgentMenu() {
   // 1 New job menu, 3 paths (design step 4, 24 Oct 2026). Outbound and Inbound are job templates in the Marketplace.
   return (
     <Menu align="right" width={280} items={[
-      { label: 'From the Marketplace', icon: 'agents', sub: 'Ready-made jobs, skills and connectors', onClick: () => go('/agents/marketplace') },
+      { label: 'From the library', icon: 'agents', sub: 'Ready-made agents, jobs and skills', onClick: () => go('/agents/marketplace') },
       { label: 'Describe it', icon: 'botSparkle', sub: 'Say what should happen. Raya drafts the steps.', onClick: () => go('/agents/new/custom') },
       { label: 'Build step by step', icon: 'edit', sub: 'Start from a blank trigger and add each step.', onClick: () => go('/agents/new/custom?build=1') },
-    ]} trigger={({ open, toggle }) => <button className="btn primary" onClick={toggle} aria-haspopup="menu" aria-expanded={open}><Icon name="botAdd" />New job<Icon name="chev" /></button>} />
+    ]} trigger={({ open, toggle }) => <button className="btn primary" onClick={toggle} aria-haspopup="menu" aria-expanded={open}><Icon name="plus" />New job<Icon name="chev" /></button>} />
   )
 }
 
@@ -48,10 +48,13 @@ function NewAgentMenu() {
 // (VQA 15 Oct 2026: 3 tabs, not 5). Old #/agents/outbound, /inbound and /custom links land on #/agents/jobs?kind=<kind> (App.jsx).
 // Runs (16 Oct 2026, after Grok's Automations > Runs): every job run across teammates, newest first.
 // The Agents hub (24 Oct 2026): agents, skills and connectors together, then the jobs and runs they do. Templates (Explore) open from Jobs.
-const TABS = [{ id: 'team', label: 'Agents' }, { id: 'jobs', label: 'Jobs' }, { id: 'runs', label: 'Runs' }, { id: 'marketplace', label: 'Marketplace' }]
+/* Plain words (9 Nov 2026, docs/ia-agents-2026-11-09.md): 4 nouns in the whole module. Agent = who does the work. Job = what an agent
+   does on its own (automations are jobs). Skill = what Raya does when asked. App = a tool Raya connects to. The tabs: Agents, Jobs,
+   Activity (was Runs), Library (was Marketplace). Route ids stay, so every old link works. */
+const TABS = [{ id: 'team', label: 'Agents' }, { id: 'jobs', label: 'Jobs' }, { id: 'runs', label: 'Activity' }, { id: 'marketplace', label: 'Library' }]
 /* Marketplace (Mothi, 24 Oct 2026): everything you add from a catalogue, in 1 tab with 4 sections. The old explore, skills and
    connectors routes open their section here, so every link and deep link keeps working. */
-const MARKET = [['jobs', 'Job templates'], ['automations', 'Automation templates'], ['skills', 'Skills'], ['connectors', 'Connectors']]
+const MARKET = [['jobs', 'Agents'], ['automations', 'Job ideas'], ['skills', 'Skills'], ['connectors', 'Apps']]
 const SECTION_OF_ROUTE = { explore: 'jobs', skills: 'skills', connectors: 'connectors' }
 const marketPath = sec => '/agents/marketplace' + (sec && sec !== 'jobs' ? '?sec=' + sec : '')
 const JOB_KINDS = [['all', 'All'], ['outbound', 'Outbound'], ['inbound', 'Inbound'], ['custom', 'Custom']]
@@ -92,7 +95,7 @@ export function Agents({ tab }) {
         {/* Team threads (Proposed): several teammates in 1 thread. The rest of the header's actions sit behind ⋯. */}
         <MoreMenu label="Agents: more actions" width={248} items={[
           { label: 'New team thread', icon: 'people', sub: 'Put a few agents on 1 goal', onClick: () => go('/team-thread/new') },
-          ...(threadsOf(state).length ? [{ label: 'Team threads', icon: 'reply', meta: threadsOf(state).length, onClick: () => go('/team-thread') }] : []),
+          ...(threadsOf(state).length ? [{ label: 'Threads', icon: 'reply', meta: threadsOf(state).length, onClick: () => go('/chats') }] : []),
           ...(t === 'jobs' && autoAll.length > 0 && !pausedAll ? ['-', { label: 'Pause all automations', icon: 'pause', onClick: () => setPauseAsk(true) }] : []),
         ]} />
       </PageHead>
@@ -101,7 +104,7 @@ export function Agents({ tab }) {
       <div className="page-body">
         {t === 'team' ? <Team />
         : t === 'marketplace' ? <div className="stack16">
-          <Segmented className="jobs-kind" label="Marketplace section" value={sec} onChange={k => go(marketPath(k))} opts={MARKET.map(([k, l]) => ({ id: k, label: l }))} />
+          <Segmented className="jobs-kind" label="Library section" value={sec} onChange={k => go(marketPath(k))} opts={MARKET.map(([k, l]) => ({ id: k, label: l }))} />
           {sec === 'jobs' ? <Explore />
           : sec === 'automations' ? <AutoStart onTurnOn={tp => go('/automations/' + addAuto({ name: tp.name, object: tp.object, def: tp.def() }))} inUse={name => autoAll.find(a => a.name === name)} onOpen={a => go('/automations/' + a.id)} first={autoAll.length === 0} />
           : sec === 'skills' ? <SkillsSection />
@@ -111,10 +114,10 @@ export function Agents({ tab }) {
         : <div className="stack16">
           <Segmented className="jobs-kind" label="Kind of job" value={kind} onChange={k => go(jobsPath(k))} opts={JOB_KINDS.map(([k, l]) => ({ id: k, label: l }))} />
         {list.length ? (
-          kind === 'outbound' || (kind === 'all' && list.some(a => a.kind === 'outbound')) ? <div className="stack16"><DemoEntry /><AgentTable key={kind} list={list} autos={kind === 'all'} /></div> : <AgentTable key={kind} list={list} autos={kind === 'all'} />
+          kind === 'outbound' ? <div className="stack16"><DemoEntry /><AgentTable key={kind} list={list} autos={kind === 'all'} /></div> : <AgentTable key={kind} list={list} autos={kind === 'all'} />
         ) : kind === 'all' ? (
           <Empty icon="agents" title="No jobs yet">
-            <button className="btn secondary" onClick={() => go('/agents/marketplace')}>Open the Marketplace</button>
+            <button className="btn secondary" onClick={() => go('/agents/marketplace')}>Open the library</button>
           </Empty>
         ) : kind === 'custom' ? (
           <div className="narrow-box"><BuildBox /></div>
@@ -153,7 +156,7 @@ function Team() {
   const team = leadsFirst(teamOf(state, agentPending))
   if (!team.length) return (
     <Empty icon="agents" title="No agents yet">
-      <button className="btn secondary" onClick={() => go('/agents/marketplace')}>Open the Marketplace</button>
+      <button className="btn secondary" onClick={() => go('/agents/marketplace')}>Open the library</button>
     </Empty>
   )
   const setOn = (jobs, on, t) => { jobs.forEach(a => dispatch({ type: 'agentUpdate', id: a.id, patch: { status: on ? 'running' : 'paused' } })); notify(on ? `${t.name} is back on` : `${t.name} is paused`) }
@@ -511,7 +514,7 @@ function JobFace({ a, size = 24 }) {
 // The job, its teammate under it.
 // The job's teammate, by the name you gave them.
 function MateName({ a }) { const { state } = useStore(); return <small className="muted truncate">{mateOf(state, a).name}</small> }
-const AGENT_FIRST = { k: 'name', label: 'Job', icon: 'agents', w: 300, sort: a => a.name, csv: a => a.auto ? a.name : jobName(a), cell: a => a.auto ? <span className="row gap12 min-width-0"><span className="automation-icon" aria-hidden="true"><Icon name={a.icon} /></span><span className="dstack min-width-0"><b className="truncate">{a.name}</b><small className="muted truncate">{a.kindLabel}</small></span></span> : <span className="row gap12 min-width-0"><JobFace a={a} /><span className="dstack min-width-0"><b className="truncate">{jobName(a)}</b><MateName a={a} /></span>{a.onHome && <span className="on-home">On Home</span>}</span> }
+const AGENT_FIRST = { k: 'name', label: 'Job', icon: 'loop', w: 300, sort: a => a.name, csv: a => a.auto ? a.name : jobName(a), cell: a => a.auto ? <span className="row gap12 min-width-0"><span className="automation-icon" aria-hidden="true"><Icon name={a.icon} /></span><span className="dstack min-width-0"><b className="truncate">{a.name}</b><small className="muted truncate">{a.kindLabel}</small></span></span> : <span className="row gap12 min-width-0"><JobFace a={a} /><span className="dstack min-width-0"><b className="truncate">{jobName(a)}</b><MateName a={a} /></span>{a.onHome && <span className="on-home">On Home</span>}</span> }
 // An agent's count (agent.counts may be partial: a custom agent has runs only). The Runs column reads runs, else touches sent.
 const cnt = (a, k) => a.counts?.[k] || 0
 const runsOf = a => a.counts?.runs ?? a.counts?.sent ?? 0
@@ -523,7 +526,7 @@ const AGENT_COLS = state => [
   { k: 'status', label: 'State', icon: 'toggleIc', w: 110, sort: a => a.auto ? a.st : jobStatus(state, a).words, csv: a => a.auto ? a.st : jobStatus(state, a).short, cell: a => { if (a.auto) return <StateDot state={a.state} words={a.st} />; const st = jobStatus(state, a); return <StateDot state={st.state} words={st.short} /> } },
   { k: 'owner', label: 'Owner', icon: 'user', w: 150, sort: ownerOf, cell: a => <span className="row gap6"><Avatar name={ownerOf(a)} />{ownerOf(a)}</span> },
   { k: 'runs', label: 'Runs', icon: 'history', w: 90, num: true, sort: runsOf, cell: runsOf, foot: rs => 'Sum ' + rs.reduce((t, a) => t + runsOf(a), 0) },
-  { k: 'meetings', label: 'Meetings', icon: 'calendar', w: 100, num: true, sort: a => cnt(a, 'meetings'), cell: a => cnt(a, 'meetings'), foot: rs => 'Sum ' + rs.reduce((t, a) => t + cnt(a, 'meetings'), 0) },
+  { k: 'meetings', label: 'Meetings', icon: 'meet', w: 100, num: true, sort: a => cnt(a, 'meetings'), cell: a => cnt(a, 'meetings'), foot: rs => 'Sum ' + rs.reduce((t, a) => t + cnt(a, 'meetings'), 0) },
   { k: 'created', label: 'Created', icon: 'calendar', w: 130, sort: a => a.createdAt, cell: a => a.createdAt ? fmtDate(ymd(a.createdAt)) : '' },
 ]
 
@@ -579,7 +582,7 @@ function AgentTable({ list, autos: showAutos = false }) {
         </>}
         actions={a => a.auto ? null : <Menu align="right" width={190} items={[
           { label: a.status === 'running' ? 'Pause' : 'Resume', icon: a.status === 'running' ? 'pause' : 'play', onClick: () => dispatch({ type: 'agentUpdate', id: a.id, patch: { status: a.status === 'running' ? 'paused' : 'running' } }) },
-          { label: a.onHome ? 'Remove from Home' : 'Add to Home', icon: 'home', onClick: () => dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }) },
+          { label: a.onHome ? 'Hide from Home' : 'Show on Home', icon: 'home', onClick: () => dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }) },
           { label: 'Delete', icon: 'trash', danger: true, onClick: () => setAskDel({ rs: [a], done: () => {} }) },
         ]} trigger={({ toggle }) => <button className="icon-button sm" aria-label={jobName(a) + ' options'} onClick={toggle}><Icon name="dots" /></button>} />} />
     </div>
@@ -598,14 +601,14 @@ function BuildBox({ initial = '', onSubmit }) {
       <div className="build-top">
         <textarea rows={4} value={v} placeholder={BUILD_PROMPT} aria-label="Describe the job" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() } }} />
         <div className="row">
-          <label className="row gap12 home-toggle"><Toggle on={home} label="Add to Home" onChange={() => setHome(h => !h)} />Add to Home</label>
+          <label className="row gap12 home-toggle"><Toggle on={home} label="Show on Home" onChange={() => setHome(h => !h)} />Show on Home</label>
           <span className="grow" />
           <button className={'send big' + (v.trim() ? ' ready' : '')} aria-label="Create job" onClick={submit}><Icon name="up" /></button>
         </div>
       </div>
       <div className="build-tray">
         <div className="tray-grid">{BUILD_SUGGESTIONS.map(id => TEMPLATES.find(x => x.id === id)).map(tp => <TemplateCard key={tp.id} t={tp} compact onOpen={() => setOpen(tp)} />)}</div>
-        <button className="see-all" onClick={() => go('/agents/explore')}>Explore all jobs<Icon name="arrowR" /></button>
+        <button className="see-all" onClick={() => go('/agents/explore')}>See all agents<Icon name="arrowR" /></button>
       </div>
       {open && <TemplateModal t={open} onClose={() => setOpen(null)} />}
     </div>
@@ -656,7 +659,7 @@ function JobSettings({ prompt, setPrompt, home, setHome, scope, setScope, tools,
   return (
     <div className="workflow-settings stack16">
       <section><h3 className="tools-title">Instructions</h3><textarea className="input mt12" rows={3} value={prompt} aria-label="Instructions" onChange={e => setPrompt(e.target.value)} />
-        <label className="row gap12 home-toggle mt12"><Toggle on={home} label="Add to Home" onChange={() => setHome(h => !h)} />Add to Home</label></section>
+        <label className="row gap12 home-toggle mt12"><Toggle on={home} label="Show on Home" onChange={() => setHome(h => !h)} />Show on Home</label></section>
       <section><h3 className="tools-title">Runs for</h3>
         <Segmented className="mt12" label="Who it runs for" value={scope} onChange={setScope} opts={SCOPES.map(([v, l]) => ({ id: v, label: l }))} />
         <small className="muted mt8 block">{SCOPE_LINE[scope]}</small></section>
@@ -695,11 +698,11 @@ export function NewCustom() {
       <PageHead back={jobsPath('custom')} title="New custom job"></PageHead>
       <div className="page-body tinted">
         {/* The steps sit in the same column as the form below them (Nov 2026: they used to start 28px left of it). */}
-        <div className="narrow-box"><div className="stepper row">{['Describe', 'Clarify', 'Build and test'].map((s, i) => <span key={s} className={'stage-step' + (i === stage ? ' on' : i < stage ? ' done' : '')}><i>{i < stage ? <Icon name="check" /> : i + 1}</i>{s}</span>)}</div></div>
+        <div className="narrow-box"><div className="stepper row">{['Describe', 'Questions', 'Test'].map((s, i) => <span key={s} className={'stage-step' + (i === stage ? ' on' : i < stage ? ' done' : '')}><i>{i < stage ? <Icon name="check" /> : i + 1}</i>{s}</span>)}</div></div>
         {stage === 0 && <div className="narrow-box"><BuildBox initial={prompt || BUILD_PROMPT} onSubmit={(v, h) => { setPrompt(v); setHome(h); setStage(1) }} /></div>}
         {stage === 1 && (
           <div className="narrow-box stack16">
-            <h2 className="h2">A few clarifying questions</h2>
+            <h2 className="h2">A few questions first</h2>
             <p className="muted clamp2">“{prompt}”</p>
             {CLARIFY.map(c => (
               <div key={c.q} className="clarify"><b>{c.q}</b><div className="row gap8 wrap mt8">{c.options.map(o => <button key={o} className={'chip btnchip' + (answers[c.q] === o ? ' sel' : '')} onClick={() => setAnswers(a => ({ ...a, [c.q]: o }))}>{o}</button>)}</div></div>
@@ -739,7 +742,7 @@ function JobBuilder({ a }) {
 function Rules({ a }) {
   const { state, dispatch, go, notify } = useStore()
   const list = a.instructions || []
-  if (!list.length) return <p className="muted">None yet. Type a rule in the <button className="link-button" onClick={() => go(jobPath(a))}>chat with {mateOf(state, a).name}</button>, like “skip accounts under 50 people”.</p>
+  if (!list.length) return <p className="muted">None yet. Type a rule in the <button className="link-button" onClick={() => go(jobPath(a))}>chat with {mateOf(state, a).name}</button>, like “skip companies under 50 people”.</p>
   return <div className="agent-chat-rules">{list.map((x, i) => (
     <div key={i + x} className="tr"><Icon name="notes" className="muted" /><span className="grow min-width-0">{x}</span>
       <button className="icon-button sm" aria-label={'Remove ' + x} onClick={() => { dispatch({ type: 'agentUpdate', id: a.id, patch: { instructions: list.filter((_, j) => j !== i) } }); notify('Instruction removed') }}><Icon name="x" /></button></div>
@@ -851,7 +854,7 @@ export function AgentDetail({ id }) {
           <div className="workflow-settings stack16">
             <section><h3 className="tools-title">Instructions</h3><p className="card mt12">{a.prompt}</p>
               <div className="card mt12"><div className="row gap8"><h4 className="sub grow">From chat</h4></div><Rules a={a} /></div>
-              <label className="row gap12 home-toggle mt12"><Toggle on={!!a.onHome} label="Add to Home" onChange={() => dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } })} />Add to Home</label></section>
+              <label className="row gap12 home-toggle mt12"><Toggle on={!!a.onHome} label="Show on Home" onChange={() => dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } })} />Show on Home</label></section>
             <ToolsCard tools={a.tools || DEFAULT_TOOLS} onChange={tools => dispatch({ type: 'agentUpdate', id: a.id, patch: withTools(a, tools) })} />
           </div>
         </> : <div className="stack16">

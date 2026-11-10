@@ -18,7 +18,7 @@ export const TEAM = [
     persona: 'The account manager who never lets a deal go quiet.', adj: ['Attentive', 'Persistent', 'Warm'], feel: 'Steady care',
     x: [X('wide', 'up', 'smile'), X('narrow', 'focus', 'smirk'), X('happy', 'neutral', 'smile', { blush: 1 }), X('half', 'neutral', 'small')],
     talk: 'Short and specific. Names the deal and the next step.', never: 'Pushy, needy, loses a thread',
-    line: 'Acme has gone quiet for 9 days. I drafted a check-in. Send it?', intro: "I watch your deals and accounts, so none go quiet." },
+    line: 'Acme has gone quiet for 9 days. I drafted a check-in. Send it?', intro: "I watch your deals and companies, so none go quiet." },
   { id: 'neel', name: 'Meeting Coordinator', role: 'Sales Coordinator', job: 'Meetings and follow-ups', skin: 'var(--face-neel-skin)', hair: 'neat', hc: 'var(--face-ink)', glasses: true,
     persona: 'The coordinator who finds the slot that works for everyone.', adj: ['Punctual', 'Organised', 'Cheerful'], feel: 'Cheerful order',
     x: [X('open', 'neutral', 'small', { dir: 'up-left' }), X('narrow', 'neutral', 'flat'), X('wink', 'up', 'grin'), X('happy', 'neutral', 'smile')],

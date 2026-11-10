@@ -7,8 +7,8 @@ import '../styles/page-guard.css'
 /* Keyboard shortcuts (8 Nov 2026, "20 UX patterns" pass). ? opens this sheet. G then a letter goes to a page, like Linear and GitHub.
    Keys are ignored while typing (inputs, text areas, editable text), with a modifier held, or while a dialog is open. */
 const GO_KEYS = [
-  ['t', 'Today', '/today'], ['h', 'Home', '/home'], ['p', 'Pipeline', '/pipeline'], ['a', 'Accounts', '/accounts'],
-  ['e', 'Events', '/events'], ['s', 'Signals', '/signals'], ['m', 'Meetings', '/meetings'], ['k', 'Knowledge', '/knowledge'],
+  ['h', 'Home', '/home'], ['t', 'Tasks', '/tasks'], ['p', 'Deals', '/pipeline'], ['a', 'Companies', '/accounts'],
+  ['e', 'Events', '/events'], ['s', 'Signals', '/signals'], ['m', 'Meetings', '/accounts?tab=meetings'], ['k', 'Knowledge', '/knowledge'],
   ['j', 'Agents', '/agents'], [',', 'Settings', '/settings'],
 ]
 const mod = searchHint.includes('Cmd') ? 'Cmd' : 'Ctrl'

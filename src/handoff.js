@@ -226,7 +226,7 @@ function pipeline(s, t, has, L) {
   out.push({ k: 'outcome', from: drafter, text: `Drafted a first email to ${displayName(d)}, the top score. It waits for your approval.`, working: [], wait: W.outcome, outcome: { kind: 'draft', draft } })
   const twin = web.find(p => LEADS.some(l => l.Id !== p.Id && l.Company === p.Company && l.raya?.fitScore))
   const other = twin && LEADS.find(l => l.Id !== twin.Id && l.Company === twin.Company && l.raya?.fitScore)
-  if (twin) out.push(learn(L, 'thread:pipeline:' + twin.Company, `${twin.Company} showed up twice. ${displayName(twin)} came in from the website and ${displayName(other)} is on your list at ${other.raya.fitScore}. I'll work them as 1 account.`))
+  if (twin) out.push(learn(L, 'thread:pipeline:' + twin.Company, `${twin.Company} showed up twice. ${displayName(twin)} came in from the website and ${displayName(other)} is on your list at ${other.raya.fitScore}. I'll work them as 1 company.`))
   return out
 }
 
@@ -256,7 +256,7 @@ function freeform(s, t, has, L) {
 const riskOf = o => (o?.raya?.risks || o?.risks || []).find(r => !r.resolved) || null
 // 'Limon Industries' to "Limon Industries'", 'Acme Corp' to "Acme Corp's".
 const poss = name => /s$/i.test(name) ? name + "'" : name + "'s"
-const TOPIC = { isha: 'usage and renewal', gagan: 'the deal', arjun: 'the close date', sachin: 'the contacts', tara: 'inbound', naina: 'fit', meera: 'what they said on calls',
+const TOPIC = { isha: 'usage and renewal', gagan: 'the deal', arjun: 'the close date', sachin: 'the people', tara: 'inbound', naina: 'fit', meera: 'what they said on calls',
   neel: 'the next meeting', kabir: 'the price', zoya: 'invoices', rohan: 'call notes', vad: 'the big picture' }
 const topicOf = (id, acc) => acc ? `${poss(acc.Name)} ${TOPIC[id].replace(/^the /, '')}` : 'their latest work'
 
@@ -273,7 +273,7 @@ function factFor(s, id, acc) {
     case 'isha': return c?.seats ? { text: `${name} is a customer.`, lines: [`${c.active[1]} of ${c.seats} seats active this month, ${c.active[0]} last month.`, c.renewalDate && `Renews on ${fmtDate(c.renewalDate)}.`].filter(Boolean) } : { text: `${name} isn't a customer yet, so there's no usage to read.` }
     case 'gagan': return o ? { text: `${o.Name} is in ${o.StageName}, ${money(o.Amount)}.`, lines: [o.NextStep && `Next step: ${o.NextStep}.`, riskOf(o) && `Risk: ${riskOf(o).title}. ${riskOf(o).why}`].filter(Boolean) } : { text: `No open deal with ${name}.` }
     case 'arjun': return o ? { text: `${o.Name} closes ${fmtDate(o.CloseDate)}.`, lines: stageDays(o) != null ? [`${plural(stageDays(o), 'day')} in ${o.StageName}.`] : undefined } : { text: `Nothing on ${name} in the forecast.` }
-    case 'sachin': return people.length ? { text: `${plural(people.length, 'contact')} at ${name}.`, lines: people.map(p => `${displayName(p)}, ${p.Title}.`) } : { text: `No contacts at ${name} yet.` }
+    case 'sachin': return people.length ? { text: `${`${people.length} ${people.length === 1 ? 'person' : 'people'}`} at ${name}.`, lines: people.map(p => `${displayName(p)}, ${p.Title}.`) } : { text: `No people at ${name} yet.` }
     case 'meera': case 'rohan': return call ? { text: `From the ${call.Subject} call:`, lines: [call.raya.quote && `"${call.raya.quote}"`, call.raya.objection && `Objection: "${call.raya.objection}"`].filter(Boolean) } : { text: `No recorded calls with ${name}.` }
     case 'neel': return meet ? { text: `Next meeting: ${meet.Subject}, ${fmtShortDay(meet.StartDateTime)}.` } : { text: `No meeting with ${name} on the calendar.` }
     case 'tara': { const inb = INBOUND.map(personById).filter(p => p && (p.AccountId === acc.Id || p.raya?.accountId === acc.Id)); return inb.length ? { text: `Inbound from ${name}: ${inb.map(displayName).join(', ')}.` } : { text: `No inbound from ${name}.` } }

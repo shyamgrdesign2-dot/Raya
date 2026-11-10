@@ -15,7 +15,7 @@ const NEWS = [
   { id: 'n4', date: '13 Oct 2026', title: 'Meet your AI teammates', body: '12 teammates with faces and names. Hire one for a job, then chat with them.' },
   { id: 'n3', date: '13 Oct 2026', title: 'Vault and Settings', body: 'See what Raya knows, correct it or make it forget. Set quiet hours and where Raya reaches you in Settings.' },
   { id: 'n2', date: '13 Oct 2026', title: 'Raya on Slack and Telegram', body: 'Get nudges and approve drafts where you already chat.' },
-  { id: 'n1', date: '13 Oct 2026', title: 'Search everything', body: `Press ${'{keys}'} to find any account, person, deal, agent or chat.` },
+  { id: 'n1', date: '13 Oct 2026', title: 'Search everything', body: `Press ${'{keys}'} to find any company, person, deal, agent or chat.` },
 ]
 const SEEN = 'raya_news_seen'
 export const newsUnseen = () => { try { return localStorage.getItem(SEEN) !== NEWS[0].id } catch { return false } }

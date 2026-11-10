@@ -47,7 +47,7 @@ function PlayList() {
   const signal = route.query.tab === 'signal'
   return (
     <>
-      <PageHead title="Plays" hero desc={signal ? 'Start from a buyer signal and run a chain of steps on each account.' : 'Turn a strategy into columns, filters and emails your reps can work.'}>
+      <PageHead title="Plays" hero desc={signal ? 'Start from a buyer signal and run a chain of steps on each company.' : 'Turn a strategy into columns, filters and emails your reps can work.'}>
         <button className="btn primary" onClick={() => go(signal ? '/plays/signal-new' : '/plays/new')}><Icon name="plus" />{signal ? 'New signal play' : 'New play'}</button></PageHead>
       <div className="page-body">
         <Tabs className="plays-tabs" tabs={[{ id: 'shared', label: 'Shared plays' }, { id: 'signal', label: 'Signal plays' }]} value={signal ? 'signal' : 'shared'} onChange={t => go(t === 'signal' ? '/plays?tab=signal' : '/plays')} />
@@ -137,7 +137,7 @@ function NewPlay() {
                   <button className="icon-button sm" aria-label={`Remove ${c.name}`} onClick={() => setSug(s => ({ ...s, columns: s.columns.filter(x => x.id !== c.id), filters: s.filters.filter(f => f.col !== c.id) }))}><Icon name="x" /></button></li>)}</ul></>}</>}
           {step === 3 && <><h2 className="h3">Filters</h2>
             <p className="muted small">All filters must match (AND). Each one says why.</p>
-            {!sug.filters.length ? <p className="muted small mt8">No filters. The play shows every account.</p> : <ul className="plays-suggestions">{sug.filters.map((f, i) => { const c = sug.columns.find(x => x.id === f.col); return (
+            {!sug.filters.length ? <p className="muted small mt8">No filters. The play shows every company.</p> : <ul className="plays-suggestions">{sug.filters.map((f, i) => { const c = sug.columns.find(x => x.id === f.col); return (
               <li key={f.col}><div className="grow min-width-0"><b>{c.name} <span className="muted">equals</span> {cellText(f.value)}</b><small className="plays-why"><Icon name="lightbulb" />{f.reason}</small>{i < sug.filters.length - 1 && <small className="faint">AND</small>}</div>
                 <button className="icon-button sm" aria-label={`Remove filter ${c.name}`} onClick={() => setSug(s => ({ ...s, filters: s.filters.filter(x => x.col !== f.col) }))}><Icon name="x" /></button></li>) })}</ul>}</>}
           {step === 4 && <><h2 className="h3">Knowledge</h2>
@@ -207,15 +207,15 @@ function LeaderView({ p }) {
         {p.sharedAt && <p className="faint small mt8"><Icon name="lock" /> Shared: columns, filters and templates are locked.</p>}
       </section>
       <AccountTable p={p} rows={rows} ready={ready} />
-      {hidden > 0 && <p className="faint small">{n(hidden, 'account')} hidden by the play's filters. Sample data.</p>}
+      {hidden > 0 && <p className="faint small">{`${hidden} ${hidden === 1 ? 'company' : 'companies'}`} hidden by the play's filters. Sample data.</p>}
     </>
   )
 }
 function AccountTable({ p, rows, ready, pick, picked }) {
-  if (!rows.length) return <Empty icon="filter" title="No accounts match" />
+  if (!rows.length) return <Empty icon="filter" title="No companies match" />
   return (
-    <div className="plays-scroll card plays-tcard" tabIndex={0} role="region" aria-label="Play accounts">
-      <table className="plays-table"><thead><tr>{pick && <th scope="col"><span className="sr-only">Pick</span></th>}<th scope="col">Account ({rows.length})</th>{p.columns.map(c => <th key={c.id} scope="col" title={c.question}>{c.name}</th>)}<th scope="col">Owner</th></tr></thead>
+    <div className="plays-scroll card plays-tcard" tabIndex={0} role="region" aria-label="Play companies">
+      <table className="plays-table"><thead><tr>{pick && <th scope="col"><span className="sr-only">Pick</span></th>}<th scope="col">Company ({rows.length})</th>{p.columns.map(c => <th key={c.id} scope="col" title={c.question}>{c.name}</th>)}<th scope="col">Owner</th></tr></thead>
         <tbody>{rows.map(a => <tr key={a.Id}>
           {pick && <td><input type="checkbox" aria-label={`Pick ${a.Name}`} checked={picked.includes(a.Id)} onChange={() => pick(a.Id)} /></td>}
           <td><b>{a.Name}</b></td>
@@ -245,7 +245,7 @@ function RepView({ p }) {
     } }
     update(p.id, x => ({ drafts: [...(x.drafts || []), ...made] }))
     setPicked([])
-    notify(made.length ? `${n(made.length, 'email')} drafted. Nothing sends until you approve.` : 'No new contacts with an email at those accounts.')
+    notify(made.length ? `${n(made.length, 'email')} drafted. Nothing sends until you approve.` : 'No new people with an email at those companies.')
   }
   const send = () => { const at = now(); update(p.id, x => ({ drafts: x.drafts.map(d => d.repId === rep && d.status === 'draft' ? { ...d, status: 'sent', sentAt: at } : d) })); notify(`${n(waiting.length, 'email')} sent. Sending is simulated.`) }
   return (
@@ -256,14 +256,14 @@ function RepView({ p }) {
         <span className="faint small">Prototype only: see what this rep sees.</span>
       </div>
       <AccountTable p={p} rows={rows} ready pick={id => setPicked(x => x.includes(id) ? x.filter(y => y !== id) : [...x, id])} picked={picked} />
-      {rows.length > 0 && <div className="row gap8 wrap"><button className="btn primary" disabled={!picked.length} onClick={draft}><Icon name="compose" />Draft emails{picked.length ? ` for ${n(picked.length, 'account')}` : ''}</button><span className="faint small">1 email per contact, from the play's first template.</span></div>}
+      {rows.length > 0 && <div className="row gap8 wrap"><button className="btn primary" disabled={!picked.length} onClick={draft}><Icon name="compose" />Draft emails{picked.length ? ` for ${`${picked.length} ${picked.length === 1 ? 'company' : 'companies'}`}` : ''}</button><span className="faint small">1 email per contact, from the play's first template.</span></div>}
       {mine.length > 0 && <section className="card">
         <div className="row gap8 wrap"><h2 className="h3 grow">Emails</h2>{waiting.length > 0 && <button className="btn primary sm" onClick={() => setAsk(true)}><Icon name="send" />Approve and send {waiting.length}</button>}</div>
         <ul className="plays-drafts">{mine.map(d => <li key={d.id}><div className="grow min-width-0"><b className="truncate">{d.subject}</b><small className="muted truncate">To {d.to}</small></div>
           <span className={'chip' + (d.status === 'sent' ? ' confidence' : ' warn')}>{d.status === 'sent' ? 'Sent' : 'Waiting for approval'}</span></li>)}</ul>
       </section>}
       {ask && <BlastConfirm title={`Send ${n(waiting.length, 'email')}?`} label={`Approve and send ${waiting.length}`} onClose={() => setAsk(false)} onConfirm={send}
-        lines={[{ text: `${n(waiting.length, 'email')} to ${n(new Set(waiting.map(d => d.contactId)).size, 'contact')}`, sub: 'Each one as drafted from the template.' }, { text: 'Sending is simulated', sub: 'The prototype sends nothing.', tone: 'warn' }]} />}
+        lines={[{ text: `${n(waiting.length, 'email')} to ${(k => `${k} ${k === 1 ? 'person' : 'people'}`)(new Set(waiting.map(d => d.contactId)).size)}`, sub: 'Each one as drafted from the template.' }, { text: 'Sending is simulated', sub: 'The prototype sends nothing.', tone: 'warn' }]} />}
     </>
   )
 }
@@ -277,7 +277,7 @@ function ShareModal({ p, onClose }) {
   const done = () => { update(p.id, { teamIds: teams, expiresAt: exp, sharedAt: p.sharedAt || now() }); notify(p.sharedAt ? 'Sharing updated' : 'Play shared'); onClose() }
   return (
     <Modal title={p.sharedAt ? 'Sharing' : 'Share play'} onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!ok} onClick={done}>{p.sharedAt ? 'Save' : 'Share play'}</button></>}>
-      <p className="muted small">Each rep gets a view of the play on their own accounts, with its knowledge and templates.</p>
+      <p className="muted small">Each rep gets a view of the play on their own companies, with its knowledge and templates.</p>
       <p className="plays-lock mt8" role="note"><Icon name="warn" />After you share, you can only change who it is shared with and the expiry date.</p>
       <fieldset className="plays-teams mt12"><legend className="small">Teams</legend>
         {TEAMS.map(t => <label key={t.id} className="plays-doc"><input type="checkbox" checked={teams.includes(t.id)} onChange={() => setTeams(x => x.includes(t.id) ? x.filter(y => y !== t.id) : [...x, t.id])} /><span className="grow"><b>{t.name}</b><small className="muted">{t.members.map(userName).join(', ')}</small></span></label>)}

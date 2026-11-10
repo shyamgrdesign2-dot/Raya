@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { OBJECTS, display, fieldsAllOf, getPath, historyOf, optionsOf, primaryOf } from '../crm'
+import { OBJECTS, display, fieldsAllOf, getPath, historyOf, optionsOf, primaryOf, titleOf } from '../crm'
 import { USERS, STAGES } from '../data'
 import { fmtDate, fmtClock, rel, ymd } from '../time'
 import { useStore } from '../store'
@@ -8,7 +8,7 @@ import Icon from '../icons'
 import { Menu, Modal, SectionLabel, Select, Tabs, cssVars, Segmented } from './ui'
 import { FieldValue } from './CrmField'
 import { recordPath, sourceLine } from './Suggestion'
-import { columnsOf, opsOf, newId, addRecord, emailsOf, meetingsOf, notesOf, tasksOf, filesOf, addNote, addTask, toggleDone, addFile, olderValues, useLocal, sourceRef, AI_TYPES, aiCost, aiAnswer, LOSS_REASONS } from '../data/crmViews'
+import { columnsOf, opsOf, newId, createRecord, emailsOf, meetingsOf, notesOf, tasksOf, filesOf, addNote, addTask, toggleDone, addFile, olderValues, useLocal, sourceRef, AI_TYPES, aiCost, aiAnswer, LOSS_REASONS } from '../data/crmViews'
 
 /* Record views and record page parts (Proposed, 22 Oct 2026).
    Lightfield and Twenty parity: saved views as tabs, table or board, filter and sort chips, group by, bulk select (update, assign,
@@ -16,8 +16,8 @@ import { columnsOf, opsOf, newId, addRecord, emailsOf, meetingsOf, notesOf, task
    Raya does better: a restore is a suggestion that waits in Approvals, a merge shows what will change before it applies, automated senders are
    marked and never become people, and a renewal's health shows the email or meeting behind each reason. Demo data throughout. */
 
-const NOUN = { company: ['company', 'companies'], person: ['person', 'people'], deal: ['deal', 'deals'], lead: ['lead', 'leads'] }
-export const nounOf = (object, n) => `${n} ${NOUN[object][n === 1 ? 0 : 1]}`
+const NOUN = { company: ['company', 'companies'], person: ['person', 'people'], deal: ['deal', 'deals'], lead: ['lead', 'leads'], event: ['event', 'events'] }
+export const nounOf = (object, n) => `${n} ${(NOUN[object] || [OBJECTS[object]?.one?.toLowerCase() || 'record', OBJECTS[object]?.label?.toLowerCase() || 'records'])[n === 1 ? 0 : 1]}`
 
 /* A small popover under its trigger. Escape or a click outside closes it. */
 function Pop({ label, icon, children, className = '', count }) {
@@ -273,13 +273,14 @@ export function MergeModal({ object, fields, a, b, onApply, onClose }) {
 
 /* New record: the object's fields. Deals start at the first stage. */
 export function NewRecordModal({ object, onCreated, onClose }) {
+  const { dispatch } = useStore()
   const meta = OBJECTS[object]
   const [vals, setVals] = useState(object === 'deal' ? { StageName: STAGES[0] } : {})
   const prim = primaryOf(object), ok = String(vals[prim.key] || '').trim().length > 0
   const create = () => {
     const row = { Id: newId(object), raya: {}, ...(object === 'deal' ? { IsClosed: false, activity: [], roles: [], risks: [] } : {}) }
     Object.entries(vals).forEach(([k, v]) => { if (v == null || v === '') return; const [h, t] = k.split('.'); if (t) row[h] = { ...(row[h] || {}), [t]: v }; else row[h] = v })
-    addRecord(object, row); onCreated(row); onClose()
+    createRecord(dispatch, object, row); onCreated(row); onClose()
   }
   return (
     <Modal title={`New ${meta.one.toLowerCase()}`} onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn lg" onClick={onClose}>Cancel</button><button className="btn primary lg" disabled={!ok} onClick={create}>Create</button></>}>
@@ -290,9 +291,10 @@ export function NewRecordModal({ object, onCreated, onClose }) {
 
 /* ---------- Form: a view that adds records (9 Nov 2026, after Airtable form views). ----------
    It is a view like Table and Board: its fields are view.formFields (JSON, saved with the view), else every field a person can type.
-   Formula and computed fields are never on a form. Submit creates the record the same way New does (addRecord), so it shows in the
+   Formula and computed fields are never on a form. Submit creates the record the same way New does (createRecord), so it shows in the
    list, the board and search at once. Required: the record's name. onFields(keys) saves the field list on the view. */
 export function FormView({ object, view, onFields, onCreated }) {
+  const { dispatch } = useStore()
   const meta = OBJECTS[object], prim = primaryOf(object)
   const typable = fieldsAllOf(object).filter(f => f.type !== 'formula' && !f.ro && !f.render)
   const keys = Array.isArray(view.formFields) && view.formFields.length ? view.formFields : typable.map(f => f.key)
@@ -304,7 +306,7 @@ export function FormView({ object, view, onFields, onCreated }) {
     e.preventDefault(); if (!ok) return
     const row = { Id: newId(object), raya: {}, ...(object === 'deal' ? { IsClosed: false, activity: [], roles: [], risks: [] } : {}) }
     Object.entries(vals).forEach(([k, v]) => { if (v == null || v === '') return; const [h, t] = k.split('.'); if (t) row[h] = { ...(row[h] || {}), [t]: v }; else row[h] = v })
-    addRecord(object, row); onCreated(row); setVals(blank())
+    createRecord(dispatch, object, row); onCreated(row); setVals(blank())
   }
   const toggle = k => onFields(keys.includes(k) ? keys.filter(x => x !== k) : typable.filter(f => [...keys, k].includes(f.key)).map(f => f.key))
   return (
@@ -387,7 +389,7 @@ export function MeetingsTab({ object, row }) {
   return <ul className="crm-list">{list.map(m => <li key={m.id}><button className="crm-row" onClick={() => go('/meetings/' + m.id)}><Icon name="meet" /><span className="grow truncate">{m.title}</span><span className="crm-meta">{fmtDate(m.at.slice(0, 10))}, {fmtClock(m.at)}</span><Icon name="right" /></button></li>)}</ul>
 }
 export function NotesTab({ object, row }) {
-  const s = useLocal(), { notify } = useStore()
+  const s = useLocal(), { state, notify } = useStore()
   const [text, setText] = useState('')
   const m = /@(\w*)$/.exec(text), people = m ? USERS.filter(u => u.Name.toLowerCase().startsWith(m[1].toLowerCase())) : []
   const save = () => { addNote(row.Id, { id: newId('n'), by: 'You', at: new Date().toISOString(), text: text.trim() }); setText(''); notify('Note added.') }
@@ -397,7 +399,7 @@ export function NotesTab({ object, row }) {
       <textarea id="record-view-note" className="input record-view-textarea" rows={3} value={text} onChange={e => setText(e.target.value)} placeholder="Write a note. Type @ to mention a teammate." />
       {people.length > 0 && <ul className="record-view-mention" role="listbox" aria-label="Mention a teammate">{people.map(u => <li key={u.Id}><button role="option" aria-selected="false" onClick={() => setText(t => t.replace(/@\w*$/, '@' + u.Name + ' '))}><i className="crm-field-avatar" aria-hidden="true">{u.Name[0]}</i>{u.Name}</button></li>)}</ul>}
       <div className="row gap8"><span className="grow" /><button className="btn primary lg" disabled={!text.trim()} onClick={save}>Add note</button></div>
-      <ul className="record-view-notelist">{notesOf(object, row, s).map(n => <li key={n.id}><div className="row gap8"><b>{n.by}</b><span className="crm-meta">{rel(n.at)}</span></div><p>{n.text}</p></li>)}</ul>
+      <ul className="record-view-notelist">{notesOf(object, row, s).map(n => <li key={n.id}><div className="row gap8"><b>{n.by}</b><span className="crm-meta">{rel(n.at)}</span>{n.on && <span className="crm-meta">on {titleOf(state, 'company', n.on)}</span>}</div><p>{n.text}</p></li>)}</ul>
     </div>
   )
 }
@@ -520,7 +522,7 @@ export function RenewalBlock({ object, row, renewal }) {
       {renewal.reasons.length > 0 ? <ul className="record-view-reasons">{renewal.reasons.map((x, i) => <li key={i}>
         <Icon name={x.tone === 'good' ? 'check' : 'warn'} className={x.tone === 'good' ? 'record-view-good' : 'record-view-warn'} /><span className="grow">{x.text}</span>
         <button className="link-button record-view-src" onClick={() => go(x.link.kind === 'meeting' ? '/meetings/' + x.link.id : recordPath(object, row.Id) + '?tab=emails&thread=' + x.link.id)}><Icon name={x.link.kind === 'meeting' ? 'meet' : 'mail'} />{x.link.label}</button>
-      </li>)}</ul> : <p className="crm-none">I score health once I have read emails and meetings for this account.</p>}
+      </li>)}</ul> : <p className="crm-none">I score health once I have read emails and meetings for this company.</p>}
     </section>
   )
 }

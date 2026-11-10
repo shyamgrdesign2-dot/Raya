@@ -72,7 +72,7 @@ function lookalike({ whatId }) {
   const pool = ACCOUNTS.filter(a => fitScore(a) >= ICP.fitMin && a.Id !== base.Id)
   const top = [...pool].sort((x, y) => dist(x) - dist(y) || fitScore(y) - fitScore(x)).slice(0, 5)
   return {
-    kind: 'list', whatId: base.Id, title: `Accounts like ${base.Name}`,
+    kind: 'list', whatId: base.Id, title: `Companies like ${base.Name}`,
     steps: [`Read ${base.Website}: ${base.Industry}, ${fmtCount(base.NumberOfEmployees)} employees.`, `Compared ${pool.length} companies in the sample data on size and ICP fit.`, `Ranked the top ${top.length}.`],
     rows: top.map(a => ({ whatId: a.Id, reason: `${a.Industry} · ${fmtCount(a.NumberOfEmployees)} employees · ICP fit ${fitScore(a)}` })),
   }
@@ -82,7 +82,7 @@ function lookalike({ whatId }) {
 function signals() {
   return {
     kind: 'signals',
-    steps: [`Checked news, funding and hiring for ${ACCOUNTS.length} accounts.`, `Found ${plural(SIGNALS.length, 'signal')}.`, 'Matched a next step to each.'],
+    steps: [`Checked news, funding and hiring for ${ACCOUNTS.length} companies.`, `Found ${plural(SIGNALS.length, 'signal')}.`, 'Matched a next step to each.'],
     rows: SIGNALS.map(s => ({ signalId: s.id, whatId: s.whatId })),
   }
 }
@@ -120,7 +120,7 @@ function templateRun({ templateId }, state) {
 const NOT_IN_DATA = 'Not in your data'
 const UPSELL_JOB = { id: 'upsell_brief', icon: 'signal', title: 'Write an upsell strategy brief before a customer meeting', outcome: 'A meeting plan: evidence, a 2-phase expansion, objections and the ask.', chip: 'Customer data', input: 'company', inputLabel: 'Customer', suggest: CUSTOMERS }
 function upsellBrief({ whatId }, state) {
-  const a = accountById(whatId), name = a?.Name || 'this account', cu = customerOf(whatId)
+  const a = accountById(whatId), name = a?.Name || 'this company', cu = customerOf(whatId)
   const crm = (state.opps || []).length > 0, deals = (crm ? state.opps : seedOpps()).filter(o => !o.IsClosed && o.AccountId === whatId)
   const o = byAmount(deals)[0] || null, risk = o ? risksOf(o)[0] : null
   const sigs = signalsFor(whatId), cs = CALL_NOTES.filter(c => c.WhatId === whatId).map(c => ({ ...c.raya, title: c.Subject, who: whoName(c.WhoId), whoId: c.WhoId }))
@@ -158,7 +158,7 @@ function upsellBrief({ whatId }, state) {
   const outcomes = [
     ...sigs.map(s => item(`${s.type === 'Headcount' ? 'Faster ramp for a growing team' : `Act on: ${lowerFirst(s.type)}`}. ${s.text}`, [sigSrc(s)])),
     ...cs.filter(c => c.theme).map(c => item(`${c.theme}. ${c.who} raised it on ${c.title}.`, [callSrc(c)])),
-    item(`Goals from their account plan: ${NOT_IN_DATA}. Ask what they committed to this year.`),
+    item(`Goals from their company plan: ${NOT_IN_DATA}. Ask what they committed to this year.`),
   ]
   const phases = [
     { title: 'Phase 1: prove it in 1 team', lines: first ? [item(`Start with ${first}. 30 days, 2 to 3 jobs, numbers agreed before you start.`, [useSrc]),
@@ -238,8 +238,8 @@ export const jobFor = id => JOBS.find(j => j.id === id) || (id === UPSELL_JOB.id
 
 export function titleFor(jobId, input = {}) {
   if (jobId === 'brief_email') return `${accountName(input.whatId) || 'Company'}: brief and first email`
-  if (jobId === 'lookalike') return `${accountName(input.whatId) || 'Company'}: lookalike accounts`
-  if (jobId === 'signals') return 'Buying signals on target accounts'
+  if (jobId === 'lookalike') return `${accountName(input.whatId) || 'Company'}: lookalike companies`
+  if (jobId === 'signals') return 'Buying signals on target companies'
   if (jobId === 'pipeline_risk') return input.source === 'crm' ? 'Deals likely to slip' : 'Sample deals likely to slip'
   if (jobId === 'upsell_brief') return `${accountName(input.whatId) || 'Customer'}: upsell strategy brief`
   if (jobId === 'template') return `${TEMPLATES.find(t => t.id === input.templateId)?.title || 'Job'} on sample data`
@@ -354,7 +354,7 @@ const audit = need => (state, sample) => {
   const n = lines.length + bare.length + dupes
   return {
     headline: n ? `Found ${plural(n, 'issue')} in ${where}. ${dupes ? plural(dupes, 'duplicate') : 'No duplicates'}. Each fix waits for your approval.` : `${cap(where)} is clean. No issues found.`,
-    lines: [...lines, ...(bare.length ? [`${plural(bare.length, 'account')} with no contacts: ${names(bare)}.`] : [])],
+    lines: [...lines, ...(bare.length ? [`${`${bare.length} ${bare.length === 1 ? 'company' : 'companies'}`} with no people: ${names(bare)}.`] : [])],
   }
 }
 
@@ -428,13 +428,13 @@ const OUT = {
   },
   netnew: (state, sample) => {
     const busy = new Set(openDeals(state, sample).map(o => o.AccountId)), list = byFit(ACCOUNTS.filter(a => !busy.has(a.Id))).slice(0, 5)
-    if (!list.length) return { headline: 'Every account has an open deal.', lines: [] }
-    return { headline: `Untouched accounts with no open deal: ${names(list)}.`, lines: list.map(a => `${a.Name}: ${a.Industry}, ${fmtCount(a.NumberOfEmployees)} employees, ICP fit ${fitScore(a)}.`) }
+    if (!list.length) return { headline: 'Every company has an open deal.', lines: [] }
+    return { headline: `Untouched companies with no open deal: ${names(list)}.`, lines: list.map(a => `${a.Name}: ${a.Industry}, ${fmtCount(a.NumberOfEmployees)} employees, ICP fit ${fitScore(a)}.`) }
   },
   news: (state, sample) => {
     const vis = new Set((sample ? ACCOUNTS : visibleAccounts(state)).map(a => a.Id)), sigs = SIGNALS.filter(x => vis.has(x.whatId))
-    if (!sigs.length) return { headline: 'No news on your accounts yet. Research a company or connect your CRM to add accounts.', lines: [] }
-    return { headline: `${sigs.length} news ${sigs.length === 1 ? 'item' : 'items'} on your accounts.`, lines: sigs.map(x => `${accountName(x.whatId)}: ${x.text}`) }
+    if (!sigs.length) return { headline: 'No news on your companies yet. Research a company or connect your CRM to add companies.', lines: [] }
+    return { headline: `${sigs.length} news ${sigs.length === 1 ? 'item' : 'items'} on your companies.`, lines: sigs.map(x => `${accountName(x.whatId)}: ${x.text}`) }
   },
   // Tomorrow's meetings from the 1 calendar (calendar.js meetingRows), the meetings agents booked included.
   // Stored lines use absolute times (fmtTime), so a saved run never reads 'Tomorrow' on a later day.
@@ -466,7 +466,7 @@ const OUT = {
   // Monday account briefs (the success strip agent): the next top-fit account the user has not researched yet.
   briefs: (state, sample, n = 0) => {
     const mine = state.user?.raya?.myAccountIds || [], pool = byFit(ACCOUNTS.filter(a => !mine.includes(a.Id) && bestContact(a.Id)))
-    if (!pool.length) return { headline: 'No new target accounts to research.', lines: [] }
+    if (!pool.length) return { headline: 'No new target companies to research.', lines: [] }
     const a = pool[n % pool.length], c = bestContact(a.Id), sig = signalsFor(a.Id)[0]
     return { headline: `Brief and first email for ${a.Name}.`, lines: [`Best contact: ${displayName(c)}, ${c.Title}.`, `Subject: ${subjectFor(sig, a)}`] }
   },
@@ -587,9 +587,9 @@ const OUT = {
   /* Deals (state.opps, seed deals when sample). */
   'account-plan': (state, sample) => {
     const seen = new Set(), top = byAmount(openDeals(state, sample)).filter(o => !seen.has(o.AccountId) && seen.add(o.AccountId)).slice(0, 5)
-    if (!top.length) return { headline: 'No open deals, so no key accounts to plan.', lines: [] }
+    if (!top.length) return { headline: 'No open deals, so no key companies to plan.', lines: [] }
     return {
-      headline: `Plans updated for ${plural(top.length, 'key account')}: ${and(top.map(o => accountName(o.AccountId) || o.Name))}.`,
+      headline: `Plans updated for ${plural(top.length, 'key company')}: ${and(top.map(o => accountName(o.AccountId) || o.Name))}.`,
       lines: top.map(o => { const sig = signalsFor(o.AccountId)[0], r = risksOf(o)[0]
         return `${accountName(o.AccountId) || o.Name}: ${openStageOf(o)}, ${money(o.Amount)}. ${people(CONTACTS.filter(p => p.AccountId === o.AccountId).length)} mapped.${sig ? ` Signal: ${sig.text}` : ''}${r ? ` Risk: ${r.title}.` : ''} Next: ${step(o)}.` }),
     }
@@ -608,11 +608,11 @@ const OUT = {
   },
   'single-thread': (state, sample) => {
     const open = byAmount(openDeals(state, sample)), thin = open.filter(o => rolesOf(o).length <= 1)
-    if (!thin.length) return { headline: `Every open deal has 2 or more contacts.`, lines: [] }
+    if (!thin.length) return { headline: `Every open deal has 2 or more people.`, lines: [] }
     return {
       headline: `${thin.length} of ${plural(open.length, 'open deal')} ${thin.length === 1 ? 'hangs' : 'hang'} on 1 contact or none. Biggest: ${thin[0].Name}, ${money(thin[0].Amount)}.`,
       lines: thin.map(o => { const x = rolesOf(o)[0], q = quietOf(o)
-        return `${o.Name}, ${money(o.Amount)}: ${x ? `only ${displayName(x.p)}, ${x.role}` : 'no contacts'}.${rolesOf(o).some(y => TOP.test(y.p.Title || '')) ? '' : ' No executive on the deal.'}${q ? ` Quiet since ${dayMonth(q.t)}, longer than usual for ${openStageOf(o)}.` : ''}` }),
+        return `${o.Name}, ${money(o.Amount)}: ${x ? `only ${displayName(x.p)}, ${x.role}` : 'no people'}.${rolesOf(o).some(y => TOP.test(y.p.Title || '')) ? '' : ' No executive on the deal.'}${q ? ` Quiet since ${dayMonth(q.t)}, longer than usual for ${openStageOf(o)}.` : ''}` }),
     }
   },
   // Pipeline Manager: deals going quiet, by the morning brief's stall rule.
@@ -652,7 +652,7 @@ const OUT = {
     return {
       headline: `Demo plans ready for ${plural(deals.length, 'deal')}.${next ? ` Next meeting: ${next.title}, ${fmtTime(next.at)}.` : ''}`,
       lines: deals.map(o => { const rs = rolesOf(o), sig = signalsFor(o.AccountId)[0], r = risksOf(o)[0]
-        return `${o.Name}, ${o.StageName}: for ${rs.length ? rs.map(x => displayName(x.p)).join(', ') : 'no contacts yet'}.${sig ? ` Open with: ${sig.text}` : ''}${r ? ` Objection to plan for: ${r.title}.` : ''} Goal: ${noStop(o.NextStep) || noStop(stageMeta(o.StageName)?.raya?.guidance)}.` }),
+        return `${o.Name}, ${o.StageName}: for ${rs.length ? rs.map(x => displayName(x.p)).join(', ') : 'no people yet'}.${sig ? ` Open with: ${sig.text}` : ''}${r ? ` Objection to plan for: ${r.title}.` : ''} Goal: ${noStop(o.NextStep) || noStop(stageMeta(o.StageName)?.raya?.guidance)}.` }),
     }
   },
   // Past deals (PAST_OPPS) and deals closed in Raya. The biggest stage gap between lost and won deals is the pattern.
@@ -695,8 +695,8 @@ const OUT = {
   /* Accounts and meetings. */
   'account-intel': (state, sample) => {
     const vis = new Set((sample ? ACCOUNTS : visibleAccounts(state)).map(a => a.Id)), sigs = SIGNALS.filter(x => vis.has(x.whatId))
-    if (!sigs.length) return { headline: 'No changes on your accounts yet. Research a company or connect your CRM to add accounts.', lines: [] }
-    return { headline: `${plural(sigs.length, 'change')} on your accounts, each tagged for its owner.`, lines: sigs.map(x => { const a = accountById(x.whatId); return `${a.Name}, ${lowerFirst(x.type)}: ${x.text} Owner: ${userName(a.OwnerId)}.` }) }
+    if (!sigs.length) return { headline: 'No changes on your companies yet. Research a company or connect your CRM to add companies.', lines: [] }
+    return { headline: `${plural(sigs.length, 'change')} on your companies, each tagged for its owner.`, lines: sigs.map(x => { const a = accountById(x.whatId); return `${a.Name}, ${lowerFirst(x.type)}: ${x.text} Owner: ${userName(a.OwnerId)}.` }) }
   },
   // Built from the seed accounts and the outbound run's leads, 1 entry per company: an Account by Id, else a Lead's Company.
   'icp-list': () => {
@@ -747,7 +747,7 @@ const OUT = {
     return {
       headline: `${plural(rows.length, 'demo request')}. ${ok.length} qualify, ${ok.filter(x => x.o).length} already in an open deal. Outreach drafted. ${HOLD}`,
       lines: rows.map(x => `${job(displayName(x.p), x.p.Title, companyOf(x.p))}: ${cap(fitText(x.prof))}. ${(x.fit ?? 0) < ICP.fitMin ? `Does not qualify: ${noFit(x)}.`
-        : x.o ? `Open deal ${x.o.Name}, owner ${userName(x.o.OwnerId)}. Goes to the owner.` : `No open deal${x.a ? `, account owner ${userName(x.a.OwnerId)}` : ''}. Outreach and demo path drafted.`}`),
+        : x.o ? `Open deal ${x.o.Name}, owner ${userName(x.o.OwnerId)}. Goes to the owner.` : `No open deal${x.a ? `, company owner ${userName(x.a.OwnerId)}` : ''}. Outreach and demo path drafted.`}`),
       demo: true,
     }
   },
@@ -921,7 +921,7 @@ export function prospectDraft(row, agentId, state, sequenceId) {
 export function updateLabel(u) {
   const v = reviewValue(u)
   if (u.field === 'StageName') return `Move to ${v}`
-  if (u.field === 'Role') return `Set ${whoName(u.whoId) || 'Contact'} as ${v}`
+  if (u.field === 'Role') return `Set ${whoName(u.whoId) || 'this person'} as ${v}`
   return `Change close date to ${fmtDate(v)}`
 }
 // 'your email', 'your meetings' or 'your email and meetings', from source kinds ('email', 'meeting'). Falsy kinds are ignored.

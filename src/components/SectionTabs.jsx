@@ -6,7 +6,7 @@ import { useStore } from '../store'
 import { Tabs } from './ui'
 
 const SECTIONS = {
-  accounts: { title: 'Accounts', tabs: [['accounts', 'All accounts'], ['customers', 'Customers']] },
+  accounts: { title: 'Companies', tabs: [['accounts', 'All companies'], ['customers', 'Customers']] },
 }
 // Route (first path part) to its sidebar section.
 export const SECTION_OF = Object.fromEntries(Object.entries(SECTIONS).flatMap(([k, s]) => s.tabs.map(([r]) => [r, k])))

@@ -137,13 +137,13 @@ export function Opportunities({ id }) {
   const fromInbox = state.setup?.path === 's1'
   if (!opps.length) return (
     <>
-      <PageHead title="Opportunities" hero />
+      <PageHead title="Deals" hero />
       {fromInbox && <div className="toolbar"><FoundInEmail onCreate={setCreating} /></div>}
-      <Empty icon="opps" title="No deals yet" body={fromInbox ? 'Review the deals Raya found in email, or add one by hand.' : has(state, 'crm') ? `Pull open deals from ${appFor(state, 'crm')}, or add one by hand.` : 'Connect your CRM to pull open deals, or add one by hand.'}>
+      <Empty icon="handshake" title="No deals yet" body={fromInbox ? 'Review the deals Raya found in email, or add one by hand.' : has(state, 'crm') ? `Pull open deals from ${appFor(state, 'crm')}, or add one by hand.` : 'Connect your CRM to pull open deals, or add one by hand.'}>
         {fromInbox ? null : has(state, 'crm')
           ? <button className="btn primary" onClick={() => { dispatch({ type: 'oppsSet', opps: seedOpps() }); dispatch({ type: 'syncNow', name: appFor(state, 'crm') }); notify(`Imported ${OPPORTUNITIES.length} open deals from ${appFor(state, 'crm')}`) }}><Icon name="sync" />Sync from CRM</button>
           : <button className="btn primary" onClick={() => openConnect({ need: 'crm', reason: 'Connect your CRM so Raya can import your open deals.', doneLabel: 'Show my deals', onDone: app => notify(`Imported ${OPPORTUNITIES.length} open deals from ${app}`) })}>Connect CRM</button>}
-        <button className="btn" onClick={() => setCreating({})}><Icon name="plus" />New opportunity</button>
+        <button className="btn" onClick={() => setCreating({})}><Icon name="plus" />New deal</button>
       </Empty>
       {creating && <NewOpp preset={creating} onClose={() => setCreating(null)} />}
     </>
@@ -151,12 +151,12 @@ export function Opportunities({ id }) {
 
   return (
     <>
-      <PageHead title="Opportunities" hero>
+      <PageHead title="Deals" hero>
         {/* 1 visible action, New record. Sync, Reconnect and Connect sit behind ⋯; the sync state stays as a quiet line. */}
         <span className="muted small nowrap">{synced ? lastSync && `${crm} synced ${rel(lastSync)}` : expired ? `${crm} needs reconnecting` : 'No CRM connected'}</span>
         {/* With a record open, its Mark stage as complete is the 1 primary, so New record steps down to secondary. */}
         <button className={'btn ' + (sel ? 'secondary' : 'primary')} onClick={() => setCreating({})}><Icon name="plus" />New record</button>
-        <MoreMenu label="Opportunities: more actions" width={240} items={synced ? [{ label: `Sync ${crm} now`, icon: 'sync', onClick: sync }]
+        <MoreMenu label="Deals: more actions" width={240} items={synced ? [{ label: `Sync ${crm} now`, icon: 'sync', onClick: sync }]
           : expired ? [{ label: `Reconnect ${crm}`, icon: 'sync', onClick: () => openConnect({ need: 'crm', app: crm, mode: 'reconnect', reason: `Sign in to ${crm} again so these deals stay in sync.` }) }]
           : [{ label: 'Connect a CRM', icon: 'connectors', onClick: () => openConnect({ need: 'crm', reason: 'Connect your CRM so Raya can keep these deals in sync.' }) }]} />
       </PageHead>
@@ -194,7 +194,7 @@ export function Opportunities({ id }) {
         ) : (
           <DealTable list={list} sel={sel} />
         )}
-        {sel && <aside className="opp-side" aria-label="Opportunity"><OppRecord key={sel.Id} o={sel} panel onClose={() => go('/opportunities')} /></aside>}
+        {sel && <aside className="opp-side" aria-label="Deal"><OppRecord key={sel.Id} o={sel} panel onClose={() => go('/opportunities')} /></aside>}
       </div>
       {creating && <NewOpp preset={creating} onClose={() => setCreating(null)} />}
       {closing && <CloseDeal o={opps.find(x => x.Id === closing.id)} won={closing.won} onClose={() => setClosing(null)} />}
@@ -205,8 +205,8 @@ export function Opportunities({ id }) {
 function OppPage({ id }) {
   const { state } = useStore()
   const o = state.opps.find(x => x.Id === id)
-  if (!o) return <><PageHead back="/opportunities" title="Opportunity not found" /><Empty icon="opps" title="This opportunity was deleted" /></>
-  return <><PageHead back="/opportunities" title="Opportunities"></PageHead><div className="page-body"><OppRecord o={o} /></div></>
+  if (!o) return <><PageHead back="/opportunities" title="Deal not found" /><Empty icon="handshake" title="This deal was deleted" /></>
+  return <><PageHead back="/opportunities" title="Deals"></PageHead><div className="page-body"><OppRecord o={o} /></div></>
 }
 
 /* ---------- record: header, Path, fields, tabs ---------- */
@@ -219,12 +219,12 @@ function OppRecord({ o, panel, onClose }) {
   const a = accountById(o.AccountId)
   const tasks = (o.activity || []).filter(isOpenTask).length
   const waiting = pendingOf(state, o) ? 1 : 0
-  const TABS = [['timeline', 'Timeline'], ['qualify', 'Qualification'], ['tasks', 'Tasks' + (tasks ? ` ${tasks}` : '')], ['roles', 'Contact roles'], ['risks', 'Risks' + (openRisks(o).length ? ` ${openRisks(o).length}` : '')], ['approvals', 'Approvals' + (waiting ? ' 1' : '')]]
+  const TABS = [['timeline', 'Timeline'], ['qualify', 'Qualification'], ['tasks', 'Tasks' + (tasks ? ` ${tasks}` : '')], ['roles', 'Roles'], ['risks', 'Risks' + (openRisks(o).length ? ` ${openRisks(o).length}` : '')], ['approvals', 'Approvals' + (waiting ? ' 1' : '')]]
   return (
     <div className={'rec' + (panel ? ' panel' : '')}>
       <div className="rec-head row gap12">
         <span className="rec-icon">{a?.Name[0]}</span>
-        <div className="grow min-width-0"><small className="faint">Opportunity</small><h2 className="clamp2">{o.Name}</h2></div>
+        <div className="grow min-width-0"><small className="faint">Deal</small><h2 className="clamp2">{o.Name}</h2></div>
         <MoreMenu label={`${o.Name}: more actions`} width={220} items={[
           ...(panel ? [{ label: 'Open full page', icon: 'link', onClick: () => go('/opportunities/' + o.Id) }] : []),
           ...(o.IsClosed ? [] : [{ label: 'Close as won or lost', icon: 'checkCircle', onClick: () => setClosing(true) }]),
@@ -353,7 +353,7 @@ function Fields({ o }) {
   const a = accountById(o.AccountId)
   return (
     <div className="fields">
-      <div className="filter-row"><Icon name="accounts" /><span className="flabel">Account</span><button className="filter-value link-button" onClick={() => go('/accounts/' + o.AccountId)}>{a?.Name}</button></div>
+      <div className="filter-row"><Icon name="accounts" /><span className="flabel">Company</span><button className="filter-value link-button" onClick={() => go('/accounts/' + o.AccountId)}>{a?.Name}</button></div>
       <div className="filter-row"><Icon name="pipeline" /><span className="flabel">Stage</span><span className="filter-value row gap6"><StageTag stage={stageOf(o)} />{pendingOf(state, o) && <PendingMark r={pendingOf(state, o)} />}</span><FieldHistory o={o} field="StageName" label="Stage" /></div>
       {F.map(f => (
         <div key={f.k} className="filter-row">
@@ -520,7 +520,7 @@ function Approvals({ o }) {
    rows rendered 50 at a time. Column keys (k) are the saved Fields picks: they never change. */
 const lastActivity = o => (o.activity || []).map(x => activityDate(x) || '').sort().pop() || ''
 const COLUMNS = [
-  { k: 'account', label: 'Account', icon: 'accounts', w: 180, sort: o => accountName(o.AccountId), cell: o => <span className="row gap6 min-width-0"><span className="favicon">{accountName(o.AccountId)[0]}</span><span className="truncate">{accountName(o.AccountId)}</span></span> },
+  { k: 'account', label: 'Company', icon: 'building', w: 180, sort: o => accountName(o.AccountId), cell: o => <span className="row gap6 min-width-0"><span className="favicon">{accountName(o.AccountId)[0]}</span><span className="truncate">{accountName(o.AccountId)}</span></span> },
   { k: 'stage', label: 'Stage', icon: 'opps', w: 130, sort: o => COLS.indexOf(stageOf(o)), cell: o => <StageTag stage={stageOf(o)} /> },
   { k: 'read', label: "Raya's read", icon: 'spark', w: 180, sort: o => READ_RANK[o._read?.tone] ?? 9, csv: o => o._read ? `${o._read.label}: ${o._read.why}` : '', cell: o => o._read ? <ReadChip r={o._read} /> : null },
   { k: 'amount', label: 'Amount', icon: 'amount', w: 104, num: true, sort: o => o.Amount, cell: o => money(o.Amount) },
@@ -538,7 +538,7 @@ const sumOf = (rs, f) => money(rs.reduce((t, o) => t + f(o), 0))
 COLUMNS.find(c => c.k === 'amount').foot = rs => 'Sum ' + sumOf(rs, o => o.Amount)
 COLUMNS.find(c => c.k === 'weighted').foot = rs => 'Sum ' + sumOf(rs, o => o.Amount * probOf(o) / 100)
 COLUMNS.find(c => c.k === 'prob').foot = rs => 'Avg ' + Math.round(rs.reduce((t, o) => t + probOf(o), 0) / rs.length) + '%'
-const FIRST = { k: 'name', label: 'Name', icon: 'opps', sort: o => o.Name, cell: o => <b className="truncate">{o.Name}</b> }
+const FIRST = { k: 'name', label: 'Name', icon: 'handshake', sort: o => o.Name, cell: o => <b className="truncate">{o.Name}</b> }
 
 function DealTable({ list, sel }) {
   const { state, go, dispatch, notify } = useStore()
@@ -645,7 +645,7 @@ function NewOpp({ preset, onClose }) {
   // preset: { stage } from a board column, or a deal found in email (FoundInEmail): account, name, amount, nextStep, from, onCreated.
   const [f, setF] = useState({ account: preset.account || '', name: preset.name || '', amount: preset.amount ?? '', close: in60, stage: preset.stage || 'Lead Staging', nextStep: preset.nextStep || '' })
   const [tried, setTried] = useState(false)
-  const errs = { account: !f.account && 'Pick an account', name: !f.name.trim() && 'Add a name', amount: !(Number(f.amount) > 0) && 'Add an amount above 0', close: !f.close && 'Add a close date' }
+  const errs = { account: !f.account && 'Pick a company', name: !f.name.trim() && 'Add a name', amount: !(Number(f.amount) > 0) && 'Add an amount above 0', close: !f.close && 'Add a close date' }
   const set = (k, v) => setF(x => ({ ...x, [k]: v, ...(k === 'account' && !x.name ? { name: accountName(v) + ', New deal' } : {}) }))
   const create = () => {
     setTried(true); if (Object.values(errs).some(Boolean)) return
@@ -653,15 +653,15 @@ function NewOpp({ preset, onClose }) {
     dispatch({ type: 'oppCreate', opp: { Id: id, Name: f.name.trim(), AccountId: f.account, Amount: Number(f.amount), CloseDate: f.close, StageName: f.stage, NextStep: f.nextStep } })
     if (preset.from) dispatch({ type: 'oppActivity', id, item: { kind: 'system', text: 'Created from email. ' + preset.from } })
     preset.onCreated?.(id)
-    notify('Opportunity created'); onClose(); go('/opportunities?o=' + id)
+    notify('Deal created'); onClose(); go('/opportunities?o=' + id)
   }
   const E = k => tried && errs[k] && <small className="bad">{errs[k]}</small>
   return (
-    <Modal title="New opportunity" onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={create}>Create</button></>}>
+    <Modal title="New deal" onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={create}>Create</button></>}>
       <div className="form">
         {preset.from && <p className="qualification-src small"><Icon name="mail" /><span>{preset.from}</span></p>}
-        <label>Account<Select className="input select" value={f.account} onChange={e => set('account', e.target.value)}><option value="">Select an account</option>{ACCOUNTS.map(a => <option key={a.Id} value={a.Id}>{a.Name}</option>)}</Select>{E('account')}</label>
-        <label>Opportunity name<input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="Acme Corp, Platform expansion" />{E('name')}</label>
+        <label>Company<Select className="input select" value={f.account} onChange={e => set('account', e.target.value)}><option value="">Select a company</option>{ACCOUNTS.map(a => <option key={a.Id} value={a.Id}>{a.Name}</option>)}</Select>{E('account')}</label>
+        <label>Deal name<input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="Acme Corp, Platform expansion" />{E('name')}</label>
         <div className="grid2 gap12"><label>Amount ($)<input className="input" type="number" min="0" value={f.amount} onChange={e => set('amount', e.target.value)} placeholder="250000" />{E('amount')}</label><label>Close date<input className="input" type="date" value={f.close} onChange={e => set('close', e.target.value)} />{E('close')}</label></div>
         <label>Stage<Select className="input select" value={f.stage} onChange={e => set('stage', e.target.value)}>{STAGES.map(s => <option key={s}>{s}</option>)}</Select></label>
         <label>Next step <span className="faint">(optional)</span><input className="input" value={f.nextStep} onChange={e => set('nextStep', e.target.value)} placeholder="Book discovery call" /></label>
@@ -684,7 +684,7 @@ function CloseDeal({ o, won: preset, onClose }) {
     notify(editToast(state, won ? `Won ${money(o.Amount)}` : 'Marked lost', 'Opportunity', 'StageName')); onClose()
   }
   return (
-    <Modal title="Close this opportunity" onClose={onClose} size="small" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save</button></>}>
+    <Modal title="Close this deal" onClose={onClose} size="small" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save}>Save</button></>}>
       <p className="muted small">{o.Name} · {money(o.Amount)}</p>
       <Segmented className="mt12" label="Outcome" value={won} onChange={setWon} opts={[{ id: true, label: 'Closed won' }, { id: false, label: 'Closed lost' }]} />
       <div className="form mt12">

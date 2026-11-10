@@ -1,9 +1,5 @@
 /* Today as "Your day" (pages/Today.jsx, 25 Oct 2026, after Clarify's Home). 1 reading column of cards. Colours live in theme.css. */
-.your-day-col { max-width: var(--s-180); margin: 0 auto; padding: var(--s-12) var(--s-6) var(--s-30) }
-.your-day-date { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body) }
-.your-day-col h1 { margin: var(--s-1) 0 var(--s-2); font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold) }
 .your-day-hello { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-5); font-size: var(--fs-lead); line-height: var(--lh-lead) }
-.your-day-ask { margin-bottom: var(--s-5) }
 .your-day-card { border-radius: var(--radius-12); margin: 0 0 var(--s-4); overflow: hidden }
 .your-day-card-head { display: flex; align-items: center; gap: var(--s-2); height: var(--s-12); padding: 0 var(--s-2) 0 var(--s-3); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
 .your-day-card-link { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); padding: 0 var(--s-2) 0 0; border-radius: var(--radius-12); font-weight: var(--fw-semibold) }
@@ -27,7 +23,23 @@
 .your-day-addtask .input { min-width: 0; width: auto; flex: 1 1 var(--s-40) }
 .your-day-addtask .input:first-child { flex-basis: 100% }
 @media (max-width: 900px) {
-  .your-day-col { padding: var(--s-6) var(--s-4) var(--s-30) }
   .your-day-time { width: auto }
   .your-day-meta { display: none }
 }
+
+/* Your day on Home (9 Nov 2026): with the day below it, the ask box starts near the top instead of the middle of the screen. */
+.grok:has(.your-day-home) .home-hero { padding-top: var(--s-12) }
+.your-day-home { width: 100%; max-width: var(--w-read); margin: 0 auto; padding: 0 0 var(--s-20) }
+.your-day-rank { flex: none; width: var(--s-5); color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: center }
+.your-day-priority { align-items: flex-start }
+
+/* Morning brief as a document (9 Nov 2026, pages/Brief.jsx): a reading column, 1 summary line, empty parts as 1 line. */
+html .page-body .brief-col { max-width: var(--w-read); width: 100%; margin: 0 } /* a document reads at 720px; left-aligned under the title */
+.brief-summary { margin: 0 0 var(--s-4); font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--text-default) }
+.brief-empty-line { display: flex; gap: var(--s-2); align-items: baseline; margin: 0; padding: var(--s-2) var(--s-4); font-size: var(--fs-body); line-height: var(--lh-body) }
+.brief-over { display: flex; flex-direction: column; align-items: flex-end; flex: none; text-align: right }
+.brief-over b { color: var(--danger-text); font-weight: var(--fw-medium); --fw-b: 500 }
+.brief-meeting + .brief-meeting { margin-top: var(--s-4) }
+.brief-meeting-facts { display: flex; flex-direction: column; gap: var(--s-1); margin: var(--s-2) 0 }
+.brief-meeting-facts p { margin: 0 }
+.chip.brief-back { margin-left: var(--s-2); color: var(--warning-text); border-color: var(--warning-border) }

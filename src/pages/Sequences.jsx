@@ -17,7 +17,7 @@ import '../styles/sequence-goal.css'
 const RULES = [
   ['Challenges and outcomes', '- Length: under 100 words.\n- Tone: plain and friendly. Lead with outcomes, not features.\n- Name 1 business challenge the person likely has, and the result teams see once it is solved.\n- Personalise by role and company. Keep it high level.\n\nChallenges you can use:\n1. [Replace: a challenge your buyers name]'],
   ['Themed rhythm', '- Every email in this journey shares 1 theme: [Replace: your theme].\n- Each step adds 1 new idea on that theme. Never repeat the last email.\n- Under 90 words per email.'],
-  ['Scenario with research', '- Open with 1 fact from the account research below.\n- Describe 1 short scenario where that fact creates work for their team.\n- In step 1, end with a question, not a meeting ask.'],
+  ['Scenario with research', '- Open with 1 fact from the company research below.\n- Describe 1 short scenario where that fact creates work for their team.\n- In step 1, end with a question, not a meeting ask.'],
 ]
 const LANGS = ['English', 'Hindi', 'Tamil', 'Spanish', 'French', 'German']
 const LINKS = ['Google Meet', 'Zoom', 'Microsoft Teams']
@@ -118,7 +118,7 @@ export function Tuning({ q }) {
         <div className="row gap6 wrap mt8">{RULES.map(([label, text]) => <button key={label} className="chip btnchip" onClick={() => set({ rules: t.rules ? t.rules + '\n\n' + text : text })}>{label}</button>)}</div>
         <textarea className="input mt8" rows={7} value={t.rules} onChange={e => set({ rules: e.target.value })} placeholder="Brief Raya on these emails, as you would a teammate. Optional." aria-label="Instructions" />
       </div>
-      <ChipPicker label="Account research" sub="Answers Raya found for each account (Accounts > Add column)." icon="column" options={cols} value={t.columns} onChange={v => set({ columns: v })}
+      <ChipPicker label="Company research" sub="Answers Raya found for each company (Companies > Add column)." icon="column" options={cols} value={t.columns} onChange={v => set({ columns: v })}
         createLabel="Create new" onCreate={() => go('/accounts?ask=')} mineLabel="Show only mine" />
       <ChipPicker label="Documents" sub="Your own documents about your company or product." icon="file" options={docs} value={t.docs} onChange={v => set({ docs: v })}
         createLabel="Connect documents" onCreate={() => go('/connectors?cat=docs')} mineLabel="Show only mine" />

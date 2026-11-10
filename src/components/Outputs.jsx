@@ -134,7 +134,7 @@ function BriefCard({ r, chatId, msgId, job }) {
   const { state, keep, notify } = useStore()
   const a = accountById(r.whatId), b = r.brief, sig = signalById(b.signalId), p = b.contact ? personById(b.contact.whoId) : null, c = p ? b.contact : null
   const saved = state.kept.some(k => k.messageId === msgId && k.kind === 'brief')
-  const save = () => { keep({ kind: 'brief', action: 'save', jobId: job, whatIds: [a.Id], chatId, messageId: msgId, label: `Account brief, ${a.Name}` }); notify('Account saved') }
+  const save = () => { keep({ kind: 'brief', action: 'save', jobId: job, whatIds: [a.Id], chatId, messageId: msgId, label: `Company brief, ${a.Name}` }); notify('Company saved') }
   return (
     <section className="card out-card">
       <div className="row gap8"><span className="favicon">{a.Name[0]}</span><b className="grow truncate">{a.Name}</b><span className="muted small truncate">{b.website}</span></div>
@@ -145,7 +145,7 @@ function BriefCard({ r, chatId, msgId, job }) {
         <dt>Best contact</dt><dd>{c ? `${displayName(p)}, ${p.Title}. ${c.why}.` : 'No verified contact in the sample data.'}</dd>
       </dl>
       {!c && <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <><Icon name="check" />Saved</> : 'Save account'}</button>
+        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <><Icon name="check" />Saved</> : 'Save company'}</button>
       </div>}
     </section>
   )
@@ -293,7 +293,7 @@ function updateDiff(state, u) {
   const o = (state.opps || []).find(x => x.Id === u.whatId), v = reviewValue(u)
   if (u.field === 'StageName') return { field: 'Stage', from: o ? openStageOf(o) : null, to: v }
   if (u.field === 'CloseDate') return { field: 'Close date', from: o?.CloseDate ? fmtDate(o.CloseDate) : null, to: fmtDate(v) }
-  return { field: whoName(u.whoId) || 'Contact', from: roleOf(o?.contactRoles?.find(r => r.ContactId === u.whoId)) || null, to: v }
+  return { field: whoName(u.whoId) || 'Person', from: roleOf(o?.contactRoles?.find(r => r.ContactId === u.whoId)) || null, to: v }
 }
 export function Diff({ d, label }) {
   return <span className="diff" aria-label={label}><span className="diff-field">{d.field}</span>{d.from && d.from !== d.to && <><s className="diff-old">{d.from}</s><Icon name="arrowR" className="diff-arrow" /></>}<b className="diff-new">{d.to}</b></span>
@@ -410,7 +410,7 @@ function SignalsCard({ r, chatId, msgId, job }) {
   const { state, keep, notify, runJob } = useStore()
   const accounts = [...new Set(r.rows.map(x => x.whatId))]
   const watching = keptHere(state, msgId, 'watch')
-  const watch = () => { keep({ kind: 'watch', action: 'watch', jobId: job, whatIds: accounts, chatId, messageId: msgId, label: `Watching ${accounts.length} accounts` }); notify(`Watching ${accounts.length} accounts`) }
+  const watch = () => { keep({ kind: 'watch', action: 'watch', jobId: job, whatIds: accounts, chatId, messageId: msgId, label: `Watching ${accounts.length} companies` }); notify(`Watching ${accounts.length} companies`) }
   return (
     <section className="card out-card">
       <div className="row gap8"><Icon name="signal" /><b className="grow">Buying signals</b></div>
@@ -426,7 +426,7 @@ function SignalsCard({ r, chatId, msgId, job }) {
         </div>
       ) })}</div>
       <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={watching} onClick={watch}>{watching ? <><Icon name="check" />Watching</> : 'Watch these accounts'}</button>
+        <button className="btn primary" disabled={watching} onClick={watch}>{watching ? <><Icon name="check" />Watching</> : 'Watch these companies'}</button>
       </div>
     </section>
   )
@@ -485,7 +485,7 @@ export function AgentOutput({ entry, when = true }) {
   const o = entry.output || {}
   return (
     <div className="agent-out">
-      {entry.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your accounts.</b></div>}
+      {entry.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your companies.</b></div>}
       <p><b>{o.headline}</b></p>
       {o.lines?.length > 0 && <ul className="checks">{o.lines.map((l, i) => <li key={i}><Icon name="right" />{l}</li>)}</ul>}
       {when && <small className="faint">{fmtWhen(entry.at)}</small>}
@@ -502,7 +502,7 @@ function TemplateRunCard({ r }) {
   const give = who ? (hired ? `Give this job to ${who.name}` : `Hire ${who.name}`) : 'Start this job'
   return (
     <section className="card out-card">
-      {r.output.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your accounts.</b></div>}
+      {r.output.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your companies.</b></div>}
       <div className="row gap8">{who ? <Face teammate={who} size={24} dot={false} /> : <Icon name="agents" />}<b className="grow">{r.title}</b></div>
       <AgentOutput entry={{ output: { ...r.output, sample: false } }} when={false} />
       {t && <div className="row gap8 wrap out-actions"><span className="grow" />
@@ -527,10 +527,10 @@ export function SuccessStrip({ ev }) {
   const monday = state.agents.find(a => a.templateId === 'briefs')
   const every = () => {
     const a = accountById(brief.whatId), c = brief.brief.contact && personById(brief.brief.contact.whoId), id = newId('agt')
-    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: 'Monday account briefs', status: 'running', schedule: 'Every Monday at 8:00', templateId: 'briefs', needs: [], tools: DEFAULT_TOOLS, onHome: true, prompt: 'Every Monday, research new target accounts and draft a first email for each.', counts: { runs: 0 } } })
+    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: 'Monday company briefs', status: 'running', schedule: 'Every Monday at 8:00', templateId: 'briefs', needs: [], tools: DEFAULT_TOOLS, onHome: true, prompt: 'Every Monday, research new target companies and draft a first email for each.', counts: { runs: 0 } } })
     track('agent_created', { agent: id, template: 'briefs' })
     dispatch({ type: 'agentRun', id, output: { headline: `Brief and first email for ${a.Name}.`, lines: c ? [`Best contact: ${displayName(c)}, ${c.Title}.`, `Subject: ${brief.draft.subject}`] : [] } })
-    notify('Deal Manager took on Monday account briefs. First output attached.')
+    notify('Deal Manager took on Monday company briefs. First output attached.')
   }
   return (
     <section ref={ref} className="success-strip" role="status">
@@ -539,8 +539,8 @@ export function SuccessStrip({ ev }) {
         <span>Next:</span>
         <button className="chip btnchip" onClick={() => go('/home')}><Icon name="search" />Research another company</button>
         {brief && (monday
-          ? <button className="chip btnchip" onClick={() => go(jobPath(monday))}><Icon name="agents" />Open Monday account briefs</button>
-          : <button className="chip btnchip" onClick={every}><Icon name="history" />Do this every Monday for new accounts</button>)}
+          ? <button className="chip btnchip" onClick={() => go(jobPath(monday))}><Icon name="agents" />Open Monday company briefs</button>
+          : <button className="chip btnchip" onClick={every}><Icon name="history" />Do this every Monday for new companies</button>)}
       </div>
       <div className="strip-role mt12">
         {role && !changing

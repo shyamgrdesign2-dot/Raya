@@ -24,7 +24,7 @@ const FACTS = [
 ]
 // Sources Raya reads. need is the connector need (data.js NEEDS); a need with no connected app shows as not connected.
 const SOURCES = [
-  { need: 'crm', label: 'CRM', what: 'Accounts, deals and contacts' },
+  { need: 'crm', label: 'CRM', what: 'Companies, deals and people' },
   { need: 'email', label: 'Gmail or Outlook', what: 'Email threads' },
   { need: 'calendar', label: 'Calendar', what: 'Meetings and invites' },
   { need: 'calls', label: 'Call transcripts', what: 'From Gong, Fathom, Meet, Zoom and similar' },

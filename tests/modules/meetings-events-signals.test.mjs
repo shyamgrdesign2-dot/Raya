@@ -202,7 +202,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 
     // Signals: ask opens the right-side chat with the prompt; Draft email marks the row and survives reload.
     await go(p, '/signals', 500)
-    const counts0 = await p.evaluate(() => [...document.querySelectorAll('.signals-count')].map(x => x.innerText).join(','))
+    const counts0 = await p.evaluate(() => [...document.querySelectorAll('main .section-label-count')].map(x => x.innerText).join(','))
     const askBtn = await p.$('main .signals-row button[aria-label^="Ask about"]')
     const askLab = await p.evaluate(b => b.getAttribute('aria-label'), askBtn)
     await askBtn.click(); await wt(900)
@@ -220,7 +220,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await reload(p, 600)
     const chip2 = await p.evaluate(t => [...document.querySelectorAll('main .signals-row')].find(x => x.querySelector('.signals-text').innerText === t)?.querySelector('.chip')?.innerText, row)
     const drafts1 = ((await st(p)).drafts || []).filter(d => d.origin === 'revive').length
-    const counts1 = await p.evaluate(() => [...document.querySelectorAll('.signals-count')].map(x => x.innerText).join(','))
+    const counts1 = await p.evaluate(() => [...document.querySelectorAll('main .section-label-count')].map(x => x.innerText).join(','))
     ok(`${W} Draft email makes 1 pending draft, row shows Email waiting after reload`, chip1 === 'Email waiting' && chip2 === 'Email waiting' && drafts1 === drafts0 + 1, JSON.stringify({ chip1, chip2, drafts0, drafts1 }))
     ok(`${W} signal counts stay put after drafting`, counts0 === counts1, counts0 + ' vs ' + counts1)
 

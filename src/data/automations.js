@@ -77,7 +77,7 @@ export const TEMPLATES = [
   { key: 'renewal', name: 'Renewal reminders at 120, 90 and 60 days', object: 'company', why: 'Lightfield has no renewal workflow. Raya treats renewals as first class.',
     def: () => ({ trigger: { kind: 'schedule', every: 'Every day', at: '8:00' }, steps: [
       step('branch', 'Continue only if the renewal date is 120, 90 or 60 days away.', { field: 'renewalDate', op: 'is within days', value: '120' }),
-      step('agent', 'Summarise account health: usage, open issues, champion changes, and contract value.', { inputs: ['emails', 'meetings', 'notes'] }),
+      step('agent', 'Summarise company health: usage, open issues, champion changes, and contract value.', { inputs: ['emails', 'meetings', 'notes'] }),
       step('update', 'Suggest the next step for the renewal.', { field: 'raya.nextStep', from: 'agent' }),
       step('email', 'Draft a renewal check-in to the champion.', { to: 'Champion', subject: 'Planning your renewal', tone: 'Plain and short' }),
     ] }) },

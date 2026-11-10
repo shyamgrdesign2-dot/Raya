@@ -22,7 +22,7 @@ export async function page(b, w, h = 900) {
   p.on('framenavigated', f => { if (f === p.mainFrame() && !f.url().startsWith(BASE.replace(/\/$/, '')) && f.url() !== 'about:blank') console.log(`LEFT APP ${w} -> ${f.url().slice(0, 160)}`) })
   // Hermetic (26 Oct 2026): requests to other hosts (Google Fonts, logo CDNs) get an empty answer instead of the network. A dropping
   // network made fonts fail to load (console errors) and aborted page loads mid-flight (detached frames), failing suites at random routes.
-  // The app's own files still load from BASE; Geist falls back to the system sans in tests, which no check measures.
+  // The app's own files still load from BASE; Work Sans falls back to the system sans in tests, which no check measures.
   const own = new URL(BASE).origin
   await p.setRequestInterception(true)
   p.on('request', r => { const u = r.url(); if (u.startsWith(own) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); r.respond({ status: 200, contentType: /\.css|css2/.test(u) ? 'text/css' : 'text/plain', body: '' }) })
@@ -61,7 +61,7 @@ export function suite(name) {
 export const ROUTES = ['/home', '/brief', '/review', '/review?tab=saved', '/review?tab=approved', '/review?tab=skipped', '/review?tab=team',
   '/agents', '/agents/explore', '/agents/jobs', '/agents/runs', '/agents/new/outbound', '/agents/new/outbound?kind=inbound', '/agents/new/custom',
   '/agents/explore?a=renewals', '/agents/explore?a=outbound', '/agents/explore?a=crm-hygiene', '/team/new', '/team/isha', '/team/sachin', '/team/vad', '/team/arjun',
-  '/team-thread', '/team-thread/new', '/chat', '/accounts', '/accounts/001RAYA00000001YDA', '/contacts', '/sequences', '/sequences/seq_0000000000RAYASEED00000001', '/opportunities', '/opportunities?o=006RAYA00000001YDA', '/opportunities/006RAYA00000001YDA', '/knowledge',
+  '/chats', '/team-thread/new', '/chat', '/accounts', '/accounts/001RAYA00000001YDA', '/contacts', '/sequences', '/sequences/seq_0000000000RAYASEED00000001', '/opportunities', '/opportunities?o=006RAYA00000001YDA', '/opportunities/006RAYA00000001YDA', '/knowledge',
   // 18 Oct 2026 (Rox video study): Sequences tabs, Plays, access trace. Knowledge base tabs (Docs, Memory, Made by Raya).
   '/sequences/new', '/sequences/seq_0000000000RAYASEED00000001?tab=tuning', '/sequences/seq_0000000000RAYASEED00000001?tab=people', '/sequences/seq_0000000000RAYASEED00000001?tab=settings', '/settings/memory', '/knowledge?tab=made', '/sequences/seq_0000000000RAYASEED00000001?tab=trigger',
   '/settings', ...['profile', 'signin', 'team', 'connectors', 'sending', 'notifications', 'writing', 'org', 'access', 'mapping', 'rules', 'pause', 'audit', 'plans', 'billing', 'usage', 'privacy', 'support', 'trace', 'sync'].map(x => '/settings/' + x), '/sequences/seq_0000000000RAYASEED00000002',

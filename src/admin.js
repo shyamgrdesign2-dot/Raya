@@ -53,10 +53,12 @@ export const SF_OBJECTS = [
   { id: 'Task', fields: ['Subject', 'Status', 'ActivityDate', 'TaskSubtype', 'WhoId', 'WhatId'] },
   { id: 'Event', fields: ['Subject', 'StartDateTime', 'EndDateTime', 'WhoId', 'WhatId'] },
 ]
-const FIELD_LABEL = { StageName: 'Stage', CloseDate: 'Close date', NextStep: 'Next step', OwnerId: 'Owner', AccountId: 'Account', ContactId: 'Contact', IsPrimary: 'Primary', NumberOfEmployees: 'Employees',
+const FIELD_LABEL = { StageName: 'Stage', CloseDate: 'Close date', NextStep: 'Next step', OwnerId: 'Owner', AccountId: 'Company', ContactId: 'Person', IsPrimary: 'Primary', NumberOfEmployees: 'Employees',
   ActivityDate: 'Due date', TaskSubtype: 'Type', WhoId: 'Person', WhatId: 'Related to', StartDateTime: 'Start', EndDateTime: 'End', FirstName: 'First name', LastName: 'Last name' }
 export const fieldLabel = f => FIELD_LABEL[f] || f
-export const objectLabel = o => o === 'OpportunityContactRole' ? 'Contact role' : o
+// Raya's name for each CRM object (9 Nov 2026, 1 name per object, src/crm.js OBJECTS). The id stays the CRM's API name.
+const RAYA_NAME = { Account: 'Company', Contact: 'Person', Opportunity: 'Deal', OpportunityContactRole: 'Deal role' }
+export const objectLabel = o => RAYA_NAME[o] || o
 
 /* ---------- AdminSettings (state.admin) ---------- */
 // AccessRule per object: { read, write, fields: { [field]: { read, write } } }. Default: read on, write off (read-only).

@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
-import { OBJECTS, OBJECT_ORDER, SLUG_OF, crmOf, display, fieldOf, fieldsAllOf, getPath, historyOf, primaryOf, recordOf, recordsOf, titleOf } from '../crm'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { OBJECTS, crmOf, display, fieldOf, fieldsAllOf, getPath, historyOf, primaryOf, recordOf, recordsOf, titleOf } from '../crm'
 import { useCs } from '../data/crmSettings'
 import { withFormulas } from '../schema'
 import { ACCOUNTS, STAGES } from '../data'
 import { accountName, isOpenOpp, roleOf } from '../model'
 import OrgTree from '../components/OrgTree'
-import { Modal, MoreMenu, SectionLabel } from '../components/ui'
+import { Modal, MoreMenu, SectionLabel, Select } from '../components/ui'
 import { fmtDate, rel } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
 import AccountOverview from '../components/AccountOverview'
+import RecordHero from '../components/RecordHero'
+import { homeOf, listPathOf, listTitle } from '../ia'
 import RecordTable from '../components/RecordTable'
 import { AiColumnModal, Board, BulkBar, FormView, EmailsTab, FilesTab, HistoryButton, MeetingsTab, MergeModal, NameModal, NewRecordModal, NotesTab, ProvMark, RecordTabs, RenewalBlock, StageGateModal, TasksTab, ViewControls, ViewTabs, exportCsv, nounOf } from '../components/RecordViews'
-import { BOARD_FIELD, SEED_VIEWS, VIRTUAL, applyView, columnsOf, convertLead, newId, unconvertLead, localRecord, patchLocal, provenanceOf, renewalOf, stageGate, trashIds, untrashIds, useLocal, withAiCol, withoutAiCol } from '../data/crmViews'
+import { addNote, notesOf, patchTraced, setTags, tagsOf, tasksOf } from '../data/crmViews'
+import { BOARD_FIELD, SEED_VIEWS, VIRTUAL, applyView, columnsOf, convertLead, newId, unconvertLead, localRecord, provenanceOf, renewalOf, stageGate, trashIds, untrashIds, useLocal, withAiCol, withoutAiCol } from '../data/crmViews'
 import Qualify from '../components/Qualify'
 import { rowsOf as qualifyRows, summaryOf as qualifySummary } from '../qualify'
 import { FieldInput, FieldValue } from '../components/CrmField'
@@ -35,16 +38,7 @@ const CYCLE_COLS = [
 /* Agentic CRM surfaces (Proposed, 22 Oct 2026; Lightfield's core screens in Linear's style, demo data):
    #/today (Today, #/today?tab=tasks for Tasks; #/upnext redirects), #/crm/:objects (record table), #/crm/:objects/:id (record page), #/for-review (Approvals). */
 import { OBJECT_OF } from '../crm'
-const SLUG = SLUG_OF
 
-function ObjectTabs({ object }) {
-  const { go } = useStore()
-  return (
-    <div className="tabs tabs-line crm-tabs" role="tablist" aria-label="Records">
-      {OBJECT_ORDER.map(k => OBJECTS[k]).map(o => <button key={o.id} role="tab" aria-selected={o.id === object} className={'tab' + (o.id === object ? ' on' : '')} onClick={() => go('/crm/' + SLUG[o.id])}><Icon name={o.icon} />{o.label}</button>)}
-    </div>
-  )
-}
 
 /* ---------- Stage gate (Proposed 22 Oct 2026; after Dreamhub's blocked move and Clarify's Loss reason on Lost) ----------
    Every stage move on a deal (board drag or Move to, a Stage cell, the Stage property) goes through guard(row, f, value). A move whose
@@ -61,7 +55,7 @@ function useStageGate(object, write, isLocal) {
   const modal = g && <StageGateModal row={g.row} stage={g.v} gate={g.need} onClose={() => setG(null)} onMove={x => {
     x.fields.forEach(([f, val]) => write(g.row, f, val))
     if (g.need.loss) {
-      if (isLocal(g.row.Id)) { patchLocal(object, g.row.Id, 'raya.lossReason', x.lossReason); patchLocal(object, g.row.Id, 'raya.closeNote', x.closeNote) }
+      if (isLocal(g.row.Id)) { patchTraced(dispatch, object, g.row.Id, 'raya.lossReason', x.lossReason); patchTraced(dispatch, object, g.row.Id, 'raya.closeNote', x.closeNote) }
       else dispatch({ type: 'oppUpdate', id: g.row.Id, patch: { raya: { lossReason: x.lossReason, closeNote: x.closeNote || undefined } } })
     }
     write(g.row, g.f, g.v); setG(null)
@@ -76,25 +70,27 @@ function useStageGate(object, write, isLocal) {
 const pickView = v => JSON.stringify([v.filters, v.conj, v.sorts, v.groupBy, v.layout, v.columns ?? null])
 export function RecordIndex({ slug, title, head, defaultLayout }) {
   const { state, route, go, dispatch, notify } = useStore()
-  const object = OBJECT_OF[slug] || 'deal', meta = OBJECTS[object]
+  const object = OBJECT_OF[slug] || 'deal', meta = OBJECTS[object], home = homeOf(object)
   const local = useLocal()
   const [q, setQ] = useState('')
   // Views persist in state.crmViews (25 Oct 2026, roadmap 20, after Clarify): they survive a reload and open by link (?view=<id>),
   // so a starred view can sit under Favorites in the sidebar (Shell.jsx FavViews).
-  const views = state.crmViews?.[object] || SEED_VIEWS[object]
+  const views = state.crmViews?.[object] || SEED_VIEWS[object] || [{ id: 'all', name: 'All', filters: [], conj: 'and', sorts: [], groupBy: null, layout: 'table' }]
   const setViews = fn => dispatch({ type: 'set', key: 'crmViews', value: { ...(state.crmViews || {}), [object]: typeof fn === 'function' ? fn(views) : fn } })
   const [vid, setVid] = useState(() => views.some(v => v.id === route.query.view) ? route.query.view : 'all')
   const saved = views.find(v => v.id === vid) || views[0]
   // layout: the view a page opens in (Pipeline opens on the board). Changing it still works as usual.
-  const [view, setView] = useState(() => (defaultLayout ? { ...saved, layout: defaultLayout } : saved))
+  // ?layout=table|board in the address wins (10 Nov 2026): an old link to the deals table (#/crm/deals) opens Deals as a table.
+  const askLayout = ['table', 'board', 'form'].includes(route?.query?.layout) ? route.query.layout : null
+  const [view, setView] = useState(() => (askLayout || defaultLayout ? { ...saved, layout: askLayout || defaultLayout } : saved))
   const [sel, setSel] = useState(() => new Set())
   const [modal, setModal] = useState(null)
   // Fields are data (schema.js): built-in, plus custom and formula fields from Settings > Data model. useCs re-renders on a change there.
   const cs = useCs()
   const flds = useMemo(() => fieldsAllOf(object), [object, cs])
-  const fieldsAll = useMemo(() => [...flds, ...VIRTUAL[object]], [flds, object])
+  const fieldsAll = useMemo(() => [...flds, ...(VIRTUAL[object] || [])], [flds, object])
   const rows = useMemo(() => {
-    const base = withFormulas(flds, [...local.records[object], ...recordsOf(state, object)].filter(r => !local.trash.includes(r.Id)))
+    const base = withFormulas(flds, [...(local.records[object] || []), ...recordsOf(state, object)].filter(r => !local.trash.includes(r.Id)))
       .map(r => { if (object !== 'deal') return r; const cy = r.IsClosed ? null : dealCycle(r); return { ...r, __renewalDate: renewalOf(r)?.date || null, __cycle: cy, __daysOpen: cy?.age ?? null, __inStage: cy?.inStage ?? null } })
     const t = q.trim().toLowerCase()
     const found = t ? base.filter(r => flds.some(f => display(f, getPath(r, f.key)).toLowerCase().includes(t))) : base
@@ -108,8 +104,8 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
   const linkTo = id => route.path + '?' + new URLSearchParams({ ...route.query, view: id }).toString()
   const togglePin = () => dispatch({ type: 'set', key: 'favViews', value: pinned ? pins.filter(p => !(p.object === object && p.id === vid)) : [...pins, { object, id: vid, to: linkTo(vid) }] })
   const dirty = pickView(view) !== pickView(saved)
-  const isLocal = id => local.records[object].some(r => r.Id === id)
-  const write = (row, f, value) => isLocal(row.Id) ? patchLocal(object, row.Id, f.key, value) : dispatch({ type: 'crmEdit', object, id: row.Id, field: f.key, value })
+  const isLocal = id => (local.records[object] || []).some(r => r.Id === id)
+  const write = (row, f, value) => isLocal(row.Id) ? patchTraced(dispatch, object, row.Id, f.key, value) : dispatch({ type: 'crmEdit', object, id: row.Id, field: f.key, value })
   const gate = useStageGate(object, write, isLocal)
   // Returns false when a stage gate holds the move (RecordTable then shows no "saved" toast).
   const editOne = (row, f, value) => gate.guard(row, f, value)
@@ -127,7 +123,8 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
   const trash = ids => { trashIds(ids); setSel(new Set()); notify(`Moved ${nounOf(object, ids.length)} to trash.`, { label: 'Undo', onClick: () => untrashIds(ids) }) }
   const picked = rows.filter(r => sel.has(r.Id))
   const layout = view.layout || 'table'
-  const boardField = fieldsAll.find(f => f.key === (view.groupBy || BOARD_FIELD[object])) || fieldsAll.find(f => f.key === BOARD_FIELD[object])
+  const boardKey = BOARD_FIELD[object] || flds.find(f => f.type === 'select' || f.type === 'owner')?.key
+  const boardField = fieldsAll.find(f => f.key === (view.groupBy || boardKey)) || fieldsAll.find(f => f.key === boardKey)
   const groupFields = flds.filter(f => f.type === 'select' || f.type === 'owner' || f.type === 'relation' || f.type === 'yesno')
   // Every column the table can show, then the ones this view picked (Columns, ViewControls).
   const tableFields = object === 'deal' ? [...flds, ...CYCLE_COLS] : flds
@@ -135,7 +132,9 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
   return (
     <>
       <div className="page-hero row gap8">
-        <h1 className="grow">{title || meta.label}</h1>
+        {/* Opened from Records (#/crm/<slug>, no title given): say which module it belongs to, as the way back (src/ia.js). */}
+        {!title && home.path !== '/crm/' + slug && <nav className="crm-breadcrumb crm-list-crumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go(home.path)}>{home.label}</button><Icon name="right" /></nav>}
+        <h1 className="grow">{title || (home.path !== '/crm/' + slug ? listTitle(object, home) : meta.label)}</h1>
         {head === null && <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${meta.label.toLowerCase()}`} aria-label={`Search ${meta.label.toLowerCase()}`} /></label>}
         {object === 'deal' && <button className="btn lg hero-icon-btn" title="Sales cycle" onClick={() => go('/cycle')}><Icon name="clock" />Sales cycle</button>}
         {waiting > 0 && <button className="btn lg" onClick={openApprovals}><Icon name="spark" />{waiting} {waiting === 1 ? 'suggestion' : 'suggestions'}</button>}
@@ -143,7 +142,7 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
         <button className="btn primary lg" onClick={() => setModal({ kind: 'new' })}><Icon name="plus" />New {meta.one.toLowerCase()}</button>
       </div>
       {head !== null && <div className="crm-bar row gap8">
-        {head !== undefined ? head : <ObjectTabs object={object} />}
+        {head || null}
         <span className="grow" />
         <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${meta.label.toLowerCase()}`} aria-label={`Search ${meta.label.toLowerCase()}`} /></label>
       </div>
@@ -183,14 +182,18 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
 
 /* ---------- Record page ---------- */
 const AUTONOMY = { off: 'You only', suggest: 'Raya suggests', auto: 'Raya updates' }
+// Compact rows (profile Details, 9 Nov 2026, Refactoring UI "emphasize by de-emphasizing"): who may change a field is 1 small mark by
+// its label, named for screen readers and in a tooltip, explained once in the card's key. The same rule, without a line under every value.
+const AUTONOMY_ICON = { off: 'lock', suggest: 'spark', auto: 'spark' }
+const AutonomyMark = ({ a }) => <span className={'record-page-automark ' + a}><Icon name={AUTONOMY_ICON[a] || 'spark'} title={AUTONOMY[a] || AUTONOMY.suggest} /></span>
 // 22 Oct 2026: the value carries its provenance mark (ProvMark). History in the mark's popover opens this field's history (?hist=key).
-function Property({ object, row, f, onEdit, hist }) {
+function Property({ object, row, f, onEdit, hist, compact }) {
   const { state, dispatch, notify, go } = useStore()
   const [edit, setEdit] = useState(false)
   const v = getPath(row, f.key)
   return (
     <div className="record-page-property record-view-property">
-      <span className="record-page-label" title={f.def}>{f.label}</span>
+      <span className="record-page-label" title={f.def}>{f.label}{compact && <AutonomyMark a={f.autonomy} />}</span>
       {edit ? <FieldInput f={f} value={v} onCommit={x => { setEdit(false); if (x !== (v ?? null) && onEdit(f, x) !== false) notify(`${f.label} saved.`) }} onCancel={() => setEdit(false)} />
         : <span className="provenance-cell record-page-value-cell"><button className="record-page-value" onClick={() => setEdit(true)} aria-label={`${f.label}: ${display(f, v) || 'empty'}. Edit`}><FieldValue f={f} v={v} /></button>
           {v != null && v !== '' && <ProvMark p={provenanceOf(state, object, row, f.key)} object={object} row={row} label={f.label} onHistory={() => go(recordPath(object, row.Id) + '?hist=' + encodeURIComponent(f.key))} />}</span>}
@@ -200,14 +203,21 @@ function Property({ object, row, f, onEdit, hist }) {
           source: { kind: 'restore', from: old.by, at: old.at }, why: 'Restore old value' + (old.source ? ' (first from ' + old.source + ')' : ''), origin: 'restore' })
         notify('Restore added to Approvals.', { label: 'Open', onClick: openApprovals })
       }} />
-      <span className={'record-page-auto ' + f.autonomy} title={f.def}>{AUTONOMY[f.autonomy]}</span>
+      {!compact && <span className={'record-page-auto ' + f.autonomy} title={f.def}>{AUTONOMY[f.autonomy]}</span>}
     </div>
   )
 }
-function Timeline({ object, row }) {
+// Activity filter (9 Nov 2026, Intercom parity: "Their messages & conversations ▾"). Each item has 1 kind.
+const ACT_FILTERS = [['all', 'All activity'], ['talk', 'Emails, calls and meetings'], ['note', 'Notes and tasks'], ['change', 'Changes']]
+const kindOf = icon => ({ mail: 'talk', call: 'talk', calendar: 'talk', meet: 'talk', notes: 'note', task: 'note' }[icon] || 'change')
+function Timeline({ object, row, filter = 'all' }) {
   const { state, dispatch, notify } = useStore()
+  const local = useLocal()
   const changes = historyOf(state, object, row.Id).map(h => {
     const f = fieldOf(object, h.field)
+    const who = h.by === 'raya' ? 'Raya' : h.by === 'import' ? 'Import' : 'You'
+    // A logged change said in words (crmLog: a tag, a draft saved here). 9 Nov 2026, the trace.
+    if (h.text) return { id: h.id, at: h.at, icon: h.icon || 'edit', text: <><b>{who}</b> {h.text}</>, sub: h.source ? sourceLine(h.source) : null }
     // 9 Nov 2026 (happy-flow test): an edited approval is yours, and an undo says what it undid.
     if (h.source?.kind === 'undo') return { id: h.id, at: h.at, icon: 'undo', text: <><b>You</b> undid Raya's change to {f?.label || h.field}: back to <b>{display(f, h.to)}</b></>, sub: 'Undo' }
     if (h.edited) return { id: h.id, at: h.at, icon: 'edit', text: <><b>You</b> edited Raya's suggestion and set {f?.label || h.field} to <b>{display(f, h.to)}</b></>, sub: h.source ? sourceLine(h.source) : null }
@@ -241,8 +251,15 @@ function Timeline({ object, row }) {
     return { id: 'rejr' + u.id, at: u.decidedAt, icon: 'x', text: <><b>You</b> rejected Raya's suggestion to set {f?.label || u.field} to <b>{display(f, u.value)}</b>. The record is unchanged.</>,
       sub: <button className="link-button" onClick={() => { dispatch({ type: 'updateRestore', id: u.id }); notify('Back in Approvals.') }}>Bring back</button> }
   }) : []
-  const items = [...changes, ...rejected, ...rejectedReview, ...acts].filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))
-  if (!items.length) return <p className="crm-none">No activity yet. Calls, emails, notes and changes {object === 'deal' ? 'on this deal' : object === 'company' ? 'on this company and its deals' : 'with this person'} show here.</p>
+  // Notes written on this record (the Notes tab or the Details card) are activity too.
+  // Notes and tasks are activity too: this record's own, and its company's, each marked with where it lives (crmViews notesOf, tasksOf).
+  const onWord = x => x.on ? `On ${titleOf(state, 'company', x.on) || 'the company'}` : null
+  const notes = [...notesOf(object, row, local).map(n => ({ id: 'n' + n.id, at: n.at, icon: 'notes', text: <><b>{n.by}</b> added a note: {n.text}</>, sub: onWord(n) })),
+    ...tasksOf(object, row, local).filter(t => t.due).map(t => ({ id: 't' + t.id, at: t.at || t.due, icon: 'task', text: <>{t.done ? 'Done' : 'Task due'}: {t.title}</>, sub: [onWord(t), `Due ${fmtDate(t.due)}`].filter(Boolean).join(' · ') }))]
+  const all = [...changes, ...rejected, ...rejectedReview, ...acts, ...notes].filter(x => x.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+  const items = filter === 'all' ? all : all.filter(x => kindOf(x.icon) === filter)
+  if (all.length && !items.length) return <p className="crm-none">Nothing of this kind yet. {ACT_FILTERS.find(f => f[0] === filter)?.[1]} show here.</p>
+  if (!items.length) return <p className="crm-none">No activity yet. Calls, emails, notes and changes {object === 'deal' ? 'on this deal' : object === 'company' ? 'on this company and its deals' : object === 'person' ? 'with this person' : `on this ${(OBJECTS[object]?.one || 'record').toLowerCase()}`} show here.</p>
   return (
     <ol className="timeline">
       {items.map(x => <li key={x.id}><span className="timeline-icon" aria-hidden="true"><Icon name={x.icon} /></span><div className="timeline-main"><div>{x.text}</div>{x.sub && <div className="timeline-subtitle">{x.sub}</div>}</div><time className="timeline-at" dateTime={x.at}>{rel(x.at)}</time></li>)}
@@ -284,23 +301,88 @@ function ConvertLeadModal({ lead, onConvert, onClose }) {
 
 // Properties panel open or collapsed, kept per browser (22 Oct 2026). Storage can throw (private mode): the panel then just stays open.
 const SIDE_KEY = 'raya_rp_props'
+/* Related lists (9 Nov 2026, data model): every record of another object whose relation field points at this one. A person shows
+   their Attendance at events, a company its Renewals, an event its sourced Deals. 1 section per relation, with the other object's
+   icon and its first select as the status. AccountId links are left out: the company and deal pages show those already. */
+function RelatedLists({ object, id }) {
+  const { state, go } = useStore()
+  const local = useLocal()
+  const groups = Object.values(OBJECTS).flatMap(o => fieldsAllOf(o.id).filter(f => f.type === 'relation' && f.target === object && f.key !== 'AccountId').map(f => ({ o, f })))
+    .map(({ o, f }) => { const st = fieldsAllOf(o.id).find(x => x.type === 'select'), prim = primaryOf(o.id)
+      const rows = [...(local.records[o.id] || []), ...recordsOf(state, o.id)].filter(r => !local.trash.includes(r.Id) && getPath(r, f.key) === id)
+      return { o, f, st, prim, rows } }).filter(g => g.rows.length)
+  return groups.map(({ o, f, st, prim, rows }) => (
+    <section key={o.id + f.key} className="record-page-sec" aria-labelledby={'rp-rel-' + o.id + f.key}>
+      <SectionLabel id={'rp-rel-' + o.id + f.key} icon={o.icon} title={o.id === 'deal' && f.key === 'SourceEventId' ? 'Sourced deals' : o.label} count={rows.length} />
+      <ul className="related-list">{rows.slice(0, 8).map(r => (
+        <li key={r.Id}><button className="related-row" onClick={() => go(recordPath(o.id, r.Id))}>
+          <span className="grow truncate">{String(getPath(r, prim.key) ?? '')}</span>{st && getPath(r, st.key) && <span className="chip related-chip">{display(st, getPath(r, st.key))}</span>}<Icon name="right" className="faint" />
+        </button></li>))}</ul>
+      {rows.length > 8 && <button className="link-button related-more" onClick={() => go(listPathOf(o.id))}>All {rows.length} {o.label.toLowerCase()}</button>}
+    </section>))
+}
+
+/* Details column for a company or person (9 Nov 2026, Intercom parity). 3 cards: Details shows the first 6 fields, then See N more;
+   Tags; and a Note box, so a note is 1 line away from the overview. A field opened from history stays shown. */
+const FIRST_FIELDS = 6
+function ProfileSide({ object, row, fields, editField, hist }) {
+  const { state, notify, dispatch } = useStore()
+  const local = useLocal()
+  const [all, setAll] = useState(false), [tag, setTag] = useState(null), [note, setNote] = useState('')
+  const more = fields.length - FIRST_FIELDS, open = all || more <= 0 || fields.slice(FIRST_FIELDS).some(f => f.key === hist)
+  const tags = tagsOf(row.Id, local), last = notesOf(object, row, local)[0]
+  // Each tag change is traced on the record (crmLog): who added or removed which tag, and when.
+  const logTag = (text, from, to) => dispatch({ type: 'crmLog', object, id: row.Id, field: 'tags', from, to, text, icon: 'tag' })
+  const addTag = () => { const t = tag?.trim(); if (t && !tags.includes(t)) { setTags(row.Id, [...tags, t]); logTag(`added the tag “${t}”`, tags.join(', '), [...tags, t].join(', ')) } setTag(null) }
+  const removeTag = t => { setTags(row.Id, tags.filter(x => x !== t)); logTag(`removed the tag “${t}”`, tags.join(', '), tags.filter(x => x !== t).join(', ')) }
+  const saveNote = () => { addNote(row.Id, { id: newId('n'), by: 'You', at: new Date().toISOString(), text: note.trim() }); setNote(''); notify('Note added.') }
+  return <>
+    <section className="rp-side-card rp-details" aria-labelledby="rp-details-h">
+      <h2 id="rp-details-h" className="record-page-heading">Details</h2>
+      {(open ? fields : fields.slice(0, FIRST_FIELDS)).map(f => <Property key={f.key} object={object} row={row} f={f} onEdit={editField} hist={hist} compact />)}
+      {more > 0 && <button className="link-button rp-more" aria-expanded={open} onClick={() => setAll(!open)}>{open ? 'Show less' : `See ${more} more`}</button>}
+      <p className="rp-automark-key">{['suggest', 'auto', 'off'].map(a => <span key={a} className="rp-automark-item"><AutonomyMark a={a} />{AUTONOMY[a]}</span>)}</p>
+    </section>
+    <section className="rp-side-card" aria-labelledby="rp-tags-h">
+      <h3 id="rp-tags-h">Tags</h3>
+      <div className="rp-tags">
+        {tags.map(t => <span key={t} className="chip rp-tag">{t}<button className="icon-button" aria-label={`Remove tag ${t}`} onClick={() => removeTag(t)}><Icon name="x" /></button></span>)}
+        {tag === null ? <button className="btn sm" onClick={() => setTag('')}><Icon name="plus" />Add tag</button>
+          : <input className="input rp-tag-input" autoFocus aria-label="New tag" placeholder="Tag, then Enter" value={tag} onChange={e => setTag(e.target.value)} onBlur={addTag}
+            onKeyDown={e => { if (e.key === 'Enter') addTag(); if (e.key === 'Escape') setTag(null) }} />}
+      </div>
+    </section>
+    <section className="rp-side-card" aria-labelledby="rp-note-h">
+      <h3 id="rp-note-h">Notes</h3>
+      <label className="sr-only" htmlFor="rp-note">Add a note</label>
+      <textarea id="rp-note" className="input record-view-textarea" rows={2} placeholder="Add a note" value={note} onChange={e => setNote(e.target.value)} />
+      {note.trim() && <div className="rp-note-actions"><button className="btn sm" onClick={() => setNote('')}>Cancel</button><button className="btn primary sm" onClick={saveNote}>Add note</button></div>}
+      {last && <div className="rp-note"><span className="crm-meta">{[`${last.by}, ${rel(last.at)}`, last.on && `on ${titleOf(state, 'company', last.on)}`].filter(Boolean).join(' · ')}</span><p>{last.text}</p></div>}
+    </section>
+  </>
+}
+
 const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== 'closed' } catch { return true } }
 export function RecordPage({ slug, id }) {
   const { state, go, route, dispatch, notify } = useStore()
+  // Undo runs from a toast after state has moved on, so it reads the deal list as it is then.
+  const live = useRef(state); live.current = state
+  const getOpps = () => live.current.opps || []
   const [side, setSideRaw] = useState(readSide)
   const [converting, setConverting] = useState(false)
+  const [actFilter, setActFilter] = useState('all')
   const setSide = on => { setSideRaw(on); try { localStorage.setItem(SIDE_KEY, on ? 'open' : 'closed') } catch { /* storage blocked: keep it for this page only */ } }
   // A History link in a provenance popover opens the Properties panel if it was collapsed.
   useEffect(() => { if (route?.query?.hist && !side) setSideRaw(true) }, [route?.query?.hist])
-  const object = OBJECT_OF[slug] || 'deal', meta = OBJECTS[object]
+  const object = OBJECT_OF[slug] || 'deal', meta = OBJECTS[object], home = homeOf(object)
   const local = useLocal()
   useCs() // custom and formula fields (Settings > Data model) re-render the page
   const own = localRecord(object, id), raw = own || recordOf(state, object, id), row = raw && withFormulas(fieldsAllOf(object), [raw])[0]
   const tab = route?.query?.tab || 'overview'
   // Hooks before the not-found return, so their order never changes.
-  const write = (r, f, x) => own ? patchLocal(object, id, f.key, x) : dispatch({ type: 'crmEdit', object, id, field: f.key, value: x })
+  const write = (r, f, x) => own ? patchTraced(dispatch, object, id, f.key, x) : dispatch({ type: 'crmEdit', object, id, field: f.key, value: x })
   const gate = useStageGate(object, write, () => !!own)
-  if (!row) return <><div className="page-hero"><h1>{meta.one} not found</h1></div><div className="crm-body"><button className="btn" onClick={() => go('/crm/' + slug)}>Back to {meta.label}</button></div></>
+  if (!row) return <><div className="page-hero"><h1>{meta.one} not found</h1></div><div className="crm-body"><button className="btn" onClick={() => go(listPathOf(object))}>Back to {meta.label}</button></div></>
   const pending = updatesOf(state, { object, recordId: id }), title = getPath(row, primaryOf(object).key)
   const rel1 = object === 'person' ? row.AccountId : object === 'deal' ? row.AccountId : null
   // Person's org tree: the company, then the role held now, with their roles on deals (open ones first).
@@ -314,24 +396,30 @@ export function RecordPage({ slug, id }) {
   const qual = object === 'deal' && !own ? qualifySummary(qualifyRows(row, state.qualifyModes)) : null
   // Delete from the record page (8 Nov 2026, Frappe CRM parity): the same trash as the list, with Undo; back to the list.
   const trashed = local.trash.includes(id)
-  const trashOne = () => { trashIds([id]); notify(`${title} moved to trash.`, { label: 'Undo', onClick: () => untrashIds([id]) }); go('/crm/' + slug) }
+  const trashOne = () => { trashIds([id]); notify(`${title} moved to trash.`, { label: 'Undo', onClick: () => untrashIds([id]) }); go(listPathOf(object)) }
   const dealOf = object === 'lead' ? (local.converted || {})[id] : null
   const convert = x => {
     const statusF = fieldOf('lead', 'Status'), was = row.Status
     const co = x.company || (row.Company ? { Id: newId('company'), Name: row.Company, raya: {} } : null)
     const pe = x.person || { Id: newId('person'), Name: row.Name, FirstName: (row.Name || '').split(' ')[0], Title: row.Title || '', Email: row.Email || '', AccountId: co?.Id || null, raya: { stance: 'Neutral' } }
     const deal = { Id: newId('deal'), Name: x.name, AccountId: co?.Id || null, StageName: STAGES[0], ...(x.amount != null ? { Amount: x.amount } : {}), ...(x.close ? { CloseDate: x.close } : {}),
-      LeadSource: row.LeadSource || null, OwnerId: row.OwnerId || null, IsClosed: false, activity: [], roles: [], risks: [], contactRoles: [{ ContactId: pe.Id, Role: 'Contact' }], raya: { fromLead: id } }
-    const made = { deal, ...(x.company || !co ? {} : { company: co }), ...(x.person ? {} : { person: pe }) }
-    convertLead(id, made); write(row, statusF, 'Converted'); setConverting(false)
-    notify(`${row.Name} converted. ${deal.Name} created.`, { label: 'Undo', onClick: () => { unconvertLead(id, Object.values(made).map(r => r.Id)); write({ ...row, Status: 'Converted' }, statusF, was) } })
+      LeadSource: row.LeadSource || null, ...(row.SourceEventId ? { SourceEventId: row.SourceEventId } : {}), OwnerId: row.OwnerId || null, IsClosed: false, activity: [], roles: [], risks: [], contactRoles: [{ ContactId: pe.Id, Role: 'Contact' }], raya: { fromLead: id } }
+    // The deal goes to the deal list like every deal (P0-1); the company and person made here stay in the Records store.
+    const made = { ...(x.company || !co ? {} : { company: co }), ...(x.person ? {} : { person: pe }) }
+    dispatch({ type: 'oppCreate', opp: deal }); dispatch({ type: 'crmLog', object: 'deal', id: deal.Id, text: `created this deal by converting the lead ${row.Name}`, icon: 'plus' })
+    convertLead(id, made, deal.Id); write(row, statusF, 'Converted'); setConverting(false)
+    notify(`${row.Name} converted. ${deal.Name} created.`, { label: 'Undo', onClick: () => { unconvertLead(id, Object.values(made).map(r => r.Id)); dispatch({ type: 'oppsSet', opps: getOpps().filter(o => o.Id !== deal.Id) }); write({ ...row, Status: 'Converted' }, statusF, was) } })
     go(recordPath('deal', deal.Id))
   }
+  // Company and person pages read like a profile (9 Nov 2026, Intercom as the reference): a header with who, facts and 4 numbers.
+  const profile = object === 'company' || object === 'person'
   const toSuggestions = () => { if (tab !== 'overview') go(recordPath(object, id)); setTimeout(() => document.getElementById('rp-sug')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }
   return (
-    <div className="record-page">
+    <div className={'record-page' + (profile ? ' rp-profile' : '')}>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/crm/' + slug)}>{meta.label}</button><Icon name="right" /><span aria-current="page">{title}</span></nav>
+        {/* Module, then the list when it has its own name, then the record (src/ia.js): Events › Attendance › Kai at Austin. */}
+        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go(home.path)}>{home.label}</button><Icon name="right" />
+          {home.label !== meta.label && <><button className="link-button" onClick={() => go(listPathOf(object))}>{meta.label}</button><Icon name="right" /></>}<span aria-current="page">{title}</span></nav>
         {object === 'lead' && !trashed && (dealOf ? <button className="btn lg" onClick={() => go(recordPath('deal', dealOf))}><Icon name="opps" />Open deal</button>
           : <button className="btn primary lg" onClick={() => setConverting(true)}><Icon name="opps" />Convert to deal</button>)}
         {pending.length > 0 && <button className="btn record-page-pill" onClick={toSuggestions}><Icon name="spark" />{pending.length} {pending.length === 1 ? 'suggestion' : 'suggestions'}</button>}
@@ -342,10 +430,11 @@ export function RecordPage({ slug, id }) {
         {!trashed && <MoreMenu label={`${meta.one} actions`} items={[{ label: 'Move to trash', icon: 'trash', danger: true, onClick: trashOne }]} />}
       </div>
       {trashed && <p className="record-page-trashed" role="status"><Icon name="trash" /><span>This {meta.one.toLowerCase()} is in the trash. It is hidden from lists and search.</span><button className="btn lg" onClick={() => { untrashIds([id]); notify(`${title} restored.`) }}>Restore</button></p>}
+      {profile && <RecordHero object={object} row={row} title={title} one={meta.one} onRename={!trashed ? x => write(row, primaryOf(object), x) : null} />}
       <div className={'record-page-cols' + (side ? '' : ' rp-noside')}>
         <div className="record-page-main">
-          <h1 className="record-page-title">{title}</h1>
-          {rel1 && <button className="record-page-subtitle link-button" onClick={() => go(recordPath('company', rel1))}><Icon name="accounts" />{accountName(rel1) || titleOf(state, 'company', rel1)}</button>}
+          {!profile && <h1 className="record-page-title">{title}</h1>}
+          {!profile && rel1 && <button className="record-page-subtitle link-button" onClick={() => go(recordPath('company', rel1))}><Icon name="accounts" />{accountName(rel1) || titleOf(state, 'company', rel1)}</button>}
           <RecordTabs object={object} row={row} tab={tab} onTab={t => go(recordPath(object, id) + (t === 'overview' ? '' : '?tab=' + t))} extra={qual ? [['qualification', 'Qualification', qual.need]] : []} />
           {tab === 'qualification' && qual && <div className="record-page-sec"><Qualify o={row} /></div>}
           {tab === 'emails' && <div className="record-page-sec"><EmailsTab object={object} row={row} open={route?.query?.thread} /></div>}
@@ -360,20 +449,22 @@ export function RecordPage({ slug, id }) {
             <OrgTree org={accountName(row.AccountId) || titleOf(state, 'company', row.AccountId)} onOrg={() => go(recordPath('company', row.AccountId))} label="Role and company" items={personTree} />
           </section>}
           {renewal && <RenewalBlock object={object} row={row} renewal={renewal} />}
-          <section className="record-page-sec" aria-labelledby="rp-sug">
+          {profile && !pending.length ? <p className="crm-none rp-empty-line">Nothing to review. Raya suggests changes here, each with the words it came from.</p> : <section className="record-page-sec" aria-labelledby="rp-sug">
             <SectionLabel id="rp-sug" icon="spark" title="Suggested updates" count={pending.length || null} />
             {pending.length ? <div className="suggestion-list">{pending.map(u => <SuggestionCard key={u.key} u={u} />)}</div>
               : <p className="crm-none">Nothing to review. Raya reads new emails and meetings and suggests changes here, each with the words it came from.</p>}
-          </section>
+          </section>}
+          <RelatedLists object={object} id={id} />
           <section className="record-page-sec" aria-labelledby="rp-act">
-            <SectionLabel id="rp-act" icon="clock" title="Activity" />
-            <Timeline object={object} row={row} />
+            <SectionLabel id="rp-act" icon="history" title="Activity" action={<Select aria-label="Filter activity" value={actFilter} align="right" onChange={e => setActFilter(e.target.value)}>{ACT_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>} />
+            <Timeline object={object} row={row} filter={actFilter} />
           </section>
           </>}
         </div>
         {side && <aside className="record-page-side" aria-label="Properties">
-          <h2 className="record-page-heading">Properties</h2>
-          {fieldsAllOf(object).filter(f => !f.primary).map(f => <Property key={f.key} object={object} row={row} f={f} onEdit={editField} hist={route?.query?.hist} />)}
+          {!profile && <h2 className="record-page-heading">Properties</h2>}
+          {profile ? <ProfileSide object={object} row={row} fields={fieldsAllOf(object).filter(f => !f.primary)} editField={editField} hist={route?.query?.hist} />
+            : fieldsAllOf(object).filter(f => !f.primary).map(f => <Property key={f.key} object={object} row={row} f={f} onEdit={editField} hist={route?.query?.hist} />)}
         </aside>}
       </div>
       {gate.modal}

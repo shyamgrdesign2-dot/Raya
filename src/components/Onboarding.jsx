@@ -133,7 +133,7 @@ function useGettingStarted() {
       note: met ? `${met.name || 'Your agent'} has a first task.` : 'Say hi and get a first task. Nothing gets sent, written or changed.',
       cta: hired ? { label: `Meet ${hired.name}`, on: () => go(teamPath(hired.id)) } : { label: 'Explore jobs', on: () => go('/agents/explore') } },
     { id: 'approve', title: 'Approve your first piece of work', done: !!approved,
-      note: approved ? `Approved ${rel(approved.at)}.` : 'Agents do the busywork on your deals, accounts and CRM. You approve what goes out.',
+      note: approved ? `Approved ${rel(approved.at)}.` : 'Agents do the busywork on your deals, companies and CRM. You approve what goes out.',
       cta: { label: 'Open Review', on: () => go('/review') } },
     { id: 'brief', title: 'Come back to your morning brief', need: 'crm', done: !!back,
       note: back ? `Back ${rel(back.at)}. Next brief: ${deliveryLabel(state.user.raya?.brief?.time)}.` : 'Every morning, your agents have done overnight work waiting for your approval.',

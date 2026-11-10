@@ -28,6 +28,13 @@ import './styles/credits-card.css'
 import './styles/content-area.css'
 // Focus (24 Oct 2026): one ring per control, per the design system. Last of all, so it wins over the page files.
 import './styles/focus.css'
+
+/* Input modality (9 Nov 2026, Mothi: "why green borderline?" on a clicked sidebar row). Chrome can match :focus-visible after a click
+   when the last input was a key (typing in the Ask bar, then clicking). The rings follow how you move instead: a pointer press sets
+   html[data-input=mouse] and hides rings (focus.css), and Tab, arrows, Enter, Space or Escape set keyboard and bring them back. */
+const setInput = m => { if (document.documentElement.dataset.input !== m) document.documentElement.dataset.input = m }
+window.addEventListener('pointerdown', () => setInput('mouse'), true)
+window.addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter$| $|Escape|Home|End|PageUp|PageDown)/.test(e.key)) setInput('keyboard') }, true)
 // Controls (24 Oct 2026): switch hit area and breadcrumb links at 32px, everywhere.
 import './styles/controls.css'
 import './styles/pill.css'

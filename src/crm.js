@@ -6,7 +6,8 @@
    Records: companies and people are seed constants (ACCOUNTS, CONTACTS) with the user's edits laid over them (state.crm.edits).
    Deals are state.opps, so a deal edit goes through oppUpdate (store.jsx) and every other page sees it.
    state.crm = { edits: { [object]: { [id]: { [fieldKey]: value } } }, history: [Change], suggestions: [Suggestion] }
-   Change     = { id, object, recordId, field, from, to, by: 'you' | 'raya', source?, at }
+   Change     = { id, object, recordId, field, from, to, by: 'you' | 'raya' | 'import', source?, at, text?, icon? }
+   text: a change that is not 1 field's value (a tag added, a draft saved), said in words. Written by withLog.
    Suggestion = { id, object, recordId, field, value, quote, source: { kind: 'email' | 'meeting', from, at, title? }, why, status, decidedAt? }
    A suggestion is written only on approval, except on a field set to Auto. Demo data: every quote is seed text. */
 import { ACCOUNTS, CONTACTS, USERS, STAGES, CLOSED_WON, CLOSED_LOST, CLOSE_IN, ACCOUNT_IDS as A, CONTACT_IDS as C, SEED_IDS, LEAD_SOURCES } from './data'
@@ -23,14 +24,24 @@ const DEAL_STAGES = [...STAGES, CLOSED_WON, CLOSED_LOST].map(v => ({ value: v, l
 // Records made in this browser (data/crmViews.js registers them, 8 Nov 2026): a company made by Convert to deal is a Company option, and
 // recordOf finds it, so a deal or person linked to it shows its name, not its id.
 let localOf = () => []
+// Objects whose records live in another module register them here (events.js for 'event'), so crm.js needs no import of it.
+const BASES = {}
+export const registerBase = (object, fn) => { BASES[object] = fn }
 export const registerLocal = fn => { localOf = fn }
+export const localRecords = object => localOf(object)
+// The trash (data/crmViews.js registers it, 9 Nov 2026): a module that lists records on its own page (Events) leaves trashed ones out.
+let trashOf = () => []
+export const registerTrash = fn => { trashOf = fn }
+export const isTrashed = id => trashOf().includes(id)
 const companyOptions = () => [...localOf('company'), ...ACCOUNTS].map(a => ({ value: a.Id, label: a.Name }))
+const ATTEND_STATUS = ['Invite drafted', 'Invited', 'Registered', 'Attended', 'Met', 'No-show'].map(v => ({ value: v, label: v }))
+const ATTEND_SOURCE = ['Invite list', 'Booth scan', 'Import', 'By hand'].map(v => ({ value: v, label: v }))
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'].map(v => ({ value: v, label: v }))
 
 // key: where the value lives on the record ('raya.tier' is nested). primary: the record's title column.
 export const OBJECTS = {
   company: {
-    id: 'company', label: 'Companies', one: 'Company', icon: 'accounts',
+    id: 'company', label: 'Companies', one: 'Company', icon: 'building',
     fields: [
       { key: 'Name', label: 'Name', type: 'text', primary: true, def: 'The company’s trading name.', autonomy: 'off' },
       { key: 'Website', label: 'Domain', type: 'url', def: 'The main web domain. Raya matches email senders to it.', autonomy: 'off' },
@@ -56,7 +67,7 @@ export const OBJECTS = {
     ],
   },
   deal: {
-    id: 'deal', label: 'Deals', one: 'Deal', icon: 'opps',
+    id: 'deal', label: 'Deals', one: 'Deal', icon: 'handshake',
     fields: [
       { key: 'Name', label: 'Name', type: 'text', primary: true, def: 'Company and what they are buying.', autonomy: 'off' },
       { key: 'AccountId', label: 'Company', type: 'relation', target: 'company', options: companyOptions, def: 'The buying company.', autonomy: 'off' },
@@ -66,6 +77,8 @@ export const OBJECTS = {
       { key: 'NextStep', label: 'Next step', type: 'text', def: 'The next agreed action and its owner.', autonomy: 'suggest' },
       // Lead source (22 Oct 2026): where the deal came from. Event sits beside Web, Outbound and Referral, so cycle time splits by it.
       { key: 'LeadSource', label: 'Lead source', type: 'select', options: SOURCES, def: 'Where the deal came from: an event, the website, outbound, a referral or a partner.', autonomy: 'suggest' },
+      // Step 4 of docs/ia-data-model-2026-11-09.md: the event a deal came from. Event results add these up as Sourced pipeline.
+      { key: 'SourceEventId', label: 'Sourced by event', type: 'relation', target: 'event', options: () => recordOptions('event')(), def: 'The event this deal came from. Set it when the first real conversation happened at the event.', autonomy: 'suggest' },
       { key: 'OwnerId', label: 'Owner', type: 'owner', options: OWNERS, def: 'The rep who owns the deal.', autonomy: 'off' },
     ],
   },
@@ -81,12 +94,47 @@ export const OBJECTS = {
       { key: 'Email', label: 'Email', type: 'email', def: 'Work email.', autonomy: 'off' },
       { key: 'Status', label: 'Status', type: 'select', options: LEAD_STATUSES, def: 'New, Contacted, Qualified or Unqualified. Converted once it becomes a deal.', autonomy: 'suggest' },
       { key: 'LeadSource', label: 'Lead source', type: 'select', options: SOURCES, def: 'Where the lead came from.', autonomy: 'off' },
+      // A booth scan's new lead names its event (10 Nov 2026, UX research P0-6); Convert to deal carries it to the deal's Sourced by event.
+      { key: 'SourceEventId', label: 'Sourced by event', type: 'relation', target: 'event', options: () => recordOptions('event')(), def: 'The event where this lead was scanned.', autonomy: 'off' },
       { key: 'OwnerId', label: 'Owner', type: 'owner', options: OWNERS, def: 'Who works the lead.', autonomy: 'off' },
+    ],
+  },
+  /* Event (9 Nov 2026, step 2 of docs/ia-data-model-2026-11-09.md): a program for many people that you plan, built in like a deal.
+     Its records are state.events, the same list the Events page plans, invites and follows up from, so there is 1 source.
+     An admin can add fields to it in Settings > Data model; the Events page shows them. A Meeting stays a calendar interaction. */
+  event: {
+    id: 'event', label: 'Events', one: 'Event', icon: 'calendar',
+    fields: [
+      { key: 'name', label: 'Name', type: 'text', primary: true, def: 'What the event is called.', autonomy: 'off' },
+      { key: 'date', label: 'Date', type: 'date', def: 'The first day.', autonomy: 'off' },
+      { key: 'days', label: 'Days', type: 'number', def: 'How many days it runs.', autonomy: 'off' },
+      { key: 'city', label: 'City', type: 'text', def: 'Where it is, as City, State.', autonomy: 'off' },
+      { key: 'region', label: 'Region', type: 'text', def: 'The region it is in, from Settings > Workspace.', autonomy: 'suggest' },
+      { key: 'audience', label: 'Audience', type: 'text', def: 'Who attends.', autonomy: 'off' },
+      { key: 'cost', label: 'Cost', type: 'currency', def: 'What it costs us in total.', autonomy: 'off' },
+      { key: 'goal', label: 'Goal', type: 'text', def: 'What a good result looks like.', autonomy: 'off' },
+      { key: 'booth', label: 'Booth team', type: 'text', def: 'Who staffs the booth.', autonomy: 'off' },
+    ],
+  },
+  /* Attendance (9 Nov 2026, step 3): 1 person at 1 event, with how far they got. The value of an event lives here, not on the event:
+     who was invited, who came, who met us. Rows come from what the Events page already holds (invites, booth leads), so nothing is
+     typed twice; edits lay over them like any record. A booth lead with no match yet has no person, only their email and company. */
+  attendance: {
+    id: 'attendance', label: 'Attendance', one: 'Attendance', icon: 'ribbon',
+    fields: [
+      { key: 'name', label: 'Name', type: 'text', primary: true, def: 'Who, at which event.', autonomy: 'off' },
+      { key: 'person', label: 'Person', type: 'relation', target: 'person', options: () => recordOptions('person')(), def: 'The person in Raya, once matched.', autonomy: 'suggest' },
+      { key: 'event', label: 'Event', type: 'relation', target: 'event', options: () => recordOptions('event')(), def: 'The event.', autonomy: 'off' },
+      { key: 'status', label: 'Status', type: 'select', options: ATTEND_STATUS, def: 'Invite drafted, Invited, Registered, Attended, Met or No-show.', autonomy: 'suggest' },
+      { key: 'source', label: 'Source', type: 'select', options: ATTEND_SOURCE, def: 'How they came in: the invite list, a booth scan, an import or by hand.', autonomy: 'off' },
+      { key: 'meetingBooked', label: 'Meeting booked', type: 'yesno', def: 'Did a meeting come out of it?', autonomy: 'suggest' },
+      { key: 'company', label: 'Company', type: 'text', def: 'Where they work, as given.', autonomy: 'off' },
+      { key: 'email', label: 'Email', type: 'email', def: 'Their email, as given.', autonomy: 'off' },
     ],
   },
 }
 // Order of the object tabs on #/crm: a lead comes before the deal it becomes.
-export const OBJECT_ORDER = ['lead', 'company', 'person', 'deal']
+// (OBJECT_ORDER, the order of the old cross-object Records tabs, is gone: each module lists its own tabs, src/ia.js.)
 // Built-in fields, then the ones an admin added in Settings > Data model (schema.js, 9 Nov 2026).
 export const fieldsAllOf = object => [...(OBJECTS[object]?.fields || []), ...extraFields(object)]
 export const fieldOf = (object, key) => OBJECTS[object]?.fields.find(f => f.key === key) || extraFields(object).find(f => f.key === key) || null
@@ -114,7 +162,7 @@ const LEADS = [
   { Id: 'ld_06', Name: 'Nadia Haddad', Company: 'Acme Corp', Title: 'Director of Procurement', Email: 'nadia.h@acme.com', Status: 'Contacted', LeadSource: 'Partner', OwnerId: USERS[2].Id },
 ].map(l => ({ ...l, raya: {} }))
 const base = (s, object) => object === 'lead' ? LEADS : object === 'company' ? ACCOUNTS.map(a => ({ ...a, raya: { ...(a.raya || {}), ...(SEED_EXTRA[a.Id] || {}) } }))
-  : object === 'person' ? CONTACTS.filter(c => c.AccountId) : (s.opps || [])
+  : object === 'person' ? CONTACTS.filter(c => c.AccountId) : object === 'deal' ? (s?.opps || []) : BASES[object] ? BASES[object](s) : (OBJECTS[object]?.seed || [])
 // Records of 1 object with the user's edits laid over (deals carry their own edits). Newest edit wins.
 export function recordsOf(s, object) {
   const edits = crmOf(s).edits[object] || {}
@@ -158,11 +206,22 @@ const pendingOf = (s, object, recordId) => crmOf(s).suggestions.filter(x => x.st
 export const suggestionFor = (s, object, recordId, field) => pendingOf(s, object, recordId).find(x => x.field === field) || null
 
 /* ---------- Writes (pure; store.jsx calls them) ---------- */
+/* The trace (9 Nov 2026, Mothi: "everything has to be auditable, traceable, more deterministic"; Kognitos "Traceable"). Every write
+   that does not go through withEdit still leaves 1 Change: a record made in Raya (its value lives in the Records store), a tag, a
+   draft saved from the record, an event edited in its form. Same shape as withEdit's, so Activity, field history and the audit read
+   1 list. Append-only: nothing here edits or removes an earlier Change. */
+export function withLog(s, { object, id, field = null, from = null, to = null, by = 'you', source, text, icon }) {
+  if (!object || !id || (field && !text && from === to)) return s
+  const c = crmOf(s)
+  const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: to ?? null, by,
+    ...(source ? { source } : {}), ...(text ? { text } : {}), ...(icon ? { icon } : {}), at: new Date().toISOString() }
+  return { ...s, crm: { ...c, history: [change, ...c.history] } }
+}
 // An edit to a company or person: lay the value over the seed and log a Change. Deals go through oppUpdate in store.jsx.
 export function withEdit(s, { object, id, field, value, by = 'you', source, edited }) {
   const c = crmOf(s), from = getPath(recordOf(s, object, id) || {}, field)
   if (from === value) return s
-  const edits = object === 'deal' ? c.edits : { ...c.edits, [object]: { ...(c.edits[object] || {}), [id]: { ...((c.edits[object] || {})[id] || {}), [field]: value } } }
+  const edits = object === 'deal' || object === 'event' ? c.edits : { ...c.edits, [object]: { ...(c.edits[object] || {}), [id]: { ...((c.edits[object] || {})[id] || {}), [field]: value } } }
   const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: value, by, ...(edited ? { edited: true } : {}), ...(source ? { source } : {}), at: new Date().toISOString() }
   // An edit that already sets a pending suggestion's value resolves it, so Approvals never offers a change that does nothing.
   // A person's edit to a different value no longer skips the suggestion silently (23 Oct 2026, after Rox Tether's preconditions):
@@ -199,5 +258,21 @@ export const appliedFor = (s, object, recordId, field) => crmOf(s).suggestions.f
   .sort((a, b) => String(b.decidedAt || '').localeCompare(String(a.decidedAt || '')))[0] || null
 
 // Route slug to object (#/crm/<slug>). Moved from pages/Crm.jsx (23 Oct 2026, performance pass): App.jsx titles use it.
-export const OBJECT_OF = { companies: 'company', people: 'person', deals: 'deal', leads: 'lead' }
-export const SLUG_OF = { company: 'companies', person: 'people', deal: 'deals', lead: 'leads' }
+export const OBJECT_OF = { companies: 'company', people: 'person', deals: 'deal', leads: 'lead', events: 'event', attendance: 'attendance' }
+export const SLUG_OF = { company: 'companies', person: 'people', deal: 'deals', lead: 'leads', event: 'events', attendance: 'attendance' }
+
+/* ---------- Custom objects (9 Nov 2026, Mothi: "do step by step", step 1 of docs/ia-data-model-2026-11-09.md) ----------
+   An object an admin makes in Settings > Data model joins OBJECTS here, so every view that reads OBJECTS (the grid, board, form,
+   record page, import, search chips) handles it like a built-in one. Its slug is its id: /crm/<id>. Its records are its seed plus the
+   ones made here (data/crmViews.js local store). A relation field points at any object (target) and lists that object's records.
+   data/crmSettings.js calls setCustomObjects on load and on every change. */
+const recordOptions = target => () => [...localOf(target), ...base(null, target)].map(r => ({ value: r.Id, label: String(getPath(r, primaryOf(target)?.key || 'Name') ?? r.Id) }))
+export function setCustomObjects(list) {
+  for (const k of Object.keys(OBJECTS)) if (OBJECTS[k].custom) { delete OBJECTS[k]; delete OBJECT_OF[k]; delete SLUG_OF[k] }
+  for (const o of list || []) {
+    if (!o?.id || OBJECTS[o.id]) continue
+    OBJECTS[o.id] = { ...o, fields: (o.fields || []).map(f => f.type === 'relation' ? { ...f, target: f.target || 'company', options: recordOptions(f.target || 'company') } : f) }
+    OBJECT_OF[o.id] = o.id; SLUG_OF[o.id] = o.id
+  }
+}
+export const customObjectsList = () => Object.values(OBJECTS).filter(o => o.custom)

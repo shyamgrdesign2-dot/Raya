@@ -16,19 +16,17 @@ html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 .side-head { height: var(--s-13); padding: 0 var(--s-1) 0 2px; border-bottom: 1px solid var(--border-default); margin: 0 calc(var(--s-2) * -1) var(--s-2); padding-left: var(--s-3); padding-right: var(--s-2) }
 
 /* Rows: 32px, 2px apart, 6px radius, 0 8px padding, 16px icon then 8px, 13/20 at 400 in DevRev's grey; white on the active row. */
-.side-scroll .nav, .side-agents { gap: 2px }
+.side-scroll .nav { gap: 2px }
 .side .nav-row, .nav-row { height: var(--s-8); padding: 0 var(--s-2); gap: var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--text-secondary); --icon-size: var(--icon-md); --fw-b: 600 }
 .side-dark .nav-row .icon-glyph { color: var(--text-secondary) }
 .side-dark .nav-row:hover:not(.on) { background: var(--bg-subtle); color: var(--text-default) }
 .side-dark .nav-row.on, .nav-row.on { background: var(--bg-selected); color: var(--text-default); font-weight: var(--fw-regular) }
 .side-dark .nav-row.on .icon-glyph { color: var(--text-default) }
-.side-dark .nav-row.nav-new { height: var(--s-8); color: var(--text-secondary); font-weight: var(--fw-regular) }
 
 /* Sections: a divider, then rows with their own icons like every other nav row (22 Oct 2026: the header rows came out). */
 .nav-sec { display: flex; flex-direction: column; gap: 2px; margin: var(--s-2) calc(var(--s-2) * -1) 0; padding: var(--s-1) var(--s-2) 0; border-top: 1px solid var(--border-default) }
 .side.mini .nav-sec { border-top: 0; margin-top: 0; padding-top: 0 }
 .recent-heading { height: var(--s-7); margin: var(--s-2) calc(var(--s-2) * -1) 0; padding: var(--s-1) var(--s-2) 0 var(--s-4); box-sizing: content-box; border-top: 1px solid var(--border-default); font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
-.team-heading-link { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
 .side-foot { border-top: 1px solid var(--border-default); margin: 0 calc(var(--s-2) * -1); padding: var(--s-2) }
 
 /* Settings sidebar: groups split by a full-width divider, headers in the same grey, search as a DevRev field. */

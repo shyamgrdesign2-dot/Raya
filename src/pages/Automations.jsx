@@ -12,7 +12,7 @@ import { useStore } from '../store'
 import Icon from '../icons'
 import { Modal, BlastConfirm, Menu, MoreMenu, Select, Toggle } from '../components/ui'
 import { AutoStart } from '../components/AutoStart'
-import { OBJECTS, display, fieldOf, getPath, recordsOf, titleOf } from '../crm'
+import { OBJECTS, customObjectsList, display, fieldOf, getPath, recordsOf, titleOf } from '../crm'
 import { CONTACTS, USERS } from '../data'
 import { rel, fmtDate, daysUntil } from '../time'
 import {
@@ -34,7 +34,11 @@ export function Automations({ id, query }) {
 }
 
 
+// Every object in the data model can start an automation (9 Nov 2026): the built-in ones, meetings, then each custom object by name.
+const TRIGGER_OBJECTS = () => [...['deal', 'company', 'person', 'lead', 'event', 'attendance'].map(x => [x, OBJECTS[x]?.one?.toLowerCase() || x]), ['meeting', 'meeting'],
+  ...customObjectsList().map(o => [o.id, (o.one || o.label).toLowerCase()])]
 /* ---------- List ---------- */
+
 function AutomationList() {
   const { go, notify } = useStore()
   const { autos, pausedAll } = useAutos()
@@ -265,7 +269,7 @@ function simulate(state, a, def, r) {
 }
 
 /* ---------- Editor ---------- */
-const TABS = [{ id: 'steps', label: 'Steps' }, { id: 'test', label: 'Test' }, { id: 'runs', label: 'Runs' }, { id: 'guard', label: 'Settings' }, { id: 'versions', label: 'History' }]
+const TABS = [{ id: 'steps', label: 'Steps' }, { id: 'test', label: 'Test' }, { id: 'runs', label: 'Runs' }, { id: 'guard', label: 'Settings' }, { id: 'versions', label: 'Versions' }]
 function Editor({ id }) {
   const { state, go, notify } = useStore()
   const { autos, pausedAll, runs } = useAutos()
@@ -402,7 +406,7 @@ function TriggerPanel({ t, ro, onChange }) {
         <Field label="Time"><Text label="Time" ro={ro} value={t.at || '8:00'} onChange={v => onChange({ at: v })} /></Field>
       </>}
       {t.kind === 'record' && <>
-        <Field label="Record"><Select aria-label="Record" disabled={ro} value={t.object || 'deal'} onChange={e => onChange({ object: e.target.value })}>{['deal', 'company', 'person', 'meeting'].map(x => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Record"><Select aria-label="Record" disabled={ro} value={t.object || 'deal'} onChange={e => onChange({ object: e.target.value })}>{TRIGGER_OBJECTS().map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
         <Field label="Change"><Select aria-label="Change" disabled={ro} value={t.change || 'is updated'} onChange={e => onChange({ change: e.target.value })}>{['is created', 'is updated', 'is booked', 'field changes'].map(x => <option key={x}>{x}</option>)}</Select></Field>
       </>}
       {t.kind === 'stage' && <Field label="Moves to"><Select aria-label="Moves to" disabled={ro} value={t.to || 'any stage'} onChange={e => onChange({ to: e.target.value })}>{['any stage', ...OBJECTS.deal.fields.find(f => f.key === 'StageName').options.map(o => o.label)].map(x => <option key={x}>{x}</option>)}</Select></Field>}
@@ -628,7 +632,7 @@ function GuardTab({ a, perMonth, perRun, pausedAll, onPause, onRename, onDelete 
           <Select aria-label="Run as" value={a.runAs} onChange={e => patch(a.id, () => ({ runAs: e.target.value }))}>{USERS.map(u => <option key={u.Id} value={u.Id}>{u.Name}</option>)}</Select>
           <span className="automation-hint grow">Raya uses this person’s access. Approved emails go from their mailbox.</span></div>
       </Sec>
-      <Sec title="Limits" why="When a limit is hit, runs stop and you get a note in Today.">
+      <Sec title="Limits" why="When a limit is hit, runs stop and you get a note on Home.">
         <div className="automation-grid2">
           <Field label="Most runs a day"><Text label="Most runs a day" type="number" min="1" value={g.maxPerDay} onChange={v => set({ maxPerDay: Math.max(1, Number(v) || 1) })} /></Field>
           <Field label="Most credits a month" hint={`Expected about ${perMonth * perRun} at today’s steps.`}><Text label="Most credits a month" type="number" min="0" value={g.maxCredits} onChange={v => set({ maxCredits: Math.max(0, Number(v) || 0) })} /></Field>

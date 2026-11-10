@@ -12,7 +12,7 @@ import { channelOf, prefsOf, reachLabel } from './account'
 import { voiceLines, voiceProfile } from './voice'
 import { currencyCode, fmtMoneyShort } from './locale'
 
-export const VAULT_TABS = [['people', 'People'], ['accounts', 'Accounts'], ['deals', 'Deals'], ['facts', 'Facts'], ['prefs', 'Preferences']]
+export const VAULT_TABS = [['people', 'People'], ['accounts', 'Companies'], ['deals', 'Deals'], ['facts', 'Facts'], ['prefs', 'Preferences']]
 // Sources: the need a source reads, and how its chip reads.
 // thread: what teammates learned in a team thread (handoff.js learn steps, state.memory.learned). Listed once a thread taught something.
 export const SOURCES = ['crm', 'email', 'calendar', 'calls', 'thread', 'you']

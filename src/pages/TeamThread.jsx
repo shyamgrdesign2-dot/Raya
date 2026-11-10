@@ -40,7 +40,7 @@ export function TeamThreads({ isNew }) {
   )
   return (
     <>
-      <PageHead title="Team threads" hero>{list.length > 0 && !isNew && <button className="btn" onClick={() => go('/team-thread/new')}><Icon name="plus" />New team thread</button>}</PageHead>
+      <PageHead title="New team thread" hero>{list.length > 0 && !isNew && <button className="btn" onClick={() => go('/team-thread/new')}><Icon name="plus" />New team thread</button>}</PageHead>
       <div className="page-body narrow">
         {!list.length ? (
           <div className="team-thread-empty">
@@ -81,14 +81,14 @@ export function TeamThread({ id }) {
   // Journeys (Proposed, 19 Oct 2026): a thread on an account opens that account's open run, or starts one (renewal for a customer).
   const jRun = t.accountId && runsAt(state, t.accountId).find(isOpen), jKind = CUSTOMERS.includes(t.accountId) ? 'renewal' : 'newlogo'
   const journeyItem = t.accountId ? [jRun ? { label: 'Open journey run', icon: 'journey', sub: stageOf(journeyById(state, jRun.journeyId), jRun.stageId)?.name, onClick: () => go('/journeys/r/' + jRun.id) }
-    : { label: 'Track as a journey', icon: 'journey', sub: jKind === 'renewal' ? 'Renewal' : 'New logo', onClick: () => { dispatch({ type: 'journeyStart', journeyId: JOURNEY_IDS[jKind], accountIds: [t.accountId], from: 'Team thread' }); notify('Journey run started for this account.') } }, '-'] : []
+    : { label: 'Track as a journey', icon: 'journey', sub: jKind === 'renewal' ? 'Renewal' : 'New logo', onClick: () => { dispatch({ type: 'journeyStart', journeyId: JOURNEY_IDS[jKind], accountIds: [t.accountId], from: 'Team thread' }); notify('Journey run started for this company.') } }, '-'] : []
   const more = [
     ...journeyItem,
     { heading: 'Add agent' },
     ...(add.length ? add.map(x => ({ label: nameOf(state, TEAMMATE[x]), sub: TEAMMATE[x].role, lead: <Face teammate={mateOf(state, x)} size={24} dot={false} />, onClick: () => { dispatch({ type: 'threadAddMate', id: t.id, tid: x }); notify(s => `${nameOf(s, TEAMMATE[x])} joined this thread`) } }))
       : [{ label: 'New job', icon: 'botAdd', sub: 'Everyone on your team is here', onClick: () => go('/agents/marketplace') }]),
     '-',
-    { label: 'Delete thread', icon: 'trash', danger: true, sub: 'Drafts in Review stay there', onClick: () => { dispatch({ type: 'threadDelete', id: t.id }); go('/team-thread'); notify('Thread deleted. Drafts in Review stay there.') } },
+    { label: 'Delete thread', icon: 'trash', danger: true, sub: 'Drafts in Review stay there', onClick: () => { dispatch({ type: 'threadDelete', id: t.id }); go('/chats'); notify('Thread deleted. Drafts in Review stay there.') } },
   ]
   // A status line is live while its teammate works and has not posted their piece yet.
   const rows = t.messages.map((m, i) => {

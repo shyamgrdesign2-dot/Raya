@@ -75,7 +75,7 @@ export function trace(s, userId, record, depth = 0) {
     if (p.ok) return ok('inherit', p.level, [...p.chain, e('Inherits'), nR(record)])
   }
   const why = [`${levelText(type, lvl)}.`]
-  if (parent && !R.cascade[type]) why.push(`Inheriting ${objLabel(type)} from the account is off.`)
+  if (parent && !R.cascade[type]) why.push(`Inheriting ${objLabel(type)} from the company is off.`)
   if (lvl === 'manager' && !org) why.push('The org chart rule is off, so managers above the first one cannot see it.')
   return { ok: false, chain: [nU(s, userId), e('No access'), nR(record)], why }
 }

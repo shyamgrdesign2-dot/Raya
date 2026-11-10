@@ -57,14 +57,14 @@ export function RecordPrivacy() {
         <OrgChart />
       </section>
 
-      <section className="card record-access-card" aria-label="Inherit from the account">
-        <h4 className="sub flush">Inherit from the account</h4>
-        <p className="small muted mt4">Seeing an account opens its linked records.</p>
-        <div className="record-access-rules mt8">{PRIVACY_OBJECTS.filter(o => o.id !== 'Account').map(o => { const on = !!R.cascade[o.id], t = `Anyone who can see an Account can also see its linked ${o.label}`; return (
+      <section className="card record-access-card" aria-label="Inherit from the company">
+        <h4 className="sub flush">Inherit from the company</h4>
+        <p className="small muted mt4">Seeing a company opens its linked records.</p>
+        <div className="record-access-rules mt8">{PRIVACY_OBJECTS.filter(o => o.id !== 'Account').map(o => { const on = !!R.cascade[o.id], t = `Anyone who can see a company can also see its linked ${o.label.toLowerCase()}`; return (
           <label key={o.id} className="record-access-rule row gap12 admin-tap">
             <Icon name={o.icon} className="faint" />
             <span className="grow min-width-0 record-access-sent">{t}</span>
-            <Toggle on={on} label={t} onChange={() => save({ cascade: { [o.id]: !on } }, `${o.label} inherit from the account: ${on ? 'off' : 'on'}`, on ? `Rule off. ${o.label} no longer inherit from the account.` : 'Flow rule activated')} />
+            <Toggle on={on} label={t} onChange={() => save({ cascade: { [o.id]: !on } }, `${o.label} inherit from the company: ${on ? 'off' : 'on'}`, on ? `Rule off. ${o.label} no longer inherit from the company.` : 'Flow rule activated')} />
           </label>
         ) })}</div>
         <div className="row gap8 mt12 wrap"><small className="muted grow">Check the effect on a real person and record.</small><button className="link-button admin-tap" onClick={() => go('/settings/trace')}>Why can this person see this?</button></div>

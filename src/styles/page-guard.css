@@ -4,16 +4,29 @@
 .page-guard p { margin: 0 0 var(--s-2); color: var(--text-secondary); font-size: var(--fs-body); line-height: var(--lh-body) }
 .page-guard-icon { width: var(--s-10); height: var(--s-10); display: grid; place-items: center; border-radius: var(--radius-12); background: var(--gray-100); color: var(--gray-700) }
 
+/* Skeleton after Peerlist (10 Nov 2026): solid bars that pulse to half opacity on a 2s loop, a darker bar for the name, a 40px circle. */
 .page-skeleton { opacity: 0; animation: sk-in .2s ease .2s forwards }
+.page-skeleton.is-instant { opacity: 1; animation: none }
 .page-skeleton-hero { display: flex; align-items: center; gap: var(--s-2); min-height: var(--bar-h); padding: var(--s-3) var(--ds-margin); border-bottom: 1px solid var(--border-default) }
-.page-skeleton-rows { padding: var(--s-2) var(--ds-margin) }
-.page-skeleton-row { display: flex; align-items: center; gap: var(--s-3); height: var(--s-10); border-bottom: 1px solid var(--gray-100) }
-.sk { display: block; height: var(--s-3); border-radius: var(--radius-12); background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: sk-shine 1.4s linear infinite }
-.sk-title { width: var(--s-30); height: var(--s-5) } .sk-btn { width: var(--s-24); height: var(--s-8); border-radius: var(--radius-12) } .sk-box { width: var(--s-4); height: var(--s-4); border-radius: var(--radius-12); flex: none } .sk-meta { width: var(--s-16); margin-left: auto; flex: none }
+.page-skeleton-blocks { display: flex; flex-direction: column; gap: var(--s-8); max-width: var(--w-read); padding: var(--s-6) var(--ds-margin) }
+.page-skeleton-block { display: flex; gap: var(--s-2) }
+.page-skeleton-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-1) }
+.sk { display: block; height: var(--s-2); border-radius: var(--radius-pill); background: var(--gray-200); animation: sk-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite }
+.sk-title { width: var(--s-30); height: var(--s-5); background: var(--gray-300) } .sk-btn { width: var(--s-24); height: var(--s-8); border-radius: var(--radius-12) }
+.sk-avatar { width: var(--s-10); height: var(--s-10); flex: none } .sk-name { width: var(--s-24); margin-bottom: var(--s-2); background: var(--gray-300) }
+.sk-line:nth-child(2) { width: 75% } .sk-line:nth-child(3) { width: 33% } .sk-line:nth-child(5) { width: 83% }
 @keyframes sk-in { to { opacity: 1 } }
-@keyframes sk-shine { to { background-position: -200% 0 } }
-@media (prefers-reduced-motion: reduce) { .sk { animation: none } .page-skeleton { animation: none; opacity: 1 } }
-@media (max-width: 640px) { .page-skeleton-hero, .page-skeleton-rows { padding-left: var(--s-4); padding-right: var(--s-4) } }
+@keyframes sk-pulse { 50% { opacity: .5 } }
+
+/* Route bar after Peerlist's NProgress (10 Nov 2026): 2px, brand green, trickles to 80% while a route loads, then fills and fades.
+   No glow under it: shadows are for popovers and modals (borders.css). */
+.route-progress { position: fixed; top: 0; left: 0; right: 0; height: var(--line-2); z-index: var(--z-1000); pointer-events: none }
+.route-progress-bar { display: block; height: 100%; background: var(--primary-brand); transform-origin: left center; transform: scaleX(.08); animation: route-progress-run 1.2s cubic-bezier(.1, .6, .2, 1) forwards }
+.route-progress.is-done .route-progress-bar { animation: route-progress-done .25s ease-out forwards }
+@keyframes route-progress-run { to { transform: scaleX(.8) } }
+@keyframes route-progress-done { from { transform: scaleX(.8) } to { transform: scaleX(1); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .sk, .route-progress-bar { animation: none } .page-skeleton { animation: none; opacity: 1 } .route-progress { display: none } }
+@media (max-width: 640px) { .page-skeleton-hero, .page-skeleton-blocks { padding-left: var(--s-4); padding-right: var(--s-4) } }
 
 .shortcut-list { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-6); margin: 0; align-items: center }
 .shortcut-list dt { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
@@ -21,8 +34,5 @@
 .shortcut-group + .shortcut-group { margin-top: var(--s-5) }
 .shortcut-group h3 { margin: 0 0 var(--s-2); font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-secondary) }
 .shortcut-list kbd { min-width: var(--s-6); height: var(--s-6); padding: 0 var(--s-2); display: inline-grid; place-items: center; border: 1px solid var(--border-default); border-bottom-width: 1px; border-radius: var(--radius-12); background: var(--bg-surface); font: inherit; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-default) }
-/* No inline styles (8 Nov 2026): the dl rows and the skeleton line widths live here. */
+/* No inline styles (8 Nov 2026): the dl rows live here. */
 .shortcut-pair { display: contents }
-.page-skeleton-row .sk-line { width: 64% }
-.page-skeleton-row:nth-child(1) .sk-line { width: 72% } .page-skeleton-row:nth-child(2) .sk-line { width: 56% } .page-skeleton-row:nth-child(4) .sk-line { width: 48% }
-.page-skeleton-row:nth-child(5) .sk-line { width: 60% } .page-skeleton-row:nth-child(6) .sk-line { width: 52% }

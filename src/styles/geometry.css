@@ -40,3 +40,10 @@ article.suggestion { padding: var(--card-pad-sm) }
 
 /* Type: the empty team-thread heading drew at 16.38px; it is a 16/24 card title. */
 .team-thread-empty h3 { font-size: var(--fs-lead); line-height: var(--lh-lead) }
+
+/* Scrolling (9 Nov 2026, Mothi: "why some screens are unable to scroll"). <main> clips (the Ask bar is positioned in it), so each page
+   needs its own scroller. Pages built from <main>'s direct children did not have one: the meeting page, the list body under the CRM,
+   Meetings, Contacts, Opportunities and Import bars, and the Accounts hub. Their bars keep their height; the body takes the rest and scrolls. */
+/* The Accounts hub is display: contents, so its children are <main>'s flex items too. */
+:is(.main, .main > .accounts-hub) > :is(.page-hero, .crm-bar, .record-view-bar, .record-view-control, .page-tabs, .tabs) { flex: none }
+:is(.main, .main > .accounts-hub) > :is(.crm-body, .meeting-page) { flex: 1 1 auto; min-height: 0; overflow-y: auto }

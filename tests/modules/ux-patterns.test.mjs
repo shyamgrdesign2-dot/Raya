@@ -4,8 +4,9 @@
 // Run: BASE=http://localhost:5175/ node tests/modules/ux-patterns.test.mjs
 import { launch, page, go, fresh, newUser, wt, errs, suite } from '../lib.mjs'
 // Same list as src/components/Shortcuts.jsx GO_KEYS (Node cannot import the .jsx).
-const GO_KEYS = [['t', 'Today', '/today'], ['h', 'Home', '/home'], ['p', 'Pipeline', '/pipeline'], ['a', 'Accounts', '/accounts'],
-  ['e', 'Events', '/events'], ['s', 'Signals', '/signals'], ['m', 'Meetings', '/meetings'], ['k', 'Knowledge', '/knowledge'],
+// 9 Nov 2026: Today merged into Home; G T now opens Tasks (docs/ia-home-2026-11-09.md).
+const GO_KEYS = [['h', 'Home', '/home'], ['t', 'Tasks', '/tasks'], ['p', 'Deals', '/pipeline'], ['a', 'Companies', '/accounts'],
+  ['e', 'Events', '/events'], ['s', 'Signals', '/signals'], ['m', 'Meetings', '/accounts?tab=meetings'], ['k', 'Knowledge', '/knowledge'],
   ['j', 'Agents', '/agents'], [',', 'Settings', '/settings']]
 
 const { ok, done } = suite('ux-patterns')
@@ -22,14 +23,14 @@ for (const [w, user] of [[1440, 'repeat'], [1440, 'new'], [390, 'repeat']]) {
   if (user === 'new') await newUser(p); else await fresh(p, '/today')
   await noChat(p)
 
-  // Page not found: 1 h1, a way back, a way to search. Back to Today lands on Today.
+  // Page not found: 1 h1, a way back, a way to search. Back to Home lands on Home.
   await go(p, '/zzz-nope', 800)
   ok(`${tag}: unknown route shows "Page not found" (1 h1)`, JSON.stringify(await h1s(p)) === '["Page not found"]', JSON.stringify(await h1s(p)))
   await p.evaluate(() => [...document.querySelectorAll('.page-guard button')].find(x => x.textContent.trim() === 'Search')?.click()); await wt(300)
   ok(`${tag}: not found Search opens search`, !!(await p.$('[role="dialog"]')) || !!(await p.$('.gsearch, [aria-label*="Search" i] input')), String(await dialog(p)))
   await p.keyboard.press('Escape'); await wt(200)
-  await p.evaluate(() => [...document.querySelectorAll('.page-guard button')].find(x => x.textContent.trim() === 'Back to Today')?.click()); await wt(500)
-  ok(`${tag}: not found Back to Today lands on Today`, (await hash(p)).startsWith('#/today'), await hash(p))
+  await p.evaluate(() => [...document.querySelectorAll('.page-guard button')].find(x => x.textContent.trim() === 'Back to Home')?.click()); await wt(500)
+  ok(`${tag}: not found Back to Home lands on Home`, (await hash(p)).startsWith('#/home'), await hash(p))
 
   // Old links still move on; none of them may flash or stay on "Page not found".
   for (const old of ['/people', '/upnext', '/reports', '/calls', '/vault', '/files', '/preferences']) {
@@ -56,7 +57,7 @@ for (const [w, user] of [[1440, 'repeat'], [1440, 'new'], [390, 'repeat']]) {
 
   // G then each letter goes to its page.
   for (const [k, label, to] of GO_KEYS) {
-    await go(p, '/today', 500); await p.click('main h1').catch(() => {})
+    await go(p, '/pipeline', 500); await p.click('main h1').catch(() => {})
     await p.keyboard.press('g'); await p.keyboard.press(k === ',' ? 'Comma' : k); await wt(600)
     const at = await hash(p)
     ok(`${tag}: G then ${k.toUpperCase()} goes to ${label}`, at.startsWith('#' + to) || (to === '/accounts' && at.startsWith('#/accounts')), at)

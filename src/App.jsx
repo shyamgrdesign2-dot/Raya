@@ -1,4 +1,5 @@
 import { SyncDriver, SyncToast } from './components/Sync'
+import './data/crmSettings' // custom objects register in crm.js OBJECTS before the first render (9 Nov 2026)
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useStore } from './store'
 import { Sidebar, UserMenu, navFor } from './components/Shell'
@@ -24,6 +25,10 @@ import { threadById } from './handoff'
 import { InviteModal } from './components/Invite'
 import { AdminBanner } from './pages/Admin'
 import { OBJECTS, OBJECT_OF, titleOf } from './crm'
+import { hubTabs, listPathOf } from './ia'
+import { localRecords } from './crm'
+import { removeRecords } from './data/crmViews'
+import ModuleTabs from './components/ModuleTabs'
 import { TITLE as SETTINGS_TITLE } from './components/SettingsNav'
 import { threadsOf } from './handoff'
 // Plays and the RFP review table (Proposed, 18 Oct 2026, after Rox GefvL2XtDEI, 82KLSJ1IlEQ). Files lives in Vault.
@@ -33,9 +38,10 @@ import { meetingOf } from './data/meetings'
 // Approvals as notifications plus an Activity log (22 Oct 2026, Mothi: no Approvals tab).
 import { ActivityPage, ApprovalsDrawer, NotificationsBell } from './components/ReviewTable'
 import { AskPill, SideChat } from './components/SideChat'
-import { NotFound, PageError, PageSkeleton } from './components/PageGuard'
+import { NotFound, PageError, PageSkeleton, RouteHold, RouteProgress, useRouteLoad } from './components/PageGuard'
 import { ShortcutSheet, useShortcuts } from './components/Shortcuts'
-import { eventOf } from './data/events'
+import { eventOf, sourcedSuggestions } from './data/events'
+import { StageGateHost } from './components/Suggestion'
 // Unique page titles per view (a11y, WCAG 2.4.2): skill and automation names.
 import { skillOf, skillsNow } from './data/skills'
 import { autoOf } from './data/automations'
@@ -63,7 +69,7 @@ const [DeleteAccountModal] = lazyNamed(() => import('./pages/Preferences'), 'Del
 const [Settings] = lazyNamed(() => import('./pages/Settings'), 'Settings')
 const [TeamThread, TeamThreads] = lazyNamed(() => import('./pages/TeamThread'), 'TeamThread', 'TeamThreads')
 const [RecordIndex, RecordPage] = lazyNamed(() => import('./pages/Crm'), 'RecordIndex', 'RecordPage')
-const [Today] = lazyNamed(() => import('./pages/Today'), 'Today')
+const [Tasks] = lazyNamed(() => import('./pages/Today'), 'Tasks')
 const [Events] = lazyNamed(() => import('./pages/Events'), 'Events')
 const [Signals] = lazyNamed(() => import('./pages/Signals'), 'Signals')
 const [Guide] = lazyNamed(() => import('./pages/Guide'), 'Guide')
@@ -78,14 +84,14 @@ const [Cycle] = lazyNamed(() => import('./pages/Cycle'), 'Cycle')
 const [Tokens] = lazyNamed(() => import('./pages/Tokens'), 'Tokens')
 
 /* Each view's name for document.title and the route announcer (WCAG 2.4.2, 4.1.3). Unique per view: records add their own name. */
-const AGENT_TABS = { marketplace: 'Marketplace', explore: 'Marketplace: job templates', jobs: 'Jobs', runs: 'Runs', skills: 'Marketplace: skills', connectors: 'Marketplace: connectors', outbound: 'Outbound jobs', inbound: 'Inbound jobs', custom: 'Custom jobs' }
+const AGENT_TABS = { marketplace: 'Library', explore: 'Library: agents', jobs: 'Jobs', runs: 'Activity', skills: 'Library: skills', connectors: 'Library: apps', outbound: 'Outbound jobs', inbound: 'Inbound jobs', custom: 'Custom jobs' }
 function viewTitle(state, route) {
   const [p0, p1, p2] = route.parts, q = route.query
   if (p0 === 'signin') return q.mode === 'signin' ? 'Sign in' : 'Start free'
   if (p0 === 'welcome') return 'Welcome'
   if (p0 === 'tokens') return 'Design tokens'
   if (p0 === 'invite') return 'Invite'
-  if (!p0 || p0 === 'home') return 'New chat'
+  if (!p0 || p0 === 'home') return 'Home'
   if (p0 === 'chat') return state.chats.find(c => c.id === p1)?.title || 'New chat'
   if (p0 === 'brief') return 'Morning brief'
   if (p0 === 'review') return 'Review' + (q.tab && q.tab !== 'review' ? ': ' + q.tab[0].toUpperCase() + q.tab.slice(1) : '')
@@ -94,18 +100,18 @@ function viewTitle(state, route) {
   if (p0 === 'agents') return AGENT_TABS[p1] ? 'Agents: ' + AGENT_TABS[p1] : 'Agents'
   if (p0 === 'team' && p1 === 'new') return 'New message'
   if (p0 === 'team') return p1 && TEAMMATE[p1] ? nameOf(state, TEAMMATE[p1]) : 'Agents'
-  if (p0 === 'team-thread') return p1 === 'new' ? 'New team thread' : p1 ? threadById(state, p1)?.title || 'Team thread' : 'Team threads'
-  if (p0 === 'accounts') return p1 ? accountById(p1)?.Name || 'Account' : 'Accounts'
-  if (p0 === 'pipeline') return 'Pipeline'
+  if (p0 === 'team-thread') return p1 === 'new' ? 'New team thread' : p1 ? threadById(state, p1)?.title || 'Team thread' : 'Threads'
+  if (p0 === 'accounts') return p1 ? accountById(p1)?.Name || 'Company' : 'Companies'
+  if (p0 === 'pipeline') return 'Deals'
   if (p0 === 'events') return p1 ? eventOf(state, p1)?.name || 'Event' : 'Events'
   if (p0 === 'signals') return 'Signals'
-  if (p0 === 'contacts') return 'Contacts'
+  if (p0 === 'contacts') return 'People'
   if (p0 === 'get-started') return 'Raya set up'
-  if (p0 === 'today') return route.query.tab === 'tasks' ? 'Tasks' : 'Today'
+  if (p0 === 'tasks') return 'Tasks'
   if (p0 === 'for-review') return 'Approvals'
   if (p0 === 'activity') return 'Activity'
-  if (p0 === 'crm') return p2 ? (titleOf(state, OBJECT_OF[p1] || 'deal', p2) || 'Record') + ': ' + OBJECTS[OBJECT_OF[p1] || 'deal'].one.toLowerCase() + ' record' : OBJECTS[OBJECT_OF[p1] || 'deal'].label
-  if (p0 === 'opportunities') return p1 ? opportunityById(state, p1)?.Name || 'Opportunity' : 'Opportunities'
+  if (p0 === 'crm') return p2 ? (titleOf(state, OBJECT_OF[p1] || 'deal', p2) || 'Record') + ': ' + OBJECTS[OBJECT_OF[p1] || 'deal'].one.toLowerCase() + ' record' : 'Records: ' + OBJECTS[OBJECT_OF[p1] || 'deal'].label
+  if (p0 === 'opportunities') return p1 ? opportunityById(state, p1)?.Name || 'Deal' : 'Deals'
   if (p0 === 'knowledge') return q.tab === 'made' ? 'Knowledge base: Made by Raya' : 'Knowledge base'
   if (p0 === 'settings') return p1 && SETTINGS_TITLE[p1] ? 'Settings: ' + SETTINGS_TITLE[p1] : 'Settings'
   if (p0 === 'demo') return 'Demo'
@@ -113,7 +119,7 @@ function viewTitle(state, route) {
   if (p0 === 'skills') return p1 === 'new' ? 'New skill' : p1 ? skillOf(skillsNow(), p1)?.name || 'Skill' : 'Skills'
   if (p0 === 'automations') return p1 === 'new' ? 'New automation' : p1 ? autoOf(p1)?.name || 'Automation' : 'Automations'
   if (p0 === 'import') return 'Import'
-  if (p0 === 'chats') return 'Chats'
+  if (p0 === 'chats') return 'Threads'
   if (p0 === 'cycle') return 'Sales cycle'
   if (p0 === 'customers') return 'Customers'
   if (p0 === 'setup') return 'Set up your CRM'
@@ -129,10 +135,10 @@ const KNOWN_ROUTES = new Set(['home', 'welcome', 'brief', 'review', 'chat', 'age
   'today', 'events', 'signals', 'activity', 'crm', 'opportunities', 'knowledge', 'customers', 'setup', 'journeys', 'plays', 'autofill', 'meetings',
   'skills', 'automations', 'import', 'chats', 'cycle', 'tokens', 'settings',
   // Old links, moved on by the effects in App: never shown as not found.
-  'onboarding', 'apps', 'connectors', 'preferences', 'people', 'calls', 'reports', 'dashboards', 'upnext', 'for-review', 'files', 'vault', 'sequences'])
+  'onboarding', 'apps', 'connectors', 'preferences', 'people', 'calls', 'reports', 'dashboards', 'upnext', 'for-review', 'tasks', 'files', 'vault', 'sequences'])
 
 export default function App() {
-  const { state, route, go, toast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, agentPending, confirmAsk, askFor } = useStore()
+  const { state, route, go, dispatch, toast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, agentPending, confirmAsk, askFor } = useStore()
   // Collapsed (18 Oct 2026): the sidebar shrinks to an icon strip instead of hiding, so nothing floats over the page. Kept per browser.
   const [collapsed, setCollapsedRaw] = useState(() => { try { return localStorage.getItem('raya_side_mini') === '1' } catch { return false } })
   const setCollapsed = v => { setCollapsedRaw(v); try { localStorage.setItem('raya_side_mini', v ? '1' : '0') } catch {} }
@@ -140,6 +146,13 @@ export default function App() {
   const [searching, setSearching] = useState(false), searchFrom = useRef(null)
   // The approvals drawer: opened by the bell, by openApprovals() from any page, or by an old #/for-review link.
   const [approvals, setApprovals] = useState(false)
+  // Deals made before 10 Nov 2026 with New deal lived in the Records store, where search and Home never looked (UX research P0-1).
+  // Once, on load, each moves to the deal list with its id kept, so its links still work; then it leaves the store.
+  useEffect(() => { const old = localRecords('deal'); if (!old.length) return
+    old.forEach(o => dispatch({ type: 'oppCreate', opp: o })); removeRecords('deal', old.map(o => o.Id)) }, [])
+  // Sourced by event (9 Nov 2026): when a booth lead's account has an open deal with no event, Raya proposes the event in Approvals.
+  const sourceKey = sourcedSuggestions(state).map(x => x.recordId + x.value).join()
+  useEffect(() => { sourcedSuggestions(state).forEach(x => dispatch({ type: 'crmSuggest', ...x })) }, [sourceKey])
   useEffect(() => { const h = () => setApprovals(true); window.addEventListener('raya:approvals', h); return () => window.removeEventListener('raya:approvals', h) }, [])
   const openSearch = e => { searchFrom.current = e?.currentTarget instanceof HTMLElement ? e.currentTarget : document.activeElement; setSearching(true) }
   const closeSearch = () => { setSearching(false); const el = searchFrom.current; requestAnimationFrame(() => el?.isConnected && el.focus?.()) }
@@ -177,17 +190,33 @@ export default function App() {
   useEffect(() => {
     const id = p1 && p1 !== 'new' ? '/' + p1 : ''
     if (p0 === 'accounts' && p1) window.location.replace('#/crm/companies' + id)
-    else if (p0 === 'contacts') window.location.replace('#/crm/people')
-    else if (p0 === 'opportunities') window.location.replace('#/crm/deals' + (p1 ? '/' + p1 : route.query.o ? '/' + route.query.o : ''))
+    else if (p0 === 'contacts') window.location.replace('#' + listPathOf('person'))
+    else if (p0 === 'opportunities') window.location.replace('#' + (p1 ? '/crm/deals/' + p1 : route.query.o ? '/crm/deals/' + route.query.o : '/pipeline'))
+    // 1 list per object (9 Nov 2026, src/ia.js): the old generic list #/crm/<object> opens that object's tab in its module, with its
+    // search and view kept. Its record pages (#/crm/<object>/<id>) stay. A custom object in the sidebar keeps #/crm/<id> as its page.
+    else if (p0 === 'crm' && !p1) window.location.replace('#/pipeline')
+    // An event has 1 page, its Events page (UX research P2-14): the generic record page for events is not used.
+    else if (p0 === 'crm' && p1 === 'events' && p2) window.location.replace('#/events/' + p2)
+    else if (p0 === 'crm' && p1 && !p2 && OBJECT_OF[p1] && listPathOf(OBJECT_OF[p1]) !== '/crm/' + p1) {
+      // The old generic list was a table; Deals opens as a board, so an old deals link asks for the table it used to show.
+      const to = listPathOf(OBJECT_OF[p1]), qs = new URLSearchParams({ ...(p1 === 'deals' && !route.query.layout ? { layout: 'table' } : {}), ...route.query }).toString()
+      window.location.replace('#' + to + (qs ? (to.includes('?') ? '&' : '?') + qs : ''))
+    }
     else if (p0 === 'journeys' && !p1) window.location.replace('#/automations')
     else if (p0 === 'automations' && !p1) window.location.replace('#/agents/jobs')
     else if (p0 === 'skills' && !p1) window.location.replace('#/agents/skills')
-  }, [p0, p1, route.query.o])
+  }, [p0, p1, p2, route.query.o])
   useEffect(() => { if (p0 === 'reports' || p0 === 'dashboards') window.location.replace('#/home') }, [p0])
   // Approvals is no longer a page: its links open the approvals drawer over Up next (Done goes to Activity).
   // Up next became Today (23 Oct 2026). Old #/upnext links keep working.
-  useEffect(() => { if (p0 === 'upnext') window.location.replace('#/today' + (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : '')) }, [p0])
-  useEffect(() => { if (p0 !== 'for-review') return; if (route.query.tab === 'done') window.location.replace('#/activity'); else { window.location.replace('#/today'); setApprovals(true) } }, [p0, route.query.tab])
+  // Today merged into Home (9 Nov 2026, docs/ia-home-2026-11-09.md): #/today and #/upnext go to Home, their Tasks tab to #/tasks.
+  // The meeting list lives on Accounts (9 Nov 2026, Mothi: "no path back to Accounts"): #/meetings lands on its tab, so the tabs and
+  // the sidebar agree. A meeting's own page stays at #/meetings/<id>, with Accounts › Meetings in its breadcrumb.
+  // 9 Nov 2026: 1 list of conversations. The old Team threads list opens it; /team-thread/new and /team-thread/<id> stay.
+  useEffect(() => { if (p0 === 'team-thread' && !p1) window.location.replace('#/chats') }, [p0, p1])
+  useEffect(() => { if (p0 === 'meetings' && !p1) window.location.replace('#/accounts?tab=meetings') }, [p0, p1])
+  useEffect(() => { if (p0 === 'upnext' || p0 === 'today') window.location.replace(route.query.tab === 'tasks' ? '#/tasks' : '#/home') }, [p0, route.query.tab])
+  useEffect(() => { if (p0 !== 'for-review') return; if (route.query.tab === 'done') window.location.replace('#/activity'); else { window.location.replace('#/home'); setApprovals(true) } }, [p0, route.query.tab])
   // Files and RFP autofill's Knowledge merged into Vault (18 Oct 2026). Old links land on the matching tab; a file link keeps ?f=.
   /* Plays refactor (19 Oct 2026): every sequence lives in a journey as its Rhythm. Old sequence links land on the journey.
      A sequence whose play is not made yet (ensurePlays runs on the next change) waits a moment, then lands. */
@@ -234,6 +263,8 @@ export default function App() {
   // Has this page load moved between routes? Then #/demo's Close can go back; a demo opened as the first page goes to Agents > Outbound.
   const entry = useRef(route.path), [moved, setMoved] = useState(false)
   useEffect(() => { if (route.path !== entry.current) setMoved(true) }, [route.path])
+  // Peerlist's route bar and skeleton hold (10 Nov 2026): timed, since the data is already here. PageGuard.jsx says when.
+  const load = useRouteLoad(route.path, route.parts[0])
 
   // Rendered on every layout: the metrics panel opens from the user menu, the ConnectSheet from any connect entry point, search from Cmd K.
   const overlays = <>
@@ -241,6 +272,7 @@ export default function App() {
     {searching && <GlobalSearch onClose={closeSearch} />}
     {keys.open && state.session && <ShortcutSheet onClose={keys.close} />}
     {approvals && state.session && <ApprovalsDrawer onClose={() => setApprovals(false)} />}
+    {state.session && <StageGateHost />}
     {inviteOpen && state.session && <InviteModal onClose={() => setInviteOpen(false)} />}
     {/* Slash commands (store.jsx command): each destructive one opens its confirm here, on every page. */}
     {state.session && confirmAsk?.kind === 'clear' && <ClearConfirm ask={confirmAsk} onClose={() => askFor(null)} />}
@@ -275,14 +307,17 @@ export default function App() {
   else if (p0 === 'team') page = <Agents tab="team" />
   else if (p0 === 'agents') page = <Agents tab={p1} />
   else if (p0 === 'accounts') page = p1 ? <RecordPage key={p1} slug="companies" id={p1} /> : <AccountsHub tab={route.query.tab} />
-  else if (p0 === 'pipeline') page = <RecordIndex key="pipeline" slug="deals" title="Pipeline" head={null} defaultLayout="board" />
+  // Deals: 1 list. A custom object homed to Deals (src/ia.js) adds a tab beside it.
+  else if (p0 === 'pipeline') page = route.query.tab && route.query.tab !== 'deals' && hubTabs('pipeline').some(t => t.id === route.query.tab)
+    ? <RecordIndex key={route.query.tab} slug={route.query.tab} title="Deals" head={<ModuleTabs nav="pipeline" value={route.query.tab} />} />
+    : <RecordIndex key="pipeline" slug="deals" title="Deals" head={hubTabs('pipeline').length > 1 ? <ModuleTabs nav="pipeline" value="deals" /> : null} defaultLayout="board" />
   else if (p0 === 'contacts') page = <People />
   else if (p0 === 'get-started') page = <Guide tab={route.query.tab} />
-  else if (p0 === 'today') page = <Today tab={route.query.tab} />
+  else if (p0 === 'tasks') page = <Tasks />
   else if (p0 === 'events') page = <Events key={p1 || 'all'} id={p1} tab={route.query.tab} />
   else if (p0 === 'signals') page = <Signals />
   else if (p0 === 'activity') page = <ActivityPage filter={route.query.f || 'all'} />
-  else if (p0 === 'crm') page = p2 ? <RecordPage key={p2} slug={p1} id={p2} /> : <RecordIndex key={p1} slug={p1 || 'deals'} />
+  else if (p0 === 'crm') page = p2 ? (p1 === 'events' ? null : <RecordPage key={p2} slug={p1} id={p2} />) : OBJECT_OF[p1] && listPathOf(OBJECT_OF[p1]) === '/crm/' + p1 ? <RecordIndex key={p1} slug={p1} /> : null
   else if (p0 === 'opportunities') page = <Opportunities id={p1} />
   // Connectors lives in Settings now. Old links (and every go('/connectors')) land there, keeping ?cat=.
   else if (p0 === 'knowledge') page = <Vault query={route.query} />
@@ -309,12 +344,13 @@ export default function App() {
       {/* Skip link (WCAG 2.4.1): first Tab stop. The hash router owns '#', so it moves focus instead of following the href. */}
       <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to main content</a>
       {announcer}
+      <RouteProgress phase={load.phase} />
       {/* Top bar at 900px and below, where the sidebar nav hides: navigation and the user menu stay reachable. */}
       <header className="margin-top">
         <Menu align="left" width={240} items={[...navFor(state).map(n => ({ label: n.label, icon: n.icon, onClick: () => go('/' + n.id) })),
           // Each teammate, as in the sidebar's Team section, with their state and role as the sub line.
           ...(state.agents.length ? ['-', ...leadsFirst(teamOf(state, agentPending)).map(({ t, status }) => ({ label: t.name, lead: <Face teammate={t} size={24} state={status.state} words={status.words} />, sub: t.role, onClick: () => go(teamPath(t.id)) }))] : []),
-          ...(threadsOf(state).length ? [{ label: 'Team threads', icon: 'people', sub: `${threadsOf(state).length} ${threadsOf(state).length === 1 ? 'thread' : 'threads'}`, onClick: () => go('/team-thread') }] : [])]}
+          ...(threadsOf(state).length ? [{ label: 'Threads', icon: 'chat', onClick: () => go('/chats') }] : [])]}
           trigger={({ toggle }) => <button className="icon-button" aria-label="Open navigation" onClick={toggle}><Icon name="menu" /></button>} />
         <b>Raya</b>
         <span className="grow" />
@@ -330,7 +366,7 @@ export default function App() {
             {/* Admin console banners (Proposed): writes paused, connected to a sandbox, prototype role view. */}
             <AdminBanner />
             {/* 1 crash shows a way back, not a blank app; keyed on the route so the next page starts clean. Skeleton while a page's code loads. */}
-            <PageError key={route.path}><Suspense fallback={<PageSkeleton />}>{page}</Suspense></PageError>
+            <PageError key={route.path}><Suspense fallback={<PageSkeleton held={load.held} />}>{load.held ? <RouteHold /> : page}</Suspense></PageError>
             <AskPill />
           </main>
           {/* Ask Raya beside the page (25 Oct 2026, after Clarify): stays open while you move between pages.

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { BlastConfirm, Modal, MoreMenu, Segmented, Select, SettingsSection, Tabs, Toggle } from '../components/ui'
-import { OBJECTS, display, fieldsAllOf, getPath, primaryOf, recordsOf } from '../crm'
+import { OBJECTS, display, fieldsAllOf, getPath, isTrashed, localRecords, primaryOf, recordsOf } from '../crm'
 import { FORMULA_FORMATS, formulaCheck, withFormulas } from '../schema'
 import { FUNCTIONS } from '../formula'
 import { untrashIds, useLocal } from '../data/crmViews'
 import { rel } from '../time'
+import { listPathOf } from '../ia'
 import { allowed, channelRequired } from '../channels'
 import { openApprovals } from '../components/ReviewTable'
 import {
@@ -31,9 +32,29 @@ const SLUG = id => '/settings/data-model?object=' + id
 const nOf = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 
 // Save 1 change at once, with an Undo toast that puts the whole CRM settings state back.
+/* Every settings change is saved and traced (9 Nov 2026, Mothi: "everything has to be auditable, traceable"). The toast's words become
+   1 line in the change log: who, what, when, which settings page and which object. Undo puts the settings back and logs that too, so
+   the log only grows. object: the object the change is about, when the page does not say it (a new or deleted object). */
+const logLine = (text, area, object) => ({ id: 'log_' + Math.random().toString(36).slice(2, 9), at: new Date().toISOString(), by: 'You', text, area, object: object || null })
 function useSave() {
-  const { notify } = useStore()
-  return (fn, msg) => { const before = getCs(); setCs(fn); notify(msg, { label: 'Undo', onClick: () => { setCs(before); notify('Undone') } }) }
+  const { notify, route } = useStore()
+  return (fn, msg, object) => {
+    const area = (route?.path || '').split('/')[2] || 'settings', obj = object || route?.query?.object || null, before = getCs(), line = logLine(msg, area, obj)
+    setCs(s => { const n = typeof fn === 'function' ? fn(s) : { ...s, ...fn }; return { ...n, log: [line, ...(s.log || [])] } })
+    notify(msg, { label: 'Undo', onClick: () => { setCs(s => ({ ...before, log: [logLine(`Undid: ${msg}`, area, obj), ...(s.log || [])] })); notify('Undone') } })
+  }
+}
+// The change log for 1 object (or the whole data model): newest first, every line kept.
+function ChangeLog({ object }) {
+  const cs = useCs()
+  const list = (cs.log || []).filter(l => object ? l.object === object : l.area === 'data-model')
+  return (
+    <section className="card set-card crm-settings-log" aria-labelledby="cs-log">
+      <h2 id="cs-log" className="sub">Change log</h2>
+      {!list.length ? <p className="muted">No changes yet. Every change {object ? 'to this object' : 'to the data model'} shows here: who made it and when.</p>
+        : <ol className="crm-settings-log-list">{list.slice(0, 30).map(l => <li key={l.id}><span><b>{l.by}</b> {l.text}</span><time className="muted" dateTime={l.at}>{rel(l.at)}</time></li>)}</ol>}
+    </section>
+  )
 }
 function useCopy() {
   const { notify } = useStore()
@@ -47,13 +68,13 @@ const Line = ({ title, sub, children }) => (
 )
 
 /* ======================= Data model ======================= */
-const builtIn = id => !!OBJECTS[id]
+const builtIn = id => !!OBJECTS[id] && !OBJECTS[id].custom
 function fieldsOf(cs, id) {
   if (builtIn(id)) return cs.objects[id] || OBJECTS[id].fields.map(({ key, label, type, def, autonomy, primary }) => ({ key, label, type, def, autonomy, primary, unknown: true }))
   return cs.customs.find(o => o.id === id)?.fields || []
 }
 const putFields = (cs, id, fields) => builtIn(id) ? { ...cs, objects: { ...cs.objects, [id]: fields } } : { ...cs, customs: cs.customs.map(o => o.id === id ? { ...o, fields } : o) }
-const metaOf = (cs, id) => OBJECTS[id] || cs.customs.find(o => o.id === id) || null
+const metaOf = (cs, id) => (builtIn(id) ? OBJECTS[id] : null) || cs.customs.find(o => o.id === id) || null
 
 export function DataModel({ query = {} }) {
   const cs = useCs()
@@ -64,8 +85,8 @@ function ObjectList() {
   const { state, go } = useStore()
   const cs = useCs()
   const [adding, setAdding] = useState(false)
-  const all = [...Object.values(OBJECTS), ...cs.customs]
-  const count = o => builtIn(o.id) ? recordsOf(state, o.id).length : o.count || 0
+  const all = [...Object.values(OBJECTS).filter(o => !o.custom), ...cs.customs]
+  const count = o => recordsOf(state, o.id).length
   return (
     <>
       {adding && <NewObject onClose={() => setAdding(false)} />}
@@ -81,41 +102,69 @@ function ObjectList() {
           </button>
         ) })}
       </section>
+      <ChangeLog />
     </>
   )
 }
 
-function NewObject({ onClose }) {
+// Icons a new object can take: none of the entity icons in src/ontology.js, so an icon never means 2 things (9 Nov 2026).
+const OBJECT_ICONS = ['record', 'refresh', 'flag', 'star', 'wallet', 'globe', 'shield', 'pin', 'lightbulb', 'file', 'vault']
+/* New object, or Edit object when `edit` is a custom object (9 Nov 2026). Editing renames it, its description, icon and sidebar place.
+   Its id, and so its address /crm/<id> and every record and relation that points at it, stays the same. */
+function NewObject({ onClose, edit }) {
   const { go } = useStore()
   const save = useSave()
-  const [name, setName] = useState(''), [def, setDef] = useState('')
-  const plural = name.trim(), id = plural.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  const taken = !!metaOf(getCs(), id)
+  const [name, setName] = useState(edit?.label || ''), [def, setDef] = useState(edit?.def || ''), [icon, setIcon] = useState(edit?.icon || OBJECT_ICONS[0]), [side, setSide] = useState(edit ? edit.inSidebar !== false : true)
+  const plural = name.trim(), id = edit ? edit.id : plural.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const taken = edit ? Object.values(OBJECTS).some(o => o.id !== id && o.label.toLowerCase() === plural.toLowerCase()) : !!metaOf(getCs(), id)
   const create = () => {
-    save(cs => ({ ...cs, customs: [...cs.customs, { id, label: plural, one: plural.replace(/s$/, ''), icon: 'record', custom: true, count: 0, def: def.trim(),
-      fields: [{ key: 'name', label: 'Name', type: 'text', primary: true, def: 'What people call this record.', autonomy: 'off', unknown: false }] }] }), `${plural} created`)
+    if (edit) { save(cs => ({ ...cs, customs: cs.customs.map(o => o.id !== id ? o : { ...o, label: plural, one: plural.replace(/s$/, ''), icon, inSidebar: side, def: def.trim() }) }), plural !== edit.label ? `${edit.label} renamed to ${plural}` : `${plural} edited`, id); onClose(); return }
+    save(cs => ({ ...cs, customs: [...cs.customs, { id, label: plural, one: plural.replace(/s$/, ''), icon, inSidebar: side, custom: true, def: def.trim(),
+      fields: [{ key: 'name', label: 'Name', type: 'text', primary: true, def: 'What people call this record.', autonomy: 'off', unknown: false }] }] }), `${plural} created`, id)
     onClose(); go(SLUG(id))
   }
   return (
-    <Modal title="New object" onClose={onClose} foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!id || taken} onClick={create}>Create</button></>}>
+    <Modal title={edit ? `Edit ${edit.label}` : 'New object'} onClose={onClose} foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!id || !plural || taken} onClick={create}>{edit ? 'Save' : 'Create'}</button></>}>
       <div className="crm-settings-stack">
         <label className="crm-settings-field"><b>Name</b><input className="input" autoFocus value={name} placeholder="Renewals, Partners, Projects" onChange={e => setName(e.target.value)} />{taken && <small className="bad">That name is taken.</small>}</label>
         <label className="crm-settings-field"><b>What is it?</b><textarea className="input" rows={3} value={def} placeholder="A partner who refers customers to us." onChange={e => setDef(e.target.value)} /><small className="muted">Raya reads this to decide what belongs here.</small></label>
+        <div className="crm-settings-field"><b id="no-icon">Icon</b>
+          <div className="crm-settings-icons" role="radiogroup" aria-labelledby="no-icon">{OBJECT_ICONS.map(i => <button key={i} type="button" role="radio" aria-checked={icon === i} aria-label={i} className={'icon-button' + (icon === i ? ' on' : '')} onClick={() => setIcon(i)}><Icon name={i} /></button>)}</div>
+          <small className="muted">Icons that already mean Companies, People, Deals or another object are left out, so each icon means 1 thing.</small></div>
+        <label className="row gap12"><Toggle on={side} label="Show in sidebar" onChange={() => setSide(v => !v)} />Show in sidebar</label>
       </div>
     </Modal>
   )
 }
 
+/* Delete a custom object (9 Nov 2026). Blocked while another object has a relation field pointing at it, since those values would
+   point at nothing. Otherwise it leaves the sidebar, Records, search, Import and Automations; Undo on the toast brings it back with
+   its records, which stay in this browser until then. */
+const pointersTo = (cs, id) => Object.values(OBJECTS).filter(o => o.id !== id).flatMap(o => fieldsOf(cs, o.id).filter(f => f.type === 'relation' && f.target === id).map(f => `${o.label}: ${f.label}`))
 function ObjectPage({ id, tab }) {
   const { state, go } = useStore()
   const cs = useCs()
+  const save = useSave()
+  const [modal, setModal] = useState(null)
   const meta = metaOf(cs, id)
+  const count = meta.custom ? [...localRecords(id), ...recordsOf(state, id)].filter(r => !isTrashed(r.Id)).length : recordsOf(state, id).length, blocked = meta.custom ? pointersTo(cs, id) : []
+  const remove = () => { setModal(null); go('/settings/data-model'); save(s => ({ ...s, customs: s.customs.filter(o => o.id !== id) }), `${meta.label} deleted, with ${count} ${count === 1 ? 'record' : 'records'}`, id) }
   const t = id === 'deal' && tab === 'stages' ? 'stages' : 'fields'
   return (
     <>
-      <nav className="crm-settings-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/settings/data-model')}>Data model</button><Icon name="right" className="faint" /><span aria-current="page">{meta.label}</span></nav>
+      <nav className="crm-settings-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/settings/data-model')}>Data model</button><Icon name="right" className="faint" /><span aria-current="page">{meta.label}</span>{meta.custom && <><span className="grow" /><button className="btn sm" onClick={() => go(listPathOf(id))}><Icon name={meta.icon} />Open {meta.label}</button>
+        <MoreMenu label={`More for ${meta.label}`} items={[{ label: 'Edit object', icon: 'edit', onClick: () => setModal('edit') }, '-', { label: 'Delete object', icon: 'trash', danger: true, onClick: () => setModal('delete') }]} /></>}</nav>
       {id === 'deal' && <Tabs variant="pill" value={t} onChange={v => go(SLUG(id) + (v === 'stages' ? '&tab=stages' : ''))} tabs={[{ id: 'fields', label: 'Fields' }, { id: 'stages', label: 'Pipeline stages' }]} />}
-      {t === 'stages' ? <Stages /> : <Fields id={id} records={builtIn(id) ? recordsOf(state, id).length : meta.count || 0} />}
+      {t === 'stages' ? <Stages /> : <Fields id={id} records={count} />}
+      <ChangeLog object={id} />
+      {modal === 'edit' && <NewObject edit={meta} onClose={() => setModal(null)} />}
+      {modal === 'delete' && (blocked.length
+        ? <Modal title={`${meta.label} is in use`} onClose={() => setModal(null)} foot={<><span className="grow" /><button className="btn primary" onClick={() => setModal(null)}>OK</button></>}>
+            <p>{blocked.length === 1 ? '1 field points' : `${blocked.length} fields point`} at {meta.label}. Delete {blocked.length === 1 ? 'it' : 'them'} first, so no value points at nothing.</p>
+            <ul className="crm-settings-stack">{blocked.map(b => <li key={b}>{b}</li>)}</ul></Modal>
+        : <BlastConfirm title={`Delete ${meta.label}`} label="Delete object" danger onClose={() => setModal(null)} onConfirm={remove} lines={[
+            { text: `${meta.label} leaves the sidebar, Records, search, Import and Automations` },
+            { text: count === 1 ? '1 record goes with it' : `${count} records go with it`, sub: 'Undo on the next message brings the object and its records back.', tone: 'warn' }]} />)}
     </>
   )
 }

@@ -25,7 +25,7 @@ const ACME_KICKOFF_AT = hoursAgo(40)
 export const MEETINGS = [
   {
     id: 'm1', title: 'Northstar pilot check-in', accountId: A.northstar, company: 'Northstar Bio', at: hoursAgo(50), mins: 30, external: true,
-    attendees: [{ name: 'Maya Reeves', role: 'Chief Revenue Officer' }, { name: 'Jordan Blake', role: 'Account owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
+    attendees: [{ name: 'Maya Reeves', role: 'Chief Revenue Officer' }, { name: 'Jordan Blake', role: 'Company owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
     summary: [
       { text: 'The pilot worked. 2 teams logged every call without anyone chasing them.', t: 41 },
       { text: 'Northstar has crossed 700 people across Boston and Basel. Basel adds 20 reps in Q1.', t: 322 },
@@ -66,7 +66,7 @@ export const MEETINGS = [
   },
   {
     id: 'm2', title: 'Brightline renewal sync', accountId: A.brightline, company: 'Brightline Health', at: MEETING_AT.m4, mins: 45, external: true,
-    attendees: [{ name: 'Ines Duarte', role: 'Head of RevOps' }, { name: 'Riley Parker', role: 'Account owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
+    attendees: [{ name: 'Ines Duarte', role: 'Head of RevOps' }, { name: 'Riley Parker', role: 'Company owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
     summary: [
       { text: 'Scope grows. The 2 APAC teams take Brightline to about 720 seats.', t: 220 },
       { text: 'Finance will ask for a 2 year option at the same per seat price.', t: 270 },
@@ -106,7 +106,7 @@ export const MEETINGS = [
   },
   {
     id: 'm6', title: 'Acme security review kickoff', accountId: A.acme, company: 'Acme Corp', at: ACME_KICKOFF_AT, mins: 30, external: true,
-    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Alex Morgan', role: 'Account owner', us: true }],
+    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Alex Morgan', role: 'Company owner', us: true }],
     summary: [
       { text: 'Priya will take the deal to Dan herself and push for this quarter.', t: 1210 },
       { text: 'She needs the SOC 2 report and a clear answer on where data lives.', t: 640 },
@@ -127,7 +127,7 @@ export const MEETINGS = [
   },
   {
     id: 'm3', title: 'Acme security review prep', accountId: A.acme, company: 'Acme Corp', at: MEETING_AT.m1, mins: 30, external: true,
-    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Ron Blankfield', role: 'Chief Revenue Officer' }, { name: 'Alex Morgan', role: 'Account owner', us: true }],
+    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Ron Blankfield', role: 'Chief Revenue Officer' }, { name: 'Alex Morgan', role: 'Company owner', us: true }],
     prep: {
       people: [
         { name: 'Priya Natarajan', role: 'VP Sales Operations', stance: 'Champion, waiting for your approval', last: 'Security review kickoff',
@@ -162,7 +162,7 @@ export const MEETINGS = [
   },
   {
     id: 'm4', title: 'Limon budget call', accountId: A.limon, company: 'Limon Industries', at: MEETING_AT.m2, mins: 30, external: true,
-    attendees: [{ name: 'Lena Morris', role: 'Chief Revenue Officer' }, { name: 'Taylor Reed', role: 'Account owner', us: true }],
+    attendees: [{ name: 'Lena Morris', role: 'Chief Revenue Officer' }, { name: 'Taylor Reed', role: 'Company owner', us: true }],
     prep: {
       people: [
         { name: 'Lena Morris', role: 'Chief Revenue Officer', stance: 'Supporter', last: 'Email about the board',

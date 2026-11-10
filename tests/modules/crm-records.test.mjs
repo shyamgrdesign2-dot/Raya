@@ -14,7 +14,8 @@ const ROUTES = ['/accounts', '/accounts?tab=people', '/accounts?tab=meetings', '
   `/crm/companies/${ACME_CO}`, `/crm/deals/${ACME_DEAL}`, `/crm/deals/${ACME_DEAL}?tab=emails`, `/crm/deals/${ACME_DEAL}?tab=notes`,
   '/pipeline', '/customers', '/cycle', '/import', '/import?object=deal', '/setup', '/contacts', '/opportunities', `/accounts/${ACME_CO}`,
   '/crm/deals/nope', '/crm/companies/nope']
-const REDIRECT = { '/contacts': '#/crm/people', '/opportunities': '#/crm/deals', [`/accounts/${ACME_CO}`]: `#/crm/companies/${ACME_CO}` }
+const REDIRECT = { '/contacts': '#/accounts?tab=people', '/opportunities': '#/pipeline', // 1 list per object (src/ia.js)
+  [`/accounts/${ACME_CO}`]: `#/crm/companies/${ACME_CO}` }
 const slugOf = r => r.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '')
 
 /* ---------- layout probe: 1 evaluate per screen ---------- */
@@ -328,14 +329,14 @@ for (const [route, label, noun] of [['/crm/deals', 'Amount', 'deals'], ['/crm/co
   const f1 = await fwd(), f2 = await fwd()
   ok('record: back and forward walk the same records and tabs', b1 === h2 && b2 === h1 && b3 === h0 && f1 === h1 && f2 === h2 && title3 === first, [b1, b2, b3, f1, f2, title3].join(' '))
   for (let i = 0; i < 3; i++) await back()
-  ok('record: back to the Deals table renders it', (await hash()) === '#/crm/deals' && (await rowNames()).length > 0, await hash())
+  ok('record: back to the Deals table renders it', (await hash()) === '#/pipeline?layout=table' && (await rowNames()).length > 0, await hash())
   for (const [r, h] of [['/crm/deals/nope', 'Deal not found'], ['/crm/companies/nope', 'Company not found'], ['/crm/people/nope', 'Person not found'], ['/accounts/nope', 'Company not found']]) {
     await go(p, r, 600)
     const x = await p.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, back: [...document.querySelectorAll('main button')].find(b => /^Back to/.test(b.textContent))?.textContent }))
     ok(`bad id ${r}: shows "${h}" with a way back`, x.h1 === h && !!x.back, JSON.stringify(x))
   }
   await clickBtn('main button', '^\\|?Back to Companies'); await wt(400)
-  ok('bad id: Back to Companies opens the table', (await hash()) === '#/crm/companies' && (await rowNames()).length > 0, await hash())
+  ok('bad id: Back to Companies opens the table', (await hash()) === '#/accounts' && (await rowNames()).length > 0, await hash())
   // Accounts hub tabs and back.
   await go(p, '/accounts', 600)
   await clickBtn('main [role="tab"]', '^\\|?People'); await wt(400)

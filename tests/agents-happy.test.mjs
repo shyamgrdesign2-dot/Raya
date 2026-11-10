@@ -21,7 +21,7 @@ ok('1 roster loads with the Agents tab selected', (await p.evaluate(() => docume
 ok('1 New job is the one primary action', await clickBtn(/^New job/, '.page-hero'))
 await wt(200)
 const menu = await p.evaluate(() => [...document.querySelectorAll('.menu [role=menuitem]')].map(x => x.textContent.trim()))
-ok('1 New job menu offers the 3 paths', ['From the Marketplace', 'Describe it', 'Build step by step'].every(l => menu.some(m => m.startsWith(l))) && menu.length === 3, menu.join(' | '))
+ok('1 New job menu offers the 3 paths', ['From the library', 'Describe it', 'Build step by step'].every(l => menu.some(m => m.startsWith(l))) && menu.length === 3, menu.join(' | '))
 await p.keyboard.press('Escape'); await wt(150)
 
 // 2. Jobs list: tabs, kind filter, search, template library
@@ -91,9 +91,9 @@ ok('7 Run now runs the job and it stays on its page', (await hash()) === '#/agen
 await go(p, '/agents/runs', 900)
 ok('8 Runs tab loads with no error', !/went wrong|not found/i.test(await text('main')))
 await go(p, '/agents/marketplace', 900)
-ok('8 Marketplace tab is selected and has 4 sections', (await p.evaluate(() => document.querySelector('[role=tab][aria-selected="true"]')?.textContent)) === 'Marketplace' && (await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].map(x => x.textContent).join('|'))) === 'Job templates|Automation templates|Skills|Connectors')
+ok('8 Library tab is selected and has 4 sections', (await p.evaluate(() => document.querySelector('[role=tab][aria-selected="true"]')?.textContent)) === 'Library' && (await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].map(x => x.textContent).join('|'))) === 'Agents|Job ideas|Skills|Apps')
 await go(p, '/agents/marketplace?sec=automations', 900)
-ok('8 Automation templates section shows the library', await p.evaluate(() => !!document.querySelector('.auto-start')))
+ok('8 Job ideas section shows the automation ideas', await p.evaluate(() => !!document.querySelector('.auto-start')))
 await go(p, '/agents/skills', 900)
 ok('8 Skills section lists skills (old route still opens it)', /Skill|skill/.test(await text('main')) && (await p.evaluate(() => document.querySelector('[role=radio][aria-checked="true"]')?.textContent)) === 'Skills')
 await go(p, '/agents/connectors', 900)
@@ -113,7 +113,7 @@ await p.keyboard.press('Escape'); await wt(200)
 await go(p, '/team-thread/new', 900)
 ok('9 new team thread form loads', !/not found|went wrong/i.test(await text('main')))
 await go(p, '/team-thread', 900)
-ok('9 team threads list loads', !/not found|went wrong/i.test(await text('main')))
+ok('9 the old team threads list opens Threads', (await hash()) === '#/chats' && !/not found|went wrong/i.test(await text('main')))
 
 
 // 10. Lifecycle: describe a custom job, build it, save, go live, run, pause, delete
@@ -121,7 +121,7 @@ await fresh(p, '/agents/new/custom')
 const n0 = (await st(p)).agents.length
 await p.click('textarea[aria-label="Describe the job"]'); await p.type('textarea[aria-label="Describe the job"]', 'Every Friday, list deals with no activity for 14 days and draft a nudge to each owner')
 await p.click('[aria-label="Create job"]'); await wt(1200)
-ok('10 Create job opens Clarify with Back, Skip and Continue', (await clickBtn(/^Continue$|^Skip$/, 'main')), await text('main').then(t => t.slice(0, 80)))
+ok('10 Create job opens Questions with Back, Skip and Continue', (await clickBtn(/^Continue$|^Skip$/, 'main')), await text('main').then(t => t.slice(0, 80)))
 for (let i = 0; i < 6; i++) { await wt(500); if (await clickBtn(/^Build and test$/, 'main')) break; if (!(await clickBtn(/^Continue$|^Skip$/, 'main'))) break }
 await wt(1200)
 ok('10 Build and test opens the builder with Save', await p.evaluate(() => !![...document.querySelectorAll('main button')].find(x => x.textContent.trim() === 'Save')))

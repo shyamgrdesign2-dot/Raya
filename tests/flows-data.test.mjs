@@ -64,7 +64,8 @@ const flowErrs = name => ok(`${name}: 0 console errors`, errs.length === errMark
   ok('2 Limon is behind pace in Proposal', behind.includes('Limon Industries, New logo'), behind.join('|'))
   const src = await p.evaluate(() => [...document.querySelectorAll('.sales-cycle-src li b')].map(b => b.textContent))
   ok('2 days to close by lead source includes Event', src.includes('Event') && src.includes('Outbound'), src.join('|'))
-  await go(p, '/crm/deals', 600)
+  // 10 Nov 2026: /crm/deals now redirects to /pipeline (1 list per object, src/ia.js listPathOf). Its Table layout carries the columns.
+  await go(p, '/pipeline', 600); await p.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find(x => x.textContent.trim() === 'Table')?.click()); await wt(500)
   const cols = await p.evaluate(() => [...document.querySelectorAll('table thead th')].map(t => t.innerText.trim()))
   ok('2 deals table shows lead source, days open and days in stage', ['Lead source', 'Days open', 'Days in stage'].every(c => cols.includes(c)), cols.join('|'))
   // A deal won inside Raya counts toward With Raya.
@@ -165,7 +166,7 @@ const flowErrs = name => ok(`${name}: 0 console errors`, errs.length === errMark
   const F = 'data-model'; flowStart()
   await fresh(p, '/settings/data-model'); await shot(F, 1, 'objects')
   await copyRules('data model')
-  await click('^Deals', '.set-card'); await wt(400)
+  await click('^Deals', 'main'); await wt(400) // 10 Nov: the page now ends with a Change log card, so the last .set-card is not Objects
   ok('6 open Deals', (await p.evaluate(() => location.hash)) === '#/settings/data-model?object=deal' && /Deals fields/.test(await text('main')))
   await shot(F, 2, 'deals')
   // Edit a definition.

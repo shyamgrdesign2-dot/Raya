@@ -34,14 +34,14 @@ export default function ImportContacts({ onClose, onDone }) {
   const canMap = mapped.includes('email') || mapped.includes('name') || (mapped.includes('first') && mapped.includes('last'))
   const go = () => {
     dispatch({ type: 'set', key: 'importedContacts', value: [...(state.importedContacts || []), ...plan.add] })
-    notify(`Imported ${fmt(plan.add.length)} ${plan.add.length === 1 ? 'contact' : 'contacts'} from ${file}.`)
+    notify(`Imported ${fmt(plan.add.length)} ${plan.add.length === 1 ? 'person' : 'people'} from ${file}.`)
     onDone?.(plan.add.length); onClose()
   }
   const foot = step === 1 ? <><button className="link-button small" onClick={() => download('raya-contacts-template.csv', TEMPLATE)}><Icon name="down" />Download template</button><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button></>
     : step === 2 ? <><button className="btn" onClick={() => setStep(1)}>Back</button><span className="grow" /><button className="btn primary" disabled={!canMap} onClick={() => setStep(3)}>Review</button></>
-    : <><button className="btn" onClick={() => setStep(2)}>Back</button><span className="grow" /><button className="btn primary" disabled={!plan?.add.length} onClick={go}>Import {fmt(plan?.add.length || 0)} {plan?.add.length === 1 ? 'contact' : 'contacts'}</button></>
+    : <><button className="btn" onClick={() => setStep(2)}>Back</button><span className="grow" /><button className="btn primary" disabled={!plan?.add.length} onClick={go}>Import {fmt(plan?.add.length || 0)} {plan?.add.length === 1 ? 'person' : 'people'}</button></>
   return (
-    <Modal title="Import contacts" onClose={onClose} size="large" foot={foot}>
+    <Modal title="Import people" onClose={onClose} size="large" foot={foot}>
       <ol className="contact-import-steps" aria-label="Steps">{['Upload', 'Match columns', 'Review'].map((s, i) => <li key={s} className={step === i + 1 ? 'on' : step > i + 1 ? 'done' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? <Icon name="check" /> : i + 1}</span>{s}</li>)}</ol>
       {step === 1 && <div className="stack16">
         <label className={'contact-import-drop' + (drag ? ' on' : '')} onDragOver={e => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); read(e.dataTransfer.files?.[0]) }}>
@@ -49,7 +49,7 @@ export default function ImportContacts({ onClose, onDone }) {
           <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" onChange={e => { read(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         {err && <p className="small turn-on-blocked row gap6" role="alert"><Icon name="info" />{err}</p>}
-        <p className="small muted">Each row is 1 person. A row needs a name or an email. People already in Contacts (same email) are skipped, never doubled.</p>
+        <p className="small muted">Each row is 1 person. A row needs a name or an email. People already in People (same email) are skipped, never doubled.</p>
       </div>}
       {step === 2 && cells && <div className="stack16">
         <p className="small"><b>{file}</b> · {fmt(cells.length - 1)} rows. Raya matched the columns it recognised. Change any that are wrong.</p>
@@ -65,13 +65,13 @@ export default function ImportContacts({ onClose, onDone }) {
       </div>}
       {step === 3 && plan && <div className="stack16">
         <div className="contact-import-summary">
-          <div><b>{fmt(plan.add.length)}</b><small>New contacts</small></div>
-          <div><b>{fmt(plan.dupes.length)}</b><small>Already in Contacts, skipped</small></div>
+          <div><b>{fmt(plan.add.length)}</b><small>New people</small></div>
+          <div><b>{fmt(plan.dupes.length)}</b><small>Already in People, skipped</small></div>
           <div className={plan.bad.length ? 'warn' : ''}><b>{fmt(plan.bad.length)}</b><small>Cannot import</small></div>
         </div>
-        {plan.add.length > 0 && <p className="small">{fmt(plan.add.filter(p => p.accountId).length)} matched to an account you have. The rest come in without an account for now.</p>}
+        {plan.add.length > 0 && <p className="small">{fmt(plan.add.filter(p => p.accountId).length)} matched to a company you have. The rest come in without a company for now.</p>}
         {plan.bad.length > 0 && <p className="small row gap8 wrap"><span className="grow min-width-0">{[...new Set(plan.bad.map(b => b.why))].join('. ')}.</span><button className="btn sm" onClick={() => download(file.replace(/\.csv$/i, '') + '-not-imported.csv', errorCsv(plan.header, plan.bad))}><Icon name="down" />Rows to fix</button></p>}
-        <p className="small muted">Imported contacts start with no fit score and an unverified email. Raya checks emails before anything is sent.</p>
+        <p className="small muted">Imported people start with no fit score and an unverified email. Raya checks emails before anything is sent.</p>
       </div>}
     </Modal>
   )

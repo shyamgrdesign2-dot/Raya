@@ -5,6 +5,7 @@
    Before a run you see the cost and exactly what it will read. Every line of a result cites an email or meeting. Field changes a skill
    finds are suggestions for Approvals with the verbatim quote, never written to the record. Built-in skills are read-only: duplicate to edit.
    All results and numbers here are Demo data, built from the same seed quotes as crm.js. */
+import { ENTITY_ICON } from '../ontology'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
@@ -244,8 +245,8 @@ function ChangeIt({ sk }) {
    recognition over recall (phrases to ask for it in chat, 1 click away); progressive disclosure (How it works, Activity and the file
    are tabs, the side holds only the 1 thing to do: Try it); safety in 1 place (what it reads, what it never does, what it costs).
    Hero: icon, name, 1 line, then facts as plain text. Side: Try it, then Change it (your skills) or Make a copy (skills from Raya). */
-const GROUP_ICON = { deals: 'opps', meetings: 'meet', accounts: 'accounts', writing: 'compose' }
-const READ_ICON = { emails: 'mail', meetings: 'meet', knowledge: 'vault', people: 'people', companies: 'accounts', deals: 'opps' }
+const GROUP_ICON = { deals: ENTITY_ICON.deal, meetings: ENTITY_ICON.meeting, accounts: ENTITY_ICON.company, writing: 'compose' }
+const READ_ICON = { emails: ENTITY_ICON.email, meetings: ENTITY_ICON.meeting, knowledge: ENTITY_ICON.knowledge, people: ENTITY_ICON.person, companies: ENTITY_ICON.company, deals: ENTITY_ICON.deal }
 const byWords = by => /^Raya in chat$/.test(by) ? 'Raya, from a chat' : by
 
 // Phrases a seller might type that pick this skill: its name on a real record, and its own 'Use it ...' moment.

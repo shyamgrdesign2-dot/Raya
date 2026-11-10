@@ -28,6 +28,7 @@ import { busyTitle, freeSlots, isFree, meetingRows, nextWeek } from './calendar'
 import { agentReply } from './agentChat'
 import { LINK_MS, methodLabel, safeNext, defaultPrefs, inQuietHours, isReminderAsk, newReminder, newSession, nudgeChannel, parseReminder, prefsOf, dueLabel } from './account'
 import { boothLeadsOf, eventInAsk, eventsOf, inviteList, isFollowupAsk, rankLeads } from './data/events'
+import { stageGate } from './data/crmViews'
 import { memId, sourcesOfApp } from './memory'
 import { mask } from './safety'
 import { chatTriageDrafts, draftFor, inboxThreads, isSendWord, isTriageAsk, triageDraft } from './inbox'
@@ -51,7 +52,7 @@ import { recordFor, runSkill } from './skillRun'
 import { openedOf } from './cycle'
 // Loops (22 Oct 2026): a chat that repeats its request on a schedule, like a Codex task.
 import { changesSince, finished, loopWords, nextRun, parseLoopAsk, whenWords } from './loop'
-import { changedSince, crmOf, decide as crmDecide, fieldOf as crmField, getPath as crmGet, recordOf as crmRecord, seedSuggestions, withEdit as crmWithEdit } from './crm'
+import { changedSince, crmOf, decide as crmDecide, fieldOf as crmField, getPath as crmGet, recordOf as crmRecord, seedSuggestions, withEdit as crmWithEdit, withLog as crmWithLog } from './crm'
 import { allowed as channelAllows } from './channels'
 import { DEFAULT_STEPS as JOURNEY_STEPS, ensurePlays, hasRhythm, newJourney, afterEnroll as journeyAfterEnroll, endRun as journeyEnd, journeyById, openRun as journeyOpenRun, seedJourneys, seedRuns as seedJourneyRuns, startRuns, taskDone as journeyTaskDone, tick as journeyTick } from './journey'
 import { currencyOf, setCurrency } from './locale'
@@ -84,8 +85,8 @@ const SEED_AGENTS = [
   { id: AGENT_IDS.ny, seed: 'a-ny', needs: ['email'], kind: 'outbound', ownerId: ME, visibility: 'private', name: 'NY AI Startup CTOs', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s1, sendMode: 'followups', clean: 2, seeded: true, createdAt: daysAgo(30), tuning: NY_TUNING, counts: { prospects: 48, sent: 112, replies: 9, meetings: 3 }, brief: { target: 'CTOs and co-founder CTOs of AI startups in New York', goal: 'Book a 30 minute discovery call', positioning: 'Clean pipeline data so your AI acts on the right leads' } },
   { id: AGENT_IDS.inbound, seed: 'a-inbound', needs: ['email'], kind: 'inbound', ownerId: SHARED_OWNER_ID, visibility: 'shared', name: 'Demo request responder', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s3, seeded: true, createdAt: daysAgo(33), counts: { prospects: 131, sent: 131, replies: 64, meetings: 22 }, brief: { target: 'Every inbound demo request', goal: 'Qualify and book within 5 minutes', positioning: 'Speed to lead' } },
   // Names, "On Home" badges and Active status captured from the Agents > Custom screenshot.
-  { id: AGENT_IDS.org, seed: 'a-org', needs: ['crm'], kind: 'custom', name: 'Update Org Chart', status: 'running', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 8:00', createdAt: daysAgo(41), prompt: 'Every Monday, update the org chart for my top accounts from new hires and role changes.', counts: { runs: 6 }, tools: DEFAULT_TOOLS },
-  { id: AGENT_IDS.rsvp, seed: 'a-rsvp', needs: [], kind: 'custom', name: 'CRO Summit RSVP Form Intake', status: 'running', ownerId: ME, visibility: 'private', schedule: 'When a form is submitted', createdAt: daysAgo(38), prompt: 'When someone RSVPs to the CRO Summit, match them to an account and alert the owner.', counts: { runs: 41 }, tools: DEFAULT_TOOLS },
+  { id: AGENT_IDS.org, seed: 'a-org', needs: ['crm'], kind: 'custom', name: 'Update Org Chart', status: 'running', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 8:00', createdAt: daysAgo(41), prompt: 'Every Monday, update the org chart for my top companies from new hires and role changes.', counts: { runs: 6 }, tools: DEFAULT_TOOLS },
+  { id: AGENT_IDS.rsvp, seed: 'a-rsvp', needs: [], kind: 'custom', name: 'CRO Summit RSVP Form Intake', status: 'running', ownerId: ME, visibility: 'private', schedule: 'When a form is submitted', createdAt: daysAgo(38), prompt: 'When someone RSVPs to the CRO Summit, match them to a company and alert the owner.', counts: { runs: 41 }, tools: DEFAULT_TOOLS },
   { id: AGENT_IDS.deal, seed: 'a-deal', needs: ['crm'], kind: 'custom', name: 'Deal Update', status: 'running', ownerId: ME, visibility: 'private', onHome: true, schedule: 'Every day at 7:00', createdAt: daysAgo(35), prompt: 'Every morning, summarize what changed on my open deals.', counts: { runs: 23 }, tools: DEFAULT_TOOLS },
   { id: AGENT_IDS.upsell, seed: 'a-upsell', needs: ['crm'], kind: 'custom', name: 'Upsell Opportunity Demo Report', status: 'running', ownerId: SHARED_OWNER_ID, visibility: 'shared', onHome: true, schedule: 'Every Friday at 16:00', createdAt: daysAgo(31), prompt: 'Every Friday, find customers with upsell potential and generate an HTML interactive report.', counts: { runs: 4 }, tools: DEFAULT_TOOLS },
   { id: AGENT_IDS.forecast, seed: 'a-forecast', needs: ['crm', 'chat'], templateId: 'forecast', kind: 'custom', name: 'Weekly Forecast', status: 'paused', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 9:00', createdAt: daysAgo(42), prompt: 'Every Monday at 9am, generate a weekly sales forecast and send it via Slack.', counts: { runs: 5 }, tools: DEFAULT_TOOLS },
@@ -319,7 +320,7 @@ function reanchor(s) {
 
 /* ---------- Migration from the older build's blob (schema 1) ---------- */
 // Legacy values, matched only to replace them.
-const LEGACY_PITCH = 'Rox gives each rep an agent that preps accounts, drafts outreach and keeps the CRM current.'
+const LEGACY_PITCH = 'Rox gives each rep an agent that preps companies, drafts outreach and keeps the CRM current.'
 const LEGACY_EMAIL = 'ben@rox.com'
 // Generated text (assistant replies, run outputs, notes Raya wrote) names the product as Raya. User-typed text is never rewritten.
 const asRaya = t => typeof t === 'string' ? t.replace(/\bRox\b/g, 'Raya') : t
@@ -1040,7 +1041,9 @@ function core(s, a) {
     case 'oppCreate': {
       const t = now(), o = a.opp, me = s.user.Id
       const created = newChange({ whatId: o.Id, ownerId: me, field: 'created', text: `Created at ${o.StageName}`, change: { type: 'created', to: o.StageName }, at: t })
-      return { ...s, opps: [{ OwnerId: me, Description: '', NextStep: '', ...o, ...stageFlags(o.StageName), LastStageChangeDate: t, contactRoles: [], activity: [created], raya: { risks: [] } }, ...s.opps] }
+      // A deal made from a lead (Convert) or a form keeps what it brings: its contact roles, owner and raya fields (10 Nov 2026, P0-1).
+      return { ...s, opps: [{ Description: '', NextStep: '', ...o, OwnerId: o.OwnerId || me, ...stageFlags(o.StageName), LastStageChangeDate: t, contactRoles: o.contactRoles || [],
+        activity: [created, ...(o.activity || [])], raya: { risks: [], ...(o.raya || {}) } }, ...s.opps] }
     }
     /* { id, patch, log?: { text } }. patch uses Salesforce field names (StageName, Amount, CloseDate, OwnerId, NextStep, Description),
        contactRoles, or raya (merged into the deal's raya, never replacing it). A StageName change sets IsClosed and IsWon, and a
@@ -1082,10 +1085,15 @@ function core(s, a) {
     /* Agentic CRM (crm.js, Proposed 22 Oct 2026). crmEdit { object, id, field, value, by?, source? }: 1 field on 1 record, logged as a
        Change. A deal edit also goes through oppUpdate, so Opportunities, the brief and Review see it. crmApprove { id, value? } writes a
        suggestion (value = the user's edit of it), crmSkip drops it, crmRestore brings a skipped one back. */
+    // crmLog { object, id, field?, from?, to?, by?, source?, text?, icon? } (9 Nov 2026): a write that changed something outside crmEdit
+    // (Records store, tags, a draft, an event form) leaves its Change here, so every write is on the record's Activity. Writes nothing else.
+    case 'crmLog': return crmWithLog(s, a)
     case 'crmEdit': {
       const f = crmField(a.object, a.field)
       if (!f) return s
       const n = crmWithEdit(s, a)
+      // An event's value lands on the event itself (state.events), like a deal's lands on the deal: 1 source for the Events page.
+      if (n !== s && a.object === 'event') return { ...n, events: eventsOf(n).map(e => e.id === a.id ? { ...e, [a.field]: a.value } : e) }
       if (n === s || a.object !== 'deal') return n
       return core(n, { type: 'oppUpdate', id: a.id, patch: { [a.field]: a.value }, log: { text: `${f.label} changed by ${a.edited ? 'you, editing Raya\'s suggestion' : a.by === 'raya' ? 'Raya, approved by you' : 'you'}.${a.source?.from ? ` Source: ${a.source.kind} from ${a.source.from}.` : ''}` } })
     }
@@ -1097,6 +1105,9 @@ function core(s, a) {
       if (!channelAllows('approve', a.channel)) return ev(s, 'channel_required', { action: 'approve', channel: a.channel, field: x.field })
       if (!a.force && (x.conflict || changedSince(s, x.object, x.recordId, x.field, x.at || x.source?.at))) return ev(s, 'precondition_failed', { field: x.field })
       const v = a.value ?? x.value
+      // 1 gate for every stage move (10 Nov 2026, UX research P0-2): an approval that moves a deal into a stage with empty entry fields,
+      // or to Closed Lost, is refused unless it came through the gate form (a.gated). Nothing is written; the suggestion stays pending.
+      if (x.object === 'deal' && x.field === 'StageName' && !a.gated && stageGate(crmRecord(s, 'deal', x.recordId) || {}, v)) return ev(s, 'stage_gate_required', { field: x.field, stage: v })
       // 9 Nov 2026 (happy-flow test): keep the value it replaced, so Undo puts it back in 1 click; an edited value is credited to you.
       const prevValue = crmGet(crmRecord(s, x.object, x.recordId) || {}, x.field) ?? null
       const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: v, by: 'raya', edited: v !== x.value, source: { ...x.source, quote: x.quote } })
@@ -1212,6 +1223,7 @@ function core(s, a) {
       if (!channelAllows('approve', a.channel)) return ev(s, 'channel_required', { action: 'approve', channel: a.channel, field: u.field })
       if (!a.force && u.field !== 'Role' && changedSince(s, 'deal', o.Id, u.field, u.createdAt || u.evidenceAt)) return ev(s, 'precondition_failed', { field: u.field })
       const v = a.value ?? u.value, edited = v !== u.value
+      if (u.field === 'StageName' && !a.gated && stageGate(o, v)) return ev(s, 'stage_gate_required', { field: u.field, stage: v }) // P0-2, as crmApprove
       const roles = o.contactRoles || []
       const patch = u.field === 'StageName' ? { StageName: v } : u.field === 'CloseDate' ? { CloseDate: v }
         : { contactRoles: roles.some(r => r.ContactId === u.whoId) ? roles.map(r => r.ContactId === u.whoId ? withRole(r, v) : r) : [...roles, newContactRole(o.Id, u.whoId, v)] }
@@ -1653,7 +1665,7 @@ export function StoreProvider({ children }) {
     if (isSegmentAsk(text)) {
       const query = segmentQueryOf(text)
       if (!query) { say({ text: 'Who should the segment hold? For example: CROs at fintech companies, not contacted yet.' }); return true }
-      say({ kind: 'segmentProposal', query, text: 'Here is who matches. Check it, then save it to Contacts.' })
+      say({ kind: 'segmentProposal', query, text: 'Here is who matches. Check it, then save it to People.' })
       track('segment_proposed', {})
       return true
     }
@@ -1662,7 +1674,7 @@ export function StoreProvider({ children }) {
       const goal = journeyGoalOf(text)
       if (!goal) { say({ text: 'What should the journey achieve? For example: book demos with new CROs at Series B companies.' }); return true }
       const p = proposeJourney(s, goal)
-      say({ kind: 'journeyProposal', proposal: p, text: p.accountIds.length ? `Here is a journey for that. ${p.accountIds.length === 1 ? '1 account fits' : p.accountIds.length + ' accounts fit'}. Check it, then start it.` : 'No account fits that yet. You can still create the journey and add accounts later.' })
+      say({ kind: 'journeyProposal', proposal: p, text: p.accountIds.length ? `Here is a journey for that. ${p.accountIds.length === 1 ? '1 company fits' : p.accountIds.length + ' accounts fit'}. Check it, then start it.` : 'No company fits that yet. You can still create the journey and add companies later.' })
       track('journey_proposed', { template: p.template, n: p.accountIds.length })
       return true
     }
@@ -1814,9 +1826,9 @@ export function StoreProvider({ children }) {
       const list = today.map(x => `${x.title} at ${hm(x.at)}`).join('; ')
       const lead = n ? `You have ${n} ${n === 1 ? 'meeting' : 'meetings'} today: ${list}.` : 'You have no meetings today.'
       return say({ text: next ? `${lead} Next: ${next.title}${isToday(next.at) ? ` at ${hm(next.at)}` : ''}. Its brief has who is coming, what changed and what to ask.` : lead,
-        link: next ? { label: 'Open brief', to: '/meetings/' + next.id } : { label: 'Open Meetings', to: '/meetings' } })
+        link: next ? { label: 'Open brief', to: '/meetings/' + next.id } : { label: 'Open Meetings', to: '/accounts?tab=meetings' } })
     }
-    if (m.enrich) return say({ text: 'I can answer that for every account.', link: { label: 'Add a column', to: '/accounts?ask=' + encodeURIComponent(text) } })
+    if (m.enrich) return say({ text: 'I can answer that for every company.', link: { label: 'Add a column', to: '/accounts?ask=' + encodeURIComponent(text) } })
     if (m.outbound) return say(OUTBOUND_REPLY(text))
     return say(AGENT_REPLY(text))
   }
@@ -1972,8 +1984,8 @@ export function StoreProvider({ children }) {
     if (fresh.length) dispatch({ type: 'journeyStart', journeyId, accountIds: fresh, from: 'Added by you', people: Object.fromEntries(fresh.map(a => [a, byAcct[a]])) })
     const more = running.flatMap(a => byAcct[a])
     const r = more.length && j.sequenceId ? enrollIn(j.sequenceId, more) : null
-    const parts = [fresh.length && `${fresh.length === 1 ? '1 account starts' : fresh.length + ' accounts start'} ${j.name}. Step 1 waits in Review.`,
-      r && r.text, none.length && `${none.length === 1 ? '1 person has' : none.length + ' people have'} no account on file, so I left them out.`].filter(Boolean)
+    const parts = [fresh.length && `${fresh.length === 1 ? '1 company starts' : fresh.length + ' accounts start'} ${j.name}. Step 1 waits in Review.`,
+      r && r.text, none.length && `${none.length === 1 ? '1 person has' : none.length + ' people have'} no company on file, so I left them out.`].filter(Boolean)
     return { text: parts.join(' ') || 'Nobody new to add.', n: fresh.length + (r?.n || 0) }
   }
 

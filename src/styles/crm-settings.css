@@ -90,3 +90,12 @@ section.crm-settings-banner { margin: 0 0 var(--s-1) }
 /* The pair's names get room first, so the buttons wrap below them on phones (8 Nov 2026, tests/modules/settings-auth.test.mjs). */
 @media (max-width: 640px) { .crm-settings-duplicate .crm-settings-duplicate-text { flex: 1 1 calc(100% - var(--s-10)) } }
 .crm-settings-chips { display: flex; flex-wrap: wrap; gap: var(--s-1) }
+
+/* Icon choice for a new object (9 Nov 2026): 32px buttons in a wrapping row; the chosen one reads as pressed. */
+.crm-settings-icons { display: flex; flex-wrap: wrap; gap: var(--s-1) }
+.crm-settings-icons .icon-button[aria-checked="true"] { background: var(--primary-bg); color: var(--primary-text-strong) }
+
+/* Change log (9 Nov 2026, the trace): who changed what in Settings, newest first. */
+.crm-settings-log-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.crm-settings-log-list li { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.crm-settings-log-list time { flex: none; font-size: var(--fs-caption) }

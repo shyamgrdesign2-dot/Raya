@@ -50,7 +50,7 @@ export function Guide() {
             <span className="setup-guide-next-key"><Icon name="checkCircle" />All set</span>
             <h2 id="gd-done-h">Raya is set up</h2>
             <p>Raya now reads your mail and meetings, keeps your records current, and asks before it changes anything.</p>
-            <div className="row gap8"><button className="btn primary lg" onClick={() => go('/today')}>Go to Today<Icon name="right" /></button></div>
+            <div className="row gap8"><button className="btn primary lg" onClick={() => go('/home')}>Go to Home<Icon name="right" /></button></div>
           </section>
         )}
 

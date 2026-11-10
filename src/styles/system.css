@@ -535,3 +535,11 @@ main .icon-button[aria-expanded="true"], main .icon-button[aria-pressed="true"],
 /* Disabled buttons look disabled (8 Nov 2026, found building docs/design-system.html): only the cursor changed, so a disabled Add or
    Create read as ready. docs/design-system.md section 4: Neutral 100 fill, Neutral 500 text, its own border. */
 .btn:disabled, .btn[aria-disabled="true"], .btn.primary:disabled, .btn.danger:disabled, .btn.danger.fill:disabled { background: var(--gray-100); color: var(--text-disabled); border-color: var(--gray-200); box-shadow: none }
+
+/* Card hover (9 Nov 2026, Mothi: "why border is 2px and heavy shadows?"). A hovered card darkened nothing and dropped a shadow-2 or
+   shadow-3 under its 1px edge, which read as a 2px border. Now every clickable card answers hover the same way: its 1px edge turns
+   --border-strong, with no shadow and no movement. Keyboard focus keeps its ring (rules with :focus-visible come later and win). */
+html :is(.mate-card, .tpl-card, .bcard, .explore-rec, .lead-card, .home-card, .automation-idea, .files-card, .plays-card,
+  .skill-cards .skill-card, .spec-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):hover:not(:focus-visible) {
+  border-color: var(--border-strong); box-shadow: none; transform: none }
+html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }

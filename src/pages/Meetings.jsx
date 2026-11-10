@@ -72,10 +72,11 @@ function MeetingList({ inHub }) {
   const p = next?.prep
   return (
     <>
-      <div className="page-hero row gap8">{/* In Accounts (inHub) the page h1 is "Accounts" and the tab says Meetings: 1 h1 per page (8 Nov 2026). */}{inHub ? <span className="grow" /> : <h1 className="grow">Meetings</h1>}
-        <Segmented label="Which meetings" value={all ? 'all' : 'external'} onChange={v => setAll(v === 'all')}
+      {/* In Accounts (inHub) the page h1 is "Accounts" and the tab says Meetings: 1 h1 per page (8 Nov 2026). 9 Nov 2026: the filter sits
+          in a slim bar at the left, like Table/Board on the other lists, not alone on an empty title row. */}
+      {(() => { const seg = <Segmented label="Which meetings" value={all ? 'all' : 'external'} onChange={v => setAll(v === 'all')}
           opts={[{ id: 'external', label: 'External only' }, { id: 'all', label: 'All', count: hidden > 0 ? MEETINGS.length : null }]} />
-      </div>
+        return inHub ? <div className="meeting-list-bar">{seg}</div> : <div className="page-hero row gap8"><h1 className="grow">Meetings</h1>{seg}</div> })()}
       <div className="crm-body meeting-body meeting-list">
         {next && <section className="meeting-list-next" aria-labelledby="ml-next-h">
           <div className="meeting-list-next-main">
@@ -104,7 +105,7 @@ function MeetingList({ inHub }) {
             <div className="crm-list meeting-list-card">{rows.map(m => (
               <button key={m.id} className="crm-row meeting-list-row" onClick={() => go('/meetings/' + m.id)}>
                 <span className="meeting-list-time"><b>{isToday(m.at) ? fmtClock(m.at) : fmtShortDay(m.at)}</b>{!isToday(m.at) && <span>{fmtClock(m.at)}</span>}</span>
-                <span className="meeting-list-what min-width-0"><span className="meeting-list-title-row"><b className="meeting-list-title truncate">{m.title}</b><Status m={m} state={state} u={u} /></span><span className="meeting-list-company">{m.company}{!m.external && ' · internal'}</span></span>
+                <span className="meeting-list-what min-width-0"><span className="meeting-list-title-row"><b className="meeting-list-title truncate">{m.title}</b><Status m={m} state={state} u={u} /></span><span className="meeting-list-company">{m.company}{!m.external && m.company !== 'Internal' && ' · internal'}</span></span>
                 <Faces people={m.attendees} />
                 <span className="meeting-list-rec" title={RECORDER_LABEL[recorderOf(m, u)]}><Icon name={recorderOf(m, u) === 'will' || recorderOf(m, u) === 'recorded' ? 'record' : 'lock'} /><span>{RECORDER_LABEL[recorderOf(m, u)]}</span></span>
                 <Icon name="right" className="meeting-list-go" />
@@ -125,7 +126,7 @@ function Head({ m }) {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/meetings')}>Meetings</button><Icon name="chev" /><span aria-current="page">{m.title}</span></nav>
+        <nav className="crm-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="chev" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="chev" /><span aria-current="page">{m.title}</span></nav>
       </div>
       <div className="meeting-head">
         <h1 className="record-page-title">{m.title}</h1>
@@ -190,7 +191,7 @@ function Prep({ m }) {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/meetings')}>Meetings</button><Icon name="right" /><span aria-current="page">{m.title}</span></nav>
+        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="right" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="right" /><span aria-current="page">{m.title}</span></nav>
       </div>
       <div className="meeting-prep">
         <header className="meeting-prep-head">
@@ -395,7 +396,7 @@ export function Meetings({ id, inHub }) {
   useQueueSuggestions()
   const m = id ? meetingOf(id) : null
   if (!id) return <MeetingList inHub={inHub} />
-  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/meetings')}>Back to Meetings</button></p></div>
+  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Back to Meetings</button></p></div>
   return (
     <div className="meeting-page">
       {!isPast(m) ? <Prep m={m} /> : <><Head m={m} />{m.transcript ? <Recap m={m} /> : <Unrecorded m={m} />}</>}

@@ -421,7 +421,7 @@ function Decided({ status }) {
 const KIND_ICON = { draft: 'mail', run: 'send', update: 'record' }
 const FIRST = { k: 'item', label: 'Item', icon: 'inbox', w: 300, sort: r => r.item, cell: r => <span className="row gap8 min-width-0"><Icon name={KIND_ICON[r.kind]} className="faint" /><b className="truncate">{r.item}</b></span> }
 const COLS = [
-  { k: 'account', label: 'Account', icon: 'accounts', w: 170, sort: r => r.account, cell: r => <span className="truncate">{r.account}</span> },
+  { k: 'account', label: 'Company', icon: 'building', w: 170, sort: r => r.account, cell: r => <span className="truncate">{r.account}</span> },
   { k: 'detail', label: 'Detail', icon: 'notes', w: 280, sort: r => r.detail, cell: r => <span className="truncate muted">{r.detail}</span> },
   { k: 'from', label: 'From', icon: 'agents', w: 180, sort: r => r.from, cell: r => <span className="truncate">{r.from}</span> },
   { k: 'when', label: 'When', icon: 'clock', w: 130, sort: r => r.at, csv: r => rel(r.at), cell: r => <span className="muted">{rel(r.at)}</span> },

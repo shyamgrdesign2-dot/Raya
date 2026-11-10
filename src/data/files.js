@@ -47,7 +47,7 @@ const SEED = () => {
     ] } },
     { id: fid(2), type: 'sheet', title: 'Open pipeline tracker', by: 'Forecast Analyst', createdAt: daysAgo(2, 9), preview: {
       head: ['Deal', 'Stage', 'Amount'], rows: OPPORTUNITIES.slice(0, 6).map(o => [o.Name, o.StageName, usd(o.Amount)]) } },
-    { id: fid(3), type: 'doc', title: 'Northstar Bio account brief', whatId: A.northstar, by: 'Deal Manager', createdAt: daysAgo(4, 15), preview: { sections: [
+    { id: fid(3), type: 'doc', title: 'Northstar Bio company brief', whatId: A.northstar, by: 'Deal Manager', createdAt: daysAgo(4, 15), preview: { sections: [
       { h: 'Who they are', p: `${north.Name}: ${north.Industry.toLowerCase()}, ${north.NumberOfEmployees} people. Last funding: ${north.raya.lastFunding}.` },
       { h: 'Why now', p: `${north.raya.cro.replace(/^Yes, h/, 'H')}.` },
       { h: 'Fit', p: `ICP fit score ${north.raya.fitScore}. Data warehouse: ${north.raya.warehouse}.` },

@@ -68,7 +68,7 @@ for (const r of routes) {
     const m = document.querySelector('main')?.getBoundingClientRect()
     // 1 body width: outside Home and chats, no page block wider than 300px sits centred with a wider inset than the margin.
     out.centred = []
-    if (!/^#\/(home|today|chat|team|team-thread)(\/|$|\?)/.test(location.hash)) for (const el of document.querySelectorAll('main > *, main > * > *, main > * > * > *')) {
+    if (!/^#\/(home|today|chats?|team|team-thread)(\/|$|\?)/.test(location.hash)) for (const el of document.querySelectorAll('main > *, main > * > *, main > * > * > *')) {
       if (!el.checkVisibility() || el.matches('.empty, .empty *') || el.closest('[role=dialog]') || /absolute|fixed/.test(getComputedStyle(el).position)) continue
       // A cell of a grid is placed by its grid, not centred on the page: the grid itself is what must fill the width.
       if (el.parentElement && /grid/.test(getComputedStyle(el.parentElement).display)) continue

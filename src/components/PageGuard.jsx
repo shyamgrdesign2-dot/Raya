@@ -1,4 +1,4 @@
-import { Component } from 'react'
+import { Component, useEffect, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
 import '../styles/page-guard.css'
@@ -35,20 +35,55 @@ export function NotFound({ onSearch }) {
       <h1>Page not found</h1>
       <p>This link may be old or mistyped. Search for what you need, or go back to Today.</p>
       <div className="row gap8">
-        <button className="btn primary" onClick={() => go('/today')}>Back to Today</button>
+        <button className="btn primary" onClick={() => go('/home')}>Back to Home</button>
         <button className="btn" onClick={onSearch}>Search</button>
       </div>
     </div>
   )
 }
 
-/* While a page's code loads (the first visit to it), a quiet outline of a list page: a title bar and 6 rows.
-   It fades in after 200ms, so a fast load never flashes it. Screen readers hear "Loading". */
-export function PageSkeleton() {
+/* Route loading, after Peerlist (10 Nov 2026, Mothi: "copy fake loader, fake skeleton from peerlist"). Peerlist runs a 2px green
+   bar across the top on every page change and holds pulsing skeletons until the page's data lands. Raya's data is already in the
+   browser, so both are timed: the bar runs on every path change, and a move to another section (first path part) holds the skeleton
+   for HOLD_MS. Only after a click or key press, so a redirect, a pasted link or Back never waits. Reduced motion: no bar, no hold. */
+const HOLD_MS = 400, DONE_MS = 250, INPUT_MS = 1000
+let lastInput = -INPUT_MS
+if (typeof window !== 'undefined') for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => { lastInput = performance.now() }, true)
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// phase: 'run' while the bar trickles, 'done' while it fills and fades, null at rest. held: show the skeleton instead of the page.
+export function useRouteLoad(path, section) {
+  const [shown, setShown] = useState({ path, section }), [phase, setPhase] = useState(null)
+  const byHand = performance.now() - lastInput < INPUT_MS && !calm()
+  useEffect(() => {
+    if (shown.path === path) { setPhase(null); return }
+    if (!byHand) { setShown({ path, section }); setPhase(null); return }
+    setPhase('run')
+    const land = setTimeout(() => { setShown({ path, section }); setPhase('done') }, HOLD_MS)
+    const rest = setTimeout(() => setPhase(null), HOLD_MS + DONE_MS)
+    return () => { clearTimeout(land); clearTimeout(rest) }
+  }, [path, section])
+  return { phase, held: byHand && shown.path !== path && shown.section !== section }
+}
+
+export function RouteProgress({ phase }) {
+  if (!phase) return null
+  return <div className={'route-progress' + (phase === 'done' ? ' is-done' : '')} aria-hidden="true"><span className="route-progress-bar" /></div>
+}
+
+// Never settles: rendered inside the page's Suspense while a route is held, so the same skeleton covers the hold and the code load.
+const never = new Promise(() => {})
+export function RouteHold() { throw never }
+
+/* While a page loads (its code on the first visit, or a held move to another section), Peerlist's outline: a title bar, then 3 blocks
+   of a 40px circle and 5 pulsing lines. On a code load it fades in after 200ms, so a fast load never flashes it; on a held move it
+   shows at once. Screen readers hear "Loading". */
+export function PageSkeleton({ held }) {
+  const [instant] = useState(!!held)
   return (
-    <div className="page-skeleton" aria-busy="true" aria-label="Loading">
+    <div className={'page-skeleton' + (instant ? ' is-instant' : '')} aria-busy="true" aria-label="Loading">
       <div className="page-skeleton-hero"><span className="sk sk-title" /><span className="grow" /><span className="sk sk-btn" /></div>
-      <div className="page-skeleton-rows">{[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="page-skeleton-row"><span className="sk sk-box" /><span className="sk sk-line" /><span className="sk sk-meta" /></div>)}</div>
+      <div className="page-skeleton-blocks">{[1, 2, 3].map(i => <div key={i} className="page-skeleton-block"><span className="sk sk-avatar" /><div className="page-skeleton-lines"><span className="sk sk-name" />{[1, 2, 3, 4].map(n => <span key={n} className="sk sk-line" />)}</div></div>)}</div>
     </div>
   )
 }

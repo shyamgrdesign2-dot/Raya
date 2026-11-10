@@ -31,7 +31,7 @@ function SourceMark({ state, src, size = 20 }) {
    Settings > Profile. ?tab= picks a tab (Docs first), ?f= opens a file. Old #/vault, #/files and #/autofill links land here (App.jsx). */
 const KB_TABS = [
   { id: 'docs', label: 'Docs', lead: 'Raya answers from these docs and cites the page: in chat, RFPs and sequences.' },
-  { id: 'made', label: 'Made by Raya', lead: 'Decks, pages, docs and sheets to share or use in chat. Emails live in Review and on each account.' },
+  { id: 'made', label: 'Made by Raya', lead: 'Decks, pages, docs and sheets to share or use in chat. Emails live in Review and on each company.' },
 ]
 export function Vault({ query = {} }) {
   const { go } = useStore()

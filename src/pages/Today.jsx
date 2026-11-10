@@ -1,28 +1,26 @@
 import { useState } from 'react'
 import { atRisk, display, fieldOf, openTasks } from '../crm'
 import { meetingRows } from '../calendar'
-import { holdsNeed } from '../connect'
-import { opportunityById } from '../model'
+import { holdsNeed, onRecord } from '../connect'
+import { priorities } from '../brief'
 import { fmtClock, fmtDate, isToday, now, ymd } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Composer, Select, Tabs, Toggle } from '../components/ui'
-import { mentionList } from '../mentions'
+import { Select, Toggle } from '../components/ui'
 import { recordPath, updatesOf } from '../components/Suggestion'
 import { openApprovals } from '../components/ReviewTable'
-import Face from '../components/Face'
-import { TEAMMATE } from '../teammates'
 import '../styles/crm.css'
 import '../styles/your-day.css'
 
-/* Today, as "Your day" (25 Oct 2026, roadmap 13 and 22, after Clarify's Home; docs/clarify-ux-by-roadmap.md M2).
-   1 reading column: the date, "Your day", 1 line with today's counts, a composer that opens Ask Raya beside the page, then cards:
-   approvals waiting (Raya's own, Clarify has none), Meetings with a Record switch each, Tasks with Add, then Closing this month.
-   #/today?tab=tasks keeps every open task grouped by due date. Recording is simulated: the switch is kept in state.recordSkip. */
-export function Today({ tab = 'today' }) {
+/* Your day (25 Oct 2026, after Clarify's Home), on Home since 9 Nov 2026 (docs/ia-home-2026-11-09.md): 1 summary line, approvals
+   waiting, priorities from the morning brief, Meetings with a Record switch each, Tasks with Add, then Closing in 30 days.
+   #/tasks keeps every open task grouped by due date. Recording is simulated: the switch is kept in state.recordSkip. */
+/* Your day, on Home (9 Nov 2026, docs/ia-home-2026-11-09.md). Home is the 1 daily page: the ask box, then this. 1 summary line, approvals
+   waiting, the top 3 priorities with their next step, meetings, tasks and deals closing soon. Today and its tab are gone: #/today goes
+   to Home and #/today?tab=tasks to #/tasks (App.jsx). The morning brief stays the document you read, send and export (#/brief). */
+export function YourDay() {
   const { state } = useStore()
   const tasks = openTasks(state)
-  if (tab === 'tasks') return <AllTasks tasks={tasks} />
   // Only meetings Raya can know about (9 Nov 2026, same rule as the sidebar card): a calendar on record, or one an agent booked.
   const cal = holdsNeed(state, 'calendar')
   const meetings = meetingRows(state).filter(m => isToday(m.at) && (cal || m.kind === 'booking')).sort((a, b) => a.at.localeCompare(b.at))
@@ -30,36 +28,43 @@ export function Today({ tab = 'today' }) {
   const today = ymd(now())
   const late = tasks.filter(t => t.ActivityDate && t.ActivityDate < today), due = tasks.filter(t => t.ActivityDate === today)
   const shown = [...late, ...due, ...tasks.filter(t => !late.includes(t) && !due.includes(t))].slice(0, 5)
-  const hour = new Date().getHours(), hello = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening'
   const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
   // The day in 1 line, without zeros (7 Nov 2026): "No meetings or tasks due today." reads better than "0 meetings and 0 tasks".
   const todayLine = meetings.length || due.length
     ? `You have ${[meetings.length && n(meetings.length, 'meeting'), due.length && n(due.length, 'task')].filter(Boolean).join(' and ')} due today.`
     : 'No meetings or tasks due today.'
   return (
-    <div className="scroll your-day">
-      <div className="your-day-col">
-        <p className="your-day-date">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1>Your day</h1>
-        <p className="your-day-hello"><Face teammate={TEAMMATE.vad} size={24} dot={false} />{hello}, {(state.user.Name || '').split(' ')[0]}. {todayLine}{late.length ? ` ${late.length} overdue.` : ''}</p>
-        <AskHere />
-        {waiting > 0 && <section className="up-next-sec your-day-card" aria-label="Waiting for your approval">
-          <button className="crm-row your-day-approve" onClick={openApprovals}><Icon name="spark" /><span className="grow">{waiting} {waiting === 1 ? 'change or draft waits' : 'changes and drafts wait'} for your approval</span><span className="btn sm">Review</span></button>
-        </section>}
-        <Card id="Meetings today" icon="calendar" tone="meet" title="Meetings" to="/accounts?tab=meetings">
-          {!meetings.length ? <p className="your-day-empty">No meetings today.</p> : meetings.map(m => <MeetingRow key={m.id} m={m} />)}
-        </Card>
-        <TasksCard shown={shown} late={late.length} total={tasks.length} />
-        <Closing />
-      </div>
+    <div className="your-day your-day-home">
+      <p className="your-day-hello">{todayLine}{late.length ? ` ${late.length} overdue.` : ''}{waiting ? ` ${waiting} ${waiting === 1 ? 'waits' : 'wait'} for your approval.` : ''}</p>
+      {waiting > 0 && <section className="up-next-sec your-day-card" aria-label="Waiting for your approval">
+        <button className="crm-row your-day-approve" onClick={openApprovals}><Icon name="spark" /><span className="grow">{waiting} {waiting === 1 ? 'change or draft waits' : 'changes and drafts wait'} for your approval</span><span className="btn sm">Review</span></button>
+      </section>}
+      <Priorities />
+      <Card id="Meetings today" icon="meet" tone="meet" title="Meetings" to="/accounts?tab=meetings">
+        {!meetings.length ? <p className="your-day-empty">No meetings today.</p> : meetings.map(m => <MeetingRow key={m.id} m={m} />)}
+      </Card>
+      <TasksCard shown={shown} late={late.length} total={tasks.length} />
+      <Closing />
     </div>
   )
 }
 
-// The composer: the ask opens in the panel beside the page (components/SideChat.jsx), so Today stays in view.
-function AskHere() {
-  const { state, send, command, dispatch } = useStore()
-  return <div className="your-day-ask"><Composer onSend={(t, o) => dispatch({ type: 'set', key: 'sideChat', value: send(t, undefined, undefined, o) })} onCommand={t => command(t)} placeholder="Ask, update or prepare anything" mentions={mentionList(state)} /></div>
+// The 3 open deals with the most revenue at stake, from the morning brief (brief.js), each with its next step. Opens the full brief.
+function Priorities() {
+  const { state, go } = useStore()
+  const list = onRecord(state, 'crm') ? priorities(state) : []
+  if (!list.length) return null
+  return (
+    <Card id="Priorities" icon="flag" tone="deal" title="Priorities" to="/brief" add={<button className="link-button" onClick={() => go('/brief')}>Full brief</button>}>
+      {list.map(({ o, stake, reason, action }, i) => (
+        <div key={o.Id} className="your-day-row your-day-priority">
+          <span className="your-day-rank" aria-hidden="true">{i + 1}</span>
+          <span className="grow min-width-0"><button className="your-day-title truncate" onClick={() => go(recordPath('deal', o.Id))}>{o.Name}</button>
+            <span className="your-day-meta block truncate" title={reason}>{action}</span></span>
+          <span className="your-day-amount" title={reason}>{display(fieldOf('deal', 'Amount'), Math.round(stake))} <small className="your-day-meta">at stake</small></span>
+        </div>))}
+    </Card>
+  )
 }
 
 function Card({ id, icon, tone, title, to, add, children }) {
@@ -79,7 +84,8 @@ function MeetingRow({ m }) {
   const { state, go, dispatch } = useStore()
   const end = Date.parse(m.at) + m.min * 60e3, past = end < Date.now(), live = Date.parse(m.at) <= Date.now() && !past
   const skip = state.recordSkip || {}, on = !skip[m.id]
-  const open = m.whatId && opportunityById(state, m.whatId) ? () => go(recordPath('deal', m.whatId)) : () => go('/meetings')
+  // A meeting opens its own brief (9 Nov 2026, docs/ia-home-2026-11-09.md), not the list or the deal.
+  const open = () => go('/meetings/' + m.id)
   return (
     <div className={'your-day-row' + (past ? ' past' : '') + (live ? ' live' : '')}>
       <span className="your-day-time">{fmtClock(m.at)} to {fmtClock(new Date(end).toISOString())}</span>
@@ -99,7 +105,7 @@ function TasksCard({ shown, late, total }) {
   const add = () => { if (!text.trim() || !deal) return; dispatch({ type: 'oppActivity', id: deal, item: { kind: 'task', text: text.trim(), due } }); setText(''); setAdding(false); notify('Task added.') }
   const today = ymd(now())
   return (
-    <Card id="Tasks" icon="task" tone="task" title="Tasks" to="/today?tab=tasks" add={<button className="icon-button" aria-label="Add a task" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" /></button>}>
+    <Card id="Tasks" icon="task" tone="task" title="Tasks" to="/tasks" add={<button className="icon-button" aria-label="Add a task" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" /></button>}>
       {adding && <div className="your-day-addtask">
         <input className="input grow" autoFocus aria-label="Task" placeholder="Send pricing to Acme" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
         <Select className="input select" aria-label="Deal" value={deal} onChange={e => setDeal(e.target.value)}><option value="">Pick a deal</option>{open.map(o => <option key={o.Id} value={o.Id}>{o.Name}</option>)}</Select>
@@ -113,8 +119,8 @@ function TasksCard({ shown, late, total }) {
           <span className="your-day-meta truncate">{t.deal.Name}</span>
           <span className={'your-day-due' + (t.ActivityDate && t.ActivityDate < today ? ' late' : '')}>{t.ActivityDate ? fmtDate(t.ActivityDate) : 'No date'}</span>
         </div>))}
-      {late > 0 && <button className="your-day-foot" onClick={() => go('/today?tab=tasks')}>See all {late} overdue {late === 1 ? 'task' : 'tasks'}<Icon name="right" /></button>}
-      {!late && total > shown.length && <button className="your-day-foot" onClick={() => go('/today?tab=tasks')}>See all {total} tasks<Icon name="right" /></button>}
+      {late > 0 && <button className="your-day-foot" onClick={() => go('/tasks')}>See all {late} overdue {late === 1 ? 'task' : 'tasks'}<Icon name="right" /></button>}
+      {!late && total > shown.length && <button className="your-day-foot" onClick={() => go('/tasks')}>See all {total} tasks<Icon name="right" /></button>}
     </Card>
   )
 }
@@ -126,7 +132,7 @@ function Closing() {
   const risk = new Set(atRisk(state).map(o => o.Id))
   const list = (state.opps || []).filter(o => !o.IsClosed && o.CloseDate && o.CloseDate <= end).sort((a, b) => a.CloseDate.localeCompare(b.CloseDate))
   return (
-    <Card id="Closing in 30 days" icon="opps" tone="deal" title="Closing in 30 days" to="/pipeline">
+    <Card id="Closing in 30 days" icon="handshake" tone="deal" title="Closing in 30 days" to="/pipeline">
       {!list.length ? <p className="your-day-empty">No deals close in the next 30 days.</p> : list.map(o => (
         <button key={o.Id} className="your-day-row your-day-deal" onClick={() => go(recordPath('deal', o.Id))}>
           <span className="your-day-title truncate">{o.Name}</span>
@@ -140,15 +146,15 @@ function Closing() {
   )
 }
 
-// #/today?tab=tasks: every open task, grouped by when it is due.
-function AllTasks({ tasks }) {
-  const { go, dispatch, notify } = useStore()
+// #/tasks: every open task, grouped by when it is due. Home's Tasks card opens it; Back returns to Home.
+export function Tasks() {
+  const { state, go, dispatch, notify } = useStore()
+  const tasks = openTasks(state)
   const today = ymd(now())
   const groups = [['Overdue', tasks.filter(t => t.ActivityDate && t.ActivityDate < today)], ['Due today', tasks.filter(t => t.ActivityDate === today)], ['Later', tasks.filter(t => t.ActivityDate > today)], ['No due date', tasks.filter(t => !t.ActivityDate)]]
   return (
     <>
-      <div className="page-hero row gap8"><h1 className="grow">Tasks</h1></div>
-      <Tabs tabs={[{ id: 'today', label: 'Today' }, { id: 'tasks', label: `Tasks · ${tasks.length}` }]} value="tasks" onChange={id => go(id === 'tasks' ? '/today?tab=tasks' : '/today')} className="page-tabs" />
+      <div className="page-hero row gap8"><h1 className="grow">Tasks</h1><span className="crm-meta">{tasks.length} open</span></div>
       <div className="crm-body up-next">
         {!tasks.length && <div className="empty"><h3>No open tasks</h3><p>Tasks on a deal show here, grouped by due date.</p></div>}
         {groups.map(([title, list]) => list.length > 0 && <section key={title} className="up-next-sec" aria-label={title}>

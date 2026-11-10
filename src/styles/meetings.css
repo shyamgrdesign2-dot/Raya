@@ -155,3 +155,20 @@
 /* No coloured stripes on cards (Raya rule): the next call stands out with a full soft-green border instead. */
 .meeting-list-next { border: 1px solid var(--green-300); border-top: 1px solid var(--green-300) }
 .meeting-list-next-action .meeting-rec { height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-12); background: var(--gray-100); color: var(--gray-700); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); min-width: 0 }
+
+/* Meeting list polish (9 Nov 2026, Mothi: "some cards, pill buttons are not well designed"). Last in the file, so it wins over the layers above.
+   1 card look (1px edge, no accent bar), 1 tag look for what needs you (outlined pill), and recording as plain text, since it is not an action. */
+.meeting-list-bar { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--ds-margin) 0 }
+.meeting-list { padding-bottom: var(--s-20) } /* the last line clears the Ask bar */
+.meeting-list-next, .meeting-list-wait, .meeting-list-card { border: 1px solid var(--border-default); box-shadow: none; background: var(--bg-surface) }
+.meeting-list-next { border-top: 1px solid var(--border-default) }
+/* Tags: 24px pills, text centred on 1 line. */
+.meeting-prep-until, .meeting-list-chip { display: inline-flex; align-items: center; height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill);
+  font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); --fw-b: 500; white-space: nowrap }
+.meeting-list-kicker .meeting-prep-until { background: var(--primary-bg); color: var(--primary-text-strong); border: 0 }
+.meeting-list-chip { background: none; border: 1px solid var(--border-default); color: var(--text-secondary) }
+.meeting-list-chip.act { background: none; border-color: var(--primary-border); color: var(--primary-text) }
+/* Recording state: icon and words in the muted text colour, no pill. */
+.meeting-list-rec, .meeting-list-next-action .meeting-rec { height: auto; padding: 0; background: none; border: 0; color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+/* Round icon tiles in the Next up and Waiting cards: 1 neutral tile; the risk keeps its warning tint. */
+.meeting-list-icon, .meeting-list-icon.go { background: var(--bg-subtle); color: var(--text-secondary) }

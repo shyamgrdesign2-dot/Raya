@@ -75,7 +75,7 @@ export function ConnectFirst() {
   return (
     <section className="card connection-list" aria-label="Connect your tools">
       <h2 className="connection-list-heading">Start by connecting your tools</h2>
-      <p className="small muted">Raya reads them to learn your accounts, people and meetings. It syncs them 1 by 1 and shows you what it finds. Nothing is sent or changed.</p>
+      <p className="small muted">Raya reads them to learn your companies, people and meetings. It syncs them 1 by 1 and shows you what it finds. Nothing is sent or changed.</p>
       <div className="connection-list-items">{CONNECT.map(c => (
         <div key={c.need} className="connection-list-row row gap12">
           {c.app ? <Logo name={c.app} size={32} /> : <span className="connection-list-icon"><Icon name="accounts" /></span>}

@@ -1,8 +1,9 @@
 import { ACCOUNTS, CONTACTS, EMAIL_MESSAGES, LEADS } from '../data'
-import { accountById, emailVerified, personByEmail, userName } from '../model'
+import { accountById, emailVerified, personByEmail, personById, userName } from '../model'
 import { meetingRows } from '../calendar'
 import { guessField } from '../contactImport'
 import { placesOf } from '../locale'
+import { crmOf, isTrashed, localRecords, recordOf, recordsOf, registerBase } from '../crm'
 
 /* Events, the whole lifecycle (25 Oct 2026; roadmap rows 1, 2, 5 to 9, 11, 12; docs/clarify-ux-by-roadmap.md M4).
    Before: the event is a record (city, date, audience, cost, booth team), and the invite list ranks CRM people in its region.
@@ -23,7 +24,7 @@ const todayYmd = () => new Date().toISOString().slice(0, 10)
 const SEED_EVENTS = [
   { id: 'ev-chicago', name: 'RevOps Summit Chicago', city: 'Chicago, Illinois', region: 'Midwest', date: ymdIn(18), days: 2,
     audience: 'RevOps and sales leaders at B2B software companies, 200 to 2,000 people', cost: 12000, booth: 'Ben, Alex Morgan', boothNo: 'B14',
-    goal: '10 booth meetings with accounts already in the CRM' },
+    goal: '10 booth meetings with companies already in the CRM' },
   { id: 'ev-boston', name: 'Pipeline Week Boston', city: 'Boston, Massachusetts', region: 'Northeast', date: ymdIn(39), days: 1,
     audience: 'Sales and RevOps leaders, Series B and later', cost: 7500, booth: 'Ben', boothNo: 'Table 6', goal: '6 booth meetings, 2 with open deals' },
   { id: 'ev-austin', name: 'SaaS Sales Week Austin', city: 'Austin, Texas', region: 'South', date: ymdIn(-12), days: 2,
@@ -31,7 +32,14 @@ const SEED_EVENTS = [
 ]
 
 // Events live in state.events once 1 is added or edited; until then the seed.
-export const eventsOf = s => s?.events || SEED_EVENTS
+const savedEvents = s => s?.events || SEED_EVENTS
+/* 1 list of events (9 Nov 2026, data model step 2): the ones planned here, then any made from the grid or Form view in Records
+   (crm.js local records), with safe defaults so dates and phases always work. The planned copy wins when both exist.
+   An event trashed from the grid leaves this list, so the Events page drops it too; the toast's Undo brings it back (Settings > Trash lists only leads, companies, people and deals yet). */
+export const eventsOf = s => { const saved = savedEvents(s), ids = new Set(saved.map(e => e.id))
+  return [...saved, ...localRecords('event').filter(r => !ids.has(r.Id)).map(r => ({ days: 1, date: todayYmd(), city: '', region: '', cost: 0, ...r, id: r.Id, name: r.name || 'Untitled event' }))].filter(e => !isTrashed(e.id)) }
+// The data model reads planned events from here (crm.js OBJECTS.event): Id is the event id. Grid-made ones come from the local store.
+registerBase('event', s => savedEvents(s).map(e => ({ ...e, Id: e.id })))
 export const eventOf = (s, id) => eventsOf(s).find(e => e.id === id) || null
 export const phaseOf = e => { const t = todayYmd(), end = new Date(Date.parse(e.date) + (e.days - 1) * DAY).toISOString().slice(0, 10)
   return t < e.date ? 'before' : t <= end ? 'at' : 'after' }
@@ -110,7 +118,7 @@ export function rankLeads(state, leads) {
     const deal = l.accountId ? open.find(o => o.AccountId === l.accountId) : null
     const intent = INTENT.test(l.note || ''), senior = SENIOR.test(l.title || '')
     const points = (deal ? 3 : 0) + (l.accountId ? 1 : 0) + (intent ? 2 : 0) + (senior ? 1 : 0)
-    const why = [deal && `Open deal: ${deal.Name}`, !deal && l.accountId && 'Account in Raya', intent && 'Asked about buying', senior && 'Senior title'].filter(Boolean).join('. ')
+    const why = [deal && `Open deal: ${deal.Name}`, !deal && l.accountId && 'Company in Raya', intent && 'Asked about buying', senior && 'Senior title'].filter(Boolean).join('. ')
     return { ...l, deal, points, score: score(points), why: why || 'New to Raya' }
   }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
 }
@@ -140,8 +148,29 @@ export function callDue(state, l) {
    Pipeline: open deals there created by the end of the window (a deal with no created date counts). Won: deals there closed won inside
    the window. Cost per meeting and pipeline per dollar spent show only when there is a meeting or pipeline. */
 export const WINDOW_DAYS = 90
+/* Sourced by event, suggested (9 Nov 2026, data model step 4). A deal is a candidate when it is open, names no event yet, sits at an
+   account whose booth lead replied or booked a meeting after a past event, and was not created before that event. Raya proposes the
+   event; a person approves it in Approvals. A suggestion already made for that deal and event (any status) is not made again. */
+export function sourcedSuggestions(state) {
+  const out = [], made = (state?.crm?.suggestions || []).filter(u => u.field === 'SourceEventId')
+  for (const e of eventsOf(state)) {
+    if (!e.date || e.date > todayYmd()) continue
+    for (const l of boothLeadsOf(state, e.id)) {
+      if (!l.accountId || !['meeting', 'replied'].includes(l.outcome)) continue
+      for (const o of (state?.opps || []).filter(o => o.AccountId === l.accountId && !o.IsClosed && !o.SourceEventId && (!o.CreatedDate || String(o.CreatedDate).slice(0, 10) >= e.date))) {
+        if (out.some(x => x.recordId === o.Id) || made.some(u => u.recordId === o.Id && u.value === e.id)) continue
+        out.push({ object: 'deal', recordId: o.Id, field: 'SourceEventId', value: e.id, origin: 'events',
+          quote: [l.note, `${l.name}, ${l.title}`].filter(Boolean).join('. '),
+          source: { kind: 'event', from: l.name, at: l.sentAt || e.date + 'T12:00:00Z', title: e.name },
+          why: `${l.name} from ${l.company} ${l.outcome === 'meeting' ? 'booked a meeting' : 'replied'} after ${e.name}, and this deal is at ${l.company}.` })
+      }
+    }
+  }
+  return out
+}
+
 export function results(state, e) {
-  const leads = boothLeadsOf(state, e.id)
+  const leads = liveBoothLeads(state, e.id)
   const st = leads.map(l => leadState(state, l))
   const n = k => st.filter(x => x === k).length
   const touched = leads.filter((l, i) => st[i] !== 'new' && st[i] !== 'waiting').length
@@ -152,7 +181,11 @@ export function results(state, e) {
   const won = at.filter(o => o.IsWon && o.CloseDate && o.CloseDate >= start && o.CloseDate <= end)
   const pipeline = deals.reduce((a, o) => a + (o.Amount || 0), 0), wonAmount = won.reduce((a, o) => a + (o.Amount || 0), 0)
   const meetings = n('meeting'), replies = n('replied') + meetings
-  return { leads: leads.length, matched: leads.filter(l => l.match !== 'new').length, followed: touched, replies, meetings, deals, pipeline, won, wonAmount, windowEnd: end,
+  // Sourced (9 Nov 2026, data model step 4): deals whose Sourced by event names this event, any date. Influenced stays the 90-day
+  // account match above. A deal can be both; the 2 numbers are shown apart and never added together.
+  const sourcedDeals = (state.opps || []).filter(o => o.SourceEventId === e.id && !(o.IsClosed && !o.IsWon))
+  const sourced = sourcedDeals.reduce((a, o) => a + (o.Amount || 0), 0)
+  return { sourcedDeals, sourced, leads: leads.length, matched: leads.filter(l => l.match !== 'new').length, followed: touched, replies, meetings, deals, pipeline, won, wonAmount, windowEnd: end,
     costPerMeeting: meetings ? Math.round(e.cost / meetings) : null, perDollar: pipeline && e.cost ? Math.round(pipeline / e.cost) : null }
 }
 
@@ -183,7 +216,46 @@ export const SEED_BOOTH_LEADS = {
     { name: 'Hana Ito', email: 'hana@fieldnote.app', company: 'Fieldnote', title: 'Founder', note: 'Budget opens in Q2', outcome: 'closed', sentAt: isoAgo(9) },
   ].map((l, i) => ({ id: 'bl-austin-' + (i + 1), scanner: 'Popl', first: l.name.split(' ')[0], ...l, ...matchLead(l), company: l.company, title: l.title })),
 }
-export const boothLeadsOf = (state, id) => (state.boothLeads || SEED_BOOTH_LEADS)[id] || []
+export const boothLeadsOf = (state, id) => (state?.boothLeads || SEED_BOOTH_LEADS)[id] || []
+/* Booth leads as the event counts them (10 Nov 2026, UX research P0-3 and P0-4). Each booth lead is also an Attendance row
+   (att_<event>_<index>), and a person can change that row in the Attendance grid. The event reads it back, so there is 1 truth:
+     - a trashed row leaves the event's lists and Results;
+     - status Met, or Meeting booked, counts as a meeting; No-show leaves Results (they were not met).
+   The rows' ids stay the booth lead ids, so follow-ups and calls keep working. */
+export function liveBoothLeads(state, id) {
+  const edits = crmOf(state || {}).edits.attendance || {}
+  return boothLeadsOf(state, id).flatMap((l, i) => {
+    const aid = `att_${id}_${i}`, e = edits[aid] || {}
+    if (isTrashed(aid) || e.status === 'No-show') return []
+    return [e.status === 'Met' || e.meetingBooked === true ? { ...l, outcome: 'meeting', attendanceId: aid } : { ...l, attendanceId: aid }]
+  })
+}
+
+/* Attendance (9 Nov 2026, data model step 3): 1 row per person per event, read from what Events already holds. An invite draft is
+   Invite drafted, then Invited once sent. A booth lead Attended, or Met when a meeting came of it. Ids are stable, so an edit in the
+   grid (crm.js edits) stays on the right row. */
+function attendanceOf(s) {
+  const rows = []
+  for (const e of eventsOf(s)) {
+    for (const d of (s?.drafts || []).filter(x => x.origin === 'event' && x.eventId === e.id)) {
+      const p = d.whoId && personById(d.whoId)
+      rows.push({ Id: 'att_' + d.id, name: `${p?.Name || d.toAddress || 'Invitee'} at ${e.name}`, person: d.whoId || null, event: e.id,
+        status: d.status === 'sent' ? 'Invited' : 'Invite drafted', source: 'Invite list', meetingBooked: false, company: p ? accountById(p.AccountId)?.Name || '' : '', email: p?.Email || d.toAddress || '' })
+    }
+    boothLeadsOf(s, e.id).forEach((l, i) => {
+      const m = l.personId !== undefined ? { personId: l.personId } : matchLead(l)
+      if (m.personId && !recordOf(s, 'person', m.personId)) m.personId = null // a match to a lead is not a person yet
+      rows.push({ Id: `att_${e.id}_${i}`, name: `${l.name} at ${e.name}`, person: m.personId || null, event: e.id,
+        status: l.outcome === 'meeting' ? 'Met' : 'Attended', source: 'Booth scan', meetingBooked: l.outcome === 'meeting', company: l.company || '', email: l.email || '' })
+    })
+  }
+  return rows
+}
+registerBase('attendance', attendanceOf)
+/* Everyone on 1 event's list: the rows read from invites and booth leads, plus the ones made by hand in Records > Attendance
+   (9 Nov 2026). A hand row with no source says By hand. Trashed rows are left out. */
+export const attendeesOf = (s, eventId) => [...recordsOf(s, 'attendance'), ...localRecords('attendance').map(r => ({ ...r, source: r.source || 'By hand' }))]
+  .filter(r => r.event === eventId && !isTrashed(r.Id))
 
 // Invites and follow-ups: the rep's words. {first_name}, {company}, {event}, {date}, {booth}, {note} fill per person.
 export const INVITE_STEPS = [

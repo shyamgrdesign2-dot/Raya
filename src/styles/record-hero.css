@@ -1,0 +1,149 @@
+/* Company and person record pages (9 Nov 2026, Mothi: "like Intercom ... easy to scan, visual hierarchy ... same design system").
+   Built only from existing tokens: 1px lines, radius 12, the 14/20 and 12/16 type pairs, the --s-* spacing scale.
+   Order of reading: the header (who, facts, 4 numbers), then Details on the left and the work (tabs, suggestions, activity) on the right.
+   Scoped to .rp-profile, so deal, lead and custom object pages keep their layout. */
+
+/* 1. Header */
+/* No rule under the header (9 Nov 2026, Mothi: "the horizontal divider line is unnecessary"): the stats strip already closes it, and
+   the column divider starts where the body starts. */
+.rp-profile .record-hero { padding: var(--s-6) var(--s-10) var(--s-5); background: var(--bg-surface); flex: none }
+.record-hero-top { display: flex; align-items: flex-start; gap: var(--s-4) }
+.record-hero-logo, .record-hero-avatar .avatar { width: var(--s-14); height: var(--s-14); flex: none; display: inline-grid; place-items: center; border-radius: var(--radius-12);
+  font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--fw-semibold) }
+.record-hero-logo { background: var(--bg-subtle); border: 1px solid var(--border-default); color: var(--text-default) }
+.record-hero-avatar .avatar { border-radius: var(--radius-pill) }
+.record-hero-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.record-hero-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) }
+.rp-profile .record-hero .record-page-title { margin: 0; font-size: var(--fs-h1); line-height: var(--lh-h1) }
+.record-hero-kind { color: var(--text-secondary) }
+.record-hero-chip { color: var(--primary-text); border-color: var(--green-200) }
+.record-hero-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); margin: 0; padding: 0; list-style: none;
+  font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
+.record-hero-facts li { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; --icon-size: var(--icon-sm) }
+.record-hero-facts .icon-glyph { color: var(--text-muted) }
+.record-hero-facts .record-page-subtitle { margin: 0; font-size: var(--fs-body); color: var(--text-default) }
+.record-hero-link { display: inline-flex; align-items: center; gap: var(--s-2); color: inherit; text-decoration: none }
+.record-hero-link:hover { color: var(--text-default); text-decoration: underline; text-underline-offset: 2px }
+.record-hero-actions { display: flex; align-items: center; gap: var(--s-2); flex: none }
+
+/* 2. Numbers: 4 cells in 1 bordered strip, label over value, so each reads in 1 glance. */
+.record-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s-5) 0 0; border: 1px solid var(--border-default); border-radius: var(--radius-12); overflow: hidden }
+.record-hero-stat { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) var(--s-4); min-width: 0 }
+.record-hero-stat + .record-hero-stat { border-left: 1px solid var(--border-default) }
+.record-hero-stat dt { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.record-hero-stat dd { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-semibold); color: var(--text-default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.record-hero-stat dd.tone-good { color: var(--primary-text) }
+.record-hero-stat dd.tone-warn { color: var(--warning-text) }
+.record-hero-stat dd.tone-bad { color: var(--danger-text) }
+.record-hero-stat .record-hero-sub { margin: 0; font-weight: var(--fw-regular); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+/* 3. Body: Details on the left (Intercom's order: who they are, then what happened), the work on the right.
+   A grid, not flex (9 Nov 2026, Mothi: "fix the divider line throughout"): the columns scroll together inside .record-page-cols, and
+   in flex each column was only as tall as the window, so the divider stopped at the fold. Grid rows grow to the taller column, so the
+   1px divider runs the full length. */
+.rp-profile .record-page-cols { display: grid; grid-template-columns: var(--s-90) minmax(0, 1fr); grid-auto-rows: minmax(max-content, auto); align-items: stretch }
+.rp-profile .record-page-cols.rp-noside { grid-template-columns: minmax(0, 1fr) }
+.rp-profile .record-page-side { order: -1; width: auto; border-left: 0; border-right: 1px solid var(--border-default); padding-top: var(--s-1) }
+.rp-profile .record-page-side .record-page-heading { color: var(--text-default); font-weight: var(--fw-semibold) }
+.rp-profile .record-page-main { padding-top: var(--s-2) }
+.rp-profile .record-page-main > .record-page-tabs:first-child { margin-top: var(--s-3) }
+/* 1 divider style for the page: every section is 1 bordered card, in the work column and the Details column alike. The card's edge
+   is the divider, so the label's own rule line is dropped inside it (it drew a 2nd line next to the edge). The overview's Deals,
+   People, Meetings and Agent runs are cards too, not ruled labels. */
+.rp-profile .record-page-main .record-page-sec { margin-top: var(--s-4); padding: var(--s-4) var(--s-5); border: 1px solid var(--border-default); border-radius: var(--radius-12) }
+.rp-profile .record-page-main .record-page-sec .section-label-rule { display: none }
+.rp-profile .record-page-main .record-page-sec .section-label { margin-bottom: var(--s-3) }
+.rp-profile .record-page-side .rp-details { margin-top: 0 }
+.rp-profile .rp-details .record-page-heading { margin: 0 0 var(--s-3) }
+
+@media (max-width: 900px) {
+  .rp-profile .record-hero { padding: var(--s-4) }
+  .record-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .record-hero-stat:nth-child(3) { border-left: 0 }
+  .record-hero-stat:nth-child(n + 3) { border-top: 1px solid var(--border-default) }
+  .record-hero-top { flex-wrap: wrap }
+  /* Phone: the name and facts keep the full width beside the avatar; the actions take their own row below (a button beside them
+     squeezed the facts to 1 word a line). */
+  .record-hero-who { flex: 1 1 calc(100% - var(--s-14) - var(--s-4)) }
+  .record-hero-actions { flex-basis: 100% }
+  .rp-profile .record-page-cols { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto }
+  .rp-profile .record-page-side { order: 0; border-right: 0; border-top: 1px solid var(--border-default) }
+}
+.shell-chat-open .rp-profile .record-page-cols { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto }
+.shell-chat-open .rp-profile .record-page-side { order: 0; border-right: 0; border-top: 1px solid var(--border-default) }
+
+/* A long value (an email, a city) stays on 1 line in the Details column and ends in …; the full value is in its button's label. */
+.rp-profile .record-page-side .record-page-value-cell { min-width: 0 }
+.rp-profile .record-page-side .record-page-value { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; text-align: left }
+
+/* Rename in place: the pencil shows on hover or focus of the name row, the input takes the title's size. */
+.record-hero-pencil { opacity: 0; transition: opacity .12s }
+.record-hero-name:hover .record-hero-pencil, .record-hero-pencil:focus-visible { opacity: 1 }
+@media (hover: none) { .record-hero-pencil { opacity: 1 } }
+.record-hero-rename { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); height: auto; min-width: var(--s-75); padding: 0 var(--s-2) }
+
+/* Details column cards (Intercom: details, tags, notes as separate cards). */
+.rp-side-card { margin-top: var(--s-4); padding: var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12) }
+.rp-side-card h3 { margin: 0 0 var(--s-3); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.rp-more { margin-top: var(--s-2) }
+.rp-tags { display: flex; flex-wrap: wrap; gap: var(--s-2) }
+.rp-tag { display: inline-flex; align-items: center; gap: var(--s-1); padding-right: var(--s-1) }
+.rp-tag .icon-button { width: var(--s-5); height: var(--s-5); min-width: 0; --icon-size: var(--icon-xs, 12px) }
+.rp-tag-input { height: var(--s-8); width: var(--s-40) }
+.rp-note { margin-top: var(--s-3) }
+.rp-note p { margin: var(--s-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.rp-note-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2) }
+/* With the rule gone, a section's action (the Activity filter) still sits at the card's right edge. */
+.rp-profile .record-page-sec .section-label > .section-label-rule + * { margin-left: auto }
+
+/* Details rows (9 Nov 2026, person page sweep): a 96px label (fits "Employees" and its autonomy mark on 1 line) leaves the value room for a chip like "Changed role" or an email. A chip
+   value is never cut; plain text still ends in … with the full value in its label. */
+.rp-details .record-page-property, .rp-details .record-page-property.record-view-property { grid-template-columns: var(--s-24) minmax(0, 1fr) var(--s-8) }
+.rp-details .record-page-label { overflow-wrap: normal; word-break: keep-all }
+.rp-profile .record-page-side .record-page-value:has(.chip, .crm-field-pill) { white-space: normal; overflow: visible }
+/* The work column fills its grid cell on every tab (9 Nov 2026, Mothi: "each tab is wobbling, on click its jumping"). Its old
+   margin: 0 auto centred it, and in a grid that shrinks it to its content: Overview was 840px wide, Tasks 581px, so the tab bar slid
+   129px on every click. Same width on every tab, so the tabs never move. */
+.rp-profile .record-page-main { margin: 0; justify-self: stretch; width: auto; max-width: none; min-width: 0 }
+
+/* Body container (9 Nov 2026, Mothi: "do both detail pages mind the body container area and 40px padding?"). The design system body
+   (content-area.css): --ds-margin on both sides (40px, 16px under 900px), 16px above, 24px below. Measured before: the header and the
+   work column held 40px, but the Details column started at 16px, the header had 24px above and the page 40px below. Now every outer
+   edge uses the token, and the Details cards line up under the header. The column is 380px so its cards keep 316px inside. */
+.rp-profile .record-hero { padding: var(--s-4) var(--ds-margin) var(--s-5) }
+.rp-profile .record-page-cols { grid-template-columns: var(--s-95) minmax(0, 1fr) }
+.rp-profile .record-page-side { padding: var(--s-4) var(--s-6) var(--s-6) var(--ds-margin) }
+.rp-profile .record-page-main { padding: var(--s-1) var(--ds-margin) var(--s-6) var(--ds-margin) }
+@media (max-width: 900px) {
+  .rp-profile .record-page-cols { grid-template-columns: minmax(0, 1fr) }
+  .rp-profile .record-page-side { padding: var(--s-4) var(--ds-margin) var(--s-6) }
+}
+.shell-chat-open .rp-profile .record-page-cols { grid-template-columns: minmax(0, 1fr) }
+.shell-chat-open .rp-profile .record-page-side { padding: var(--s-4) var(--ds-margin) var(--s-6) }
+
+/* Refactoring UI pass (9 Nov 2026, Mothi: "is there anything you could improve ux, referring to tailwind css author's design principles").
+   1. Hierarchy: 1 chip in the header carries meaning (tier or stance). The object type is plain muted words, not a 2nd chip. */
+.rp-profile .record-hero-kind { border: 0; background: none; padding: 0; height: auto; color: var(--text-muted) }
+/* 2. Empty is not data: Not set, None yet and 0 read in the muted colour and regular weight, so real numbers stand out. */
+.record-hero-stat dd.tone-empty { color: var(--text-muted); font-weight: var(--fw-regular) }
+/* 3. Labels as a last resort: who may change a field is 1 small mark by its label (tooltip and screen reader name), with 1 key at
+   the card's foot, instead of a "Raya suggests" line under every value. */
+.record-page-automark { display: inline-flex; margin-left: var(--s-1); vertical-align: middle; color: var(--text-muted); --icon-size: var(--icon-xs, 12px) }
+.record-page-automark .icon-glyph { width: var(--icon-xs, 12px); height: var(--icon-xs, 12px) }
+.record-page-automark.auto { color: var(--primary-text) }
+.rp-automark-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-1); margin: var(--s-3) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--border-default);
+  font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.rp-automark-item { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; margin-right: var(--s-3) }
+.rp-automark-key .record-page-automark { margin-left: 0 }
+.rp-details .record-page-label { white-space: nowrap }
+/* 4. Emphasize by de-emphasizing: a field's history button shows when the field has older values (its dot), or on hover and focus
+   of its row. It stays in the tab order and keeps its name, so keyboard and screen reader users still reach it. */
+.rp-details .record-page-property:not(:hover):not(:focus-within) .record-view-hist:not(:has(.record-view-dot)) { opacity: 0 }
+@media (hover: none) { .rp-details .record-view-hist { opacity: 1 !important } }
+/* 5. Empty sections are 1 quiet line, not a box each. */
+.rp-profile .rp-empty-line { margin: var(--s-4) 0 0 }
+/* 6. Fewer borders: a row inside a card is separated by its hover fill, not a 2nd border. */
+.rp-profile .record-page-sec .related-list { border: 0; border-radius: 0 }
+.rp-profile .record-page-sec .related-row { border: 0; padding-inline: var(--s-2); margin-inline: calc(var(--s-2) * -1) }
+/* 7. Reachable: the floating Ask bar (about 64px with its gap) sits over the bottom of the page, so both columns end 24px above it. */
+.rp-profile .record-page-side, .rp-profile .record-page-main { padding-bottom: calc(var(--s-6) + var(--s-16)) }

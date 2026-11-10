@@ -43,7 +43,7 @@ export const LIMITS = [
   'Pricing, discounts and contract terms: always a person.',
   'Replies Raya cannot read go to a person.',
   'The do-not-contact list wins over every rule.',
-  `At most ${RUNS_PER_ACCOUNT} agent runs per account, then it waits for you.`,
+  `At most ${RUNS_PER_ACCOUNT} agent runs per company, then it waits for you.`,
 ]
 export const TEMPLATES = {
   newlogo: {
@@ -61,7 +61,7 @@ export const TEMPLATES = {
   // that is not part of a journey becomes one of these (ensurePlays), so a rhythm always lives inside a journey.
   outreach: {
     name: 'Simple outreach', icon: 'send',
-    goal: { text: 'Get a reply from the right person at each account.', done: 'Someone replies.', ends: ['Unsubscribe', 'No reply after the last try'] },
+    goal: { text: 'Get a reply from the right person at each company.', done: 'Someone replies.', ends: ['Unsubscribe', 'No reply after the last try'] },
     stages: [
       { id: 'reach', name: 'Reach', teammateId: 'sachin', actions: ['Picks who to write to and why now', 'Writes by email or LinkedIn, or sets you a call', 'Follows up if there is no reply'], exits: 'A reply is read, or the rhythm ends with no reply' },
     ],
@@ -290,7 +290,7 @@ export function startRuns(s, journeyId, accountIds, from = 'Added by you', opts 
       status: 'active', stageId: first.id, startedAt: at, nextAt: null, endedAt: null, due: null, meetingAt: null, outcome: null, log: [] }
     const names = whoIds.map(id => displayName(personById(id))).join(' and ')
     let r = push(s, r0, { ...line(s, r0, 'stage', first.teammateId, `Started for ${accountName(accountId)} (${from}).${names ? ` ${names} added.` : ''}`), ...(/^Signal play/.test(from) ? { tag: 'Started from a buying signal' } : {}) })
-    if (hasRhythm(j) && !whoIds.length) r = { ...push(s, r, line(s, r, 'decision', 'rule', 'No verified contact at this account.', 'No contact → a person adds one')), status: 'waiting', due: { kind: 'task', text: 'Add a verified contact to start the sequence', since: at } }
+    if (hasRhythm(j) && !whoIds.length) r = { ...push(s, r, line(s, r, 'decision', 'rule', 'No verified contact at this company.', 'No contact → a person adds one')), status: 'waiting', due: { kind: 'task', text: 'Add a verified contact to start the sequence', since: at } }
     if (j.template === 'renewal') r = healthCheck(s, r)
     made.push(r)
   }
@@ -320,7 +320,7 @@ function healthCheck(s, r) {
   const facts = [u ? `Active seats ${u.activeLastMonth} last month, ${u.activeThisMonth} this month, of ${u.seats}.` : 'No usage data.', esc ? `${esc} open escalation${esc === 1 ? '' : 's'}.` : 'No open escalations.'].join(' ')
   const n = push(s, r, line(s, r, 'signal', 'rule', facts))
   return { ...push(s, n, line(s, n, 'decision', 'isha', drop || esc ? 'Flagged as at risk. Waits for you before the recap.' : 'Healthy. Waits for your quick look before the recap.', drop || esc ? 'Usage drop or open escalation → a person reviews first' : 'Every health check → a person confirms')),
-    status: 'waiting', due: { kind: 'task', text: `Review ${a?.Name || 'the account'}: ${drop || esc ? 'at risk' : 'looks healthy'}`, since: clockIso(s) } }
+    status: 'waiting', due: { kind: 'task', text: `Review ${a?.Name || 'the company'}: ${drop || esc ? 'at risk' : 'looks healthy'}`, since: clockIso(s) } }
 }
 
 const moveTo = (s, r, stageId, text, rule) => { const j = journeyById(s, r.journeyId), st = stageOf(j, stageId); return push(s, { ...r, stageId }, line(s, r, 'decision', 'rule', text, rule, stageId), line(s, r, 'stage', st?.teammateId || 'rule', `${st?.name || stageId} stage starts.`, null, stageId)) }
@@ -400,7 +400,7 @@ export function tick(s) {
     const used = r.log.filter(x => x.kind === 'action' && x.by && x.by !== 'you').length
     if (r.due?.cap) continue
     if (used >= RUNS_PER_ACCOUNT * (1 + (r.capRaises || 0)) && (!r.due || r.due.kind === 'wait')) {
-      set({ ...push(n, r, line(n, r, 'decision', 'rule', `${used} agent runs on this account. Waiting for you before it uses more credits.`, 'Run cap reached → a person decides')), status: 'waiting', due: { kind: 'task', cap: true, text: `Allow ${RUNS_PER_ACCOUNT} more runs on this account`, since: clockIso(n) } }); continue
+      set({ ...push(n, r, line(n, r, 'decision', 'rule', `${used} agent runs on this company. Waiting for you before it uses more credits.`, 'Run cap reached → a person decides')), status: 'waiting', due: { kind: 'task', cap: true, text: `Allow ${RUNS_PER_ACCOUNT} more runs on this company`, since: clockIso(n) } }); continue
     }
     // The deal closed in the CRM: the strongest signal, any stage.
     const deal = r.dealId ? (n.opps || []).find(o => o.Id === r.dealId) : (n.opps || []).find(o => o.AccountId === r.accountId && o.IsClosed && T(o.raya?.closedAt) >= T(r.startedAt))

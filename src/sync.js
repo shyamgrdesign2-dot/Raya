@@ -8,7 +8,7 @@ import { ACCOUNTS, CAL_EVENTS, CONTACTS, EMAIL_MESSAGES, INBOX_THREADS, MEETINGS
 import { needsOf } from './connect'
 
 const KINDS = {
-  email: () => [['emails', 'emails read', EMAIL_MESSAGES.length + INBOX_THREADS.length, 'email read'], ['matched', 'contacts matched', CONTACTS.filter(p => p.raya?.emailVerified).length, 'contact matched']],
+  email: () => [['emails', 'emails read', EMAIL_MESSAGES.length + INBOX_THREADS.length, 'email read'], ['matched', 'people matched', CONTACTS.filter(p => p.raya?.emailVerified).length, 'contact matched']],
   calendar: () => [['events', 'calendar events processed', MEETINGS.length + CAL_EVENTS.length, 'calendar event processed']],
   crm: () => [['accounts', 'accounts', ACCOUNTS.length, 'account'], ['contacts', 'contacts', CONTACTS.length, 'contact'], ['deals', 'deals', OPPORTUNITIES.length, 'deal']],
 }

@@ -10,7 +10,7 @@ const SEQ = 'seq_0000000000RAYASEED00000001'
 const ROUTES = ['/agents', '/agents/explore', '/agents/explore?a=renewals', '/agents/explore?a=outbound', '/agents/explore?a=crm-hygiene',
   '/agents/jobs', '/agents/runs', '/agents/skills', '/agents/new/outbound', '/agents/new/outbound?kind=inbound', '/agents/new/custom',
   '/agents/a/' + JOB, '/agents/a/' + JOB + '/settings', '/skills/deal-review', '/skills/new', '/automations/new', '/automations/a1', '/journeys', '/plays/new',
-  '/team/new', '/team/vad', '/team/arjun', '/team/isha', '/team/sachin', '/team-thread', '/team-thread/new',
+  '/team/new', '/team/vad', '/team/arjun', '/team/isha', '/team/sachin', '/team-thread/new',
   '/sequences', '/sequences/' + SEQ, ...['tuning', 'people', 'settings', 'trigger'].map(t => '/sequences/' + SEQ + '?tab=' + t)]
 const BAD = ['/agents/a/nope', '/agents/a/nope/settings', '/skills/nope', '/automations/nope', '/team/nope', '/team-thread/nope']
 
@@ -149,10 +149,10 @@ await click(/^Write it yourself$/); await wt(400)
 ok('empty: Save skill is disabled with no name or description', (await disabled(/^Save skill$/)) === true && /Add a name/.test(await text()))
 await go(p, '/automations/new', 700)
 ok('empty: Draft it is disabled with no words', (await disabled(/^Draft it$/)) === true)
-await go(p, '/team-thread', 700)
+await go(p, '/team-thread/new', 700)
 const th0 = (await st(p)).threads?.length || 0
 await p.focus('.team-thread-own textarea'); await p.keyboard.press('Enter'); await wt(500)
-ok('empty: team thread goal with no words starts nothing', ((await st(p)).threads?.length || 0) === th0 && (await hash()) === '#/team-thread')
+ok('empty: team thread goal with no words starts nothing', ((await st(p)).threads?.length || 0) === th0 && (await hash()) === '#/team-thread/new')
 await go(p, '/plays/new', 700)
 ok('empty: shared play Next step is disabled with no name', (await hash()) !== '#/plays/new' || (await disabled(/^Next step$/)) === true, await hash())
 
@@ -254,7 +254,7 @@ await click(/^Remove/, '[role=dialog]'); await noDialog(); await wt(400)
 ok('delete: confirming Remove agent removes the jobs and leaves the page', (await isha()) === 0 && (await hash()) === '#/agents', await hash())
 
 // 6. Team thread: long and HTML goals render as text; the thread page holds.
-await go(p, '/team-thread', 700)
+await go(p, '/team-thread/new', 700)
 await p.focus('.team-thread-own textarea'); await p.keyboard.type(HTML); await p.keyboard.press('Enter'); await wt(1200)
 const th = await p.evaluate(() => ({ hash: location.hash, img: !!document.querySelector('main img[src="x"]'), b: [...document.querySelectorAll('main b')].some(x => x.textContent === 'bold'), xss: window.__xss || null, txt: document.querySelector('main').innerText.includes('<b>bold</b>') }))
 ok('html: an HTML goal opens a thread and shows the tags as text', /^#\/team-thread\/\w/.test(th.hash) && !th.img && !th.b && !th.xss && th.txt, JSON.stringify(th))
@@ -263,7 +263,10 @@ await p.focus('.team-thread-own textarea')
 await p.keyboard.type(LONG.repeat(4).slice(0, 2000)); await p.keyboard.press('Enter'); await wt(1200)
 ok('long: a 2000-char goal opens a thread with no sideways scroll and 1 h1', /^#\/team-thread\/\w/.test(await hash()) && (await noSideways()) && (await p.evaluate(() => document.querySelectorAll('h1').length)) === 1)
 await go(p, '/team-thread', 700)
-ok('long: the threads list does not scroll sideways', await noSideways())
+ok('long: the old threads list opens Threads, with no sideways scroll', (await hash()) === '#/chats' && await noSideways())
+// 9 Nov 2026: 1 Conversations list. Team conversations sit in it with chats; there is no separate Team threads section.
+const conv = await p.evaluate(() => ({ h: [...document.querySelectorAll('aside .recent-chats-fold')].map(x => x.textContent.trim()), team: document.querySelectorAll('aside .recent-chats-team').length, old: [...document.querySelectorAll('aside')].some(a => /Team threads/.test(a.innerText)), page: document.querySelectorAll('main .chat-list-team').length }))
+ok('1 Threads list in the sidebar holds team conversations too', conv.h.join() === 'Threads' && conv.team > 0 && !conv.old && conv.page > 0, JSON.stringify(conv))
 // Teammate chat (a hired teammate): HTML as text.
 await go(p, '/team/arjun', 800)
 const comp = await p.evaluate(() => { const t = [...document.querySelectorAll('main textarea')].pop(); t?.focus(); return !!t })
@@ -273,13 +276,13 @@ ok('html: teammate chat shows an HTML message as text', comp && !tc.img && !tc.x
 
 // 7. Back and forward across the Agents tabs.
 await go(p, '/agents', 700)
-for (const t of ['Marketplace', 'Jobs', 'Runs']) { await click(new RegExp('^' + t), '[role=tablist]'); await wt(400) }
+for (const t of ['Library', 'Jobs', 'Activity']) { await click(new RegExp('^' + t), '[role=tablist]'); await wt(400) }
 const fwd = await hash()
 const sel = () => p.evaluate(() => document.querySelector('main [role=tablist] [aria-selected="true"]')?.textContent)
 await p.goBack(); await wt(400); const b1 = [await hash(), await sel()]
 await p.goBack(); await wt(400); const b2 = [await hash(), await sel()]
 await p.goForward(); await wt(400); const f1 = [await hash(), await sel()]
-ok('history: tabs push history; back and forward land on the right tab', fwd === '#/agents/runs' && b1[0] === '#/agents/jobs' && /^Jobs/.test(b1[1]) && /^#\/agents\/(marketplace|explore)/.test(b2[0]) && /^Marketplace/.test(b2[1]) && f1[0] === '#/agents/jobs', JSON.stringify({ fwd, b1, b2, f1 }))
+ok('history: tabs push history; back and forward land on the right tab', fwd === '#/agents/runs' && b1[0] === '#/agents/jobs' && /^Jobs/.test(b1[1]) && /^#\/agents\/(marketplace|explore)/.test(b2[0]) && /^Library/.test(b2[1]) && f1[0] === '#/agents/jobs', JSON.stringify({ fwd, b1, b2, f1 }))
 ok('reliability: no console or page errors', errs.length === 0, errs.slice(0, 3).join(' / '))
 await R.close()
 

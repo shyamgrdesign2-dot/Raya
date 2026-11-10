@@ -419,7 +419,12 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
   useEffect(() => { if (!tips || still || v) return; const id = setInterval(() => setTip(i => (i + 1) % tips.length), TIP_MS); return () => clearInterval(id) }, [tips?.length, still, !v])
   const shownTip = tips ? tips[still ? 0 : tip % tips.length] : placeholder
   useEffect(() => { if (inputRef) inputRef.current = ref.current })
-  useEffect(() => { if (autoFocus) ref.current?.focus() }, [autoFocus])
+  // Never take focus from an open dialog or drawer (9 Nov 2026): Home's ask box re-mounted after an approval and pulled focus out of the
+  // Approvals drawer, so Escape no longer closed it. It focuses only when focus is on the page itself, or already inside the composer's region.
+  useEffect(() => { if (!autoFocus) return; const a = document.activeElement
+    const box = a && a !== document.body && a.closest?.('[role="dialog"], .approvals-drawer, .modal, aside.side-chat')
+    if (box && !box.contains(ref.current)) return // focus sits in another region: leave it there
+    ref.current?.focus() }, [autoFocus])
   // The composer grows with its text up to 220px: measured at auto, then set as --textarea-height (styles.css .composer textarea).
   useEffect(() => { const el = ref.current; if (!el) return; el.style.setProperty('--textarea-height', 'auto'); el.style.setProperty('--textarea-height', Math.min(el.scrollHeight, 220) + 'px'); onTyping?.(!!v); onText?.(v) }, [v])
   const word = onCommand && !readOnly && /^\/\S*$/.test(v) ? v.toLowerCase() : null
@@ -495,12 +500,12 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
         {cmds.map((c, i) => <button key={c[0]} type="button" role="option" aria-selected={i === hi} className={'cmd-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => pick(c)}><b>{c[0]}{c[2] ? ' <app>' : ''}</b><span className="muted">{c[1]}</span></button>)}
         <small className="faint cmd-foot">Works in any chat. Nothing goes without a confirm.</small>
       </div>}
-      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Accounts, people and agents">
+      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Companies, people and agents">
         {picks.map((m, i) => <button key={m.kind + m.id} type="button" role="option" aria-selected={i === hi} className={'cmd-item at-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => mention(m)}>
           {m.face || <span className="at-icon"><Icon name={m.kind === 'account' ? 'accounts' : m.kind === 'file' ? 'file' : 'user'} /></span>}<b className="truncate">{m.label}</b><span className="muted truncate">{m.sub}</span></button>)}
         <small className="faint cmd-foot">Up and down to move, Enter to add.</small>
       </div>}
-      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No account, person or agent starts with “{at[1]}”.</small></div>}
+      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No company, person or agent starts with “{at[1]}”.</small></div>}
       {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
       <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
       <div className="row composer-bar">

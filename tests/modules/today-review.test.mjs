@@ -69,8 +69,10 @@ async function sweep(p, w, kind) {
     ok(`${where}: loads, 1 h1, no sideways scroll`, a.h1 === 1 && a.pageX <= 1 && a.mainX <= 1, JSON.stringify({ h1: a.h1, pageX: a.pageX, mainX: a.mainX }))
     if (r === '/for-review') {
       const d = await p.evaluate(ap => { const el = document.querySelector(ap); const r = el?.getBoundingClientRect(); return el && { left: r.left, right: r.right, vw: innerWidth, hash: location.hash } }, AP)
-      ok(`${where}: lands on Today with the Approvals drawer open and inside the viewport`, d && d.hash === '#/today' && d.left >= -1 && d.right <= d.vw + 1, JSON.stringify(d))
+      // 9 Nov 2026: Today merged into Home (docs/ia-home-2026-11-09.md), so /for-review lands on Home with Approvals open.
+      ok(`${where}: lands on Home with the Approvals drawer open and inside the viewport`, d && d.hash === '#/home' && d.left >= -1 && d.right <= d.vw + 1, JSON.stringify(d))
       await p.keyboard.press('Escape'); await until(p, ap => !document.querySelector(ap), AP)
+      continue // the rest of the sweep for Home runs under /today
     }
     // Open the side chat: the Today composer on Today (also where /for-review lands), the Ask pill elsewhere.
     if (await p.$('.your-day-ask textarea')) {
@@ -89,9 +91,10 @@ async function sweep(p, w, kind) {
     if (w !== 1280) await p.screenshot({ path: `${DIR}${kind}-${w}-${slug(r)}-chat.png` })
     const beside = w < 900 ? c.side && c.side.left >= -1 && c.side.right <= c.vw + 1 : c.side && c.side.left >= c.mainRight - 1 && c.side.width === 400
     ok(`${where} chat open: panel ${w < 900 ? 'overlays inside the viewport' : 'right of main, 400px'}`, opened && beside, JSON.stringify({ side: c.side, mainRight: c.mainRight }))
-    ok(`${where} chat open: 1 h1 on 1 line, nothing past main's right edge, no sideways scroll`, c.h1 === 1 && c.h1Lines === 1 && !c.past.length && c.pageX <= 1 && c.mainX <= 1,
+    // Home's greeting is a sentence, not a page title: it may wrap on a phone (9 Nov 2026).
+    const home = await p.evaluate(() => location.hash.startsWith('#/home'))
+    ok(`${where} chat open: 1 h1 on 1 line, nothing past main's right edge, no sideways scroll`, c.h1 === 1 && (c.h1Lines === 1 || home) && !c.past.length && c.pageX <= 1 && c.mainX <= 1,
       JSON.stringify({ h1: c.h1Text, lines: c.h1Lines, past: c.past, pageX: c.pageX, mainX: c.mainX }))
-    if (r === '/today' || r === '/for-review') ok(`${where}: the composer opened a chat with the question`, /What is on my plate today/.test(await p.evaluate(() => document.querySelector('aside.side-chat')?.innerText || '')))
     await click(p, /^Close chat$/, 'aside.side-chat')
     ok(`${where}: Close chat closes the panel`, await until(p, () => !document.querySelector('aside.side-chat')))
     ok(`${where}: 0 console errors`, errs.length === m, errs.slice(m).join(' | ').slice(0, 300))
@@ -208,7 +211,9 @@ await run('new-user-today', async () => {
   await newUser(p); await go(p, '/today', 700)
   const t = await p.evaluate(() => document.querySelector('main').innerText)
   await p.screenshot({ path: `${DIR}new-user-today.png` })
-  ok('New user Today: empty states read as sentences, no zero counts', /No meetings or tasks due today\./.test(t) && /No meetings today\./.test(t) && /You are all caught up\./.test(t) && !/\b0 (meeting|task|change|draft|overdue)/i.test(t) && !/Waiting for your approval/.test(t), t.slice(0, 300))
+  // 9 Nov 2026: /today is Home. A brand-new account sees the connect step, no day cards yet, and never a 0 count.
+  const dayCards = await p.evaluate(() => !!document.querySelector('.your-day-home'))
+  ok('New user Home (was Today): connect first, no day cards yet, no zero counts', (await p.evaluate(() => location.hash)) === '#/home' && !dayCards && !/\b0 (meeting|task|change|draft|overdue)/i.test(t) && !/Waiting for your approval/.test(t), t.slice(0, 300))
   await go(p, '/today?tab=tasks', 600)
   const t2 = await p.evaluate(() => document.querySelector('main').innerText)
   ok('New user Tasks tab: "No open tasks" empty state', /No open tasks/.test(t2), t2.slice(0, 200))

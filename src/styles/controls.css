@@ -122,7 +122,7 @@ html input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { backg
 html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible),
 html .crm-field-input:focus,
 html :is(.set-input, .crm-search, .side-find, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to, .osearch,
-  .workflow-compose, .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer):focus-within,
+  .workflow-compose, .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):focus-within,
 html .select-button.input:is([aria-expanded="true"], :focus-visible),
 html .select-button[aria-expanded="true"] {
   border-color: var(--field-focus-border) !important; box-shadow: var(--field-focus-ring) !important; outline: none !important }

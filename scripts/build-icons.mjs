@@ -15,6 +15,7 @@ const FLUENT = {
   dots: 'more-vertical', dotsH: 'more-horizontal', mic: 'mic', up: 'arrow-up', down: 'arrow-down', sidebar: 'panel-left-contract',
   sidebarOpen: 'panel-left-expand', bolt: 'flash', search: 'search', check: 'checkmark', checkCircle: 'checkmark-circle', mail: 'mail',
   call: 'call', linkedin: 'share', pause: 'pause', play: 'play', edit: 'edit', compose: 'compose', trash: 'delete', star: 'star',
+  tag: 'tag', // 9 Nov 2026: tags on a record
   spark: 'sparkle', filter: 'filter', column: 'column-triple', flag: 'flag', meet: 'video', record: 'database', copy: 'copy',
   sync: 'arrow-sync', signal: 'arrow-trending', journey: 'branch', user: 'person', role: 'contact-card', logout: 'sign-out',
   gear: 'settings', refresh: 'arrow-counterclockwise', clock: 'clock', lightbulb: 'lightbulb', task: 'checkmark-circle',

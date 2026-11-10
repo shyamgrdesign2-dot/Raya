@@ -194,7 +194,7 @@ function StepNode(p) {
   )
 }
 
-const STARTERS = ['Add a human approval step', 'Only run when the account has an open deal', 'Run it 24 hours before each meeting', 'Run it on a webhook call']
+const STARTERS = ['Add a human approval step', 'Only run when the company has an open deal', 'Run it 24 hours before each meeting', 'Run it on a webhook call']
 // A passing test on a calendar trigger hands back the brief for your next seed meeting, labelled as a test.
 const testBrief = data => { const o = briefFor(data, {}); return { ...o, lines: [...o.lines.slice(0, -1), 'Test run on your next seed meeting. Simulated, nothing sent.'] } }
 const FAIL_ASK = id => `My test run failed (run ${id}). Inspect the run, fix the issue, and propose a new test run.`

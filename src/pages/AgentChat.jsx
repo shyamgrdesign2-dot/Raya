@@ -178,7 +178,7 @@ function Thread({ t, jobs, focus }) {
     { label: 'Loop in agents', icon: 'people', sub: 'Start a team thread from here', onClick: () => setLooping(true) },
     { label: anyOn ? (multi ? 'Pause all jobs' : 'Pause') : (multi ? 'Resume all jobs' : 'Resume'), icon: anyOn ? 'pause' : 'toggleIc', onClick: () => setStatus(jobs, !anyOn) },
     ...jobs.map(a => ({ label: multi ? `Settings: ${jobName(a)}` : 'Settings', icon: 'gear', onClick: () => go(settingsPath(a)) })),
-    ...jobs.map(a => ({ label: a.onHome ? (multi ? `Remove ${jobName(a)} from Home` : 'Remove from Home') : (multi ? `Add ${jobName(a)} to Home` : 'Add to Home'), icon: 'home', onClick: () => { dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }); notify(a.onHome ? 'Removed from Home' : 'Added to Home') } })),
+    ...jobs.map(a => ({ label: a.onHome ? (multi ? `Hide ${jobName(a)} from Home` : 'Hide from Home') : (multi ? `Show ${jobName(a)} on Home` : 'Show on Home'), icon: 'home', onClick: () => { dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }); notify(a.onHome ? 'Removed from Home' : 'Added to Home') } })),
     '-',
     { label: 'Remove agent', sub: multi ? `${t.name} stops all ${jobs.length} jobs` : jobName(jobs[0]), icon: 'trash', danger: true, onClick: () => setDeleting(true) },
   ]
@@ -202,7 +202,7 @@ function Thread({ t, jobs, focus }) {
           {/* Settings is 1 click from the chat, on every screen, so a fix never needs the menu (24 Oct 2026). */}
           {jobs.length > 0 && <button className="btn" onClick={() => go(settingsPath(jobs.find(x => x.id === focus) || jobs[0]))}><Icon name="gear" />Settings</button>}
           {runBtn}
-          <button className={'icon-button' + (panel ? ' on' : '')} aria-label={panel ? 'Close side panel' : `Show ${t.name}'s routines and settings`} aria-pressed={!!panel} title="Routines and settings" onClick={() => setPanel(p => p ? null : 'overview')}><Icon name="screen" /></button>
+          <button className={'icon-button' + (panel ? ' on' : '')} aria-label={panel ? 'Close side panel' : `Show ${t.name}'s jobs and settings`} aria-pressed={!!panel} title="Jobs and settings" onClick={() => setPanel(p => p ? null : 'overview')}><Icon name="screen" /></button>
           <MoreMenu items={more} width={260} label={t.name + ': more actions'} />
         </PageHead>
         <div className="chat grok">
@@ -378,7 +378,7 @@ function SidePanel({ t, jobs, statuses, words, face, view, setView, focus }) {
       <div className="message-panel-body">
         <div className="message-now"><Face teammate={t} size={56} state={face} words={words} /><span className="min-width-0"><b>{t.name}</b><small className="muted">{p.title}</small><small className="muted">Now: {words}</small></span></div>
         <p className="muted small">{p.desc}</p>
-        <h4 className="sub mt8">Routines</h4>
+        <h4 className="sub mt8">Jobs</h4>
         {jobs.map((a, i) => (
           <button key={a.id} className={'message-routine' + (focus === a.id ? ' on' : '')} onClick={() => go(settingsPath(a))} title={`${jobName(a)}: ${statuses[i].words}. Open settings.`}>
             <Icon name="clock" /><b className="truncate">{jobName(a)}</b><small className="faint truncate grow">{a.schedule || 'On demand'}</small><StateDot state={statuses[i].state} words={statuses[i].words} />

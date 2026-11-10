@@ -24,6 +24,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 // Team threads (Proposed): a multi-step goal on Home goes to a thread of teammates (handoff.js). Today shows who hands to whom.
 import { isTeamGoal } from '../handoff'
 import '../styles/connections.css'
+import { YourDay } from './Today'
 
 
 // Short chip labels for the jobs. The full titles stay on the job cards and in chat.
@@ -58,7 +59,7 @@ function homeChips(state) {
 }
 
 // The composer's rotating tips (Grok-style, 16 Oct 2026), 1 every 4 seconds while it is empty. Reduced motion keeps the first.
-const HOME_TIPS = ['Ask Raya, or describe a job', 'Type @ to pull in an account or person', 'Ask about a deal, e.tone-good. is Acme slipping?', 'Paste a list of leads to qualify', 'Answer a security questionnaire for Acme']
+const HOME_TIPS = ['Ask Raya, or describe a job', 'Type @ to pull in a company or person', 'Ask about a deal, e.tone-good. is Acme slipping?', 'Paste a list of leads to qualify', 'Answer a security questionnaire for Acme']
 // Morning, Afternoon or Evening, from the clock in this browser.
 const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Morning' : h >= 12 && h < 18 ? 'Afternoon' : 'Evening' }
 
@@ -121,9 +122,11 @@ export function Home() {
       {/* Clean Home (22 Oct 2026, after Indus Cowork): greeting, composer, 3 cards. What used to stack below moved to where it is acted on:
           approvals to the bell, the morning brief and finished jobs to Notifications > Updates, Today and Raya noticed to Today.
           A new workspace still sees its connect step and the Getting started pill; #/home?job=<id> still shows that job's card. */}
-      <ChatHero examples={!first && !syncing(state)}>{first ? <ConnectFirst /> : syncing(state) ? <SyncPanel /> : state.stage === 'new' ? <GettingStarted /> : null}</ChatHero>
+      {/* 9 Nov 2026 (docs/ia-home-2026-11-09.md): Home is the 1 daily page. Once there is a day to show (not a brand-new account,
+          not mid-sync), the day sits under the ask box and the example cards give way to the small chips. */}
+      <ChatHero examples={!first && !syncing(state) && state.stage === 'new'}>{first ? <ConnectFirst /> : syncing(state) ? <SyncPanel /> : state.stage === 'new' ? <GettingStarted /> : null}</ChatHero>
       {/* The invite line stays: 1 quiet line after a new account's first approval, until dismissed (growth loop). */}
-      <div className="content home-stack">{job && <JobGrid only={job} focus={job} />}<InviteLine /></div>
+      <div className="content home-stack">{job && <JobGrid only={job} focus={job} />}<InviteLine />{!first && !syncing(state) && state.stage !== 'new' && <YourDay />}</div>
     </div>
   )
 }
@@ -190,7 +193,7 @@ const dotOf = st => st === 'connected' ? 'connected' : st ? 'attention' : null
    what it is, what Raya reads and writes (CONSENT) and how setup goes, then Connect. No ratings or install counts: Raya has none.
    ?cat= still lands on its group. Test hooks kept: #cx-connected .plugin-catalog-row, its Manage button. */
 const GOALS = [
-  { id: 'crm', label: 'Keep my CRM current', icon: 'record' }, { id: 'email', label: 'Prep and recap meetings', icon: 'calendar' },
+  { id: 'crm', label: 'Keep my CRM current', icon: 'record' }, { id: 'email', label: 'Prep and recap meetings', icon: 'meet' },
   { id: 'calls', label: 'Learn from my calls', icon: 'meet' }, { id: 'chat', label: 'Get updates in team chat', icon: 'people' },
   { id: 'prospects', label: 'Find new prospects', icon: 'search' }, { id: 'signals', label: 'Spot buying signals', icon: 'bolt' },
   { id: 'engagement', label: 'Run my outreach', icon: 'send' }, { id: 'social', label: 'Sell on social', icon: 'globe' },

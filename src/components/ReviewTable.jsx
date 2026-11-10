@@ -20,7 +20,7 @@ function Change({ u, done }) {
   const { approve, skip, restore, keepMine } = useDecide()
   const [editing, setEditing] = useState(false), [open, setOpen] = useState(false)
   const has = u.current != null && u.current !== ''
-  const who = [u.source?.from, u.source?.kind === 'meeting' ? 'in a meeting' : u.source?.kind === 'email' ? 'by email' : u.source?.kind === 'restore' ? 'field history' : '', u.source?.at ? rel(u.source.at) : ''].filter(Boolean).join(', ')
+  const who = [u.source?.from, u.source?.kind === 'meeting' ? 'in a meeting' : u.source?.kind === 'email' ? 'by email' : u.source?.kind === 'event' ? `at ${u.source.title}` : u.source?.kind === 'restore' ? 'field history' : '', u.source?.at ? rel(u.source.at) : ''].filter(Boolean).join(', ')
   return (
     <li className={'approval-feed-row' + (done ? ' done' : '')}>
       <div className="approval-feed-what">
@@ -148,7 +148,7 @@ export function ActivityPage({ filter = 'all' }) {
     <>
       <div className="page-hero row gap8">
         <div className="grow min-width-0"><h1>Activity</h1><p className="approval-feed-summary">Every change you approved or rejected, and every email sent, with the words behind it.</p></div>
-        <button className="btn" onClick={openApprovals}><Icon name="bell" />Approvals{pendingCount(state) > 0 ? ` ${pendingCount(state)}` : ''}</button>
+        <button className="btn" onClick={openApprovals}><Icon name="checkCircle" />Approvals{pendingCount(state) > 0 ? ` ${pendingCount(state)}` : ''}</button>
       </div>
       <div className="crm-bar row gap8"><div className="activity-filter" role="group" aria-label="Show">{F.map(([id, l]) => <button key={id} aria-pressed={filter === id} onClick={() => go('/activity' + (id === 'all' ? '' : '?f=' + id))}>{l}</button>)}</div></div>
       <div className="crm-body approval-feed-body">
@@ -162,7 +162,7 @@ export function ActivityPage({ filter = 'all' }) {
                 <div className="grow min-width-0">
                   <p className="activity-log-line"><b>You</b> {x.u.status === 'applied' ? 'approved' : 'rejected'} <b>{x.u.f.label}</b> on <button className="link-button" onClick={() => go(recordPath(x.u.object, x.u.recordId))}>{titleOf(state, x.u.object, x.u.recordId)}</button></p>
                   <p className="activity-log-vals">{x.u.current != null && x.u.current !== '' && x.u.status !== 'applied' ? <><FieldValue f={x.u.f} v={x.u.current} /> kept, </> : null}{x.u.status === 'applied' ? <>now <span className="approval-feed-new"><FieldValue f={x.u.f} v={x.u.appliedValue ?? x.u.value} /></span></> : <>suggested <FieldValue f={x.u.f} v={x.u.value} /></>}</p>
-                  {x.u.quote && <p className="activity-log-quote">“{x.u.quote}” <span className="approval-feed-who">{[x.u.source?.from, x.u.source?.kind === 'meeting' ? 'in a meeting' : x.u.source?.kind === 'email' ? 'by email' : ''].filter(Boolean).join(', ')}</span></p>}
+                  {x.u.quote && <p className="activity-log-quote">“{x.u.quote}” <span className="approval-feed-who">{[x.u.source?.from, x.u.source?.kind === 'meeting' ? 'in a meeting' : x.u.source?.kind === 'email' ? 'by email' : x.u.source?.kind === 'event' ? `at ${x.u.source.title}` : ''].filter(Boolean).join(', ')}</span></p>}
                 </div>
                 <span className="activity-log-at">{new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
                 {x.u.status === 'skipped' && <button className="btn sm" onClick={() => restore(x.u)}>Bring back</button>}
