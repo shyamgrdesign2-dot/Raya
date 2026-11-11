@@ -21,13 +21,13 @@
 .side-chat-thread { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-4) }
 .side-chat-thread .thread-col { max-width: none }
 .side-chat-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-4) }
-.side-chat-empty h3 { font-size: var(--fs-h3); line-height: var(--lh-h1); font-weight: var(--fw-semibold); margin: var(--s-1) 0 var(--s-2) }
+.side-chat-empty h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-semibold); margin: var(--s-1) 0 var(--s-2) }
 .side-chat-ask { max-width: 100%; justify-content: flex-start }
 .side-chat-ask .icon-glyph { flex: none }
 .side-chat-foot { flex: none; padding: var(--s-2) var(--s-3) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2) }
 .side-chat-context { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-1); height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); max-width: 100% }
 .ask-pill { position: absolute; left: 50%; bottom: var(--s-4); transform: translateX(-50%); width: var(--s-96); max-width: calc(100% - var(--s-8)); height: var(--s-12); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-1) 0 var(--s-4); border-radius: var(--radius-pill); border: 1px solid var(--border-default); box-shadow: var(--shadow-3); z-index: 5 }
-.ask-pill input { flex: 1; min-width: 0; height: var(--s-10); border: 0; background: none; font-size: var(--fs-body); outline: none }
+.ask-pill input { flex: 1; min-width: 0; height: var(--s-10); border: 0; background: none; font-size: var(--fs-body); line-height: var(--lh-body); outline: none }
 @media (max-width: 900px) {
   .side-chat { position: absolute; inset: 0; width: auto; z-index: 20 }
   /* Phones: the pill would cover list rows (axe target-size). Ask from search in the top bar instead. */

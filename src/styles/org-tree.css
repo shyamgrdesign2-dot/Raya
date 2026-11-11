@@ -17,7 +17,7 @@
 .org-tree-title .icon-glyph { color: var(--tree-line-on); width: var(--icon-sm); height: var(--icon-sm) }
 button.org-tree-title { cursor: pointer } button.org-tree-title:hover b, .org-tree-org.link-button:hover span { text-decoration: underline }
 .org-tree-meta { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--tree-meta) }
-.org-tree-meta strong { font-weight: var(--fw-medium); color: var(--tree-meta-strong) }
+.org-tree-meta strong { font-weight: var(--fw-semibold); color: var(--tree-meta-strong) }
 .org-tree + .org-tree { margin-top: var(--s-5) }
 .org-tree-key { margin: var(--tree-gap) 0 0; white-space: normal }
 /* When the person was last contacted (9 Nov 2026): a quiet date at the row's right edge, so a scan down the list reads who is cold. */

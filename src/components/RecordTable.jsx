@@ -139,7 +139,7 @@ export default function RecordTable({ object, fields, rows, onOpen, sort: sortIn
               </td></tr>}
               {g.rows.map(row => { r += 1; const ri = r; return (
                 <tr key={row.Id} aria-rowindex={ri + 2} aria-selected={sel ? picked.has(row.Id) : undefined} className={picked.has(row.Id) ? 'picked' : ''}>
-                  <td className="record-table-check"><span className="rt-num" aria-hidden="true">{ri + 1}</span>
+                  <td className="record-table-check" onClick={sel ? e => { if (e.target.tagName !== 'INPUT') onSelect([row.Id], !picked.has(row.Id)) } : undefined}><span className="rt-num" aria-hidden="true">{ri + 1}</span>
                     {sel && <input type="checkbox" aria-label={`Select ${getPath(row, fields[0].key) || 'record'}`} checked={picked.has(row.Id)} onChange={() => onSelect([row.Id], !picked.has(row.Id))} />}</td>
                   {fields.map((f, c) => {
                     const v = getPath(row, f.key), active = at.r === ri && at.c === c, editing = edit && edit.r === ri && edit.c === c

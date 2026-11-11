@@ -33,4 +33,4 @@
 .logo-tile.logo-size-40 { font-size: var(--fs-lead) }
 .logo-tile.logo-size-56 { font-size: var(--fs-h1) }
 /* Avatar initials in small contexts: 12px (on the scale). */
-.chip .avatar, .ostack .avatar, .bfield .avatar { font-size: var(--fs-caption) }
+.chip .avatar { font-size: var(--fs-caption) }

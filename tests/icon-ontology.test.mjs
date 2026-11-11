@@ -12,7 +12,7 @@ const { ok, done } = suite('icon-ontology')
 const NAME = {
   company: /^(companies|company|accounts?)$/i, person: /^(people|person|contacts?)$/i, deal: /^(deals?|opportunit(y|ies)|pipeline)$/i,
   lead: /^leads?$/i, meeting: /^meetings?( today)?$/i, event: /^events?$/i, signal: /^signals?$/i, task: /^(tasks?|all tasks)$/i,
-  agent: /^agents?$/i, job: /^jobs?$/i, skill: /^skills?$/i, app: /^apps?$/i, thread: /^threads?$/i,
+  agent: /^agents?$/i, job: /^jobs?$/i, automation: /^automations?$/i, skill: /^skills?$/i, app: /^apps?$/i, thread: /^threads?$/i,
   approval: /^approvals?$/i, attendance: /^attendance$/i, notification: /^notifications?$/i, knowledge: /^knowledge$/i, activity: /^activity$/i,
 }
 const AFFORD = new Set(['plus', 'chev', 'right', 'left', 'prev', 'arrowR', 'up', 'down', 'chevUp', 'dots', 'dotsH', 'x', 'expand', 'link'])
@@ -25,7 +25,7 @@ const ICON_OF = Object.fromEntries(Object.entries(ENTITY_ICON).filter(([e]) => N
 
 const b = await launch(); const p = await page(b, 1440, 900); await fresh(p)
 const wrong = [], borrowed = [], seen = {}
-const extra = ['/accounts?tab=people', '/accounts?tab=meetings', '/agents/jobs', '/agents/runs', '/agents/marketplace', '/chats', '/tasks', '/signals', '/events']
+const extra = ['/accounts?tab=people', '/accounts?tab=meetings', '/agents/jobs', '/agents/runs', '/agents/marketplace', '/automations', '/chats', '/tasks', '/signals', '/events']
 for (const r of [...new Set([...ROUTES, ...extra])].filter(r => !/signin|welcome|demo|invite/.test(r))) {
   try { await go(p, r, 600) } catch { continue }
   const rows = await p.evaluate(() => [...document.querySelectorAll('[data-icon]')].filter(i => i.checkVisibility()).map(i => {

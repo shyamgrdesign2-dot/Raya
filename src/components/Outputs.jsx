@@ -23,6 +23,7 @@ import { changedSince } from '../crm'
 // The pre-meeting upsell brief (Proposed, 18 Oct 2026, lzdEAqML-u8 @ 0:37.1): its own card, a report.
 import { UpsellCard } from './UpsellBrief'
 // Signal-grounded drafts and the voice profile (Proposed, 18 Oct 2026, after Unify's drafts; signals.js, voice.js).
+import { DraftWhy } from './DraftWhy'
 import { GroundingBar, PersonalBody, SuggestBody } from './Grounding'
 import { withEdit } from '../voice'
 
@@ -274,6 +275,7 @@ function ReviewDraft({ draft }) {
       <p><span className="muted">Subject: </span><b>{d.subject}</b></p>
       <div className="email draft-body"><PersonalBody d={d} /></div>
       <GroundingBar d={d} />
+      <DraftWhy d={d} />
       <ReplyElsewhere />
     </>
   return (

@@ -2,17 +2,10 @@
    settings/general, dark theme, read from computed styles on 22 Oct 2026). Loaded after linear.css: it re-points the same tokens to
    DevRev's blue-grey palette and swaps Linear's pill controls for DevRev's 8px ones. DevRev's own font (ChipText) is not public, so Inter
    stays. Rings stay 2px and quiet text stays at AA, over DevRev's own values. */
-.side-dark { /* root values live in the Tokens block, styles.css */
-
-
---dv-card-shadow: rgba(23, 24, 28, .25) 0 0 1px 0, rgba(23, 24, 28, .1) 0 4px 12px 0;
-  --dv-btn-shadow: rgba(23, 24, 28, .6) 0 1px 1px 0;
-}
-html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 
 /* Shell: a 240px sidebar flush to a page panel with an 8px left radius and a hairline, as on DevRev. */
 .app > .side, .side { width: var(--s-60); padding: 0 var(--s-2) }
-.shell { margin: 0; border-radius: var(--radius-12) 0 0 var(--radius-12); border: 0; border-left: 1px solid var(--border-default); box-shadow: none; background: var(--bg-surface) }
+.shell { margin: 0; border-radius: var(--radius-12) 0 0 var(--radius-12); border: 0; box-shadow: none }
 .side-head { height: var(--s-13); padding: 0 var(--s-1) 0 2px; border-bottom: 1px solid var(--border-default); margin: 0 calc(var(--s-2) * -1) var(--s-2); padding-left: var(--s-3); padding-right: var(--s-2) }
 
 /* Rows: 32px, 2px apart, 6px radius, 0 8px padding, 16px icon then 8px, 13/20 at 400 in DevRev's grey; white on the active row. */
@@ -34,7 +27,7 @@ html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 .set-nav .nav-row { min-height: var(--s-8) }
 
 /* Page header: 57px, 12px 16px padding, 15/24 title at 400, hairline under. */
-.page-hero, .topbar, .set-top { min-height: var(--bar-h); height: auto; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border-default); background: transparent }
+.page-hero, .topbar, .set-top { height: auto; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border-default); background: transparent }
 .page-hero h1, .topbar h4 { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-regular); color: var(--text-default); --fw-b: 600 }
 .page-hero p { font-size: var(--fs-body); color: var(--text-muted); line-height: var(--lh-body); --fw-b: 600 }
 .set-crumbs { font-size: var(--fs-lead); color: var(--text-muted); --icon-size: var(--icon-md); line-height: var(--lh-lead); --fw-b: 600 } .set-crumbs [aria-current] { color: var(--text-default) }
@@ -43,38 +36,30 @@ html, .app, .app > .side, .side, .side-dark { background: var(--bg-surface) }
 /* Fields: label above at 13/16, 4px gap, a 30px input on #17181c with an 8px radius and no border; text 14/22. */
 .set-field { gap: var(--s-1); width: min(var(--s-138), 100%) }
 .set-field > b, .set-field > span:first-child, label > b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--text-default); --fw-b: 600 }
-.set-field > small { font-size: var(--fs-caption); color: var(--text-muted); margin: 0 0 var(--s-1); line-height: var(--lh-caption); --fw-b: 500 }
-.input, .set-input, .select-button, .select-button.input, .crm-search, .crm-field-input { min-height: var(--ds-h); height: var(--ds-h); padding: 0 var(--s-2); border: 0; border-radius: var(--radius-12); background: var(--bg-subtle); color: var(--text-default); font-size: var(--fs-body); line-height: var(--lh-body); box-shadow: none; --fw-b: 600 }
-textarea.input { height: auto; padding: var(--s-1) var(--s-2) }
-.set-input { gap: var(--s-2); --icon-size: var(--icon-md); color: var(--text-muted) } .set-input input { font-size: var(--fs-body); color: var(--text-default); line-height: var(--lh-body); --fw-b: 600 }
-.input:focus, .set-input:focus-within, .select-button:focus-visible, .crm-field-input:focus { outline: 2px solid var(--border-focus); outline-offset: 0; border: 0 }
+.set-field > small { font-size: var(--fs-caption); color: var(--text-muted); margin: 0 0 var(--s-1); line-height: var(--lh-caption); --fw-b: 600 }
+.input, .set-input, .select-button, .select-button.input, .crm-search, .crm-field-input { --fw-b: 600 }
+.set-input { --icon-size: var(--icon-md) } .set-input input { font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
+.input:focus, .set-input:focus-within, .select-button:focus-visible, .crm-field-input:focus { outline-offset: 0; border: 0 }
 .crm-field-input.bad { outline: 1px solid var(--danger-text) }
 .select-button .select-value { font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 
 /* Sections as cards: #202227, 16px radius, 24px padding, DevRev's soft shadow, 24px apart. Section titles 16/24 at 400. */
-.set-page > .set-main { padding: var(--s-6) var(--s-9) var(--s-9); max-width: var(--s-168); margin: 0 auto }
 .set-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); margin-bottom: var(--s-4); --fw-b: 600 }
 .card, .kpis > div, .plan-card, .suggestion { background: var(--bg-subtle); border: 0; border-radius: var(--radius-12); box-shadow: var(--dv-card-shadow) }
 .card { padding: var(--s-4) }
 
 /* Key and value rows (DevRev's Fiscal Year block): 14/22, label in grey at a fixed width, value in white. */
 .set-line { padding: var(--s-2) 0; border-bottom: 0; gap: var(--s-6); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
-.set-line small { font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 500 }
-.record-page-property { grid-template-columns: calc(var(--s-1) * 24.5) 1fr; padding: 0 }
+.set-line small { font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 600 }
+.record-page-property { grid-template-columns: calc(var(--s-1) * 24.5) 1fr }
 .record-page-label { font-size: var(--fs-body); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
-.record-page-value { font-size: var(--fs-body); color: var(--text-default); min-height: var(--s-8); border-radius: var(--radius-12); line-height: var(--lh-body); --fw-b: 600 }
+.record-page-value { font-size: var(--fs-body); color: var(--text-default); border-radius: var(--radius-12); line-height: var(--lh-body); --fw-b: 600 }
 .record-page-value:hover { background: var(--bg-subtle) }
-
-.btn { --fw-b: 600 }
 
 .btn.sm { --fw-b: 600 }
 
-.tab, .seg button { height: var(--s-8); padding: 0 var(--s-3); border-radius: var(--radius-12); font-size: var(--fs-body); font-weight: var(--fw-regular); background: transparent; color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
-.tab:hover, .seg button:hover { background: var(--bg-subtle); color: var(--text-default) }
-.tab.on, .seg button.on { background: var(--bg-subtle); color: var(--text-default) }
-.icon-button { border-radius: var(--radius-12); width: var(--s-8); height: var(--s-8) } .icon-button.sm { width: var(--s-7); height: var(--s-7) }
-.chip { border-radius: var(--radius-12) }
-.menu { border-radius: var(--radius-12); padding: var(--s-1) } .menu-item { border-radius: var(--radius-12); min-height: var(--s-8); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
+.tab, .seg button { --fw-b: 600 }
+.chip { border-radius: var(--radius-12) } .menu-item { --fw-b: 600 }
 
 /* Measured against DevRev (22 Oct 2026): icons at x18 and labels at x42, so section labels and child rows share 1 column. */
 .side .nav-row { padding-left: var(--s-3) }

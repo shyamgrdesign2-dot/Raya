@@ -72,8 +72,6 @@ export const visibleAccounts = s => holdsNeed(s, 'crm') ? ACCOUNTS : ACCOUNTS.fi
 export const evidenceLabel = (e, crmName) => !e ? '' : e.source === 'crm' ? `${crmName}: ${e.text}` : e.source ? `${e.source}: ${e.text}` : e.text || ''
 export const evidenceText = (s, e) => evidenceLabel(e, appFor(s, 'crm'))
 // Older text that starts with 'Salesforce:' reads as the connected CRM. Seeds no longer write it; kept for saved text.
-const asCrm = (name, text) => String(text || '').replace(/^Salesforce:/, name + ':')
-export const crmText = (s, text) => asCrm(appFor(s, 'crm'), text)
 
 /* Morning brief (P10). Store-safe: the store reads briefUnlocked, pages read the rest. */
 // A section is live when its needs are met and, with anyOf, at least 1 of those needs is.

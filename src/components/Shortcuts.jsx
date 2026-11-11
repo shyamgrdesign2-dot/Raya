@@ -41,7 +41,7 @@ export function useShortcuts() {
 const Keys = ({ k }) => <dd>{k.map((x, i) => <kbd key={i}>{x}</kbd>)}</dd>
 
 export function ShortcutSheet({ onClose }) {
-  const general = [['Search everything', [mod, 'K']], ['Show these shortcuts', ['?']], ['Close a dialog, menu or panel', ['Esc']]]
+  const general = [['Search everything', [mod, 'K']], ['Show these shortcuts', ['?']], ['Close a dialog, menu or panel', ['Esc']], ['Undo the last change', [mod, 'Z']]]
   const table = [['Move between cells', ['↑', '↓', '←', '→']], ['Select a row', ['Space']], ['Edit a cell', ['Enter']], ['Cancel an edit', ['Esc']]]
   const group = (title, rows) => <section className="shortcut-group" aria-label={title}><h3>{title}</h3><dl className="shortcut-list">{rows.map(([label, k]) => <div key={label} className="shortcut-pair"><dt>{label}</dt><Keys k={k} /></div>)}</dl></section>
   return (

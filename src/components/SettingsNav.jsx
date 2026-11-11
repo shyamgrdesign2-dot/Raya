@@ -18,7 +18,10 @@ const SETTINGS_NAV = [
     ['workspace', 'orgs', 'Workspace', 'name logo workspace'],
   ] },
   { group: 'Team and approvals', items: [
-    ['team', 'personAdd', 'Invite your team', 'invite members team roles admin manager link'],
+    ['team', 'personAdd', 'Invite your team', 'invite members team roles admin manager link sales team'],
+    ['territories', 'globe', 'Territories', 'territory region state country industry coverage'],
+    ['quotas', 'amount', 'Quotas', 'quota target year quarter attainment'],
+    ['routing', 'flow', 'Lead routing', 'route leads assign round robin fallback rules owner'],
   ] },
   { group: 'CRM', items: [
     ['capture', 'mail', 'Mail and calendar', 'capture creation rule backsync history metadata do not track domains recording bots skipped'],
@@ -43,7 +46,7 @@ const SETTINGS_NAV = [
    show as tabs. Every page keeps its route, so old links still open it. adminPages are shown to admins only. */
 const SECTIONS = [
   { id: 'workspace', label: 'Workspace', icon: 'orgs', pages: ['workspace'] },
-  { id: 'people', label: 'People and approvals', icon: 'personAdd', pages: ['team', 'rules', 'pause'], adminPages: ['rules', 'pause'] },
+  { id: 'people', label: 'People and approvals', icon: 'personAdd', pages: ['team', 'territories', 'quotas', 'routing', 'rules', 'pause'], adminPages: ['territories', 'quotas', 'routing', 'rules', 'pause'] },
   // Connections left Settings on 24 Oct 2026: apps connect in Agents > Connectors, the 1 place. #/settings/connectors redirects there.
   { id: 'crm', label: 'CRM setup', icon: 'record', pages: ['capture', 'data-model', 'mapping', 'org', 'access', 'trace', 'trash'], adminPages: ['mapping', 'org', 'access', 'trace'] },
   { id: 'plan', label: 'Plan and credits', icon: 'ribbon', pages: ['plans', 'billing'] },

@@ -1,8 +1,9 @@
+import { PersonRead } from '../components/PersonRead'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { OBJECTS, crmOf, display, fieldOf, fieldsAllOf, getPath, historyOf, primaryOf, recordOf, recordsOf, titleOf } from '../crm'
 import { useCs } from '../data/crmSettings'
 import { withFormulas } from '../schema'
-import { ACCOUNTS, STAGES } from '../data'
+import { ACCOUNTS, STAGES, USERS } from '../data'
 import { accountName, isOpenOpp, roleOf } from '../model'
 import OrgTree from '../components/OrgTree'
 import { Modal, MoreMenu, SectionLabel, Select } from '../components/ui'
@@ -22,6 +23,10 @@ import { FieldInput, FieldValue } from '../components/CrmField'
 import { SuggestionCard, recordPath, sourceLine, updatesOf } from '../components/Suggestion'
 import { openApprovals } from '../components/ReviewTable'
 import { dealCycle, dayWord } from '../cycle'
+import { LogActivity, NewDealModal, StageApprovals, approvalTab, useApprovalHold } from '../components/DealWork'
+import FoundInEmail from '../components/FoundInEmail'
+import { DealRisks, DealRoles, RayaRead, StartedBy } from '../components/DealSignals'
+import { openRisks } from '../deals'
 import '../styles/crm.css'
 
 /* Sales cycle columns on Deals (22 Oct 2026, cycle.js). Read-only, worked out per row: days open (estimated when the CRM gave no opened
@@ -44,12 +49,16 @@ import { OBJECT_OF } from '../crm'
    Every stage move on a deal (board drag or Move to, a Stage cell, the Stage property) goes through guard(row, f, value). A move whose
    entry fields are empty, and every move to Closed Lost, opens StageGateModal instead and returns false (nothing written yet). Move
    writes the filled fields, then the loss reason (oppUpdate raya.lossReason and closeNote), then the stage. Cancel writes nothing. */
+/* Then approvals (approvals.js, moved from the old Opportunities page on 10 Nov 2026): a forward move that leaves a gated stage sends an
+   approval request and the deal stays put. Entry fields come first, so a request never waits on a deal that could not move anyway. */
 function useStageGate(object, write, isLocal) {
   const { dispatch, notify } = useStore()
+  const hold = useApprovalHold()
   const [g, setG] = useState(null)
+  const held = (row, f, v) => object === 'deal' && f.key === 'StageName' && !isLocal(row.Id) && hold(row, v)
   const guard = (row, f, v) => {
     const need = object === 'deal' && f.key === 'StageName' ? stageGate(row, v) : null
-    if (!need) { write(row, f, v); return true }
+    if (!need) { if (held(row, f, v)) return false; write(row, f, v); return true }
     setG({ row, f, v, need }); return false
   }
   const modal = g && <StageGateModal row={g.row} stage={g.v} gate={g.need} onClose={() => setG(null)} onMove={x => {
@@ -58,7 +67,9 @@ function useStageGate(object, write, isLocal) {
       if (isLocal(g.row.Id)) { patchTraced(dispatch, object, g.row.Id, 'raya.lossReason', x.lossReason); patchTraced(dispatch, object, g.row.Id, 'raya.closeNote', x.closeNote) }
       else dispatch({ type: 'oppUpdate', id: g.row.Id, patch: { raya: { lossReason: x.lossReason, closeNote: x.closeNote || undefined } } })
     }
-    write(g.row, g.f, g.v); setG(null)
+    setG(null)
+    if (held(g.row, g.f, g.v)) return
+    write(g.row, g.f, g.v)
     notify(`Moved to ${g.v}.${x.fields.length ? ` ${x.fields.map(([f]) => f.label).join(', ')} saved.` : ''}${x.lossReason ? ` Loss reason: ${x.lossReason}.` : ''}`)
   }} />
   return { guard, modal }
@@ -157,6 +168,8 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
         : <ViewControls fields={fieldsAll} view={view} setView={setView} layout={layout} groupFields={groupFields} columns={tableFields} onLayout={l => setView({ ...view, layout: l })} />}
       <div className="crm-body">
         {saved.note && vid === view.id && <p className="crm-hint record-view-note"><Icon name="spark" />{saved.note}</p>}
+        {/* Deals Raya found in email (moved from the old Opportunities page, 10 Nov 2026): 1 quiet line, a review dialog behind it. */}
+        {object === 'deal' && <FoundInEmail onCreate={preset => setModal({ kind: 'deal', preset })} />}
         {!rows.length && layout === 'board' ? <div className="empty"><h3>No {meta.label.toLowerCase()} match</h3><p>Remove a filter or clear the search to see more.</p></div>
           : layout === 'form' ? <FormView object={object} view={view} onFields={keys => setView({ ...view, formFields: keys })}
               onCreated={row => notify(`${getPath(row, primaryOf(object).key)} added.`, { label: 'Open', onClick: () => go(recordPath(object, row.Id)) })} />
@@ -169,6 +182,7 @@ export function RecordIndex({ slug, title, head, defaultLayout }) {
                 : { icon: meta.icon || 'search', title: `No ${meta.label.toLowerCase()} yet.`, body: `${meta.label} you add or import show here.` }}
               onSelect={(ids, on) => setSel(s => { const n = new Set(s); ids.forEach(id => on ? n.add(id) : n.delete(id)); return n })} />}
       </div>
+      {modal?.kind === 'deal' && <NewDealModal preset={modal.preset} onClose={() => setModal(null)} />}
       {modal?.kind === 'ai' && <AiColumnModal object={object} rows={rows} onAdd={addAi} onClose={() => setModal(null)} />}
       {gate.modal}
       {modal?.kind === 'new' && <NewRecordModal object={object} onClose={() => setModal(null)} onCreated={r => notify(`${getPath(r, primaryOf(object).key)} created.`, { label: 'Open', onClick: () => go(recordPath(object, r.Id)) })} />}
@@ -223,7 +237,7 @@ function Timeline({ object, row, filter = 'all' }) {
     if (h.edited) return { id: h.id, at: h.at, icon: 'edit', text: <><b>You</b> edited Raya's suggestion and set {f?.label || h.field} to <b>{display(f, h.to)}</b></>, sub: h.source ? sourceLine(h.source) : null }
     // A restore approved from Approvals reads as a restore, not as a fresh Raya change (checklist s4).
     if (h.source?.kind === 'restore') return { id: h.id, at: h.at, icon: 'undo', text: <><b>You</b> restored {f?.label || h.field} to <b>{display(f, h.to)}</b>{h.from != null && h.from !== '' ? <> (was <s>{display(f, h.from)}</s>)</> : ''}</>, sub: 'From field history' }
-    return { id: h.id, at: h.at, icon: h.by === 'raya' ? 'spark' : h.by === 'import' ? 'upload' : 'edit', text: <><b>{h.by === 'raya' ? 'Raya' : h.by === 'import' ? 'Import' : 'You'}</b> changed {f?.label || h.field} {h.from != null && h.from !== '' ? <>from <s>{display(f, h.from)}</s> </> : ''}to <b>{display(f, h.to)}</b>{h.by === 'raya' ? ', approved by you' : ''}</>, sub: h.source ? sourceLine(h.source) : null }
+    return { id: h.id, at: h.at, icon: h.by === 'raya' ? 'spark' : h.by === 'import' ? 'upload' : 'edit', text: <><b>{h.by === 'raya' ? 'Raya' : h.by === 'import' ? 'Import' : 'You'}</b> changed {f?.label || h.field} {h.from != null && h.from !== '' ? <>from <s>{display(f, h.from)}</s> </> : ''}to <b>{display(f, h.to)}</b>{h.by === 'raya' ? `, approved by ${h.approvedBy && h.approvedBy !== state.user?.Id ? USERS.find(u => u.Id === h.approvedBy)?.Name || 'someone' : 'you'}` : ''}</>, sub: h.source ? sourceLine(h.source) : null }
   })
   // A deal's own activity (calls, emails, notes, stage moves) from the seed, newest first. crmEdit logs deal changes here too, so skip those.
   const actOf = (deal, label) => (deal.activity || []).filter(x => !x.raya?.text?.includes('changed by')).map(x => ({ id: deal.Id + x.Id, at: x.CreatedDate || x.StartDateTime || x.ActivityDate,
@@ -394,6 +408,11 @@ export function RecordPage({ slug, id }) {
   const editField = (f, x) => gate.guard(row, f, x)
   // Qualification tab (22 Oct 2026, moved from the old Opportunities page): the Qualify component for a deal in state; count = rows that need you.
   const qual = object === 'deal' && !own ? qualifySummary(qualifyRows(row, state.qualifyModes)) : null
+  const apv = object === 'deal' && !own ? approvalTab(state, row) : null
+  /* A deal in the deal list also gets Approvals as a tab, and Roles and Risks as Overview sections (moved from the old Opportunities
+     page, 10 Nov 2026). Sections, not tabs: 10 tabs overflowed the row at 1440px. */
+  const inOpps = object === 'deal' && !own
+  const extraTabs = [...(qual ? [['qualification', 'Qualification', qual.need]] : []), ...(apv ? [apv] : [])]
   // Delete from the record page (8 Nov 2026, Frappe CRM parity): the same trash as the list, with Undo; back to the list.
   const trashed = local.trash.includes(id)
   const trashOne = () => { trashIds([id]); notify(`${title} moved to trash.`, { label: 'Undo', onClick: () => untrashIds([id]) }); go(listPathOf(object)) }
@@ -435,8 +454,9 @@ export function RecordPage({ slug, id }) {
         <div className="record-page-main">
           {!profile && <h1 className="record-page-title">{title}</h1>}
           {!profile && rel1 && <button className="record-page-subtitle link-button" onClick={() => go(recordPath('company', rel1))}><Icon name="accounts" />{accountName(rel1) || titleOf(state, 'company', rel1)}</button>}
-          <RecordTabs object={object} row={row} tab={tab} onTab={t => go(recordPath(object, id) + (t === 'overview' ? '' : '?tab=' + t))} extra={qual ? [['qualification', 'Qualification', qual.need]] : []} />
+          <RecordTabs object={object} row={row} tab={tab} onTab={t => go(recordPath(object, id) + (t === 'overview' ? '' : '?tab=' + t))} extra={extraTabs} />
           {tab === 'qualification' && qual && <div className="record-page-sec"><Qualify o={row} /></div>}
+          {tab === 'approvals' && apv && <div className="record-page-sec"><StageApprovals o={row} /></div>}
           {tab === 'emails' && <div className="record-page-sec"><EmailsTab object={object} row={row} open={route?.query?.thread} /></div>}
           {tab === 'meetings' && <div className="record-page-sec"><MeetingsTab object={object} row={row} /></div>}
           {tab === 'notes' && <div className="record-page-sec"><NotesTab object={object} row={row} /></div>}
@@ -444,19 +464,30 @@ export function RecordPage({ slug, id }) {
           {tab === 'files' && <div className="record-page-sec"><FilesTab object={object} row={row} /></div>}
           {tab === 'overview' && <>
           {object === 'company' && <AccountOverview account={row} />}
+          {(object === 'person' || object === 'lead') && <PersonRead p={row} />}
           {personTree && <section className="record-page-sec" aria-labelledby="rp-org">
             <SectionLabel id="rp-org" icon="accounts" title="Role" />
             <OrgTree org={accountName(row.AccountId) || titleOf(state, 'company', row.AccountId)} onOrg={() => go(recordPath('company', row.AccountId))} label="Role and company" items={personTree} />
           </section>}
+          {inOpps && <section className="record-page-sec deal-read" aria-label="Where this deal came from and Raya's read"><StartedBy o={row} /><RayaRead o={row} /></section>}
           {renewal && <RenewalBlock object={object} row={row} renewal={renewal} />}
           {profile && !pending.length ? <p className="crm-none rp-empty-line">Nothing to review. Raya suggests changes here, each with the words it came from.</p> : <section className="record-page-sec" aria-labelledby="rp-sug">
             <SectionLabel id="rp-sug" icon="spark" title="Suggested updates" count={pending.length || null} />
             {pending.length ? <div className="suggestion-list">{pending.map(u => <SuggestionCard key={u.key} u={u} />)}</div>
               : <p className="crm-none">Nothing to review. Raya reads new emails and meetings and suggests changes here, each with the words it came from.</p>}
           </section>}
+          {inOpps && <section className="record-page-sec" aria-labelledby="rp-roles">
+            <SectionLabel id="rp-roles" icon="accounts" title="Roles" count={(row.contactRoles || []).length || null} />
+            <DealRoles o={row} />
+          </section>}
+          {inOpps && (row.raya?.risks || []).length > 0 && <section className="record-page-sec" aria-labelledby="rp-risks">
+            <SectionLabel id="rp-risks" icon="flag" title="Risks" count={openRisks(row).length || null} />
+            <DealRisks o={row} />
+          </section>}
           <RelatedLists object={object} id={id} />
           <section className="record-page-sec" aria-labelledby="rp-act">
             <SectionLabel id="rp-act" icon="history" title="Activity" action={<Select aria-label="Filter activity" value={actFilter} align="right" onChange={e => setActFilter(e.target.value)}>{ACT_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>} />
+            {object === 'deal' && !own && !trashed && <LogActivity o={row} />}
             <Timeline object={object} row={row} filter={actFilter} />
           </section>
           </>}

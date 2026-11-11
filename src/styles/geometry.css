@@ -13,7 +13,7 @@
 /* R1: every container, whatever theme file drew it first. The composer (R5) keeps its own radius in system.css. */
 :is(.mate-card, .kb-card, .skill-cards .skill-card, .skill-detail-ask, .set-page .set-needs, .sending-empty, .empty-ghost, .files-card,
   .meeting-mail, .skill-preview, .outbound-approval, .choices, .skill-side .skill-run, .skill-side-card, .skill-ask, .meeting-list-next,
-  .meeting-prep-card, .set-page .set-sec, article.suggestion) { border-radius: var(--radius-12) }
+  .meeting-prep-card, article.suggestion) { border-radius: var(--radius-12) }
 article.suggestion { padding: var(--card-pad-sm) }
 
 /* S1: full containers inset 16 on all 4 sides. */
@@ -24,7 +24,6 @@ article.suggestion { padding: var(--card-pad-sm) }
 
 /* R2: a list box inset 4px inside a card shares the card's corner centre. your-day.css loads with the lazy Today chunk, after this
    file, so the selector is doubled to win (events, signals and side-chat sheets load the same way; see docs/drawings/README.md). */
-.your-day-card-body.your-day-card-body { margin: 0 var(--card-inset) var(--card-inset); border-radius: var(--radius-12) }
 
 /* H3: controls that drew under 32. Visual size stays where it reads better (inline links, source chips); the hit area grows. */
 .record-page-value { min-height: var(--ds-h) }

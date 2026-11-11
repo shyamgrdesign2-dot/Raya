@@ -11,7 +11,7 @@ import { ClearConfirm } from './components/Assist'
 import { GlobalSearch, isSearchKey, searchHint } from './components/GlobalSearch'
 import { leadsFirst, teamOf, teamPath } from './teammates'
 import Face from './components/Face'
-import { Chat, Home } from './pages/Workspace'
+import { Chat, Connectors, Home } from './pages/Workspace'
 import { journeyById, runById as journeyRunById } from './journey'
 import { accountName } from './model'
 import { current } from './metrics'
@@ -52,24 +52,23 @@ import { autoOf } from './data/automations'
    sign-in and the shell stay in the first chunk. pageStyles.js keeps every stylesheet in the first CSS file, in its old order. */
 const lazyNamed = (load, ...names) => names.map(n => lazy(() => load().then(m => ({ default: m[n] }))))
 const Customers = lazy(() => import('./pages/Customers'))
-const [AgentDetail, Agents, NewCustom] = lazyNamed(() => import('./pages/Agents'), 'AgentDetail', 'Agents', 'NewCustom')
+const [AgentDetail, Agents] = lazyNamed(() => import('./pages/Agents'), 'AgentDetail', 'Agents')
 const [AgentChat, NewChat, TeammateChat] = lazyNamed(() => import('./pages/AgentChat'), 'AgentChat', 'NewChat', 'TeammateChat')
 const [NewOutbound] = lazyNamed(() => import('./pages/Outbound'), 'NewOutbound')
-const [People] = lazyNamed(() => import('./pages/Records'), 'People')
 const [AccountsHub] = lazyNamed(() => import('./pages/AccountsHub'), 'AccountsHub')
-const [Opportunities] = lazyNamed(() => import('./pages/Opportunities'), 'Opportunities')
 const [PlaysList, PlayPage, RunPage] = lazyNamed(() => import('./pages/Journeys'), 'JourneyList', 'PlayPage', 'RunPage')
 const [Review] = lazyNamed(() => import('./pages/Review'), 'Review')
 const [Brief] = lazyNamed(() => import('./pages/Brief'), 'Brief')
 const [OutboundDemo] = lazyNamed(() => import('./pages/Demo'), 'OutboundDemo')
 const [Welcome] = lazyNamed(() => import('./pages/Welcome'), 'Welcome')
 const [Vault] = lazyNamed(() => import('./pages/Vault'), 'Vault')
-const [Setup] = lazyNamed(() => import('./pages/Setup'), 'Setup')
 const [DeleteAccountModal] = lazyNamed(() => import('./pages/Preferences'), 'DeleteAccountModal')
 const [Settings] = lazyNamed(() => import('./pages/Settings'), 'Settings')
 const [TeamThread, TeamThreads] = lazyNamed(() => import('./pages/TeamThread'), 'TeamThread', 'TeamThreads')
 const [RecordIndex, RecordPage] = lazyNamed(() => import('./pages/Crm'), 'RecordIndex', 'RecordPage')
 const [Tasks] = lazyNamed(() => import('./pages/Today'), 'Tasks')
+const [PipelineReview] = lazyNamed(() => import('./pages/PipelineReview'), 'PipelineReview')
+const [Build] = lazyNamed(() => import('./pages/Build'), 'Build')
 const [Events] = lazyNamed(() => import('./pages/Events'), 'Events')
 const [Signals] = lazyNamed(() => import('./pages/Signals'), 'Signals')
 const [Guide] = lazyNamed(() => import('./pages/Guide'), 'Guide')
@@ -78,6 +77,7 @@ const [Autofill] = lazyNamed(() => import('./pages/Autofill'), 'Autofill')
 const [Meetings] = lazyNamed(() => import('./pages/Meetings'), 'Meetings')
 const [Skills] = lazyNamed(() => import('./pages/Skills'), 'Skills')
 const [Automations] = lazyNamed(() => import('./pages/Automations'), 'Automations')
+const [Artifacts] = lazyNamed(() => import('./pages/Artifacts'), 'Artifacts')
 const [Import] = lazyNamed(() => import('./pages/Import'), 'Import')
 const [Chats] = lazyNamed(() => import('./pages/Chats'), 'Chats')
 const [Cycle] = lazyNamed(() => import('./pages/Cycle'), 'Cycle')
@@ -95,7 +95,7 @@ function viewTitle(state, route) {
   if (p0 === 'chat') return state.chats.find(c => c.id === p1)?.title || 'New chat'
   if (p0 === 'brief') return 'Morning brief'
   if (p0 === 'review') return 'Review' + (q.tab && q.tab !== 'review' ? ': ' + q.tab[0].toUpperCase() + q.tab.slice(1) : '')
-  if (p0 === 'agents' && p1 === 'new') return p2 === 'custom' ? 'New custom job' : q.kind === 'inbound' ? 'New inbound job' : 'New outbound job'
+  if (p0 === 'agents' && p1 === 'new') return q.kind === 'inbound' ? 'New inbound job' : 'New outbound job'
   if (p0 === 'agents' && p1 === 'a') return 'Job settings'
   if (p0 === 'agents') return AGENT_TABS[p1] ? 'Agents: ' + AGENT_TABS[p1] : 'Agents'
   if (p0 === 'team' && p1 === 'new') return 'New message'
@@ -105,9 +105,13 @@ function viewTitle(state, route) {
   if (p0 === 'pipeline') return 'Deals'
   if (p0 === 'events') return p1 ? eventOf(state, p1)?.name || 'Event' : 'Events'
   if (p0 === 'signals') return 'Signals'
+  if (p0 === 'connectors') return 'Connectors'
+  if (p0 === 'artifacts') return p1 ? (state.published || {})[p1]?.title || 'Artifact' : 'Artifacts'
   if (p0 === 'contacts') return 'People'
   if (p0 === 'get-started') return 'Raya set up'
   if (p0 === 'tasks') return 'Tasks'
+  if (p0 === 'pipeline-review') return 'Pipeline review'
+  if (p0 === 'build') return 'Build your CRM'
   if (p0 === 'for-review') return 'Approvals'
   if (p0 === 'activity') return 'Activity'
   if (p0 === 'crm') return p2 ? (titleOf(state, OBJECT_OF[p1] || 'deal', p2) || 'Record') + ': ' + OBJECTS[OBJECT_OF[p1] || 'deal'].one.toLowerCase() + ' record' : 'Records: ' + OBJECTS[OBJECT_OF[p1] || 'deal'].label
@@ -131,14 +135,14 @@ function viewTitle(state, route) {
 
 // The mobile nav menu shows what waits in Review under its label, and 'New brief' while a brief is unread.
 
-const KNOWN_ROUTES = new Set(['home', 'welcome', 'brief', 'review', 'chat', 'agents', 'team-thread', 'team', 'accounts', 'pipeline', 'contacts', 'get-started',
+const KNOWN_ROUTES = new Set(['pipeline-review', 'build', 'home', 'welcome', 'brief', 'review', 'chat', 'agents', 'team-thread', 'team', 'accounts', 'pipeline', 'contacts', 'get-started',
   'today', 'events', 'signals', 'activity', 'crm', 'opportunities', 'knowledge', 'customers', 'setup', 'journeys', 'plays', 'autofill', 'meetings',
-  'skills', 'automations', 'import', 'chats', 'cycle', 'tokens', 'settings',
+  'skills', 'automations', 'connectors', 'artifacts', 'import', 'chats', 'cycle', 'tokens', 'settings',
   // Old links, moved on by the effects in App: never shown as not found.
-  'onboarding', 'apps', 'connectors', 'preferences', 'people', 'calls', 'reports', 'dashboards', 'upnext', 'for-review', 'tasks', 'files', 'vault', 'sequences'])
+  'onboarding', 'apps', 'preferences', 'people', 'calls', 'reports', 'dashboards', 'upnext', 'for-review', 'tasks', 'files', 'vault', 'sequences'])
 
 export default function App() {
-  const { state, route, go, dispatch, toast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, agentPending, confirmAsk, askFor } = useStore()
+  const { state, route, go, dispatch, toast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, holdToast, agentPending, confirmAsk, askFor } = useStore()
   // Collapsed (18 Oct 2026): the sidebar shrinks to an icon strip instead of hiding, so nothing floats over the page. Kept per browser.
   const [collapsed, setCollapsedRaw] = useState(() => { try { return localStorage.getItem('raya_side_mini') === '1' } catch { return false } })
   const setCollapsed = v => { setCollapsedRaw(v); try { localStorage.setItem('raya_side_mini', v ? '1' : '0') } catch {} }
@@ -165,6 +169,14 @@ export default function App() {
   // ? shows the shortcut sheet, G then a letter goes to a page (components/Shortcuts.jsx). The user menu opens the sheet too.
   const keys = useShortcuts()
   useEffect(() => { const h = () => keys.show(); window.addEventListener('raya:shortcuts', h); return () => window.removeEventListener('raya:shortcuts', h) }, [])
+  // Cmd or Ctrl+Z (10 Nov 2026, Apple HIG: support the standard undo shortcut) runs the Undo on the toast that is up. In a text field
+  // the browser's own undo wins.
+  useEffect(() => {
+    const h = e => { if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || toast?.action?.label !== 'Undo') return
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      e.preventDefault(); const run = toast.action.onClick; dismissToast(); run() }
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  }, [toast])
   // Title and a polite announcement on every route change. The first load is not announced.
   const title = viewTitle(state, route)
   const [said, setSaid] = useState(''), firstLoad = useRef(true)
@@ -176,7 +188,10 @@ export default function App() {
   // Home is where every chat starts, so a bare #/chat (old links) lands there too.
   useEffect(() => { if (!p0 || p0 === 'onboarding' || (p0 === 'chat' && !p1)) go('/home') }, [p0, p1])
   // Apps was renamed Connectors, and Agents > Templates is Agents > Explore. Old links keep their query.
-  useEffect(() => { if (p0 === 'apps' || p0 === 'connectors') window.location.replace('#/settings/connectors' + (route.query.cat ? '?cat=' + route.query.cat : '')) }, [p0])
+  // 10 Nov 2026: Connectors is its own page (#/connectors). #/apps, #/settings/connectors and #/agents/connectors land there.
+  useEffect(() => { if (p0 === 'apps' || (p0 === 'agents' && p1 === 'connectors') || (p0 === 'agents' && p1 === 'marketplace' && route.query.sec === 'connectors')) window.location.replace('#/connectors' + (route.query.cat ? '?cat=' + route.query.cat : '')) }, [p0, p1, route.query.sec])
+  // Signal plays are automation templates now (10 Nov 2026). Their list and builder land on the Signals templates.
+  useEffect(() => { if (p0 === 'plays' && (p1 === 'signal-new' || (!p1 && route.query.tab === 'signal'))) window.location.replace('#/automations?templates=signals') }, [p0, p1, route.query.tab])
   // Preferences moved into Settings: old links land on Profile.
   useEffect(() => { if (p0 === 'preferences') window.location.replace('#/settings/profile') }, [p0])
   // People became Contacts (19 Oct 2026). Old #/people links land on #/contacts with their query (?q=, ?seg=).
@@ -202,10 +217,16 @@ export default function App() {
       const to = listPathOf(OBJECT_OF[p1]), qs = new URLSearchParams({ ...(p1 === 'deals' && !route.query.layout ? { layout: 'table' } : {}), ...route.query }).toString()
       window.location.replace('#' + to + (qs ? (to.includes('?') ? '&' : '?') + qs : ''))
     }
-    else if (p0 === 'journeys' && !p1) window.location.replace('#/automations')
-    else if (p0 === 'automations' && !p1) window.location.replace('#/agents/jobs')
+    // 10 Nov 2026 (docs/ia-agents-automations-2026-11-10.md): journeys are agent jobs; #/automations is its own list again.
+    else if (p0 === 'journeys' && !p1) window.location.replace('#/agents/jobs')
+    else if (p0 === 'agents' && p1 === 'jobs' && route.query.kind === 'custom') window.location.replace('#/automations')
+    else if (p0 === 'agents' && p1 === 'marketplace' && route.query.sec === 'automations') window.location.replace('#/automations')
+    // 10 Nov 2026 (IA step 2): 1 builder. The step builder's links open New automation, with the words typed so far.
+    else if (p0 === 'agents' && p1 === 'new' && p2 === 'custom') window.location.replace('#/automations/new' + (route.query.p ? '?p=' + encodeURIComponent(route.query.p) : ''))
+    // A step-built job became an automation with the same id: its old job and settings links open it.
+    else if (p0 === 'agents' && p1 === 'a' && p2 && autoOf(p2)) window.location.replace('#/automations/' + p2)
     else if (p0 === 'skills' && !p1) window.location.replace('#/agents/skills')
-  }, [p0, p1, p2, route.query.o])
+  }, [p0, p1, p2, route.query.o, route.query.kind, route.query.sec, route.query.p])
   useEffect(() => { if (p0 === 'reports' || p0 === 'dashboards') window.location.replace('#/home') }, [p0])
   // Approvals is no longer a page: its links open the approvals drawer over Up next (Done goes to Activity).
   // Up next became Today (23 Oct 2026). Old #/upnext links keep working.
@@ -232,7 +253,7 @@ export default function App() {
   // Shared plays (the Growth-plan play a leader hands to reps) keep their pages under #/plays/<id>. Off the Growth plan they land on Plays.
   const sharedPlay = p0 === 'plays' && p1 && p1 !== 'r' && !journeyById(state, p1) && (p1 === 'new' || p1 === 'signal-new' || [...(state.plays || []), ...(state.signalPlays || [])].some(x => x.id === p1))
   // #/plays/<journeyId> and #/plays/r/<runId> (links from the same day, when journeys were briefly called plays) land on Journeys.
-  useEffect(() => { if (p0 === 'plays' && !sharedPlay) window.location.replace('#/journeys' + (p1 ? '/' + p1 : '') + (p2 ? '/' + p2 : '') + (route.query.tab ? '?tab=' + route.query.tab : '')) }, [p0, p1, p2, sharedPlay])
+  useEffect(() => { if (p0 === 'plays' && !sharedPlay && route.query.tab !== 'signal') window.location.replace('#/journeys' + (p1 ? '/' + p1 : '') + (p2 ? '/' + p2 : '') + (route.query.tab ? '?tab=' + route.query.tab : '')) }, [p0, p1, p2, sharedPlay])
   useEffect(() => { if (sharedPlay && planOf(state).id !== 'team' && p1 !== 'signal-new' && !(state.signalPlays || []).some(x => x.id === p1)) window.location.replace('#/journeys') }, [sharedPlay, state.billing?.plan])
   // The settings back arrow returns here: the last page outside Settings (pages/Settings.jsx backTo).
   useEffect(() => { if (p0 && p0 !== 'settings' && p0 !== 'signin') { try { sessionStorage.setItem('raya_settings_back', route.path + (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : '')) } catch {} } }, [route.path])
@@ -245,7 +266,7 @@ export default function App() {
     else if (p0 === 'autofill' && !p1) window.location.replace('#/knowledge') }, [p0, p1, route.query.tab])
   useEffect(() => { if (p0 === 'agents' && p1 === 'templates') go('/agents/explore' + (route.query.a ? '?a=' + route.query.a : '')) }, [p0, p1])
   // The 3 job tabs became 1 Jobs tab with a kind filter (VQA 15 Oct 2026). replace: Back skips the old link.
-  useEffect(() => { if (p0 === 'agents' && ['outbound', 'inbound', 'custom'].includes(p1) && !p2) window.location.replace('#/agents/jobs?kind=' + p1) }, [p0, p1, p2])
+  useEffect(() => { if (p0 === 'agents' && ['outbound', 'inbound', 'custom'].includes(p1) && !p2) window.location.replace(p1 === 'custom' ? '#/automations' : '#/agents/jobs?kind=' + p1) }, [p0, p1, p2])
   // Signed out: any app route moves to #/signin, keeping the route as ?next= so signing in lands there. Signed in: #/signin moves to
   // its ?next= (a website deep link, account.js safeNext), else where the last sign-out left, else Home.
   useEffect(() => {
@@ -279,7 +300,7 @@ export default function App() {
     {state.session && confirmAsk?.kind === 'disconnect' && state.conn[confirmAsk.app] && <DisconnectConfirm name={confirmAsk.app} onClose={() => askFor(null)} />}
     {state.session && confirmAsk?.kind === 'delete' && <Suspense fallback={null}><DeleteAccountModal onClose={() => askFor(null)} /></Suspense>}
     {/* A toast with an action (Undo, Done) takes clicks; a plain one never blocks the page. */}
-    <div className={'toast' + (toast ? ' show' : '') + (toast?.action ? ' act' : '')} role="status">{typeof toast?.text === 'function' ? toast.text(state) : toast?.text}{toast?.action && <button className="toast-button" onClick={() => { toast.action.onClick(); dismissToast() }}>{toast.action.label}</button>}</div>
+    <div className={'toast' + (toast ? ' show' : '') + (toast?.action ? ' act' : '')} role="status" onPointerEnter={() => holdToast(true)} onPointerLeave={() => holdToast(false)} onFocus={() => holdToast(true)} onBlur={() => holdToast(false)}>{typeof toast?.text === 'function' ? toast.text(state) : toast?.text}{toast?.action && <button className="toast-button" onClick={() => { const run = toast.action.onClick; dismissToast(); run() }}>{toast.action.label}</button>}</div>
   </>
 
   // #/demo (Proposed): a player outside the rail and shell, with its own control bar instead of PageHead.
@@ -295,8 +316,9 @@ export default function App() {
   else if (p0 === 'brief') page = <Brief section={route.query.s} />
   else if (p0 === 'review') page = <Review tab={route.query.tab} />
   else if (p0 === 'chat') page = <Chat key={p1 || 'new'} id={p1} />
-  else if (p0 === 'agents' && p1 === 'new') page = p2 === 'custom' ? <NewCustom key={route.path} /> : <NewOutbound key={route.path + (route.query.p || '') + (route.query.kind || '')} />
+  else if (p0 === 'agents' && p1 === 'new') page = p2 === 'custom' ? null : <NewOutbound key={route.path + (route.query.p || '') + (route.query.kind || '')} />
   // A job's settings stay at #/agents/a/<id>/settings. Its old thread link opens its teammate's chat (AgentChat redirects).
+  else if (p0 === 'agents' && p1 === 'a' && autoOf(p2)) page = null
   else if (p0 === 'agents' && p1 === 'a') page = p3 === 'settings' ? <AgentDetail key={p2} id={p2} /> : <AgentChat key={p2} id={p2} />
   // A teammate's chat (Proposed): every job they own in 1 thread. ?job= focuses 1 job.
   // New message (Proposed): 'To:' picks a teammate or opens Hire.
@@ -311,19 +333,21 @@ export default function App() {
   else if (p0 === 'pipeline') page = route.query.tab && route.query.tab !== 'deals' && hubTabs('pipeline').some(t => t.id === route.query.tab)
     ? <RecordIndex key={route.query.tab} slug={route.query.tab} title="Deals" head={<ModuleTabs nav="pipeline" value={route.query.tab} />} />
     : <RecordIndex key="pipeline" slug="deals" title="Deals" head={hubTabs('pipeline').length > 1 ? <ModuleTabs nav="pipeline" value="deals" /> : null} defaultLayout="board" />
-  else if (p0 === 'contacts') page = <People />
   else if (p0 === 'get-started') page = <Guide tab={route.query.tab} />
   else if (p0 === 'tasks') page = <Tasks />
+  else if (p0 === 'pipeline-review') page = <PipelineReview />
+  else if (p0 === 'build') page = <Build />
   else if (p0 === 'events') page = <Events key={p1 || 'all'} id={p1} tab={route.query.tab} />
   else if (p0 === 'signals') page = <Signals />
   else if (p0 === 'activity') page = <ActivityPage filter={route.query.f || 'all'} />
   else if (p0 === 'crm') page = p2 ? (p1 === 'events' ? null : <RecordPage key={p2} slug={p1} id={p2} />) : OBJECT_OF[p1] && listPathOf(OBJECT_OF[p1]) === '/crm/' + p1 ? <RecordIndex key={p1} slug={p1} /> : null
-  else if (p0 === 'opportunities') page = <Opportunities id={p1} />
-  // Connectors lives in Settings now. Old links (and every go('/connectors')) land there, keeping ?cat=.
+  else if (p0 === 'connectors') page = <Connectors />
+  else if (p0 === 'artifacts') page = <Artifacts key={p1 || 'all'} id={p1} />
   else if (p0 === 'knowledge') page = <Vault query={route.query} />
   else if (p0 === 'customers') page = <Customers />
   // Inbox-first setup for a team new to CRM (21 Oct 2026, docs/mvp-data-onboarding.md S1).
-  else if (p0 === 'setup') page = <Setup />
+  // The 4-step setup wizard is gone (11 Nov 2026, Mothi: "too cliche saas onboarding not like chatgpt"). Its links open the chat onboarding.
+  else if (p0 === 'setup') page = <Build />
   // Journeys (19 Oct 2026): #/journeys, #/journeys/<id>?tab=, #/journeys/r/<runId>. Shared plays (Growth plan, id team) keep #/plays/<id>.
   else if (p0 === 'journeys') page = p1 === 'r' ? <RunPage key={p2} id={p2} /> : p1 ? <PlayPage key={p1} id={p1} tab={route.query.tab} /> : <PlaysList tab={route.query.tab} />
   else if (p0 === 'plays') page = sharedPlay ? <Plays key={p1} id={p1} /> : null

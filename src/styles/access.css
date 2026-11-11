@@ -2,7 +2,6 @@
 .record-access-card .mt4 { margin-top: var(--s-1) }
 .record-access-rules { display: flex; flex-direction: column }
 .record-access-rule { padding: var(--s-3) 0; min-height: var(--s-11) }
-.record-access-rule:last-child {}
 .record-access-sent { font-size: var(--fs-small); color: var(--text-default); overflow-wrap: anywhere; --fw-b: 600; line-height: var(--lh-small) }
 .record-access-rule .pill-select { max-width: 46%; flex-shrink: 0 }
 .record-access-org summary { cursor: pointer; color: var(--text-muted); min-height: var(--s-10); display: flex; align-items: center; gap: var(--s-1) }
@@ -24,7 +23,7 @@
 .record-access-node.user { border-color: var(--primary-text); background: var(--primary-bg-subtle) }
 .record-access-node.team { border-color: var(--primary-text); background: var(--primary-bg) }
 .record-access-node.record { border-color: var(--warning-text) }
-.record-access-edge { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-muted); text-transform: uppercase; --icon-size: var(--icon-md); --fw-b: 500; line-height: var(--lh-caption) }
+.record-access-edge { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; --icon-size: var(--icon-md); --fw-b: 600; line-height: var(--lh-caption) }
 .record-access-edge.bad { color: var(--danger-text) }
 .record-access-why { margin: 0; padding-left: var(--s-5); color: var(--text-default) }
 .record-access-reply { padding: var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle) }

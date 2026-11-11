@@ -1,0 +1,53 @@
+/* Automation map (10 Nov 2026): React Flow, themed with the app's tokens. Read-only; a click selects a step. */
+.au-map { height: 100%; min-height: var(--s-120); border: 1px solid var(--gray-200); border-radius: var(--radius-12); background: var(--bg-subtle); overflow: hidden;
+  --xy-edge-stroke-default: var(--gray-400); --xy-edge-label-background-color-default: var(--bg-surface); --xy-edge-label-color-default: var(--text-muted);
+  --xy-background-pattern-dots-color-default: var(--gray-200); --xy-controls-button-background-color-default: var(--bg-surface);
+  --xy-controls-button-border-color-default: var(--gray-200); --xy-controls-button-color-default: var(--text-secondary) }
+.au-map .au-map-handle { opacity: 0; pointer-events: none }
+.au-map-edge text { font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.au-map-node { display: flex; align-items: flex-start; gap: var(--s-3); width: var(--s-80); padding: var(--s-3); background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-12); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); text-align: left; cursor: pointer }
+.au-map-node.trig { background: var(--primary-bg) }
+.au-map-node.on { border-color: var(--primary-solid) }
+.au-map-node.goal { background: var(--warning-bg-subtle); border-style: dashed }
+.au-map-node.fork { border-color: var(--gray-400) }
+.au-map-node.blocked { border-color: var(--warning-text); border-style: dashed }
+.au-map-node.blocked .au-map-tag { color: var(--warning-text); border-color: currentColor }
+.au-map-add { display: grid; place-items: center; width: var(--s-8); height: var(--s-8); border: 1px dashed var(--gray-400); border-radius: var(--radius-pill); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer }
+.au-map-add:hover, .au-map-add.on { border-style: solid; border-color: var(--primary-solid); color: var(--primary-text) }
+.au-map-icon { flex: none; color: var(--gray-700); --icon-size: var(--icon-sm); padding-top: 2px }
+.au-map-text { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0 }
+.au-map-text b { color: var(--text-default); font-weight: var(--fw-semibold) }
+.au-map-text > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.au-map-tag { align-self: flex-start; font-style: normal; font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 0 var(--s-2); border: 1px solid var(--gray-200); border-radius: var(--radius-pill); color: var(--text-muted) }
+/* Canvas only on a wide screen (10 Nov 2026): the step cards, Add step and their note show on a phone only. */
+.automation-canvas.map > .au-map { max-width: none }
+.automation-canvas.map { display: flex; flex-direction: column }
+.automation-canvas.map > .au-map { flex: 1 }
+@media (min-width: 641px) { .automation-canvas.map > .automation-flow, .automation-canvas.map .automation-add, .automation-phone-note { display: none } }
+@media (max-width: 640px) { .au-map { display: none } }
+/* Journey panels (10 Nov 2026): the add list, path rows, and the branch summary on a step card. */
+.automation-paths { display: block; margin-top: var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.automation-add-list { display: flex; flex-direction: column; gap: var(--s-1) }
+.automation-add-item { display: flex; align-items: flex-start; gap: var(--s-3); width: 100%; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); text-align: left; color: var(--text-secondary); font-size: var(--fs-body); line-height: var(--lh-body); --icon-size: var(--icon-sm) }
+.automation-add-item:hover:not(:disabled) { background: var(--bg-subtle) }
+.automation-add-item > .icon-glyph { flex: none; margin-top: 2px; color: var(--gray-700) }
+.automation-add-item > span { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.automation-add-item b { color: var(--text-default); font-weight: var(--fw-medium) }
+.automation-add-item span span { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.automation-path-list { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.automation-path-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid var(--gray-100) }
+.automation-path-row > .automation-input { min-width: 0; flex: 1 }
+/* A split rule (10 Nov 2026): what it reads, then the days or the operator and value, on its own line under the path name. */
+.automation-rule { display: flex; flex-wrap: wrap; gap: var(--s-2); flex-basis: 100%; min-width: 0 }
+.automation-rule > * { flex: 1 1 var(--s-24); min-width: 0 }
+.automation-check .automation-hint { display: block }
+.automation-delete { align-self: flex-start; color: var(--danger-text) }
+.automation-warn { color: var(--warning-text) }
+/* React Flow's own chrome on the system scale (10 Nov 2026, tests/system.test.mjs): 32px controls with a 12px radius, panels on the
+   4px grid, and the credit link at caption size with readable contrast. Reached through our class and plain elements only. */
+.au-map .au-map-controls { margin: var(--s-4); border-radius: var(--radius-12); overflow: hidden }
+.au-map .au-map-controls button { width: var(--s-8); height: var(--s-8); border-radius: var(--radius-12) }
+.au-map div:has(> a[href*="reactflow"]) { margin: var(--s-1) var(--s-2); padding: 0 var(--s-1); background: var(--bg-surface) }
+.au-map a[href*="reactflow"] { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+/* The canvas library's credit link: a 24px target (WCAG 2.2 target size; it was 14px tall). */
+.au-map a[target="_blank"] { display: inline-block; min-height: var(--s-6); line-height: var(--lh-h2) }

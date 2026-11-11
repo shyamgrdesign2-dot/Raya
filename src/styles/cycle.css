@@ -4,19 +4,19 @@
 .sales-cycle-lede { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-600) }
 .sales-cycle-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3) }
 .sales-cycle-number { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--gray-200); border-radius: var(--radius-12); background: var(--gray-50) }
-.sales-cycle-key { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 500 }
+.sales-cycle-key { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 600 }
 .sales-cycle-number b { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); color: var(--gray-900); font-variant-numeric: tabular-nums }
 .sales-cycle-number b.sales-cycle-word, .sales-cycle-number b.sales-cycle-wait { font-size: var(--fs-h1); line-height: var(--lh-h1) }
-.sales-cycle-subtitle { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 500 }
+.sales-cycle-subtitle { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 600 }
 .sales-cycle-subtitle.good { color: var(--green-600) }
 .sales-cycle-heading { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--gray-900) }
-.sales-cycle-count { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--gray-500) }
+.sales-cycle-count { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--gray-500) }
 .sales-cycle-table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); line-height: var(--lh-body) }
 .sales-cycle-table th, .sales-cycle-table td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--gray-200); text-align: left; font-weight: var(--fw-regular) }
 .sales-cycle-table thead th { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600) }
 .sales-cycle-table tbody th { color: var(--gray-900); font-weight: var(--fw-medium) }
 .sales-cycle-table .num { text-align: right; font-variant-numeric: tabular-nums }
-.sales-cycle-table small { color: var(--gray-500); font-size: var(--fs-caption) }
+.sales-cycle-table small { color: var(--gray-500); font-size: var(--fs-caption); line-height: var(--lh-caption) }
 .sales-cycle-table td.over { color: var(--warning-text); font-weight: var(--fw-semibold) }
 .sales-cycle-list { list-style: none; margin: 0; padding: 0 }
 .sales-cycle-list li { display: grid; grid-template-columns: minmax(0, var(--s-55)) minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--gray-200) }
@@ -28,5 +28,5 @@
 .sales-cycle-src b { font-weight: var(--fw-medium) }
 .sales-cycle-src .num { text-align: right; font-variant-numeric: tabular-nums }
 .sales-cycle-src small { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500) }
-.sales-cycle-foot { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --icon-size: var(--icon-sm); --fw-b: 500 }
+.sales-cycle-foot { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --icon-size: var(--icon-sm); --fw-b: 600 }
 @media (max-width: 720px) { .sales-cycle-numbers { grid-template-columns: 1fr } .sales-cycle-list li, .sales-cycle-src li { grid-template-columns: 1fr } }

@@ -3,10 +3,11 @@ import Icon from '../icons'
 import { PageHead } from '../components/PageHead'
 import { openApprovals } from '../components/ReviewTable'
 import { newId } from '../data/crmViews'
-import { ACCOUNTS, APPS, CONTACTS, NEEDS, SIGNALS } from '../data'
+import { ACCOUNTS, CONTACTS, NEEDS, SIGNALS } from '../data'
 import { accountById, emailVerified, personById, signalWhen } from '../model'
 import { useState } from 'react'
-import { Logo, Segmented, SectionLabel } from '../components/ui'
+import { Segmented, SectionLabel } from '../components/ui'
+import SectionTabs from '../components/SectionTabs'
 import '../styles/signals.css'
 
 /* Signals (25 Oct 2026, roadmap 3 and 15; docs/clarify-ux-by-roadmap.md M6). Clarify's Signals page is a waitlist with 1 card per kind
@@ -56,7 +57,7 @@ function reviveTo(sig) {
 const lowerFirst = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : ''
 
 export function Signals() {
-  const { state, go, send, dispatch, notify, openConnect } = useStore()
+  const { state, go, send, dispatch, notify } = useStore()
   const [kind, setKind] = useState('all')
   const sources = NEEDS.signals.apps, live = sources.filter(a => state.conn?.[a]?.status === 'connected')
   const checked = live.map(a => state.conn[a].lastSyncAt || state.conn[a].connectedAt).filter(Boolean).sort().at(-1)
@@ -92,7 +93,8 @@ export function Signals() {
     </li>) }
   return (
     <>
-      <PageHead hero title="Signals" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample data stays marked.` : 'Job changes, hiring and funding at your companies. Sample data until a source is connected.'} />
+      <PageHead hero title="Automations" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample data stays marked.` : 'Job changes, hiring and funding at your companies. Sample data until a source is connected.'} />
+      <SectionTabs at="signals" />
       {/* 9 Nov 2026 redesign, after the Meetings tab: 1 filter bar (Segmented), groups under SectionLabel, 1 bordered list per group,
           and the sources as rows in the same list. Was: 2 columns of tinted cards with uneven heights and a squeezed sources grid. */}
       <div className="signals-bar">
@@ -106,16 +108,10 @@ export function Signals() {
             {list.length ? <ul className="signals-list">{list.map(row)}</ul> : <p className="signals-empty">{emptyLine(k)}</p>}
           </section>))}
         {empty.length > 0 && <p className="signals-empty signals-empty-all">{empty.map(g => <span key={g.k.id}><b>{g.k.title}:</b> {emptyLine(g.k)}</span>)}</p>}
+        {/* Sources live in Connectors (10 Nov 2026, Mothi: "add signal sources to connectors"): 1 place to connect any app. */}
         <section className="signals-group" aria-label="Signal sources">
-          <SectionLabel icon="signal" title="Sources" count={`${live.length} of ${sources.length} connected`} />
-          <ul className="signals-list">
-            {sources.map(a => { const app = APPS.find(x => x.name === a), on = live.includes(a); return (
-              <li key={a} className="signals-row signals-source">
-                <Logo name={a} size={24} />
-                <div className="signals-main"><span className="signals-line"><b>{a}</b>{a === 'PredictLeads' && !on && <span className="chip events-state sent">Recommended</span>}</span><p className="signals-meta">{app?.line}</p></div>
-                <div className="signals-actions">{on ? <span className="chip events-state sent">Connected</span> : <button className="btn sm" onClick={() => openConnect({ need: 'signals', app: a, reason: app?.desc })}>Connect</button>}</div>
-              </li>) })}
-          </ul>
+          <SectionLabel icon="signal" title="Sources" count={`${live.length} of ${sources.length} connected`} action={<button className="btn sm" onClick={() => go('/connectors?cat=signals')}>{live.length ? 'Manage sources' : 'Connect a source'}</button>} />
+          <p className="signals-empty">{live.length ? `Live from ${live.join(' and ')}.` : `${sources.join(', ')}. Connect 1 and its signals join this page.`}</p>
         </section>
       </div>
     </>

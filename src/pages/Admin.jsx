@@ -40,7 +40,7 @@ export function AdminSection({ id }) {
   return id === 'org' ? <OrgSection /> : id === 'access' ? <AccessSection /> : id === 'trace' ? <AccessTrace /> : id === 'mapping' ? <MappingSection /> : id === 'rules' ? <RulesSection /> : id === 'pause' ? <PauseSection /> : <AuditSection />
 }
 
-function AskAdminNote() {
+export function AskAdminNote() {
   const { state } = useStore()
   const names = adminNames(state)
   return (
@@ -346,6 +346,7 @@ const COLS = state => [
   { k: 'field', label: 'Field', icon: 'column', w: 120, sort: r => r.field, csv: r => `${r.object}.${r.field}`, cell: r => <span className="truncate">{fieldLabel(r.field)}</span> },
   { k: 'change', label: 'Old to new', icon: 'sync', w: 240, sort: r => String(r.newValue), csv: r => `${val(r.oldValue)} -> ${val(r.newValue)}`, cell: r => <span className="truncate">{r.op === 'create' ? `New: ${val(r.newValue)}` : `${val(r.oldValue)} → ${val(r.newValue)}`}</span> },
   { k: 'tm', label: 'Agent', icon: 'agents', w: 110, sort: r => tmName(r.teammateId), csv: r => tmName(r.teammateId), cell: r => <span className="truncate">{r.teammateId ? tmName(r.teammateId) : 'None'}</span> },
+  { k: 'asked', label: 'Asked by', icon: 'user', w: 130, sort: r => userName(state, r.requestedBy), csv: r => userName(state, r.requestedBy), cell: r => <span className="truncate">{userName(state, r.requestedBy)}</span> },
   { k: 'by', label: 'Approved by', icon: 'user', w: 130, sort: r => userName(state, r.approvedBy), csv: r => userName(state, r.approvedBy), cell: r => <span className="truncate">{userName(state, r.approvedBy)}</span> },
   { k: 'result', label: 'Result', icon: 'checkCircle', w: 130, sort: r => r.result, csv: r => `${r.result} (${r.env})`, cell: r => <span className={'status ' + (r.result === 'success' ? 'running' : 'paused')}>{r.result === 'success' ? 'Written' : 'Failed'}{r.env === 'sandbox' ? ', sandbox' : ''}</span> },
 ]

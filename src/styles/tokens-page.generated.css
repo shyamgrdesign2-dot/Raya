@@ -121,6 +121,8 @@
 .shadow-preview-shadow-2 { box-shadow: var(--shadow-2) }
 .shadow-preview-shadow-3 { box-shadow: var(--shadow-3) }
 .shadow-preview-shadow-4 { box-shadow: var(--shadow-4) }
+.shadow-preview-shadow-btn-1 { box-shadow: var(--shadow-btn-1) }
+.shadow-preview-shadow-btn-2 { box-shadow: var(--shadow-btn-2) }
 .shadow-preview-shadow-focus { box-shadow: var(--shadow-focus) }
 .family-states-primary { --family-solid: var(--primary-solid); --family-text: var(--primary-text); --family-text-strong: var(--primary-text-strong); --family-bg-subtle: var(--primary-bg-subtle); --family-bg: var(--primary-bg); --family-border: var(--primary-border); }
 .family-states-danger { --family-solid: var(--danger-solid); --family-text: var(--danger-text); --family-text-strong: var(--danger-text-strong); --family-bg-subtle: var(--danger-bg-subtle); --family-bg: var(--danger-bg); --family-border: var(--danger-border); }

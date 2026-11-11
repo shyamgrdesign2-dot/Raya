@@ -22,9 +22,12 @@ The map lives in `src/ontology.js` (`ENTITY_ICON`). `crm.js OBJECTS`, the skill 
 | Deal | handshake | App | apps |
 | Meeting | meet | Thread | chat |
 | Event | calendar | Approval | checkCircle |
-| Signal | bolt | Activity | history |
+| Signal | signals (Fluent communication) | Activity | history |
 | Task | task | Notification | bell |
 | Knowledge | bookOpen | Email | mail |
+| Automation | flow (Fluent flow) | | |
+
+Signal and Automation changed 10 Nov 2026 at Mothi's ask (were bolt and webhook). Bolt stays for credits and workflow actions; webhook stays for the webhook trigger.
 
 ## What the audit found
 

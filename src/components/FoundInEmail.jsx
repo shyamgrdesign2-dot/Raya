@@ -12,7 +12,7 @@ import { DEAL_SUGGESTIONS, SKIPPED_SENDERS } from '../data/inboxDeals'
    open deal, whoever made it. */
 const ago = d => d === 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`
 
-export function openSuggestions(state) {
+function openSuggestions(state) {
   const decided = state.dealSuggest || {}, open = new Set((state.opps || []).filter(o => !o.IsClosed).map(o => o.AccountId))
   return DEAL_SUGGESTIONS.filter(s => !decided[s.id] && !open.has(s.accountId))
 }

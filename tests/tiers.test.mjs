@@ -19,7 +19,8 @@ for (const w of [1440, 390]) {
   ok(`${w} 2 leads: Chief of Staff then Forecast Analyst, with badges`, r.leads.join() === 'Chief of Staff,Forecast Analyst' && r.badges.join() === 'Team lead,RevOps lead', JSON.stringify(r))
   ok(`${w} 10 specialists, leads not among them`, r.specs.length === 10 && !r.specs.includes('Chief of Staff') && !r.specs.includes('Forecast Analyst'), r.specs.join())
   ok(`${w} roster sits above the job library`, !!r.leadFirst)
-  ok(`${w} Request an agent opens the custom job flow`, /Request an agent/.test(r.request) && await p.evaluate(() => { [...document.querySelectorAll('.explore-spec-heading .btn')][0].click(); return true }) && (await wt(400), (await p.evaluate(() => location.hash)) === '#/agents/new/custom'))
+  // 10 Nov 2026 (IA step 2): the step builder left, so the specialists' button opens the agent Library.
+  ok(`${w} Find an agent opens the Library`, /Find an agent/.test(r.request) && await p.evaluate(() => { [...document.querySelectorAll('.explore-spec-heading .btn')][0].click(); return true }) && (await wt(400), (await p.evaluate(() => location.hash)) === '#/agents/marketplace'))
   ok(`${w} specialist grid: ${w < 640 ? 1 : 3} columns`, r.cols === (w < 640 ? 1 : 3), r.cols)
   ok(`${w} Forecast Analyst's card links to the admin write rules`, r.rules)
   // Team tab and sidebar: leads first.
@@ -36,13 +37,15 @@ for (const w of [1440, 390]) {
   await go(p, '/home', 600)
   await p.focus('.home-hero textarea'); await p.keyboard.type('Find CTOs of AI startups in NYC, qualify them and book meetings'); await p.keyboard.press('Enter'); await wt(2500)
   const chip = await p.evaluate(() => document.querySelector('.route-chip')?.getAttribute('aria-label'))
-  ok(`${w} routed ask shows "Chief of Staff sent this to Outbound Prospector"`, chip === 'Chief of Staff sent this to Outbound Prospector', chip)
+  // 9 Nov 2026 (Shell.jsx RouteChip): the chip says who is on it, not the internal hand-off.
+  ok(`${w} routed ask shows "Outbound Prospector is on this"`, chip === 'Outbound Prospector is on this', chip)
   if (w === 1440) await p.screenshot({ path: ART + 'after-route-chip-1440.png' })
   await p.evaluate(() => document.querySelector('.route-switch')?.click()); await wt(300)
-  const picked = await p.evaluate(() => { const it = [...document.querySelectorAll('.menu-item')].find(x => /Renewals Manager/.test(x.textContent)); it?.click(); return !!it })
+  const picked = await p.evaluate(() => { const it = [...document.querySelectorAll('.menu-item')].find(x => /Forecast Analyst/.test(x.textContent)); it?.click(); return !!it })
   await wt(1800)
   const sw = await p.evaluate(() => location.hash), s = await st(p)
-  ok(`${w} Switch hands the ask to Renewals Manager's chat`, picked && sw === '#/team/isha' && JSON.stringify(s).includes('Find CTOs of AI startups in NYC, qualify them and book meetings'), sw)
+  // 10 Nov 2026 (IA step 2): Renewals Manager had a job only through the Upsell report, now an automation. Forecast Analyst keeps one.
+  ok(`${w} Switch hands the ask to Forecast Analyst's chat`, picked && sw === '#/team/arjun' && JSON.stringify(s).includes('Find CTOs of AI startups in NYC, qualify them and book meetings'), sw)
   // An ask that runs no teammate's job gets no chip.
   await go(p, '/home', 600)
   await p.focus('.home-hero textarea'); await p.keyboard.type('remind me to call Ron at 3pm'); await p.keyboard.press('Enter'); await wt(2200)

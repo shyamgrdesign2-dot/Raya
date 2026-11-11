@@ -4,7 +4,8 @@ import { useStore } from '../store'
 import { OBJECTS, OBJECT_OF, titleOf } from '../crm'
 import { meetingOf } from '../data/meetings'
 import { mentionList } from '../mentions'
-import { Composer } from './ui'
+import { Composer, useDictation } from './ui'
+import { chatRunning } from '../jobs'
 import { Thread } from './Shell'
 import Face from './Face'
 import { TEAMMATE } from '../teammates'
@@ -62,24 +63,27 @@ export function SideChat() {
       )}
       <div className="side-chat-foot">
         {ctx && <span className="side-chat-context" title="Sent with your question"><Icon name={ctx.icon} />{ctx.label}</span>}
-        <Composer key={chat?.id || 'new'} autoFocus onSend={ask} onCommand={t => command(t, chat ? { chatId: chat.id } : { onChat: cid => dispatch({ type: 'set', key: 'sideChat', value: cid }) })} placeholder="Ask anything" disabled={chat?.pending} mentions={mentionList(state)} />
+        <Composer key={chat?.id || 'new'} autoFocus onSend={ask} onCommand={t => command(t, chat ? { chatId: chat.id } : { onChat: cid => dispatch({ type: 'set', key: 'sideChat', value: cid }) })} placeholder="Ask Raya" disabled={chat?.pending} running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} />
       </div>
     </aside>
   )
 }
 
 // The Ask pill at the bottom of every page that has no composer of its own (Clarify's "Ask anything..."). Enter opens the panel with the ask.
-const NO_PILL = ['home', 'today', 'welcome', 'chat', 'settings', 'team', 'team-thread', 'demo']
+// build, setup: the onboarding has its own prompt box. 2 boxes on 1 screen ask the person to choose (11 Nov 2026).
+const NO_PILL = ['home', 'today', 'welcome', 'chat', 'settings', 'team', 'team-thread', 'demo', 'build', 'setup']
 export function AskPill() {
   const { state, route, send, dispatch } = useStore()
-  const [v, setV] = useState('')
+  const [v, setV] = useState(''), box = useRef()
+  const { mic, micNote, dictate } = useDictation(v, setV, () => box.current?.focus())
   if (state.sideChat || NO_PILL.includes(route.parts[0])) return null
   const ctx = contextOf(state, route)
   const go = e => { e.preventDefault(); const t = v.trim(); if (!t) return dispatch({ type: 'set', key: 'sideChat', value: 'new' }); setV(''); dispatch({ type: 'set', key: 'sideChat', value: send(t, undefined, undefined, { context: ctx || undefined }) }) }
   return (
     <form className="ask-pill" onSubmit={go} role="search" aria-label="Ask Raya">
-      <input value={v} onChange={e => setV(e.target.value)} placeholder={ctx ? `Ask about ${ctx.label}` : 'Ask anything'} aria-label={ctx ? `Ask Raya about ${ctx.label}` : 'Ask Raya'} />
-      <button className="icon-button" aria-label="Open Ask Raya"><Face teammate={TEAMMATE.vad} size={24} dot={false} /></button>
+      <input ref={box} value={v} onChange={e => setV(e.target.value)} placeholder={mic === 'on' ? 'Listening' : 'Ask Raya'} aria-label={ctx ? `Ask Raya about ${ctx.label}` : 'Ask Raya'} />
+      {/* Voice (10 Nov 2026, Mothi: "voice mode should be there"): the mic dictates into the pill, as in the composer. Enter sends. */}
+      <button type="button" className={'icon-button' + (mic === 'on' ? ' on' : '')} aria-label={mic === 'on' ? 'Stop dictation' : 'Dictate'} aria-pressed={mic === 'on'} title={micNote || undefined} onClick={dictate}><Icon name="mic" /></button>
     </form>
   )
 }

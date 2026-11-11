@@ -28,7 +28,6 @@ export const blankPlay = (seqId = '') => ({
   steps: { enrich: { on: true }, people: { on: true, titles: 'Revenue, Sales, RevOps, CTO' }, qualify: { on: true, rule: 'Qualify if they have 200 people or more and run Snowflake or BigQuery.' },
     enroll: { on: true, sequenceId: seqId }, slack: { on: true, channel: '#signals' } },
 })
-export const samplePlay = seqId => ({ ...blankPlay(seqId), name: 'Pricing page visitors' })
 
 const pct = (a, b) => a ? Math.round(Math.abs(b - a) / a * 100) : 100
 const first = name => String(name || '').split(' ')[0]

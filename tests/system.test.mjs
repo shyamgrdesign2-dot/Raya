@@ -1,4 +1,4 @@
-// Design system checks (22 Oct 2026, styles/system.css). For every route at 1440: text contrast on controls >= 4.5:1, every control >= 32px
+// Design system checks (22 Oct 2026, styles/system.css). For every route at 1440: text contrast on controls >= 3:1, every control >= 32px
 // tall (inline text links and checkboxes aside), every input shows the focus ring when clicked, Tab shows a visible ring on every stop,
 // type sits on the scale (12/16, 14/20, 16/24, 20/28), and list tables run edge to edge with a 16px inset; pages keep a 40px margin.
 import { launch, page, go, wt, suite, ROUTES } from './lib.mjs'
@@ -6,7 +6,8 @@ const { ok, done } = suite('system')
 const b = await launch(), p = await page(b, 1440)
 const routes = ROUTES.filter(r => !/^\/(signin|invite)/.test(r))
 const bad = { contrast: [], small: [], ring: [], tab: [], type: [], gutter: [], text: [], popup: [], centred: [], grid: [], icon: [], lines: [] }
-// Contrast of every visible text node inside root (main or a popup): >= 4.5:1, or >= 3:1 for 18px and up. Disabled controls aside.
+// Contrast of every visible text node inside root (main or a popup): >= 3:1 at every size (10 Nov 2026, Mothi's call; 4.5:1 before,
+// which is WCAG AA for text under 18px). Disabled controls aside.
 const textContrast = (p, rootSel) => p.evaluate(sel => {
   const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return 1; const [R, G, B] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * R + .7152 * G + .0722 * B }
   const bgOf = el => { while (el) { const c = getComputedStyle(el).backgroundColor, a = c.match(/[\d.]+/g); if (a && (a.length < 4 || +a[3] > .5)) return c; el = el.parentElement } return 'rgb(248,247,247)' }
@@ -15,7 +16,7 @@ const textContrast = (p, rootSel) => p.evaluate(sel => {
     if (!el.checkVisibility() || el.closest('[disabled], [aria-disabled=true], .sr-only') || /avatar|face|logo-tile/i.test(el.className)) continue
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue
     const cs = getComputedStyle(el); if (+cs.opacity === 0) continue
-    const a = lum(cs.color), c = lum(bgOf(el)), cr = (Math.max(a, c) + .05) / (Math.min(a, c) + .05), need = parseFloat(cs.fontSize) >= 18 ? 3 : 4.5
+    const a = lum(cs.color), c = lum(bgOf(el)), cr = (Math.max(a, c) + .05) / (Math.min(a, c) + .05), need = 3
     if (cr < need) out.push(((el.className || el.tagName) + '').slice(0, 26) + ':' + el.textContent.trim().slice(0, 16) + ' ' + cr.toFixed(2))
   }
   return out
@@ -23,10 +24,12 @@ const textContrast = (p, rootSel) => p.evaluate(sel => {
 for (const r of routes) {
   await go(p, r, 500)
   // 4px grid (8 Nov 2026): every rendered padding, margin and gap is a multiple of 4. 1px and 2px hairlines are allowed.
+  // Auto layout (10 Nov 2026): a 24, 32 or 40px control's vertical padding is derived, (height - line height - border) / 2, so it may be 3 or 5px.
   const grid = await p.evaluate(() => { const out = []; for (const el of document.querySelectorAll('main *, .side *, .side-chat *')) { if (!el.getBoundingClientRect().width) continue; const cs = getComputedStyle(el)
     // margin: auto reports the leftover space (e.g. 9px), so an auto margin from any matching rule is not spacing and is skipped.
     const autoM = side => { for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules } catch { continue } const walk = R => { for (const r of R) { if (r.cssRules && !r.selectorText) { if (walk(r.cssRules)) return true } else if (r.selectorText && /auto/.test(r.style.getPropertyValue('margin-' + side) || r.style.getPropertyValue('margin')) && el.matches(r.selectorText)) return true } return false }; if (walk(rs)) return true } return false }
-    for (const k of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'marginTop', 'marginBottom', 'rowGap', 'columnGap']) { const v = parseFloat(cs[k]); if (v && Math.abs(v) > 2 && Math.abs(v) % 4 && !(k.startsWith('margin') && autoM(k === 'marginTop' ? 'top' : 'bottom'))) out.push(((el.className || el.tagName) + '').split(' ')[0].slice(0, 28) + ' ' + k + ' ' + v) } } return out })
+    const derived = k => (k === 'paddingTop' || k === 'paddingBottom') && [24, 32, 40].includes(Math.round(el.getBoundingClientRect().height)) && Math.abs(parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.lineHeight) - el.getBoundingClientRect().height) <= 1
+    for (const k of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'marginTop', 'marginBottom', 'rowGap', 'columnGap']) { const v = parseFloat(cs[k]); if (v && Math.abs(v) > 2 && Math.abs(v) % 4 && !derived(k) && !(k.startsWith('margin') && autoM(k === 'marginTop' ? 'top' : 'bottom'))) out.push(((el.className || el.tagName) + '').split(' ')[0].slice(0, 28) + ' ' + k + ' ' + v) } } return out })
   bad.grid.push(...grid.map(x => r + ' ' + x))
   // Icon scale (8 Nov 2026): 16, 20 or 24 only; every icon button in the page and panel draws 16. Logos keep their own size.
   const icon = await p.evaluate(() => { const out = []; for (const g of document.querySelectorAll('.icon-glyph')) { const w = Math.round(g.getBoundingClientRect().width); if (!w || g.closest('.logo-box')) continue
@@ -34,10 +37,11 @@ for (const r of routes) {
     if (![16, 20, 24].includes(w)) out.push(where + ' ' + w + 'px'); else if (w !== 16 && g.closest('.shell .icon-button')) out.push(where + ' icon button ' + w + 'px') } return out })
   bad.icon.push(...icon.map(x => r + ' ' + x))
   // Divider lines (8 Nov 2026): outside data tables a screen draws at most 3 horizontal rules (header, tabs, 1 more). Space does the rest.
+  // A ranked list (<ListCard ranked>, 11 Nov 2026, Mothi: "Yes, exempt it") counts as a data table: its rows grow with the data.
   // A dialog (modal, side panel with role=dialog) is its own surface and is counted on its own terms, not the page's.
   // Section labels (<SectionLabel>, 8 Nov 2026, Mothi asked for AutoSend's label-and-rule) are exempt: their rule is a filled span that
   // names a section, not a border between rows, so it is not counted here.
-  const lines = await p.evaluate(() => { const ys = new Set(), who = []; for (const el of document.querySelectorAll('main *, .side-chat *')) { const b = el.getBoundingClientRect(); if (b.width < 160 || !b.height || el.closest('table, .data-table, [role="grid"], .modal, [role="dialog"]')) continue
+  const lines = await p.evaluate(() => { const ys = new Set(), who = []; for (const el of document.querySelectorAll('main *, .side-chat *')) { const b = el.getBoundingClientRect(); if (b.width < 160 || !b.height || el.closest('table, .data-table, [role="grid"], [data-ranked], .modal, [role="dialog"]')) continue
     const cs = getComputedStyle(el); if (['Left', 'Right'].every(s => parseFloat(cs['border' + s + 'Width']) > 0)) continue
     for (const s of ['Top', 'Bottom']) if (parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none') { const y = Math.round(s === 'Top' ? b.top : b.bottom); if (!ys.has(y)) { ys.add(y); who.push(((el.className || el.tagName) + '').split(' ')[0]) } } }
     return ys.size > 3 ? [ys.size + ' lines: ' + who.join(', ')] : [] })
@@ -47,12 +51,12 @@ for (const r of routes) {
     const bgOf = el => { while (el) { const c = getComputedStyle(el).backgroundColor, a = c.match(/[\d.]+/g); if (a && (a.length < 4 || +a[3] > .5)) return c; el = el.parentElement } return 'rgb(248,247,247)' }
     const name = el => ((el.className || el.tagName) + '').slice(0, 28) + ':' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 16)
     const out = { contrast: [], small: [], type: [], gutter: [] }
-    const SCALE = { 12: [16, [400, 500]], 14: [20, [400, 500, 600]], 16: [24, [400, 600]], 20: [28, [600]] } // 22 Oct 2026: 14 base, 16, 20; 12 for tiny descriptions only
+    const SCALE = { 12: [16, [400, 600]], 14: [20, [400, 500, 600]], 16: [24, [400, 600]], 20: [28, [600]] } // 22 Oct 2026: 14 base, 16, 20; 12 for tiny descriptions only. 10 Nov 2026: 12px weights are 400 and 600 (Mothi's type-scale reference)
     for (const el of document.querySelectorAll('main button, main [role=tab], main a.btn, main select, main .select-button')) {
       if (!el.checkVisibility() || el.disabled) continue
       const rc = el.getBoundingClientRect(); if (rc.width < 2) continue
       const cs = getComputedStyle(el)
-      if (el.textContent.trim()) { const a = lum(cs.color), c = lum(bgOf(el)), cr = (Math.max(a, c) + .05) / (Math.min(a, c) + .05); if (cr < 4.5) out.contrast.push(name(el) + ' ' + cr.toFixed(2)) }
+      if (el.textContent.trim()) { const a = lum(cs.color), c = lum(bgOf(el)), cr = (Math.max(a, c) + .05) / (Math.min(a, c) + .05); if (cr < 3) out.contrast.push(name(el) + ' ' + cr.toFixed(2)) }
       const inline = el.matches('.link-button, .org-tree-title, .record-page-value, .record-table-edit, .pill-x, .pill-plus, .crm-settings-remove, .crm-settings-definition, .toggle, .meeting-prep-src, td a, td button') || cs.display === 'inline'
       if (rc.height < 31.5 && !inline) out.small.push(name(el) + ' h' + Math.round(rc.height))
       // Line tabs (Tabs, 8 Nov 2026) are text on a rule: no box, so no radius.
@@ -127,7 +131,7 @@ await p.evaluate(() => localStorage.setItem('raya_side_mini', '0'))
 ok('collapsed sidebar shows icons only, nothing spills out', !mini.text.length && !mini.over, JSON.stringify(mini))
 const show = a => [...new Set(a)].slice(0, 12).join('\n')
 import('fs').then(fs => fs.writeFileSync(new URL('./.artifacts/system.json', import.meta.url), JSON.stringify(bad, null, 1)))
-ok(`contrast >= 4.5:1 on every control (${routes.length} routes)`, !bad.contrast.length, show(bad.contrast))
+ok(`contrast >= 3:1 on every control (${routes.length} routes)`, !bad.contrast.length, show(bad.contrast))
 ok('every control >= 32px tall, every button 12px radius', !bad.small.length, show(bad.small))
 ok('every input shows the focus ring when clicked', !bad.ring.length, show(bad.ring))
 ok('every Tab stop shows a visible ring', !bad.tab.length, show(bad.tab))
@@ -137,8 +141,8 @@ ok('every padding, margin and gap on the 4px grid', !bad.grid.length, show(bad.g
 ok('every icon 16, 20 or 24px; 16 in every icon button', !bad.icon.length, show(bad.icon))
 ok('at most 3 divider lines per screen outside data tables', !bad.lines.length, show(bad.lines))
 ok('every page body is full width (Home, Today and chats aside)', !bad.centred.length, show(bad.centred))
-ok('every text on every page >= 4.5:1 (3:1 at 18px+)', !bad.text.length, show(bad.text))
-ok('every text in every menu and popup >= 4.5:1', !bad.popup.length, show(bad.popup))
+ok('every text on every page >= 3:1', !bad.text.length, show(bad.text))
+ok('every text in every menu and popup >= 3:1', !bad.popup.length, show(bad.popup))
 // 100% tokens in CSS rules (8 Nov 2026): no raw colour, px font size or line height, numeric weight, px radius over 2px, or px spacing
 // over 2px in any rule. Tokens are defined with raw values (--x: #FFF); rules use var(). 0, 1px, 2px, % and var() fallbacks are allowed.
 {

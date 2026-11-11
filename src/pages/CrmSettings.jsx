@@ -11,6 +11,7 @@ import { listPathOf } from '../ia'
 import { allowed, channelRequired } from '../channels'
 import { openApprovals } from '../components/ReviewTable'
 import {
+  builtIn, fieldsOf, logLine, putFields,
   AUTO_BAR, CREATE_RULES, EVENTS, EXPIRY, FIELD_TYPES, HISTORY, MCP_TOOLS, MCP_URL, RECORDING, ROLES, RULE_FIELDS, SNIPPETS, TRACK,
   autoGate, fakeKey, getCs, setCs, trackLine, typeLabel, useCs,
 } from '../data/crmSettings'
@@ -35,7 +36,6 @@ const nOf = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 /* Every settings change is saved and traced (9 Nov 2026, Mothi: "everything has to be auditable, traceable"). The toast's words become
    1 line in the change log: who, what, when, which settings page and which object. Undo puts the settings back and logs that too, so
    the log only grows. object: the object the change is about, when the page does not say it (a new or deleted object). */
-const logLine = (text, area, object) => ({ id: 'log_' + Math.random().toString(36).slice(2, 9), at: new Date().toISOString(), by: 'You', text, area, object: object || null })
 function useSave() {
   const { notify, route } = useStore()
   return (fn, msg, object) => {
@@ -68,12 +68,6 @@ const Line = ({ title, sub, children }) => (
 )
 
 /* ======================= Data model ======================= */
-const builtIn = id => !!OBJECTS[id] && !OBJECTS[id].custom
-function fieldsOf(cs, id) {
-  if (builtIn(id)) return cs.objects[id] || OBJECTS[id].fields.map(({ key, label, type, def, autonomy, primary }) => ({ key, label, type, def, autonomy, primary, unknown: true }))
-  return cs.customs.find(o => o.id === id)?.fields || []
-}
-const putFields = (cs, id, fields) => builtIn(id) ? { ...cs, objects: { ...cs.objects, [id]: fields } } : { ...cs, customs: cs.customs.map(o => o.id === id ? { ...o, fields } : o) }
 const metaOf = (cs, id) => (builtIn(id) ? OBJECTS[id] : null) || cs.customs.find(o => o.id === id) || null
 
 export function DataModel({ query = {} }) {
@@ -92,7 +86,7 @@ function ObjectList() {
       {adding && <NewObject onClose={() => setAdding(false)} />}
       <p className="muted crm-settings-lead">Each field has a definition: the instruction Raya follows to fill it. Raya suggests, you approve, until a field earns Auto.</p>
       <section className="card set-card">
-        <div className="row gap8 crm-settings-head"><h2 className="sub grow">Objects</h2><button className="btn primary sm" onClick={() => setAdding(true)}><Icon name="plus" />New object</button></div>
+        <div className="row gap8 crm-settings-head"><h2 className="sub grow">Objects</h2><button className="btn sm" onClick={() => go('/build')}><Icon name="spark" />Build from a description</button><button className="btn primary sm" onClick={() => setAdding(true)}><Icon name="plus" />New object</button></div>
         {all.map(o => { const f = fieldsOf(cs, o.id), auto = f.filter(x => x.autonomy === 'auto').length; return (
           <button key={o.id} className="set-line crm-settings-row-button" onClick={() => go(SLUG(o.id))}>
             <Icon name={o.icon} />
@@ -365,7 +359,7 @@ export function Capture() {
       <SettingsSection id="cap-do-not-track" title="Do not track" why="Raya never reads mail or meetings with these domains. Use it for personal, legal and HR.">
         <div className="row gap6 wrap crm-settings-chips">{cs.noTrack.map(d => <span key={d} className="chip">{d}<button className="crm-settings-remove" aria-label={`Track ${d} again`} onClick={() => save(s => ({ ...s, noTrack: s.noTrack.filter(x => x !== d) }), `${d} removed`)}><Icon name="x" /></button></span>)}</div>
         <form className="row gap8 mt8" onSubmit={e => { e.preventDefault(); okDom && addDom() }}>
-          <input className="input crm-settings-domain" aria-label="Domain to stop tracking" placeholder="lawfirm.com" value={dom} onChange={e => setDom(e.target.value)} />
+          <input className="input crm-settings-domain" inputMode="url" autoComplete="off" spellCheck={false} aria-label="Domain to stop tracking" placeholder="lawfirm.com" value={dom} onChange={e => setDom(e.target.value)} />
           <button className="btn sm" disabled={!okDom}>Add</button>
         </form>
       </SettingsSection>
@@ -502,7 +496,7 @@ function NewHook({ onClose }) {
   return (
     <Modal title="Add endpoint" onClose={onClose} foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!ok} onClick={create}>Add</button></>}>
       <div className="crm-settings-stack">
-        <label className="crm-settings-field"><b>Endpoint URL</b><input className="input" autoFocus value={url} placeholder="https://example.com/raya" onChange={e => setUrl(e.target.value)} /><small className="muted">HTTPS only.</small></label>
+        <label className="crm-settings-field"><b>Endpoint URL</b><input className="input" type="url" inputMode="url" autoComplete="url" spellCheck={false} autoFocus value={url} placeholder="https://example.com/raya" onChange={e => setUrl(e.target.value)} /><small className="muted">HTTPS only.</small></label>
         <div className="crm-settings-field"><b>Events</b>{EVENTS.map(([v, l]) => <Line key={v} title={l}><Toggle on={ev.includes(v)} label={l} onChange={() => setEv(ev.includes(v) ? ev.filter(x => x !== v) : [...ev, v])} /></Line>)}</div>
       </div>
     </Modal>

@@ -17,6 +17,7 @@ import { sendCheck } from '../deliverability'
 import { capText, draftMailbox, primaryMailbox, sendCap, unsubLine } from './Sending'
 import '../styles/outbound-plan.css'
 // Signal-grounded drafts and the voice profile (Proposed, 18 Oct 2026, after Unify's drafts; signals.js, voice.js).
+import { DraftWhy } from './DraftWhy'
 import { GroundingBar, PersonalBody, PersonalizingLine, SuggestBody } from './Grounding'
 import { withEdit } from '../voice'
 
@@ -246,6 +247,8 @@ export function ApprovalCard({ drafts, from, via, phase = 'awaiting', interactiv
         {live && open && (d.held || sendCheck(state, d)) && <><dt>Held</dt><dd className="held-why">{d.held || sendCheck(state, d)}</dd></>}
         {!compact && <><dt>Email</dt><dd className="outbound-approval-body"><PersonalBody d={d} flat />{interactive && unsubLine(state) && <small className="muted outbound-approval-unsubscribe">{unsubLine(state)}</small>}</dd></>}
       </dl>}
+      {/* Why this email, for the one on screen (11 Nov 2026, DraftWhy). Not on the #/demo picture or the compact card. */}
+      {interactive && !compact && open && !buf && <DraftWhy key={'why' + d.id} d={d} />}
       {interactive && !buf && !compact && <GroundingBar key={d.id} d={d} />}
       {/* Email and calendar can both point at 1 app (Google Workspace): 1 row per app, its Connect covers both. */}
       {open && needs.filter((x, j, all) => all.findIndex(y => y.app === x.app) === j).map(x => (

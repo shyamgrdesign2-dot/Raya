@@ -2,7 +2,7 @@
 mark.pause-zone { background: var(--primary-bg-subtle); color: inherit; border-bottom: 1px solid var(--primary-text); border-radius: var(--radius-12); padding: 0 1px }
 .grounding { margin-top: var(--s-2); min-width: 0 }
 .grounding-bar { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; min-width: 0 }
-.grounding-count, .grounding-voice { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-sm); min-width: 0; max-width: 100%; --fw-b: 500; line-height: var(--lh-caption) }
+.grounding-count, .grounding-voice { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-sm); min-width: 0; max-width: 100%; --fw-b: 600; line-height: var(--lh-caption) }
 .grounding-count { background: var(--primary-bg-subtle); color: var(--primary-text); border: 0; border-radius: var(--radius-pill); padding: var(--s-1) var(--s-3); cursor: pointer; font-weight: var(--fw-semibold); min-height: var(--s-7) }
 .grounding-count:hover { filter: brightness(.97) }
 .grounding-count.none { background: var(--radius-pill); color: var(--text-muted); cursor: default; font-weight: normal }
@@ -12,7 +12,7 @@ mark.pause-zone { background: var(--primary-bg-subtle); color: inherit; border-b
 .grounding-list ul { list-style: none; margin: var(--s-1) 0 var(--s-2); padding: 0 }
 .grounding-signal { display: grid; grid-template-columns: minmax(0, var(--s-30)) minmax(0, 1fr); gap: 2px var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--border-default); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
 .grounding-signal:last-child { border-bottom: 0 }
-.grounding-signal-key { color: var(--text-muted); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.grounding-signal-key { color: var(--text-muted); font-size: var(--fs-caption); --fw-b: 600; line-height: var(--lh-caption) }
 .grounding-signal-text { min-width: 0; overflow-wrap: anywhere }
 .grounding-signal small { grid-column: 2; overflow-wrap: anywhere }
 @media (max-width: 520px) { .grounding-signal { grid-template-columns: minmax(0, 1fr) } .grounding-signal small { grid-column: 1 } }

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Avatar, Toggle, Segmented, SectionLabel } from '../components/ui'
+import { Avatar, Tabs, Toggle, Segmented, SectionLabel } from '../components/ui'
 import { SuggestionCard, recordPath, updatesOf } from '../components/Suggestion'
 import { crmOf, display, fieldOf, recordsOf } from '../crm'
 import { CONTACTS } from '../data'
@@ -349,7 +349,7 @@ function Followup({ m }) {
             : edit ? <><span className="grow" /><button className="btn ghost sm" onClick={() => { setText(d.body); setEdit(false) }}>Cancel</button><button className="btn sm" onClick={() => { save({ body: text }); setEdit(false) }}>Save</button></>
             : <><span className="crm-meta grow">Nothing sends until you approve it in Approvals.</span><button className="btn sm" onClick={() => setEdit(true)}>Edit</button>
               {/* A real draft in state.drafts (store.jsx draftCreate), so it shows in Approvals with Send and Skip. */}
-              <button className="btn primary sm" onClick={() => { dispatch({ type: 'draftCreate', draft: { id: 'd_meet_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: m.followup.subject, toAddress: to?.Email || m.followup.to, ...(to ? { whoId: to.Id } : {}), body: d.body, source: { kind: 'meeting', title: m.title, at: m.at } } }); save({ queued: true }); notify('Waiting in Approvals') }}>Send to Approvals</button></>}
+              <button className="btn sm" onClick={() => { dispatch({ type: 'draftCreate', draft: { id: 'd_meet_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: m.followup.subject, toAddress: to?.Email || m.followup.to, ...(to ? { whoId: to.Id } : {}), body: d.body, source: { kind: 'meeting', title: m.title, at: m.at } } }); save({ queued: true }); notify('Waiting in Approvals') }}>Send to Approvals</button></>}
         </div>
       </div>
     </section>
@@ -365,9 +365,7 @@ function Recap({ m }) {
   const TABS = [['summary', 'Summary'], ['transcript', 'Transcript'], ['actions', 'Action items']]
   return (
     <div className="meeting-main">
-      <div className="tabs tabs-line" role="tablist" aria-label="Meeting">
-        {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}{id === 'actions' && <span className="tab-number">{m.actions.length}</span>}</button>)}
-      </div>
+      <Tabs label="Meeting" value={tab} onChange={setTab} tabs={TABS.map(([id, label]) => ({ id, label, count: id === 'actions' ? m.actions.length : undefined }))} />
       <div className="meeting-pane" role="tabpanel">
         {tab === 'summary' && <ul className="meeting-summary">{m.summary.map(s => <li key={s.t}><span>{s.text}</span><Stamp t={s.t} onJump={jump} /></li>)}</ul>}
         {tab === 'transcript' && <Transcript m={m} hi={hi} />}

@@ -1,16 +1,18 @@
+import { TeamChat } from '../components/TeamChat'
+import { TEAM_SETUP_IDS, TeamLists, TeamSetupPage } from './TeamSetup'
 import { useEffect, useState } from 'react'
 import Icon from '../icons'
 import { CONTACTS, LEADS, SUPPORT_TOPICS } from '../data'
 import { useStore } from '../store'
 import { Memory } from './Vault'
-import { CopyField, PillPicker, SectionSave, Select, SettingsSection, Tabs } from '../components/ui'
+import { CopyField, PillPicker, SectionSave, Segmented, Select, SettingsSection, Tabs } from '../components/ui'
+import { THEMES, getTheme, setTheme } from '../theme'
 import { CHANNELS, INVITE_LIMIT, ZONES, channelOf, invitesLeft, prefsOf } from '../account'
 import { CURRENCIES, currencyOf, regionsOf } from '../locale'
 import { DataControls, Notifications, SignInCard, WritingStyle } from './Preferences'
 // Your voice, learned from edits (Proposed, 18 Oct 2026, after Unify's "Written in your voice").
 import VoiceProfile from '../components/VoiceProfile'
 import { InviteLinks } from '../components/Invite'
-import { Connectors } from './Workspace'
 import { CrmSync } from './Platform'
 // Email validation through mailguard (19 Oct 2026).
 import EmailCheck from '../components/EmailCheck'
@@ -58,13 +60,13 @@ export function Settings({ section, query }) {
   // #/settings opens Workspace, the first page (Clay has no hub). Sign-in methods is Account's Security tab.
   useEffect(() => { if (!section) window.location.replace('#/settings/workspace'); else if (section === 'signin') window.location.replace('#/settings/profile?tab=security') }, [section])
   const known = section && TITLE[section]
-  // Plugins (Connectors) moved into the Agents hub (24 Oct 2026). Old settings links land there.
-  useEffect(() => { if (section === 'usage') go('/settings/billing'); else if (section === 'connectors') go('/agents/connectors'); else if (section && !known) go('/settings/workspace') }, [section, known])
+  // Connectors is a page of its own (#/connectors, 10 Nov 2026). Old settings links land there.
+  useEffect(() => { if (section === 'usage') go('/settings/billing'); else if (section === 'connectors') window.location.replace('#/connectors' + (query.cat ? '?cat=' + query.cat : '')); else if (section && !known) go('/settings/workspace') }, [section, known])
   if (!known || section === 'signin') return null
-  const body = section === 'workspace' ? <WorkspaceSettings /> : section === 'profile' ? <Account tab={query.tab} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team />
+  const body = section === 'workspace' ? <WorkspaceSettings /> : section === 'profile' ? <Account tab={query.tab} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team /> : TEAM_SETUP_IDS.includes(section) ? <TeamSetupPage id={section} />
     : section === 'sync' ? <CrmSync />
     : section === 'data-model' ? <DataModel query={query} /> : section === 'capture' ? <Capture /> : section === 'developers' ? <Developers /> : section === 'trash' ? <Trash />
-    : section === 'connectors' ? <Connectors embedded /> : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></>
+    : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></>
     : section === 'usage' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></> : section === 'privacy' ? <DataControls /> : ADMIN_IDS.includes(section) ? <AdminSection id={section} /> : <Support query={query} />
   // Inside a section with more than one page, its pages show as tabs (SettingsNav SECTIONS).
   const sec = sectionOf(section), tabs = sec && visiblePages(state, sec).length > 1 ? visiblePages(state, sec) : null
@@ -142,7 +144,7 @@ function WorkspaceSettings() {
         <PictureRow square label="workspace picture" src={ws.logo} initials={initialsOf(ws.name)} onPick={logo => put({ logo }, 'Workspace picture updated')} onDelete={() => put({ logo: null }, 'Workspace picture removed')} />
         <div className="set-block-grid">
           <Field label="Workspace name" icon="orgs" required><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} aria-label="Workspace name" aria-invalid={!f.name.trim() || undefined} /></Field>
-          <Field label="Billing email" icon="mail" required><input type="email" value={f.billingEmail} onChange={e => setF({ ...f, billingEmail: e.target.value })} aria-label="Billing email" aria-invalid={!/^\S+@\S+\.\S+$/.test(f.billingEmail.trim()) || undefined} /></Field>
+          <Field label="Billing email" icon="mail" required><input type="email" autoComplete="email" value={f.billingEmail} onChange={e => setF({ ...f, billingEmail: e.target.value })} aria-label="Billing email" aria-invalid={!/^\S+@\S+\.\S+$/.test(f.billingEmail.trim()) || undefined} /></Field>
         </div>
         {!ok && <small className="bad block" role="alert">{!f.name.trim() ? 'Add a workspace name.' : 'Add a valid billing email.'}</small>}
         <CopyField label="Your user ID" hint="Support asks for this." value={state.user.Id} notify={notify} />
@@ -195,10 +197,22 @@ function WorkspaceLocale() {
 
 /* Account (8 Nov 2026): 1 page, no sub-tabs. Your details, then how you sign in. Where Raya reaches you moved to Notifications, next to
    "Reach me first on" (both are how Raya contacts you). Old ?tab=reach links land there. Name and email are identity, so Save is explicit. */
+/* Appearance (10 Nov 2026): light, dark, or follow the computer. Yours alone and kept in this browser, so it sits in Your profile,
+   not Workspace settings. Saves on change; the page repaints at once. */
+function Appearance() {
+  const { notify } = useStore()
+  const [v, setV] = useState(getTheme)
+  const pick = t => { setV(t); setTheme(t); notify(t === 'system' ? 'Raya follows your computer' : `${t === 'dark' ? 'Dark' : 'Light'} mode is on`) }
+  return (
+    <SettingsSection id="set-appearance" title="Appearance" why="Light, dark, or the same as your computer. Only you see this, in this browser."
+      action={<Segmented label="Appearance" value={v} onChange={pick} opts={THEMES.map(([id, label]) => ({ id, label }))} />} />
+  )
+}
+
 function Account({ tab }) {
   const { go } = useStore()
   useEffect(() => { if (tab === 'reach') go('/settings/notifications') }, [tab])
-  return <><Profile /><SignInCard />
+  return <><Profile /><Appearance /><SignInCard />
     {/* Account deletion was a whole card to say it lives elsewhere: 1 line now, at the foot of the page. */}
     <p className="muted small">To delete your account, go to <button className="link-button" onClick={() => go('/settings/privacy')}>Your data</button>.</p></>
 }
@@ -238,6 +252,8 @@ function Team() {
     <>
       <SettingsSection id="set-invite" title="Invite by email" why="They see shared jobs and plays. Org facts are for managers and admins."
         action={<button className="btn primary sm" onClick={() => setInviteOpen(true)}><Icon name="personAdd" />Invite</button>} />
+      <TeamChat />
+      <TeamLists />
       <TeamRoles />
       <SettingsSection id="set-links" title="Invite links" why={`Each link adds 1 person as a Member. ${left ? `${left} left.` : `All ${INVITE_LIMIT} used. Revoke 1 to add.`}`}><InviteLinks bare /></SettingsSection>
     </>

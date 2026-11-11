@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Empty, Toggle, Select } from '../components/ui'
 import { PageHead } from '../components/PageHead'
 import { USERS } from '../data'
 import { WEB_PAGES, USAGE_METRICS, CRM_STAGES } from '../data/signalPlays'
-import { STEP_ICON, STEP_KEYS, STEP_LABEL, TRIGGERS, blankPlay, creditFor, lineFor, ownerName, runPlay, samplePlay, signalsFor, triggerLine, withSignal } from '../signalPlays'
+import { STEP_ICON, STEP_KEYS, STEP_LABEL, TRIGGERS, creditFor, lineFor, ownerName, runPlay, signalsFor, triggerLine, withSignal } from '../signalPlays'
 import { newId } from '../model'
 import { fmtAgo, now } from '../time'
 import '../styles/signal-plays.css'
@@ -30,45 +30,6 @@ const useSignalPlays = () => {
 const n = (k, w) => `${k} ${k === 1 ? w : w + 's'}`
 const trig = id => TRIGGERS.find(t => t.id === id) || TRIGGERS[0]
 
-/* ---------- The Signal plays tab ---------- */
-export function SignalPlaysTab() {
-  const { state, go } = useStore()
-  const { plays } = useSignalPlays()
-  if (!plays.length) return <Empty icon="signal" title="No signal plays yet" body="Start a play from a buyer signal: a website visit, a usage change, a job change or a CRM event.">
-    <button className="btn primary" onClick={() => go('/plays/signal-new')}>New signal play</button></Empty>
-  return (
-    <div className="stack16">
-      <div className="plays-cards">{plays.map(p => { const c = creditFor(state, p), last = (p.runs || [])[0]; return (
-        <button key={p.id} className="plays-card" onClick={() => go('/journeys/' + p.id)}>
-          <span className="row gap8"><Icon name={trig(p.trigger.type).icon} /><b className="truncate grow">{p.name}</b><span className="chip">{trig(p.trigger.type).label}</span></span>
-          <span className="muted small truncate">{triggerLine(p.trigger)}</span>
-          <span className="faint small">{STEP_KEYS.filter(k => p.steps[k].on).length} of 5 steps on · {last ? `last run ${fmtAgo(last.at)}` : 'not run yet'}</span>
-          <span className="plays-mini"><span><b>{c.triggered}</b> triggered</span><span><b>{c.enrolled}</b> enrolled</span><span><b>{c.approved}</b> approved</span><span><b>{c.deals.length}</b> deals</span></span>
-        </button>) })}</div>
-      <CreditTable plays={plays} />
-    </div>
-  )
-}
-
-/* Pipeline credit, 1 row per journey and the deals each 1 started. */
-function CreditTable({ plays }) {
-  const { state } = useStore()
-  const rows = plays.map(p => ({ p, c: creditFor(state, p) })), deals = rows.flatMap(r => r.c.deals.map(d => ({ ...d, play: r.p.name })))
-  return (
-    <section className="card">
-      <h2 className="h3">Pipeline credit</h2>
-      <p className="muted small mt8">First touch: a deal goes to the signal play whose approved email reached the company first. Counted from what happened in Raya. Sample data.</p>
-      <div className="plays-scroll mt8" tabIndex={0} role="region" aria-label="Pipeline credit table">
-        <table className="plays-table"><thead><tr><th scope="col">Journey</th><th scope="col">Signal</th>{['Companies triggered', 'People enrolled', 'Emails approved', 'Replies', 'Meetings', 'Deals'].map(h => <th key={h} scope="col" className="num">{h}</th>)}</tr></thead>
-          <tbody>{rows.map(({ p, c }) => <tr key={p.id}><td>{p.name}</td><td>{trig(p.trigger.type).label}</td>{[c.triggered, c.enrolled, c.approved, c.replies, c.meetings, c.deals.length].map((x, i) => <td key={i} className="num">{x}</td>)}</tr>)}</tbody></table>
-      </div>
-      {deals.length > 0 && <ul className="signal-plays-deals">{deals.map(d => <li key={d.id}><b className="truncate">{d.name}</b><span className="muted small">{d.play}: {d.signal.type.toLowerCase()}, {d.signal.text}</span></li>)}</ul>}
-    </section>
-  )
-}
-
-/* The trigger, conditions and steps form (18 Oct 2026): used by a new signal play and by a sequence's Start when tab (fixedSeq: the
-   Enroll step always targets that sequence, so it has no picker and no switch). */
 export function SignalFields({ p, setP, fixedSeq }) {
   const { state } = useStore()
   // Journeys that reach out, listed by name; the value is the journey's rhythm (its sequence id).
@@ -151,43 +112,6 @@ export function runSignal(p, { getState, enrollIn, dispatch, notify, saveRuns, s
 }
 
 /* ---------- New signal play ---------- */
-export function NewSignalPlay() {
-  const { state, go, notify } = useStore()
-  const { save } = useSignalPlays()
-  // Journeys that reach out, listed by name; the value is the journey's rhythm (its sequence id).
-  const seqs = (state.journeys || []).filter(j => j.sequenceId).map(j => ({ id: j.sequenceId, name: j.name, active: j.status === 'live' }))
-  const [p, setP] = useState(() => blankPlay(seqs[0]?.id || ''))
-  const S = p.steps
-  const ok = p.name.trim() && (!S.enroll.on || S.enroll.sequenceId)
-  const create = runNow => {
-    const id = newId('spl')
-    save(ps => [{ ...p, id, name: p.name.trim(), createdAt: now(), ownerId: state.user.Id, runs: [] }, ...ps])
-    notify(runNow ? 'Signal play saved. Run it on the sample data.' : 'Signal play saved')
-    go('/journeys/' + id + (runNow ? '?run=1' : ''))
-  }
-  return (
-    <>
-      <PageHead title="New signal play" back="/plays?tab=signal" />
-      <div className="page-body narrow">
-        <div className="card trigger-form">
-          <section><h2 className="h3">Name</h2>
-            <div className="row gap8 mt8"><input className="input grow" value={p.name} onChange={e => setP(x => ({ ...x, name: e.target.value }))} placeholder="For example: Pricing page visitors" aria-label="Signal play name" autoFocus />
-              <button className="btn sm" onClick={() => setP(samplePlay(seqs[0]?.id || ''))}>Use a sample</button></div></section>
-
-          <SignalFields p={p} setP={setP} />
-
-          <div className="row gap8 wrap plays-wizard-foot">
-            <button className="btn" onClick={() => go('/journeys?tab=signal')}>Cancel</button><span className="grow" />
-            <button className="btn" disabled={!ok} onClick={() => create(false)}>Save journey</button>
-            <button className="btn primary" disabled={!ok} onClick={() => create(true)}>Save and run</button>
-          </div>
-        </div>
-      </div>
-    </>
-  )
-}
-
-/* ---------- 1 signal play ---------- */
 export function SignalPlayPage({ id }) {
   const { state, dispatch, getState, go, route, notify, enrollIn } = useStore()
   const { plays, update } = useSignalPlays()

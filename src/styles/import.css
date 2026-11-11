@@ -15,12 +15,12 @@ button.import-step-button:hover { background: var(--bg-subtle); color: var(--tex
 .import-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-55), 1fr)); gap: var(--s-3) }
 .import-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-4); border-radius: var(--radius-12); border: .5px solid var(--border-default); background: var(--bg-subtle); text-align: left; cursor: pointer; min-height: var(--s-30); --icon-size: var(--icon-xl); color: var(--text-muted) }
 .import-card:hover, .import-card.on { border-color: var(--border-default); background: var(--bg-subtle) }
-.import-card.on { box-shadow: inset 0 0 0 1px lch(48% 59 288 / .6) }
+.import-card.on { border-color: var(--primary-solid) }
 .import-drop.over { border-style: dashed; border-color: var(--border-focus) }
 .import-drop:focus-within { outline: 2px solid var(--border-focus); outline-offset: 1px }
 .import-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100% }
 .import-card-title { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text-default); line-height: var(--lh-body); --fw-b: 600 }
-.import-card-subtitle { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 500 }
+.import-card-subtitle { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 600 }
 .import-crms { display: flex; flex-direction: column; border: .5px solid var(--border-default); border-radius: var(--radius-12); overflow: hidden }
 .import-crm { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-12); padding: 0 var(--s-3); text-align: left; border-bottom: .5px solid var(--border-default); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 .import-crm:last-child { border-bottom: 0 } .import-crm:hover { background: var(--bg-subtle) }
@@ -37,7 +37,7 @@ button.import-step-button:hover { background: var(--bg-subtle); color: var(--tex
 .import-loaded-head { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-body); color: var(--text-secondary); --icon-size: var(--icon-sm); line-height: var(--lh-body); --fw-b: 600 }
 .import-loaded-head b { color: var(--text-default); font-weight: var(--fw-medium) }
 .import-preview { border: .5px solid var(--border-default); border-radius: var(--radius-12) }
-.import-header-cell { display: block; padding: 0 var(--s-3); line-height: var(--lh-32) }
+.import-header-cell { display: block; padding: 0 var(--s-3); line-height: var(--lh-body); padding-top: calc((var(--ds-h) - var(--lh-body)) / 2); padding-bottom: calc((var(--ds-h) - var(--lh-body)) / 2) }
 .import-foot { display: flex; align-items: center; gap: var(--s-2); padding-top: var(--s-3); border-top: .5px solid var(--border-default); flex-wrap: wrap }
 .import-history { margin-top: var(--s-3) }
 
@@ -67,7 +67,7 @@ button.import-step-button:hover { background: var(--bg-subtle); color: var(--tex
 .import-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3) }
 .import-count { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3); border-radius: var(--radius-12); border: .5px solid var(--border-default) }
 .import-count-count { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); color: var(--text-default); font-variant-numeric: tabular-nums; --fw-b: 600 }
-.import-count-label { font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 500 }
+.import-count-label { font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 600 }
 .import-count.tone-good .import-count-count { color: var(--primary-text) } .import-count.tone-info .import-count-count { color: var(--primary-text) } .import-count.tone-bad .import-count-count { color: var(--danger-text) }
 .import-option { display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--fs-body); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
 .import-option b { font-weight: var(--fw-medium); color: var(--text-default); display: block }
@@ -82,12 +82,12 @@ button.import-step-button:hover { background: var(--bg-subtle); color: var(--tex
 .import-side td { color: var(--text-secondary); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 .import-side tr.chg td:last-child { color: var(--primary-text) }
 .import-side tr.kept td:nth-child(2) { color: var(--text-default) }
-.import-tag { display: inline-block; margin-left: var(--s-2); font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 500 }
+.import-tag { display: inline-block; margin-left: var(--s-2); font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-caption); --fw-b: 600 }
 .import-fail { min-height: var(--s-11); align-items: flex-start; padding-top: var(--s-1); padding-bottom: var(--s-1) } .import-fail svg { color: var(--warning-text); margin-top: 2px }
 .import-fail .import-error-row-title { color: var(--text-default); display: block }
 .import-fail .import-error-row-meta { display: block; white-space: normal }
 .import-code summary { font-size: var(--fs-body); color: var(--text-secondary); cursor: pointer; min-height: var(--s-8); display: flex; align-items: center; line-height: var(--lh-body); --fw-b: 600 }
-.import-code pre { margin-top: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle); border: .5px solid var(--border-default); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); white-space: pre-wrap; font-family: ui-monospace, 'SF Mono', Menlo, monospace; --fw-b: 600 }
+.import-code pre { margin-top: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--bg-subtle); border: .5px solid var(--border-default); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); white-space: pre-wrap; font-family: var(--font-mono); --fw-b: 600 }
 .import-progress { padding: var(--s-6) 0; gap: var(--s-3) }
 .import-progress p { font-size: var(--fs-body); color: var(--text-default); line-height: var(--lh-body); --fw-b: 600 }
 

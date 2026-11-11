@@ -6,7 +6,7 @@
    State lives in this module (a small external store), so it survives moving between the 4 settings pages in 1 session. */
 import { useSyncExternalStore } from 'react'
 import { OPPORTUNITY_STAGES, ACCOUNT_IDS as A } from '../data'
-import { setCustomObjects } from '../crm'
+import { OBJECTS, setCustomObjects } from '../crm'
 import { setExtraFields } from '../schema'
 
 // Auto is earned: at least 10 decisions and 90% approved without an edit (common brief rule).
@@ -184,3 +184,14 @@ export const setCs = fn => {
 }
 const subscribe = cb => { subs.add(cb); return () => subs.delete(cb) }
 export const useCs = () => useSyncExternalStore(subscribe, getCs)
+
+/* The data model's 3 small rules, shared by Settings > Data model and Build your CRM (11 Nov 2026, moved here from CrmSettings.jsx
+   so there is 1 copy). builtIn: company, person, deal and the like, whose first fields come from crm.js. fieldsOf: an object's
+   fields as settings sees them. putFields: the settings with 1 object's fields replaced. logLine: 1 line of the change log. */
+export const builtIn = id => !!OBJECTS[id] && !OBJECTS[id].custom
+export function fieldsOf(cs, id) {
+  if (builtIn(id)) return cs.objects[id] || OBJECTS[id].fields.map(({ key, label, type, def, autonomy, primary }) => ({ key, label, type, def, autonomy, primary, unknown: true }))
+  return cs.customs.find(o => o.id === id)?.fields || []
+}
+export const putFields = (cs, id, fields) => builtIn(id) ? { ...cs, objects: { ...cs.objects, [id]: fields } } : { ...cs, customs: cs.customs.map(o => o.id === id ? { ...o, fields } : o) }
+export const logLine = (text, area, object) => ({ id: 'log_' + Math.random().toString(36).slice(2, 9), at: new Date().toISOString(), by: 'You', text, area, object: object || null })

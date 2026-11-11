@@ -1,12 +1,12 @@
 /* Record grid (9 Nov 2026, after Airtable's grid view; components/RecordTable.jsx). Loaded last, scoped to .airtable-grid.
    Measured on Airtable: 32px rows, 6px cell padding, 13px text, 1px lines on every cell, a grey 32px header with a type icon,
    a narrow number column whose number turns into the checkbox and an expand button on hover, the active cell drawn as a 2px box. */
-.record-table-wrap:has(.airtable-grid) { border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface) }
+.record-table-wrap:has(.airtable-grid) { border: 1px solid var(--border-default); background: var(--bg-surface) }
 .record-table.airtable-grid { table-layout: fixed; width: var(--rt-w); min-width: 100%; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default) }
 .airtable-grid .rt-col { width: var(--w) }
 .airtable-grid th, .airtable-grid td { height: var(--s-8); padding: 0 var(--s-2); border-right: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); font-size: var(--fs-body); line-height: var(--lh-body) }
 .airtable-grid tr > :first-child { padding-left: 0 }
-.airtable-grid th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: var(--fw-medium); --fw-b: 500; position: sticky; top: 0 }
+.airtable-grid th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: var(--fw-medium); --fw-b: 500; top: 0 }
 .airtable-grid .record-table-sort { height: var(--s-8); padding: 0; gap: var(--s-2); min-width: 0; width: 100%; --icon-size: var(--icon-sm) }
 .airtable-grid .record-table-sort:hover { background: none; color: var(--text-default) }
 .airtable-grid th:hover { background: var(--bg-selected) }
@@ -19,7 +19,7 @@
 .airtable-grid .record-table-check { width: auto; min-width: 0; padding: 0 0 0 var(--ds-table-x) !important; text-align: left }
 .airtable-grid td.record-table-check { display: table-cell }
 .airtable-grid td.record-table-check > * { vertical-align: middle }
-.airtable-grid .rt-num { display: inline-block; min-width: var(--s-6); text-align: center; color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-variant-numeric: tabular-nums }
+.airtable-grid .rt-num { display: inline-block; color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); font-variant-numeric: tabular-nums }
 .airtable-grid td.record-table-check input, .airtable-grid .rt-expand { display: none }
 .airtable-grid tbody tr:hover td.record-table-check .rt-num, .airtable-grid tbody tr.picked td.record-table-check .rt-num { display: none }
 .airtable-grid tbody tr:hover td.record-table-check input, .airtable-grid tbody tr.picked td.record-table-check input { display: inline-block; margin: 0 var(--s-1) }
@@ -79,5 +79,4 @@ html .airtable-grid td.editing:focus-within { outline: 2px solid var(--field-foc
 html .airtable-grid td:focus-within:not(:focus-visible):not(:has(.crm-field-input, input, textarea, .select-button)) { outline: none }
 html .airtable-grid td.on:focus-within:not(:focus-visible):not(:has(.crm-field-input, input, textarea, .select-button)) { outline: 1px solid var(--info-solid); outline-offset: -1px }
 /* Data tables are square (9 Nov 2026, Mothi): a grid is a working surface, not a card. Cards, inputs and menus keep 12. */
-.table, .data-table-scroll, .record-table-wrap, .record-table-wrap:has(.airtable-grid), .journey-table, .platform-table, .tokens-page-table,
-.automation-table-wrap, .page-body .data-table-scroll { border-radius: 0 }
+.table, .data-table-scroll, .record-table-wrap, .record-table-wrap:has(.airtable-grid), .journey-table, .platform-table, .tokens-page-table, .page-body .data-table-scroll { border-radius: 0 }

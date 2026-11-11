@@ -23,10 +23,7 @@
 .signals-empty-all { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption) }
 .signals-empty-all b { color: var(--text-secondary); font-weight: var(--fw-medium) }
 /* Sources: the logo leads the row and sits on the first line. */
-.signals-source { align-items: center }
-.signals-source b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium) }
 @media (max-width: 640px) {
-  .signals-row:not(.signals-source) { flex-direction: column; gap: var(--s-2) }
   .signals-scroll { padding-left: var(--s-4); padding-right: var(--s-4) }
 }
 /* The filter keeps its labels on 1 line; on a phone the bar scrolls sideways instead of wrapping words. */

@@ -4,7 +4,7 @@
 .autofill-status { margin: var(--s-1) 0; --icon-size: var(--icon-sm) } .autofill-status.reviewing { background: var(--primary-bg-subtle); color: var(--primary-text) } .autofill-status.completed { background: var(--primary-bg); color: var(--primary-text) }
 .autofill-table { border-collapse: collapse; width: 100%; min-width: var(--s-150); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
 .autofill-table th, .autofill-table td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border-default); text-align: left; vertical-align: middle }
-.autofill-table th { font-size: var(--fs-caption); color: var(--text-muted); font-weight: var(--fw-medium); white-space: nowrap; --fw-b: 500; line-height: var(--lh-caption) }
+.autofill-table th { font-size: var(--fs-caption); color: var(--text-muted); font-weight: var(--fw-semibold); white-space: nowrap; --fw-b: 600; line-height: var(--lh-caption) }
 .autofill-table tr:last-child td { border-bottom: 0 } .autofill-table b { font-weight: var(--fw-medium) }
 
 .autofill-head { display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap; margin-bottom: var(--s-2) }
@@ -17,14 +17,14 @@
 .autofill-approval { flex: none; white-space: nowrap }
 .autofill-conf.high { background: var(--primary-bg); color: var(--primary-text) } .autofill-conf.medium { background: var(--primary-bg-subtle); color: var(--primary-text) }
 .autofill-conf.low { background: var(--danger-bg-subtle); color: var(--danger-text) } .autofill-conf.human { background: var(--text-default); color: var(--text-inverse) }
-.autofill-src { width: var(--s-7); height: var(--s-7); border-radius: var(--radius-12); border: 1px solid var(--border-default); font-size: var(--fs-caption); font-weight: var(--fw-medium); display: grid; place-items: center; flex: none; --fw-b: 500; line-height: var(--lh-caption) }
+.autofill-src { width: var(--s-7); height: var(--s-7); border-radius: var(--radius-12); border: 1px solid var(--border-default); font-size: var(--fs-caption); font-weight: var(--fw-semibold); display: grid; place-items: center; flex: none; --fw-b: 600; line-height: var(--lh-caption) }
 .autofill-src:hover { background: var(--bg-subtle) } .autofill-src.on { background: var(--text-default); color: var(--text-inverse); border-color: var(--text-default) }
-.autofill-quote { border-left: var(--line-3) solid var(--border-default); padding: var(--s-1) var(--s-3); color: var(--text-secondary); margin: 0 }
+.autofill-quote { border-left: var(--line-1) solid var(--border-default); padding: var(--s-1) var(--s-3); color: var(--text-secondary); margin: 0 }
 .autofill-response { background: var(--bg-subtle); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2) }
 .autofill-response p { font-size: var(--fs-small); white-space: pre-wrap; --fw-b: 600; line-height: var(--lh-small) }
 .autofill-question-foot { align-items: center }
 .autofill-comment-box { display: flex; flex-direction: column; gap: var(--s-2); width: 100%; position: relative; align-items: flex-end }
-.autofill-mention { position: absolute; bottom: 100%; left: 0; margin-bottom: var(--s-1); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-12); box-shadow: var(--shadow-pop); padding: var(--s-1); display: flex; flex-direction: column; min-width: var(--s-50); z-index: var(--z-2) }
+.autofill-mention { position: absolute; bottom: 100%; left: 0; margin-bottom: var(--s-1); background: var(--bg-surface); border: 1px solid transparent; border-radius: var(--radius-12); box-shadow: var(--shadow-pop); padding: var(--s-1); display: flex; flex-direction: column; min-width: var(--s-50); z-index: var(--z-2) }
 .autofill-mention button { text-align: left; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); font-size: var(--fs-small); min-height: var(--s-9); --fw-b: 600; line-height: var(--lh-small) } .autofill-mention button:hover, .autofill-mention button:focus-visible { background: var(--bg-subtle) }
 .autofill-comments { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: flex; flex-direction: column; gap: var(--s-3) }
 .autofill-comments p { font-size: var(--fs-small); margin-top: 2px; white-space: pre-wrap; --fw-b: 600; line-height: var(--lh-small) } .autofill-at { color: var(--primary-text); font-weight: var(--fw-semibold) }

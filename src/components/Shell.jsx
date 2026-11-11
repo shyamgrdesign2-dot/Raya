@@ -21,7 +21,6 @@ import { crmReq, runStatus } from '../jobs'
 import { appFor, has, holdsNeed } from '../connect'
 import { searchHint, searchKeys } from './GlobalSearch'
 import { Help, WhatsNew, markNewsSeen, newsUnseen } from './RailPanels'
-import PlanCard from './PlanCard'
 import { creditsOf, fmtCredits, planOf, withFrom } from '../billing'
 import { accountName, liveId } from '../model'
 import { InsightAnswer } from './Insights'
@@ -39,6 +38,8 @@ import { guideOf } from '../guide'
 import { ReplyBar } from './ReplyBar'
 import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
 import { Ring } from './Ring'
+import '../styles/artifact.css'
+import { THEMES, getTheme, setTheme } from '../theme'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
    them. Signal plays became a sequence's Start when tab. */
@@ -61,6 +62,9 @@ export function Logo() {
 export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
   const { state, go, dispatch, notify, reset, signOut } = useStore()
   const [confirm, setConfirm] = useState(null)
+  // Appearance in Ben's menu (10 Nov 2026, Mothi): the same choice as Settings, Account, Appearance, 1 click away.
+  const [theme, setThemeV] = useState(getTheme)
+  const pickTheme = (id, label) => { setTheme(id); setThemeV(id); notify(id === 'system' ? 'Raya follows your computer' : `${label} mode is on`) }
   const g = guideOf(state)
   const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
   return (
@@ -74,6 +78,9 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
         ...(g.done < g.total ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
         { label: 'Settings', icon: 'gear', onClick: () => go('/settings') },
         { label: 'Plans and billing', icon: 'wallet', meta: `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
+        '-',
+        { heading: 'Appearance' },
+        ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) })),
         '-',
         ...(onNews ? [{ label: "What's new", icon: 'news', meta: unseen ? 'New' : undefined, onClick: onNews }] : []),
         { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
@@ -175,8 +182,8 @@ function NavSection({ sec, items, row }) {
 }
 
 // The sidebar row a route lights (24 Oct 2026). Pages that moved under a row light that row; old links keep working.
-const ROW_OF = { meetings: 'accounts', accounts: 'accounts', contacts: 'accounts', opportunities: 'pipeline', pipeline: 'pipeline', automations: 'agents', skills: 'agents', team: 'agents', 'team-thread': 'agents', agents: 'agents', autofill: 'knowledge', knowledge: 'knowledge', settings: 'settings' }
-const navOf = route => { const p = route.parts[0]; if (p === 'crm') return route.parts[1] === 'deals' ? 'pipeline' : 'accounts'; return ROW_OF[p] || SECTION_OF[p] || p || 'home' }
+const ROW_OF = { meetings: 'accounts', accounts: 'accounts', contacts: 'accounts', opportunities: 'pipeline', pipeline: 'pipeline', automations: 'automations', skills: 'agents', team: 'agents', 'team-thread': 'agents', agents: 'agents', autofill: 'knowledge', knowledge: 'knowledge', settings: 'settings' }
+const navOf = route => { const p = route.parts[0]; if (p === 'agents' && route.parts[1] === 'new' && route.parts[2] === 'custom') return 'automations'; if (p === 'agents' && route.parts[1] === 'jobs' && route.query?.kind === 'custom') return 'automations'; if (p === 'crm') return route.parts[1] === 'deals' ? 'pipeline' : 'accounts'; return ROW_OF[p] || SECTION_OF[p] || p || 'home' }
 export function Sidebar({ collapsed, onCollapse, onSearch }) {
   const { state, route, go } = useStore()
   // A questionnaire's review table sits under Vault, where its file is.
@@ -223,7 +230,6 @@ export function Sidebar({ collapsed, onCollapse, onSearch }) {
         {/* Settings, What's new and Help live in the profile menu (Mothi, 22 Oct 2026: "they are in Ben dropdown"). */}
         <UpcomingMeeting />
         <SideSync />
-        <PlanCard />
         <div className="side-user"><UserMenu onNews={openNews} onHelp={() => setPanel('help')} unseen={unseen} /></div>
       </div>
       {panel === 'news' && <WhatsNew onClose={() => setPanel(null)} />}
@@ -269,6 +275,11 @@ function FilesReply({ m }) {
 
 /* Chat thread. A job run renders as a RunCard, an outbound run as OutboundRunLive; the success strip sits under the output that earned this run's first win.
    Routed replies (Proposed): 'pick' asks for a company, 'jobs' lists what Raya can run, 'connect' asks for the 1 app a job needs. */
+function ArtifactLink({ id }) {
+  const { state, go } = useStore()
+  const a = (state.published || {})[id]
+  return <div className="artifact-link">{a ? <><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={() => go('/artifacts/' + id)}>Open page</button></> : <span className="muted small">This page was deleted.</span>}</div>
+}
 export function Thread({ chat }) {
   const { state, go } = useStore()
   const end = useRef()
@@ -307,6 +318,8 @@ export function Thread({ chat }) {
           {/* Short bubbles that land 1 after another (Claude Duet). Lines join as the last bubble. */}
           {m.text ? <Bubbles text={m.text} fresh={isFresh(m)}>{m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}</Bubbles>
             : m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}
+          {/* A reply that made a page (src/artifacts.js): its name and Open, under the words. */}
+          {m.artifactId && <ArtifactLink id={m.artifactId} />}
           {m.kind === 'triage' && <TriageCard chat={chat} m={m} />}
           {m.kind === 'insight' && <InsightAnswer chat={chat} m={m} />}
           {m.kind === 'rfp' && <RfpCard m={m} />}

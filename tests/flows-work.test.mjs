@@ -252,10 +252,10 @@ await run('new-skill', async () => {
 
 /* ---------- 8. Automations: turn on, dry run, publish, run now ---------- */
 await run('automation', async () => {
-  // Automation templates live in the Marketplace since 24 Oct 2026; the automations themselves sit in the Jobs list.
+  // Automation templates live on the Automations page again (10 Nov 2026); the old Library link redirects there.
   await fresh(p, '/agents/marketplace?sec=automations'); await shot('list')
   await p.evaluate(() => document.querySelector('.auto-start')?.scrollIntoView())
-  const card = await p.evaluate(() => { const li = [...document.querySelectorAll('.auto-start-template')].find(c => /Renewal reminders/.test(c.textContent)); const b = li && [...li.querySelectorAll('button')].find(x => x.textContent.trim() === 'Turn on'); b?.setAttribute('data-t', 'turnon'); return !!b })
+  const card = await p.evaluate(() => { const li = [...document.querySelectorAll('[aria-labelledby="as-h"] .action-card')].find(c => /Renewal reminders/.test(c.textContent)); const b = li && [...li.querySelectorAll('button')].find(x => x.textContent.trim() === 'Turn on'); b?.setAttribute('data-t', 'turnon'); return !!b })
   if (!card) throw new Error('no Turn on for Renewal reminders')
   await p.click('[data-t="turnon"]'); await wt(500); await shot('editor')
   const pill = await p.evaluate(() => document.querySelector('.automation-status')?.textContent)
@@ -322,20 +322,21 @@ await run('describe', async () => {
 
 /* ---------- 10. Pause all ---------- */
 await run('pause-all', async () => {
-  await fresh(p, '/agents/jobs')
-  // Each Jobs row: its name in the first bold cell, its state word in the State column.
-  const pills = () => p.evaluate(() => [...document.querySelectorAll('.data-row, [role="row"]')].map(r => [r.querySelector('b')?.textContent, r.textContent.match(/Running|Paused|Needs you/)?.[0]]).filter(([n, st]) => n && st).map(([n, st]) => n + '=' + st))
+  // 10 Nov 2026: Pause all lives on Automations again, and covers the step-built jobs listed there.
+  await fresh(p, '/automations')
+  const pills = () => p.evaluate(() => [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card')].map(r => [r.querySelector('.action-card-title')?.textContent, r.querySelector('.chip')?.textContent, /Finish setup/.test(r.textContent)]).filter(([n, st]) => n && st).map(([n, st, draft]) => n + '=' + st + (draft ? '=draft' : '')))
   const p0 = await pills()
   // Pause all lives in the header's More menu (22 Oct 2026); Resume all in the paused banner.
-  await p.click('.page-hero [aria-label="Agents: more actions"]'); await wt(200); await click(/^Pause all automations$/, '.menu'); await shot('confirm')
-  ok('10 Pause all asks to confirm', /Pause all automations/.test(await txt('.modal')) && /Live automations stop now/.test(await txt('.modal')))
+  await p.click('.page-hero [aria-label="More automation actions"]'); await wt(200); await click(/^Pause all automations$/, '.menu'); await shot('confirm')
+  ok('10 Pause all asks to confirm', /Pause all automations/.test(await txt('.modal')) && /live automations? stops? now/i.test(await txt('.modal')), await txt('.modal'))
   await click(/^Pause all$/, '.modal'); await wt(300); await shot('paused')
   const p1 = await pills()
   const liveNames = p0.filter(x => /=Live/.test(x)).map(x => x.split('=')[0])
   // Every automation that is not a draft reads Paused under Pause all (a draft stays a draft). The banner says so.
   // The expected count is every automation that was running or paused before, since test 8 publishes one more.
-  const expected = p0.filter(x => /=(Running|Paused)$/.test(x)).length
-  const pausedNow = p1.filter(x => x.endsWith('=Paused')).length
+  // Under Pause all every row but a draft reads Paused, including rows that read Needs you before.
+  const expected = p0.filter(x => !x.endsWith('=draft')).length
+  const pausedNow = p1.filter(x => /=Paused(=draft)?$/.test(x) && !x.endsWith('=draft')).length
   ok('10 every running automation shows Paused under Pause all', pausedNow === expected && /All automations are paused/.test(await txt()), p1.join(' | '))
   await click(/^Resume all$/, '.automation-banner'); await click(/^Resume all$/, '.modal'); await wt(300); await shot('resumed')
   ok('10 Resume all restores', (await pills()).join() === p0.join(), (await pills()).join(' | '))

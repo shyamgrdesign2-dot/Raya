@@ -18,12 +18,11 @@ html:root {
 
   /* Linear family */
 
-  --l-shadow-pop: var(--shadow-3); --l-shadow-ctl: var(--shadow-1); --dv-card-shadow: var(--shadow-1);
+  --l-shadow-pop: var(--shadow-3); --dv-card-shadow: var(--shadow-1);
 
   /* First-generation family */
 
---action-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--border-focus);
-  --shadow-compose: var(--shadow-2); --shadow-pop: var(--shadow-3);
+--action-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--border-focus); --shadow-pop: var(--shadow-3);
 }
 
 /* Surfaces: white everywhere. */
@@ -33,22 +32,22 @@ html, body, #root, .app-col, .app, .shell, main.main { background: var(--bg-surf
 
 /* Sidebar: the 1 dark part of the app (Mothi, 23 Oct 2026), from the --side-* tokens (src/tokens.js, tested in tests/tokens.test.mjs).
    Every older token family points at them inside the sidebar; menus and dialogs that open from it switch back to the light set. */
-.app > .side, .side.side-dark { background: var(--side-bg); border-right: 0; color: var(--side-text);
+.app > .side, .side.side-dark { background: var(--side-bg); border-right: var(--line-1) solid var(--side-bg-hover); /* 10 Nov 2026, Mothi: a line between the sidebar and the page */ color: var(--side-text);
 
 }
 .side :is(.menu, [role=menu], [role=dialog]) { color: var(--gray-900);
 
 }
 .side .side-head, .side .side-foot, .side .nav-sec, .side .recent-chats { border-color: var(--side-bg-hover) }
-.side :is(.nav-row, .side-search, .user-button, .workspace-switcher-button, .plan-credits, .side-toggle, .side-back, .recent-chats-row) { color: var(--side-text) }
-.side :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button, .plan-credits, .recent-chats-row, .side-back):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.side :is(.nav-row, .side-search, .user-button, .workspace-switcher-button, .side-toggle, .side-back, .recent-chats-row) { color: var(--side-text) }
+.side :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button, .recent-chats-row, .side-back):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
 .side :is(.nav-row.on, .nav-row[aria-current="page"], .recent-chats-row.on) { background: var(--side-bg-hover); color: var(--text-inverse) }
 .side .nav-row .icon-glyph, .side .icon-button { color: var(--side-icon) }
 .side .icon-button:hover { background: var(--side-bg-hover); color: var(--text-inverse) }
 .side :is(.nav-row.on, .nav-row[aria-current="page"]) > .icon-glyph { color: var(--primary-brand) }
-.side :is(.recent-heading, .recent-chats-fold, .recent-chats-subtitle, .set-group-heading, kbd) { color: var(--side-text-muted) }
+.side :is(.recent-heading, .recent-chats-fold, .recent-chats-subtitle, kbd) { color: var(--side-text-muted) }
 .side .plan-card { background: var(--side-bg); border: 1px solid var(--side-bg-hover) }
-.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .plan-credits, .user-button):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .user-button):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
 .app > .side.mini .nav-row.on { background: var(--side-bg-hover) }
 .side .approvals-drawer-bell .approvals-drawer-badge { box-shadow: 0 0 0 1px var(--side-bg) }
 .logo-box, .side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--border-focus); color: var(--white) }
@@ -57,8 +56,9 @@ html, body, #root, .app-col, .app, .shell, main.main { background: var(--bg-surf
 body, main { color: var(--text-default) }
 
 /* Buttons: 1 look per variant. Primary is the only green fill. */
-.btn.primary { --btn-bg: var(--primary-solid); --btn-ink: var(--text-inverse); --btn-line: var(--primary-solid); --btn-bg-hover: var(--green-600); --btn-line-hover: var(--green-600); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--green-600) }
-.btn:not(.primary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--bg-surface); --btn-ink: var(--text-default); --btn-line: var(--border-default); --btn-bg-hover: var(--bg-subtle); --btn-line-hover: var(--border-hover); --btn-ink-hover: var(--text-default) }
+/* 10 Nov 2026: green-500 was tried for contrast (white on it is 4.87:1) and put back the same day at Mothi's ask ("put green 400 itself back"). White on green-400 is 3.2:1, under WCAG AA's 4.5:1; tests/a11y.test.mjs reports it. */
+.btn.primary { --btn-bg: var(--primary-solid); --btn-ink: var(--text-inverse); --btn-line: var(--green-500); --btn-bg-hover: var(--primary-solid); --btn-line-hover: var(--green-600); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--green-500) }
+.btn:not(.primary):not(.secondary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--bg-surface); --btn-ink: var(--text-default); --btn-line: var(--border-default); --btn-bg-hover: var(--bg-subtle); --btn-line-hover: var(--border-hover); --btn-ink-hover: var(--text-default) }
 .btn.ghost, .btn.tertiary, .btn.link { --btn-ink: var(--text-secondary); --btn-bg-hover: var(--bg-subtle); --btn-ink-hover: var(--text-default) }
 .btn.danger { --btn-ink: var(--white); --btn-ink-hover: var(--white) }
 .icon-button { color: var(--text-muted) } .icon-button:hover { background: var(--bg-subtle); color: var(--text-default) }
@@ -82,10 +82,10 @@ html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .me
 .menu-item.danger, .menu-item.danger .icon-glyph { color: var(--danger-text) }
 
 /* Meta text that sits on a pressed or selected fill moves to slate 600 to keep 4.5:1. */
-:is(.tab.on, .tab[aria-selected="true"], .nav-row.on, .recent-chats-row.on, [aria-selected="true"], .seg button.on, .on) :is(small, .muted, .tab-number, .tab-count) { color: var(--text-muted-on-muted) }
+:is(.tab.on, .tab[aria-selected="true"], .nav-row.on, .recent-chats-row.on, [aria-selected="true"], .seg button.on, .on) :is(small, .muted, .tab-count) { color: var(--text-muted-on-muted) }
 
 /* Badges and "on" chips: green tint with dark green text. */
-.plugin-catalog-state.on, .automation-state.live, .automation-guess, .crm-field-pill.tone-good, .chip.confidence, .status.running, .status.active, .mailbox-warm.warmed, .record-page-auto.auto { background: var(--primary-bg); color: var(--primary-text) }
+.plugin-catalog-state.on, .automation-guess, .crm-field-pill.tone-good, .chip.confidence, .status.running, .status.active, .mailbox-warm.warmed, .record-page-auto.auto { background: var(--primary-bg); color: var(--primary-text) }
 .recent-chats-dot.live { background: var(--border-focus) }
 :focus-visible { outline-color: var(--border-focus) }
 
@@ -94,24 +94,17 @@ html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .me
 ::placeholder { color: var(--text-muted) }
 
 /* Fixes from the audit (22 Oct 2026). */
-.side .approvals-drawer-bell .approvals-drawer-badge, .approvals-drawer-badge { background: var(--primary-solid); color: var(--white) }
-.side .nav-count { background: var(--primary-solid); color: var(--white) }
+.side .approvals-drawer-bell .approvals-drawer-badge, .approvals-drawer-badge { background: var(--green-500); color: var(--text-inverse) } /* 10 Nov 2026 (artifacts UAT, phone): white on green-400 was 3.19:1. Green-500 is 4.87:1. Dark mode: styles/components.css. */
+.side .nav-count { background: var(--green-500); color: var(--white) } /* 10 Nov 2026: green-500, not 400. White on 400 is 3.19:1; on 500 it passes 4.5:1 (a11y). Same palette, 1 step darker. */
 .side-chat-context { background: var(--bg-subtle); color: var(--text-secondary) }
 .ask-pill { background: var(--bg-surface) }
 .ask-pill input { color: var(--text-default) }
 /* Your day (pages/Today.jsx) */
-.your-day-time, .your-day-meta, .your-day-due, .your-day-record, .your-day-empty, .your-day-foot { color: var(--text-secondary) }
-.your-day-hello { color: var(--text-secondary) }
-.your-day-card { background: var(--bg-subtle); border: 1px solid var(--border-default) }
-.your-day-card-body { background: var(--bg-surface); border: 1px solid var(--border-default) }
-.your-day-card-link, .your-day-title { color: var(--text-default) }
+.your-day-meta, .your-day-due, .your-day-record { color: var(--text-secondary) }
+.your-day-title { color: var(--text-default) }
 .your-day-due.late { color: var(--danger-text) }
-.your-day-tile.meet { background: var(--info-bg-subtle); color: var(--info-text) }
-.your-day-tile.task { background: var(--primary-bg); color: var(--green-600) }
-.your-day-tile.deal { background: var(--warning-bg-subtle); color: var(--warning-text) }
-.your-day-risk { background: var(--danger-bg-subtle); color: var(--danger-text) }
 .your-day-row.live { --live-edge: var(--danger-text) }
-.your-day-row:is(button):hover, .your-day-foot:hover, .your-day-card-link:hover { background: var(--bg-subtle) }
+.your-day-row:is(button):hover { background: var(--bg-subtle) }
 /* Welcome as a chat (pages/Welcome.jsx) */
 .welcome-chat-note, .welcome-chat-asked, .welcome-chat-answer small, .welcome-q-foot, .welcome-num, .welcome-proposal small, .welcome-proposal h3 { color: var(--text-secondary) }
 .welcome-chat-answer, .welcome-proposal { background: var(--bg-subtle); border: 1px solid var(--border-default) }
@@ -142,30 +135,30 @@ html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .me
 .lead-badge { background: var(--bg-selected); color: var(--text-secondary); filter: none }
 /* Every button control is 32px; the jobs filter on Explore was 48px. */
 
-/* Selected states: 2 looks only (22 Oct 2026, audit).
+/* Lines are 1px (11 Nov 2026, Mothi: "strictly avoid 2px borderline everywhere"): a selected option changes the colour of its 1px
+   edge and its fill. It no longer adds a 1px ring around a 1px border, which read as 2px. tests/lines.test.mjs holds the rule.
+   Selected states: 2 looks only (22 Oct 2026, audit).
    A chosen option or card: green tint, the --border-selected edge, ink text. A selected tab or segment: slate 100, ink text. Never black. */
-html :is(.choice.on, .set-choice.on, .welcome-option.on, .welcome-chip.on, .skill-check.on, .automation-idea.on, .automation-node.on, .notebook-card.open) {
-  background: var(--primary-bg); border-color: var(--primary-solid); box-shadow: 0 0 0 1px var(--primary-solid); color: var(--text-default) }
+html :is(.choice.on, .set-choice.on, .welcome-option.on, .welcome-chip.on, .skill-check.on, .automation-idea.on, .automation-node.on) {
+  background: var(--primary-bg); border-color: var(--primary-solid); box-shadow: none; color: var(--text-default) }
 html :is(.choice.on, .welcome-chip.on, .automation-node.on) > .icon-glyph { color: var(--primary-text) }
 html .set-choice.on .set-radio { border-color: var(--primary-solid) }
 html :is(.loop-segment button.on, .skill-filter.on) { background: var(--bg-selected); color: var(--text-default); box-shadow: none }
 
 /* Resting edges are slate 200; slate 300 only on hover. */
-html :is(.welcome-chip, .welcome-option, .notebook-pill, .skill-detail-ask-button, .meeting-stamp, .notebook-topic, .fchip, .chip):not(.on) { border-color: var(--border-default) }
-html :is(.welcome-chip, .welcome-option, .notebook-pill, .skill-detail-ask-button, .meeting-stamp, .notebook-topic, .fchip, .chip):not(.on):hover { border-color: var(--border-hover) }
+html :is(.welcome-chip, .welcome-option, .skill-detail-ask-button, .meeting-stamp, .fchip, .chip):not(.on) { border-color: var(--border-default) }
+html :is(.welcome-chip, .welcome-option, .skill-detail-ask-button, .meeting-stamp, .fchip, .chip):not(.on):hover { border-color: var(--border-hover) }
 /* Step circles (new-job stepper): the current step is the primary green with white, not ink. Rank circles use the 1 line colour. */
 html .stage-step.on i { border-color: var(--primary-solid); background: var(--primary-solid); color: var(--white) }
 .rank { border-color: var(--border-default) }
 /* Steppers: every "current step" is the primary green (was ink in 3 places); done steps use the tint. */
-html .setup-steps li.cur { border-color: var(--primary-solid); color: var(--text-default) }
-html .setup-steps li.cur .setup-count, html .pstep.cur { background: var(--primary-solid); color: var(--white) }
-html .pstep.done, html .stage-step.done i { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text) }
+html .stage-step.done i { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text) }
 .empty-ghost { border-color: var(--border-default) }
 /* Selected filter chips read like selected tabs: slate 100 fill, ink text, the normal edge. */
 html :is(.fchip.on, .fchip[aria-pressed="true"], .chip.on, button.chip[aria-pressed="true"]) { background: var(--bg-selected); border-color: var(--border-default); color: var(--text-default) }
 /* Composer: the 1 line colour at rest; the green focus edge when you type. */
 html .composer { border-color: var(--border-default) }
-html .composer:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 var(--line-3) var(--primary-bg) }
+html .composer:focus-within { border-color: var(--border-focus) }
 
 /* Form controls keep a visible edge or track (non-text contrast): toggles off, radios and checkboxes use slate 300 by name. */
 html .set-radio { border-color: var(--border-hover) }
@@ -174,11 +167,11 @@ html .set-radio { border-color: var(--border-hover) }
 html :is(.setup-guide-bar span:not(.on)) { background: var(--bg-selected) }
 html :is(.autopilot-step-dots i.on, .setup-guide-bar span.on) { background: var(--border-focus) }
 /* Number dots at 12px are medium (500); the type scale allows 400 or 500 at 12px, not 600. */
-html :is(.skill-detail-dot, .meeting-prep-count, .import-dot, .rank, .stage-step i, .setup-count) { font-weight: var(--fw-medium) }
+html :is(.skill-detail-dot, .meeting-prep-count, .import-dot, .rank, .stage-step i) { font-weight: var(--fw-semibold) }
 /* Meetings "next up": its accent line is the selected green, like every other chosen card. */
 html .meeting-list-next { border: 1px solid var(--border-default) } /* 9 Nov 2026: no 3px accent bar on the Next up card */
 /* Activity marks (unread, working, live, today, new): Peerlist green, from the Primary family (were Info blue through --run). */
-html :is(.recent-chats-dot.unread, .pulse, .enrich-dots.on i, .tool-call-dot, .face-dot.working, .state-dot.working, .rail-new, .week-calendar-now, .week-calendar-now::before, .read-ahead .read-dot) { background: var(--primary-brand) }
+html :is(.recent-chats-dot.unread, .pulse, .tool-call-dot, .face-dot.working, .state-dot.working, .rail-new, .week-calendar-now, .week-calendar-now::before, .read-ahead .read-dot) { background: var(--primary-brand) }
 html .week-calendar-day-heading b.today { background: var(--primary-solid); color: var(--text-inverse) }
 html .face-dot.working::after, html .state-dot.working::after { background: var(--primary-brand) }
 html .recent-chats-dot.needs { background: var(--warning-solid) }

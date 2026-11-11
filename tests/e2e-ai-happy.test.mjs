@@ -160,7 +160,7 @@ const ACME = '006RAYA00000001YDA', LIMON = '006RAYA00000002YDA', NORTH = '006RAY
 const EDITED = 'Send pricing and a CFO summary to Maya by Friday'
 await step('4 approvals', async () => {
   await go(p, '/today', 700)
-  const card = await p.evaluate(() => document.querySelector('.your-day-approve')?.textContent.trim() || '')
+  const card = await p.evaluate(() => [...document.querySelectorAll('.home-chips .starter')].find(x => /^Review \d+ change/.test(x.textContent.trim()))?.textContent.trim() || '')
   const r = await timed(() => p.click('button.nav-notify'), () => !!document.querySelector('aside.approvals-drawer'), null)
   time('4 open approvals drawer', r.first)
   await until(ap => !!document.querySelector(ap), AP)
@@ -168,7 +168,7 @@ await step('4 approvals', async () => {
   const n0 = await drawerCount()
   const rows = await p.evaluate(ap => [...document.querySelectorAll(ap + ' li.approval-feed-row')].map(li => ({ quote: !!li.querySelector('.approval-feed-quote, .approval-feed-why'), who: !!li.querySelector('.approval-feed-who'),
     btns: [...li.querySelectorAll('button')].map(b => (b.getAttribute('aria-label') || b.textContent).trim()) })), AP)
-  ok('4 clarity: the Today card and the drawer agree on how many wait', n0 > 0 && card.startsWith(String(n0)), `card "${card}", drawer ${n0}`)
+  ok('4 clarity: Home\'s Review quick action and the drawer agree on how many wait', n0 > 0 && card === `Review ${n0} ${n0 === 1 ? 'change' : 'changes'}`, `chip "${card}", drawer ${n0}`)
   ok('4 transparency: every waiting change shows the words it came from and who said them', rows.length > 0 && rows.every(x => x.quote && x.who), `${rows.filter(x => x.quote && x.who).length}/${rows.length}`)
   ok('4 control: every waiting change offers Approve, Edit and Reject', rows.every(x => x.btns.includes('Approve') && x.btns.includes('Reject') && x.btns.some(b => /^Edit/.test(b))), JSON.stringify(rows.find(x => !(x.btns.includes('Approve') && x.btns.includes('Reject') && x.btns.some(b => /^Edit/.test(b))))?.btns))
   ok('4 clarity: drawer text has digits for counts and no code words', !spelled(await text(AP)).length && !codeish(await text(AP)).length, [...spelled(await text(AP)), ...codeish(await text(AP))].join(','))
@@ -244,7 +244,7 @@ await step('5 meeting', async () => {
 
   // Today's meetings and the Meetings page agree.
   await go(p, '/today', 700)
-  const today = await p.evaluate(() => { const sec = [...document.querySelectorAll('main section, main .card')].find(s => /^Meetings/.test(s.innerText.trim())); return sec ? [...sec.querySelectorAll('b, .your-day-title')].map(x => x.textContent.trim()).filter(Boolean) : [] })
+  const today = await p.evaluate(() => { /* 11 Nov 2026: Home is 1 ranked list. A meeting row's reason line starts with its type, 'Meeting'. */ return [...document.querySelectorAll('main [aria-label="Prioritized for you"] .list-card-row')].filter(r => /^Meeting/.test(r.querySelector('.list-card-sub')?.textContent.trim() || '')).map(r => r.querySelector('.list-card-title')?.textContent.trim()).filter(Boolean) })
   const side = await p.evaluate(() => document.querySelector('section.upcoming-meeting b')?.textContent.trim() || '')
   await go(p, '/meetings', 700)
   const mt = await text()

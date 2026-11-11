@@ -6,7 +6,7 @@
 .recent-chats-fold:hover { color: var(--gray-100) }
 .recent-chats-fold .icon-glyph { opacity: 0; transition: opacity .12s } .recent-chats-heading:hover .recent-chats-fold .icon-glyph, .recent-chats-fold:focus-visible .icon-glyph, .recent-chats-fold[aria-expanded="false"] .icon-glyph { opacity: 1 }
 .recent-chats-heading .icon-button { color: var(--text-disabled); opacity: 0; transition: opacity .12s } .recent-chats-heading:hover .icon-button, .recent-chats-heading .icon-button:focus-visible { opacity: 1 }
-.recent-chats-subtitle { padding: var(--s-2) var(--s-3) 2px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); --fw-b: 500 }
+.recent-chats-subtitle { padding: var(--s-2) var(--s-3) 2px; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); --fw-b: 600 }
 
 .recent-chats-row { position: relative; display: flex; align-items: center; height: var(--s-8); border-radius: var(--radius-12); color: var(--gray-200) }
 .recent-chats-row:hover, .recent-chats-row:focus-within { background: var(--gray-800) }
@@ -49,7 +49,7 @@
 .chat-list-open:hover .chat-list-title { text-decoration: underline; text-underline-offset: var(--line-3) }
 .chat-list-title { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-default); --icon-size: var(--icon-sm); --fw-b: 600 }
 .chat-list-pin { color: var(--text-muted) }
-.chat-list-meta { display: flex; gap: var(--s-3); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-xs); --fw-b: 500 }
+.chat-list-meta { display: flex; gap: var(--s-3); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-xs); --fw-b: 600 }
 .chat-list-status.unread { color: var(--primary-text) } .chat-list-status.needs { color: var(--warning-text) } .chat-list-status.working { color: var(--text-secondary) }
 
 .recent-chats-card-loop { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--green-600); --icon-size: var(--icon-xs) }

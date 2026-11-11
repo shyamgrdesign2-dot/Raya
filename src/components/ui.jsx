@@ -76,18 +76,25 @@ export function useDialogFocus(ref, active = true) {
   }, [active])
 }
 
-/* size: small (440px), medium (520px, the default) or large (640px). On a phone every size is the screen less a 16px margin. */
+/* size: small (440px), medium (520px, the default) or large (640px). On a phone every size is the screen less a 16px margin.
+   Discard guard (10 Nov 2026, Apple HIG modality: warn before a dismiss loses input). Once the person types or picks inside the
+   modal, Escape, a click outside and the X first ask "Discard your changes?". Cancel and Save in the foot are explicit, so they close. */
 export function Modal({ title, label, onClose, children, size = 'medium', foot }) {
-  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
+  const dirty = useRef(false)
+  const [asking, setAsking] = useState(false)
+  const leave = () => { if (dirty.current) setAsking(true); else onClose() }
+  useEffect(() => { const k = e => { if (e.key !== 'Escape') return; if (asking) setAsking(false); else leave() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose, asking])
   const box = useRef()
   useDialogFocus(box)
+  const typed = e => { if (e.isTrusted && e.target.matches?.('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable="true"]')) dirty.current = true }
   // A portal to <body>: a modal opened inside a side panel (the deal record's Close) sits above the panel, not under its stacking context.
   return createPortal(
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)}>
-        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && leave()}>
+      <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)} onInput={typed} onChange={typed}>
+        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={leave}><Icon name="x" /></button></div>
         <div className="modal-body">{children}</div>
-        {foot && <div className="modal-foot">{foot}</div>}
+        {asking ? <div className="modal-foot modal-discard" role="alert"><span className="grow">Discard your changes?</span><button className="btn" autoFocus onClick={() => setAsking(false)}>Keep editing</button><button className="btn danger" onClick={onClose}>Discard</button></div>
+          : foot && <div className="modal-foot">{foot}</div>}
       </div>
     </div>, document.body)
 }
@@ -104,7 +111,7 @@ export function BlastConfirm({ title, lines, label, danger, onConfirm, onClose }
   )
 }
 
-/* Popover menu. items: [{label, icon, lead, sub, danger, onClick}] or '-'. lead: a node in place of the icon (a teammate's face). head: an optional line above the items that is not a button.
+/* Popover menu. items: [{label, icon, lead, sub, danger, disabled, onClick}] or '-'. lead: a node in place of the icon (a teammate's face). head: an optional line above the items that is not a button.
    Placement (fixed 15 Oct 2026): the menu renders in a portal on <body> at position: fixed, measured from the trigger every frame while
    open. So no scrolling or rounded container clips it, it follows the trigger on scroll and while the rail widens, it opens upward when
    there is no room below, and it shifts sideways to stay 8px inside the viewport. align: 'left' or 'right' (which trigger edge it lines
@@ -143,7 +150,7 @@ export function Select({ value, onChange, children, className = '', disabled, ti
   const width = Math.min(320, Math.max(180, ...opts.map(o => o.label.length * 8 + 56)))
   const pick = v => { if (v === cur?.value) return; onChange?.({ target: { value: v }, currentTarget: { value: v } }) }
   return (
-    <Menu align={align} width={width} fit defaultOpen={defaultOpen} onClose={onClose} items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, onClick: o.disabled ? undefined : () => pick(o.value) }))}
+    <Menu align={align} width={width} fit defaultOpen={defaultOpen} onClose={onClose} items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, disabled: o.disabled, onClick: () => pick(o.value) }))}
       trigger={({ open, toggle }) => (
         <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || placeholder || ''}` : undefined}
           title={title} disabled={disabled} onClick={toggle} onKeyDown={e => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) { e.preventDefault(); toggle() } }}>
@@ -205,7 +212,7 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit, d
           {/* { heading }: a small group label, not a button (the keyboard skips it). */}
           {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
             // check (true/false): a pick-1 list, the tick column is kept so labels line up. meta: a muted count on the right.
-            <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} onClick={() => { close(); it.onClick?.() }}>
+            <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} aria-disabled={it.disabled || undefined} title={it.disabled && typeof it.disabled === 'string' ? it.disabled : undefined} onClick={() => { if (it.disabled) return; close(); it.onClick?.() }}>
               {it.check !== undefined ? <span className="menu-check">{it.check && <Icon name="check" />}</span> : it.lead || (it.icon && <Icon name={it.icon} />)}
               <span className="grow">{it.label}{it.sub && <small>{it.sub}</small>}</span>
               {it.meta != null && <span className="menu-meta">{it.meta}</span>}
@@ -227,11 +234,11 @@ export function MoreMenu({ items, label = 'More actions', align = 'right', width
 /* Section tabs (8 Nov 2026, Mothi: the record tabs' look everywhere): 'line' by default, capitals on a rule with a green underline
    when selected. 'pill' only for a small switch inside a section (a code sample's language). Filters are not tabs: they are a
    segmented control or views. count 0 shows no count. */
-export function Tabs({ tabs, value, onChange, className = '', variant = 'line', label }) {
+export function Tabs({ tabs, value, onChange, className = '', variant = 'line', label, tabClass = '' }) {
   return (
     <div className={'tabs ' + (variant === 'line' ? 'tabs-line ' : '') + className} role="tablist" aria-label={label}>
       {tabs.map(t => { const id = t.id ?? t, label = t.label ?? t; return (
-        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
+        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (tabClass ? ' ' + tabClass : '') + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
       ) })}
     </div>
   )
@@ -396,6 +403,26 @@ export function Empty({ icon = 'spark', title, body, show, children }) {
    tabIndex goes on every control, so the demo stage has nothing to tab to.
    onCommand (Proposed, after the earlier live app): a line that starts with '/' goes to onCommand instead of onSend (store.jsx command).
    While the first word is typed, a popover lists the commands that match: Up and Down move, Enter or Tab picks, Esc closes. */
+/* Dictation (shared by the composer and the Ask pill, 10 Nov 2026): the browser's own speech recognition (Chrome). Words land in the
+   box; nothing sends until Send. text, setText: the box. onEnd: runs when listening stops (focus the box). */
+export function useDictation(text, setText, onEnd) {
+  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
+  useEffect(() => () => rec.current?.abort?.(), [])
+  const dictate = () => {
+    if (mic === 'on') { rec.current?.stop(); return }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
+    const r = new SR(), base = text ? text.replace(/\s*$/, ' ') : ''
+    r.interimResults = true; r.lang = 'en-IN'
+    r.onresult = e => setText(base + [...e.results].map(x => x[0].transcript).join(''))
+    r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
+    r.onend = () => { setMic('off'); onEnd?.() }
+    try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
+  }
+  useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
+  return { mic, micNote, dictate }
+}
+
 /* The composer. placeholder: 1 string, or a list of tips that rotate every TIP_MS while the box is empty (Grok-style, Proposed
    16 Oct 2026). Reduced motion: the first tip stays. mentions: [{ id, label, kind, sub }]. Typing @ opens a picker of accounts,
    people, teammates and files (mentions.js); a pick inserts '@Name ' as text. Slash commands (assist.js COMMANDS) work as before.
@@ -406,7 +433,9 @@ const COMPOSER_MODES = [
   { id: 'teammate', label: 'Agent', sub: 'Does the work. Changes wait for your approval.' },
   { id: 'ask', label: 'Ask only', sub: 'Answers questions. Changes nothing.' },
 ]
-export function Composer({ onSend, onCommand, placeholder = 'Ask a question, type @ to add context', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef }) {
+// plain (11 Nov 2026, the onboarding): the text, 1 button to attach a file (drop and paste work too), the mic and Send. No menu of
+// sample files and no mode.
+export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef, running, onStop, plain }) {
   const [own, setV] = useState(initial)
   const [files, setFiles] = useState([])
   const put = t => { setV(t); requestAnimationFrame(() => { const el = ref.current; if (!el) return; el.focus(); el.setSelectionRange(t.length, t.length); setCaret(t.length) }) }
@@ -457,21 +486,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
     onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
   }
   const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
-  // Dictation: the browser's own speech recognition (Chrome). Words land in the box; nothing sends until Send.
-  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
-  useEffect(() => () => rec.current?.abort?.(), [])
-  const dictate = () => {
-    if (mic === 'on') { rec.current?.stop(); return }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
-    const r = new SR(), base = v ? v.replace(/\s*$/, ' ') : ''
-    r.interimResults = true; r.lang = 'en-IN'
-    r.onresult = e => setV(base + [...e.results].map(x => x[0].transcript).join(''))
-    r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
-    r.onend = () => { setMic('off'); ref.current?.focus() }
-    try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
-  }
-  useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
+  const { mic, micNote, dictate } = useDictation(v, setV, () => ref.current?.focus())
   // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
   const pick = c => { if (c[2]) { setV(c[0] + ' '); ref.current?.focus() } else { setV(''); onCommand(c[0]) } }
   const mention = m => {
@@ -509,14 +524,17 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
       {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
       <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
       <div className="row composer-bar">
-        {readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
+        {plain ? <button type="button" className="icon-button" aria-label="Attach a file" title="Attach a file, or drop it here" tabIndex={tabIndex} disabled={files.length >= MAX_FILES} onClick={() => fileIn.current?.click()}><Icon name="plus" /></button>
+          : readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
           : <PlusMenu text={v} onInsert={put} files={files} onFiles={setFiles} onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} tabIndex={tabIndex} />}
         <span className="grow" />
         {/* Mode (18 Oct 2026): Teammate does the work and queues changes for approval; Ask only answers and changes nothing. Sent with the message. */}
-        <Menu align="right up" width={260} items={COMPOSER_MODES.map(m => ({ label: m.label, sub: m.sub, check: mode === m.id, onClick: () => setMode(m.id) }))}
-          trigger={({ toggle, open }) => <button className="mode-pill" aria-label={'Mode: ' + modeLabel} aria-haspopup="menu" aria-expanded={open} disabled={readOnly} tabIndex={tabIndex} onClick={toggle}>{modeLabel}<Icon name="chev" /></button>} />
+        {!plain && <Menu align="right up" width={260} items={COMPOSER_MODES.map(m => ({ label: m.label, sub: m.sub, check: mode === m.id, onClick: () => setMode(m.id) }))}
+          trigger={({ toggle, open }) => <button className="mode-pill" aria-label={'Mode: ' + modeLabel} aria-haspopup="menu" aria-expanded={open} disabled={readOnly} tabIndex={tabIndex} onClick={toggle}>{modeLabel}<Icon name="chev" /></button>} />}
         <button className={'icon-button' + (mic === 'on' ? ' on' : '')} aria-label={mic === 'on' ? 'Stop dictation' : 'Dictate'} aria-pressed={mic === 'on'} disabled={readOnly} tabIndex={tabIndex} onClick={dictate}><Icon name="mic" /></button>
-        <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>
+        {/* running + onStop: Raya is working, so the same slot stops her. It goes back to Send when she is done. */}
+        {running && onStop ? <button type="button" className="send stop" aria-label="Stop Raya" title="Stop" tabIndex={tabIndex} onClick={onStop}><Icon name="stop" fill /></button>
+          : <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>}
       </div>
       {micNote && <small className="muted composer-note" role="status">{micNote}</small>}
       {mode === 'ask' && !micNote && <small className="muted composer-note">Ask only: Raya answers and changes nothing.</small>}
@@ -528,30 +546,34 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
    options: [{ value, label, sub? }]. A, B, C… on the left; tap or press the letter to pick, Enter or Submit to answer. Once answered
    (picked) the card stays as a record: the answer is marked and nothing can be picked again. onDismiss adds a close button. */
 const LETTERS = 'ABCDEFGHIJ'
-export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial }) {
-  const [sel, setSel] = useState(initial ?? null)
+export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial, multi, emptyLabel = 'None of these' }) {
+  // multi (11 Nov 2026, the onboarding): any number of options. A letter or a tap toggles one; Enter or the button answers with the
+  // list, which may be empty (the button then says emptyLabel). The answer is an array.
+  const [sel, setSel] = useState(initial ?? (multi ? [] : null))
   const box = useRef()
   const done = picked != null
   useEffect(() => { if (autoFocus && !done) box.current?.focus({ preventScroll: true }) }, [autoFocus, done])
-  const go = () => { if (!done && sel != null) onSubmit(sel) }
+  const has = v => multi ? sel.includes(v) : sel === v
+  const tap = v => setSel(multi ? (sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]) : v)
+  const go = () => { if (!done && (multi || sel != null)) onSubmit(sel) }
   const onKey = e => {
     if (done || e.metaKey || e.ctrlKey || e.altKey) return
     const i = LETTERS.indexOf(e.key.toUpperCase())
-    if (e.key.length === 1 && i >= 0 && i < options.length) { e.preventDefault(); setSel(options[i].value); return }
-    if (e.key === 'Enter' && sel != null) { e.preventDefault(); go() }
+    if (e.key.length === 1 && i >= 0 && i < options.length) { e.preventDefault(); tap(options[i].value); return }
+    if (e.key === 'Enter' && (multi || sel != null)) { e.preventDefault(); go() }
   }
   return (
     <div className={'choices' + (done ? ' done' : '')} ref={box} tabIndex={done ? -1 : 0} onKeyDown={onKey} role="group" aria-label={label || question || 'Choose 1'}>
       {(question || onDismiss) && <div className="choices-head">{question && <b className="grow">{question}</b>}{onDismiss && !done && <button className="icon-button sm" aria-label="Dismiss" onClick={onDismiss}><Icon name="x" /></button>}</div>}
       {note && <small className="muted choices-note">{note}</small>}
-      <div className="choices-list" role="radiogroup" aria-label={label || question || 'Options'}>
-        {options.map((o, i) => { const on = done ? picked === o.value : sel === o.value; return (
-          <button key={String(o.value)} type="button" role="radio" aria-checked={on} disabled={done && !on} className={'choice' + (on ? ' on' : '')} onClick={() => { if (!done) setSel(o.value) }} onDoubleClick={() => { if (!done) onSubmit(o.value) }}>
+      <div className="choices-list" role={multi ? 'group' : 'radiogroup'} aria-label={label || question || 'Options'}>
+        {options.map((o, i) => { const on = done ? picked === o.value : has(o.value); return (
+          <button key={String(o.value)} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} disabled={done && !on} className={'choice' + (on ? ' on' : '')} onClick={() => { if (!done) tap(o.value) }} onDoubleClick={() => { if (!done && !multi) onSubmit(o.value) }}>
             <span className="choice-key" aria-hidden="true">{LETTERS[i]}</span><span className="grow min-width-0">{o.label}{o.sub && <small className="muted block">{o.sub}</small>}</span>{on && <Icon name="check" />}
           </button>
         ) })}
       </div>
-      {!done && <div className="choices-foot"><small className="faint grow choices-hint">Letter, then Enter</small><button type="button" className="btn sm secondary" disabled={sel == null} onClick={go}>{submitLabel}</button></div>}
+      {!done && <div className="choices-foot"><small className="faint grow choices-hint">{multi ? 'Letters, then Enter' : 'Letter, then Enter'}</small><button type="button" className="btn sm secondary" disabled={!multi && sel == null} onClick={go}>{multi && !sel.length ? emptyLabel : submitLabel}</button></div>}
     </div>
   )
 }

@@ -11,8 +11,9 @@
 /* 9 Nov 2026, colour cleanup (Mothi: "too many color tokens"): roles that always shared a value are 1 token now.
    Each status family has 6 roles. Its -text is also the fill on hover; -text-strong is the pressed fill and badge text.
    Text on any fill is --text-inverse. Success is Primary (same green). Secondary buttons use the Neutral tokens. */
-const accent = (F, scale, label) => [
-  [`--${F}-solid`, `${scale}-500`, `${label} fill, icons and edges that mean something (selected, invalid)`, 'white', 3],
+// solid: the step a family fills with. Primary fills with 400, the Peerlist green (10 Nov 2026, Mothi); the others with 500.
+const accent = (F, scale, label, solid = 500) => [
+  [`--${F}-solid`, `${scale}-${solid}`, `${label} fill, icons and edges that mean something (selected, invalid)`, 'white', 3],
   [`--${F}-text`, `${scale}-600`, `${label} text on white or its own tint; the fill on hover`, `--${F}-bg-subtle`, 4.5],
   [`--${F}-text-strong`, `${scale}-700`, `Badge text; the fill while pressed`, `--${F}-bg`, 4.5],
   [`--${F}-bg-subtle`, `${scale}-50`, `Soft ${label.toLowerCase()} background: callouts, banners`],
@@ -37,7 +38,7 @@ export const COLOR = {
     ['--border-strong', 'gray-400', 'Fields that must be found: checkbox, radio, toggle track', '--bg-surface', 3],
     ['--border-focus', 'green-400', 'Keyboard focus ring', '--bg-surface', 3],
   ],
-  Primary: [['--primary-brand', 'green-400', 'Peerlist green for marks with no text: active tab line, live dots, meters, logo', '--bg-surface', 3], ...accent('primary', 'green', 'Primary')],
+  Primary: [['--primary-brand', 'green-400', 'Peerlist green for marks with no text: active tab line, live dots, meters, logo', '--bg-surface', 3], ...accent('primary', 'green', 'Primary', 400)],
   // The sidebar alone is dark (Mothi, 23 Oct 2026). Its own tokens, so its pairs are tested like the rest.
   Sidebar: [
     ['--side-bg', 'gray-900', 'Sidebar background'],
@@ -67,6 +68,8 @@ export const SHADOW = [
   ['--shadow-2', '0 4px 12px rgba(13, 16, 20, .08)', 'Hover lift, the composer'],
   ['--shadow-3', '0 8px 24px rgba(13, 16, 20, .12), 0 0 0 1px var(--border-default)', 'Menus, popovers, the Welcome card'],
   ['--shadow-4', '0 16px 48px rgba(13, 16, 20, .18)', 'Modals and drawers'],
+  ['--shadow-btn-1', '0 1px 1px -.5px rgba(13, 16, 20, .03), 0 3px 3px -1.5px rgba(13, 16, 20, .03)', 'Default buttons at rest'],
+  ['--shadow-btn-2', '0 3px 3px -1.5px rgba(13, 16, 20, .03), 0 6px 6px -3px rgba(13, 16, 20, .03), 0 12px 12px -6px rgba(13, 16, 20, .03)', 'Primary and secondary buttons, a default button on hover'],
   ['--shadow-focus', '0 0 0 3px var(--primary-bg)', 'Focus ring around inputs'],
 ]
 

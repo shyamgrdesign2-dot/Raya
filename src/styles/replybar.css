@@ -5,7 +5,7 @@
 .reply-bar-button:hover:not(:disabled) { background: var(--gray-100); color: var(--gray-900) }
 .reply-bar-button.on, .reply-bar-button[aria-pressed="true"] { color: var(--gray-900) }
 .reply-bar-button:disabled { opacity: .4 }
-.reply-bar-when { margin-left: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); --fw-b: 500 }
+.reply-bar-when { margin-left: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); --fw-b: 600 }
 @media (hover: none) { .reply-bar { opacity: 1 } }
 
 .file-card { display: flex; align-items: center; gap: var(--s-4); max-width: var(--s-140); margin-top: var(--s-3); padding: 0 var(--s-4) 0 0; height: var(--s-20); overflow: hidden;

@@ -1,0 +1,45 @@
+/* Charts and dashboards (components/Charts.jsx, design system, 10 Nov 2026). Tokens only. The plot's own geometry (bar 20px, row 36px)
+   is set in Charts.jsx, because an SVG chart takes numbers. */
+.chart-dash { display: flex; flex-direction: column; gap: var(--s-4); padding-bottom: var(--s-12) } /* room for the Ask pill under the last card */
+.chart-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--s-40), 1fr)); gap: var(--s-3) }
+.chart-tile { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-subtle) }
+.chart-tile-label, .chart-tile-note { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.chart-tile-value { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); color: var(--text-default) }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--s-90)), 1fr)); gap: var(--s-4) }
+.chart-card { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-4) }
+.chart-card-head { display: flex; flex-direction: column; gap: var(--s-1) }
+.chart-card-title { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.chart-card-sub, .chart-none { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.chart-plot { min-width: 0 }
+/* Text in the plot wears text tokens, never the series colour. */
+.chart-tick { font-size: var(--fs-caption); line-height: var(--lh-caption); fill: var(--text-secondary) }
+.chart-value { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); fill: var(--text-default) }
+.chart-legend { display: flex; flex-wrap: wrap; gap: var(--s-4) }
+.chart-legend-item { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-secondary) }
+.chart-key { flex: none; width: var(--s-3); height: var(--s-3); border-radius: 2px; background: var(--primary-solid) }
+.chart-key.tone-0 { background: var(--border-strong) } .chart-key.tone-2 { background: var(--info-solid) } .chart-key.tone-3 { background: var(--warning-solid) }
+.chart-tip { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-2) var(--s-3); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); box-shadow: var(--shadow-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-secondary) }
+.chart-tip-label { font-weight: var(--fw-semibold); color: var(--text-default) }
+.chart-tip-row { display: flex; align-items: center; gap: var(--s-2) }
+.chart-tip-row b { font-weight: var(--fw-semibold); color: var(--text-default) }
+.chart-tip-note { color: var(--text-muted) }
+.chart-card.wide { grid-column: 1 / -1 }
+.chart-axis { font-size: var(--fs-caption); line-height: var(--lh-caption); fill: var(--text-muted) }
+.chart-table-wrap { padding: 0; overflow-x: auto }
+/* Heat grid: 1 hue, light to dark, from the primary tokens. The number is in the cell, so the shade is never the only signal. */
+.chart-heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.chart-heat th { padding: var(--s-1) var(--s-2); font-weight: var(--fw-regular); color: var(--text-secondary); text-align: left; white-space: nowrap }
+.chart-heat thead th { text-align: center }
+.chart-heat td { min-width: var(--s-12); height: var(--s-8); padding: 0 var(--s-2); border-radius: 4px; text-align: center; font-weight: var(--fw-semibold); color: var(--text-default); background: var(--bg-subtle) }
+.chart-heat .heat-1, .chart-heat-key .heat-1 { background: var(--primary-bg) }
+.chart-heat .heat-2, .chart-heat-key .heat-2 { background: var(--primary-border) }
+.chart-heat .heat-3, .chart-heat-key .heat-3 { background: var(--green-300) }
+.chart-heat .heat-4, .chart-heat-key .heat-4 { background: var(--primary-solid); color: var(--text-inverse) }
+.chart-heat-key { display: flex; align-items: center; gap: var(--s-1); margin: var(--s-2) 0 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.chart-heat-key i { width: var(--s-4); height: var(--s-3); border-radius: 2px }
+.chart-heat-key span:last-child { margin-left: var(--s-1) } .chart-heat-key span:first-child { margin-right: var(--s-1) }
+.chart-table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); line-height: var(--lh-body) }
+.chart-table th, .chart-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--border-default); text-align: left; vertical-align: top }
+.chart-table th { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-muted) }
+.chart-table tr:last-child td { border-bottom: 0 }
+.chart-table .num { text-align: right; font-variant-numeric: tabular-nums }

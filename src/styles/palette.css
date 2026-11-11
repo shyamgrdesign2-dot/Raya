@@ -4,28 +4,17 @@
    Contrast pairs were chosen for WCAG AA: dark text on Green 600 buttons, Green 800 for green text, Pink 800 for danger. */
 
 /* Light app: surfaces, lines and text from the neutral ramp; the brand is Green 600; status from amber, cyan and pink. */
-.side-dark { /* root values live in the Tokens block, styles.css */
-
-}
 /* Sidebar alone stays dark, from the dark end of the neutral ramp. Its active row uses Neutral 800; text Neutral 300 and 50. */
 .side-dark {
 
   background: var(--gray-900)
 }
 .app > .side.side-dark { background: var(--gray-900) }
-.app { background: var(--gray-50) }
-.side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--primary-solid); color: var(--gray-900) }
-
- 
-.toast { background: var(--gray-900); color: var(--gray-50) }
 .record-table-suggestion { background: var(--primary-solid) }
 .crm-field-pill.tone-info { color: var(--green-600); border-color: var(--gray-200) }
-.crm-field-pill.tone-good { color: var(--green-600); border-color: var(--gray-200) } .crm-field-pill.tone-bad { color: var(--danger-text); border-color: var(--danger-border) }
+.crm-field-pill.tone-good { border-color: var(--gray-200) } .crm-field-pill.tone-bad { color: var(--danger-text); border-color: var(--danger-border) }
 .suggestion-quote { border-left-color: var(--primary-solid) }
 .record-table td.on { box-shadow: inset 0 0 0 1px var(--primary-solid) }
-.record-table td.on:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-solid) }
-.crm-field-input { border-color: var(--primary-solid); box-shadow: 0 0 0 1px var(--gray-200) }
-:focus-visible { outline-color: var(--primary-solid) }
-.setup-guide-ring-progress { stroke: var(--primary-solid) } .setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--danger-solid) }
+.setup-guide-ring-progress { stroke: var(--primary-solid) }
 
 /* The Peerlist palette and every colour role now live in styles/theme.css (loaded last). */

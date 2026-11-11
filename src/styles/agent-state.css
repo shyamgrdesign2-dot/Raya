@@ -25,7 +25,7 @@
 .agent-state-done .agent-state-label, .agent-state-idle .agent-state-label { color: var(--text-secondary) }
 
 /* Topic chip */
-.agent-state-topic { display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%; margin: 0 0 var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); --fw-b: 500 }
+.agent-state-topic { display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%; margin: 0 0 var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); --fw-b: 600 }
 .agent-state-topic .truncate { min-width: 0 }
 .agent-state-topic-done > .icon-glyph { color: var(--primary-brand) }
 .agent-state-spin { width: var(--s-3); height: var(--s-3); border-radius: var(--radius-pill); border: 2px solid var(--border-default); border-top-color: var(--primary-brand); animation: rm-spin .8s linear infinite }

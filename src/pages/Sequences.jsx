@@ -53,7 +53,7 @@ export function SeqSettings({ q }) {
             { label: 'Manage mailboxes', icon: 'edit', onClick: () => go('/settings/sending') }]}
             trigger={({ toggle, open }) => <button className="input select-like mailbox-pick set-pick" aria-haspopup="menu" aria-expanded={open} aria-label="Mailbox for this sequence" onClick={toggle}><span className="truncate">{group ? group.name : cur}</span>{box?.primary && <span className="mailbox-primary">Primary</span>}<Icon name="chev" /></button>} />
         </div>
-        <div className="row"><span className="grow" /><button className="btn primary" disabled={!name.trim() || name.trim() === q.name} onClick={() => { dispatch({ type: 'seqUpdate', id: q.id, patch: { name: name.trim() } }); notify('Sequence updated') }}>Save changes</button></div>
+        <div className="row"><span className="grow" /><button className="btn" disabled={!name.trim() || name.trim() === q.name} onClick={() => { dispatch({ type: 'seqUpdate', id: q.id, patch: { name: name.trim() } }); notify('Sequence updated') }}>Save changes</button></div>
       </section>
       {group && <section className="card set-card" aria-label="Group rotation">
         <h4 className="sub">Sends from {group.name}</h4>
@@ -143,7 +143,7 @@ export function Tuning({ q }) {
         <div className="set-line"><span className="grow">Attach a meeting link to invites</span><Toggle on={r.attachLink} label="Attach a meeting link" onChange={() => rep({ attachLink: !r.attachLink })} /></div>
         {r.attachLink && <label className="set-line"><span className="grow">Meeting link from</span><Select className="input select set-pick" value={r.linkSource} onChange={e => rep({ linkSource: e.target.value })}>{LINKS.map(l => <option key={l}>{l}</option>)}</Select></label>}
       </div>
-      <div className="row"><span className="grow" /><button className="btn primary" onClick={save}>Save changes</button></div>
+      <div className="row"><span className="grow" /><button className="btn" onClick={save}>Save changes</button></div>
     </div>
   )
 }

@@ -3,11 +3,10 @@
 .platform-list li { padding: var(--s-2) 0; border-top: 1px solid var(--border-default); min-width: 0 }
 .platform-list li:first-child { border-top: 0 }
 
-.platform-preformatted { margin: 0; padding: var(--s-2) var(--s-3); background: var(--bg-subtle); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); overflow-x: auto; max-width: 100%; --fw-b: 500 }
+.platform-preformatted { margin: 0; padding: var(--s-2) var(--s-3); background: var(--bg-subtle); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); overflow-x: auto; max-width: 100%; --fw-b: 600 }
 .platform-table { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-12); overflow: hidden; margin-top: var(--s-1) }
 .platform-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: var(--s-3); padding: var(--s-2) var(--s-3); font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }
 .platform-row.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
-.platform-row:first-child {}
 .platform-header-cell { color: var(--text-muted); background: var(--bg-subtle) }
 .platform-custom-field { padding: var(--s-3) 0; border-top: 1px solid var(--border-default) }
 .platform-custom-field-grid { display: grid; grid-template-columns: var(--s-30) minmax(0, 1fr); gap: var(--s-1) var(--s-3); margin-top: var(--s-2) }

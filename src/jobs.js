@@ -846,41 +846,6 @@ export function agentOutput(a, state) {
   return templateOutput(a.templateId, state, { sample: !!t && missingNeeds(state, t.needs).length > 0, n: agentRunLog(state, a.id).length })
 }
 
-// Custom agent prompt to the template whose output it matches (keyword rules, first hit wins). null: no seed output.
-const TPL_RULES = [
-  [/churn/, 'churn'],
-  // The nex.ai agents with 1 clear keyword, before the generic rules: 'renewals at risk' is renewals, 'stalled deals' is not risk.
-  [/renewal/, 'renewals'],
-  [/\bqbrs?\b|business review/, 'qbr'],
-  [/win ?\/ ?loss|win-loss/, 'win-loss'],
-  [/closed[- ]lost|lost deals/, 'closed-lost'],
-  [/reddit|subreddit/, 'reddit-scout'],
-  [/twitter|\btweets?\b/, 'x-scout'],
-  [/investor|fundrais/, 'fundraise'],
-  [/waitlist|wait list/, 'waitlist'],
-  [/design partner/, 'design-partners'],
-  [/hygiene|duplicates?\b|dedupe/, 'crm-hygiene'],
-  [/single[- ]thread/, 'single-thread'],
-  [/buying committee/, 'buying-committee'],
-  [/onboarding/, 'onboarding'],
-  [/expansion|upsell/, 'expansion'],
-  [/demo requests?/, 'demo-requests'],
-  [/inbound leads?|lead scor/, 'lead-scoring'],
-  [/board update|revenue review/, 'rev-cos'],
-  [/going quiet|gone quiet|stalled/, 'dark-deals'],
-  [/no open (opp|deal)|untouched|net-new|no recent (outreach|activity)/, 'netnew'],
-  [/risk|slip/, 'risk'],
-  [/forecast/, 'forecast'],
-  [/lookalike|similar|look like/, 'lookalike'],
-  [/news/, 'news'],
-  [/follow-up|follow up|after (every|each) meeting/, 'followup'],
-  [/take notes|meeting notes|notetaker/, 'notetaker'],
-  [/meeting|prep/, 'movement'],
-  [/theme/, 'themes'],
-  [/competitor|competitive|objection|battlecard/, 'competitor'],
-  [/prioriti|focus on|top \d+ accounts/, 'prioritize'],
-]
-export const templateFor = text => TPL_RULES.find(([re]) => re.test((text || '').toLowerCase()))?.[1] || null
 
 // A name for an agent from its prompt: 'Every Monday, find X. Then Y' gives 'Find X'.
 // Breaks at a word, never mid-word (Nov 2026: "...identify accoun" in the header and the save toast).
@@ -962,3 +927,6 @@ export function reviewCounts(s) {
   const batches = runBatches(s).length + agentBatches(s).length, updates = (s.reviewItems || []).filter(u => u.status === 'pending').length
   return { drafts, batches, updates, total: drafts + batches + updates }
 }
+
+// Raya is working in this chat: thinking about a reply, or a job is mid-run. The composer shows Stop while this is true.
+export const chatRunning = chat => !!chat && (!!chat.pending || (chat.messages || []).some(m => m.jobId && !m.stoppedAt && runStatus(m).state === 'running'))

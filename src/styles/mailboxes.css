@@ -3,11 +3,11 @@
 .mailbox { display: flex; flex-direction: column; margin-top: var(--s-2); border: 1px solid var(--border-default); border-radius: var(--radius-12); overflow: hidden }
 .mailbox-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .6fr) minmax(0, .9fr) minmax(0, .8fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border-default); min-width: 0 }
 .mailbox-row:last-child { border-bottom: 0 }
-.mailbox-head { font-size: var(--fs-caption); color: var(--text-muted); font-weight: var(--fw-medium); padding-top: var(--s-2); padding-bottom: var(--s-2); background: var(--bg-subtle); --fw-b: 500; line-height: var(--lh-caption) }
+.mailbox-head { font-size: var(--fs-caption); color: var(--text-muted); font-weight: var(--fw-semibold); padding-top: var(--s-2); padding-bottom: var(--s-2); background: var(--bg-subtle); --fw-b: 600; line-height: var(--lh-caption) }
 .mailbox-name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; --icon-size: var(--icon-md) }
 .mailbox-name > .min-width-0 { display: flex; flex-direction: column; min-width: 0 }
 .mailbox-name small { display: block }
-.mailbox-primary { flex: none; font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--info-text); background: var(--primary-bg-subtle); border-radius: var(--radius-pill); padding: 2px var(--s-2); --fw-b: 500; line-height: var(--lh-caption) }
+.mailbox-primary { flex: none; font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--info-text); background: var(--primary-bg-subtle); border-radius: var(--radius-pill); padding: 2px var(--s-2); --fw-b: 600; line-height: var(--lh-caption) }
 .mailbox-sent { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0 }
 .mailbox-bar { max-width: var(--s-35) }
 .mailbox-action { display: flex; align-items: center; gap: var(--s-1); justify-content: flex-end }
@@ -16,7 +16,7 @@
 .mailbox-user-pick { width: 100%; min-width: 0; height: var(--s-10); text-overflow: ellipsis }
 .mailbox-pick { width: 100%; justify-content: space-between; min-height: var(--s-10); display: flex; align-items: center; gap: var(--s-2); text-align: left }
 .mailbox-pick .truncate { min-width: 0 }
-.mailbox-warm { display: inline-flex; align-items: center; height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); font-size: var(--fs-caption); font-weight: var(--fw-medium); white-space: nowrap; flex: none; --fw-b: 500; line-height: var(--lh-caption) }
+.mailbox-warm { display: inline-flex; align-items: center; height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); font-size: var(--fs-caption); font-weight: var(--fw-semibold); white-space: nowrap; flex: none; --fw-b: 600; line-height: var(--lh-caption) }
 .mailbox-warm.new { background: var(--bg-subtle); color: var(--text-muted) }
 .mailbox-warm.warming { background: var(--primary-bg-subtle); color: var(--warning-text) }
 .mailbox-warm.warmed { background: var(--primary-bg); color: var(--primary-text) }

@@ -7,8 +7,9 @@ Visual reference: `docs/design-system.html` (every token, component, overlay, th
 
 ## 1. Colour
 - Only colours from the palette sheet (primitives V2.4, `palette.css`). No pure white: Neutral 50 is the lightest surface.
-- Primary action: Green 800 `#005C31` with Neutral 50 text, 7.6:1. Hover Green 900, pressed Green 950.
-- Bright green (Green 600) is for small accents only: dots, the logo, chart bars. Never behind text.
+- Primary green (10 Nov 2026, Mothi): `--primary-solid` is `--green-400`, #05A64D, the Peerlist green. Every green fill uses it: primary buttons, toggles, checkboxes, radios, the send button. Hover is `--green-500`. Green text stays `--primary-text` (`--green-600`).
+- Contrast (10 Nov 2026, Mothi): every text needs 3:1 against its background, at every size. It was 4.5:1 for text under 18px, which is WCAG AA; 3:1 is under AA for body text. White on `--primary-solid` is 3.2:1. The token pairs in `src/tokens.js` still hold their own 4.5:1 targets.
+- Reference, measured on `peerlist.io/mothi/resume` on 10 Nov 2026: body text 19.4:1, grey captions 4.8:1, white on the green button 3.1:1, the selected tab's green label on white 3.1:1. Raya's selected line tab now takes `--primary-solid` too (3.2:1). Green text on a tint stays `--primary-text`: the Peerlist green on `--primary-bg` is about 2.9:1.
 - Quiet text is Neutral 500 `#6D6969` (4.7:1 on Neutral 100). Never fade text with opacity.
 - Danger: Pink 800 with Neutral 50 text.
 - No coloured side stripes on cards or quotes. Use a quiet fill or a full border.
@@ -18,31 +19,50 @@ Visual reference: `docs/design-system.html` (every token, component, overlay, th
 Revised 22 Oct 2026 (Mothi): 14 is the base, then 16 and 20; 12 only for tiny descriptions. Weights: regular, medium, semibold.
 | Size | Line height | Weights | Use |
 |---|---|---|---|
-| 12px | 16px | 400, 500 | tiny descriptions only: timestamps, helper lines, sub lines, counts, chips |
+| 12px | 16px | 400, 600 | tiny descriptions only: timestamps, helper lines, sub lines, counts, chips |
 | 14px base | 20px | 400, 500, 600 | body, rows, labels, buttons, inputs, nav, sidebar |
 | 16px | 24px | 400, 600 | lead, section and card titles |
 | 20px | 28px | 600 | page titles, big numbers |
-- Font: Geist (variable, 100 to 900, public/fonts), set 4 Nov 2026 at Mothi's ask. Change it only when Mothi asks.
-- Every rule that sets a size sets its line height and `--fw-b` (bold at that size: 500 at 12px, 600 above). `b` and `strong` read `--fw-b`.
-- Exceptions: initials inside avatars and brand marks (logo tiles, the LinkedIn badge).
+Text styles (10 Nov 2026). Each is 1 size, 1 line height, 1 weight. All 12 are shown in `docs/design-system.html#type`.
+| Style | Size / line | Weight | Extra |
+|---|---|---|---|
+| Title | 20/28 | 600 | `--ls-h1` |
+| Heading | 16/24 | 600 | |
+| Lead | 16/24 | 400 | |
+| Body strong (buttons), Label, Body | 14/20 | 600, 500, 400 | |
+| Caption strong, Caption | 12/16 | 600, 400 | |
+| Eyebrow | 12/16 | 600 | capitals, `--ls-caps` |
+| Tab label | 12/16 | 600 | capitals, line tabs only |
+| Code, Code small | 14/20, 12/16 | 400 | `--font-mono` |
+- Size, line height, weight, family and tracking are named by token in every rule. Checked by `tests/code-hygiene.test.mjs` (the CSS) and `tests/system.test.mjs` (every screen).
+- Font: Work Sans (variable, 100 to 900, public/fonts), set 10 Nov 2026 at Mothi's ask (Geist before). Change it only when Mothi asks.
+- Every rule that sets a size sets its line height and `--fw-b` (bold at that size: 600). `b` and `strong` read `--fw-b`.
+- Exceptions: initials inside avatars, brand marks (logo tiles, the LinkedIn badge) and icon glyphs.
 - Weight hierarchy: page titles and headings semibold. Card and tile titles, the name in a list row, form labels, the active nav row and the selected tab medium. Body, descriptions and property values regular.
+- Type tokens are rem (10 Nov 2026), so text follows the browser's font size. 1rem = 16px by default, so 14px is 0.875rem.
 - No instruction text on screen ("Click a cell, then press Enter..."): the UI shows how it works.
 
 ## 3. Controls
 - Every control is 32px tall. Large is 40px (dialog footers, the 1 hero action). Nothing a user clicks is under 32px.
-- Buttons: primary (green fill), default (1px Neutral 300 border on Neutral 50), ghost (no border), danger. 1 primary per view or card.
+- Auto layout (10 Nov 2026): a button's height comes from its text and padding, not a fixed height. 20px line + 2 x `--btn-py` (5px, derived) + 2px border = 32px. A long label grows the button. Work Sans needs no optical nudge (0.38px low at 14/20).
+- Hierarchy (10 Nov 2026): 1 primary per view. A list may repeat 1 row action. The Notifications drawer has 1 primary, "Approve all". Checked by `tests/principles.test.mjs`.
+- Phones (640px and below): controls are 40px, icon buttons get a 44px hit area at the same visible size, and buttons sit 12px apart.
+- Menus: an item that cannot run stays in place, dimmed (`disabled` on the item). Line tabs are 40px everywhere (`--tab-line-h`).
+- Toasts pause under the pointer or focus. Cmd or Ctrl+Z runs a toast's Undo. A Modal with typing asks before it discards.
+- Buttons (10 Nov 2026, after Peerlist, at Mothi's ask): 14/600, 16px side padding. Primary: Peerlist green fill (`--primary-solid`, #05A64D), an edge 1 step darker (`--green-500`), white text. Known gap, Mothi's call on 10 Nov 2026: white on this green is 3.2:1, under WCAG AA's 4.5:1 (green-500 was tried and put back); hover keeps the fill, darkens the edge and lifts the shadow. Secondary (`.btn.secondary`): dark fill (`--gray-800`), white text, the second action beside a primary. Default: white with a 1px line. Ghost: no border. Danger. 1 primary per view or card.
+- Buttons are the 1 control with a shadow: `--shadow-btn-1` on default, `--shadow-btn-2` on primary, secondary and on hover. None when pressed, disabled or ghost.
 - Icon buttons: 32 by 32, an `aria-label`, 12px radius.
 - Inline text links inside sentences keep their text size; their hit area grows to 32px with padding and negative margin.
 - Tabs and segmented controls: 32px, 14px/500. Selected = Neutral 200 fill, Neutral 900 text.
 
 ## 4. Inputs
 - 32px tall, 1px Neutral 300 border, Neutral 50 fill, 12px radius, 14px text, 12px side padding.
-- Hover: Neutral 400 border. Focus (click or Tab): `--field-focus-border`, a darker neutral. No green, no halo (8 Nov 2026).
+- Hover: Neutral 400 border. Focus (click or Tab): `--field-focus-border`, a darker neutral, plus a 3px Neutral 200 halo (10 Nov 2026). Never green, never a 2px line.
 - A search box or composer with an icon is 1 styled box; its inner input is bare and the box takes the focus ring (`:focus-within`).
 - Error: Pink 800 border plus a Pink 100 ring and a 13px message under the field that says the fix.
 - Disabled and read-only: Neutral 100 fill, Neutral 500 text, `not-allowed` cursor.
 - Placeholder: Neutral 500, a real example, never a format mask.
-- Checkboxes and radios: 16px, Green 800 when on. Toggles: Neutral 300 track off, Green 800 on, 38px hit area.
+- Checkboxes and radios: 16px, `--primary-solid` when on. Toggles: Neutral 300 track off, `--primary-solid` on, 38px hit area.
 
 ## 5. States (every interactive element has all 5)
 Checked by `tests/states.audit.mjs`: it hovers every control on every route and flags a control type whose hover changes nothing or whose instances look different.
@@ -112,24 +132,33 @@ Mothi: no 2px borders. Every border, rule, underline, ring and outline is 1px (`
 - Formula field editor (Settings > Data model > New field > Formula): formula box, field chips, result format, live check on 3 records. Errors in `--danger-text`. See `docs/schema.md`.
 - Currency and regions (Settings > Workspace): 1 row per region, name then places.
 
+### Components added 10 Nov 2026
+- List card (`components/List.jsx`, `styles/list.css`, classes `list-card-*`): 1 bordered card of 40px rows, 1px lines between. `ListRow`: a status dot or a lead (checkbox, avatar), a title that opens, quiet meta, a right value (`list-card-value`, `.late` in `--danger-text`). 1 row may open in place (`detail`). Empty: a title, 1 line, 1 action, centred. First used on Home.
+- People in a row (`ListPeople`): a caption with the count, then avatar, name and 1 quiet line each.
+- Day switch (`DaySwitch`): "Today, 10 Nov 2026" with previous and next day, 32px icon buttons. Sits in a `SectionLabel` action.
+- Home after Attio: greeting, last chat, Ask Raya, 2 quick actions (`.starter`), then Meetings and Tasks as list cards. Not yet on the design system page (docs/design-system.html).
+
 ## 8. How to check a change
 ```
 BASE=http://localhost:5175/ node tests/system.test.mjs
 ```
-It fails on: contrast under 4.5:1 on any control, any page text or any text in an open menu or popup; a control under 32px; an input with no focus ring on click; a Tab stop with no visible ring; text off the type scale; a list table off the 24px margin.
+It fails on: contrast under 3:1 on any control, any page text or any text in an open menu or popup; a control under 32px; an input with no focus ring on click; a Tab stop with no visible ring; text off the type scale; a list table off the 24px margin.
 `node tests/grid-shots.mjs` saves 1440px screenshots of 22 screens to `tests/.artifacts/grid/`.
 `node tests/states-shots.mjs` saves screenshots of focus, hover, selected and disabled states to `tests/.artifacts/states/`.
 
 ## 9. Open
 - Row height: rivals publish none. 40px chosen for readability (Raya users 30 to 55); Lightfield-like density would be 36px.
-- Dark sidebar keeps its own ink; only control size and shape come from this system.
+- Dark sidebar keeps its own ink; only control size and shape come from this system. It has a 1px right edge (`--side-bg-hover`, 10 Nov 2026).
+- Dark mode (10 Nov 2026) follows the system appearance. Settings, Account, Appearance overrides it: System, Light or Dark, per person and per browser (`src/theme.js`, `data-theme` on `<html>`). Each scale is mirrored (50 takes 900's value), so no new hue and every contrast pair holds. Built by `scripts/build-tokens.mjs`; contrast checked on every route by `tests/a11y.test.mjs`.
+- A status dot never speaks by colour alone: it carries a word (`title` and screen-reader text).
+- The rules behind these, and their checks: `docs/design-principles-2026-11-10.md`.
 
 ## Focus (24 Oct 2026, fields 8 Nov 2026)
 
 One ring per control, always. Field focus lives in `src/styles/controls.css`, loaded last; the rest in `src/styles/focus.css`.
 - Keyboard focus on a button, link or tab: 2px Green 700 outline, 2px offset.
 - A field inside a box (search, filter, table cell): the box shows the ring. The field shows none.
-- A field on click or Tab, or an open dropdown: `--field-focus-border` (darker neutral) and `--field-focus-ring` (none) on the box. Never green.
+- A field on click or Tab, or an open dropdown: `--field-focus-border` (darker neutral) and `--field-focus-ring` (3px Neutral 200 halo, 10 Nov 2026) on the box. Never green.
 - A table cell on keyboard focus: 2px inset Green 700.
 - A table cell being edited: the cell's ring turns `--field-focus-border` and the field inside draws none. A bad value turns it pink.
 - Switches: the 22px pill is the control, its hit area 38px. Keyboard focus rings the pill, nothing else.

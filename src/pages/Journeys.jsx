@@ -288,7 +288,7 @@ function PlayGoal({ j }) {
       <label className="stack8"><b className="small">Name</b><input className="input" value={name} aria-label="Journey name" onChange={e => setName(e.target.value)} /></label>
       <label className="stack8"><b className="small">Goal</b><input className="input" value={text} aria-label="Journey goal" onChange={e => setText(e.target.value)} /></label>
       <p className="small muted">Done when: {j.goal.done} Ends on: {j.goal.ends.join(', ')}.</p>
-      <div className="row"><span className="grow" /><button className="btn primary sm" disabled={!dirty || !text.trim() || !name.trim()} onClick={() => { dispatch({ type: 'journeySet', id: j.id, patch: { name: name.trim(), goal: { ...j.goal, text: text.trim() } } }); notify('Journey saved') }}>Save</button></div>
+      <div className="row"><span className="grow" /><button className="btn sm" disabled={!dirty || !text.trim() || !name.trim()} onClick={() => { dispatch({ type: 'journeySet', id: j.id, patch: { name: name.trim(), goal: { ...j.goal, text: text.trim() } } }); notify('Journey saved') }}>Save</button></div>
     </section>
   )
 }

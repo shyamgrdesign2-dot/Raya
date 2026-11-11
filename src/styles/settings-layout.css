@@ -18,7 +18,7 @@
 .set-main .support-actions { display: flex; align-items: center; gap: var(--s-3); max-width: var(--ds-form) }
 /* Currency and regions (9 Nov 2026): 1 row per region, name then places, remove at the end. */
 .set-main .locale-regions { list-style: none; margin: var(--s-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); max-width: var(--ds-form) }
-.set-main .locale-region { display: flex; align-items: center; gap: var(--s-2) }
+.set-main .locale-region { display: flex; gap: var(--s-2) }
 .set-main .locale-region .input:first-child { flex: none; width: var(--s-35) }
 .set-main .locale-region .input.grow { flex: 1; min-width: 0; max-width: none }
 .set-main .locale-add { align-self: flex-start }

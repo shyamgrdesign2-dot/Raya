@@ -24,7 +24,7 @@ button.pill.add:hover .pill-plus { background: var(--primary-border) }
 .pill-picker:focus-within { border-color: var(--field-focus-border); box-shadow: var(--field-focus-ring) }
 /* The box shows focus; its text box draws nothing (1 ring per field). */
 html .pill-picker input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
-.pill-picker input { flex: 1 1 var(--s-30); min-width: var(--s-20); height: var(--s-8); border: 0; outline: 0; background: none; font: inherit; font-size: var(--fs-body); color: inherit }
+.pill-picker input { flex: 1 1 var(--s-30); min-width: var(--s-20); height: var(--s-8); border: 0; outline: 0; background: none; font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); color: inherit }
 .pill-picker .pill-field-limit { flex: none; margin-left: auto; padding-right: var(--s-1) }
 .pill-suggest { display: flex; flex-direction: column; gap: var(--s-2) }
 .pill-suggest > span { color: var(--text-secondary); font-size: var(--fs-caption); line-height: var(--lh-caption) }

@@ -188,12 +188,17 @@ export function PerfChart() {
   const max = 8, n = PERF.dates.length, step = (W - L - R) / (n - 1), every = Math.max(1, Math.ceil(DATE_PX / step))
   const x = i => L + i * step, y = v => T + (1 - v / max) * (H - T - B)
   const [hover, setHover] = useState(null)
+  // 10 Nov 2026 (Apple HIG charts): the chart says its point in words, and its values read without a pointer. The summary is the
+  // 30-day total per series, from PERF. Arrow keys on the focused chart step through the days.
+  const summary = PERF.series.map(s => `${s.name} ${s.values.reduce((a, v) => a + v, 0)}`).join(', ')
+  const onKey = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); setHover(h => Math.max(0, Math.min(n - 1, (h ?? (e.key === 'ArrowLeft' ? n : -1)) + (e.key === 'ArrowLeft' ? -1 : 1)))) }
   return (
     <div className="card perf">
       <div className="row perf-head"><b className="grow">Performance</b><span className="muted small">last 30 days</span></div>
       <div className="row gap16 wrap legend">{PERF.series.map((s, k) => <span key={s.name} className="row gap6 small"><i className={'chart-series-' + (k + 1)} />{s.name}</span>)}</div>
+      <p className="muted small perf-summary">Last 30 days: {summary}.</p>
       <div ref={box} className="perf-plot">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="perf-svg" role="img" aria-label="Performance over the last 30 days" onMouseLeave={() => setHover(null)}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="perf-svg" role="img" aria-label={`Performance over the last 30 days: ${summary}`} tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)} onMouseLeave={() => setHover(null)}>
         {[0, 2, 4, 6, 8].map(v => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="grid-line" /><text x={L - 10} y={y(v) + 4} className="axis-label" textAnchor="end">{v}</text></g>)}
         {PERF.dates.map((d, i) => (n - 1 - i) % every === 0 && <text key={d} x={x(i)} y={H - 8} className="axis-label" textAnchor="middle">{d}</text>)}
         {PERF.series.map((s, k) => <g key={s.name} className={'chart-series-' + (k + 1)}><polyline points={s.values.map((v, i) => x(i) + ',' + y(v)).join(' ')} />{s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.5} />)}</g>)}
@@ -201,7 +206,7 @@ export function PerfChart() {
         {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="perf-hover-line" />}
       </svg>
       </div>
-      {hover != null && <div className="tip small">{PERF.dates[hover]}: {PERF.series.map(s => `${s.name} ${s.values[hover]}`).join(' · ')}</div>}
+      {hover != null && <div className="tip small" aria-live="polite">{PERF.dates[hover]}: {PERF.series.map(s => `${s.name} ${s.values[hover]}`).join(' · ')}</div>}
     </div>
   )
 }

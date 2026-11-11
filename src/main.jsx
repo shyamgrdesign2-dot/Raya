@@ -1,4 +1,5 @@
 import React from 'react'
+import './theme' // first: sets data-theme on <html> before anything paints
 import { createRoot } from 'react-dom/client'
 // Before App: page stylesheets keep their place ahead of styles.css now that pages load lazily (pageStyles.js).
 import './pageStyles'
@@ -23,7 +24,6 @@ import './styles/tokens.generated.css'
 import './styles/theme.css'
 // Settings layout (23 Oct 2026): follows the design tokens on every settings page. Last, so it wins over the older files.
 import './styles/settings-layout.css'
-import './styles/credits-card.css'
 // Content area (24 Oct 2026): the centre padding of every page. Last, so it wins over page files.
 import './styles/content-area.css'
 // Focus (24 Oct 2026): one ring per control, per the design system. Last of all, so it wins over the page files.

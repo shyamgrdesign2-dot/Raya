@@ -218,8 +218,8 @@ export function Sending() {
           </div>
         ))}
         <div className="sending-add">
-          <input className="input grow" value={name} placeholder="outreach.yourcompany.com" aria-label="New sending domain" onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
-          <button className="btn primary" disabled={!valid} onClick={add}><Icon name="plus" />Add domain</button>
+          <input className="input grow" inputMode="url" autoComplete="off" spellCheck={false} value={name} placeholder="outreach.yourcompany.com" aria-label="New sending domain" onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
+          <button className="btn" disabled={!valid} onClick={add}><Icon name="plus" />Add domain</button>
         </div>
         {name.trim() && !valid && <small className="admin-warn">Enter a domain like outreach.yourcompany.com.</small>}
       </section>

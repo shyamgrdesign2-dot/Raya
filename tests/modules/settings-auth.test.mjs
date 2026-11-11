@@ -201,7 +201,7 @@ if (ONLY !== 'layout') for (const w of WIDTHS) for (const user of ['repeat', 'ne
 
   // Connectors (settings/connectors now opens the Agents hub): disconnect and connect, both persist.
   await go(p, '/settings/connectors', 500)
-  await until(p, () => location.hash === '#/agents/connectors')
+  await until(p, () => location.hash === '#/connectors')
   const hadSlack = !!(await st(p)).conn?.Slack
   if (hadSlack) {
     await p.evaluate(() => [...document.querySelectorAll('#cx-connected .btn')].find(b => b.textContent.trim() === 'Manage' && b.closest('.plugin-catalog-row')?.textContent.includes('Slack'))?.click())
@@ -212,7 +212,7 @@ if (ONLY !== 'layout') for (const w of WIDTHS) for (const user of ['repeat', 'ne
     await p.reload({ waitUntil: 'networkidle0' }); await wt(300)
     ok(T('disconnect Slack persists after reload'), !(await st(p)).conn.Slack && !(await p.evaluate(() => [...document.querySelectorAll('#cx-connected .plugin-catalog-row')].some(r => r.textContent.includes('Slack')))))
   }
-  await p.evaluate(() => [...document.querySelectorAll('main button.plugin-catalog-card')].find(b => /^Slack/.test(b.textContent.trim()))?.click())
+  await p.evaluate(() => [...document.querySelectorAll('main .action-card-title')].find(b => /^Slack$/.test(b.textContent.trim()))?.click())
   await until(p, () => [...document.querySelectorAll('.drawer button, [role=dialog] button')].some(b => b.textContent.trim() === 'Connect'))
   await clickText(p, '.drawer button, [role=dialog] button', '^Connect$')
   await until(p, () => [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Allow access'))
@@ -252,8 +252,9 @@ if (ONLY !== 'layout') for (const w of WIDTHS) for (const user of ['repeat', 'ne
   await wt(300)
   const s5 = await st(p), cr = n => [`${n} credits`, `${n.toLocaleString('en-US')} credits`]
   const ft = await footer(), mm = await menuMeta()
-  const footOk = w <= 900 || (ft && ft.label.startsWith('Pro plan') && cr(s5.billing.credits).includes(ft.text))
-  ok(T(`plan change ${plan0} -> pro shows in sidebar credits and profile menu`), up && footOk && cr(s5.billing.credits).includes(mm), JSON.stringify({ plan0, plan: s5.billing.plan, credits: s5.billing.credits, ft, mm }))
+  // 10 Nov 2026: the sidebar credits card is gone (Mothi: "remove this in sidebar"); credits live in the profile menu.
+  const footOk = ft === null
+  ok(T(`plan change ${plan0} -> pro shows in the profile menu, no sidebar card`), up && footOk && cr(s5.billing.credits).includes(mm), JSON.stringify({ plan0, plan: s5.billing.plan, credits: s5.billing.credits, ft, mm }))
   await go(p, '/settings/billing?add=1', 600)
   const c0 = (await st(p)).billing.credits
   await until(p, () => !!document.querySelector('.modal .btn.primary'))
@@ -262,7 +263,7 @@ if (ONLY !== 'layout') for (const w of WIDTHS) for (const user of ['repeat', 'ne
   await wt(300)
   const c1 = (await st(p)).billing.credits, ft2 = await footer(), mm2 = await menuMeta()
   const big = await p.evaluate(() => document.querySelector('.credit-big')?.textContent)
-  ok(T(`add credits ${c0} -> ${c1} shows in sidebar, profile menu and billing`), added && (w <= 900 || cr(c1).includes(ft2?.text)) && cr(c1).includes(mm2) && big === c1.toLocaleString('en-US'), JSON.stringify({ c0, c1, ft2, mm2, big }))
+  ok(T(`add credits ${c0} -> ${c1} shows in profile menu and billing`), added && ft2 === null && cr(c1).includes(mm2) && big === c1.toLocaleString('en-US'), JSON.stringify({ c0, c1, ft2, mm2, big }))
 
   // Settings search left the settings nav (8 Nov 2026): the nav is the sections and Sign out, no search box.
   await go(p, '/settings/workspace', 400)

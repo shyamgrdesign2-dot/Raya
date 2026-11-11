@@ -2,10 +2,10 @@
 .tokens-page { height: 100%; min-height: 0; overflow-y: auto }
 .tokens-page-body { padding: var(--s-2) var(--ds-margin) var(--s-12); display: flex; flex-direction: column; gap: var(--s-10); max-width: var(--s-300) }
 .tokens-page h2 { margin: 0 0 var(--s-3); font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--text-default) }
-.tokens-page-intro p { margin: 0; max-width: var(--s-190); font-size: var(--fs-body); line-height: var(--lh-lead); color: var(--text-secondary) }
+.tokens-page-intro p { margin: 0; max-width: var(--s-190); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
 .tokens-page-intro b { color: var(--text-default); font-weight: var(--fw-semibold) }
 .tokens-page-src { margin-top: var(--s-2) !important; font-size: var(--fs-caption) !important; line-height: var(--lh-caption) !important; color: var(--text-muted) !important }
-.tokens-page code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-default) }
+.tokens-page code { font-family: var(--font-mono); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-default) }
 
 .tokens-page-scales { display: flex; flex-direction: column; gap: var(--s-2) }
 .tokens-page-scale { display: grid; grid-template-columns: var(--s-16) repeat(10, minmax(0, 1fr)); gap: var(--s-1); align-items: stretch }
@@ -27,13 +27,13 @@
 .tokens-page-button.sec.hov { background: var(--gray-50); border-color: var(--gray-300) } .tokens-page-button.sec.prs { background: var(--gray-100) }
 .tokens-page-button.ghost { background: transparent; color: var(--gray-700) }
 .tokens-page-button.is-disabled { background: var(--gray-100); color: var(--text-disabled); border-color: var(--gray-200) }
-.tokens-page-badge { display: inline-flex; align-items: center; height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); background: var(--family-bg); color: var(--family-text-strong); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium) }
+.tokens-page-badge { display: inline-flex; align-items: center; height: var(--s-6); padding: 0 var(--s-2); border-radius: var(--radius-pill); background: var(--family-bg); color: var(--family-text-strong); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold) }
 .tokens-page-callout { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-10); padding: 0 var(--s-3); border-radius: var(--radius-12); background: var(--family-bg-subtle); color: var(--family-text); box-shadow: inset 0 0 0 1px var(--family-border); font-size: var(--fs-body); line-height: var(--lh-body); --icon-size: var(--icon-md) }
 .tokens-page-callout .icon-glyph { color: var(--family-solid) }
 .tokens-page-selected { display: inline-flex; align-items: center; height: var(--s-10); padding: 0 var(--s-3); border-radius: var(--radius-12); background: var(--family-bg); color: var(--text-default); box-shadow: 0 0 0 1px var(--family-solid); font-size: var(--fs-body); line-height: var(--lh-body) }
 
 .tokens-page-table { width: 100%; border-collapse: collapse; background: var(--bg-surface); border-radius: var(--radius-12); overflow: hidden; box-shadow: 0 0 0 1px var(--border-default) }
-.tokens-page-table th { height: var(--s-9); padding: 0 var(--s-3); text-align: left; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--text-muted-on-muted); background: var(--bg-subtle); border-bottom: 1px solid var(--border-default) }
+.tokens-page-table th { height: var(--s-9); padding: 0 var(--s-3); text-align: left; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-muted-on-muted); background: var(--bg-subtle); border-bottom: 1px solid var(--border-default) }
 .tokens-page-table td { padding: var(--s-2) var(--s-3); vertical-align: middle; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); border-bottom: 1px solid var(--border-default) }
 .tokens-page-table tr:last-child td { border-bottom: 0 }
 .tokens-page-table td small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }

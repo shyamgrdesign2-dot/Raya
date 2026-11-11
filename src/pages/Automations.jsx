@@ -7,20 +7,34 @@
    Better: Publish needs a passing dry run (step by step, nothing written, credit cost shown); every record change is a suggestion in
    Approvals unless that field is Auto; guardrails per automation (runs per day, credits per month, fields it may touch, email
    approval locked on); a workspace kill switch that pauses everything at once. */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Modal, BlastConfirm, Menu, MoreMenu, Select, Toggle } from '../components/ui'
+import { Modal, BlastConfirm, Menu, MoreMenu, SectionLabel, Select, Tabs, Toggle } from '../components/ui'
+import { ActionCard, CardGrid } from '../components/Cards'
+import DataTable from '../components/DataTable'
+import SectionTabs from '../components/SectionTabs'
+// A row's state as a design-system chip tone: needs you (amber), running (green), paused (plain).
+const CHIP_OF = { attention: 'warn', live: 'new', paused: '' }
 import { AutoStart } from '../components/AutoStart'
-import { OBJECTS, customObjectsList, display, fieldOf, getPath, recordsOf, titleOf } from '../crm'
+import { OBJECTS, customObjectsList, display, fieldOf, fieldsAllOf, getPath, recordsOf, titleOf } from '../crm'
 import { CONTACTS, USERS } from '../data'
 import { rel, fmtDate, daysUntil } from '../time'
 import {
-  TRIGGERS, STEPS, STEP_ORDER, OPS, RUNS_PER_MONTH, creditsPerRun, triggerSummary,
+  TRIGGERS, STEPS, STEP_ORDER, JOURNEY_ORDER, OPS, RUNS_PER_MONTH, creditsPerRun, triggerSummary,
   useAutos, patch, setPausedAll, addAuto, removeAuto, addRun, updateRun, liveDef, defKey, draftFromText,
 } from '../data/automations'
 import '../styles/crm.css'
 import '../styles/automations.css'
+import '../styles/automation-map.css'
+import { appendStep, findStep, flatten, isBranching, newPath, newPaths, removeStep, updateStep, walk, ENTRY } from '../data/journey'
+import { EVENTS, EVENT_SOURCES, GOALS, GOAL_SOURCES, EXITS, EXIT_SOURCES, SPLIT_OPS, choosePath, leaves, ruleText } from '../data/journeyFacts'
+import { TEAM } from '../teammates'
+import { ListCard, ListRow } from '../components/List'
+import { LEVELS, capture, decisionId, hashOf, levelWord, writeMode } from '../record'
+import { JOURNEY_APPS, actionsOf, actionOf, consentOf, appStatus, appDryRun } from '../data/journeyApps'
+// React Flow loads only when someone opens Map (10 Nov 2026).
+const AutomationMap = lazy(() => import('../components/AutomationMap'))
 
 const userName = id => USERS.find(u => u.Id === id)?.Name || 'Unassigned'
 const STATUS = { live: 'Live', paused: 'Paused', draft: 'Draft' }
@@ -41,6 +55,8 @@ const TRIGGER_OBJECTS = () => [...['deal', 'company', 'person', 'lead', 'event',
 
 function AutomationList() {
   const { go, notify } = useStore()
+  // Step-built jobs are automations in this store since 10 Nov 2026 (IA step 2, data/automations.js importJobs). 1 list, 1 model.
+  const [del, setDel] = useState(null)
   const { autos, pausedAll } = useAutos()
   const [confirm, setConfirm] = useState(false)
   const live = autos.filter(a => a.status === 'live')
@@ -54,7 +70,9 @@ function AutomationList() {
   // A draft needs you. Under Pause all, nothing runs, so a live automation reads Paused, even with changes waiting.
   const stateOf = a => a.status === 'draft' ? STATE.attention : off(a) ? STATE.paused : a.waiting > 0 ? STATE.attention : STATE.live
   const rows = autos.map(a => ({ a, state: stateOf(a) })).sort((x, y) => x.state.rank - y.state.rank)
-  const act = (a, st) => st.id === 'attention' ? <button className="btn primary sm" onClick={e => { e.stopPropagation(); go('/automations/' + a.id) }}>{a.status === 'draft' ? 'Finish setup' : 'Review'}</button>
+  const total = autos.length
+  // 1 primary per view (10 Nov 2026): New automation is the page's primary. Row actions are secondary, so 3 green buttons no longer compete.
+  const act = (a, st) => st.id === 'attention' ? <button className="btn sm" onClick={e => { e.stopPropagation(); go('/automations/' + a.id) }}>{a.status === 'draft' ? 'Finish setup' : 'Review'}</button>
     : st.id === 'paused' && !pausedAll ? <button className="btn sm" onClick={e => { e.stopPropagation(); patch(a.id, () => ({ status: 'live' })); notify(`${a.name} resumed.`) }}><Icon name="play" />Resume</button>
     : <button className="btn ghost sm" onClick={e => { e.stopPropagation(); go('/automations/' + a.id) }}>Open</button>
   const summary = [live.length && `${live.length} running`, drafts.length && plural(drafts.length, 'draft'), waiting && `${plural(waiting, 'change')} to review`].filter(Boolean).join(' · ')
@@ -62,38 +80,40 @@ function AutomationList() {
     <div className="automation automation-scroll">
       <div className="page-hero row gap8">
         <div className="grow min-width-0"><h1>Automations</h1>{summary && <p className="automation-summary-line">{summary}</p>}</div>
+        {/* 3 ways to start, 1 thing to build (10 Nov 2026, Mothi: "why do we have both"). "Build a journey" is gone: a journey is an
+           automation with a goal. Any automation can take a goal, on the trigger or the canvas, and the journey shape is a template. */}
         <Menu align="right" width={280} items={[
           { label: 'Describe it', sub: 'Say what should happen. Raya writes the steps.', icon: 'spark', onClick: () => go('/automations/new') },
-          { label: 'Build by hand', sub: 'Pick a trigger and add each step.', icon: 'edit', onClick: () => go('/automations/' + addAuto({ name: 'Untitled automation', object: 'deal', def: { trigger: { kind: 'manual' }, steps: [] } })) },
+          { label: 'Start blank', sub: 'An empty canvas. Pick a trigger, add steps, set a goal if it needs one.', icon: 'edit', onClick: () => go('/automations/' + addAuto({ name: 'Untitled automation', object: 'deal', def: { trigger: { kind: 'manual' }, steps: [] } })) },
           { label: 'Start from a template', sub: 'Ready-made, tested before it goes live.', icon: 'lightbulb', onClick: () => document.querySelector('.auto-start')?.scrollIntoView({ behavior: 'smooth' }) },
         ]} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New automation<Icon name="chev" /></button>} />
         {/* Pause all is the stop switch for every automation (Mothi, 22 Oct 2026: out of the header, into this menu). It still confirms first.
            While paused, Resume all sits in the banner, so the way back is never hidden. */}
         {autos.length > 0 && !pausedAll && <MoreMenu label="More automation actions" items={[{ label: 'Pause all automations', icon: 'pause', onClick: () => setConfirm(true) }]} />}
       </div>
+      <SectionTabs at="automations" />
       <div className="automation-body">
         {pausedAll && <div className="automation-banner warn" role="status"><Icon name="warn" /><span className="grow">All automations are paused. Nothing runs until you resume.</span><button className="btn sm" onClick={() => setConfirm(true)}><Icon name="play" />Resume all</button></div>}
-        {autos.length > 0 && <section aria-labelledby="au-yours">
-          <h2 id="au-yours" className="automation-heading">Your automations <span className="automation-count">{autos.length}</span></h2>
+        {total > 0 && <section aria-labelledby="au-yours">
+          <SectionLabel id="au-yours" title="Your automations" count={total} />
           {/* One list (24 Oct 2026, "don't make users think"). Sorted by what needs you first, then running, then paused. Each row
-             says its state in one word and has the one action that state needs. No groups to read through. */}
-          <ul className="automation-rows">
-            {rows.map(({ a, state: st }) => { const def = a.draft || liveDef(a), trig = TRIGGERS[def.trigger.kind]; return (
-              <li key={a.id} className="automation-row" onClick={() => go('/automations/' + a.id)}>
-                <span className="automation-icon" aria-hidden="true"><Icon name={trig?.icon || 'bolt'} /></span>
-                <span className="automation-row-main">
-                  <button className="automation-name" onClick={e => { e.stopPropagation(); go('/automations/' + a.id) }}>{a.name}</button>
-                  <span className="automation-meta">{trig?.label || 'Trigger'} · {triggerSummary(def.trigger)}</span>
-                </span>
-                <span className={'automation-state ' + st.id}><span className="automation-status">{st.label}</span></span>
-                <span className="automation-row-last">{a.lastRunAt ? rel(a.lastRunAt) : 'Never run'}</span>
-                <span className="automation-row-act">{act(a, st)}</span>
-              </li>) })}
-          </ul>
+             says its state in one word and has the one action that state needs. No groups to read through.
+             10 Nov 2026 (Mothi: "design like this section", the templates): the design system's ActionCard, the same card as Templates. */}
+          <CardGrid labelledBy="au-yours">
+            {rows.map(({ a, state: st }) => {
+              const def = a.draft || liveDef(a), trig = TRIGGERS[def.trigger.kind]; return (
+              <ActionCard key={a.id} icon={trig?.icon || 'bolt'} eyebrow={`${trig?.label || 'Trigger'} · ${a.lastRunAt ? 'Ran ' + rel(a.lastRunAt) : 'Never run'}`} title={a.name} onOpen={() => go('/automations/' + a.id)} body={triggerSummary(def.trigger)}
+                meta={<span className={'chip ' + CHIP_OF[st.id]}>{st.label}</span>}
+                action={<>{act(a, st)}<MoreMenu size="sm" label={a.name + ' options'} items={[{ label: 'Delete', icon: 'trash', danger: true, onClick: () => setDel(a) }]} /></>} />) })}
+          </CardGrid>
         </section>}
 
         <AutoStart onTurnOn={turnOn} inUse={inUse} onOpen={a => go('/automations/' + a.id)} first={autos.length === 0} />
       </div>
+      {del && <BlastConfirm title={`Delete ${del.name}?`} label="Delete automation" danger onClose={() => setDel(null)}
+        onConfirm={() => { removeAuto(del.id); notify(`Deleted ${del.name}`); setDel(null) }}
+        lines={[{ text: del.status === 'live' ? 'It stops at once' : 'It will not run again', tone: del.status === 'live' ? 'warn' : undefined },
+          { text: 'Drafts already in Approvals stay there.', tone: 'skip' }, { text: 'This cannot be undone.', tone: 'warn' }]} />}
       {confirm && (pausedAll
         ? <BlastConfirm title="Resume all automations" label="Resume all" onClose={() => setConfirm(false)} onConfirm={() => { setPausedAll(false); notify('Automations resumed.') }}
             lines={[{ text: `${plural(live.length, 'live automation')} start running again` }, { text: 'Runs missed while paused do not catch up', sub: 'Schedules pick up at their next time.' }]} />
@@ -112,15 +132,16 @@ function StatusPill({ a, pausedAll }) {
 /* ---------- New: describe it or build by hand ---------- */
 /* New automation (redesigned 22 Oct 2026; Mothi: "this is bland"). Left: 1 composer card. You describe it, Raya shows what starts it as you
    type, and Draft it writes the steps right under it. Below: ideas grouped by what starts them, each a card with its trigger. Right: how it
-   works in 3 steps and what never happens on its own. Build by hand stays in the header. */
+   works in 3 steps and what never happens on its own. Start blank stays in the header. */
 const IDEAS = [
   { group: 'After meetings', items: ['After an external meeting, draft a follow-up with the next step', 'When a meeting is booked with a company that has no open deal, suggest one'] },
   { group: 'Deal risk', items: ['Every morning, flag deals closing this month that went quiet', 'When a deal is closed lost, ask the owner why and log the reason'] },
   { group: 'Renewals and stages', items: ['Remind me 120, 90 and 60 days before each renewal', 'When a deal moves to Proposal, draft a recap for the champion'] },
 ]
-function NewAutomation() {
+// ?p= carries words typed elsewhere (Agents search, chat, the old step builder's links), so nothing typed is lost (10 Nov 2026).
+function NewAutomation({ query = {} }) {
   const { go } = useStore()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(query.p || '')
   const [busy, setBusy] = useState(false)
   const [plan, setPlan] = useState(null)
   const timer = useRef(), box = useRef()
@@ -133,7 +154,7 @@ function NewAutomation() {
     <div className="automation automation-scroll">
       <div className="page-hero row gap8">
         <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/automations')}>Automations</button><Icon name="right" /><span aria-current="page">New</span></nav>
-        <button className="btn" onClick={() => open({ name: 'Untitled automation', object: 'deal', def: { trigger: { kind: 'manual' }, steps: [] } })}><Icon name="edit" />Build by hand</button>
+        <button className="btn" onClick={() => open({ name: 'Untitled automation', object: 'deal', def: { trigger: { kind: 'manual' }, steps: [] } })}><Icon name="edit" />Start blank</button>
       </div>
       <div className="automation-body automation-new">
         <div className="au-new-main">
@@ -216,32 +237,47 @@ function valueFor(state, object, r, key) {
 function check(state, object, r, s) {
   const v = valueFor(state, object, r, s.field), n = Number(s.value)
   if (s.op === 'is empty') return v == null || v === '' || v === 0
-  if (s.op === 'is within days') { const d = s.field === 'renewalDate' ? v : daysUntil(v); return d != null && d >= 0 && d <= n }
+  if (s.op === 'is within days') { const d = s.field === 'renewalDate' ? v : state.clock && v ? Math.round((new Date(v).setHours(0, 0, 0, 0) - new Date(state.clock).setHours(0, 0, 0, 0)) / 864e5) : daysUntil(v); return d != null && d >= 0 && d <= n }
   if (s.op === 'was more than days ago') return v != null && Number(v) >= n
   if (s.op === 'is not') return String(v ?? '') !== String(s.value)
   return String(v ?? '') === String(s.value)
 }
 const condText = (object, s) => `${fieldOf(object, s.field)?.label || s.field} ${s.op}${s.op === 'is empty' ? '' : ' ' + s.value}`
 
+/* Confidence of an AI step (10 Nov 2026, record.js). A level from the evidence the step found, the same 3 levels as Review
+   (jobs.js confidenceOf): never a model score, never a percentage. Demo data: the level is fixed per record and step. */
+const EVIDENCE = [
+  { level: 'high', why: 'The contact said it in an email.' },
+  { level: 'medium', why: 'Inferred from meeting notes. Nobody said it.' },
+  { level: 'low', why: 'No quote or note backs it.' },
+]
 function simulate(state, a, def, r) {
-  const object = a.object, c = ctxOf(state, object, r), out = []
-  let stopped = false, credits = 0
-  for (const s of def.steps) {
+  const object = a.object, c = ctxOf(state, object, r), out = [], min = a.guardrails.minConfidence || 'high'
+  let stopped = false, credits = 0, found = null
+  // A journey's dry run reads the CRM at every branch (10 Nov 2026, data/journeyFacts.js) and says why it took that path.
+  const picks = new Map(), pick = s => { if (!picks.has(s.id)) picks.set(s.id, choosePath(state, object, r, s, hash(r.Id + s.id))); return picks.get(s.id) }
+  const gone = leaves(state, object, r, def)
+  if (gone) return { rows: [{ s: { id: 'leave', type: 'goal' }, status: 'stop', title: 'Would not enter', credits: 0, input: { goal: def.goal || 'None' }, text: gone }], credits: 0 }
+  for (const s of walk(def.steps, x => pick(x).path)) {
     const meta = STEPS[s.type]
     if (stopped) { out.push({ s, status: 'skip', title: meta.label, text: 'Skipped. An earlier condition was not met.', input: {}, credits: 0 }); continue }
     let row = { s, status: 'ok', title: meta.label, credits: meta.credits, input: {}, text: '' }
     if (s.type === 'agent') {
       row.input = { record: c.name, reads: (s.inputs || []).join(', ') || 'emails, meetings' }
+      found = row.confidence = EVIDENCE[hash(r.Id + s.id) % 3]
       row.text = `Read ${plural(2 + hash(r.Id) % 5, 'email')} and ${plural(1 + hash(r.Id) % 3, 'meeting')} for ${c.name}. ${c.contact[0].toUpperCase() + c.contact.slice(1)} last replied ${c.lastContact} days ago. ${FINDINGS.NextStep[hash(r.Id) % 3]}.`
     } else if (s.type === 'update') {
       const f = fieldOf(object, s.field), cur = getPath(r, s.field)
-      const to = s.field === 'CloseDate' ? new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10) : s.field === 'Amount' ? Math.round((Number(cur) || 100000) * 1.1)
+      const to = s.field === 'CloseDate' ? new Date((state.clock ?? Date.now()) + 21 * 864e5).toISOString().slice(0, 10) : s.field === 'Amount' ? Math.round((Number(cur) || 100000) * 1.1)
         : (FINDINGS[s.field] || ['From the AI step'])[hash(r.Id) % (FINDINGS[s.field]?.length || 1)]
       const allowed = a.guardrails.fields.includes(s.field)
-      const mode = !allowed ? 'blocked' : f?.autonomy === 'auto' ? 'auto' : 'review'
+      // The threshold: a value from the AI step is written on its own only when the field is Auto and the step's confidence clears
+      // this automation's level. Below it, the change goes to a person with the words it came from. A fixed value needs no confidence.
+      const fromAi = (s.from || 'agent') === 'agent', { mode, doubt } = writeMode({ allowed, autonomy: f?.autonomy, fromAi, level: found?.level, min })
       row = { ...row, status: allowed ? 'ok' : 'blocked', credits: allowed ? meta.credits : 0, input: { field: f?.label || s.field, current: display(f || {}, cur) || 'Empty' },
         write: { field: f?.label || s.field, from: display(f || {}, cur) || 'Empty', to: display(f || {}, to), mode, key: s.field, raw: to },
-        text: !allowed ? `Blocked. ${f?.label || s.field} is not in the fields this automation may change.` : mode === 'auto' ? `${f.label} is set to Auto, so this would be written and logged.` : 'Would wait in Approvals with the words it came from.' }
+        ...(fromAi && found ? { confidence: found } : {}),
+        text: doubt ? `${f.label} is set to Auto, but ${min === 'never' ? 'this automation always asks a person' : `${levelWord(found?.level).toLowerCase()} confidence is below this automation’s level`}. It goes to a person.` : !allowed ? `Blocked. ${f?.label || s.field} is not in the fields this automation may change.` : mode === 'auto' ? `${f.label} is set to Auto, so this would be written and logged.` : 'Would wait in Approvals with the words it came from.' }
     } else if (s.type === 'email') {
       row.input = { to: s.to || 'Main contact', subject: s.subject || '' }
       row.email = { to: c.contact, subject: s.subject || 'Following up', body: `Hi ${c.contact === 'the main contact' ? 'there' : c.contact.split(' ')[0]},\n\nThanks for the time on ${c.company || c.name}. ${FINDINGS.NextStep[hash(r.Id) % 3]}.\n\nDoes that still work on your side?\n\n${userName(a.runAs).split(' ')[0]}` }
@@ -259,6 +295,16 @@ function simulate(state, a, def, r) {
       row.input = { owner: c.owner, due: `in ${s.due ?? 1} days` }; row.text = `Would add "${s.title || 'Follow up'}" to ${c.owner}’s Tasks, due ${s.due ? 'in ' + plural(s.due, 'day') : 'today'}.`
     } else if (s.type === 'http') {
       row.input = { method: s.method || 'POST', url: s.url || '' }; row.text = `Would call ${s.method || 'POST'} ${s.url || 'the URL'}. Not sent in a dry run.`
+    } else if (isBranching(s)) {
+      row.input = { paths: s.paths.map(p => p.label).join(', ') }
+      const { path, why } = pick(s)
+      row.text = `Takes "${path.label}". ${why}`
+    } else if (s.type === 'app') {
+      const d = appDryRun(state, s, c.name); row.input = { app: s.app, action: actionOf(s.app, s.action)?.label || '' }; row.status = d.status; row.text = d.text; if (d.status === 'blocked') row.credits = 0
+    } else if (s.type === 'assign') {
+      row.input = { agent: TEAM.find(t => t.id === s.agent)?.name || 'An agent' }; row.text = `Would hand ${c.name} to ${row.input.agent}, who works it toward the goal. Its emails wait for approval.`
+    } else if (s.type === 'call' || s.type === 'linkedin') {
+      row.input = { owner: c.owner }; row.text = `Would add a ${s.type === 'call' ? 'call' : 'LinkedIn step'} to ${c.owner}’s Tasks, due ${s.due ? 'in ' + plural(s.due, 'day') : 'today'}. Nothing is sent.`
     } else if (s.type === 'code') {
       row.input = { language: 'Python', record: c.name }; row.text = `Returns { "domain": "${(c.company || c.name).toLowerCase().replace(/\W+/g, '')}.com", "plan": "trial" }`
     }
@@ -320,11 +366,10 @@ function Editor({ id }) {
         ]} />
       </div>
       <div className="crm-bar row gap8">
-        <div className="tabs tabs-line" role="tablist" aria-label="Automation">
-          {TABS.map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={'tab' + (tab === t.id ? ' on' : '')} onClick={() => setTab(t.id)}>{t.label}{t.id === 'runs' && <span className="tab-number">{(runs[a.id]?.length || 0) + seedRuns(a).length}</span>}</button>)}
-        </div>
+        <Tabs label="Automation" value={tab} onChange={setTab} tabs={TABS.map(t => ({ ...t, count: t.id === 'runs' ? (runs[a.id]?.length || 0) + seedRuns(a).length : undefined }))} />
         <span className="grow" />
-        <span className="automation-dim automation-summary">{triggerSummary(def.trigger)}. About {perRun} credits a run.</span>
+        {/* Cost first (10 Nov 2026): the trigger is already the first card below, and the line cut off the cost at 1440. */}
+        <span className="automation-dim automation-summary" title={`About ${perRun} credits a run. ${triggerSummary(def.trigger)}.`}>About {perRun} credits a run. {triggerSummary(def.trigger)}.</span>
       </div>
       {!editing && tab === 'steps' && (
         <div className="automation-banner read-only" role="status"><Icon name="lock" /><span className="grow">{`v${view}`} is read-only{view === a.liveV ? ' because it is live' : ''}. {a.draft ? 'Edit the draft instead.' : 'Edits go to a new draft. This version keeps running.'}</span>
@@ -355,46 +400,100 @@ function Editor({ id }) {
 }
 
 /* ---------- Steps tab ---------- */
+/* Canvas only (10 Nov 2026, Mothi: "replace steps with canvas"). The canvas (React Flow, components/AutomationMap.jsx) is the 1 way
+   to read and build steps on a wide screen; its "+" adds a step at the end of any path. On a phone (under 640px) the canvas hides and
+   the step cards show instead, with Add step, and a branch lists its paths in words. */
+const ALL_TYPES = [...STEP_ORDER, ...JOURNEY_ORDER.filter(t => !STEP_ORDER.includes(t))]
+function newStep(a, type) {
+  const s = { id: 's' + Date.now().toString(36), type, text: '', ...(type === 'update' ? { field: a.guardrails.fields[0] || 'NextStep', from: 'agent' } : type === 'branch' ? { field: 'CloseDate', op: 'is within days', value: '30' } : type === 'wait' ? { amount: 2, unit: 'days' } : type === 'email' ? { to: 'Main contact', subject: '' } : type === 'http' ? { method: 'POST', url: '' } : type === 'waitFor' ? { event: 'Reply', days: 3 } : type === 'assign' ? { agent: TEAM[0]?.id } : type === 'app' ? { app: 'Slack', action: 'post', channel: '#sales' } : type === 'call' || type === 'linkedin' ? { due: 1 } : {}) }
+  return isBranching(s) ? { ...s, paths: newPaths(type, s) } : s
+}
+// Wide enough for the canvas. Below 641px React Flow never loads.
+function useWide() {
+  const q = '(min-width: 641px)'
+  const [on, setOn] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => { const m = window.matchMedia(q), f = () => setOn(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  return on
+}
 function StepsTab({ a, def, editing, sel, setSel, setDraft }) {
-  const steps = def.steps
-  const cur = sel === 'trigger' ? null : steps.find(s => s.id === sel)
-  const add = type => { const s = { id: 's' + Date.now().toString(36), type, text: '', ...(type === 'update' ? { field: a.guardrails.fields[0] || 'NextStep', from: 'agent' } : type === 'branch' ? { field: 'CloseDate', op: 'is within days', value: '30' } : type === 'wait' ? { amount: 2, unit: 'days' } : type === 'email' ? { to: 'Main contact', subject: '' } : type === 'http' ? { method: 'POST', url: '' } : {}) }; setDraft(d => ({ ...d, steps: [...d.steps, s] })); setSel(s.id) }
+  const wide = useWide()
+  const { state } = useStore()
+  const blocked = useMemo(() => s => { const st = appStatus(state, s); return st.ok ? null : st.text.split('.')[0] }, [state.conn])
+  const steps = def.steps, all = flatten(steps)
+  const cur = findStep(def, sel)
+  const endsInBranch = isBranching(steps.at(-1))
+  const add = (type, at = { parent: null, path: null }) => { const s = newStep(a, type); setDraft(d => appendStep(d, at, s)); setSel(s.id) }
   const move = (i, by) => setDraft(d => { const x = [...d.steps], [s] = x.splice(i, 1); x.splice(i + by, 0, s); return { ...d, steps: x } })
-  const del = sid => { setDraft(d => ({ ...d, steps: d.steps.filter(s => s.id !== sid) })); setSel('trigger') }
-  const upd = (sid, p) => setDraft(d => ({ ...d, steps: d.steps.map(s => s.id === sid ? { ...s, ...p } : s) }))
+  const del = sid => { setDraft(d => removeStep(d, sid)); setSel('trigger') }
+  const upd = (sid, p) => setDraft(d => updateStep(d, sid, p))
   const updTrig = p => setDraft(d => ({ ...d, trigger: { ...d.trigger, ...p } }))
+  const updDef = p => setDraft(d => ({ ...d, ...p }))
+  // No goal: the goal, its exits and the entry rule that only a goal needs all go. A goal on: entry defaults to once.
+  const setGoal = g => setDraft(d => { if (g) return { ...d, goal: g, entry: d.entry || ENTRY[0] }; const rest = { ...d }; delete rest.goal; delete rest.exits; if (d.trigger.kind !== 'signal') delete rest.entry; return rest })
+  const addAt = sel.startsWith('add:') ? (([, parent, path]) => ({ parent: parent === 'root' ? null : parent, path: path === 'root' ? null : path }))(sel.split(':')) : null
   return (
     <div className="automation-split">
-      <div className="automation-canvas">
+      <div className="automation-canvas map">
+        {wide && <Suspense fallback={<p className="automation-note">Loading the canvas</p>}><AutomationMap def={def} sel={sel} onSelect={setSel} editing={editing} blocked={blocked} /></Suspense>}
         <ol className="automation-flow">
           <li><button className={'automation-node trig' + (sel === 'trigger' ? ' on' : '')} onClick={() => setSel('trigger')}><Icon name={TRIGGERS[def.trigger.kind]?.icon} /><div><b>Trigger</b><span>{triggerSummary(def.trigger)}</span></div></button></li>
           {steps.map((s, i) => (
             <li key={s.id} className="automation-step">
               <button className={'automation-node' + (sel === s.id ? ' on' : '')} onClick={() => setSel(s.id)}>
-                <Icon name={STEPS[s.type].icon} /><div><b>{i + 1}. {STEPS[s.type].label}</b><span>{s.text || 'Say what this step should do.'}</span></div>
+                <Icon name={STEPS[s.type].icon} /><div><b>{i + 1}. {STEPS[s.type].label}</b><span>{s.text || 'Say what this step should do.'}</span>
+                  {isBranching(s) && <span className="automation-paths">{plural(s.paths.length, 'path')}: {s.paths.map(p => p.label).join(', ')}. {plural(flatten(s.paths.flatMap(p => p.steps)).length, 'step')} inside. The canvas shows them.</span>}</div>
                 {(s.type === 'email' || s.type === 'update' || s.type === 'create') && <span className="automation-tag">{s.type === 'email' ? 'Waits for approval' : 'Approval'}</span>}
               </button>
               {editing && <MoreMenu label={`Step ${i + 1} actions`} items={[
-                { label: 'Move up', icon: 'up', onClick: () => i > 0 && move(i, -1) }, { label: 'Move down', icon: 'down', onClick: () => i < steps.length - 1 && move(i, 1) },
-                '-', { label: 'Delete step', icon: 'trash', danger: true, onClick: () => del(s.id) }]} />}
+                { label: 'Move up', icon: 'up', onClick: () => i > 0 && move(i, -1) }, { label: 'Move down', icon: 'down', onClick: () => i < steps.length - 1 && !isBranching(steps[i + 1]) && move(i, 1) },
+                '-', { label: isBranching(s) ? 'Delete step and its paths' : 'Delete step', icon: 'trash', danger: true, onClick: () => del(s.id) }]} />}
             </li>))}
           {!steps.length && <li className="crm-none">No steps yet. Add the first one.</li>}
         </ol>
-        {editing && <Menu width={300} items={STEP_ORDER.map(t => ({ label: STEPS[t].label, sub: STEPS[t].blurb, icon: STEPS[t].icon, onClick: () => add(t) }))}
+        {editing && !endsInBranch && <Menu width={300} items={ALL_TYPES.map(t => ({ label: STEPS[t].label, sub: STEPS[t].blurb, icon: STEPS[t].icon, onClick: () => add(t) }))}
           trigger={({ open, toggle }) => <button className="btn automation-add" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />Add step</button>} />}
+        {editing && endsInBranch && <p className="automation-note automation-phone-note">This list ends in a branch. Add steps to each path on the canvas.</p>}
       </div>
       <aside className="automation-panel" aria-label="Edit step">
-        {cur ? <StepPanel a={a} s={cur} n={steps.indexOf(cur) + 1} ro={!editing} onChange={p => upd(cur.id, p)} />
-          : <TriggerPanel t={def.trigger} ro={!editing} onChange={updTrig} />}
+        {addAt ? <AddPanel ro={!editing} onAdd={t => add(t, addAt)} />
+          : sel === 'goal' ? <GoalPanel def={def} ro={!editing} onChange={updDef} onGoal={setGoal} />
+          : cur ? <StepPanel a={a} s={cur} n={all.indexOf(cur) + 1} ro={!editing} onChange={p => upd(cur.id, p)} onDelete={editing ? () => del(cur.id) : null} />
+          : <TriggerPanel t={def.trigger} ro={!editing} onChange={updTrig} entry={def.entry} onEntry={v => updDef({ entry: v })} goal={def.goal} onGoal={setGoal} object={a.object} onObject={o => patch(a.id, () => ({ object: o }))} />}
       </aside>
     </div>
+  )
+}
+
+/* Journey panels (10 Nov 2026): what a "+" adds, and the goal and exit rules. */
+function AddPanel({ ro, onAdd }) {
+  return (
+    <>
+      <h2 className="automation-panel-heading"><Icon name="plus" />Add a step</h2>
+      <p className="automation-note">It goes at the end of this path.</p>
+      <div className="automation-add-list">{JOURNEY_ORDER.map(t => (
+        <button key={t} className="automation-add-item" disabled={ro} onClick={() => onAdd(t)}><Icon name={STEPS[t].icon} /><span><b>{STEPS[t].label}</b><span>{STEPS[t].blurb}</span></span></button>))}</div>
+    </>
+  )
+}
+function GoalPanel({ def, ro, onChange, onGoal }) {
+  const exits = def.exits || []
+  return (
+    <>
+      <h2 className="automation-panel-heading"><Icon name="flag" />Goal and exits</h2>
+      <p className="automation-note">A record leaves the moment it meets the goal or an exit rule. Nothing after that runs for it.</p>
+      <Field label="Goal" hint={`Reads: ${GOAL_SOURCES[def.goal]?.from || 'nothing yet. Pick a goal.'}`}><Select aria-label="Goal" disabled={ro} value={GOALS.includes(def.goal) ? def.goal : ''} onChange={e => onGoal(e.target.value)}><option value="">No goal</option>{GOALS.map(g => <option key={g}>{g}</option>)}</Select></Field>
+      <Field label="Also leaves when">
+        <div className="automation-checks">{EXITS.map(x => { const on = exits.includes(x); return <label key={x} className="automation-check"><input type="checkbox" disabled={ro} checked={on} onChange={() => onChange({ exits: on ? exits.filter(y => y !== x) : [...exits, x] })} /><span>{x}<span className="automation-hint">Reads: {EXIT_SOURCES[x].from}</span></span></label> })}</div>
+      </Field>
+      {exits.some(x => !EXIT_SOURCES[x]) && <p className="automation-note">Not checked, no CRM source: {exits.filter(x => !EXIT_SOURCES[x]).join(', ')}. Untick to remove.</p>}
+    </>
   )
 }
 
 function Field({ label, children, hint }) { return <div className="automation-field"><span className="automation-label">{label}</span>{children}{hint && <span className="automation-hint">{hint}</span>}</div> }
 const Text = ({ value, onChange, ro, label, ...p }) => <input className="input automation-input" aria-label={label} value={value ?? ''} disabled={ro} onChange={e => onChange(e.target.value)} {...p} />
 
-function TriggerPanel({ t, ro, onChange }) {
+function TriggerPanel({ t, ro, onChange, entry, onEntry, object, onObject, goal, onGoal }) {
   return (
     <>
       <h2 className="automation-panel-heading"><Icon name={TRIGGERS[t.kind]?.icon} />Trigger</h2>
@@ -413,12 +512,75 @@ function TriggerPanel({ t, ro, onChange }) {
       {t.kind === 'meeting' && <div className="automation-field row gap8"><Toggle on={!!t.external} label="Only meetings with an external guest" onChange={() => !ro && onChange({ external: !t.external })} /><span className="automation-label">Only meetings with an external guest</span></div>}
       {t.kind === 'webhook' && <Field label="Send events to" hint="Requests need the signing key from Settings. Raya rejects unsigned calls."><code className="automation-code">https://hooks.raya.ai/in/acme-7f3k</code></Field>}
       {t.kind === 'manual' && <p className="automation-note">Runs only when someone clicks Run now on a record.</p>}
+      {t.kind === 'signal' && <Field label="Signal"><Select aria-label="Signal" disabled={ro} value={t.signal || 'Funding'} onChange={e => onChange({ signal: e.target.value })}>{['Funding', 'Job change', 'Hiring', 'Pricing page visit', 'Product usage change', 'Any signal'].map(x => <option key={x}>{x}</option>)}</Select></Field>}
+      {/* Any object in the data model, custom ones too (10 Nov 2026). Splits, field steps and the dry run read this object's records. */}
+      {onObject && <Field label="Runs on" hint="Each run is 1 record of this object. Splits and field steps read its fields."><Select aria-label="Runs on" disabled={ro} value={object} onChange={e => onObject(e.target.value)}>{Object.entries(OBJECTS).map(([k, o]) => <option key={k} value={k}>{o.label}</option>)}</Select></Field>}
+      {/* A goal is optional on any automation (10 Nov 2026). Picking one adds the goal to the canvas, where its exit rules live. */}
+      {onGoal && <Field label="Stops when" hint="Optional. A record leaves once it gets there, and no later step runs for it."><Select aria-label="Stops when" disabled={ro} value={GOALS.includes(goal) ? goal : ''} onChange={e => onGoal(e.target.value)}><option value="">No goal</option>{GOALS.map(g => <option key={g}>{g}</option>)}</Select></Field>}
+      {(entry || t.kind === 'signal') && <Field label="Can a record enter again?" hint="Stops the same record going through twice in a row."><Select aria-label="Entry" disabled={ro} value={entry || ENTRY[0]} onChange={e => onEntry(e.target.value)}>{ENTRY.map(x => <option key={x}>{x}</option>)}</Select></Field>}
     </>
   )
 }
 
-function StepPanel({ a, s, n, ro, onChange }) {
-  const meta = STEPS[s.type], fields = OBJECTS[a.object].fields.filter(f => !f.primary)
+// Wait until: the timed-out path's name follows the event and the days.
+const waitPatch = (s, p) => { const x = { ...s, ...p }; return { ...p, paths: s.paths.map(q => q.timeout ? { ...q, label: `No ${x.event.toLowerCase()} in ${x.days} days` } : q) } }
+// 1 split rule: activity in the last N days, or a field on the record (the same fields and rules as If / else).
+function RuleField({ object, fields, rule, ro, onChange }) {
+  const key = rule?.kind === 'field' ? 'field:' + rule.field : 'event:' + (rule?.event || 'Reply')
+  const pickKey = k => { const [kind, v] = k.split(/:(.*)/); onChange(kind === 'event' ? { kind, event: v, days: rule?.days || 7 } : { kind, field: v, op: 'is', value: '' }) }
+  return (
+    <div className="automation-rule" title={ruleText(object, rule)}>
+      <Select aria-label="Rule" disabled={ro} value={key} onChange={e => pickKey(e.target.value)}>
+        <optgroup label="Activity">{EVENTS.map(x => <option key={x} value={'event:' + x}>{'Activity: ' + x}</option>)}</optgroup>
+        <optgroup label="Field">{fields.map(f => <option key={f.key} value={'field:' + f.key}>{'Field: ' + f.label}</option>)}</optgroup>
+      </Select>
+      {rule?.kind === 'field' ? <>
+        <Select aria-label="Rule operator" disabled={ro} value={rule.op} onChange={e => onChange({ ...rule, op: e.target.value })}>{SPLIT_OPS.map(o => <option key={o}>{o}</option>)}</Select>
+        {rule.op !== 'is empty' && <Text label="Rule value" ro={ro} value={rule.value} onChange={v => onChange({ ...rule, value: v })} />}
+      </> : <Text label="In the last days" type="number" min="1" ro={ro} value={rule?.days ?? 7} onChange={v => onChange({ ...rule, kind: 'event', event: rule?.event || 'Reply', days: Number(v) })} />}
+    </div>
+  )
+}
+// Paths of a Split (a rule each, then Everyone else) or an A/B split (a share each, adding to 100).
+function PathsField({ s, ro, onChange, rule, share, object, fields = [] }) {
+  const set = (id, p) => onChange({ paths: s.paths.map(q => q.id === id ? { ...q, ...p } : q) })
+  const total = s.paths.reduce((n, p) => n + (Number(p.share) || 0), 0)
+  const addPath = () => { const i = s.paths.findIndex(p => p.other); const x = [...s.paths]; x.splice(i < 0 ? x.length : i, 0, share ? { ...newPath(x.length + 1), label: String.fromCharCode(65 + x.length), share: 0 } : newPath(x.length)); onChange({ paths: x }) }
+  return (
+    <Field label="Paths" hint={share ? (total === 100 ? 'Shares add up to 100%.' : `Shares add up to ${total}%. Make them 100%.`) : 'A record takes the first path whose rule it meets.'}>
+      <ol className="automation-path-list">{s.paths.map(p => (
+        <li key={p.id} className="automation-path-row">
+          <Text label="Path name" ro={ro} value={p.label} onChange={v => set(p.id, { label: v })} />
+          {rule && !p.other && <RuleField object={object} fields={fields} rule={p.rule} ro={ro} onChange={x => set(p.id, { rule: x })} />}
+          {share && <Text label="Share" type="number" min="0" max="100" ro={ro} value={p.share} onChange={v => set(p.id, { share: Number(v) })} />}
+          {!ro && !p.other && s.paths.length > 2 && <button className="btn ghost sm" aria-label={`Remove ${p.label}`} onClick={() => onChange({ paths: s.paths.filter(q => q.id !== p.id) })}><Icon name="x" /></button>}
+        </li>))}</ol>
+      {!ro && s.paths.length < 5 && <button className="btn sm" onClick={addPath}><Icon name="plus" />Add path</button>}
+    </Field>
+  )
+}
+
+// App action (10 Nov 2026): any connector, any action its consent allows, with the connection's state in words.
+function AppFields({ s, ro, onChange }) {
+  const { state } = useStore()
+  const st = appStatus(state, s), cons = consentOf(s.app), act = actionOf(s.app, s.action)
+  const tag = n => ({ connected: 'connected', expired: 'sign-in expired', admin: 'waiting on admin' })[state.conn?.[n]?.status] || 'not connected'
+  return (
+    <>
+      <Field label="App"><Select aria-label="App" disabled={ro} value={s.app} onChange={e => onChange({ app: e.target.value, action: actionsOf(e.target.value)[0]?.id })}>
+        {[...JOURNEY_APPS].sort((x, y) => (tag(x) === 'connected' ? 0 : 1) - (tag(y) === 'connected' ? 0 : 1)).map(n => <option key={n} value={n}>{`${n} (${tag(n)})`}</option>)}</Select></Field>
+      <Field label="Does"><Select aria-label="Action" disabled={ro} value={act?.id} onChange={e => onChange({ action: e.target.value })}>{actionsOf(s.app).map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</Select></Field>
+      {act?.field === 'channel' && <Field label="Channel"><Text label="Channel" ro={ro} value={s.channel} placeholder="#sales" onChange={v => onChange({ channel: v })} /></Field>}
+      <p className={'automation-note' + (st.ok ? '' : ' automation-warn')}><Icon name={st.ok ? (act?.write ? 'lock' : 'checkCircle') : 'warn'} />{st.text}</p>
+      {cons && <p className="automation-hint">{`${s.app} never: ${cons.never.replace(/\.$/, '').toLowerCase()}.`}</p>}
+      {!st.ok && <a className="btn sm" href="#/settings/connectors">Open Connectors</a>}
+    </>
+  )
+}
+
+function StepPanel({ a, s, n, ro, onChange, onDelete }) {
+  // Every field on the object, custom fields too (10 Nov 2026: journeys reach the whole data model).
+  const meta = STEPS[s.type], fields = fieldsAllOf(a.object).filter(f => !f.primary)
   return (
     <>
       <h2 className="automation-panel-heading"><Icon name={meta.icon} />{n}. {meta.label}</h2>
@@ -452,7 +614,7 @@ function StepPanel({ a, s, n, ro, onChange }) {
       {s.type === 'agent' && <Field label="Reads">
         <div className="automation-checks">{['emails', 'meetings', 'notes', 'web'].map(k => { const on = (s.inputs || []).includes(k); return <label key={k} className="automation-check"><input type="checkbox" disabled={ro} checked={on} onChange={() => onChange({ inputs: on ? s.inputs.filter(x => x !== k) : [...(s.inputs || []), k] })} />{k[0].toUpperCase() + k.slice(1)}</label> })}</div></Field>}
       {s.type === 'create' && <>
-        <Field label="Record"><Select aria-label="Record type" disabled={ro} value={s.target || 'deal'} onChange={e => onChange({ target: e.target.value })}>{['deal', 'company', 'person'].map(x => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Record"><Select aria-label="Record type" disabled={ro} value={s.target || 'deal'} onChange={e => onChange({ target: e.target.value })}>{Object.entries(OBJECTS).map(([k, o]) => <option key={k} value={k}>{o.one}</option>)}</Select></Field>
         <Field label="Name" hint="{Company} fills in the company name."><Text label="Record name" ro={ro} value={s.name} onChange={v => onChange({ name: v })} /></Field>
       </>}
       {s.type === 'task' && <>
@@ -466,7 +628,19 @@ function StepPanel({ a, s, n, ro, onChange }) {
       </>}
       {s.type === 'code' && <Field label="Python" hint="Runs in a sandbox. No network. 10 second limit.">
         <textarea className="input automation-input mono" rows={6} aria-label="Code" disabled={ro} value={s.code || ''} onChange={e => onChange({ code: e.target.value })} /></Field>}
+      {s.type === 'waitFor' && <div className="row gap8">
+        <Field label="Waits for"><Select aria-label="Waits for" disabled={ro} value={s.event || 'Reply'} onChange={e => onChange(waitPatch(s, { event: e.target.value }))}>{EVENTS.map(x => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Up to days"><Text label="Up to days" type="number" min="1" ro={ro} value={s.days ?? 3} onChange={v => onChange(waitPatch(s, { days: Number(v) }))} /></Field>
+      </div>}
+      {s.type === 'waitFor' && <p className="automation-note">Reads: {EVENT_SOURCES[s.event || 'Reply']?.from || 'nothing. Pick an event.'}</p>}
+      {s.type === 'split' && <PathsField s={s} ro={ro} onChange={onChange} rule object={a.object} fields={fields} />}
+      {s.type === 'abtest' && <PathsField s={s} ro={ro} onChange={onChange} share />}
+      {s.type === 'assign' && <Field label="Agent" hint="The agent works the record toward the journey's goal. Its emails still wait for approval.">
+        <Select aria-label="Agent" disabled={ro} value={s.agent || TEAM[0]?.id} onChange={e => onChange({ agent: e.target.value })}>{TEAM.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>}
+      {(s.type === 'call' || s.type === 'linkedin') && <Field label="Due in days"><Text label="Due in days" type="number" min="0" ro={ro} value={s.due ?? 1} onChange={v => onChange({ due: Number(v) })} /></Field>}
+      {s.type === 'app' && <AppFields s={s} ro={ro} onChange={onChange} />}
       <p className="automation-dim automation-cost">{meta.credits ? `${plural(meta.credits, 'credit')} each run` : 'No credits'}</p>
+      {onDelete && <button className="btn automation-delete" onClick={onDelete}><Icon name="trash" />{isBranching(s) ? 'Delete step and its paths' : 'Delete step'}</button>}
     </>
   )
 }
@@ -520,6 +694,7 @@ function StepResults({ rows, io }) {
             <div className="row gap8"><b>{i + 1}. {x.title}</b><span className="automation-dim">{ST[x.status][1]}</span><span className="grow" /><span className="automation-dim">{x.credits ? plural(x.credits, 'credit') : ''}</span></div>
             {io && Object.keys(x.input).length > 0 && <dl className="automation-input-output"><dt>Input</dt><dd>{Object.entries(x.input).map(([k, v]) => <span key={k}>{k}: {String(v)}</span>)}</dd></dl>}
             <p>{io && <span className="automation-input-output-key">Output </span>}{x.text}</p>
+            {x.confidence && x.s.type === 'agent' && <p className="automation-dim">{levelWord(x.confidence.level)} confidence. {x.confidence.why}</p>}
             {x.write && <div className={'automation-write ' + x.write.mode}><span className="automation-dim">{x.write.field}</span><s>{x.write.from}</s><Icon name="arrowR" /><b>{x.write.to}</b><span className="automation-tag">{x.write.mode === 'auto' ? 'Auto' : x.write.mode === 'blocked' ? 'Blocked' : 'Approval'}</span></div>}
             {x.email && <div className="automation-mail"><div className="automation-dim">To {x.email.to}. Subject: {x.email.subject}</div><pre>{x.email.body}</pre><span className="automation-tag">Waits for approval</span></div>}
           </div>
@@ -541,34 +716,66 @@ function seedRuns(a) {
   return out
 }
 function runView(state, a, run) {
-  const records = recordsOf(state, a.object), r = records.find(x => x.Id === run.recordId) || records[run.recordIndex % records.length]
+  // A run made here shows what it did then: its saved input and settings, not today's data. A sample run has no saved input.
+  const st = run.input || state, auto = run.auto ? { ...a, ...run.auto } : a
+  const records = recordsOf(st, a.object), r = records.find(x => x.Id === run.recordId) || records[run.recordIndex % records.length]
   const def = a.versions.find(v => v.v === run.v)?.def || liveDef(a)
-  const sim = simulate(state, a, def, r)
+  const sim = simulate(st, auto, def, r)
   if (run.fail) { const i = sim.rows.findIndex(x => x.s.type === 'email'); if (i >= 0) { sim.rows[i] = { ...sim.rows[i], status: 'error', email: null, text: 'The mailbox connection timed out. Nothing was drafted. Raya retries once, then stops.' }; sim.rows.slice(i + 1).forEach((x, k) => { sim.rows[i + 1 + k] = { ...x, status: 'skip', text: 'Skipped after the failure.', write: null, email: null, credits: 0 } }) } sim.credits = sim.rows.reduce((t, x) => t + (x.status === 'skip' ? 0 : x.credits), 0) }
   const status = run.status === 'running' ? 'Running' : run.fail ? 'Failed' : sim.rows.some(x => x.status === 'stop') ? 'Stopped' : sim.rows.some(x => x.status === 'blocked') ? 'Blocked' : 'Succeeded'
-  return { ...run, r, title: titleOf(state, a.object, r.Id), sim, status }
+  const asks = sim.rows.filter(x => x.write?.mode === 'review' || x.email).length
+  const record = run.record || { id: decisionId(run.at, run.id), rule: { v: run.v, def: hashOf(def) }, min: auto.guardrails.minConfidence || 'high', output: hashOf(outcomeOf(sim)) }
+  return { ...run, r, title: titleOf(st, a.object, r.Id), sim, status, record, asks }
 }
+/* The decision record of 1 run (10 Nov 2026, record.js; deterministic AI: input, decision and confidence, the threshold, the rule and
+   its version, the action, who reviewed). outcomeOf is what the run decided and did, step by step: the part a replay must reproduce. */
+const outcomeOf = sim => sim.rows.map(x => ({ id: x.s.id, type: x.s.type, status: x.status, text: x.text, confidence: x.confidence?.level || null, write: x.write || null, email: x.email || null }))
+const settingsOf = a => ({ guardrails: a.guardrails, runAs: a.runAs })
+// Run the live version on 1 record and keep the input it read. Returns the run's saved parts and the simulation.
+function recordRun(state, a, rid, runId, at) {
+  const def = liveDef(a), auto = settingsOf(a)
+  const { input, out: sim } = capture({ ...state, clock: Date.parse(at) }, st => simulate(st, a, def, recordsOf(st, a.object).find(x => x.Id === rid)))
+  return { sim, input, auto, record: { id: decisionId(at, runId), at, rule: { v: a.liveV, def: hashOf(def) }, min: a.guardrails.minConfidence || 'high', input: hashOf({ input, auto, rid }), output: hashOf(outcomeOf(sim)) } }
+}
+// Replay: the version that ran, on the saved input and settings. same: every step decided and did the same thing.
+function replayRun(a, run) {
+  if (!run.input) return { ok: false, why: 'A sample run. It has no saved input to replay. Runs you start here do.' }
+  const v = a.versions.find(x => x.v === run.v)
+  if (!v || hashOf(v.def) !== run.record.rule.def) return { ok: false, why: `Version ${run.v} is not the version this run used.` }
+  const sim = simulate(run.input, { ...a, ...run.auto }, v.def, recordsOf(run.input, a.object).find(x => x.Id === run.recordId)), output = hashOf(outcomeOf(sim))
+  return { ok: true, same: output === run.record.output && hashOf({ input: run.input, auto: run.auto, rid: run.recordId }) === run.record.input, output, want: run.record.output }
+}
+// Runs table columns (DataTable). Status tones are the design system's .status: green done, red failed, amber stopped or blocked.
+const RUN_TONE = { Succeeded: 'running', Running: 'active', Failed: 'risk', Stopped: 'paused', Blocked: 'paused' }
+const RUN_FIRST = open => ({ k: 'record', label: 'Record', w: 280, sort: x => x.title, csv: x => x.title,
+  cell: x => <button className="link-button truncate" onClick={e => { e.stopPropagation(); open(x.id) }} aria-label={`${x.status}, ${x.title}. Open run`}>{x.title}</button> })
+const RUN_COLS = [
+  { k: 'status', label: 'Status', icon: 'checkCircle', w: 140, sort: x => x.status, csv: x => x.status, cell: x => <span className={'status ' + RUN_TONE[x.status]}>{x.status}</span> },
+  { k: 'version', label: 'Version', icon: 'history', w: 110, sort: x => x.v, csv: x => 'v' + x.v, cell: x => <span className="muted">v{x.v}</span> },
+  { k: 'started', label: 'Started', icon: 'clock', w: 150, sort: x => x.at, csv: x => x.at, cell: x => <span className="muted">{rel(x.at)}</span> },
+  { k: 'duration', label: 'Duration', icon: 'clock', w: 120, num: true, sort: x => x.duration, csv: x => x.duration, cell: x => x.status === 'Running' ? '...' : x.duration + 's' },
+  { k: 'credits', label: 'Credits', icon: 'wallet', w: 110, num: true, sort: x => x.sim.credits, csv: x => x.sim.credits, cell: x => x.sim.credits, foot: rows => rows.reduce((n, x) => n + x.sim.credits, 0) },
+]
 function RunsTab({ a, state }) {
   const { runs } = useAutos()
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState(null), [replayed, setReplayed] = useState(null)
   const list = useMemo(() => [...(runs[a.id] || []), ...seedRuns(a)].map(x => runView(state, a, x)), [runs, a, state])
   const cur = list.find(x => x.id === open)
   if (!list.length) return <div className="automation-body narrow"><p className="crm-none">No runs yet. Runs show here once a version is live. Dry runs are never listed.</p></div>
   return (
     <div className="automation-body">
-      <div className="automation-table-wrap">
-        <table className="automation-table">
-          <thead><tr><th scope="col">Status</th><th scope="col">Record</th><th scope="col">Version</th><th scope="col">Started</th><th scope="col" className="num">Duration</th><th scope="col" className="num">Credits</th></tr></thead>
-          <tbody>
-            {list.map(x => <tr key={x.id} onClick={() => setOpen(x.id)}>
-              <td><button className={'automation-run-status ' + x.status.toLowerCase()} onClick={e => { e.stopPropagation(); setOpen(x.id) }} aria-label={`${x.status}, ${x.title}. Open run`}>{x.status}</button></td>
-              <td>{x.title}</td><td className="automation-dim">v{x.v}</td><td className="automation-dim">{rel(x.at)}</td>
-              <td className="num">{x.status === 'Running' ? '...' : x.duration + 's'}</td><td className="num">{x.sim.credits}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
+      {/* 10 Nov 2026 (Mothi: "fix data table ux same as design system components"): the app's DataTable, not a table built for this
+         tab. Sort on every column, the Fields picker, row height, CSV export and the pager come with it. A row opens the run. */}
+      <DataTable id={'automation-runs-' + a.id} rows={list} first={RUN_FIRST(setOpen)} columns={RUN_COLS} initialSort={{ k: 'started', dir: -1 }}
+        onRow={x => setOpen(x.id)} activeKey={open} exportName={'runs-' + a.id} empty="No runs match." />
       {cur && <Drawer title={`${cur.status}: ${cur.title}`} onClose={() => setOpen(null)}>
-        <p className="automation-dim">v{cur.v}. Started {rel(cur.at)}. Ran as {userName(a.runAs)}. {cur.sim.credits} credits.</p>
+        <p className="automation-dim">v{cur.v}. Started {rel(cur.at)}. Ran as {userName(cur.auto?.runAs || a.runAs)}. {cur.sim.credits} credits.</p>
+        <ListCard label="Decision record">
+          <ListRow title={cur.record.id} sub={`Rule: ${a.name}, version ${cur.record.rule.v} (${cur.record.rule.def}).${cur.record.input ? ` Input ${cur.record.input}.` : ''} Result ${cur.record.output}.`} />
+          <ListRow title="When Raya is not sure" sub={`Writes on its own at: ${LEVELS.find(x => x[0] === cur.record.min)[1].toLowerCase().replace(/\.$/, '')}. ${cur.asks ? `${plural(cur.asks, 'item')} went to a person in Approvals.` : 'Nothing needed a person.'}`} />
+          <ListRow title="Replay" sub={replayed?.id === cur.id ? (replayed.ok ? (replayed.same ? `Same result: ${replayed.output}.` : `Different result: ${replayed.output}, expected ${replayed.want}.`) : replayed.why) : 'Runs this version again on the saved input. Nothing is written.'}
+            trail={<button className="btn sm" onClick={() => setReplayed({ id: cur.id, ...replayRun(a, cur) })}><Icon name="history" />Replay</button>} />
+        </ListCard>
         <StepResults rows={cur.sim.rows} io />
       </Drawer>}
     </div>
@@ -593,15 +800,16 @@ function RunNow({ a, state, onClose }) {
   const [rid, setRid] = useState(records[0]?.Id)
   const def = liveDef(a)
   const go = () => {
-    const runId = 'run' + Date.now(), r = records.find(x => x.Id === rid)
-    addRun(a.id, { id: runId, at: new Date().toISOString(), recordId: rid, v: a.liveV, duration: 6, status: 'running' })
+    // The run decides once, here, on the data as it is now, and keeps that input with its record. What lands in Approvals is that result.
+    const runId = 'run' + Date.now(), at = new Date().toISOString(), { sim, input, auto, record } = recordRun(state, a, rid, runId, at)
+    addRun(a.id, { id: runId, at, recordId: rid, v: a.liveV, duration: 6, status: 'running', input, auto, record })
     onClose()
     setTimeout(() => {
-      const sim = simulate(state, a, def, r), n = sim.rows.filter(x => (x.write && x.write.mode === 'review') || x.email).length
+      const n = sim.rows.filter(x => (x.write && x.write.mode === 'review') || x.email).length
       // A real run queues each record change as a pending suggestion (crmSuggest writes nothing). Dry runs never reach this.
       const quote = sim.rows.find(x => x.s.type === 'agent')?.text || ''
       sim.rows.filter(x => x.write?.mode === 'review' && x.write.key).forEach(x => dispatch({ type: 'crmSuggest', object: a.object, recordId: rid, field: x.write.key, value: x.write.raw, quote,
-        source: def.trigger.kind === 'meeting' ? { kind: 'meeting', from: userName(a.runAs), at: new Date().toISOString() } : { kind: 'automation', from: a.name, at: new Date().toISOString() }, why: `From the automation ${a.name}.`, origin: 'automation' }))
+        source: def.trigger.kind === 'meeting' ? { kind: 'meeting', from: userName(a.runAs), at: new Date().toISOString() } : { kind: 'automation', from: a.name, at: new Date().toISOString() }, why: `From the automation ${a.name}.`, origin: 'automation', decisionId: record.id }))
       updateRun(a.id, runId, () => ({ status: 'done' }))
       patch(a.id, x => ({ lastRunAt: new Date().toISOString(), runsWeek: x.runsWeek + 1, waiting: x.waiting + n }))
       notify(n ? `Done. ${plural(n, 'item')} ${n === 1 ? 'waits' : 'wait'} in Approvals.` : 'Done. Nothing to review.')
@@ -645,9 +853,17 @@ function GuardTab({ a, perMonth, perRun, pausedAll, onPause, onRename, onDelete 
               <span className="automation-dim">{f.autonomy === 'auto' ? 'Auto: written and logged' : f.autonomy === 'off' ? 'You only: always goes to review' : 'Goes to Approvals'}</span></li>) })}
         </ul>
       </Sec>
-      <Sec title="Approvals">
+      <Sec title="When Raya is not sure" why="An AI step says how sure it is: High when someone said it, Medium when it is inferred, Low with no evidence. Below the level you pick, the change goes to a person.">
+        <div className="automation-row"><span className="automation-row-key">Write on its own at</span>
+          <Select aria-label="Write on its own at" value={g.minConfidence || 'high'} onChange={e => set({ minConfidence: e.target.value })}>{LEVELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
+          <span className="automation-hint grow">Only for fields set to Auto. Every other field goes to Approvals at any level.</span></div>
+      </Sec>
+      <Sec title="Always a person" why="These never run on their own, at any confidence.">
         <div className="automation-field row gap8 automation-locked">
           <Toggle on label="Emails wait for approval" onChange={() => {}} /><span className="grow">Emails always wait for your approval</span><Icon name="lock" title="Locked on" />
+        </div>
+        <div className="automation-field row gap8 automation-locked">
+          <Toggle on label="New records wait for approval" onChange={() => {}} /><span className="grow">New records always wait for your approval</span><Icon name="lock" title="Locked on" />
         </div>
       </Sec>
       <Sec title="Pause or delete" danger>

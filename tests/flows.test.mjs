@@ -44,7 +44,9 @@ for (const w of [1440, 375]) {
   const app = await p.evaluate(() => ({ hash: location.hash, val: document.querySelector('.home-hero textarea')?.value, chats: JSON.parse(localStorage.getItem('raya_state_v1')).chats.length }))
   ok(`${w} landing prompt prefills Home once, unsent`, stripped && app.hash === '#/home' && app.val === PROMPT && app.chats === 0, JSON.stringify(app))
   await p.reload({ waitUntil: 'networkidle0' }); await wt(700)
-  ok(`${w} prefill is once: reload starts empty`, (await p.evaluate(() => document.querySelector('.home-hero textarea')?.value)) === '')
+  // 11 Nov 2026: after the reload a new workspace's Home is the onboarding chat, so the box is that chat's. The rule is the same: the
+  // landing prompt is not filled in a second time, in whatever box Home shows.
+  ok(`${w} prefill is once: reload starts empty`, await p.evaluate(() => { const boxes = [...document.querySelectorAll('main textarea')]; return boxes.length > 0 && boxes.every(t => t.value === '') }))
   // 5. New user: Getting started order and Home chips.
   await newUser(p)
   if (w === 1440) await p.screenshot({ path: ART + `after-home-new-${w}.png` })
@@ -75,7 +77,7 @@ for (const w of [1440, 375]) {
   ok(`${w} hire a teammate from Explore`, n1 === n0 + 1, `${n0} -> ${n1}`)
   // 8. Approve 2 changes in the bell's drawer (approvals left Home, 22 Oct 2026); the first approval of a new account shows the invite prompt once.
   await fresh(p, '/home')
-  await put(p, "s.stage = 'new'; s.invitePrompt = null; s.analytics = [...s.analytics, { name: 'stage_start', at: new Date().toISOString(), stage: 'new' }]")
+  await put(p, "s.stage = 'new'; s.build = { closed: true }; s.invitePrompt = null; s.analytics = [...s.analytics, { name: 'stage_start', at: new Date().toISOString(), stage: 'new' }]")
   await go(p, '/home', 900)
   const waiting = s => s.reviewItems.filter(u => u.status === 'pending').length + (s.crm?.suggestions || []).filter(u => u.status === 'pending').length
   const pend0 = waiting(await st(p))

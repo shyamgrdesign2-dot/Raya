@@ -5,9 +5,9 @@
 .loop-icon { flex: none; width: var(--s-8); height: var(--s-8); border-radius: var(--radius-12); display: grid; place-items: center; background: var(--gray-100); color: var(--green-600); --icon-size: var(--icon-lg) }
 .loop-bar.paused .loop-icon, .loop-bar.done .loop-icon { color: var(--gray-600) }
 .loop-bar b { display: block; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--gray-900) }
-.loop-subtitle { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 500 }
+.loop-subtitle { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 600 }
 
-.loop-mark { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-5) 0 var(--s-1); color: var(--gray-500); font-size: var(--fs-caption); line-height: var(--lh-caption); --icon-size: var(--icon-xs); --fw-b: 500 }
+.loop-mark { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-5) 0 var(--s-1); color: var(--gray-500); font-size: var(--fs-caption); line-height: var(--lh-caption); --icon-size: var(--icon-xs); --fw-b: 600 }
 .loop-mark::before, .loop-mark::after { content: ''; flex: 1; border-top: 1px solid var(--gray-200) }
 .loop-mark span { display: inline-flex; align-items: center; gap: var(--s-2) }
 
@@ -20,9 +20,9 @@
 .loop-form { display: flex; flex-direction: column; gap: var(--s-2) }
 .loop-label { margin-top: var(--s-3); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--gray-900); --fw-b: 600 }
 .loop-label:first-child { margin-top: 0 }
-.loop-hint { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 500 }
+.loop-hint { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --fw-b: 600 }
 .loop-segment { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); padding: 2px; border-radius: var(--radius-12); background: var(--bg-subtle) }
 .loop-segment button.on { background: var(--white); color: var(--gray-900); box-shadow: var(--shadow-1) }
 .loop-at { width: var(--s-30) } .loop-count { width: var(--s-18) } .loop-date { width: var(--s-40) }
-.loop-cost { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --icon-size: var(--icon-sm); --fw-b: 500 }
+.loop-cost { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600); --icon-size: var(--icon-sm); --fw-b: 600 }
 @media (max-width: 640px) { .loop-bar { flex-wrap: wrap } }

@@ -88,13 +88,14 @@ const INVENTORY = []
 await step('0 inventory', async () => {
   await go(p, '/automations', 900)
   ok('0 #/automations opens the automations list', /^#\/automations\/?$/.test(await hash()), `#/automations redirects to ${await hash()}: the list page (with its Pause all banner and templates) is unreachable`)
-  const rows = await p.evaluate(() => [...document.querySelectorAll('main tr, main [role=row]')].map(r => [...r.querySelectorAll('td, [role=cell]')].map(c => c.innerText.replace(/\s+/g, ' ').trim())).filter(c => c.length > 3))
-  for (const r of rows) INVENTORY.push(r.filter(Boolean).slice(0, 5).join(' / '))
-  console.log('INVENTORY Agents > Jobs: ' + INVENTORY.join(' || '))
-  ok('0 Jobs lists the 5 agent jobs and the 4 automations', rows.length >= 9, `${rows.length} rows`)
+  // 10 Nov 2026 (docs/ia-agents-automations-2026-11-10.md): #/automations lists the 4 automations and the 5 step-built jobs.
+  const rows = await p.evaluate(() => [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card')].map(r => [r.querySelector('.action-card-title')?.textContent || '', (r.querySelector('.action-card-eyebrow')?.textContent || '').split(' · ')[0] + ' · ' + (r.querySelector('.action-card-body')?.textContent || ''), r.querySelector('.chip')?.textContent || '']))
+  for (const r of rows) INVENTORY.push(r.filter(Boolean).join(' / '))
+  console.log('INVENTORY Automations: ' + INVENTORY.join(' || '))
+  ok('0 Automations lists the 4 automations and the 5 step-built jobs', rows.length >= 9, `${rows.length} rows`)
   const fc = rows.find(r => r.some(c => /^Weekly Forecast/.test(c))) || []
   const s = await st(p), fcState = s.agents?.find(a => a.id === FORECAST)?.status
-  ok('0 control: a paused job says Paused in the Jobs table', fcState !== 'paused' || fc.some(c => /Paused/.test(c)), `Weekly Forecast is "${fcState}" in the data; row reads "${fc.join(' / ')}"`)
+  ok('0 control: a paused step-built job says Paused on Automations', fcState !== 'paused' || fc.some(c => /Paused/.test(c)), `Weekly Forecast is "${fcState}" in the data; row reads "${fc.join(' / ')}"`)
   await shot('inventory-jobs')
 })
 
@@ -163,25 +164,25 @@ await step('1 brief', async () => {
 
 /* ---------- 2. Automations (a1 follow-up draft, a2 at-risk, a3 hygiene, a4 trial signups) ---------- */
 await step('2 automations', async () => {
-  // Discovery from Home: Agents > Jobs > row.
+  // Discovery from Home: sidebar Automations > row (10 Nov 2026: Automations is a sidebar row).
   await go(p, '/home', 600)
   let c = 0
-  if (await click(/^Agents$/, sidebar)) c++; await wt(700)
+  if (await click(/^Automations$/, sidebar)) c++; await wt(700)
   const landed = await hash()
-  if (await click(/^Jobs$/, 'main', '[role="tab"], button')) c++; await wt(700)
-  if (await clickLeaf('Follow-up draft after external meetings')) c++; await wt(900)
+  if (await p.evaluate(() => { const r = [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card-title')].find(x => /Follow-up draft after external meetings/.test(x.textContent || '')); r?.click(); return !!r })) c++; await wt(900)
   const at = await hash()
-  path('Automation a1', `Sidebar Agents (lands ${landed}) > Jobs tab > row`, at === '#/automations/a1' ? c : null)
-  ok('2 discovery: an automation is reachable from Home in 2 clicks or fewer', at === '#/automations/a1' && c <= 2, `${c} clicks: Agents > Jobs > row, ending at ${at}. Home, Notifications and Settings name no automation`)
+  path('Automation a1', `Sidebar Automations (lands ${landed}) > row`, at === '#/automations/a1' ? c : null)
+  ok('2 discovery: an automation is reachable from Home in 2 clicks or fewer', at === '#/automations/a1' && c <= 2, `${c} clicks: Automations > row, ending at ${at}`)
   await go(p, '/home', 500)
   await search('automation'); const h1 = await searchHits(); await p.keyboard.press('Escape')
   await search('Follow-up draft'); const h2 = await searchHits(); await p.keyboard.press('Escape')
   await search('at-risk'); const h3 = await searchHits(); await p.keyboard.press('Escape')
   path('Automation a1', `Cmd+K "automation": ${h1.length} hits, "Follow-up draft": ${h2.length}, "at-risk": ${h3.length}`, h1.some(x => /automation/i.test(x)) ? 2 : null)
   ok('2 discovery: search "automation" finds automations', h1.some(x => /automation|Follow-up draft|At-risk/i.test(x)), `"automation" -> ${JSON.stringify(h1.slice(0, 3))}; "Follow-up draft" -> ${JSON.stringify(h2.slice(0, 3))}; "at-risk" -> ${JSON.stringify(h3.slice(0, 3))}`)
-  await go(p, '/agents/explore', 800)
-  const mk = await click(/^Job ideas$/, 'main'); await wt(600); const mt = await text()
-  ok('2 discovery: Library has Job ideas', mk && /Follow-up|At-risk|Renewal|Closed-lost/i.test(mt), `${await hash()} ${mt.slice(0, 160).replace(/\n/g, ' / ')}`)
+  // 10 Nov 2026: Automations is a sidebar row; its page holds the templates (was Library > Job ideas).
+  await go(p, '/home', 500)
+  const mk = await p.evaluate(() => { const r = [...document.querySelectorAll('aside .nav-row')].find(x => x.textContent.trim() === 'Automations'); r?.click(); return !!r }); await wt(600); const mt = await text()
+  ok('2 discovery: the sidebar opens Automations with its templates', mk && (await hash()) === '#/automations' && /Follow-up|At-risk|Renewal|Closed-lost/i.test(mt), `${await hash()} ${mt.slice(0, 160).replace(/\n/g, ' / ')}`)
 
   // Understand before turning on: a1.
   await go(p, '/automations/a1', 900)
@@ -201,7 +202,7 @@ await step('2 automations', async () => {
   ok('2 preview: a1 Dry run result arrives with credits, changes for review and drafted emails', rd.full != null && /changes for review/.test(dr) && /credits a live run would use/.test(dr), `result in ${ms(rd.full)}`)
   // Runs: past runs, 1 opened.
   await click(/^Runs/, 'main', '[role="tab"]'); await wt(500)
-  const runRows = await p.evaluate(() => document.querySelectorAll('main .automation-table tbody tr').length)
+  const runRows = await p.evaluate(() => document.querySelectorAll('main .data-table-row:not(.data-table-head)').length)
   const rr = await timed(() => click(/^Failed, /), () => !!document.querySelector('aside.automation-drawer'), null)
   const rt = await text('aside.automation-drawer')
   await shot('a1-run-failed')
@@ -250,11 +251,11 @@ await step('2 automations', async () => {
   await go(p, '/automations/a4', 900); const a4 = await text()
   ok('2 understand: a4 (draft) says it is not live and calls another tool only after publish', /Draft/.test(a4) && /HTTP request/.test(a4), a4.slice(0, 160).replace(/\n/g, ' / '))
   await shot('a4-draft')
-  // Pause all is in Agents > more actions.
-  await go(p, '/agents/jobs', 800)
-  await p.click('main [aria-label="Agents: more actions"]').catch(() => {}); await wt(300)
+  // Pause all is in Automations > more actions (10 Nov 2026).
+  await go(p, '/automations', 800)
+  await p.click('main [aria-label="More automation actions"]').catch(() => {}); await wt(300)
   const pa = await text('[role=menu]'); await p.keyboard.press('Escape')
-  ok('2 control: Pause all automations is offered from Agents', /Pause all automations/.test(pa), pa.replace(/\n/g, ' / '))
+  ok('2 control: Pause all automations is offered from Automations', /Pause all automations/.test(pa), pa.replace(/\n/g, ' / '))
 })
 
 /* ---------- 3. Agent jobs: Weekly Forecast (schedule), Deal Update (On Home), outbound job ---------- */
@@ -266,11 +267,12 @@ await step('3 agent jobs', async () => {
   const sOk = await click(/^Forecast Analyst/, '[role=dialog]'); await wt(900); const sTo = await hash()
   path('Weekly Forecast', `Cmd+K "forecast" > Forecast Analyst, lands ${sTo}`, /^#\/(team|agents)/.test(sTo) ? 2 : null)
   ok('3 discovery: search "forecast" reaches the Weekly Forecast job', sOk && /^#\/(team|agents)/.test(sTo), `${hits.slice(0, 2).join(' | ')} -> ${sTo}`)
-  await go(p, '/agents/jobs', 800)
-  await clickLeaf('Weekly Forecast'); await wt(1000)
+  // 10 Nov 2026: Weekly Forecast is a step-built job, so it lives on Automations; its row opens its page.
+  await go(p, '/automations', 800)
+  await p.evaluate(() => [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card')].find(x => /Weekly Forecast/.test(x.textContent))?.querySelector('.action-card-title')?.click()); await wt(1000)
   const chat = await hash(), ct = await text()
-  path('Weekly Forecast', `Sidebar Agents > Jobs > row lands ${chat}`, 3)
-  ok('3 understand: the job row opens a thread that names the job and its schedule', /Weekly Forecast/.test(ct) && /Monday/.test(ct), `${chat}: "${ct.slice(0, 200).replace(/\n/g, ' / ')}"`)
+  path('Weekly Forecast', `Sidebar Automations > row lands ${chat}`, 2)
+  ok('3 understand: the Automations row opens a page that names the job and its schedule', /Weekly Forecast/.test(ct) && /Monday/.test(ct), `${chat}: "${ct.slice(0, 200).replace(/\n/g, ' / ')}"`)
   await shot('forecast-thread')
   // The job page: schedule, prompt, Run now, Runs, Resume.
   await go(p, '/agents/a/' + FORECAST + '/settings', 900)
@@ -355,10 +357,12 @@ await step('4 meetings', async () => {
 /* ---------- 5. Signals ---------- */
 await step('5 signals', async () => {
   await go(p, '/home', 600)
-  const r = await timed(() => click(/^Signals$/, sidebar), () => location.hash === '#/signals', null)
+  // 10 Nov 2026: Signals is a tab of Automations, not a sidebar row.
+  await click(/^Automations$/, sidebar); await wt(500)
+  const r = await timed(() => click(/^Signals$/, 'main', '[role="tab"]'), () => location.hash === '#/signals', null)
   await until(() => /Job changes/.test(document.querySelector('main')?.innerText || ''), null, 6000); await wt(300)
-  path('Signals', 'Sidebar Signals', r.first != null ? 1 : null)
-  ok('5 discovery: Signals is 1 click from Home', r.first != null, ms(r.first))
+  path('Signals', 'Sidebar Automations > Signals tab', r.first != null ? 2 : null)
+  ok('5 discovery: Signals is 2 clicks from Home, under Automations', r.first != null, ms(r.first))
   const t = await text()
   ok('5 understand: Signals says what it watches and that it is sample data', /Job changes, hiring and funding/.test(t) && /Sample data/.test(t), (t.match(/Job changes[^\n]*/) || [])[0])
   ok('5 understand: Signals says how often it checks and whether it acts alone', /every|daily|hour|each (day|morning)|approv/i.test(t), 'no schedule and no approval words on the page')

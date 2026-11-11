@@ -51,7 +51,7 @@
 3. **1 source for attendance** (3, 4). Grid edits and trash flow into People and Results.
 4. **Booth leads into the CRM** (6, 15). A new lead becomes a Lead, with source Event and the event linked.
 5. **Search keeps the search** (9, 10). Lists read `q`; a person opens the person.
-6. **Retire Opportunities.jsx** (13). Move Log a call and stage approvals into the deal page first.
+6. **Retire Opportunities.jsx** (13). Move Log a call and stage approvals into the deal page first. Done 10 Nov 2026 (docs/cleanup-perf-plan-2026-11-10.md, step 1).
 7. **1 page per event** (14). `#/crm/events/<id>` redirects to `#/events/<id>`.
 8. **1 record page pattern** (18). Deal and lead adopt the profile layout.
 9. **Promises kept** (7, 8, 11): draft the reminder, show the loss reason, book the meeting.

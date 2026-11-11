@@ -20,7 +20,7 @@
 .welcome-q-text { display: flex; gap: var(--s-2) }
 .welcome-q-text .input { flex: 1 }
 .welcome-q-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption) }
-.welcome-num { width: var(--s-4); flex: none; font-size: var(--fs-caption); line-height: var(--lh-body); text-align: center }
+.welcome-num { width: var(--s-4); flex: none; padding: 2px 0; font-size: var(--fs-caption); line-height: var(--lh-caption); text-align: center }
 .welcome-chips { display: flex; flex-wrap: wrap; gap: var(--s-2) }
 .welcome-chip { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); padding: 0 var(--s-3); border: 1px solid var(--gray-200); border-radius: var(--radius-pill); font-size: var(--fs-body); line-height: var(--lh-body); --icon-size: var(--icon-md); --fw-b: 600 }
 .welcome-options { display: flex; flex-direction: column; gap: var(--s-2) }
@@ -33,7 +33,7 @@
 .welcome-proposal-head small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption) }
 .welcome-proposal-icon { width: var(--s-10); height: var(--s-10); border-radius: var(--radius-12); display: grid; place-items: center; flex: none; --icon-size: 20px }
 .welcome-proposal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); padding: 0 var(--s-4) var(--s-3) }
-.welcome-proposal h3 { margin: 0 0 var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium) }
+.welcome-proposal h3 { margin: 0 0 var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold) }
 .welcome-proposal ul { list-style: none; margin: 0; padding: 0 }
 .welcome-proposal li { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-7) }
 .welcome-proposal-team { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-2) }
@@ -46,4 +46,4 @@
 /* Start free (Auth.jsx): the promise, 2 ticks and no card, as on Pipedrive's sign-up. */
 .auth-ticks { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-700); --icon-size: var(--icon-md) }
 .auth-ticks li { display: flex; align-items: center; gap: var(--s-2) } .auth-ticks .icon-glyph { color: var(--green-600) }
-.auth-free { display: inline-block; margin: var(--s-3) 0 var(--s-1); padding: 2px var(--s-3); border-radius: var(--radius-pill); background: var(--gray-100); font-size: var(--fs-caption); line-height: var(--lh-body); color: var(--gray-800); --fw-b: 500 }
+.auth-free { display: inline-block; margin: var(--s-3) 0 var(--s-1); padding: var(--s-1) var(--s-3); border-radius: var(--radius-pill); background: var(--gray-100); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-800); --fw-b: 600 }

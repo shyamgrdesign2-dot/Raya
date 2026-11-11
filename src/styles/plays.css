@@ -3,18 +3,18 @@
 .plays-card { display: flex; flex-direction: column; gap: var(--s-2); text-align: left; border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-4); background: var(--bg-surface); min-width: 0 }
 .plays-card:hover { box-shadow: var(--shadow-2) } .plays-card b { font-weight: var(--fw-semibold) }
 .plays-card:focus-visible { outline: none; box-shadow: var(--action-ring) }
-.plays-mini { display: flex; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-caption); color: var(--text-muted); --fw-b: 500; line-height: var(--lh-caption) } .plays-mini b { color: var(--text-default) }
+.plays-mini { display: flex; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-caption); color: var(--text-muted); --fw-b: 600; line-height: var(--lh-caption) } .plays-mini b { color: var(--text-default) }
 .plays-scroll { overflow-x: auto; max-width: 100% } .plays-scroll:focus-visible { outline: none; box-shadow: var(--action-ring) }
 .plays-tcard { padding: 0 }
 .plays-table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
 .plays-table th, .plays-table td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border-default); text-align: left; white-space: nowrap; vertical-align: middle }
-.plays-table th { font-weight: var(--fw-medium); color: var(--text-muted); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.plays-table th { font-weight: var(--fw-semibold); color: var(--text-muted); font-size: var(--fs-caption); --fw-b: 600; line-height: var(--lh-caption) }
 .plays-table tr:last-child td { border-bottom: 0 } .plays-table .num { text-align: right }
 .plays-total td { font-weight: var(--fw-semibold) }
 .plays-analysis { font-style: italic }
 .plays-wizard { display: flex; flex-direction: column; gap: var(--s-2) }
 .plays-steps { display: flex; gap: var(--s-1); flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 var(--s-2) }
-.plays-steps li { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-7); padding: 0 var(--s-2) 0 var(--s-1); border-radius: var(--radius-pill); background: var(--bg-subtle); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-md); --fw-b: 500; line-height: var(--lh-caption) }
+.plays-steps li { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-7); padding: 0 var(--s-2) 0 var(--s-1); border-radius: var(--radius-pill); background: var(--bg-subtle); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-md); --fw-b: 600; line-height: var(--lh-caption) }
 .plays-steps li span, .plays-steps li > .icon-glyph { width: var(--s-5); height: var(--s-5); border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--bg-surface); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 .plays-steps li em { font-style: normal }
 .plays-steps li.on { background: var(--text-default); color: var(--text-inverse) } .plays-steps li.on span { color: var(--text-default) }

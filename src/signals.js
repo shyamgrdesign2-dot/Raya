@@ -39,7 +39,7 @@ const leadSignalLine = l => `I saw ${l.company} ${/^Hiring\b/i.test(l.signal) ? 
 const RANK = { lead: 90, jobChange: 88, Funding: 85, 'Leadership change': 80, Hiring: 75, Headcount: 70, Earnings: 65, meeting: 60, fundingRecord: 55 }
 
 /* Every signal for 1 person and account, strongest first. p: a person record or null. lead: model.js runLead or null. */
-function collectSignals(state, { whoId, accountId, lead } = {}) {
+export function collectSignals(state, { whoId, accountId, lead } = {}) {
   const p = whoId ? personById(whoId) : null, a = accountById(accountId || lead?.accountId || null)
   const co = lead?.company || a?.Name || companyOf(p) || ''
   const out = [], add = x => out.push({ rank: 0, use: 'context', ...x })

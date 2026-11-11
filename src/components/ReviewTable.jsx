@@ -40,10 +40,10 @@ function Change({ u, done }) {
       <div className="approval-feed-action">
         {!done ? u.conflict ? <>
           <button className="btn" onClick={() => approve(u, undefined, true)}>Approve over my edit</button>
-          <button className="btn primary" onClick={() => keepMine(u)}>Keep mine</button>
+          <button className="btn" onClick={() => keepMine(u)}>Keep mine</button>
         </> : <>
           <button className="btn" onClick={() => skip(u)} title="Keep the current value">Reject</button>
-          <button className="btn primary" onClick={() => approve(u)}>Approve</button>
+          <button className="btn" onClick={() => approve(u)}>Approve</button>
         </> : <>
           <span className={'approval-feed-status ' + u.status}>{u.status === 'applied' ? 'Approved' : 'Rejected'}</span>
           {u.status === 'skipped' && <button className="btn sm" onClick={() => restore(u)}>Restore</button>}
@@ -90,7 +90,8 @@ export function ApprovalsDrawer({ onClose }) {
   const drafts = (state.drafts || []).filter(d => d.status === 'pending' && !d.agentId && !d.runId)
   const batched = (state.drafts || []).filter(d => d.status === 'pending' && (d.agentId || d.runId))
   const n = updates.length + drafts.length
-  const approveAll = list => { list.forEach(u => approve(u)); notify(`${list.length} ${list.length === 1 ? 'change' : 'changes'} approved. See them in Activity.`) }
+  // Bulk approve offers 1 Undo for every record change in the batch (crmUndo each). Other kinds are undone from Activity.
+  const approveAll = list => { list.forEach(u => approve(u)); const back = list.filter(u => u.kind === 'crm'); notify(`${list.length} ${list.length === 1 ? 'change' : 'changes'} approved. See them in Activity.`, back.length ? { label: 'Undo', onClick: () => { back.forEach(u => dispatch({ type: 'crmUndo', id: u.key })); notify(`${back.length} ${back.length === 1 ? 'change' : 'changes'} put back.`) } } : undefined) }
   return (
     <div className="approvals-drawer-overlay" onMouseDown={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
       <aside className="approvals-drawer" role="dialog" aria-modal="true" aria-labelledby="ap-h">
@@ -103,6 +104,8 @@ export function ApprovalsDrawer({ onClose }) {
         <div className="approvals-drawer-body">
           {tab === 'updates' ? <UpdatesList state={state} seen={seenAtOpen} onGo={to => { onClose(); go(to) }} /> : <>
           {!n && !batched.length && <div className="empty"><h3>You are all caught up</h3><p>New suggestions from your inbox and meetings show up here.</p></div>}
+          {/* 1 primary for the drawer (10 Nov 2026, Apple HIG hierarchy): Approve all record changes. Rows keep a default Approve. */}
+          {updates.filter(u => !u.conflict).length > 1 && <div className="row approvals-drawer-all"><span className="grow" /><button className="btn primary" onClick={() => approveAll(updates.filter(u => !u.conflict))}>Approve all {updates.filter(u => !u.conflict).length} changes</button></div>}
           {Object.entries(groups).map(([k, list]) => (
             <section key={k} className="approval-feed-group ap-group" aria-label={titleOf(state, list[0].object, list[0].recordId)}>
               <header className="approval-feed-group-heading">
@@ -120,7 +123,7 @@ export function ApprovalsDrawer({ onClose }) {
               <div className="approval-feed-why"><span className="approval-feed-who">{d.held ? <span className="approval-feed-held">Held: {d.held}</span> : [d.source?.title, d.createdAt ? rel(d.createdAt) : ''].filter(Boolean).join(', ')}</span></div>
               <div className="approval-feed-action">
                 <button className="btn" onClick={() => { dispatch({ type: 'draftSkip', id: d.id }); notify('Rejected. Nothing was sent.') }}>Reject</button>
-                <button className="btn primary" onClick={() => { const why = sendCheck(state, d); dispatch({ type: 'draftApprove', id: d.id }); notify(why ? `Not sent. ${why}` : 'Sent.') }}>Send</button>
+                <button className="btn" onClick={() => { const why = sendCheck(state, d); dispatch({ type: 'draftApprove', id: d.id }); notify(why ? `Not sent. ${why}` : 'Sent.', why || d.origin === 'step' ? undefined : { label: 'Undo', onClick: () => { dispatch({ type: 'draftUnsend', id: d.id }); notify('Not sent. It is back in Review.') } }) }}>Send</button>
               </div>
             </li>)}</ul>
           </section>}

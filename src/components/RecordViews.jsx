@@ -56,9 +56,7 @@ export function ViewTabs({ views, vid, dirty, onPick, onSave, onSaveAs, onRename
   const cur = views.find(v => v.id === vid)
   return (
     <div className="record-view-bar row gap8">
-      <div className="tabs record-view-tabs" role="tablist" aria-label="Views">
-        {views.map(v => <button key={v.id} role="tab" aria-selected={v.id === vid} className={'tab record-view-tab' + (v.id === vid ? ' on' : '')} onClick={() => onPick(v.id)}>{v.name}</button>)}
-      </div>
+      <Tabs variant="pill" className="record-view-tabs" label="Views" value={vid} onChange={onPick} tabs={views.map(v => ({ id: v.id, label: v.name }))} tabClass="record-view-tab" />
       {/* Star pins the view under Favorites in the sidebar (25 Oct 2026, after Clarify's starred lists). */}
       {onPin && <button className="icon-button record-view-inline-button" aria-pressed={!!pinned} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${cur?.name || 'view'} ${pinned ? 'from' : 'to'} the sidebar`} title={pinned ? 'Unpin from sidebar' : 'Pin to sidebar'} onClick={onPin}><Icon name="star" fill={!!pinned} /></button>}
       {dirty && <button className="btn ghost lg" onClick={vid === 'all' ? onSaveAs : onSave}>Save view</button>}
@@ -480,7 +478,7 @@ export function HistoryButton({ object, row, f, onRestore, autoOpen }) {
     return () => { document.removeEventListener('mousedown', off); window.removeEventListener('keydown', k) }
   }, [open])
   const live = historyOf(state, object, row.Id).filter(h => h.field === f.key && h.from != null && h.from !== '')
-    .map(h => ({ id: h.id, value: h.from, by: h.edited ? 'You, editing Raya\'s suggestion' : h.source?.kind === 'undo' ? 'You, undoing Raya\'s change' : h.by === 'raya' ? 'Raya, approved by you' : 'You', at: h.at, quote: h.source?.quote, source: h.source ? sourceLine(h.source) : 'Edited in Raya' }))
+    .map(h => ({ id: h.id, value: h.from, by: h.edited ? 'You, editing Raya\'s suggestion' : h.source?.kind === 'undo' ? 'You, undoing Raya\'s change' : h.by === 'raya' ? 'Raya, approved by ' + (h.approvedBy && h.approvedBy !== state.user?.Id ? userName(h.approvedBy) : 'you') : 'You', at: h.at, quote: h.source?.quote, source: h.source ? sourceLine(h.source) : 'Edited in Raya' }))
   const seeded = olderValues(object, row).filter(x => x.field === f.key).map((x, i) => ({ id: 'old' + i, ...x }))
   const list = [...live, ...seeded].filter(x => x.value !== getPath(row, f.key))
   return (

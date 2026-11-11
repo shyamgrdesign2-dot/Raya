@@ -14,6 +14,8 @@ export const errs = []
 export const launch = () => puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-first-run', '--disable-features=RenderDocument,BackForwardCache'] })
 export async function page(b, w, h = 900) {
   const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 })
+  // Light unless a suite asks for dark (10 Nov 2026): the app follows the system appearance, and a dark Mac must not change results.
+  await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }])
   p.on('console', m => { if (m.type() === 'error') errs.push(w + ' ' + p.url() + ' ' + m.text()) })
   p.on('pageerror', e => errs.push(w + ' ' + p.url() + ' ' + String(e)))
   // A renderer crash (26 Oct 2026): name the page, so a later "detached frame" points at its cause.
@@ -22,7 +24,7 @@ export async function page(b, w, h = 900) {
   p.on('framenavigated', f => { if (f === p.mainFrame() && !f.url().startsWith(BASE.replace(/\/$/, '')) && f.url() !== 'about:blank') console.log(`LEFT APP ${w} -> ${f.url().slice(0, 160)}`) })
   // Hermetic (26 Oct 2026): requests to other hosts (Google Fonts, logo CDNs) get an empty answer instead of the network. A dropping
   // network made fonts fail to load (console errors) and aborted page loads mid-flight (detached frames), failing suites at random routes.
-  // The app's own files still load from BASE; Work Sans falls back to the system sans in tests, which no check measures.
+  // The app's own files still load from BASE; Plus Jakarta Sans falls back to the system sans in tests, which no check measures.
   const own = new URL(BASE).origin
   await p.setRequestInterception(true)
   p.on('request', r => { const u = r.url(); if (u.startsWith(own) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); r.respond({ status: 200, contentType: /\.css|css2/.test(u) ? 'text/css' : 'text/plain', body: '' }) })
@@ -48,9 +50,13 @@ export async function loadSrc(rel) {
 }
 export const put = (p, f) => p.evaluate((k, src) => { const s = JSON.parse(localStorage.getItem(k)); const out = new Function('s', src)(s) || s; localStorage.setItem(k, JSON.stringify(out)) }, K, f)
 export const clickText = (p, sel, re) => p.evaluate((sel, re) => { const el = [...document.querySelectorAll(sel)].find(x => new RegExp(re).test(x.textContent.trim())); if (!el) return false; el.click(); return true }, sel, re)
-export async function fresh(p, route = '/home') { await go(p, '/home', 100); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear() }); await go(p, route, 900) }
-// A new account through Start free with Google: stage 'new', Starter plan.
-export async function newUser(p) { await fresh(p, '/signin'); await clickText(p, '.auth-button', 'Continue with Google'); await wt(1200) }
+// raya_no_starters (10 Nov 2026): the Artifacts page makes starter artifacts on a first visit. Suites start from an empty page, so
+// fresh() switches that off; tests/artifacts-starters.test.mjs removes the key to test it.
+export async function fresh(p, route = '/home') { await go(p, '/home', 100); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('raya_no_starters', '1') }); await go(p, route, 900) }
+// A new account through Start free with Google: stage 'new', Starter plan. Home opens on the onboarding (11 Nov 2026, pages/Build.jsx);
+// the suites that use this test what comes after it, so it is skipped here. tests/build.test.mjs covers the onboarding on Home.
+export async function newUser(p, { onboarding = false } = {}) { await fresh(p, '/signin'); await clickText(p, '.auth-button', 'Continue with Google'); await wt(1200)
+  if (!onboarding) { await p.evaluate(() => [...document.querySelectorAll('main button')].find(x => /^Skip for now$/.test(x.textContent))?.click()); await wt(500) } }
 export function suite(name) {
   const res = []
   const ok = (n, c, info = '') => { res.push({ n, c: !!c, info }); console.log((c ? 'PASS ' : 'FAIL ') + n + (info && !c ? '  ' + info : '')) }
@@ -59,7 +65,7 @@ export function suite(name) {
 }
 // Every hash route the suites visit (sweep, a11y).
 export const ROUTES = ['/home', '/brief', '/review', '/review?tab=saved', '/review?tab=approved', '/review?tab=skipped', '/review?tab=team',
-  '/agents', '/agents/explore', '/agents/jobs', '/agents/runs', '/agents/new/outbound', '/agents/new/outbound?kind=inbound', '/agents/new/custom',
+  '/agents', '/agents/explore', '/agents/jobs', '/agents/runs', '/agents/new/outbound', '/agents/new/outbound?kind=inbound',
   '/agents/explore?a=renewals', '/agents/explore?a=outbound', '/agents/explore?a=crm-hygiene', '/team/new', '/team/isha', '/team/sachin', '/team/vad', '/team/arjun',
   '/chats', '/team-thread/new', '/chat', '/accounts', '/accounts/001RAYA00000001YDA', '/contacts', '/sequences', '/sequences/seq_0000000000RAYASEED00000001', '/opportunities', '/opportunities?o=006RAYA00000001YDA', '/opportunities/006RAYA00000001YDA', '/knowledge',
   // 18 Oct 2026 (Rox video study): Sequences tabs, Plays, access trace. Knowledge base tabs (Docs, Memory, Made by Raya).
@@ -74,5 +80,5 @@ export const ROUTES = ['/home', '/brief', '/review', '/review?tab=saved', '/revi
   '/meetings', '/meetings/m1', '/meetings/m3', '/skills', '/skills/deal-review', '/skills/new', '/automations', '/automations/new', '/automations/a1',
   '/import', '/import?object=deal',
   // 25 Oct 2026: Clarify modules (docs/clarify-ux-by-roadmap.md): Events, Signals.
-  '/events', '/events/ev-chicago', '/events/ev-chicago?tab=invites', '/events/ev-chicago?tab=draft', '/events/ev-austin', '/signals',
+  '/artifacts', '/connectors', '/events', '/events/ev-chicago', '/events/ev-chicago?tab=invites', '/events/ev-chicago?tab=draft', '/events/ev-austin', '/signals',
   ...['data-model', 'data-model?object=deal', 'capture', 'developers', 'trash'].map(x => '/settings/' + x)]

@@ -2,7 +2,7 @@
    the row. Spacing on the 4px grid. Tokens only. */
 .plan-grid { grid-template-columns: repeat(auto-fit, minmax(var(--s-58), 1fr)); gap: var(--s-4); align-items: stretch }
 .plan-tile { display: flex; flex-direction: column; gap: 0; padding: var(--s-5); border-radius: var(--radius-12) }
-.plan-tile.popular { box-shadow: 0 0 0 1px var(--text-default) }
+.plan-tile.popular { border-color: var(--text-default) }
 .plan-head { min-height: var(--s-6); margin-bottom: var(--s-2) }
 .plan-who { min-height: var(--s-10); margin: 0 0 var(--s-4); font-size: var(--fs-small); line-height: var(--lh-body) }
 .plan-pricebox { display: flex; flex-direction: column; gap: var(--s-1); min-height: var(--s-20); margin-bottom: var(--s-4) }
@@ -32,7 +32,7 @@
 .info-hint { position: relative; display: inline-flex; align-items: center }
 .info-hint-btn { width: var(--s-8); height: var(--s-8); display: inline-grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); cursor: pointer; --icon-size: var(--icon-sm) }
 .info-hint-btn:hover, .info-hint-btn:focus-visible { color: var(--text-default) }
-.info-hint-text { position: absolute; z-index: 5; left: 0; top: calc(100% + var(--s-1)); width: var(--s-60); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-default); box-shadow: var(--shadow-pop); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-regular); white-space: normal; text-align: left; opacity: 0; pointer-events: none; transition: opacity 120ms }
+.info-hint-text { position: absolute; z-index: 5; left: 0; top: calc(100% + var(--s-1)); width: var(--s-60); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--bg-surface); color: var(--text-secondary); border: 1px solid transparent; box-shadow: var(--shadow-pop); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-regular); white-space: normal; text-align: left; opacity: 0; pointer-events: none; transition: opacity 120ms }
 .info-hint:hover .info-hint-text, .info-hint:focus-within .info-hint-text, .info-hint.open .info-hint-text { opacity: 1 }
 .plan-list li .info-hint { margin-left: auto }
 .info-hint-btn .icon-glyph { color: var(--text-muted) }

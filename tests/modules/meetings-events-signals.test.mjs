@@ -182,7 +182,9 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await click(p, '.modal-foot button', 'Match to the CRM', 300)
     const pv = await p.evaluate(() => ({ step: document.querySelector('.events-import-steps li.now')?.innerText.trim(), n: document.querySelectorAll('.events-match-list li').length, add: [...document.querySelectorAll('.modal-foot button')].map(b => b.innerText.trim()).join('|') }))
     ok(`${W} preview lists both mapped rows`, pv.step === '3. Match' && pv.n === 2 && /Add 2 leads/.test(pv.add), JSON.stringify(pv))
+    // 10 Nov 2026: a modal with input asks before Escape discards it (Apple HIG modality). Escape, then Discard.
     await p.keyboard.press('Escape'); await wt(300)
+    await p.evaluate(() => [...document.querySelectorAll('.modal-discard .btn')].find(b => b.textContent.trim() === 'Discard')?.click()); await wt(300)
     const s2 = await st(p)
     ok(`${W} cancel at preview leaves no leads and no saved columns`, !(await modalOpen(p)) && (((s2.boothLeads || {})['ev-chicago']?.length || 0) === leads0) && JSON.stringify(s2.scannerMaps || {}) === maps0, JSON.stringify({ leads: (s2.boothLeads || {})['ev-chicago']?.length, maps: s2.scannerMaps }))
     // Sample export, all the way.

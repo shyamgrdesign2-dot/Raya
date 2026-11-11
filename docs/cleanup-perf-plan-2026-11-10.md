@@ -2,7 +2,11 @@
 
 10 Nov 2026. Mothi: "drop all dead css, js, jquery, unused any files including images, packages and remove from codebase, everything has to be oops modular and class should have very specific definitions. optimize further for load time, lcp, etc. to make it buttery smooth like spotify frontend".
 
-Nothing in this plan is done yet. It is the audit and the order of work.
+Status: step 0 and step 1 done (10 Nov 2026). Steps 2 to 4 not started.
+
+## Correction to the audit below
+
+The audit said 109 CSS rules were dead. That was wrong. Those classes are built in code from a prefix and a value (`'avatar-tone-' + n`, `' step-status-' + st`), and the audit script only caught prefixes that open a string. With that fixed, 1 rule and 9 class names were dead before step 1.
 
 ## What the audit measured
 
@@ -67,6 +71,21 @@ Commit the current work first. This plan deletes and moves a lot of files, and t
 - The old ImportContacts modal, after pointing its 2 callers at the Import page.
 
 Done when code-hygiene passes and every suite passes.
+
+**Done, 10 Nov 2026.** Restore point: commit 6865a26.
+
+- Deleted: 3 Geist font files, off.json, cashfree.png (no connector uses it), Opportunities.jsx (704 lines), Records.jsx (181), ImportContacts.jsx (78).
+- Moved first, so nothing was lost. The old deal page held more than the 3 features named above. All now live on the deal page or the Deals list:
+  - Log a call, email, note or task: the deal's Activity.
+  - Stage approvals: an Approvals tab, and the rule now runs on every stage move (board, Stage cell, Stage property). Before, only the old page applied it.
+  - Contact roles and risk flags with Write back to CRM: Overview sections.
+  - Started by and Raya's read: top of Overview.
+  - Found in email: a line on the Deals list.
+- Setup's Import button opens the Import page. #/opportunities and #/contacts still redirect.
+- Dead code left by the old pages: 9 exports, 1 duplicate field-history popover, 4 import helpers, 1 old loss-reason list.
+- CSS: 9 dead class names before, then 57 more that only the old pages used. Removed from every selector; rules left with no selector deleted.
+- Not ported: the owner filter and close-deal dialog (list filters and the stage gate cover them), and the KPI strip (open pipeline, weighted, commit, closed won, at risk). The KPI strip has no home now. Open: does Deals need it?
+- New suite: tests/deal-work.test.mjs, 18 checks.
 
 ### Step 2: make the first click fast
 

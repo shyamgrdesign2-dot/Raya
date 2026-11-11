@@ -83,7 +83,8 @@ async function sweep(p, w, kind) {
       const pill = await p.$('.ask-pill button')
       const shown = pill && await pill.evaluate(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' })
       if (pill && !shown) console.log(`NOTE ${where}: Ask pill in the DOM but not visible; opened the chat through state`)
-      if (shown) await pill.click(); else await put(p, "s.sideChat = 'new'").then(() => go(p, r, 500))
+      // 10 Nov 2026: the pill's button is the mic (dictation). Enter in the empty pill opens the panel.
+      if (shown) { await p.focus('.ask-pill input'); await p.keyboard.press('Enter') } else await put(p, "s.sideChat = 'new'").then(() => go(p, r, 500))
     }
     const opened = await until(p, () => !!document.querySelector('aside.side-chat'))
     await wt(250) // the panel's width transition, if any
@@ -173,25 +174,27 @@ await run('complete-undo', async () => {
 })
 
 await run('overdue-counts', async () => {
+  // 10 Nov 2026, simplified Home: no summary line or card footer. The Tasks count, the red dates and the Tasks page agree with the data.
   await fresh(p, '/today')
   const today = await localYmd()
-  const late = openTasksOf(await st(p)).filter(t => t.ActivityDate && t.ActivityDate < today).length
-  const ui = await p.evaluate(() => ({ hello: document.querySelector('.your-day-hello')?.textContent || '', foot: [...document.querySelectorAll('.your-day-foot')].map(x => x.textContent).join('|'), lateRows: document.querySelectorAll('[aria-label="Tasks"] .your-day-due.late').length }))
-  const helloN = +(ui.hello.match(/(\d+) overdue/) || [])[1] || 0, footN = +(ui.foot.match(/See all (\d+) overdue/) || [])[1] || 0
+  const open = openTasksOf(await st(p)), late = open.filter(t => t.ActivityDate && t.ActivityDate < today).length
+  const ui = () => p.evaluate(() => ({ count: +(document.querySelector('#yd-tasks .section-label-count')?.textContent || 0), lateRows: document.querySelectorAll('[aria-label="Tasks"] .list-card-value.late').length }))
+  const u1 = await ui()
   await go(p, '/today?tab=tasks', 600)
   const grp = await p.evaluate(() => +(document.querySelector('section[aria-label="Overdue"] .up-next-count')?.textContent || 0))
-  ok('Overdue: greeting, card footer, red dates and the Tasks tab group agree with the data', late > 0 && helloN === late && footN === late && grp === late && ui.lateRows === Math.min(late, 5),
-    JSON.stringify({ late, helloN, footN, grp, lateRows: ui.lateRows }))
-  // Add 1 overdue task: every count moves by 1.
+  ok('Overdue: Tasks count, red dates and the Tasks page group agree with the data', late > 0 && u1.count === open.length && grp === late && u1.lateRows === Math.min(late, 5),
+    JSON.stringify({ open: open.length, late, grp, ...u1 }))
+  // Add 1 overdue task: the Tasks count moves by 1.
   await put(p, `const o = s.opps.find(x => !x.IsClosed); o.activity = [{ Id: '00T_test_late', TaskSubtype: 'Task', Subject: 'Test overdue', ActivityDate: '2026-01-02', Status: 'Not Started', IsClosed: false, WhatId: o.Id }, ...(o.activity || [])]`)
   await go(p, '/today', 600)
-  const hello2 = await p.evaluate(() => document.querySelector('.your-day-hello')?.textContent || '')
-  ok('Overdue: 1 more overdue task raises the greeting count by 1', new RegExp(`${late + 1} overdue`).test(hello2), hello2)
+  const u2 = await ui()
+  ok('Overdue: 1 more overdue task raises the Tasks count by 1 and shows first, in red', u2.count === open.length + 1 && await p.evaluate(() => /Test overdue/.test(document.querySelector('[aria-label="Tasks"] .list-card-row')?.innerText || '')), JSON.stringify(u2))
 })
 
 await run('record-toggle', async () => {
   await fresh(p, '/today')
-  const start = await p.evaluate(() => { const d = new Date(); if (d.getHours() >= 23) return null; d.setHours(23, 0, 0, 0); return d.toISOString() })
+  // The next meeting is the 1 open row (10 Nov 2026). Seed one in 5 minutes so it is next.
+  const start = await p.evaluate(() => { const d = new Date(Date.now() + 5 * 60e3); if (d.getHours() >= 23) return null; return d.toISOString() })
   if (!start) { ok('Record toggle: skipped, too late in the day to seed an upcoming meeting', true); return }
   await put(p, `s.bookings = [...(s.bookings || []), { Id: '00U_test_meet', Subject: 'Test pricing sync', StartDateTime: '${start}', DurationInMinutes: 30 }]`)
   await go(p, '/today', 600)
@@ -234,7 +237,8 @@ async function counts() {
     const d = document.querySelector(ap)
     const head = d ? +((d.querySelector('.approvals-drawer-head p')?.textContent.match(/^(\d+) waiting/) || [])[1] || 0) : null
     const tab = d ? +([...d.querySelectorAll('[role="tab"]')].find(x => /Needs you/.test(x.textContent))?.textContent.replace(/\D/g, '') || 0) : null
-    const card = +((document.querySelector('.your-day-approve')?.textContent.match(/^(\d+)/) || [])[1] || 0)
+    // Home's approvals quick action (10 Nov 2026, simplified Home): "Review N changes".
+    const card = +(([...document.querySelectorAll('.home-chips .starter')].map(x => x.textContent).join(' ').match(/Review (\d+) change/) || [])[1] || 0)
     const nav = document.querySelector('.nav-notify')?.getAttribute('aria-label') || ''
     return { head, tab, card, nav: +((nav.match(/(\d+) new/) || [])[1] || 0), rows: d ? d.querySelectorAll('li.approval-feed-row').length : null }
   }, AP)
@@ -257,7 +261,7 @@ await run('approvals', async () => {
   const d1 = await counts()
   ok('Approve: drawer head, tab and sidebar drop by 1', d1.head === d0.head - 1 && d1.tab === d0.head - 1 && d1.nav === d0.nav - 1, JSON.stringify({ d0, d1 }))
   // Double-click Approve: only 1 item decided.
-  await p.evaluate(ap => { const b = [...document.querySelectorAll(ap + ' button.btn.primary')].find(x => x.textContent.trim() === 'Approve'); b.setAttribute('data-t', 'dbl'); b.scrollIntoView({ block: 'center' }) }, AP)
+  await p.evaluate(ap => { const b = [...document.querySelectorAll(ap + ' li button.btn')].find(x => x.textContent.trim() === 'Approve'); b.setAttribute('data-t', 'dbl'); b.scrollIntoView({ block: 'center' }) }, AP)
   await p.click('[data-t="dbl"]', { clickCount: 2 })
   await wt(400)
   const d2 = await counts()
@@ -364,7 +368,7 @@ await run('empty-queue', async () => {
   ok('Empty queue: drawer reads "You are all caught up", count 0', c.head === 0 && c.rows === 0 && /You are all caught up/.test(body), JSON.stringify(c) + ' ' + body.slice(0, 120))
   await closeDrawer()
   const t = await counts()
-  ok('Empty queue: Today has no approvals card', t.card === 0 && !(await p.$('.your-day-approve')))
+  ok('Empty queue: Home has no Review quick action', t.card === 0)
   await go(p, '/today', 700)
   const P = pendingOf(await st(p))
   ok('Empty queue survives reload', (await counts()).card === 0 && P.sug + P.rev + P.dr === 0, JSON.stringify(P))

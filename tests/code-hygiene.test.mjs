@@ -65,4 +65,29 @@ for (const f of walk(src, /\.css$/)) postcss.parse(read(f)).walkRules(r => {
   for (const sel of r.selectors) for (const m of sel.replace(/:(not|is|where|has)\([^()]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) if (!tokens.has(m[1]) && !prefixes.some(p => m[1].startsWith(p))) deadCss.add(`${path.basename(f)} .${m[1]}`)
 })
 ok('every styled class is used in the JS', !deadCss.size, [...deadCss].slice(0, 20).join('\n'))
+
+// 4. Text styles (10 Nov 2026, Mothi: "no text style without following the text styleguide"). docs/design-system.md section 2:
+//    12/16 at 400 or 500, 14/20 at 400, 500 or 600, 16/24 at 400 or 600, 20/28 at 600. Every rule names its size, line height, weight,
+//    family and tracking by token; a rule that sets a size sets the matching line height. Exceptions, as in the guide: initials in
+//    avatars, logo tiles, icon glyphs, font-size 0 (a label hidden in the mini sidebar), and line tabs (12/16 capitals at 600).
+const SCALE = { 12: [16, [400, 600]], 14: [20, [400, 500, 600]], 16: [24, [400, 600]], 20: [28, [600]] }
+const rootTokens = {}; postcss.parse(read(path.join(src, 'styles.css'))).walkDecls(/^--/, d => { if (d.parent.selector === ':root') rootTokens[d.prop] ??= d.value })
+const px = v => { for (let i = 0; i < 4 && v; i++) { const m = /^var\((--[\w-]+)\)$/.exec(v); if (!m) break; v = rootTokens[m[1]] } return /^-?[\d.]+rem$/.test(v || '') ? parseFloat(v) * 16 : /^-?[\d.]+(px)?$/.test(v || '') ? parseFloat(v) : null } // rem (10 Nov 2026): type tokens follow the browser's font size; 1rem = 16px
+const byToken = v => /^(var\(--[\w-]+\)|inherit|normal|0)$/.test(v), exempt = /avatar|logo-tile|icon-glyph|tabs-line/
+const offType = []
+for (const f of walk(src, /\.css$/)) { if (/generated/.test(f)) continue
+  postcss.parse(read(f)).walkRules(r => {
+    if (r.parent?.type === 'atrule' && /font-face|keyframes/.test(r.parent.name) || exempt.test(r.selector)) return
+    const get = p => { let v; r.each(d => { if (d.type === 'decl' && d.prop === p) v = d.value.replace(/\s*!important/, '') }); return v }
+    const at = `${rel(f)}:${r.source.start.line} ${r.selector.slice(0, 60)}`, fs = get('font-size'), lh = get('line-height'), fw = get('font-weight')
+    for (const p of ['font-size', 'line-height', 'font-weight', 'font-family', 'letter-spacing']) { const v = get(p); if (v && !byToken(v)) offType.push(`${at}: ${p} ${v} is not a token`) }
+    const short = get('font'); if (short && short !== 'inherit' && !/^var\(--fw-\w+\) var\(--fs-\w+\)\/var\(--lh-\w+\) var\(--font(-mono)?\)$/.test(short)) offType.push(`${at}: font ${short}`)
+    if (!fs || fs === '0' || fs === 'inherit') return
+    const size = px(fs), s = SCALE[size]
+    if (!s) return offType.push(`${at}: ${fs} is off the scale`)
+    if (!lh) return offType.push(`${at}: ${size}px with no line height`)
+    if (px(lh) !== s[0]) offType.push(`${at}: ${size}/${px(lh) ?? lh}, wants ${size}/${s[0]}`)
+    if (fw && px(fw) && !s[1].includes(px(fw))) offType.push(`${at}: ${size}px at ${px(fw)}`)
+  }) }
+ok('text styles follow the type scale, by token', !offType.length, offType.slice(0, 30).join('\n'))
 await done()

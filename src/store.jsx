@@ -5,7 +5,7 @@ import { summarize } from './uploads'
 import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react'
 import {
   ACCOUNTS, AGENT_IDS, CLOSE_IN, CLOSED_LOST, CLOSED_WON, CONTACTS, CURRENT_USER_ID, DEFAULT_TOOLS, EMAIL_MESSAGES, LEADS, MEETINGS,
-  OPPORTUNITIES, OPP_MOVES, OTHER_CONTACTS, OUTBOUND_PLAN, OUTBOUND_RUN, OUTBOUND_STEPS, PITCH, SCHEMA_VERSION, SEED_CONN, SEED_DRAFTS,
+  OTHER_CONTACTS, OUTBOUND_PLAN, OUTBOUND_RUN, OUTBOUND_STEPS, PITCH, SCHEMA_VERSION, SEED_CONN, SEED_DRAFTS,
   SEED_ENROLLMENTS, SEED_IDS, SEED_LEAD_SOURCE, SEED_NEXT_STEP, SEED_REVIEW_ITEMS, SEED_RISKS, SEED_RUN_IDS, SEED_VERSION, SEQUENCES, SEQUENCE_IDS, SHARED_OWNER_ID,
   SIGNALS, TUNING_SETTINGS, USERS, inDays, seedOpps,
 } from './data'
@@ -14,10 +14,11 @@ import {
   activityId, changedField, newChange, newContactRole, newId, openStageOf, outboundRuns, personByEmail, personById, pickId, recipientOf, runById, sequenceOf, stageFlags, tempId, typeOf,
   ulid, whoName, withRole, withStepIds,
 } from './model'
-import { SESSION_GAP_MS, daysAgo, fmtClock, fmtDate, fmtShortDay, fmtTime, hoursAgo, hoursBefore, isToday, lastDelivery, lastWeekly, noonOf, now, ymd } from './time'
+import { SESSION_GAP_MS, daysAgo, fmtClock, fmtDate, fmtShortDay, fmtTime, hoursAgo, hoursBefore, isToday, lastDelivery, noonOf, now, ymd } from './time'
 import { appFor, briefUnlocked, briefUnread, has, holdsNeed, missingNeeds, needWord, needsOf, peerOf } from './connect'
 import { APPROVAL_EVENTS, current } from './metrics'
-import { accountIn, agentOutput, batchDrafts, jobFor, jobResult, matchJob, money, sourceLabel, titleFor, tuningSummary } from './jobs'
+import { accountIn, agentOutput, batchDrafts, jobFor, jobResult, matchJob, money, runStatus, sourceLabel, titleFor, tuningSummary } from './jobs'
+import { RECIPES, makePage, matchArtifact } from './artifacts'
 import { sendCheck } from './deliverability'
 import { enrollSent, stepDraftDone, taskDone, tick as cadenceTick, DAY, emailOf } from './cadence'
 import { check as mailguardCheck, health as mailguardHealth, toCheck, verifyOf } from './mailguard'
@@ -35,11 +36,12 @@ import { chatTriageDrafts, draftFor, inboxThreads, isSendWord, isTriageAsk, tria
 import { INSIGHT_LEAD, answerDoc, appsByName, insightAsk, isDocAsk, isFindTime, isRemindBefore, parseBook, parseCommand, personIn, slotWords } from './assist'
 import { TEAMMATE, jobName, jobsOf, nameOf, teamPath, teammateIdFor, withTeammateIds } from './teammates'
 import { teamReply } from './teamChat'
-import { dueFires, workflowOutput } from './workflow'
+import { importJobs, isStepJob } from './data/automations'
 import { freshBilling, loadBilling, outOfCredits, spend, topUp, upgrade, billingOf } from './billing'
 import { RUN_COST } from './data'
 // Salesforce Admin console (Proposed): roles, access, write rules, kill switch, Team queue and audit log (admin.js).
 import { freshAdmin, loadAdmin, withAdmin } from './admin'
+import { specV, withSpec } from './record'
 // Team threads (Proposed): several teammates in 1 thread hand work to each other (handoff.js). Only what leaves Raya waits for approval.
 import { advance, answer as threadAnswer, newThread, nextRound, threadById, threadsOf } from './handoff'
 // Journeys (Proposed, 19 Oct 2026, docs/adr-journeys.md): 1 run per account, moved by rules whenever a signal lands (journey.js).
@@ -57,8 +59,6 @@ import { allowed as channelAllows } from './channels'
 import { DEFAULT_STEPS as JOURNEY_STEPS, ensurePlays, hasRhythm, newJourney, afterEnroll as journeyAfterEnroll, endRun as journeyEnd, journeyById, openRun as journeyOpenRun, seedJourneys, seedRuns as seedJourneyRuns, startRuns, taskDone as journeyTaskDone, tick as journeyTick } from './journey'
 import { currencyOf, setCurrency } from './locale'
 
-// seedOpps lives in data.js so jobs can read sample deals without importing the store.
-export { seedOpps }
 
 /* One persisted blob under STORAGE_KEY (model.js), shaped by DATA_MODEL.md (schemaVersion 2). Server lists in the live product,
    local state here. A blob an older build saved under LEGACY_KEYS.state is migrated once by migrate() (below) in load(). */
@@ -84,11 +84,8 @@ const NY_TUNING = { settings: TUNING_SETTINGS.map(z => z.id === 'meet' ? { ...z,
 const SEED_AGENTS = [
   { id: AGENT_IDS.ny, seed: 'a-ny', needs: ['email'], kind: 'outbound', ownerId: ME, visibility: 'private', name: 'NY AI Startup CTOs', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s1, sendMode: 'followups', clean: 2, seeded: true, createdAt: daysAgo(30), tuning: NY_TUNING, counts: { prospects: 48, sent: 112, replies: 9, meetings: 3 }, brief: { target: 'CTOs and co-founder CTOs of AI startups in New York', goal: 'Book a 30 minute discovery call', positioning: 'Clean pipeline data so your AI acts on the right leads' } },
   { id: AGENT_IDS.inbound, seed: 'a-inbound', needs: ['email'], kind: 'inbound', ownerId: SHARED_OWNER_ID, visibility: 'shared', name: 'Demo request responder', status: 'running', autopilot: true, sequenceId: SEQUENCE_IDS.s3, seeded: true, createdAt: daysAgo(33), counts: { prospects: 131, sent: 131, replies: 64, meetings: 22 }, brief: { target: 'Every inbound demo request', goal: 'Qualify and book within 5 minutes', positioning: 'Speed to lead' } },
-  // Names, "On Home" badges and Active status captured from the Agents > Custom screenshot.
-  { id: AGENT_IDS.org, seed: 'a-org', needs: ['crm'], kind: 'custom', name: 'Update Org Chart', status: 'running', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 8:00', createdAt: daysAgo(41), prompt: 'Every Monday, update the org chart for my top companies from new hires and role changes.', counts: { runs: 6 }, tools: DEFAULT_TOOLS },
-  { id: AGENT_IDS.rsvp, seed: 'a-rsvp', needs: [], kind: 'custom', name: 'CRO Summit RSVP Form Intake', status: 'running', ownerId: ME, visibility: 'private', schedule: 'When a form is submitted', createdAt: daysAgo(38), prompt: 'When someone RSVPs to the CRO Summit, match them to a company and alert the owner.', counts: { runs: 41 }, tools: DEFAULT_TOOLS },
-  { id: AGENT_IDS.deal, seed: 'a-deal', needs: ['crm'], kind: 'custom', name: 'Deal Update', status: 'running', ownerId: ME, visibility: 'private', onHome: true, schedule: 'Every day at 7:00', createdAt: daysAgo(35), prompt: 'Every morning, summarize what changed on my open deals.', counts: { runs: 23 }, tools: DEFAULT_TOOLS },
-  { id: AGENT_IDS.upsell, seed: 'a-upsell', needs: ['crm'], kind: 'custom', name: 'Upsell Opportunity Demo Report', status: 'running', ownerId: SHARED_OWNER_ID, visibility: 'shared', onHome: true, schedule: 'Every Friday at 16:00', createdAt: daysAgo(31), prompt: 'Every Friday, find customers with upsell potential and generate an HTML interactive report.', counts: { runs: 4 }, tools: DEFAULT_TOOLS },
+  // Names, "On Home" badges and Active status captured from the Agents > Custom screenshot. The 4 step-built jobs (Update Org Chart,
+  // CRO Summit RSVP Form Intake, Deal Update, Upsell Deal Demo Report) are automations now: data/automations.js JOB_SEEDS (10 Nov 2026).
   { id: AGENT_IDS.forecast, seed: 'a-forecast', needs: ['crm', 'chat'], templateId: 'forecast', kind: 'custom', name: 'Weekly Forecast', status: 'paused', ownerId: ME, visibility: 'private', schedule: 'Every Monday at 9:00', createdAt: daysAgo(42), prompt: 'Every Monday at 9am, generate a weekly sales forecast and send it via Slack.', counts: { runs: 5 }, tools: DEFAULT_TOOLS },
 ]
 // Google Workspace covers mail and calendar in 1 sign-in, so once it connects, the single-scope Gmail and Google Calendar rows fold
@@ -96,20 +93,8 @@ const SEED_AGENTS = [
 export const COVERED_BY = { 'Google Workspace': ['Gmail', 'Google Calendar'] }
 function foldCovered(conn, app) { for (const x of COVERED_BY[app] || []) delete conn[x] }
 const isSeedAgent = id => SEED_AGENTS.some(x => x.id === id)
-// Seeded run output for the 2 agents pinned to Home (Demo): job runs in state.runs. The other seeded agents have no recorded output.
-// Deal Update names the same seeded changes as the morning brief (OPP_MOVES). Upsell counts the seed deals named upsell.
-// Each seeded run sits at the latest past time of its own schedule: Deal Update at the latest 7:00, Upsell at the latest Friday 16:00.
-function upsellHeadline() {
-  const ups = OPPORTUNITIES.filter(o => /upsell/i.test(o.Name)).sort((x, y) => y.Amount - x.Amount), top = ups[0]
-  if (!top) return 'Report ready: no open upsell deals.'
-  return ups.length === 1 ? `Report ready: 1 open upsell deal, ${top.Name}, ${money(top.Amount)}.`
-    : `Report ready: ${ups.length} open upsell deals worth ${money(ups.reduce((t, o) => t + o.Amount, 0))}. Largest: ${top.Name}.`
-}
-// createdAt is startedAt. ownerId: the agent's owner.
-const seedRuns = () => [
-  { id: SEED_RUN_IDS.deal, kind: 'job', status: 'done', agentId: AGENT_IDS.deal, ownerId: ME, startedAt: lastDelivery('7:00'), output: { headline: `${OPP_MOVES.length} changes on open deals: ${OPP_MOVES.map(m => m.short).join(', ')}.` }, seeded: true },
-  { id: SEED_RUN_IDS.upsell, kind: 'job', status: 'done', agentId: AGENT_IDS.upsell, ownerId: SHARED_OWNER_ID, startedAt: lastWeekly(5, '16:00'), output: { headline: upsellHeadline() }, seeded: true },
-].map(r => ({ ...r, createdAt: r.startedAt }))
+// Seeded job runs. The 2 that had one (Deal Update, Upsell) are automations now, with their runs in data/automations.js (10 Nov 2026).
+const seedRuns = () => []
 // Every seeded job carries its teammate (teammates.js ROLE_OWNER, kind and keyword rules).
 const seedAgents = () => withTeammateIds(SEED_AGENTS.map(a => ({ ...a, thread: [] })))
 
@@ -686,6 +671,10 @@ function load() {
     n = { ...n, user: { ...fresh.user, ...(s.user || {}), raya: { ...fresh.user.raya, ...(s.user?.raya || {}) } }, memory: { items: {}, sources: {}, ...(s.memory || {}) } }
     // Jobs saved before teammates existed get their owner (teammates.js teammateIdFor). team (teammate chats) defaults to {}.
     n = { ...n, agents: withTeammateIds(n.agents), team: n.team && typeof n.team === 'object' ? n.team : {} }
+    // Step-built jobs are automations (10 Nov 2026, IA step 2). They move to the automations store once, kept raw in a backup key
+    // first (data/automations.js importJobs), and leave the agents list with their job runs.
+    const stepJobs = (n.agents || []).filter(isStepJob)
+    if (stepJobs.length) { importJobs(stepJobs); const gone = new Set(stepJobs.map(a => a.id)); n = { ...n, agents: n.agents.filter(a => !gone.has(a?.id)), runs: (n.runs || []).filter(r => !(r?.kind === 'job' && gone.has(r.agentId))) } }
     // Team threads (Proposed): a blob saved before them loads with none. A thread that was playing resumes from its saved step.
     n = { ...n, threads: Array.isArray(s.threads) ? s.threads.filter(t => t && t.id && Array.isArray(t.messages)) : [] }
     // Billing and support (Proposed): a blob saved before them loads with the defaults (plan starter, 100 credits, no history, auto top-up off).
@@ -802,7 +791,7 @@ function core(s, a) {
       const { drafts: handed, ...out } = a.output || {}
       const held = new Set((s.drafts || []).filter(d => d.status === 'pending' && d.agentId === x.id).map(d => d.whoId))
       const newDrafts = (handed || []).filter(d => !held.has(d.whoId)).map(d => clean({ ...d, id: newId('drf'), createdAt: at, ownerId: s.user.Id, origin: 'agent', agentId: x.id, status: 'pending', runId: undefined }))
-      const r = clean({ id: a.runId || newId('run'), createdAt: at, ownerId: x.ownerId || s.user.Id, kind: 'job', status: 'done', agentId: x.id, startedAt: at, output: out, sample: a.output?.sample || undefined })
+      const r = clean({ id: a.runId || newId('run'), createdAt: at, ownerId: x.ownerId || s.user.Id, kind: 'job', status: 'done', agentId: x.id, specV: specV(x), startedAt: at, output: out, sample: a.output?.sample || undefined })
       const mine = (s.runs || []).filter(z => z.kind === 'job' && z.agentId === x.id).sort((p, q) => Date.parse(q.startedAt) - Date.parse(p.startedAt))
       const drop = new Set(mine.slice(RUN_LOG_CAP - 1).map(z => z.id))
       const n0 = mapAgent({ ...s, drafts: [...newDrafts, ...(s.drafts || [])], runs: [r, ...(s.runs || []).filter(z => !drop.has(z.id))] }, x.id, g => ({ ...g, counts: bump(g.counts, 'runs', 1) }))
@@ -810,9 +799,8 @@ function core(s, a) {
       const n = { ...n0, billing: spend(billingOf(n0), { teammateId: teammateIdFor(x), agentId: x.id }) }
       return ev(n, first ? 'agent_first_output' : 'agent_run', { agent: x.id, template: x.templateId })
     }
-    case 'agentUpdate': return mapAgent(s, a.id, x => ({ ...x, ...a.patch }))
-    // { id, eventId }: a calendar trigger fired (or skipped) for that meeting, so it never fires twice for it (workflow.js dueFires).
-    case 'workflowFired': return mapAgent(s, a.id, x => x.workflow ? { ...x, workflow: { ...x.workflow, fired: { ...(x.workflow.fired || {}), [a.eventId]: now() } } } : x)
+    // A change to what the agent was told (prompt, rules, tools, tuning) is a new version (record.js). Pause, rename and Home are not.
+    case 'agentUpdate': return mapAgent(s, a.id, x => withSpec(x, { ...x, ...a.patch }, s.user?.Id, now()))
     // Agent chat (Proposed): 1 line in the agent's own thread, { role: 'user' | 'agent', text, ... }. Never in state.chats.
     case 'agentSay': return mapAgent(s, a.id, x => ({ ...x, thread: [...(x.thread || []), { id: newId('msg'), createdAt: now(), ...masked(a.message) }].slice(-THREAD_CAP) }))
     // Its job runs go with it. Outbound runs stay with their chats.
@@ -1110,7 +1098,7 @@ function core(s, a) {
       if (x.object === 'deal' && x.field === 'StageName' && !a.gated && stageGate(crmRecord(s, 'deal', x.recordId) || {}, v)) return ev(s, 'stage_gate_required', { field: x.field, stage: v })
       // 9 Nov 2026 (happy-flow test): keep the value it replaced, so Undo puts it back in 1 click; an edited value is credited to you.
       const prevValue = crmGet(crmRecord(s, x.object, x.recordId) || {}, x.field) ?? null
-      const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: v, by: 'raya', edited: v !== x.value, source: { ...x.source, quote: x.quote } })
+      const n = core(s, { type: 'crmEdit', object: x.object, id: x.recordId, field: x.field, value: v, by: 'raya', edited: v !== x.value, source: { ...x.source, quote: x.quote }, approvedBy: s.user?.Id || null, suggestionId: x.id, decisionId: x.decisionId })
       return ev(crmDecide(n, x.id, 'applied', { appliedValue: v, edited: v !== x.value, prevValue }), 'crm_suggestion_approved', { field: x.field, edited: v !== x.value })
     }
     /* crmUndo { id } (9 Nov 2026): undo an approved change. The field goes back to the value it replaced, logged as yours. The suggestion
@@ -1133,7 +1121,7 @@ function core(s, a) {
       // The same change already waiting (a loop's next run, a skill run twice): keep the 1 in Approvals, add nothing.
       if (crmOf(s).suggestions.some(u => u.status === 'pending' && u.object === a.object && u.recordId === a.recordId && u.field === a.field && String(u.value) === String(a.value))) return s
       const c = crmOf(s), x = { id: 'sug_' + Math.random().toString(36).slice(2, 10), object: a.object, recordId: a.recordId, field: a.field, value: a.value,
-        quote: a.quote || '', source: a.source || null, why: a.why || '', ...(a.origin ? { origin: a.origin } : {}), status: 'pending', at: new Date().toISOString() }
+        quote: a.quote || '', source: a.source || null, why: a.why || '', ...(a.origin ? { origin: a.origin } : {}), ...(a.decisionId ? { decisionId: a.decisionId } : {}), status: 'pending', at: new Date().toISOString() }
       const rest = c.suggestions.map(u => u.status === 'pending' && u.object === a.object && u.recordId === a.recordId && u.field === a.field ? { ...u, status: 'replaced', decidedAt: x.at } : u)
       return ev({ ...s, crm: { ...c, suggestions: [x, ...rest] } }, 'crm_suggestion_added', { field: a.field, origin: a.origin || 'unknown' })
     }
@@ -1152,7 +1140,20 @@ function core(s, a) {
       const t = now()
       return { ...s, opps: s.opps.map(o => o.Id !== a.id ? o : { ...o, activity: o.activity.map(x => x.Id !== a.task ? x : x.IsClosed ? clean({ ...x, Status: 'Not Started', IsClosed: false, CompletedDateTime: undefined }) : { ...x, Status: 'Completed', IsClosed: true, CompletedDateTime: t }) }) }
     }
-    case 'chatMessage': return mapChat(s, a.chatId, c => ({ ...c, messages: [...c.messages, { id: newId('msg'), createdAt: now(), ...masked(a.message) }] }))
+    // After Stop (chatStop), a reply that was already on its way is dropped for 4s. The person's next line lifts the guard.
+    case 'chatMessage': return mapChat(s, a.chatId, c => a.message.role !== 'user' && c.stopUntil && Date.now() < c.stopUntil ? c
+      : ({ ...c, stopUntil: a.message.role === 'user' ? undefined : c.stopUntil, messages: [...c.messages, { id: newId('msg'), createdAt: now(), ...masked(a.message) }] }))
+    // Stop (10 Nov 2026, Mothi: "use stop icon when raya agent is running"). The composer's Send turns into Stop while Raya is thinking
+    // or a job runs in this chat. Stop ends the wait, marks every running job stopped where it is (same as the run card's Stop), and
+    // says so in 1 line.
+    case 'chatStop': {
+      const c0 = s.chats.find(c => c.id === a.id); if (!c0) return s
+      const at = new Date().toISOString(), wasPending = !!c0.pending
+      const n = mapChat(s, a.id, c => ({ ...c, pending: false, stopUntil: wasPending ? Date.now() + 4000 : c.stopUntil,
+        messages: [...c.messages.map(m => m.jobId && !m.stoppedAt && runStatus(m).state === 'running' ? { ...m, stoppedAt: at } : m),
+          ...(wasPending ? [{ id: newId('msg'), createdAt: now(), role: 'assistant', demo: true, text: 'Stopped. I did nothing more.' }] : [])] }))
+      return ev(n, 'chat_stopped', { chat: a.id, pending: wasPending })
+    }
     // /clear (Proposed): the chat stays, its lines go. A run still working in it keeps its record in state.runs.
     case 'chatClear': return ev(mapChat(s, a.id, c => ({ ...c, messages: [], pending: false })), 'chat_cleared', { chat: a.id })
     // /clear in a teammate chat: the typed lines and replies go (teammate and job threads). Run outputs stay: they are the jobs' records.
@@ -1187,6 +1188,16 @@ function core(s, a) {
       // A later sequence step (cadence.js): sending it moves the person on to the next step.
       if (d.origin === 'step') n = stepDraftDone(n, { ...d, sentAt: at }, 'sent')
       return ev(n, 'draft_approved', { edited: !!a.edited, agent, draft: a.id })
+    }
+    // Undo send (10 Nov 2026, Apple HIG: a send gets a way back). Within 15s of sending, a sent draft goes back to pending. Not for
+    // a sequence step: sending one has already moved the person to the next step.
+    case 'draftUnsend': {
+      const d = s.drafts.find(x => x.id === a.id)
+      if (!d || d.status !== 'sent' || d.origin === 'step' || Date.now() - new Date(d.sentAt).getTime() > 15000) return s
+      const agent = d.origin === 'agent' ? d.agentId : undefined
+      let n = { ...s, drafts: s.drafts.map(x => x.id === a.id ? { ...x, status: 'pending', sentAt: undefined } : x) }
+      if (agent) n = mapAgent(n, agent, g => ({ ...g, counts: bump(g.counts, 'sent', -1), clean: Math.max(0, (g.clean || 0) - (d.edited ? 0 : 1)) }))
+      return ev(n, 'draft_unsent', { draft: a.id })
     }
     case 'draftSkip': {
       const d = s.drafts.find(x => x.id === a.id), t = now()
@@ -1413,7 +1424,8 @@ function core(s, a) {
 
 // Replies that are not jobs. Kept from the captured prospecting and custom agent flows.
 const OUTBOUND_REPLY = text => ({ text: 'Outbound Prospector can take this on as an outbound job. Here is who it will target.', thought: true, card: { kind: 'outbound', ...OUTBOUND_PLAN, prompt: text } })
-const AGENT_REPLY = text => ({ text: 'This works as a custom job for your team. I will ask a few clarifying questions, then you can preview and test it.', thought: true, link: { label: 'Set up this job', to: '/agents/new/custom?p=' + encodeURIComponent(text) } })
+// 10 Nov 2026 (IA step 2): fixed steps on a trigger are an automation, so chat hands the words to New automation.
+const AGENT_REPLY = text => ({ text: 'This works as an automation: a trigger, then steps you check and test before it goes live.', thought: true, link: { label: 'Set up this automation', to: '/automations/new?p=' + encodeURIComponent(text) } })
 const PICK = 'Which company? Pick one from the sample data.'
 
 const Ctx = createContext(null)
@@ -1453,8 +1465,13 @@ export function StoreProvider({ children }) {
   // text can be a function of state, worded on each render, so a toast that names a teammate follows a rename while it is up.
   const [toast, setToast] = useState(null)
   const tRef = useRef()
-  const notify = (text, action) => { setToast({ text, action: action || null }); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), action ? 5000 : 2000) }
-  const dismissToast = () => { clearTimeout(tRef.current); setToast(null) }
+  // 10 Nov 2026 (Apple HIG, accessibility: avoid UI that vanishes on a timer): pointer or focus on the toast pauses it; leaving
+  // restarts the full time. holdToast(true | false) is wired on the toast in App.jsx.
+  const tLeft = useRef(0)
+  const arm = ms => { clearTimeout(tRef.current); tLeft.current = ms; tRef.current = setTimeout(() => setToast(null), ms) }
+  const notify = (text, action) => { setToast({ text, action: action || null }); arm(action ? 5000 : 2000) }
+  const holdToast = on => { if (on) clearTimeout(tRef.current); else if (tLeft.current) arm(tLeft.current) }
+  const dismissToast = () => { clearTimeout(tRef.current); tLeft.current = 0; setToast(null) }
 
   // Chat routed to jobs (Proposed). After 1100 ms the reply is a job run, a question, a connect ask or the list of jobs.
   // forced: a match picked from a suggestion chip ({ job, whatId? }), used instead of matchJob(text).
@@ -1473,6 +1490,21 @@ export function StoreProvider({ children }) {
       dispatch({ type: 'chatPending', chatId: id, pending: false })
       dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, text: 'Ask only is on, so I changed nothing. Switch the mode to Agent and send it again to have me do this.' } })
     }, 700)
+    // A page from a conversation (10 Nov 2026, src/artifacts.js): the reply carries the artifact, private to the asker. Never in Ask only.
+    else if (!forced && opts.mode !== 'ask' && matchArtifact(text)) later(() => {
+      const st = getState(), hit = matchArtifact(text)
+      // Nothing to read yet (10 Nov 2026, UAT): no empty page, and no claim to have read an app that is not connected. Ask for the app.
+      const gone = missingNeeds(st, RECIPES[hit.recipe].needs)
+      if (gone.length) {
+        dispatch({ type: 'chatPending', chatId: id, pending: false })
+        dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, kind: 'connect', need: gone[0], text: `I need ${needWord(gone[0])} to write this page. Connect it and I will make it.`, retry: { label: 'Make the page', text } } })
+        return
+      }
+      const aid = newId('art'), art = makePage(st, hit.recipe, hit.args, { chatId: id, prompt: text })
+      dispatch({ type: 'set', key: 'published', value: { ...(st.published || {}), [aid]: art } })
+      dispatch({ type: 'chatPending', chatId: id, pending: false })
+      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, artifactId: aid, text: `I made "${art.title}" as an interactive dashboard. I read ${art.connectors.map(c => c.app).join(' and ')}. Only you can open it until you share it.` } })
+    }, 900)
     else if (!forced && isReminderAsk(text)) remind(id, text)
     else if (!forced && opts.mode !== 'ask' && eventInAsk(text, eventsOf(getState()))) eventInvites(id, text)
     else if (!forced && opts.mode !== 'ask' && parseLoopAsk(text)) loopFromChat(id, text)
@@ -1999,8 +2031,8 @@ export function StoreProvider({ children }) {
       delete pendingRef.current[id]; setAgentPending(p => { const n = { ...p }; delete n[id]; return n })
       const s = getState(), a = s.agents.find(x => x.id === id)
       if (!a) return
-      // A calendar job's Run now briefs you on the next meeting (workflow.js). Others read the job's template or seed output.
-      const output = workflowOutput(a, s) || agentOutput(a, s)
+      // A job reads its template's output (jobs.js agentOutput).
+      const output = agentOutput(a, s)
       dispatch({ type: 'agentRun', id, output })
       notify(s => `${nameOf(s, TEAMMATE[teammateIdFor(a)])} ran ${jobName(a)}. ${firstSentence(output.headline)}`)
     }, AGENT_RUN_MS)
@@ -2147,34 +2179,8 @@ export function StoreProvider({ children }) {
     return () => clearInterval(t)
   }, [])
 
-  /* Calendar trigger (Proposed, 18 Oct 2026, Rox lzdEAqML-u8 @ 0:06: 'Before/after a meeting', then 'Stop if false'). A live job with a
-     Before/after a meeting trigger fires on its own when a seed meeting enters its window: on load, every 15s while the app is open,
-     and right after Live turns on (fireTriggers). A false Stop if false gate skips the run with 1 line in the job's thread and costs
-     nothing. A pass files the brief as a job run (the job's thread) and toasts. Each meeting fires once per job. Simulated: the seed
-     calendar, read in this browser. At 0 credits nothing fires, and the meeting stays due. */
-  const fireTriggers = () => {
-    const s = getState()
-    if (!s.session) return
-    for (const f of dueFires(s)) {
-      const a = s.agents.find(x => x.id === f.agentId), tid = teammateIdFor(a)
-      if (!f.pass) {
-        dispatch({ type: 'workflowFired', id: a.id, eventId: f.row.id })
-        dispatch({ type: 'agentSay', id: a.id, message: { role: 'agent', demo: true, text: f.why + ' Simulated trigger.' } })
-        continue
-      }
-      if (outOfCredits(getState())) return
-      const runId = newId('run')
-      dispatch({ type: 'workflowFired', id: a.id, eventId: f.row.id })
-      dispatch({ type: 'agentRun', id: a.id, output: f.output, runId })
-      track('trigger_fired', { agent: a.id, event: f.row.id, trigger: 'meeting' })
-      notify(st => `${nameOf(st, TEAMMATE[tid])} ran ${jobName(a)} before ${f.row.title}. Simulated trigger.`, { label: 'Open', onClick: () => go(teamPath(tid) + '?job=' + a.id + '&run=' + runId) })
-    }
-  }
-  useEffect(() => {
-    const first = setTimeout(fireTriggers, 1200)
-    const t = setInterval(fireTriggers, 15000)
-    return () => { clearTimeout(first); clearInterval(t) }
-  }, [])
+  // The calendar trigger for step-built jobs (workflow.js dueFires, 18 Oct 2026) left with the step builder on 10 Nov 2026: those jobs
+  // are automations now, and an automation's meeting trigger lives in data/automations.js.
 
   // Sign in and out (Proposed). An invite starts a new account; a plain sign-in brings this browser's account back.
   // A plain sign-in lands on the page the last sign-out left (returnTo). An invite starts on Home.
@@ -2256,7 +2262,7 @@ export function StoreProvider({ children }) {
     }
   }, [])
 
-  return <Ctx.Provider value={{ state, dispatch, getState, route, go, notify, toast, send, runLoop, setLoop, newId, tempId, track, connectReq, openConnect, closeConnect, runJob, runOutbound, approveOutbound, removeFromBatch, skipBatch, restoreBatch, enrollIn, addToPlay, showRun, keep, agentPending, runAgent, fireTriggers, agentAsk, agentTyping, teammateAsk, wouldAct, teamTyping, pickJob, startThread, loopIn, answerThread, resumeThread, startTemplate, connectThen, reset, later, signIn, signOut, inviteOpen, setInviteOpen, dismissToast, command, confirmAsk, askFor, sendDrafts }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ state, dispatch, getState, route, go, notify, toast, send, runLoop, setLoop, newId, tempId, track, connectReq, openConnect, closeConnect, runJob, runOutbound, approveOutbound, removeFromBatch, skipBatch, restoreBatch, enrollIn, addToPlay, showRun, keep, agentPending, runAgent, agentAsk, agentTyping, teammateAsk, wouldAct, teamTyping, pickJob, startThread, loopIn, answerThread, resumeThread, startTemplate, connectThen, reset, later, signIn, signOut, inviteOpen, setInviteOpen, dismissToast, holdToast, command, confirmAsk, askFor, sendDrafts }}>{children}</Ctx.Provider>
 }
 
 // 'Open pipeline $9.1M across 7 deals.' from a longer headline, for the toast.

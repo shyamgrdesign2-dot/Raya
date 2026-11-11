@@ -7,7 +7,7 @@ html .toggle, html .toggle:hover, html .toggle.on, html .toggle.on:hover, html .
 html .toggle::before { content: none }
 html .toggle:hover { background: var(--text-disabled) }
 html .toggle.on, html .toggle.on:hover { background: var(--primary-solid) }
-html .toggle.on:hover { background: var(--green-600) }
+html .toggle.on:hover { background: var(--green-500) }
 html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--gray-200); cursor: not-allowed }
 .toggle i { position: absolute; top: var(--s-1); left: var(--s-1); width: var(--s-4); height: var(--s-4); border-radius: var(--radius-pill); background: var(--bg-surface); box-shadow: var(--shadow-1); transition: left .15s }
 .toggle.on i { left: var(--s-4) }
@@ -20,8 +20,8 @@ html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--gr
 .tabs-line .tab { height: var(--tab-line-h); padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--tab-line-fs); line-height: var(--tab-line-lh); --fw-b: var(--tab-line-fw); font-weight: var(--tab-line-fw); text-transform: var(--tab-line-case); color: var(--tab-line-text); border-bottom: var(--tab-line-underline-w) solid transparent; margin-bottom: calc(var(--line-1) * -1) }
 .tabs-line .tab:hover { background: none; color: var(--tab-line-text); border-bottom-color: var(--tab-line-underline-hover) }
 .tabs-line .tab.on, .tabs-line .tab[aria-selected="true"] { background: none; color: var(--tab-line-text-on); border-bottom-color: var(--tab-line-underline) }
-.tabs-line .tab :is(.tab-count, .tab-number), .tabs-line .tab.on :is(.tab-count, .tab-number), .tabs-line .tab[aria-selected="true"] :is(.tab-count, .tab-number) { font: inherit; color: inherit; background: none; padding: 0; margin: 0; min-width: 0; height: auto; border-radius: 0 }
-.tabs-line :is(.tab-count, .tab-number)::before { content: '•'; margin: 0 var(--tab-line-count-gap) }
+.tabs-line .tab .tab-count, .tabs-line .tab.on .tab-count, .tabs-line .tab[aria-selected="true"] .tab-count { font: inherit; color: inherit; background: none; padding: 0; margin: 0; min-width: 0; height: auto; border-radius: 0 }
+.tabs-line .tab-count::before { content: '•'; margin: 0 var(--tab-line-count-gap) }
 /* Icons in line tabs (object tabs): 16px, 8 from the label. */
 .tabs-line .tab > .icon-glyph { width: var(--icon-sm); height: var(--icon-sm); margin-right: var(--s-2) }
 
@@ -30,7 +30,7 @@ html .toggle:disabled, html .toggle[aria-disabled="true"] { background: var(--gr
 .section-label { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-3) }
 .section-label-title { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-secondary); white-space: nowrap }
 .section-label-title .icon-glyph { color: var(--text-disabled) }
-.section-label-count { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.section-label-count { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-regular); color: var(--text-muted) }
 .section-label-rule { flex: 1 1 auto; min-width: var(--s-6); height: var(--line-1); background: var(--border-default) }
 
 /* Empty table body: <TableEmpty> (ui.jsx). Centred in the table under its header row. */
@@ -119,18 +119,13 @@ html input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { backg
 /* Field focus: every typing box (and an open dropdown) on click or Tab shows --field-focus-border and --field-focus-ring, never green.
    1 list for every box that holds a field; the older green rules in focus.css, system.css, devrev.css, crm.css, skills.css,
    automations.css and connections.css lose to this one (loaded last; !important where they used it). The composer keeps its lift. */
-html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible),
-html .crm-field-input:focus,
-html :is(.set-input, .crm-search, .side-find, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to, .osearch,
-  .workflow-compose, .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):focus-within,
-html .select-button.input:is([aria-expanded="true"], :focus-visible),
-html .select-button[aria-expanded="true"] {
+html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible), html .crm-field-input:focus, html :is(.set-input, .crm-search, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to,
+  .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):focus-within, html .select-button.input:is([aria-expanded="true"], :focus-visible), html .select-button[aria-expanded="true"] {
   border-color: var(--field-focus-border) !important; box-shadow: var(--field-focus-ring) !important; outline: none !important }
-html .composer:focus-within { box-shadow: var(--shadow-3) !important }
 html .command-palette-input:focus-within { box-shadow: inset 0 calc(var(--line-2) * -1) 0 var(--field-focus-border) }
 /* A field inside a box draws nothing of its own on focus (the box shows it). */
-html :is(.set-input, .crm-search, .side-find, .search, .select-button, .ask-pill, .composer, .explore-describe, .message-to, .osearch,
-  .workflow-compose, .build-top, .command-palette-input, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask)
+html :is(.set-input, .crm-search, .search, .select-button, .ask-pill, .composer, .explore-describe, .message-to,
+  .build-top, .command-palette-input, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask)
   :is(input, textarea, select):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
 /* A table cell being edited is a field: neutral like the rest. Moving between cells with the keyboard keeps the --border-focus ring. */
 html .record-table td:focus-within:has(.crm-field-input, input, textarea, .select-button) { outline-color: var(--field-focus-border) }
@@ -185,7 +180,7 @@ html :is(.task-add, .explore-search) :is(input, textarea):is(:focus, :focus-visi
 .chat-gone .icon-glyph { color: var(--text-disabled) }
 /* Prompt boxes (8 Nov 2026, Mothi: "promptbox border 1px instead of 2px everywhere"): 1px border, and any lift is --shadow-lift, which
    has no ring. --shadow-3 carries a 1px ring for borderless menus; on a bordered box it doubled the edge to 2px. */
-html :is(.composer, .ask-pill, .build-top, .skill-ask, .automation-compose, .workflow-compose, .outbound-prompt, .explore-search, .task-add) { border-width: var(--line-1) }
+html :is(.composer, .ask-pill, .build-top, .skill-ask, .automation-compose, .explore-search, .task-add) { border-width: var(--line-1) }
 html :is(.chat .composer, .side-chat .composer, .ask-pill) { box-shadow: var(--shadow-lift) !important }
 html .composer:focus-within { box-shadow: var(--field-focus-ring), var(--shadow-lift) !important; transition: none } /* the ring shows at once, not after a fade */
 
@@ -213,3 +208,6 @@ html .composer:focus-within { box-shadow: var(--field-focus-ring), var(--shadow-
 .record-page-trashed span { flex: 1 }
 .convert-summary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
 .convert-summary li { display: flex; align-items: center; gap: var(--s-2) }
+/* Stop in the composer (10 Nov 2026): Send's slot while Raya works. Ink fill, so it reads as a different act from the green Send. */
+html .composer .send.stop, html .send.stop { background: var(--text-default); color: var(--bg-surface) }
+html .send.stop:hover { background: var(--text-secondary) }

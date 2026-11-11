@@ -1,37 +1,24 @@
 /* Today as "Your day" (pages/Today.jsx, 25 Oct 2026, after Clarify's Home). 1 reading column of cards. Colours live in theme.css. */
-.your-day-hello { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-5); font-size: var(--fs-lead); line-height: var(--lh-lead) }
-.your-day-card { border-radius: var(--radius-12); margin: 0 0 var(--s-4); overflow: hidden }
-.your-day-card-head { display: flex; align-items: center; gap: var(--s-2); height: var(--s-12); padding: 0 var(--s-2) 0 var(--s-3); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold) }
-.your-day-card-link { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-8); padding: 0 var(--s-2) 0 0; border-radius: var(--radius-12); font-weight: var(--fw-semibold) }
-.your-day-tile { width: var(--s-6); height: var(--s-6); border-radius: var(--radius-12); display: grid; place-items: center; --icon-size: 16px }
-.your-day-card-body { margin: 0 var(--s-1) var(--s-1); border-radius: var(--radius-12) }
 .your-day-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--s-11); padding: 0 var(--s-3); text-align: left }
 .your-day-row + .your-day-row { border-top: 1px solid var(--border-default) }
 .your-day-row.live { box-shadow: inset 0 2px 0 var(--live-edge) }
-.your-day-time { width: var(--s-34); flex: none; font-size: var(--fs-small); line-height: var(--lh-body) }
 .your-day-title { min-width: 0; flex: 1; text-align: left; font-weight: var(--fw-medium); min-height: var(--s-8) }
-.your-day-deal .your-day-title { flex: 0 1 auto }
 .your-day-meta { max-width: var(--s-45); font-size: var(--fs-small); line-height: var(--lh-body) }
 .your-day-due { flex: none; font-size: var(--fs-small); line-height: var(--lh-body) }
-.your-day-amount { flex: none; font-size: var(--fs-body) }
-.your-day-record { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; font-size: var(--fs-small) }
+.your-day-record { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; font-size: var(--fs-small); line-height: var(--lh-small) }
 .your-day-check { flex: none; margin: 0 }
-.your-day-empty { margin: 0; padding: var(--s-3); font-size: var(--fs-body) }
-.your-day-foot { display: flex; align-items: center; justify-content: center; gap: var(--s-1); width: 100%; height: var(--s-10); font-size: var(--fs-small); border-top: 1px solid var(--border-default) }
-.your-day-approve { min-height: var(--s-12); padding: 0 var(--s-3) }
 .your-day-addtask { display: flex; gap: var(--s-2); padding: var(--s-3); flex-wrap: wrap }
 .your-day-addtask .input { min-width: 0; width: auto; flex: 1 1 var(--s-40) }
 .your-day-addtask .input:first-child { flex-basis: 100% }
 @media (max-width: 900px) {
-  .your-day-time { width: auto }
   .your-day-meta { display: none }
 }
 
 /* Your day on Home (9 Nov 2026): with the day below it, the ask box starts near the top instead of the middle of the screen. */
 .grok:has(.your-day-home) .home-hero { padding-top: var(--s-12) }
-.your-day-home { width: 100%; max-width: var(--w-read); margin: 0 auto; padding: 0 0 var(--s-20) }
-.your-day-rank { flex: none; width: var(--s-5); color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: center }
-.your-day-priority { align-items: flex-start }
+.your-day-home { width: 100%; max-width: var(--w-read); margin: 0 auto; padding: 0 0 var(--s-20); display: flex; flex-direction: column; gap: var(--s-8) }
+.your-day-actions { display: inline-flex; align-items: center; gap: var(--s-1); flex: none }
+.your-day-sec .your-day-addtask { padding: 0 0 var(--s-3) }
 
 /* Morning brief as a document (9 Nov 2026, pages/Brief.jsx): a reading column, 1 summary line, empty parts as 1 line. */
 html .page-body .brief-col { max-width: var(--w-read); width: 100%; margin: 0 } /* a document reads at 720px; left-aligned under the title */
@@ -43,3 +30,9 @@ html .page-body .brief-col { max-width: var(--w-read); width: 100%; margin: 0 } 
 .brief-meeting-facts { display: flex; flex-direction: column; gap: var(--s-1); margin: var(--s-2) 0 }
 .brief-meeting-facts p { margin: 0 }
 .chip.brief-back { margin-left: var(--s-2); color: var(--warning-text); border-color: var(--warning-border) }
+
+/* Home's last chat, 1 quiet line above the ask box (10 Nov 2026, after Attio). */
+.home-recent { display: flex; align-items: center; gap: var(--s-2); max-width: 100%; min-height: var(--s-8); margin: 0 0 var(--s-1); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); --icon-size: var(--icon-sm) }
+.home-recent-kind { flex: none }
+.home-recent-kind::after { content: "·"; margin-left: var(--s-2) }
+.home-recent .truncate { color: var(--text-default) }

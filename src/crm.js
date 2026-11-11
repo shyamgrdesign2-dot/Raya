@@ -13,6 +13,7 @@
 import { ACCOUNTS, CONTACTS, USERS, STAGES, CLOSED_WON, CLOSED_LOST, CLOSE_IN, ACCOUNT_IDS as A, CONTACT_IDS as C, SEED_IDS, LEAD_SOURCES } from './data'
 import { fmtMoney } from './locale'
 import { extraFields } from './schema'
+import { filterVisible } from './access'
 
 const O = SEED_IDS.opp
 const OWNERS = USERS.map(u => ({ value: u.Id, label: u.Name }))
@@ -161,8 +162,12 @@ const LEADS = [
   { Id: 'ld_05', Name: 'Oskar Brandt', Company: 'Veldt Analytics', Title: 'Founder', Email: 'oskar@veldt.ai', Status: 'Unqualified', LeadSource: 'Web', OwnerId: USERS[1].Id },
   { Id: 'ld_06', Name: 'Nadia Haddad', Company: 'Acme Corp', Title: 'Director of Procurement', Email: 'nadia.h@acme.com', Status: 'Contacted', LeadSource: 'Partner', OwnerId: USERS[2].Id },
 ].map(l => ({ ...l, raya: {} }))
+/* Record privacy (11 Nov 2026, RBAC test finding 3): the deals this person may see (access.js). Every CRM list, record page and
+   automation run reads deals through here, so a private deal is not in a list, opens as not found, and cannot be run on.
+   With nobody signed in there is no viewer to filter for, and the callers that pass a bare state get the list as it is. */
+const visibleDeals = s => s?.user?.Id ? filterVisible(s, s.opps || []) : s?.opps || []
 const base = (s, object) => object === 'lead' ? LEADS : object === 'company' ? ACCOUNTS.map(a => ({ ...a, raya: { ...(a.raya || {}), ...(SEED_EXTRA[a.Id] || {}) } }))
-  : object === 'person' ? CONTACTS.filter(c => c.AccountId) : object === 'deal' ? (s?.opps || []) : BASES[object] ? BASES[object](s) : (OBJECTS[object]?.seed || [])
+  : object === 'person' ? CONTACTS.filter(c => c.AccountId) : object === 'deal' ? visibleDeals(s) : BASES[object] ? BASES[object](s) : (OBJECTS[object]?.seed || [])
 // Records of 1 object with the user's edits laid over (deals carry their own edits). Newest edit wins.
 export function recordsOf(s, object) {
   const edits = crmOf(s).edits[object] || {}
@@ -218,11 +223,13 @@ export function withLog(s, { object, id, field = null, from = null, to = null, b
   return { ...s, crm: { ...c, history: [change, ...c.history] } }
 }
 // An edit to a company or person: lay the value over the seed and log a Change. Deals go through oppUpdate in store.jsx.
-export function withEdit(s, { object, id, field, value, by = 'you', source, edited }) {
+export function withEdit(s, { object, id, field, value, by = 'you', source, edited, approvedBy, suggestionId, decisionId }) {
   const c = crmOf(s), from = getPath(recordOf(s, object, id) || {}, field)
   if (from === value) return s
   const edits = object === 'deal' || object === 'event' ? c.edits : { ...c.edits, [object]: { ...(c.edits[object] || {}), [id]: { ...((c.edits[object] || {})[id] || {}), [field]: value } } }
-  const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: value, by, ...(edited ? { edited: true } : {}), ...(source ? { source } : {}), at: new Date().toISOString() }
+  const change = { id: 'chg_' + Math.random().toString(36).slice(2, 10), object, recordId: id, field, from: from ?? null, to: value, by, ...(edited ? { edited: true } : {}), ...(source ? { source } : {}),
+    // Trace (11 Nov 2026, findings 5, 6, 8): who approved Raya's change, the suggestion it came from, and the automation run's decision record.
+    ...(approvedBy ? { approvedBy } : {}), ...(suggestionId ? { suggestionId } : {}), ...(decisionId ? { decisionId } : {}), at: new Date().toISOString() }
   // An edit that already sets a pending suggestion's value resolves it, so Approvals never offers a change that does nothing.
   // A person's edit to a different value no longer skips the suggestion silently (23 Oct 2026, after Rox Tether's preconditions):
   // it stays pending, marked conflict, so Approvals says "You changed this after Raya read it" and Keep mine is the default.
@@ -233,15 +240,9 @@ export function withEdit(s, { object, id, field, value, by = 'you', source, edit
   return { ...s, crm: { ...c, edits, history: [change, ...c.history], suggestions } }
 }
 export const historyOf = (s, object, recordId) => crmOf(s).history.filter(h => h.object === object && h.recordId === recordId)
-export const decide = (s, id, status, extra = {}) => { const c = crmOf(s); return { ...s, crm: { ...c, suggestions: c.suggestions.map(x => x.id === id ? { ...x, status, decidedAt: new Date().toISOString(), ...extra } : x) } } }
+export const decide = (s, id, status, extra = {}) => { const c = crmOf(s); return { ...s, crm: { ...c, suggestions: c.suggestions.map(x => x.id === id ? { ...x, status, decidedAt: new Date().toISOString(), decidedBy: s.user?.Id || null, ...extra } : x) } } }
 
 /* ---------- Up next ---------- */
-// At risk (Lightfield's default automation, read 21 Oct 2026): an open deal closing within 30 days with no touch in 14.
-const touchedAt = o => (o.activity || []).map(x => x.CreatedDate || x.StartDateTime).filter(Boolean).sort().pop() || o.LastStageChangeDate || null
-export function atRisk(s) {
-  const soon = Date.now() + 30 * 864e5, stale = Date.now() - 14 * 864e5
-  return (s.opps || []).filter(o => !o.IsClosed && o.CloseDate && Date.parse(o.CloseDate) <= soon && (!touchedAt(o) || Date.parse(touchedAt(o)) < stale))
-}
 export const openTasks = s => (s.opps || []).flatMap(o => (o.activity || []).filter(x => x.Status === 'Not Started' && !x.IsClosed).map(t => ({ ...t, deal: o })))
   .sort((a, b) => (a.ActivityDate || '').localeCompare(b.ActivityDate || ''))
 

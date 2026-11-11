@@ -23,11 +23,11 @@
 .setup-guide-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-1) }
 .setup-guide-bar span { height: var(--s-2); border-radius: var(--radius-12); background: var(--gray-200) } .setup-guide-bar span.on { background: var(--primary-solid) }
 .setup-guide-next { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) var(--s-6); border-radius: var(--radius-12); background: var(--white); border: 1px solid var(--gray-200); box-shadow: var(--shadow-1) }
-.setup-guide-next-key { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--green-600); --icon-size: var(--icon-sm) }
+.setup-guide-next-key { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--green-600); --icon-size: var(--icon-sm) }
 .setup-guide-next h2 { margin: 0; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-semibold); color: var(--gray-900) }
 .setup-guide-next p { margin: 0 0 var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-700) }
 .setup-guide-sec-heading { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--gray-900) }
-.setup-guide-sec-count { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--gray-600) }
+.setup-guide-sec-count { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--gray-600) }
 .setup-guide-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--gray-200); border-radius: var(--radius-12); background: var(--gray-50) }
 .setup-guide-step { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-16); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--gray-100) }
 .setup-guide-step:first-child { border-top: 0 }
@@ -37,8 +37,11 @@
 .setup-guide-step.now { background: var(--gray-100) }
 .setup-guide-check { width: var(--s-5); height: var(--s-5); border-radius: var(--radius-pill); border: 1.5px solid var(--text-disabled); display: grid; place-items: center; --icon-size: var(--icon-xs); flex: none }
 .setup-guide-step.done .setup-guide-check { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--gray-50) }
-.setup-guide-tag { flex: none; height: var(--s-6); display: inline-flex; align-items: center; padding: 0 var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--gray-600); background: var(--gray-100) }
+.setup-guide-tag { flex: none; height: var(--s-6); display: inline-flex; align-items: center; padding: 0 var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--gray-600); background: var(--gray-100) }
 .setup-guide-tag.now { color: var(--green-600); background: var(--gray-200) }
 /* Progress ring (sidebar pill and anywhere else): green as it fills, never red. */
 .setup-guide-ring:not(.full) .setup-guide-ring-progress, .setup-guide-ring .setup-guide-ring-progress { stroke: var(--primary-solid) }
 .side-dark .setup-guide-ring-track { stroke: var(--gray-700) }
+/* 10 Nov 2026: steps done since the last visit, named once in the Up next card and tinted in the list. */
+.setup-guide-next .setup-guide-just { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--green-600); --icon-size: var(--icon-sm) }
+.setup-guide-step.just { background: var(--green-50) }

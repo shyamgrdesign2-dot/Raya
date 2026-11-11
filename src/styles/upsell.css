@@ -15,6 +15,6 @@ li.upsell-gap::before { background: var(--warning-text) }
 .upsell-objection b { font-weight: var(--fw-semibold) }
 .upsell-points { margin: 0; padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2) }
 .upsell-points li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere }
-.upsell-ask { margin: 0; padding: var(--s-2) var(--s-3); border-left: var(--line-3) solid var(--primary-text); background: var(--primary-bg-subtle); border-radius: 0 var(--radius-12) var(--radius-12) 0; font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }
-.upsell-review { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); margin: 0; --fw-b: 500 }
+.upsell-ask { margin: 0; padding: var(--s-2) var(--s-3); border-left: var(--line-1) solid var(--primary-text); background: var(--primary-bg-subtle); border-radius: 0 var(--radius-12) var(--radius-12) 0; font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }
+.upsell-review { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm); margin: 0; --fw-b: 600 }
 @media (max-width: 600px) { .upsell-phases { grid-template-columns: 1fr } }

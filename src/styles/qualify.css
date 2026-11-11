@@ -11,7 +11,7 @@
 .qualification-ask { margin: 0 }
 .qualification-action:empty { display: none }
 .qualification-action .link-button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--s-8); --icon-size: var(--icon-md) }
-.qualification-chip { font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 2px var(--s-3); border-radius: var(--radius-pill); white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); --fw-b: 500 }
+.qualification-chip { font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 2px var(--s-3); border-radius: var(--radius-pill); white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); --fw-b: 600 }
 .qualification-chip-conflict, .qualification-chip-suggested { background: var(--warning-bg-subtle); color: var(--warning-text) }
 .qualification-chip-backed, .qualification-chip-rep { background: var(--primary-bg); color: var(--primary-text) }
 .qualification-chip-auto { background: var(--primary-bg-subtle); color: var(--info-text) }
@@ -19,16 +19,14 @@
 .qualification-compare > div { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); min-width: 0 }
 .qualification-compare p { margin: var(--s-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default); overflow-wrap: anywhere; --fw-b: 600 }
 @media (max-width: 640px) { .qualification-compare { grid-template-columns: 1fr }  }
-.filter-row .qualification-hist { color: var(--text-muted); opacity: 0; transition: opacity .12s }
-.filter-row:hover .qualification-hist, .filter-row:focus-within .qualification-hist, .qualification-hist:focus-visible { opacity: 1 }
-@media (hover: none) { .filter-row .qualification-hist { opacity: 1 } }
+.qualification-hist:focus-visible { opacity: 1 }
 .qualification-hlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
 .qualification-hlist li { padding: var(--s-3) 0; border-bottom: 1px solid var(--border-default); display: flex; flex-direction: column; gap: var(--s-1) }
 .qualification-hlist li:last-child { border-bottom: 0 }
 .qualification-hlist p { margin: 0 }
 /* Autonomy dial rows in Write rules */
 .dial-row { flex-wrap: wrap }
-.dial-track { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 500 }
+.dial-track { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 600 }
 .dial-track.ready { color: var(--primary-text) }
 /* Deals found in email (21 Oct 2026, components/FoundInEmail.jsx) */
 .found-in-email-line { padding: var(--s-2) var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); --icon-size: var(--icon-md); font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }

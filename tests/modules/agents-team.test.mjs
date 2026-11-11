@@ -8,7 +8,7 @@ const b = await launch()
 const JOB = 'agt_0000000000RAYASEED00000007' // Weekly Forecast (seed)
 const SEQ = 'seq_0000000000RAYASEED00000001'
 const ROUTES = ['/agents', '/agents/explore', '/agents/explore?a=renewals', '/agents/explore?a=outbound', '/agents/explore?a=crm-hygiene',
-  '/agents/jobs', '/agents/runs', '/agents/skills', '/agents/new/outbound', '/agents/new/outbound?kind=inbound', '/agents/new/custom',
+  '/agents/jobs', '/agents/runs', '/agents/skills', '/agents/new/outbound', '/agents/new/outbound?kind=inbound',
   '/agents/a/' + JOB, '/agents/a/' + JOB + '/settings', '/skills/deal-review', '/skills/new', '/automations/new', '/automations/a1', '/journeys', '/plays/new',
   '/team/new', '/team/vad', '/team/arjun', '/team/isha', '/team/sachin', '/team-thread/new',
   '/sequences', '/sequences/' + SEQ, ...['tuning', 'people', 'settings', 'trigger'].map(t => '/sequences/' + SEQ + '?tab=' + t)]
@@ -133,16 +133,12 @@ await go(p, '/agents', 800)
 const mates = await p.evaluate(() => [...document.querySelectorAll('.mate-card h3')].map(x => x.textContent))
 ok('hire 2: Team tab lists each teammate once', mates.length === new Set(mates).size, mates.join('|'))
 
-// 2. Empty required fields are blocked.
+// 2. Empty required fields are blocked. The old step builder link (10 Nov 2026, IA step 2) opens New automation, where Draft it waits for words.
 await fresh(p, '/agents/new/custom')
 const a0 = (await st(p)).agents.length
-// The box starts with an example prompt: clear it first.
-const stage0 = () => p.evaluate(() => !!document.querySelector('textarea[aria-label="Describe the job"]'))
-await p.click('textarea[aria-label="Describe the job"]'); await p.$eval('textarea[aria-label="Describe the job"]', e => e.select()); await p.keyboard.press('Backspace')
-await p.click('[aria-label="Create job"]'); await wt(600)
-ok('empty: custom job with a cleared description stays on Describe and creates nothing', (await st(p)).agents.length === a0 && await stage0())
-await p.type('textarea[aria-label="Describe the job"]', '   '); await p.click('[aria-label="Create job"]'); await wt(600)
-ok('empty: spaces only is blocked too', (await st(p)).agents.length === a0 && await stage0())
+ok('empty: the old builder link opens New automation and adds nothing', (await hash()).startsWith('#/automations/new') && (await disabled(/^Draft it$/)) === true && (await st(p)).agents.length === a0, await hash())
+await typeIn('#automation-desc', '   ')
+ok('empty: spaces only is blocked too', (await disabled(/^Draft it$/)) === true && (await st(p)).agents.length === a0)
 await go(p, '/skills/new', 700)
 ok('empty: Draft skill is disabled with no words', (await disabled(/^Draft skill$/)) === true)
 await click(/^Write it yourself$/); await wt(400)
@@ -178,13 +174,12 @@ await menu('More', /^Delete skill$/)
 const dlg = await dialog()
 ok('delete: Delete skill asks before it deletes', dlg && (await skills()).some(x => x.id === sk?.id), `dialog ${dlg}, still saved ${(await skills()).some(x => x.id === sk?.id)}, now at ${await hash()}`)
 
-// Custom job wizard: describe, then leave at Clarify; nothing is half-made.
-await fresh(p, '/agents/new/custom')
+// The old builder link with a 500-char description: the words reach New automation, nothing is half-made.
+await fresh(p, '/agents/new/custom?p=' + encodeURIComponent(LONG))
 const c0 = (await st(p)).agents.length
-await typeIn('textarea[aria-label="Describe the job"]', LONG); await p.click('[aria-label="Create job"]'); await wt(1200)
-ok('cancel: a 500-char job description reaches the next step without sideways scroll', (await noSideways()) && (await st(p)).agents.length === c0)
+ok('cancel: a 500-char description reaches New automation without sideways scroll', (await noSideways()) && (await p.$eval('#automation-desc', e => e.value.length).catch(() => 0)) >= 400 && (await st(p)).agents.length === c0)
 await go(p, '/agents/jobs', 700)
-ok('cancel: leaving the job wizard mid-way leaves no job', (await st(p)).agents.length === c0)
+ok('cancel: leaving New automation mid-way leaves no job', (await st(p)).agents.length === c0)
 
 // Automations: describe, draft, then leave without opening; then open one, reload.
 await go(p, '/automations/new', 700)
@@ -217,8 +212,9 @@ ok('delete: Back keeps it', (await hash()) === '#/automations/a1' && !/not found
 await menu('Automation actions', /^Delete automation$/); await dialog()
 await click(/^Delete$/, '[role=dialog]'); await noDialog(); await wt(500)
 // Automations live in memory (data/automations.js), so check the list in the same page load.
-const gone = await hash(), listed = (await text()).includes('Follow-up draft after external meetings')
-ok('delete: confirming removes it from the jobs list', gone === '#/agents/jobs' && !listed, `${gone} listed ${listed}`)
+// 10 Nov 2026: Delete lands on Automations. Read its rows only: the Templates below keep a card of the same name.
+const gone = await hash(), listed = await p.evaluate(() => [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card .action-card-title')].some(x => x.textContent === 'Follow-up draft after external meetings'))
+ok('delete: confirming removes it from the automations list', gone === '#/automations' && !listed, `${gone} listed ${listed}`)
 
 // 4. Pause and resume persist across a reload (job and the Pause all kill switch).
 await fresh(p, '/agents/a/' + JOB + '/settings')
@@ -232,8 +228,8 @@ ok('pause: a paused job is still paused after reload, header offers Resume', (aw
 await hdr(/^Resume$/); await wt(400)
 await p.reload({ waitUntil: 'networkidle0' }); await wt(800)
 ok('pause: resumed job is still running after reload', (await jobSt()) === 'running')
-await go(p, '/agents/jobs', 800)
-const pa = await menu('Agents: more actions', /^Pause all automations/); await dialog()
+await go(p, '/automations', 800) // 10 Nov 2026: the kill switch lives on Automations
+const pa = await menu('More automation actions', /^Pause all automations/); await dialog()
 await click(/^Pause all$/, '[role=dialog]'); await noDialog()
 const banner = async () => /All automations are paused/.test(await text())
 const on1 = await banner()
@@ -241,8 +237,11 @@ await p.reload({ waitUntil: 'networkidle0' }); await wt(900)
 ok('kill switch: Pause all automations shows the banner', pa && on1)
 ok('kill switch: Pause all automations is still on after a reload', await banner())
 
-// 5. Teammate remove asks first; Cancel keeps the jobs.
-await fresh(p, '/team/isha')
+// 5. Teammate remove asks first; Cancel keeps the jobs. Renewals Manager gets a Library job first: the seed gave her 1 only through the
+//    Upsell report, an automation since 10 Nov 2026 (IA step 2).
+await fresh(p, '/home')
+await put(p, `s.agents.push({ id: 'agt_test_renewals', kind: 'custom', name: 'Renewals Manager', templateId: 'renewals', teammateId: 'isha', status: 'running', ownerId: s.agents[0].ownerId, visibility: 'private', schedule: 'Every Monday at 8:00', prompt: 'Prep every renewal', counts: { runs: 0 }, needs: [], thread: [] })`)
+await go(p, '/team/isha', 900)
 const isha = async () => (await st(p)).agents.filter(a => (a.teammateId || '') === 'isha' || a.templateId === 'renewals').length
 const i0 = await isha()
 const rm = await menu('Renewals Manager: more actions', /^Remove agent/)

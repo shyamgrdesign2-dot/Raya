@@ -86,11 +86,17 @@ export const NAV = [
   { id: 'pipeline', label: 'Deals', icon: 'handshake', core: true },
   // Events (25 Oct 2026, roadmap 1): events are Manuel's main channel, so they get a row of their own.
   { id: 'events', label: 'Events', icon: 'calendar', core: true },
-  // Signals (25 Oct 2026, roadmap 3, after Clarify's Signals page): job changes, hiring and funding at your accounts.
-  { id: 'signals', label: 'Signals', icon: 'bolt' },
+  // Signals left the sidebar on 10 Nov 2026: it is a tab of Automations (components/SectionTabs.jsx).
   { id: 'accounts', label: 'Companies', icon: 'building', core: true },
   { id: 'agents', label: 'Agents', icon: 'agents', core: true },
+  // Automations (10 Nov 2026, docs/ia-agents-automations-2026-11-10.md): what runs on its own by fixed steps. Agents decide; automations follow steps.
+  { id: 'automations', label: 'Automations', icon: 'flow', core: true },
   { id: 'knowledge', label: 'Knowledge', icon: 'bookOpen', core: true },
+  // Artifacts (10 Nov 2026, src/artifacts.js): what Raya made that you keep and share. Scorecards, published briefs and reports.
+  { id: 'artifacts', label: 'Artifacts', icon: 'artifact', core: true },
+  // Connectors (10 Nov 2026, Mothi: "move connectors to sidebar as separate tab"): every app Raya reads, signal sources included.
+  // 1 home. It was a Settings section, then a tab of the Agents Library; both now land here.
+  { id: 'connectors', label: 'Connectors', icon: 'connectors', core: true },
   { id: 'settings', label: 'Settings', icon: 'gear', group: 'you' },
 ]
 
@@ -337,7 +343,6 @@ export const NEED_LABEL = { nextStep: 'Next step', contact: 'At least 1 contact 
 // Role picker values. 'Champion' is not a default OpportunityContactRole.Role value: it stays Raya-only (OCR raya.role, RAYA_ONLY_ROLES).
 export const CONTACT_ROLES = ['Decision Maker', 'Economic Buyer', 'Champion', 'Influencer', 'Technical Buyer']
 export const RAYA_ONLY_ROLES = ['Champion']
-export const LOSS_REASONS = ['Price', 'Lost to competitor', 'No decision', 'Timing', 'Missing feature', 'Other']
 
 // Close dates: days from today. Relative to now. The offsets are the seed dates as seen on 13 Oct 2026.
 // store.jsx reanchor moves a seeded close date on every load, unless the user approved or edited it.
@@ -665,7 +670,8 @@ export const CONNECTOR_GROUPS = [
   { id: 'support', label: 'Support', needs: ['support'] },
   { id: 'engagement', label: 'Outreach tools', needs: ['engagement'] },
   { id: 'prospects', label: 'Prospect data', needs: ['prospects'] },
-  { id: 'signals', label: 'Signals', needs: ['signals'] },
+  // Signal sources (10 Nov 2026): the apps that feed job-change, hiring and funding signals. Connected here, like every other app.
+  { id: 'signals', label: 'Signal sources', needs: ['signals'] },
 ]
 export const connectorGroup = cat => CONNECTOR_GROUPS.find(t => t.id === cat || t.needs.includes(cat))
 // A group's apps in need order, each once: Email and calendar reads Google Workspace, Gmail, Outlook, Google Calendar.
@@ -786,12 +792,6 @@ export const SEED_REPLIES = [
   { whoId: L.elena, workdays: 2, at: '15:30', text: 'Happy to talk. {when} suits me.' },
 ]
 
-export const CLARIFY = [
-  { q: 'Where should the forecast go?', options: ['#sales-leadership in Slack', 'Email to me', 'Both'] },
-  { q: 'Which pipeline should it cover?', options: ['All deals', 'My team only', 'Enterprise segment'] },
-  { q: 'What should it compare against?', options: ['Last week', 'Last month', 'Quarter target'] },
-]
-
 // Tools captured from the agent Tools screenshot of the reference product (name + category path), product name shown as Raya.
 // need: the NEEDS key a tool reads or writes. An agent with that tool needs the app connected (Agents.jsx ToolsCard).
 export const TOOL_CATALOG = [
@@ -807,8 +807,7 @@ export const TOOL_CATALOG = [
 ]
 export const DEFAULT_TOOLS = ['query', 'catalog', 'insights', 'html']
 
-// Prompt captured from the agent-creation screenshot, with its 3 suggested templates.
-export const BUILD_PROMPT = 'Every Sunday, review my company list and identify companies with no recent outreach activity and no open deal, rank the top 5 and create an outreach sequence'
+// 3 suggested templates, captured from the agent-creation screenshot.
 export const BUILD_SUGGESTIONS = ['lookalike', 'netnew', 'prioritize']
 
 // Outbound prompt modal: placeholder, toggle and 3 suggestion cards captured from the screenshot.

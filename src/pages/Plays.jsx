@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { BlastConfirm, Empty, Modal, Tabs, Select, Meter } from '../components/ui'
+import { BlastConfirm, Empty, Modal, Select, Meter } from '../components/ui'
 import { PageHead } from '../components/PageHead'
 import { ACCOUNTS } from '../data'
 import { KNOWLEDGE } from '../data/autofill'
@@ -10,7 +10,7 @@ import { SAMPLE_STRATEGY, TEAMS, accountsFor, cellOf, cellText, contactsAt, expi
 import { newId } from '../model'
 import { fmtDate, now } from '../time'
 import '../styles/plays.css'
-import { NewSignalPlay, SignalPlayPage, SignalPlaysTab } from './SignalPlays'
+import { SignalPlayPage } from './SignalPlays'
 
 /* Plays (Proposed, 18 Oct 2026, after Rox Plays, GefvL2XtDEI). A leader turns a strategy into something reps can work.
    - New play (@ 0:30 to 1:35): name, the strategy in plain words, then Raya's suggested columns (@ 0:59) and filters (@ 1:06), each
@@ -34,24 +34,21 @@ const n = (k, w) => `${k} ${k === 1 ? w : w + 's'}`
 export function Plays({ id }) {
   if (id === 'new') return <NewPlay />
   // Signal plays (Proposed, 18 Oct 2026, pages/SignalPlays.jsx): a second tab, /plays?tab=signal, its builder and 1 play's page.
-  if (id === 'signal-new') return <NewSignalPlay />
   if (id && id.startsWith('spl_')) return <SignalPlayPage id={id} />
   if (id) return <PlayPage id={id} />
   return <PlayList />
 }
 
-// 2 tabs: the leader's shared plays, and signal plays (Proposed, 18 Oct 2026) that start from a buyer signal.
+// Shared plays only (10 Nov 2026): signal plays became automation templates (#/automations?templates=signals).
 function PlayList() {
-  const { go, route } = useStore()
+  const { go } = useStore()
   const { plays } = usePlays()
-  const signal = route.query.tab === 'signal'
   return (
     <>
-      <PageHead title="Plays" hero desc={signal ? 'Start from a buyer signal and run a chain of steps on each company.' : 'Turn a strategy into columns, filters and emails your reps can work.'}>
-        <button className="btn primary" onClick={() => go(signal ? '/plays/signal-new' : '/plays/new')}><Icon name="plus" />{signal ? 'New signal play' : 'New play'}</button></PageHead>
+      <PageHead title="Plays" hero desc="Turn a strategy into columns, filters and emails your reps can work.">
+        <button className="btn primary" onClick={() => go('/plays/new')}><Icon name="plus" />New play</button></PageHead>
       <div className="page-body">
-        <Tabs className="plays-tabs" tabs={[{ id: 'shared', label: 'Shared plays' }, { id: 'signal', label: 'Signal plays' }]} value={signal ? 'signal' : 'shared'} onChange={t => go(t === 'signal' ? '/plays?tab=signal' : '/plays')} />
-        {signal ? <SignalPlaysTab /> : !plays.length ? <Empty icon="flag" title="No plays yet"><button className="btn primary" onClick={() => go('/plays/new')}>New play</button></Empty> : <div className="stack16">
+        {!plays.length ? <Empty icon="flag" title="No plays yet"><button className="btn primary" onClick={() => go('/plays/new')}>New play</button></Empty> : <div className="stack16">
           <div className="plays-cards">{plays.map(p => <PlayCard key={p.id} p={p} />)}</div>
           <Summary plays={plays} />
         </div>}

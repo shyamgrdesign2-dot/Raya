@@ -110,7 +110,7 @@ function Name({ title, onRename }) {
   useEffect(() => { if (edit) box.current?.select() }, [edit])
   if (edit) {
     const done = ok => { setEdit(false); if (ok && v.trim() && v.trim() !== title) onRename(v.trim()); else setV(title) }
-    return <input ref={box} className="input record-hero-rename" aria-label="Name" value={v} onChange={e => setV(e.target.value)} onBlur={() => done(true)}
+    return <input ref={box} className="input record-hero-rename" autoComplete="off" aria-label="Name" value={v} onChange={e => setV(e.target.value)} onBlur={() => done(true)}
       onKeyDown={e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false) }} />
   }
   return <><h1 className="record-page-title">{title}</h1>{onRename && <button className="icon-button sm record-hero-pencil" aria-label="Edit name" title="Edit name" onClick={() => { setV(title); setEdit(true) }}><Icon name="edit" /></button>}</>

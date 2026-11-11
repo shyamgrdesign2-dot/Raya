@@ -8,6 +8,3 @@
 .raya-note { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); margin: var(--s-3) 0 0; --icon-size: var(--icon-sm); --fw-b: 600 }
 .raya-note .icon-glyph, .raya-note svg { color: var(--primary-text); flex: none; margin-top: 2px }
 .raya-note.warn svg { color: var(--warning-text) }
-
-@media (max-width: 720px) { /* the board name gets its own line instead of clipping to "Dashbo" */
-}

@@ -1,7 +1,7 @@
 // Palette audit (22 Oct 2026, Mothi: "test every single screen ... copied Peerlist colour tokens the right way, buttons and components
 // consistent, no CSS or aesthetic issues"). For every route at 1440, signed in, plus the collapsed sidebar and open menus:
 //   1. every rendered background, text and border colour is in the palette (styles/theme.css). Logos, avatars, faces, images aside.
-//   2. every text node passes WCAG AA against its real background (4.5:1, or 3:1 at 18px and up).
+//   2. every text node reaches 3:1 against its real background (10 Nov 2026, Mothi's call; WCAG AA asks 4.5:1 under 18px).
 //   3. every button variant renders 1 way only: same fill, text, edge, radius and height per variant and size.
 // Writes tests/.artifacts/palette.json with every finding, its route and an example element. Run: node tests/palette-audit.mjs
 import fs from 'fs'
@@ -45,7 +45,7 @@ async function scan(route, rootSel) {
       const text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
       if (text && +cs.opacity > 0) {
         const c = hex(cs.color); if (c && !HEX.includes(c.h)) out.off.push(['text ' + c.h, name(el)])
-        if (!el.closest('[disabled], [aria-disabled="true"]')) { const a = lum(cs.color), k = lum(bgOf(el)), cr = (Math.max(a, k) + .05) / (Math.min(a, k) + .05), need = parseFloat(cs.fontSize) >= 18 ? 3 : 4.5
+        if (!el.closest('[disabled], [aria-disabled="true"]')) { const a = lum(cs.color), k = lum(bgOf(el)), cr = (Math.max(a, k) + .05) / (Math.min(a, k) + .05), need = 3
           if (cr < need) out.low.push([cr.toFixed(2), name(el), hex(cs.color)?.h + ' on ' + hex(bgOf(el))?.h]) }
       }
     }

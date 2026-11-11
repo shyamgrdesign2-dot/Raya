@@ -72,14 +72,13 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
 {
   const F = 'today', e0 = errs.length
   await fresh(p, '/today')
-  const secs = await p.evaluate(() => [...document.querySelectorAll('.up-next-sec')].map(s => s.getAttribute('aria-label')))
-  // The seed's meetings fall on weekdays (the nearest is next Monday on a weekend), and no seeded deal is at risk, so on a weekend
-  // Today has 1 section: the approvals. On a weekday "Meetings today" joins it (24 Oct 2026, checked with calendar.js meetingRows).
-  const weekday = ![0, 6].includes(new Date().getDay())
-  ok(`${F}: sections render`, secs.includes('Waiting for your approval') && (!weekday || secs.length >= 2), secs.join('|'))
+  // Home was simplified after Attio's home (10 Nov 2026): what waits for approval is the "Review N changes" quick action.
+  await p.waitForFunction(() => [...document.querySelectorAll('.home-chips .starter')].some(x => /^Review \d+ change/.test(x.textContent.trim())), { timeout: 5000 }).catch(() => {})
+  const chip = await p.evaluate(() => [...document.querySelectorAll('.home-chips .starter')].map(x => x.textContent.trim()).find(t => /^Review \d+ change/.test(t)) || '')
+  ok(`${F}: Home offers Review N changes`, !!chip, chip)
   await shot(F, 1, 'sections')
-  // Open the drawer from the Today row, then wait for its rows to render (a fixed wait was flaky).
-  await p.evaluate(() => document.querySelector('.up-next-sec[aria-label="Waiting for your approval"] .crm-row')?.click())
+  // Open the drawer from the Review quick action, then wait for its rows to render (a fixed wait was flaky).
+  await p.evaluate(() => [...document.querySelectorAll('.home-chips .starter')].find(x => /^Review \d+ change/.test(x.textContent.trim()))?.click())
   await p.waitForSelector('aside.approvals-drawer section.ap-group:not([aria-labelledby="ap-e"]) .approval-feed-list li', { timeout: 5000 }).catch(() => {})
   const first = await p.evaluate(() => { const r = document.querySelector('aside.approvals-drawer section.ap-group:not([aria-labelledby="ap-e"]) .approval-feed-list li'); return r && { label: r.textContent.trim().slice(0, 80), field: r.querySelector('.approval-feed-field')?.textContent } })
   const s0 = await st(p)
@@ -266,7 +265,10 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   const card = await p.evaluate(() => { const c = [...document.querySelectorAll('.record-board-col')].find(c => c.querySelector('.record-board-card')); return { col: c.getAttribute('aria-label'), name: c.querySelector('.record-board-title').textContent } })
   await click('.record-board-card button', '^Move ' + card.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); await wt(300)
   const targets = await p.evaluate(() => [...document.querySelectorAll('.menu [role="menuitem"]')].map(x => x.textContent.trim()))
-  const to = targets.find(x => x !== 'Empty' && !card.col.startsWith(x + ','))
+  // A forward move that leaves Evaluation or Proposal waits for approval (data/approvals.js), so pick a move that needs none.
+  const ORDER = ['Lead Staging', 'Discovery', 'Evaluation', 'Proposal', 'Negotiation'], GATED = ['Evaluation', 'Proposal']
+  const free = x => { const i = ORDER.indexOf(card.col.split(',')[0]), j = ORDER.indexOf(x); return i < 0 || j < 0 || j < i || !ORDER.slice(i, j).some(st => GATED.includes(st)) }
+  const to = targets.find(x => x !== 'Empty' && !card.col.startsWith(x + ',') && free(x))
   await shot(F, 2, 'move-menu')
   await menuPick('^\\|?' + to + '$'); await wt(500)
   // 22 Oct 2026: a stage gate holds a move whose entry fields are empty (Vantage has no Next step). Fill it, then Move.
@@ -516,8 +518,10 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   await editStage(VAN, 'Proposal')
   ok(`${F}: Move is disabled until filled`, await p.evaluate(() => [...document.querySelectorAll('.modal .btn')].find(b => b.textContent === 'Move')?.disabled))
   await p.type('.modal input', 'Send pricing to the ops lead'); await click('.modal .btn', '^\\|?Move$'); await wt(500)
-  const v = (await st(p)).opps.find(o => o.Name === VAN)
-  ok(`${F}: Move fills the field, then moves`, v.StageName === 'Proposal' && v.NextStep === 'Send pricing to the ops lead' && /Moved to Proposal/.test(await toast()), `${v.StageName} ${v.NextStep}`)
+  // Lead Staging to Proposal leaves Evaluation, which needs approval (10 Nov 2026: the same rule on every stage move). The field is saved,
+  // a request is sent, and the deal stays put until the last approval.
+  const v = (await st(p)).opps.find(o => o.Name === VAN), req = (await st(p)).stageApprovals?.find(r => r.oppId === v.Id && r.status === 'waiting')
+  ok(`${F}: Move fills the field, then sends the move for approval`, v.StageName === 'Lead Staging' && v.NextStep === 'Send pricing to the ops lead' && req?.to === 'Proposal' && /Sent for approval/.test(await toast()), `${v.StageName} ${v.NextStep} ${req?.to}`)
   await shot(F, 2, 'moved')
   // Closed Lost from the record page Stage property.
   const q = (await st(p)).opps.find(o => /Quarry/.test(o.Name))

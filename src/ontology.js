@@ -5,8 +5,8 @@
    Imports nothing, so crm.js, data.js and any page can use it. */
 export const ENTITY_ICON = {
   company: 'building', person: 'people', lead: 'personAdd', deal: 'handshake',
-  meeting: 'meet', event: 'calendar', signal: 'bolt', task: 'task',
-  agent: 'agents', job: 'loop', skill: 'brain', app: 'apps', thread: 'chat',
+  meeting: 'meet', event: 'calendar', signal: 'signals', task: 'task',
+  agent: 'agents', job: 'loop', automation: 'flow', artifact: 'artifact', skill: 'brain', app: 'apps', thread: 'chat',
   attendance: 'ribbon', approval: 'checkCircle', activity: 'history', notification: 'bell', knowledge: 'bookOpen', email: 'mail',
   home: 'home', search: 'search', settings: 'gear', brief: 'brief',
 }
