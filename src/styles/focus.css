@@ -4,23 +4,53 @@
    - A boxed field on click: the box takes a Green 700 border and a 3px Green 100 ring.
    - A table cell on keyboard focus: 2px inset Green 700.
    Loaded last (main.jsx), so these rules win over the older focus rules in the page files. */
-:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
 /* Every box that holds a field, in 1 list (26 Oct 2026). The field inside draws no ring, ever: !important because the bare-field rule in
    system.css (input:not([type=checkbox]):not([type=radio]):focus-visible) is more specific than ".box input" and used to win, so every
    boxed field drew its own ring inside the box's. A new box goes here and in the :focus-within list below; tests/focus-rings.test.mjs
    finds any that are missing. */
-:is(.set-input, .crm-search, .side-find, .search, label.search, .select-button, .ask-pill, .composer, .explore-describe, .message-to, .osearch,
-  .workflow-compose, .build-top, .command-palette-input, .plugin-catalog-hero-search, .record-table td, .crm-settings-field-table)
+:is(.set-input, .crm-search, .search, label.search, .select-button, .ask-pill, .composer, .explore-describe, .message-to,
+  .build-top, .command-palette-input, .plugin-catalog-hero-search, .record-table td, .crm-settings-field-table)
   :is(input, textarea, select):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important }
-.set-input:focus-within, .crm-search:focus-within, .side-find:focus-within, .search:focus-within, label.search:focus-within,
-.select-button:focus-within, .ask-pill:focus-within {
-  outline: none; border-color: var(--ds-focus); box-shadow: 0 0 0 3px var(--p-green-100) }
+.set-input:focus-within, .crm-search:focus-within, .search:focus-within, label.search:focus-within, .select-button:focus-within, .ask-pill:focus-within, .explore-describe:focus-within, .build-top:focus-within, .plugin-catalog-hero-search:focus-within, :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible) {
+  outline: none; border-width: 1px; border-style: solid; border-color: var(--border-focus); box-shadow: 0 0 0 var(--line-3) var(--primary-bg) }
+/* border-width above: an older devrev.css rule set "border: 0" on a focused .input, so the field lost its border and 2px of width. */
 /* The cell ring is an outline, not an inset shadow (26 Oct 2026, Mothi: "I still see it in all table edit fields"). An inset shadow paints
    under the cell's children, so an editor with a background hid its top and bottom and the ring read as 2 green bars, a box in a box.
    An outline paints over the children, so the ring stays whole. */
-.record-table td:focus-visible, .record-table td.on:focus-visible, .record-table td:focus-within { box-shadow: none; outline: 2px solid var(--ds-focus); outline-offset: -2px }
+.record-table td:focus-visible, .record-table td.on:focus-visible, .record-table td:focus-within { box-shadow: none; outline: 2px solid var(--border-focus); outline-offset: -2px }
 /* A field editing inside a cell draws no ring of its own: the cell's inset ring is the 1 ring (24 Oct 2026: the field's own :focus rule in
    system.css outranked the reset above, so an editing cell showed 3 rings). A bad value turns the cell's ring pink rather than adding one. */
 .record-table td .crm-field-input, .record-table td .crm-field-input:focus, .record-table td .crm-field-input:focus-visible,
 .record-table td .crm-field-input.bad { outline: none; box-shadow: none; border: 0; background-color: transparent }
-.record-table td:focus-within:has(.crm-field-input.bad) { outline-color: var(--p-pink-800) }
+.record-table td:focus-within:has(.crm-field-input.bad) { outline-color: var(--danger-text) }
+
+/* After a pointer press, no ring on controls (main.jsx sets html[data-input=mouse]). Text fields keep their focus edge, since you
+   type into them either way. The ring comes back on the next Tab or arrow key. */
+html[data-input="mouse"] :is(button, a, [role=tab], [role=menuitem], [role=radio], [role=switch], [tabindex]):not(input, textarea, [contenteditable]):focus-visible {
+  outline: none; box-shadow: none }
+
+/* Composer edge (9 Nov 2026, Mothi: "its 2px borderline, improve design as per design system"). 6 older layers stacked a 1px ring
+   (--field-focus-ring) outside the 1px border and a 24px lift shadow, so the box read as a 2px grey frame. Design system: a field
+   has 1 line, and only its colour changes. Rest --border-default, hover and focus --border-strong (--field-focus-border, never green, like every field). 1 soft lift
+   (--shadow-1) so the ask box still sits above the page. 'html body' outranks controls.css, which loads later with page styles. */
+html body .composer, html body :is(.chat, .side-chat) .composer { border: var(--line-1) solid var(--border-default) !important; box-shadow: var(--shadow-1) !important }
+html body .composer:hover:not(:focus-within) { border-color: var(--border-strong) !important }
+html body .composer.composer:focus-within { border-color: var(--field-focus-border) !important; box-shadow: var(--shadow-1) !important; transition: none }
+html body .composer.drop { border-color: var(--primary-solid) !important }
+
+/* Keyboard focus on a field (Tab, not a click): the 1px edge alone is under 3:1, so WCAG 2.4.7 needs more. A 1px --field-focus-border
+   ring outside the edge shows only for keyboard users (main.jsx sets html[data-input=keyboard]). A click still shows 1 line.
+   A field inside a table cell is left out: the cell already draws its own outline. */
+html[data-input="keyboard"] body :is(
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:focus-visible,
+  .crm-field-input:focus-visible,
+  .select-button.input:focus-visible,
+  :is(.set-input, .crm-search, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to,
+    .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):has(:focus-visible)
+):not(.record-table td *) {
+  box-shadow: var(--field-focus-ring) !important }
+
+/* Tab rows scroll sideways (overflow-x: auto), which clips anything drawn outside a tab, so a focus ring outside it lost its top and
+   bottom and showed as 2 green bars (9 Nov 2026, record page tabs). The ring sits just inside the tab instead, whole in every row. */
+html .tabs [role=tab]:focus-visible, html .tabs .tab:focus-visible { outline-offset: -3px !important }

@@ -1,30 +1,19 @@
 /* Geometry (30 Oct 2026). One variable set for containers, insets and hit areas, measured on 97 routes at 1440 with the
    dimensional-drawing method. Spec sheets: docs/drawings/. Loaded last (main.jsx), after borders.css.
-   Before this file, 3 themes each set --r-card (20, 8, 16) and borders.css hard-set .card to 12, so containers showed 8, 10, 12, 14
-   and 16px corners and 10 to 24px insets. Codes match the drawings:
-     R1  --r-card          12px  every container: cards, callouts, empty states, choice lists, approval cards
-     R2  --r-card-inner    R1 - B - S6  a box inset inside a container (the corners share 1 centre)
-     R5  composer          16px  the chat composer only (system.css)
-     R6  answer bubble     20px  a chat answer in an agent thread (styles.css), a message, not a container
-     R3  --ds-btn-r        12px  buttons, tabs, chips that act   (system.css)
-     R4  --ds-r             8px  inputs and select fields         (system.css)
+   Radius (8 Nov 2026, Mothi): 2 values only. --radius-12 for every box (cards, fields, buttons, menus, the composer) and
+   --radius-pill for chips, toggles, avatars and dots. The checkbox's 4px (--check-radius) is the 1 exception. The old aliases
+   (--r-card, --r-card-inner, --r-compose, --r-shell, --ds-r, --ds-btn-r, --pill) are gone. Codes match the drawings:
      S1  --card-pad        16px  container inset
      S2  --card-pad-sm     12px  compact container inset (composer, choices, previews, empty states)
      S6  --card-inset       4px  inner box to container edge
      B   --card-b           1px  container border
      H3  --ds-h            32px  every control and every hit area   (system.css)
    Colour stays in theme.css; this file sets no colour. */
-:root {
-  --r-card: 12px; --card-b: 1px; --card-inset: 4px;
-  --r-card-inner: calc(var(--r-card) - var(--card-b) - var(--card-inset));
-  --card-pad: 16px; --card-pad-sm: 12px;
-}
 
 /* R1: every container, whatever theme file drew it first. The composer (R5) keeps its own radius in system.css. */
 :is(.mate-card, .kb-card, .skill-cards .skill-card, .skill-detail-ask, .set-page .set-needs, .sending-empty, .empty-ghost, .files-card,
   .meeting-mail, .skill-preview, .outbound-approval, .choices, .skill-side .skill-run, .skill-side-card, .skill-ask, .meeting-list-next,
-  .meeting-prep-card, .set-page .set-sec, article.suggestion) { border-radius: var(--r-card) }
-.set-page .set-sec { padding: var(--card-pad) }
+  .meeting-prep-card, article.suggestion) { border-radius: var(--radius-12) }
 article.suggestion { padding: var(--card-pad-sm) }
 
 /* S1: full containers inset 16 on all 4 sides. */
@@ -35,12 +24,10 @@ article.suggestion { padding: var(--card-pad-sm) }
 
 /* R2: a list box inset 4px inside a card shares the card's corner centre. your-day.css loads with the lazy Today chunk, after this
    file, so the selector is doubled to win (events, signals and side-chat sheets load the same way; see docs/drawings/README.md). */
-.your-day-card-body.your-day-card-body { margin: 0 var(--card-inset) var(--card-inset); border-radius: var(--r-card-inner) }
 
 /* H3: controls that drew under 32. Visual size stays where it reads better (inline links, source chips); the hit area grows. */
 .record-page-value { min-height: var(--ds-h) }
 .record-table-aggregate { height: var(--ds-h) }
-.set-tabs button { height: var(--ds-h) }
 .link-button, .record-table-edit { position: relative }
 /* top and bottom = min(0, (height - 32) / 2): a 20px link reaches 32, a link already 32 or taller gains nothing, so no hit area
    reaches into a neighbour. */
@@ -48,7 +35,14 @@ article.suggestion { padding: var(--card-pad-sm) }
   top: min(0px, calc((100% - var(--ds-h)) / 2)); bottom: min(0px, calc((100% - var(--ds-h)) / 2)) }
 
 /* Inputs: 10px side inset everywhere (system.css), the day field in a journey step too. */
-.journey-sequence-day .input { padding: 0 10px }
+.journey-sequence-day .input { padding: 0 var(--s-3) }
 
 /* Type: the empty team-thread heading drew at 16.38px; it is a 16/24 card title. */
-.team-thread-empty h3 { font-size: 16px; line-height: 24px }
+.team-thread-empty h3 { font-size: var(--fs-lead); line-height: var(--lh-lead) }
+
+/* Scrolling (9 Nov 2026, Mothi: "why some screens are unable to scroll"). <main> clips (the Ask bar is positioned in it), so each page
+   needs its own scroller. Pages built from <main>'s direct children did not have one: the meeting page, the list body under the CRM,
+   Meetings, Contacts, Opportunities and Import bars, and the Accounts hub. Their bars keep their height; the body takes the rest and scrolls. */
+/* The Accounts hub is display: contents, so its children are <main>'s flex items too. */
+:is(.main, .main > .accounts-hub) > :is(.page-hero, .crm-bar, .record-view-bar, .record-view-control, .page-tabs, .tabs) { flex: none }
+:is(.main, .main > .accounts-hub) > :is(.crm-body, .meeting-page) { flex: 1 1 auto; min-height: 0; overflow-y: auto }

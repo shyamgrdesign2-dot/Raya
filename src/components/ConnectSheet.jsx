@@ -10,7 +10,7 @@ import { namesList } from '../outbound'
 import { GOOGLE_APPS, GOOGLE_NOTE, SCOPE_LOGO, scopesOf } from '../account'
 import { memoryItems, sourcesOfApp } from '../memory'
 import { fmtDay, rel } from '../time'
-import { Logo, Modal, Toggle } from './ui'
+import { Logo, Modal, Toggle, Segmented } from './ui'
 import { ToolRow } from './OutboundRun'
 // Salesforce is connected once per workspace by an admin (Proposed, admin.js). Members ask their admin instead.
 import { isAdmin } from '../admin'
@@ -129,7 +129,7 @@ export function ConnectSheet({ req, onClose }) {
       {app === 'Salesforce' && <p className="small muted row top gap6 mt12"><Icon name="info" />{SF_TRUST} You connect it once for the whole team.</p>}
       <div className="row gap8 sheet-sim">
         <span className="small muted">Simulate:</span>
-        <div className="seg sm" role="radiogroup" aria-label="Simulated sign-in outcome">{SIM.map(([v, l]) => <button key={v} role="radio" aria-checked={sim === v} className={sim === v ? 'on' : ''} onClick={() => setSim(v)}>{l}</button>)}</div>
+        <Segmented size="sm" label="Simulated sign-in outcome" value={sim} onChange={setSim} opts={SIM.map(([v, l]) => ({ id: v, label: l }))} />
       </div>
     </>
     foot = <><button className="btn" onClick={() => decide('cancelled')}>Cancel</button><button className="btn primary" onClick={() => decide(sim)}>{reconnect ? 'Reconnect' : 'Allow access'}</button></>
@@ -229,7 +229,7 @@ export function AppDrawer({ name, onClose }) {
         <span className="grow min-width-0"><b>Write-back: {c.writeBack ? 'On' : 'Off'}</b><small className="muted">{c.writeBack ? `Raya writes notes, tasks and the updates you approve to ${name}.` : `Raya only reads ${name}.`}</small></span>
         <Toggle on={!!c.writeBack} label={'Write-back to ' + name} onChange={() => setWrite(!c.writeBack)} />
       </label>}
-      <p className="mt16">{using.length ? <><b>Used by:</b> {using.map(jobOf(state)).join(', ')}</> : `No teammates use ${name} yet.`}</p>
+      <p className="mt16">{using.length ? <><b>Used by:</b> {using.map(jobOf(state)).join(', ')}</> : `No agents use ${name} yet.`}</p>
       {brief.length > 0 && <p className="mt8"><b>Morning brief:</b> {brief.join(', ')}</p>}
       {st !== 'admin' && <>
         <h4 className="drawer-heading">Accounts</h4>
@@ -278,7 +278,7 @@ export function DisconnectConfirm({ name, onClose }) {
       {n ? <>
         <p>{n} {one ? 'job uses' : 'jobs use'} {name}. {one ? 'It pauses' : 'They pause'} until you reconnect:</p>
         <ul className="data-cell-list">{paused.map(a => <li key={a.id} className="row gap8"><Face teammate={mateOf(state, a)} size={24} state="paused" words="pauses" />{jobOf(state)(a)}</li>)}</ul>
-      </> : <p>{using.length ? 'No teammates pause.' : `No teammates use ${name}.`}</p>}
+      </> : <p>{using.length ? 'No agents pause.' : `No agents use ${name}.`}</p>}
       <p className="mt12">{ns.includes('email') ? 'Drafts stay in Raya. Sent email stays in your inbox.' : crm ? (removeDeals ? `Raya removes ${deals} imported deals.` : 'Imported deals stay in Raya.') : 'Data already in Raya stays.'}</p>
       {brief.length > 0 && <p className="mt12">Your morning brief stops showing: {brief.join(', ')}.</p>}
       {crm && deals > 0 && <label className="row gap8 data-cell-check mt12"><input type="checkbox" checked={removeDeals} onChange={e => setRemoveDeals(e.target.checked)} />{`Also remove ${deals} imported deals`}</label>}

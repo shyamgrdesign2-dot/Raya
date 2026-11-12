@@ -2,249 +2,204 @@
    Layers, in order:
      1. Scales      src/styles/tokens.generated.css: gray, green, red, amber, blue, 50 to 900, 1 shared lightness curve.
                     5 levels apart >= 4.5:1, 4 levels apart >= 3:1 (scripts/build-tokens.mjs checks it on every build).
-     2. Semantic    the same file: --bg-*, --text-*, --icon-*, --border-*, --primary-*, --secondary-*, --danger-*, --warning-*,
-                    --info-*, --success-*, --z-*, --shadow-*. Defined in src/tokens.js with each token's use and the ratio it must meet.
-     3. This file   points every older token family at the semantic tokens (--c-*, --p-*, --l-*, --ds-*, --ink/--line/--surface...),
+     2. Semantic    the same file: --bg-*, --text-*, --border-*, --primary-*, --danger-*, --warning-*, --info-*, --side-*,
+                    --z-*, --shadow-*. Defined in src/tokens.js with each token's use and the ratio it must meet (9 Nov 2026: 44 colour tokens).
+     3. This file   points the older names the sidebar still re-points at the semantic tokens (--l-*, --ink/--line/--surface...),
                     then sets the few rules that need a role (sidebar, tabs, menus, badges, selected states). No hex values here.
    Tests: tests/tokens.test.mjs (every text and background pair), tests/palette-audit.mjs (every route). Page: #/tokens. */
 html:root {
   /* Older primitive names follow the scales, step for step. Neutral 300 was used for resting edges, so it points at the line colour. */
-  --p-white: var(--white);
-  --p-neutral-50: var(--gray-50); --p-neutral-100: var(--gray-100); --p-neutral-200: var(--gray-200); --p-neutral-300: var(--gray-200); --p-neutral-400: var(--gray-400);
-  --p-neutral-500: var(--gray-500); --p-neutral-600: var(--gray-600); --p-neutral-700: var(--gray-700); --p-neutral-800: var(--gray-800); --p-neutral-900: var(--gray-900); --p-neutral-950: var(--gray-900);
-  --p-green-50: var(--green-50); --p-green-100: var(--green-100); --p-green-200: var(--green-100); --p-green-300: var(--green-300); --p-green-400: var(--green-400); --p-green-500: var(--green-400);
-  --p-green-600: var(--green-500); --p-green-700: var(--green-500); --p-green-800: var(--green-600); --p-green-900: var(--green-700); --p-green-950: var(--green-800);
-  --p-amber-50: var(--amber-50); --p-amber-100: var(--amber-100); --p-amber-200: var(--amber-200); --p-amber-300: var(--amber-300); --p-amber-400: var(--amber-400); --p-amber-500: var(--amber-400);
-  --p-amber-600: var(--amber-500); --p-amber-700: var(--amber-600); --p-amber-800: var(--amber-700); --p-amber-900: var(--amber-800); --p-amber-950: var(--amber-900);
-  --p-cyan-50: var(--blue-50); --p-cyan-100: var(--blue-100); --p-cyan-200: var(--blue-200); --p-cyan-300: var(--blue-300); --p-cyan-400: var(--blue-400); --p-cyan-500: var(--blue-400);
-  --p-cyan-600: var(--blue-500); --p-cyan-700: var(--blue-600); --p-cyan-800: var(--blue-700); --p-cyan-900: var(--blue-800); --p-cyan-950: var(--blue-900);
-  --p-pink-50: var(--red-50); --p-pink-100: var(--red-100); --p-pink-200: var(--red-200); --p-pink-300: var(--red-300); --p-pink-400: var(--red-400); --p-pink-500: var(--red-400);
-  --p-pink-600: var(--red-500); --p-pink-700: var(--red-500); --p-pink-800: var(--red-600); --p-pink-900: var(--red-700); --p-pink-950: var(--red-800);
 
   /* Short role names used by the rules below. */
-  --c-surface: var(--bg-surface); --c-subtle: var(--bg-subtle); --c-hover: var(--bg-hover); --c-press: var(--bg-pressed); --c-selected: var(--bg-selected);
-  --c-line: var(--border-default); --c-line-strong: var(--border-hover);
-  --c-text: var(--text-default); --c-text-2: var(--text-secondary); --c-meta: var(--text-muted); --c-meta-on-fill: var(--text-muted-on-muted);
-  --c-icon: var(--icon-default); --c-icon-faint: var(--icon-muted);
-  --c-brand: var(--primary-brand); --c-pri: var(--primary-solid); --c-pri-hover: var(--primary-solid-hover); --c-on-pri: var(--primary-on-solid);
-  --c-green-text: var(--primary-text); --c-tint: var(--primary-badge-bg); --c-dark: var(--bg-inverse);
 
   /* Design system */
-  --ds-pri: var(--primary-solid); --ds-pri-hover: var(--primary-solid-hover); --ds-pri-press: var(--primary-solid-pressed); --ds-on-pri: var(--primary-on-solid);
-  --ds-focus: var(--border-focus); --ds-ring: var(--shadow-focus); --ds-accent: var(--primary-text);
-  --ds-line: var(--border-default); --ds-line-hover: var(--border-hover); --ds-fill: var(--bg-subtle);
-  --ds-dis-bg: var(--bg-disabled); --ds-dis-ink: var(--text-muted-on-muted); --ds-dis-line: var(--border-disabled);
-  --ds-hover: var(--bg-hover); --ds-press: var(--bg-pressed); --ds-selected: var(--bg-selected); --ds-selected-ink: var(--text-default);
-  --ds-callout: var(--bg-subtle); --ds-callout-line: var(--border-default); --ds-table-bg: var(--bg-surface);
+
+--ds-ring: var(--shadow-focus); 
 
   /* Linear family */
-  --l-bg: var(--bg-canvas); --l-base: var(--bg-surface); --l-bg2: var(--bg-subtle); --l-bg3: var(--bg-subtle); --l-bg4: var(--bg-pressed);
-  --l-ctl: var(--bg-subtle); --l-ctl-quiet: var(--bg-subtle); --l-ctl-on: var(--bg-selected); --l-nav-on: var(--bg-selected);
-  --l-pop: var(--bg-surface); --l-pop-on: var(--bg-hover);
-  --l-b1: var(--border-default); --l-b2: var(--border-default); --l-b3: var(--border-default); --l-b-panel: var(--border-default); --l-b-pop: var(--border-default);
-  --l-t1: var(--text-default); --l-t2: var(--text-secondary); --l-t3: var(--text-muted); --l-t4: var(--icon-muted);
-  --l-acc: var(--primary-solid); --l-acc-hover: var(--primary-solid-hover); --l-acc-ink: var(--primary-on-solid); --l-acc-tint: var(--primary-badge-bg); --l-acc-text: var(--primary-text);
-  --l-shadow-pop: var(--shadow-3); --l-shadow-ctl: var(--shadow-1); --dv-card-shadow: var(--shadow-1);
-  --dv-nav: var(--text-secondary); --dv-input: var(--bg-subtle);
-  --focus: var(--border-focus); --green: var(--primary-text); --green-bg: var(--primary-badge-bg); --on-ink: var(--primary-on-solid);
-  --amber: var(--warning-text); --amber-bg: var(--warning-bg-subtle); --blue: var(--info-text); --blue-bg: var(--info-bg-subtle); --teal: var(--info-text); --teal-bg: var(--info-bg-subtle);
-  --red: var(--danger-text); --red-bg: var(--danger-bg-subtle); --purple: var(--danger-text); --purple-bg: var(--danger-bg-subtle);
+
+  --l-shadow-pop: var(--shadow-3); --dv-card-shadow: var(--shadow-1);
 
   /* First-generation family */
-  --page: var(--bg-canvas); --body: var(--bg-canvas); --surface: var(--bg-surface); --panel: var(--bg-subtle); --card-soft: var(--bg-subtle);
-  --ink: var(--text-default); --text: var(--text-secondary); --muted: var(--text-muted); --faint: var(--text-muted); --faint2: var(--icon-muted); --placeholder: var(--text-muted);
-  --line: var(--border-default); --line-strong: var(--border-default); --hover: var(--bg-hover); --btn: var(--primary-solid); --accent: var(--primary-solid); --brand: var(--primary-brand);
-  --new-bg: var(--primary-badge-bg); --new-ink: var(--primary-text); --ok: var(--success-text); --done: var(--success-text); --done-bg: var(--success-badge-bg);
-  --danger: var(--danger-text); --bad: var(--danger-text); --warn: var(--warning-text); --run: var(--primary-text); --run-bg: var(--primary-bg-subtle);
-  --human: var(--warning-text); --human-bg: var(--warning-bg-subtle); --human-line: var(--warning-border);
-  --dot-on: var(--primary-brand); --dot-need: var(--warning-icon); --dot-off: var(--icon-muted);
-  --action-500: var(--primary-solid); --action-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--border-focus);
-  --shadow-compose: var(--shadow-2); --shadow-pop: var(--shadow-3);
+
+--action-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--border-focus); --shadow-pop: var(--shadow-3);
 }
 
 /* Surfaces: white everywhere. */
-html, body, #root, .app-col, .app, .shell, main.main { background: var(--bg-canvas) }
+html, body, #root, .app-col, .app, .shell, main.main { background: var(--bg-surface) }
 .menu, [role=menu], [role=listbox], .modal, [role=dialog]:not(.welcome-scrim), .approvals-drawer { background: var(--bg-surface); color: var(--text-default) }
 .toast, .tooltip { background: var(--bg-inverse); color: var(--text-inverse) }
 
 /* Sidebar: the 1 dark part of the app (Mothi, 23 Oct 2026), from the --side-* tokens (src/tokens.js, tested in tests/tokens.test.mjs).
    Every older token family points at them inside the sidebar; menus and dialogs that open from it switch back to the light set. */
-.app > .side, .side.side-dark { background: var(--side-bg); border-right: 0; color: var(--side-text);
-  --c-surface: var(--side-bg); --c-subtle: var(--side-input-bg); --c-hover: var(--side-bg-hover); --c-press: var(--side-bg-selected); --c-selected: var(--side-bg-selected); --c-line: var(--side-border);
-  --c-line-strong: var(--gray-700); --c-text: var(--side-text-strong); --c-text-2: var(--side-text); --c-meta: var(--side-text-muted); --c-meta-on-fill: var(--side-text-muted); --c-icon: var(--side-icon);
-  --c-icon-faint: var(--side-icon); --c-green-text: var(--side-icon-active); --bg-canvas: var(--side-bg); --bg-surface: var(--side-bg); --bg-subtle: var(--side-input-bg); --bg-hover: var(--side-bg-hover);
-  --bg-pressed: var(--side-bg-selected); --bg-selected: var(--side-bg-selected); --border-default: var(--side-border); --border-hover: var(--gray-700); --text-default: var(--side-text-strong); --text-secondary: var(--side-text);
-  --text-muted: var(--side-text-muted); --text-muted-on-muted: var(--side-text-muted); --icon-default: var(--side-icon); --icon-muted: var(--side-icon); --primary-text: var(--side-icon-active); --l-bg: var(--side-bg);
-  --l-base: var(--side-bg); --l-bg2: var(--side-input-bg); --l-bg3: var(--side-input-bg); --l-bg4: var(--side-bg-selected); --l-ctl: var(--side-input-bg); --l-ctl-quiet: var(--side-input-bg);
-  --l-ctl-on: var(--side-bg-selected); --l-nav-on: var(--side-bg-selected); --l-b1: var(--side-border); --l-b2: var(--side-border); --l-b3: var(--side-border); --l-t1: var(--side-text-strong);
-  --l-t2: var(--side-text); --l-t3: var(--side-text-muted); --l-t4: var(--side-icon); --l-acc-text: var(--side-icon-active); --dv-nav: var(--side-text); --dv-input: var(--side-input-bg);
-  --ink: var(--side-text-strong); --text: var(--side-text); --muted: var(--side-text-muted); --faint: var(--side-text-muted); --faint2: var(--side-icon); --placeholder: var(--side-text-muted);
-  --line: var(--side-border); --line-strong: var(--side-border); --hover: var(--side-bg-hover); --surface: var(--side-bg); --panel: var(--side-input-bg); --ds-hover: var(--side-bg-hover);
-  --ds-press: var(--side-bg-selected); --ds-selected: var(--side-bg-selected); --ds-line: var(--side-border); --ds-fill: var(--side-input-bg); }
+.app > .side, .side.side-dark { background: var(--side-bg); border-right: var(--line-1) solid var(--side-bg-hover); /* 10 Nov 2026, Mothi: a line between the sidebar and the page */ color: var(--side-text);
+
+}
 .side :is(.menu, [role=menu], [role=dialog]) { color: var(--gray-900);
-  --c-surface: var(--white); --c-subtle: var(--gray-50); --c-hover: var(--gray-50); --c-press: var(--gray-100); --c-selected: var(--gray-100); --c-line: var(--gray-200);
-  --c-line-strong: var(--gray-300); --c-text: var(--gray-900); --c-text-2: var(--gray-700); --c-meta: var(--gray-500); --c-meta-on-fill: var(--gray-600); --c-icon: var(--gray-500);
-  --c-icon-faint: var(--gray-400); --c-green-text: var(--green-600); --bg-canvas: var(--white); --bg-surface: var(--white); --bg-subtle: var(--gray-50); --bg-hover: var(--gray-50);
-  --bg-pressed: var(--gray-100); --bg-selected: var(--gray-100); --border-default: var(--gray-200); --border-hover: var(--gray-300); --text-default: var(--gray-900); --text-secondary: var(--gray-700);
-  --text-muted: var(--gray-500); --text-muted-on-muted: var(--gray-600); --icon-default: var(--gray-500); --icon-muted: var(--gray-400); --primary-text: var(--green-600); --l-bg: var(--white);
-  --l-base: var(--white); --l-bg2: var(--gray-50); --l-bg3: var(--gray-50); --l-bg4: var(--gray-100); --l-ctl: var(--gray-50); --l-ctl-quiet: var(--gray-50);
-  --l-ctl-on: var(--gray-100); --l-nav-on: var(--gray-100); --l-b1: var(--gray-200); --l-b2: var(--gray-200); --l-b3: var(--gray-200); --l-t1: var(--gray-900);
-  --l-t2: var(--gray-700); --l-t3: var(--gray-500); --l-t4: var(--gray-400); --l-acc-text: var(--green-600); --dv-nav: var(--gray-700); --dv-input: var(--gray-50);
-  --ink: var(--gray-900); --text: var(--gray-700); --muted: var(--gray-500); --faint: var(--gray-500); --faint2: var(--gray-400); --placeholder: var(--gray-500);
-  --line: var(--gray-200); --line-strong: var(--gray-200); --hover: var(--gray-50); --surface: var(--white); --panel: var(--gray-50); --ds-hover: var(--gray-50);
-  --ds-press: var(--gray-100); --ds-selected: var(--gray-100); --ds-line: var(--gray-200); --ds-fill: var(--gray-50); }
-.side .side-head, .side .side-foot, .side .nav-sec, .side .recent-chats { border-color: var(--side-border) }
-.side :is(.nav-row, .side-search, .user-button, .workspace-switcher-button, .plan-credits, .side-toggle, .side-back, .recent-chats-row) { color: var(--side-text) }
-.side :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button, .plan-credits, .recent-chats-row, .side-back):hover { background: var(--side-bg-hover); color: var(--side-text-strong) }
-.side :is(.nav-row.on, .nav-row[aria-current="page"], .recent-chats-row.on) { background: var(--side-bg-selected); color: var(--side-text-strong) }
+
+}
+.side .side-head, .side .side-foot, .side .nav-sec, .side .recent-chats { border-color: var(--side-bg-hover) }
+.side :is(.nav-row, .side-search, .user-button, .workspace-switcher-button, .side-toggle, .side-back, .recent-chats-row) { color: var(--side-text) }
+.side :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button, .recent-chats-row, .side-back):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.side :is(.nav-row.on, .nav-row[aria-current="page"], .recent-chats-row.on) { background: var(--side-bg-hover); color: var(--text-inverse) }
 .side .nav-row .icon-glyph, .side .icon-button { color: var(--side-icon) }
-.side .icon-button:hover { background: var(--side-bg-hover); color: var(--side-text-strong) }
-.side :is(.nav-row.on, .nav-row[aria-current="page"]) > .icon-glyph { color: var(--side-icon-active) }
-.side :is(.recent-heading, .recent-chats-fold, .recent-chats-subtitle, .set-group-heading, kbd) { color: var(--side-text-muted) }
-.side .plan-card { background: var(--side-bg); border: 1px solid var(--side-border) }
-.side .plan-up { background: var(--side-bg-hover); color: var(--side-text-strong) }
-.side .side-find { background: var(--side-input-bg); border-color: var(--side-border); color: var(--side-input-text) }
-.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .plan-credits, .user-button):hover { background: var(--side-bg-hover); color: var(--side-text-strong) }
-.app > .side.mini .nav-row.on { background: var(--side-bg-selected) }
-.side .approvals-drawer-bell .approvals-drawer-badge { box-shadow: 0 0 0 2px var(--side-bg) }
-.logo-box, .side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--c-brand); color: var(--white) }
+.side .icon-button:hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.side :is(.nav-row.on, .nav-row[aria-current="page"]) > .icon-glyph { color: var(--primary-brand) }
+.side :is(.recent-heading, .recent-chats-fold, .recent-chats-subtitle, kbd) { color: var(--side-text-muted) }
+.side .plan-card { background: var(--side-bg); border: 1px solid var(--side-bg-hover) }
+.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .user-button):hover { background: var(--side-bg-hover); color: var(--text-inverse) }
+.app > .side.mini .nav-row.on { background: var(--side-bg-hover) }
+.side .approvals-drawer-bell .approvals-drawer-badge { box-shadow: 0 0 0 1px var(--side-bg) }
+.logo-box, .side-dark .logo-box, .workspace-switcher-button .logo-box { background: var(--border-focus); color: var(--white) }
 
 /* Text */
-body, main { color: var(--c-text) }
+body, main { color: var(--text-default) }
 
 /* Buttons: 1 look per variant. Primary is the only green fill. */
-.btn.primary { --btn-bg: var(--c-pri); --btn-ink: var(--c-on-pri); --btn-line: var(--c-pri); --btn-bg-hover: var(--c-pri-hover); --btn-line-hover: var(--c-pri-hover); --btn-ink-hover: var(--c-on-pri); --btn-bg-press: var(--c-pri-hover) }
-.btn:not(.primary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--c-surface); --btn-ink: var(--c-text); --btn-line: var(--c-line); --btn-bg-hover: var(--c-hover); --btn-line-hover: var(--c-line-strong); --btn-ink-hover: var(--c-text) }
-.btn.ghost, .btn.tertiary, .btn.link { --btn-ink: var(--c-text-2); --btn-bg-hover: var(--c-hover); --btn-ink-hover: var(--c-text) }
+/* 10 Nov 2026: green-500 was tried for contrast (white on it is 4.87:1) and put back the same day at Mothi's ask ("put green 400 itself back"). White on green-400 is 3.2:1, under WCAG AA's 4.5:1; tests/a11y.test.mjs reports it. */
+.btn.primary { --btn-bg: var(--primary-solid); --btn-ink: var(--text-inverse); --btn-line: var(--green-500); --btn-bg-hover: var(--primary-solid); --btn-line-hover: var(--green-600); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--green-500) }
+.btn:not(.primary):not(.secondary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--bg-surface); --btn-ink: var(--text-default); --btn-line: var(--border-default); --btn-bg-hover: var(--bg-subtle); --btn-line-hover: var(--border-hover); --btn-ink-hover: var(--text-default) }
+.btn.ghost, .btn.tertiary, .btn.link { --btn-ink: var(--text-secondary); --btn-bg-hover: var(--bg-subtle); --btn-ink-hover: var(--text-default) }
 .btn.danger { --btn-ink: var(--white); --btn-ink-hover: var(--white) }
-.icon-button { color: var(--c-icon) } .icon-button:hover { background: var(--c-hover); color: var(--c-text) }
+.icon-button { color: var(--text-muted) } .icon-button:hover { background: var(--bg-subtle); color: var(--text-default) }
 
 /* Links. Peerlist keeps names in ink and uses green only for a real text link ("Read more"). So: link-style buttons (record
    names, "Open", "Show") are ink with an underline; inline anchors in running text are green; crumbs and back links are meta. */
-.link-button { color: var(--c-text) }
-.crm-breadcrumb .link-button, .plugin-catalog-crumbs .link-button, .side .link-button { color: var(--c-meta) }
+.link-button { color: var(--text-default) }
+.crm-breadcrumb .link-button, .plugin-catalog-crumbs .link-button, .side .link-button { color: var(--text-muted) }
 
 /* Tabs and segmented controls: selected = ink text on slate 100, with Peerlist's green line under a tab. */
-.tab, .seg button { color: var(--c-text-2) }
-.tab:hover, .seg button:hover { background: var(--c-hover); color: var(--c-text) }
-.tab.on, .tab[aria-selected="true"], .seg button.on, .seg button[aria-pressed="true"] { background: var(--c-selected); color: var(--c-text) }
-.tab.on:hover, .tab[aria-selected="true"]:hover, .seg button.on:hover, .seg button[aria-pressed="true"]:hover { background: var(--c-selected) }
+.tab, .seg button { color: var(--text-secondary) }
+.tab:hover, .seg button:hover { background: var(--bg-subtle); color: var(--text-default) }
+.tab.on, .tab[aria-selected="true"], .seg button.on, .seg button[aria-pressed="true"] { background: var(--bg-selected); color: var(--text-default) }
+.tab.on:hover, .tab[aria-selected="true"]:hover, .seg button.on:hover, .seg button[aria-pressed="true"]:hover { background: var(--bg-selected) }
 /* Flat, underline-style tabs (Settings) get Peerlist's green line; pill tabs (.tab) stay slate 100, no line. */
-.set-tabs [aria-selected="true"] { color: var(--c-text); box-shadow: inset 0 -2px 0 var(--c-brand) }
 
 /* Menus: hover and the checked row on slate 50, so meta text keeps 4.5:1. */
-.menu-item { color: var(--c-text) }
-html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .menu-item.on, .menu-item[aria-selected="true"] { background: var(--c-hover) !important }
-.menu-item small, .menu-meta, .menu-head, .menu-label, .menu-item .icon-glyph { color: var(--c-meta) }
-.menu-item.danger, .menu-item.danger .icon-glyph { color: var(--p-pink-800) }
+.menu-item { color: var(--text-default) }
+html .menu-item:hover, html .menu-item:focus-visible, html .menu-item:focus, .menu-item.on, .menu-item[aria-selected="true"] { background: var(--bg-subtle) !important }
+.menu-item small, .menu-meta, .menu-head, .menu-label, .menu-item .icon-glyph { color: var(--text-muted) }
+.menu-item.danger, .menu-item.danger .icon-glyph { color: var(--danger-text) }
 
 /* Meta text that sits on a pressed or selected fill moves to slate 600 to keep 4.5:1. */
-:is(.tab.on, .tab[aria-selected="true"], .nav-row.on, .recent-chats-row.on, [aria-selected="true"], .seg button.on, .on) :is(small, .muted, .tab-number, .tab-count) { color: var(--c-meta-on-fill) }
+:is(.tab.on, .tab[aria-selected="true"], .nav-row.on, .recent-chats-row.on, [aria-selected="true"], .seg button.on, .on) :is(small, .muted, .tab-count) { color: var(--text-muted-on-muted) }
 
 /* Badges and "on" chips: green tint with dark green text. */
-.plugin-catalog-state.on, .automation-state.live, .automation-guess, .crm-field-pill.tone-good, .chip.confidence, .status.running, .status.active, .mailbox-warm.warmed, .record-page-auto.auto { background: var(--c-tint); color: var(--c-green-text) }
-.recent-chats-dot.live { background: var(--c-brand) }
-:focus-visible { outline-color: var(--c-brand) }
+.plugin-catalog-state.on, .automation-guess, .crm-field-pill.tone-good, .chip.confidence, .status.running, .status.active, .mailbox-warm.warmed, .record-page-auto.auto { background: var(--primary-bg); color: var(--primary-text) }
+.recent-chats-dot.live { background: var(--border-focus) }
+:focus-visible { outline-color: var(--border-focus) }
 
 /* Inputs */
-.input, .set-input, .crm-field-input, .select-button, .crm-search, .side-find, .search.row, .plugin-catalog-hero-search { border-color: var(--c-line) }
-::placeholder { color: var(--c-meta) }
+.input, .set-input, .crm-field-input, .select-button, .crm-search, .search.row, .plugin-catalog-hero-search { border-color: var(--border-default) }
+::placeholder { color: var(--text-muted) }
 
 /* Fixes from the audit (22 Oct 2026). */
-.side .approvals-drawer-bell .approvals-drawer-badge, .approvals-drawer-badge { background: var(--c-pri); color: var(--white) }
-.side .nav-count { background: var(--c-pri); color: var(--white) }
+.side .approvals-drawer-bell .approvals-drawer-badge, .approvals-drawer-badge { background: var(--green-500); color: var(--text-inverse) } /* 10 Nov 2026 (artifacts UAT, phone): white on green-400 was 3.19:1. Green-500 is 4.87:1. Dark mode: styles/components.css. */
+.side .nav-count { background: var(--green-500); color: var(--white) } /* 10 Nov 2026: green-500, not 400. White on 400 is 3.19:1; on 500 it passes 4.5:1 (a11y). Same palette, 1 step darker. */
 .side-chat-context { background: var(--bg-subtle); color: var(--text-secondary) }
 .ask-pill { background: var(--bg-surface) }
 .ask-pill input { color: var(--text-default) }
 /* Your day (pages/Today.jsx) */
-.your-day-date, .your-day-time, .your-day-meta, .your-day-due, .your-day-record, .your-day-empty, .your-day-foot { color: var(--text-secondary) }
-.your-day-hello { color: var(--text-secondary) }
-.your-day-card { background: var(--bg-subtle); border: 1px solid var(--border-default) }
-.your-day-card-body { background: var(--bg-surface); border: 1px solid var(--border-default) }
-.your-day-card-link, .your-day-title { color: var(--text-default) }
+.your-day-meta, .your-day-due, .your-day-record { color: var(--text-secondary) }
+.your-day-title { color: var(--text-default) }
 .your-day-due.late { color: var(--danger-text) }
-.your-day-tile.meet { background: var(--info-bg-subtle); color: var(--info-text) }
-.your-day-tile.task { background: var(--success-badge-bg); color: var(--success-text) }
-.your-day-tile.deal { background: var(--warning-bg-subtle); color: var(--warning-text) }
-.your-day-risk { background: var(--danger-bg-subtle); color: var(--danger-text) }
 .your-day-row.live { --live-edge: var(--danger-text) }
-.your-day-row:is(button):hover, .your-day-foot:hover, .your-day-card-link:hover { background: var(--bg-hover) }
+.your-day-row:is(button):hover { background: var(--bg-subtle) }
 /* Welcome as a chat (pages/Welcome.jsx) */
 .welcome-chat-note, .welcome-chat-asked, .welcome-chat-answer small, .welcome-q-foot, .welcome-num, .welcome-proposal small, .welcome-proposal h3 { color: var(--text-secondary) }
 .welcome-chat-answer, .welcome-proposal { background: var(--bg-subtle); border: 1px solid var(--border-default) }
 .welcome-q { background: var(--bg-surface); border: 1px solid var(--border-default) }
 .welcome-chat-dots li { background: var(--border-default) }
 .welcome-chat-dots li.now, .welcome-chat-dots li.done { background: var(--text-default) }
-.welcome-proposal-icon { background: var(--success-badge-bg); color: var(--success-text) }
+.welcome-proposal-icon { background: var(--primary-bg); color: var(--green-600) }
 /* Signals and the sidebar sync card */
-.signals-card { background: var(--bg-subtle); border: 1px solid var(--border-default) }
-.signals-count, .signals-meta, .signals-empty, .signals-source small { color: var(--text-secondary) }
-.signals-icon.intent { background: var(--info-bg-subtle); color: var(--info-text) }
-.signals-icon.leaders { background: var(--info-bg-subtle); color: var(--info-text) }
-.signals-icon.hiring { background: var(--success-badge-bg); color: var(--success-text) }
-.signals-icon.funding, .signals-icon.company { background: var(--warning-bg-subtle); color: var(--warning-text) }
-.side-sync { background: var(--side-bg-hover); color: var(--side-text-strong) }
+.side-sync { background: var(--side-bg-hover); color: var(--text-inverse) }
 .plugin-catalog-scope-sub { color: var(--text-secondary) }
 /* Events (pages/Events.jsx) */
 .events-k, .events-tile span, .events-step-head, .events-line > span:first-child, .events-why, .events-stats dt, .events-stage p, .events-queue-meta, .events-import-steps li, .events-v.empty { color: var(--text-secondary) }
 .events-tile, .events-stage, .events-step-card, .events-results-line, .events-queue-row { background: var(--bg-subtle); border: 1px solid var(--border-default) }
-.events-stage.now { background: var(--bg-surface); border-color: var(--border-selected) }
+.events-stage.now { background: var(--bg-surface); border-color: var(--primary-solid) }
 .events-step-body { background: var(--bg-surface); border: 1px solid var(--border-default) }
 .events-drop { background: var(--bg-subtle); border: 1px dashed var(--border-hover); color: var(--text-default) }
-.events-results-line:hover, .events-drop:hover { background: var(--bg-hover) }
+.events-results-line:hover, .events-drop:hover { background: var(--bg-subtle) }
 .events-import-steps li.now { color: var(--text-default); font-weight: var(--fw-semibold) }
 .events-table tr.on td { background: var(--bg-selected) }
 .events-match-list li.dupe { color: var(--text-secondary) }
-.events-score.high, .events-state.sent, .events-lead.meeting, .events-lead.replied, .events-match.person, .events-phase.at { background: var(--success-badge-bg); color: var(--success-text) }
+.events-score.high, .events-state.sent, .events-lead.meeting, .events-lead.replied, .events-match.person, .events-phase.at { background: var(--primary-bg); color: var(--green-600) }
 .events-score.medium, .events-state.pending, .events-lead.waiting, .events-match.account, .events-due { background: var(--warning-bg-subtle); color: var(--warning-text) }
 .events-lead.sent, .events-phase.before { background: var(--info-bg-subtle); color: var(--info-text) }
 .events-due.late { background: var(--danger-bg-subtle); color: var(--danger-text) }
 .events-queue-row.due { border-color: var(--danger-text) }
 .events-score.low, .events-state.skipped, .events-lead.new, .events-lead.closed, .events-match.new, .events-phase.after { background: var(--bg-subtle); color: var(--text-secondary) }
 /* Team-lead tags were tinted per teammate (off palette); 1 neutral tag now, the face carries the colour. */
-.lead-badge { background: var(--c-press); color: var(--c-text-2); filter: none }
+.lead-badge { background: var(--bg-selected); color: var(--text-secondary); filter: none }
 /* Every button control is 32px; the jobs filter on Explore was 48px. */
-.explore-top .explore-job { height: 32px }
 
-/* Selected states: 2 looks only (22 Oct 2026, audit).
+/* Lines are 1px (11 Nov 2026, Mothi: "strictly avoid 2px borderline everywhere"): a selected option changes the colour of its 1px
+   edge and its fill. It no longer adds a 1px ring around a 1px border, which read as 2px. tests/lines.test.mjs holds the rule.
+   Selected states: 2 looks only (22 Oct 2026, audit).
    A chosen option or card: green tint, the --border-selected edge, ink text. A selected tab or segment: slate 100, ink text. Never black. */
-html :is(.choice.on, .set-choice.on, .welcome-option.on, .welcome-chip.on, .skill-check.on, .automation-idea.on, .automation-node.on, .notebook-card.open) {
-  background: var(--c-tint); border-color: var(--c-pri); box-shadow: 0 0 0 1px var(--c-pri); color: var(--c-text) }
-html :is(.choice.on, .welcome-chip.on, .automation-node.on) > .icon-glyph { color: var(--c-green-text) }
-html .set-choice.on .set-radio { border-color: var(--c-pri) }
-html :is(.loop-segment button.on, .skill-filter.on) { background: var(--c-selected); color: var(--c-text); box-shadow: none }
-:root { --action-50: var(--c-tint); --action-text: var(--c-green-text) }
+html :is(.choice.on, .set-choice.on, .welcome-option.on, .welcome-chip.on, .skill-check.on, .automation-idea.on, .automation-node.on) {
+  background: var(--primary-bg); border-color: var(--primary-solid); box-shadow: none; color: var(--text-default) }
+html :is(.choice.on, .welcome-chip.on, .automation-node.on) > .icon-glyph { color: var(--primary-text) }
+html .set-choice.on .set-radio { border-color: var(--primary-solid) }
+html :is(.loop-segment button.on, .skill-filter.on) { background: var(--bg-selected); color: var(--text-default); box-shadow: none }
 
 /* Resting edges are slate 200; slate 300 only on hover. */
-html :is(.welcome-chip, .welcome-option, .notebook-pill, .skill-detail-ask-button, .meeting-stamp, .notebook-topic, .fchip, .chip):not(.on) { border-color: var(--c-line) }
-html :is(.welcome-chip, .welcome-option, .notebook-pill, .skill-detail-ask-button, .meeting-stamp, .notebook-topic, .fchip, .chip):not(.on):hover { border-color: var(--c-line-strong) }
+html :is(.welcome-chip, .welcome-option, .skill-detail-ask-button, .meeting-stamp, .fchip, .chip):not(.on) { border-color: var(--border-default) }
+html :is(.welcome-chip, .welcome-option, .skill-detail-ask-button, .meeting-stamp, .fchip, .chip):not(.on):hover { border-color: var(--border-hover) }
 /* Step circles (new-job stepper): the current step is the primary green with white, not ink. Rank circles use the 1 line colour. */
-html .stage-step.on i { border-color: var(--c-pri); background: var(--c-pri); color: var(--white) }
-.rank { border-color: var(--c-line) }
+html .stage-step.on i { border-color: var(--primary-solid); background: var(--primary-solid); color: var(--white) }
+.rank { border-color: var(--border-default) }
 /* Steppers: every "current step" is the primary green (was ink in 3 places); done steps use the tint. */
-html .setup-steps li.cur { border-color: var(--c-pri); color: var(--c-text) }
-html .setup-steps li.cur .setup-count, html .pstep.cur { background: var(--c-pri); color: var(--white) }
-html .pstep.done, html .stage-step.done i { background: var(--c-tint); border-color: var(--c-tint); color: var(--c-green-text) }
-.empty-ghost { border-color: var(--c-line) }
+html .stage-step.done i { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text) }
+.empty-ghost { border-color: var(--border-default) }
 /* Selected filter chips read like selected tabs: slate 100 fill, ink text, the normal edge. */
-html :is(.fchip.on, .fchip[aria-pressed="true"], .chip.on, button.chip[aria-pressed="true"]) { background: var(--c-selected); border-color: var(--c-line); color: var(--c-text) }
+html :is(.fchip.on, .fchip[aria-pressed="true"], .chip.on, button.chip[aria-pressed="true"]) { background: var(--bg-selected); border-color: var(--border-default); color: var(--text-default) }
 /* Composer: the 1 line colour at rest; the green focus edge when you type. */
-html .composer { border-color: var(--c-line) }
-html .composer:focus-within { border-color: var(--c-brand); box-shadow: 0 0 0 3px var(--c-tint) }
+html .composer { border-color: var(--border-default) }
+html .composer:focus-within { border-color: var(--border-focus) }
 
 /* Form controls keep a visible edge or track (non-text contrast): toggles off, radios and checkboxes use slate 300 by name. */
-html .set-radio { border-color: var(--c-line-strong) }
+html .set-radio { border-color: var(--border-hover) }
 /* Knowledge Studio tile tones: from the palette (status ramps), not their own blue, purple and teal. */
 /* Meters: every bar is the Meter component (styles/meter.css). The step dots and the guide bar keep the same 2 colours. */
-html :is(.setup-guide-bar span:not(.on)) { background: var(--c-press) }
-html :is(.autopilot-step-dots i.on, .setup-guide-bar span.on) { background: var(--c-brand) }
+html :is(.setup-guide-bar span:not(.on)) { background: var(--bg-selected) }
+html :is(.autopilot-step-dots i.on, .setup-guide-bar span.on) { background: var(--border-focus) }
 /* Number dots at 12px are medium (500); the type scale allows 400 or 500 at 12px, not 600. */
-html :is(.skill-detail-dot, .meeting-prep-count, .import-dot, .rank, .stage-step i, .setup-count) { font-weight: 500 }
+html :is(.skill-detail-dot, .meeting-prep-count, .import-dot, .rank, .stage-step i) { font-weight: var(--fw-semibold) }
 /* Meetings "next up": its accent line is the selected green, like every other chosen card. */
-html .meeting-list-next { border-color: var(--border-default); border-top: 3px solid var(--border-selected) }
+html .meeting-list-next { border: 1px solid var(--border-default) } /* 9 Nov 2026: no 3px accent bar on the Next up card */
 /* Activity marks (unread, working, live, today, new): Peerlist green, from the Primary family (were Info blue through --run). */
-html :is(.recent-chats-dot.unread, .pulse, .enrich-dots.on i, .tool-call-dot, .face-dot.working, .state-dot.working, .rail-new, .week-calendar-now, .week-calendar-now::before, .read-ahead .read-dot) { background: var(--primary-brand) }
-html .week-calendar-day-heading b.today { background: var(--primary-solid); color: var(--primary-on-solid) }
+html :is(.recent-chats-dot.unread, .pulse, .tool-call-dot, .face-dot.working, .state-dot.working, .rail-new, .week-calendar-now, .week-calendar-now::before, .read-ahead .read-dot) { background: var(--primary-brand) }
+html .week-calendar-day-heading b.today { background: var(--primary-solid); color: var(--text-inverse) }
 html .face-dot.working::after, html .state-dot.working::after { background: var(--primary-brand) }
-html .recent-chats-dot.needs { background: var(--warning-icon) }
+html .recent-chats-dot.needs { background: var(--warning-solid) }
 html .admin-banner.sandbox { background: var(--info-bg-subtle); color: var(--info-text) }
+
+/* The dark sidebar (9 Nov 2026): the 1 place it re-points colour, on the semantic tokens. It replaced re-points in 6 files
+   (linear, light, palette, devrev, styles, theme). Values are what the sidebar showed before. Menus opened from it switch back to light. */
+.app > .side, .side.side-dark {
+  --bg-selected: var(--side-bg-hover);
+  --bg-subtle: var(--side-bg-hover);
+  --bg-surface: var(--side-bg);
+  --border-default: var(--side-bg-hover);
+  --border-hover: var(--gray-700);
+  --primary-text: var(--green-400);
+  --text-default: var(--white);
+  --text-muted: var(--side-text-muted);
+  --text-muted-on-muted: var(--side-text-muted);
+  --text-secondary: var(--side-text);
+}
+.side :is(.menu, [role=menu], [role=dialog]) {
+  --bg-selected: var(--gray-100);
+  --bg-subtle: var(--gray-50);
+  --bg-surface: var(--white);
+  --border-default: var(--gray-200);
+  --border-hover: var(--gray-300);
+  --primary-text: var(--green-600);
+  --text-default: var(--gray-900);
+  --text-muted: var(--gray-500);
+  --text-muted-on-muted: var(--gray-600);
+  --text-secondary: var(--gray-700);
+}

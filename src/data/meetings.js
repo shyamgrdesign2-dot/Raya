@@ -7,7 +7,7 @@
    map: queued as a real Approvals suggestion (store action crmSuggest). No map: the field does not exist yet (role on deal), decided here., followup? }
    Source = { kind: 'email' | 'meeting', from, at, title?, meetingId?, t?, quote }. t = seconds into the recording. */
 import { useSyncExternalStore } from 'react'
-import { ACCOUNT_IDS as A, CONTACT_IDS as C, SEED_IDS } from '../data'
+import { ACCOUNT_IDS as A, CONTACT_IDS as C, MEETING_AT, SEED_IDS } from '../data'
 import { hoursAgo, ymd } from '../time'
 
 // Workspace default (Settings, Mail and calendar): record external meetings only. Demo constant.
@@ -17,7 +17,6 @@ const inHours = h => new Date(Date.now() + h * 3600e3).toISOString()
 const dueIn = d => ymd(new Date(Date.now() + d * 864e5).toISOString())
 // Today's meetings: later today when there is room, else 1 hour from now.
 const todayAt = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime() > Date.now() + 30 * 60e3 ? d.toISOString() : inHours(1) }
-const tomorrowAt = (h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, m, 0, 0); return d.toISOString() }
 
 export const fmtT = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
 
@@ -26,7 +25,7 @@ const ACME_KICKOFF_AT = hoursAgo(40)
 export const MEETINGS = [
   {
     id: 'm1', title: 'Northstar pilot check-in', accountId: A.northstar, company: 'Northstar Bio', at: hoursAgo(50), mins: 30, external: true,
-    attendees: [{ name: 'Maya Reeves', role: 'Chief Revenue Officer' }, { name: 'Jordan Blake', role: 'Account owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
+    attendees: [{ name: 'Maya Reeves', role: 'Chief Revenue Officer' }, { name: 'Jordan Blake', role: 'Company owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
     summary: [
       { text: 'The pilot worked. 2 teams logged every call without anyone chasing them.', t: 41 },
       { text: 'Northstar has crossed 700 people across Boston and Basel. Basel adds 20 reps in Q1.', t: 322 },
@@ -66,8 +65,8 @@ export const MEETINGS = [
     followup: { to: 'Maya Reeves', subject: 'Pilot check-in: next steps', body: 'Hi Maya,\n\nThanks for the time on the call. Here is what we agreed.\n\n1. We send full-rollout pricing and a 1 page summary for your CFO by Friday.\n2. Ben fixes the Basel calendar sync, or tells you why not, by Monday.\n3. You set up the CFO meeting before the end of November.\n\nLet us talk again in 2 weeks.\n\nJordan' },
   },
   {
-    id: 'm2', title: 'Brightline renewal sync', accountId: A.brightline, company: 'Brightline Health', at: hoursAgo(26), mins: 45, external: true,
-    attendees: [{ name: 'Ines Duarte', role: 'Head of RevOps' }, { name: 'Riley Parker', role: 'Account owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
+    id: 'm2', title: 'Brightline renewal sync', accountId: A.brightline, company: 'Brightline Health', at: MEETING_AT.m4, mins: 45, external: true,
+    attendees: [{ name: 'Ines Duarte', role: 'Head of RevOps' }, { name: 'Riley Parker', role: 'Company owner', us: true }, { name: 'Ben', role: 'Solutions', us: true }],
     summary: [
       { text: 'Scope grows. The 2 APAC teams take Brightline to about 720 seats.', t: 220 },
       { text: 'Finance will ask for a 2 year option at the same per seat price.', t: 270 },
@@ -107,7 +106,7 @@ export const MEETINGS = [
   },
   {
     id: 'm6', title: 'Acme security review kickoff', accountId: A.acme, company: 'Acme Corp', at: ACME_KICKOFF_AT, mins: 30, external: true,
-    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Alex Morgan', role: 'Account owner', us: true }],
+    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Alex Morgan', role: 'Company owner', us: true }],
     summary: [
       { text: 'Priya will take the deal to Dan herself and push for this quarter.', t: 1210 },
       { text: 'She needs the SOC 2 report and a clear answer on where data lives.', t: 640 },
@@ -127,8 +126,8 @@ export const MEETINGS = [
     followup: { to: 'Priya Natarajan', subject: 'Security review pack', body: 'Hi Priya,\n\nThanks for the time. Attached are the SOC 2 report and a 1 page note on where your data lives.\n\nI have booked a short prep call before the review.\n\nAlex' },
   },
   {
-    id: 'm3', title: 'Acme security review prep', accountId: A.acme, company: 'Acme Corp', at: todayAt(16), mins: 30, external: true,
-    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Ron Blankfield', role: 'Chief Revenue Officer' }, { name: 'Alex Morgan', role: 'Account owner', us: true }],
+    id: 'm3', title: 'Acme security review prep', accountId: A.acme, company: 'Acme Corp', at: MEETING_AT.m1, mins: 30, external: true,
+    attendees: [{ name: 'Priya Natarajan', role: 'VP Sales Operations' }, { name: 'Ron Blankfield', role: 'Chief Revenue Officer' }, { name: 'Alex Morgan', role: 'Company owner', us: true }],
     prep: {
       people: [
         { name: 'Priya Natarajan', role: 'VP Sales Operations', stance: 'Champion, waiting for your approval', last: 'Security review kickoff',
@@ -162,8 +161,8 @@ export const MEETINGS = [
     attendees: [{ name: 'Alex Morgan', role: 'Account executive', us: true }, { name: 'Taylor Reed', role: 'Account executive', us: true }, { name: 'Jordan Blake', role: 'Account executive', us: true }],
   },
   {
-    id: 'm4', title: 'Limon budget call', accountId: A.limon, company: 'Limon Industries', at: tomorrowAt(11), mins: 30, external: true,
-    attendees: [{ name: 'Lena Morris', role: 'Chief Revenue Officer' }, { name: 'Taylor Reed', role: 'Account owner', us: true }],
+    id: 'm4', title: 'Limon budget call', accountId: A.limon, company: 'Limon Industries', at: MEETING_AT.m2, mins: 30, external: true,
+    attendees: [{ name: 'Lena Morris', role: 'Chief Revenue Officer' }, { name: 'Taylor Reed', role: 'Company owner', us: true }],
     prep: {
       people: [
         { name: 'Lena Morris', role: 'Chief Revenue Officer', stance: 'Supporter', last: 'Email about the board',
@@ -185,15 +184,20 @@ export const MEETINGS = [
     },
   },
 ]
-// model.js remapRoute rewrites #/meetings/m1 to the seeded Event id (SEED_IDS.event.m1). Both resolve to the same meeting.
-const EVENT_TO_MEETING = Object.fromEntries(Object.entries(SEED_IDS.event || {}).map(([k, v]) => [v, k]))
+/* A calendar Event id (Today, the sidebar card, the brief) to the meeting on this page it is. 9 Nov 2026: this used to match by seed
+   key, and the keys mean different meetings (calendar m1 is the Acme prep, this page's m1 is Northstar), so Open brief opened the
+   wrong meeting. Helix (calendar m3) has no page here. */
+const EVENT_TO_MEETING = { [SEED_IDS.event.m1]: 'm3', [SEED_IDS.event.m2]: 'm4', [SEED_IDS.event.m4]: 'm2' }
 export const meetingOf = id => MEETINGS.find(m => m.id === id || m.id === EVENT_TO_MEETING[id]) || null
 
 /* UI state for this page (demo, in memory): record toggles, brief emails, created tasks, local suggestion decisions, follow-up drafts.
    Lives here so the list and the meeting page agree after navigation. */
-let ui = { record: {}, brief: {}, tasks: {}, local: {}, drafts: {}, queued: false }
+// The Record switches are kept across reloads (8 Nov 2026, tests/modules/meetings-events-signals.test.mjs): the rest stays in memory.
+const REC = 'raya_meet_record'
+const savedRecord = () => { try { return JSON.parse(localStorage.getItem(REC)) || {} } catch { return {} } }
+let ui = { record: savedRecord(), brief: {}, tasks: {}, local: {}, drafts: {}, queued: false }
 const subs = new Set()
-export const setMeetUi = fn => { ui = fn(ui); subs.forEach(f => f()) }
+export const setMeetUi = fn => { const was = ui.record; ui = fn(ui); if (ui.record !== was) try { localStorage.setItem(REC, JSON.stringify(ui.record)) } catch {} subs.forEach(f => f()) }
 const subscribe = f => { subs.add(f); return () => subs.delete(f) }
 export const useMeetUi = () => useSyncExternalStore(subscribe, () => ui)
 export const meetUi = () => ui

@@ -8,142 +8,105 @@
    - Every interactive element has 5 states: rest, hover, focus-visible (2px Green 700 ring), selected or pressed, disabled.
    - Disabled stays readable: Neutral 100 fill, Neutral 500 text (4.7:1), no hover, not-allowed cursor.
    See docs/design-system.md. */
-:root {
-  --ds-h: 32px; --ds-h-lg: 40px; --ds-r: 8px;
-  --ds-focus: var(--p-green-700); --ds-ring: 0 0 0 3px var(--p-neutral-200);
-  --ds-pri: var(--p-green-800); --ds-pri-hover: var(--p-green-900); --ds-pri-press: var(--p-green-950); --ds-on-pri: var(--p-neutral-50);
-  --ds-line: var(--p-neutral-300); --ds-line-hover: var(--p-neutral-400); --ds-fill: var(--p-neutral-50);
-  --ds-dis-bg: var(--p-neutral-100); --ds-dis-ink: var(--p-neutral-500); --ds-dis-line: var(--p-neutral-200);
-  --ds-hover: var(--p-neutral-100); --ds-press: var(--p-neutral-200); --ds-selected: var(--p-neutral-200); --ds-selected-ink: var(--p-neutral-900);
-  /* Callouts and accents (22 Oct 2026): a callout is a Neutral 50 card with a Neutral 200 line; green is only the accent ink on its icon.
-     No light green fills anywhere: Green 50 to 200 are cool mint and clash with the warm neutrals. */
-  --ds-callout: var(--p-neutral-50); --ds-callout-line: var(--p-neutral-200); --ds-accent: var(--p-green-800);
-  --ds-form: 560px; --ds-read: 880px;
-  --l-acc-ink: var(--p-neutral-50); --focus: var(--ds-focus);
-}
 
 /* ---------- Focus: 1 ring everywhere, keyboard only ---------- */
-:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px }
 :focus:not(:focus-visible) { outline: none }
-
-.btn { cursor: pointer; transition: background-color .12s, border-color .12s, color .12s }
-
-
-
-
-
-
-
-
 
  
 
-
 .btn:disabled, .btn[aria-disabled="true"], .btn.primary:disabled, .btn.danger:disabled { cursor: not-allowed }
 
-.icon-button { width: var(--ds-h); height: var(--ds-h); border-radius: var(--ds-r); color: var(--p-neutral-600) }
+.icon-button { width: var(--ds-h); height: var(--ds-h) }
 .icon-button.sm { width: var(--ds-h); height: var(--ds-h) }
-.icon-button:hover:not(:disabled) { background: var(--ds-hover); color: var(--p-neutral-900) }
-.icon-button:active:not(:disabled), .icon-button[aria-pressed="true"], .icon-button[aria-expanded="true"] { background: var(--ds-press); color: var(--p-neutral-900) }
-.icon-button:disabled { color: var(--p-neutral-400); cursor: not-allowed; background: none }
+.icon-button:hover:not(:disabled) { background: var(--bg-subtle); color: var(--gray-900) }
+.icon-button:active:not(:disabled), .icon-button[aria-pressed="true"], .icon-button[aria-expanded="true"] { background: var(--bg-selected); color: var(--gray-900) }
+.icon-button:disabled { color: var(--text-disabled); cursor: not-allowed; background: none }
 /* The dark sidebar keeps its own ink; only size and shape come from here. */
-.side-dark .icon-button { color: var(--p-neutral-300) } .side-dark .icon-button:hover:not(:disabled) { background: var(--p-neutral-800); color: var(--p-neutral-50) }
+.side-dark .icon-button { color: var(--gray-200) } .side-dark .icon-button:hover:not(:disabled) { background: var(--gray-800); color: var(--gray-50) }
 
 /* Text buttons in running copy: 32px hit area with no layout shift (Fitts pass). */
-.link-button { border-radius: 4px; text-underline-offset: 3px }
 .link-button:hover { text-decoration: underline }
 
 /* ---------- Tabs and segmented controls ---------- */
-.tab, .seg button { height: var(--ds-h); padding: 0 12px; border-radius: var(--ds-r); border: 1px solid transparent; background: transparent;
-  color: var(--p-neutral-600); font-size: 14px; line-height: 20px; font-weight: 500 }
-.tab:hover, .seg button:hover { background: var(--ds-hover); color: var(--p-neutral-900) }
-.tab.on, .tab[aria-selected="true"], .seg button.on, .seg button[aria-pressed="true"] { background: var(--ds-press); color: var(--p-neutral-900) }
-.side-dark .tab.on, .side-dark .tab[aria-selected="true"] { background: var(--p-neutral-800); color: var(--p-neutral-50) }
+.tab, .seg button { height: var(--ds-h); padding: 0 var(--s-3); border: 1px solid transparent; background: transparent; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium) }
+.side-dark .tab.on, .side-dark .tab[aria-selected="true"] { background: var(--gray-800); color: var(--gray-50) }
 
 /* ---------- Inputs: 1 look. A styled wrapper (search boxes, composer) is the control and its inner input is bare. ---------- */
-.input, .set-input, .crm-field-input, select.input, .select-button, .crm-search, .side-find, .search.row {
-  min-height: var(--ds-h); border: 1px solid var(--ds-line); border-radius: var(--ds-r); background: var(--ds-fill);
-  color: var(--p-neutral-900); font-size: 14px; line-height: 20px; box-shadow: none }
-.input, .crm-field-input, select.input { height: var(--ds-h); padding: 0 10px }
-textarea.input, .input.textarea { height: auto; min-height: 80px; padding: 6px 10px; line-height: 20px; resize: vertical }
-.set-input, .crm-search, .side-find, .search.row { display: flex; align-items: center; gap: 6px; padding: 0 10px; height: var(--ds-h) }
-.select-button { height: var(--ds-h); padding: 0 8px 0 10px; display: inline-flex; align-items: center; gap: 6px }
-.input:hover, .set-input:hover, .crm-field-input:hover, .select-button:hover, .crm-search:hover, .side-find:hover, .search.row:hover { border-color: var(--ds-line-hover) }
-.input:focus, .input:focus-visible, .crm-field-input:focus, .select-button:focus-visible, .select-button[aria-expanded="true"], .set-input:focus-within, .crm-search:focus-within, .side-find:focus-within, .search.row:focus-within {
-  border-color: var(--ds-focus); box-shadow: var(--ds-ring); outline: none }
-.set-input input, .crm-search input, .side-find input, .search.row input { flex: 1; min-width: 0; height: var(--ds-h); border: 0; background: none; outline: none; font: inherit; color: inherit; padding: 0 }
-.input::placeholder, .set-input input::placeholder, .crm-search input::placeholder, .side-find input::placeholder, .search.row input::placeholder, textarea::placeholder { color: var(--p-neutral-500) }
-.input:disabled, .crm-field-input:disabled, .select-button:disabled, .input[readonly] { background: var(--ds-dis-bg); border-color: var(--ds-dis-line); color: var(--ds-dis-ink); cursor: not-allowed }
-.input[aria-invalid="true"], .crm-field-input.bad, .input.bad { border-color: var(--p-pink-800); box-shadow: 0 0 0 3px var(--p-pink-100) }
+.input, .set-input, .crm-field-input, select.input, .select-button, .crm-search, .search.row {
+  min-height: var(--ds-h); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-subtle);
+  color: var(--gray-900); font-size: var(--fs-body); line-height: var(--lh-body); box-shadow: none }
+.input, .crm-field-input, select.input { height: var(--ds-h); padding: 0 var(--s-3) }
+textarea.input, .input.textarea { height: auto; min-height: var(--s-20); padding: var(--s-1) var(--s-3); line-height: var(--lh-body); resize: vertical }
+.set-input, .crm-search, .search.row { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3); height: var(--ds-h) }
+.select-button { height: var(--ds-h); padding: 0 var(--s-2) 0 var(--s-3); display: inline-flex; align-items: center; gap: var(--s-2) }
+.input:hover, .set-input:hover, .crm-field-input:hover, .select-button:hover, .crm-search:hover, .search.row:hover { border-color: var(--gray-300) }
+.input:focus, .input:focus-visible, .crm-field-input:focus, .select-button:focus-visible, .select-button[aria-expanded="true"], .set-input:focus-within, .crm-search:focus-within, .search.row:focus-within {
+  border-color: var(--border-focus); box-shadow: var(--ds-ring); outline: none }
+.set-input input, .crm-search input, .search.row input { flex: 1; min-width: 0; height: var(--ds-h); border: 0; background: none; outline: none; font: inherit; color: inherit; padding: 0 }
+.input::placeholder, .set-input input::placeholder, .crm-search input::placeholder, .search.row input::placeholder, textarea::placeholder { color: var(--gray-500) }
+.input:disabled, .crm-field-input:disabled, .select-button:disabled, .input[readonly] { background: var(--gray-100); border-color: var(--gray-200); color: var(--gray-600); cursor: not-allowed }
+.input[aria-invalid="true"], .crm-field-input.bad, .input.bad { border-color: var(--danger-text); box-shadow: 0 0 0 var(--line-3) var(--danger-bg) }
 /* Dark sidebar search keeps the dark fill. */
-.side-dark .side-find { background: var(--p-neutral-900); border-color: var(--p-neutral-700); color: var(--p-neutral-50) }
 
 /* Checkboxes and radios: the palette's green, 16px box inside a 32px row. */
 /* Size stays as each table sets it (24px target minimum, WCAG 2.5.8); only the colour comes from here. */
-input[type="checkbox"], input[type="radio"] { accent-color: var(--p-green-800); cursor: pointer }
+input[type="radio"] { accent-color: var(--primary-solid); cursor: pointer }
 
 /* ---------- Menus and list rows: hover, selected, keyboard focus ---------- */
-.menu-item:hover, .menu-item.on, .menu-item[aria-selected="true"] { background: var(--ds-hover) }
-.crm-row:hover, button.crm-row:hover { background: var(--ds-hover) }
-.crm-row[aria-current="true"], .crm-row.on { background: var(--ds-selected); color: var(--ds-selected-ink) }
+.crm-row:hover, button.crm-row:hover { background: var(--bg-subtle) }
+.crm-row[aria-current="true"], .crm-row.on { background: var(--bg-selected); color: var(--bg-inverse) }
 
 /* ---------- Forms in Settings: label above, inputs fill 1 column ---------- */
-.set-main .input, .set-main .set-input, .set-main select.input, .set-main textarea.input, .set-main .select-button.input { width: 100%; max-width: var(--ds-form) }
 
 /* ---------- Page layout: titles, toolbars and the first table column all start on the margin. ---------- */
 /* Grid (22 Oct 2026, after suwardhan.com/18531115): 4px spacing scale; the sidebar is fixed and the content area is a 12-column grid.
    Margin = space at the content area's left and right edge. Gutter = space between columns, cards and tiles. Both stay constant on
    every page; a narrower window shrinks the columns, never the margin or gutter. Full-width pages (lists, dashboards) use the margin;
    centred pages (forms, reading) set their own max width and put the title in the same column. */
-:root { --ds-margin: 40px; --ds-gutter: 16px; --ds-table-x: 16px }
 @media (max-width: 900px) { :root { --ds-margin: 16px } }
 .page-body, .automation-body, .crm-bar, .page-hero { padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
 /* Index pages (a list of records) are full width: their table runs edge to edge and its first and last cells carry the gutter. */
-.automation-body:has(.automation-table-wrap), .page-body:has(.data-table), .page-body:has(.journey-table) { max-width: none }
+.page-body:has(.data-table), .page-body:has(.journey-table) { max-width: none }
 /* Only the table itself bleeds. Toolbars, row counts and hints around it stay on the gutter. */
-.page-body .data-table-scroll, .automation-body .automation-table-wrap, .page-body .journey-table { margin-left: calc(-1 * var(--ds-margin)); margin-right: calc(-1 * var(--ds-margin));
+.page-body .data-table-scroll, .page-body .journey-table { margin-left: calc(-1 * var(--ds-margin)); margin-right: calc(-1 * var(--ds-margin));
   width: auto; max-width: none; border-left: 0; border-right: 0; border-radius: 0; box-shadow: none }
 .page-body .data-table { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none }
-.automation-body .automation-table-wrap .automation-table { border-radius: 0 }
 /* No vertical lines between columns: rows are split by 1 horizontal line, as in every other table. */
 .data-table-scroll .data-cell, .data-table-scroll .data-table-head .data-cell { border-right: 0; border-left: 0 }
 /* Reading pages (Up next, For review, a meeting, a skill) keep 1 centred column; forms in Settings keep theirs. */
 .crm-body.up-next { max-width: var(--ds-read) }
 
 /* ---------- Data tables: 1 spec for every list of records (table and div builds) ---------- */
-.record-table th, .automation-table th, .journey-header-cell, .data-table-head .data-cell {
-  height: 36px; padding-top: 0; padding-bottom: 0; background: var(--p-neutral-50); color: var(--p-neutral-600);
-  font-size: 14px; line-height: 20px; font-weight: 500; text-align: left; border-bottom: 1px solid var(--p-neutral-200); white-space: nowrap }
-.automation-table th, .record-table th { position: sticky; top: 0; z-index: var(--z-2) }
-.data-table-head { position: sticky; top: 0; z-index: var(--z-2); background: var(--p-neutral-50) }
-.record-table td, .automation-table td, .data-table-row:not(.data-table-head) .data-cell { height: 40px; padding-top: 0; padding-bottom: 0; border-bottom: 1px solid var(--p-neutral-100); font-size: 14px; line-height: 20px; color: var(--p-neutral-800); vertical-align: middle }
-.data-table-row:not(.data-table-head), .journey-row:not(.journey-header-cell) { min-height: 40px; border-bottom: 1px solid var(--p-neutral-100) }
+.record-table th, .journey-header-cell, .data-table-head .data-cell {
+  height: var(--s-9); padding-top: 0; padding-bottom: 0; background: var(--gray-50); color: var(--gray-600);
+  font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); text-align: left; border-bottom: 1px solid var(--gray-200); white-space: nowrap }
+.record-table th { position: sticky; top: 0; z-index: var(--z-2) }
+.data-table-head { position: sticky; top: 0; z-index: var(--z-2); background: var(--gray-50) }
+.record-table td, .data-table-row:not(.data-table-head) .data-cell { height: var(--s-10); padding-top: 0; padding-bottom: 0; border-bottom: 1px solid var(--gray-100); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-800); vertical-align: middle }
+.data-table-row:not(.data-table-head), .journey-row:not(.journey-header-cell) { min-height: var(--s-10); border-bottom: 1px solid var(--gray-100) }
 /* Table surface (Mothi, 22 Oct 2026: "table is grey, supposed to be white"): rows and the table area are white on the grey page. Header stays 50. */
-:root { --ds-table-bg: #FFFFFF }
-.record-table-wrap, .page-body .data-table-scroll, .automation-table-wrap, .page-body .journey-table { background: var(--ds-table-bg) }
-.record-table td, .automation-table td, .data-table-row:not(.data-table-head), .journey-row:not(.journey-header-cell) { background: var(--ds-table-bg) }
+.record-table-wrap, .page-body .data-table-scroll, .page-body .journey-table { background: var(--white) }
+.record-table td, .data-table-row:not(.data-table-head), .journey-row:not(.journey-header-cell) { background: var(--white) }
 /* 2-line rows (name plus a sub line) are 56px: 40 plus 1 line of 16. */
-.journey-row:not(.journey-header-cell) { min-height: 56px }
+.journey-row:not(.journey-header-cell) { min-height: var(--s-14) }
 /* First and last cells carry the table inset (16px, Mothi 22 Oct 2026): the table runs edge to edge so more fields fit; pages keep the 40px margin. */
-.record-table tr > :first-child, .automation-table tr > :first-child, .data-table-row > :first-child, .journey-row > :first-child { padding-left: var(--ds-table-x) }
-.record-table tr > :last-child, .automation-table tr > :last-child, .data-table-row > :last-child, .journey-row > :last-child { padding-right: var(--ds-table-x) }
+.record-table tr > :first-child, .data-table-row > :first-child, .journey-row > :first-child { padding-left: var(--ds-table-x) }
+.record-table tr > :last-child, .data-table-row > :last-child, .journey-row > :last-child { padding-right: var(--ds-table-x) }
 /* States: hover, selected, keyboard focus on a cell. */
-.record-table tbody tr:hover > td, .automation-table tbody tr:hover > td, .data-table-row:not(.data-table-head):hover, button.journey-row:hover { background: var(--ds-hover) }
-.record-table tr.sel > td, .record-table tr[aria-selected="true"] > td, .data-table-row.sel, .data-table-row[aria-selected="true"] { background: var(--ds-selected) }
-.record-table td:focus-visible, .record-table td.on:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ds-focus) }
+.record-table tbody tr:hover > td, .data-table-row:not(.data-table-head):hover, button.journey-row:hover { background: var(--bg-subtle) }
+.record-table tr.sel > td, .record-table tr[aria-selected="true"] > td, .data-table-row.sel, .data-table-row[aria-selected="true"] { background: var(--bg-selected) }
 /* Footer totals sit on the same 40px row. */
-.record-table tfoot td { height: 40px; background: var(--p-neutral-50); border-top: 1px solid var(--p-neutral-200); border-bottom: 0 }
+.record-table tfoot td { height: var(--s-10); background: var(--gray-50); border-top: 1px solid var(--gray-200); border-bottom: 0 }
 
 /* ---------- Settings forms: 1 column, inputs fill it ---------- */
 .set-main .input, .set-main .set-input, .set-main select.input, .set-main textarea.input, .set-main .select-button.input, .set-main .crm-settings-domain { width: 100%; max-width: none }
 .set-main .crm-settings-field-table { width: 100% }
-.set-main label > b:first-child { display: block; margin-bottom: 4px }
+.set-main label > b:first-child { display: block; margin-bottom: var(--s-1) }
 
 /* ---------- Toggles: the brand colour when on, a visible track when off. The 22px track keeps its 38px hit area (styles.css ::after). ---------- */
-.toggle { background: var(--p-neutral-300) } .toggle:hover { background: var(--p-neutral-400) }
-.toggle.on { background: var(--ds-pri) } .toggle.on:hover { background: var(--ds-pri-hover) }
-.toggle i { background: var(--p-neutral-50) }
-.toggle:disabled, .toggle[aria-disabled="true"] { background: var(--p-neutral-200); cursor: not-allowed }
+.toggle { background: var(--gray-200) } .toggle:hover { background: var(--text-disabled) }
+.toggle.on { background: var(--primary-solid) } .toggle.on:hover { background: var(--green-500) }
+.toggle:disabled, .toggle[aria-disabled="true"] { background: var(--gray-200); cursor: not-allowed }
 /* Alignment details: the checkbox column, rows that pad themselves, and the Knowledge docs card all follow the gutter. */
 .page-body .journey-table .journey-row { padding-left: 0; padding-right: 0 }
 /* Knowledge docs: no card frame around a list page. Content sits on the gutter, the table bleeds like every other list. */
@@ -151,55 +114,90 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--p-green-800); 
 .knowledge-base-body:has(.card.knowledge-docs) { max-width: none }
 
 /* ---------- Bold follows the type scale: 13px text bolds to 500, 14px and up to 600. Every size rule sets --fw-b (boldvar pass, 22 Oct 2026). ---------- */
-:root { --fw-b: 600 }
-b, strong { font-weight: var(--fw-b, 600) }
+b, strong { font-weight: var(--fw-b) }
 
 /* ---------- Focus: 1 visible ring on every keyboard stop. Older rules turn the outline off; this one wins. ---------- */
 :where(button, a[href], [role=tab], [role=button], [role=menuitem], [role=option], [tabindex]:not([tabindex="-1"]), summary, select, .select-button, .mate-open):focus-visible {
-  outline: 2px solid var(--ds-focus) !important; outline-offset: 2px !important }
+  outline: 2px solid var(--border-focus) !important; outline-offset: 2px !important }
 /* Fields inside a styled box show the ring on the box. */
-.composer:focus-within, .explore-describe:focus-within, .message-to:focus-within, .osearch:focus-within, .workflow-compose:focus-within, .build-top:focus-within, .search:focus-within {
-  border-color: var(--ds-focus) !important; box-shadow: var(--ds-ring) !important }
-.command-palette-input:focus-within { box-shadow: inset 0 -2px 0 var(--ds-focus) }
+.composer:focus-within, .explore-describe:focus-within, .message-to:focus-within, .build-top:focus-within, .search:focus-within {
+  border-color: var(--border-focus) !important; box-shadow: var(--ds-ring) !important }
 /* A bare field that is not inside one of those boxes still shows the ring on itself. */
-input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px }
-.composer textarea:focus-visible, .set-input input:focus-visible, .crm-search input:focus-visible, .side-find input:focus-visible, .search input:focus-visible, .explore-describe input:focus-visible, .message-to input:focus-visible, .osearch input:focus-visible, .workflow-compose textarea:focus-visible, .build-top textarea:focus-visible, .command-palette-input input:focus-visible { outline: none }
+input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
+.composer textarea:focus-visible, .set-input input:focus-visible, .crm-search input:focus-visible, .search input:focus-visible, .explore-describe input:focus-visible, .message-to input:focus-visible, .build-top textarea:focus-visible, .command-palette-input input:focus-visible { outline: none }
 
 /* ---------- 32px targets for the last small controls ---------- */
 .mode-pill, .select-button.input, .set-pick, .select-button.skill-selected { height: var(--ds-h); min-height: var(--ds-h) }
-.mate-open, .see-all { display: inline-block; padding: 6px 0; margin: -6px 0 }
+.mate-open { display: inline-block; padding: var(--s-2) 0; margin: calc(var(--s-2) * -1) 0 }
 /* Headings carry their scale line height unless a rule sets their own size and pair. Brand marks (LinkedIn 'in', logo tiles) are glyphs, not text. */
 :where(h1) { line-height: var(--lh-h1) } :where(h2) { line-height: var(--lh-h2) } :where(h3) { line-height: var(--lh-h3) } :where(h4) { line-height: var(--lh-h4) }
-.review-head .link-button b { font-weight: 500 }
+.review-head .link-button b { font-weight: var(--fw-medium) }
 
 /* ---------- Contrast: quiet text is a colour, never opacity (opacity drops text under 4.5:1). Button fills use the primary. ---------- */
-:root { --btn: var(--ds-pri) }
-.crm-row.past, .suggestion.done, .record-view-mail li.sys, .record-table-aggregate-add { opacity: 1; color: var(--p-neutral-500) }
-.crm-row.past .crm-meta, .record-view-mail li.sys .crm-meta, .record-table-aggregate-add .icon-glyph { color: var(--p-neutral-500) }
-.files-slide small { color: var(--p-green-800) }
+.crm-row.past, .suggestion.done, .record-view-mail li.sys, .record-table-aggregate-add { opacity: 1; color: var(--gray-500) }
+.crm-row.past .crm-meta, .record-view-mail li.sys .crm-meta, .record-table-aggregate-add .icon-glyph { color: var(--gray-500) }
 /* Quotes: no coloured side stripe (Raya rule: no accent stripes on cards). A quiet fill and the quote marks carry it. */
-.suggestion-quote { border-left: 0; padding: 6px 10px; background: var(--p-neutral-100); border-radius: 6px; color: var(--p-neutral-800) }
-.upsell-ask { border-left: 0; border-radius: 10px }
-.journey-board-card.you { border-left-width: 1px; border-color: var(--p-amber-300); background: var(--p-amber-50) }
+.suggestion-quote { border-left: 0; padding: var(--s-1) var(--s-3); background: var(--gray-100); border-radius: var(--radius-12); color: var(--gray-800) }
+.upsell-ask { border-left: 0; border-radius: var(--radius-12) }
+.journey-board-card.you { border-left-width: 1px; border-color: var(--amber-300); background: var(--warning-bg-subtle) }
 
 /* ---------- Popups that open from the dark sidebar (profile menu, workspace menu, What's new, Help) are light surfaces:
    they take the light ink and lines, not the sidebar's near-white text (Mothi, 22 Oct 2026: "contrast is off"). ---------- */
-.side-dark :is(.menu, [role=menu]) .menu-item { color: var(--p-neutral-900) }
-.side-dark :is(.menu, [role=menu]) .menu-item small, .side-dark :is(.menu, [role=menu]) .menu-item .icon-glyph { color: var(--p-neutral-500) }
-.side-dark :is(.menu, [role=menu]) .menu-item.danger, .side-dark :is(.menu, [role=menu]) .menu-item.danger .icon-glyph { color: var(--p-pink-800) }
+.side-dark :is(.menu, [role=menu]) .menu-item { color: var(--gray-900) }
+.side-dark :is(.menu, [role=menu]) .menu-item small, .side-dark :is(.menu, [role=menu]) .menu-item .icon-glyph { color: var(--gray-500) }
+.side-dark :is(.menu, [role=menu]) .menu-item.danger, .side-dark :is(.menu, [role=menu]) .menu-item.danger .icon-glyph { color: var(--danger-text) }
 /* A menu item takes keyboard focus as a filled row with an inset ring, not an outline outside the popup. */
-.menu-item:focus-visible { outline: none !important; background: var(--ds-hover); box-shadow: inset 0 0 0 2px var(--ds-focus) }
 
 /* Fills the light palette turned pale under white text: give them a dark fill again (contrast pass, 22 Oct 2026). */
-.set-avatar, .set-avatar.square { background: var(--ds-pri); color: var(--ds-on-pri) }
-.files-slide { background: var(--p-neutral-900); color: var(--p-neutral-50) } .files-slide small { color: var(--p-green-300) }
-.import-steps li.on .import-dot { background: var(--ds-pri); border-color: var(--ds-pri); color: var(--ds-on-pri) } .import-dot { color: var(--p-neutral-600) }
-.tab-count, .tab-number { color: var(--p-neutral-600) } .tab.on .tab-count, .tab.on .tab-number, .tab[aria-selected="true"] .tab-count { color: var(--p-neutral-700) }
-.choice.on .choice-key { background: var(--ds-pri); color: var(--ds-on-pri) }
+.set-avatar, .set-avatar.square { background: var(--primary-solid); color: var(--text-inverse) }
+.files-slide { background: var(--gray-900); color: var(--gray-50) } .files-slide small { color: var(--green-300) }
+.import-steps li.on .import-dot { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--text-inverse) } .import-dot { color: var(--gray-600) }
+.tab-count { color: var(--gray-600) } .tab.on .tab-count, .tab[aria-selected="true"] .tab-count { color: var(--gray-700) }
+.choice.on .choice-key { background: var(--primary-solid); color: var(--text-inverse) }
 
 /* ---------- Grid alignment fixes (margin 24, gutter 16) ---------- */
 /* Tab rows and list bodies start on the margin, like the title above them. */
-.page-tabs, .scroll-tabs, .crm-body:not(.up-next):not(.file-result) > .crm-hint { padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
+.page-tabs, .scroll-tabs { padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
+/* Record index header (7 Nov 2026). The bar already sits on the margin, so its tab row adds none (it was indented 80px, not 40px).
+   Object tabs (Companies, People, Meetings) are underlined page tabs, so they no longer look like the view pills (All, Tier 1) below. */
+.crm-bar:has(> .crm-tabs) { padding-top: 0; padding-bottom: 0; min-height: var(--s-12); align-items: center }
+.crm-bar > .scroll-tabs { padding-left: 0; padding-right: 0 }
+.crm-bar > .crm-tabs { align-self: flex-end; height: var(--tab-line-h); gap: var(--s-5) } /* 10 Nov 2026: 1 tab height everywhere (--tab-line-h, 40px), set on the bar's bottom edge so the underline meets its rule */
+/* Object tabs are line tabs (Tabs variant="line", styles/controls.css), 8 Nov 2026: the old black underline rules left. */
+/* No active cell until the grid is used: the first Name cell no longer loads with a ring and an Edit button. */
+.record-table:not(:focus-within) td.on { box-shadow: none }
+.record-table:not(:focus-within) td.on:not(:hover) .record-table-edit { opacity: 0 }
+/* Page header (7 Nov 2026). The title never shrinks: it was flex 1 1 0, so on Pipeline at ~1024px its buttons squeezed it to 1 letter
+   per line. The search box gives up width first (240px down to 120px); only then do the buttons wrap to a second row. */
+.page-hero { flex-wrap: wrap; row-gap: var(--s-2) }
+.page-hero > h1 { flex: 1 0 auto; white-space: nowrap }
+.page-hero > .crm-search { flex: 1 1 var(--s-30); max-width: var(--s-60); min-width: var(--s-30) }
+.page-hero > .crm-search input { width: auto }
+/* Forms (7 Nov 2026). An empty Select and an empty date read as hints, in the placeholder colour, not as values already filled in. */
+.select-value.is-placeholder, input.is-empty, input[type="date"][value=""] { color: var(--gray-500) }
+/* A Select in a form field spans the field like the inputs beside it, value left and chevron right. */
+.events-field > .select-button, label > .select-button.input { width: 100%; justify-content: space-between }
+.select-button .select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left }
+/* Modal title and close button share 1 centre line (the title sat 12px above the X). */
+.modal-head { align-items: center }
+/* Screen audit fixes (7 Nov 2026, every route at 1024px).
+   Plan: a feature hint opens from the right edge of its row, so on the right-hand plan it no longer runs off the screen. */
+.plan-list li .info-hint-text { left: auto; right: 0 }
+/* Set up your CRM: the card has no side padding by design (page content sits on the margin), so its border and fill made the text
+   touch an edge. It drops the border and fill instead, so the content reads on the page like every other page body. */
+/* Review: "Send test to me" and "Remove" read as 1 link at 4px apart. */
+.outbound-approval-remove + .outbound-approval-remove { margin-left: var(--s-3) }
+/* Team threads: the invite line sits under the centred column, not on the page's left edge. */
+.team-thread-invite { justify-content: center }
+/* Phones (8 Nov 2026, tests/modules/agents-team.test.mjs): on /team/<id>, /agents/a/<id> and /automations/<id> the actions took the
+   whole header and squeezed the title to 0px. The title gets its own row, the actions wrap under it, and tab rows scroll, not wrap. */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: var(--s-2); height: auto; padding-top: var(--s-2); padding-bottom: var(--s-2) }
+  .topbar > .min-width-0:first-child { flex: 1 0 100% }
+  .page-hero:has(> .crm-breadcrumb) { flex-wrap: wrap; row-gap: var(--s-2) }
+  .page-hero > .crm-breadcrumb { flex: 1 0 100%; min-width: 0 }
+  .crm-bar > .tabs, .skill-lib-bar > .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+}
 /* Card grids: 1 gutter between cards and tiles, horizontal and vertical. */
 .spec-grid, .team-grid, .tray-grid, .journey-cards, [class*="grid"]:has(> [class*="card"]), [class*="cards"]:has(> [class*="card"]) { column-gap: var(--ds-gutter); row-gap: var(--ds-gutter); gap: var(--ds-gutter) }
 
@@ -209,209 +207,308 @@ input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visib
 /* The sticky name column scrolls over the others with a shadow only while scrolled, not a fixed vertical line. */
 .data-table-scroll .dname { box-shadow: none }
 /* A composite widget (answer picker, list box, radio group) shows focus as the soft ring on its frame, not a second outline. */
-:is(.choices, [role=radiogroup], [role=listbox]):focus-visible { outline: none !important; border-color: var(--ds-focus); box-shadow: var(--ds-ring) }
+:is(.choices, [role=radiogroup], [role=listbox]):focus-visible { outline: none !important; border-color: var(--border-focus); box-shadow: var(--ds-ring) }
 
 /* ---------- Weights: hierarchy from medium and semibold (Mothi, 22 Oct 2026). Bold follows the size: 500 at 13px, 600 at 14px and up. ---------- */
 /* Titles and headings: semibold (600) at 14px and up. */
-.page-hero h1, .page-hero .h1, .crm-breadcrumb [aria-current], .automation-breadcrumb-h1, main :is(h1, h2, h3, h4) { font-weight: var(--fw-b, 600) }
+.page-hero h1, .page-hero .h1, .crm-breadcrumb [aria-current], .automation-breadcrumb-h1, main :is(h1, h2, h3, h4) { font-weight: var(--fw-b) }
 /* Card and tile titles, the name in a list row, form labels, the active nav row: medium (500). */
-.record-table tbody td:nth-child(2), .dname, .dname b, .journey-row:not(.journey-header-cell) > :first-child b, .set-main label > b:first-child, .record-page-label, .side .nav-row.on, .tab.on, .tab[aria-selected="true"] { font-weight: 500 }
+.record-table tbody td:nth-child(2), .dname, .dname b, .journey-row:not(.journey-header-cell) > :first-child b, .set-main label > b:first-child, .record-page-label, .side .nav-row.on, .tab.on, .tab[aria-selected="true"] { font-weight: var(--fw-medium) }
 /* Values in a properties panel are regular so their labels and the record title lead. */
-.record-page-value { font-weight: 400 }
-.skill-card-top b { font-weight: 500 }
-.files-slide span, .files-slide-count { color: var(--p-neutral-300) }
+.record-page-value { font-weight: var(--fw-regular) }
+.skill-card-top b { font-weight: var(--fw-medium) }
+.files-slide span, .files-slide-count { color: var(--gray-200) }
 /* Focus feedback is instant (no fade), and a button's focus is the outline alone: no leftover indigo shadow from older themes. */
 .icon-button:focus-visible, .nav-row:focus-visible { box-shadow: none }
 
 /* Every menu, wherever it renders (some are portaled to body): dark ink on the light popup. linear.css hard-codes near-white menu text from its dark theme. */
-.menu, .menu-item { color: var(--p-neutral-900) }
-.menu-item small, .menu-head, .menu-item .icon-glyph { color: var(--p-neutral-500) }
-.menu-item.danger, .menu-item.danger .icon-glyph { color: var(--p-pink-800) }
 /* Data table select column: the margin plus a 32px slot, so the 16px checkbox sits on the margin with clear space (24px target, WCAG 2.5.8). */
 .data-table-row > .data-table-selection:first-child { padding-left: var(--ds-table-x); padding-right: 0; justify-content: flex-start }
-.data-table-row > .data-table-selection + .dname { left: calc(var(--ds-table-x) + 32px) } .data-table-row > .dname:first-child { left: 0 }
+.data-table-row > .data-table-selection + .dname { left: calc(var(--ds-table-x) + var(--s-8)) } .data-table-row > .dname:first-child { left: 0 }
 
 /* ---------- Button radius: 12px on every button (Mothi, 22 Oct 2026). Inputs keep 8px. ---------- */
-:root { --ds-btn-r: 12px }
-.icon-button, .icon-button.sm, .select-button:not(.input), .tab, .seg button, .mode-pill, .plan-up, button.chip, button[class*="pill"], .toast-button, .composer .send { border-radius: var(--ds-btn-r) }
+.icon-button, .icon-button.sm, .select-button:not(.input), .tab, .seg button, .mode-pill, button.chip, button[class*="pill"], .toast-button, .composer .send { border-radius: var(--radius-12) }
 /* Chips, step chips and the send button are buttons too: 12px. Clickable cards (skill, template, tile) keep their card radius. */
-.meeting-stamp, .fchip, .send, .send.big { border-radius: var(--ds-btn-r) }
+.meeting-stamp, .fchip, .send, .send.big { border-radius: var(--radius-12) }
 
 /* ---------- Composer (Home, chats, teammates): a white box with a visible border, so it stands off the page (Mothi, 22 Oct 2026).
    White (#FFFFFF) is outside the palette sheet; used here at Mothi's ask, for the composer surface only. ---------- */
-.composer { background: #FFFFFF; border: 1px solid var(--p-neutral-300); border-radius: 16px; padding: 12px;
+.composer { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-12); padding: var(--s-3);
   box-shadow: var(--shadow-1), var(--shadow-3) }
-.composer:hover { border-color: var(--p-neutral-400) }
-.composer:focus-within { border-color: var(--ds-focus) !important; box-shadow: var(--ds-ring), var(--shadow-3) !important }
-.composer textarea { background: transparent; color: var(--p-neutral-900) }
-.composer textarea::placeholder { color: var(--p-neutral-500) }
+.composer:hover { border-color: var(--text-disabled) }
+.composer:focus-within { border-color: var(--border-focus) !important; box-shadow: var(--ds-ring), var(--shadow-3) !important }
+.composer textarea { background: transparent; color: var(--gray-900) }
+.composer textarea::placeholder { color: var(--gray-500) }
 
 /* Sidebar controls follow the 32px rule too (footer flow test, 22 Oct 2026): workspace, collapse, profile, collapsed rows. */
 .workspace-switcher-button, .user-button, .side-dark .user-button, .side.mini .nav-row { height: var(--ds-h); min-height: var(--ds-h) }
 .side-head .icon-button, .side-dark .icon-button { width: var(--ds-h); height: var(--ds-h) }
 /* Menu items with a 2-line sub keep air between them. */
-.menu-item { padding-top: 6px; padding-bottom: 6px } .menu-item small { display: block; padding-bottom: 2px }
+.menu-item { padding-top: var(--s-1); padding-bottom: var(--s-1) } .menu-item small { padding-bottom: 2px }
 /* What's new dot sits on the profile avatar now that the row lives in the profile menu. */
 .user-avatar { position: relative } .user-avatar .rail-new { position: absolute; top: -2px; right: -2px }
 
 /* ---------- 1 body width (Mothi, 22 Oct 2026: "some shrunk to centre, some edge to edge"). Every page except Home and chats is full width
    between the 24px margins, left-aligned. No centred column, no max width on page bodies. Fields in forms stay at 560px so lines stay short. ---------- */
-:is(.crm-body.up-next, .crm-body.meeting-body, .crm-body.import-body, .brief-col, .review-col, .page-body.narrow, .narrow-box, .automation-body.narrow, .knowledge-base-body, .set-main, .skill-body) { max-width: none; width: auto; margin-left: 0; margin-right: 0; padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
 /* Blocks inside those bodies drop their own centring and caps. */
-:is(.meeting-head, .meeting-main, .skill-main, .automation-canvas, .health-list, .setup-card, .page-body > .stack16, .page-body > .card, .page-body > .row, .data-table) { max-width: none; margin-left: 0; margin-right: 0 }
+:is(.meeting-head, .meeting-main, .skill-main, .automation-canvas, .health-list, .page-body > .stack16, .page-body > .card, .page-body > .row, .data-table) { max-width: none; margin-left: 0; margin-right: 0 }
 .meeting-head, .meeting-main { padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
 /* Settings: the column spans the page; each field keeps a readable width. */
 .set-main :is(.input, .set-input, select.input, textarea.input, .select-button.input, .crm-settings-domain) { max-width: var(--ds-form) }
 /* A column inside an already padded page body adds no second margin. */
-.page-body > :is(.brief-col, .review-col, .narrow-box), .page-body.narrow > * { padding-left: 0; padding-right: 0 }
+.page-body.narrow > * { padding-left: 0; padding-right: 0 }
 .record-page-main { max-width: none } .page-body > .faint, .page-body > p.faint { max-width: none; margin-left: 0; margin-right: 0; text-align: left }
 
 /* ---------- Menus never squeeze rows (Mothi, 22 Oct 2026: "too clumsy"): the menu scrolls instead, every row keeps its height. ---------- */
 .menu > * { flex-shrink: 0 }
-.menu-item { min-height: var(--ds-h); padding: 6px 10px; gap: 10px; font-size: 14px; line-height: 20px; border-radius: 8px }
-.menu-item small { display: block; font-size: 12px; line-height: 16px }
-.menu-meta { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--p-neutral-500); white-space: nowrap }
-.menu-label { padding: 8px 10px 2px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--p-neutral-500) }
-.menu-sep { margin: 4px 0; height: 1px; background: var(--p-neutral-200) }
-.menu .user-menu-avatar { width: 32px; height: 32px; font-size: 14px; flex: none; line-height: 20px }
-.menu { position: fixed; left: var(--menu-left, 0); top: var(--menu-top, 0); bottom: var(--menu-bottom, auto); width: var(--menu-width, 220px);
-  max-height: var(--menu-max-height, min(520px, calc(100vh - 32px))) }
+.menu-item { min-height: var(--ds-h); padding: var(--s-1) var(--s-3); gap: var(--s-3); font-size: var(--fs-body); line-height: var(--lh-body); border-radius: var(--radius-12) }
+.menu-item small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.menu-meta { margin-left: auto; font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap }
+.menu-label { padding: var(--s-2) var(--s-3) 2px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium) }
+.menu-sep { margin: var(--s-1) 0; height: 1px; background: var(--gray-200) }
+.menu .user-menu-avatar { width: var(--s-8); height: var(--s-8); font-size: var(--fs-body); flex: none; line-height: var(--lh-body) }
+.menu { position: fixed; left: var(--menu-left, 0); top: var(--menu-top, 0); bottom: var(--menu-bottom, auto); width: var(--menu-width, var(--s-55));
+  max-height: var(--menu-max-height, min(var(--s-130), calc(100vh - var(--s-8)))) }
 /* First render: measured off screen, then placed (ui.jsx placeMenu). */
 .menu-measuring { visibility: hidden }
 /* Modal sizes (ui.jsx Modal size). On a phone each is the screen less 16px a side (.modal max-width). */
-.modal-size-small { width: 440px } .modal-size-medium { width: 520px } .modal-size-large { width: 640px }
+.modal-size-small { width: var(--s-110) } .modal-size-medium { width: var(--s-130) } .modal-size-large { width: var(--s-160) }
 
 /* ---------- Sidebar type: 14/20 on every label (Mothi, 22 Oct 2026). Shortcut hints and counts stay 13/20 as meta. ---------- */
-.side { font-size: 14px; line-height: 20px; --fw-b: 600 }
-.side :is(.nav-row, .side-search, .recent-heading, .team-heading-link, .set-group-heading, .plan-credits, .plan-up, .user-button, .workspace-switcher-button, .workspace-switcher-button .workspace-switcher-text b, .user-name, .side-word, .nav-row .label, .nav-row span) { font-size: 14px; line-height: 20px }
-.side :is(kbd, .plan-credits small) { font-size: 12px; line-height: 16px }
+.side { font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
+.side kbd { font-size: var(--fs-caption); line-height: var(--lh-caption) }
 
 /* ---------- Inline cell editing: the editor is the cell, not a floating field (Mothi, 22 Oct 2026). ---------- */
-.record-table td .crm-field-input, .record-page-property .crm-field-input { height: 100%; min-height: 32px; width: 100%; border: 0; border-radius: 0; background: #FFFFFF;
-  box-shadow: none; padding: 0 12px; outline: none } /* the cell carries the ring (focus.css), not the field (24 Oct 2026) */
-.record-page-property .crm-field-input { border-radius: 8px; height: var(--ds-h) }
-::selection { background: var(--p-neutral-200); color: var(--p-neutral-900) }
+.record-table td .crm-field-input, .record-page-property .crm-field-input { height: 100%; min-height: var(--s-8); width: 100%; border: 0; border-radius: 0; background: var(--white);
+  box-shadow: none; padding: 0 var(--s-3); outline: none } /* the cell carries the ring (focus.css), not the field (24 Oct 2026) */
+.record-page-property .crm-field-input { border-radius: var(--radius-12); height: var(--ds-h) }
+::selection { background: var(--gray-200); color: var(--gray-900) }
 
 /* ---------- Dropdown triggers that sit beside buttons (Group, view pickers, sort pickers) look exactly like a default button. ---------- */
-.select-button:not(.input):not(.set-pick) { height: var(--ds-h); padding: 0 10px 0 12px; gap: 6px; border: 1px solid var(--ds-line); border-radius: var(--ds-btn-r);
-  background: var(--ds-fill); color: var(--p-neutral-900); font-size: 14px; line-height: 20px; font-weight: 500; box-shadow: none }
-.select-button:not(.input):not(.set-pick):hover { background: var(--ds-hover); border-color: var(--ds-line-hover) }
-.select-button:not(.input):not(.set-pick)[aria-expanded="true"] { background: var(--ds-press); border-color: var(--ds-line-hover); box-shadow: none }
-.select-button .select-preformatted { color: var(--p-neutral-600); font-weight: 400 } .select-button .select-value { font-weight: 500 }
+.select-button:not(.input):not(.set-pick) { height: var(--ds-h); padding: 0 var(--s-2) 0 var(--s-3); gap: var(--s-2); border: 1px solid var(--border-default); border-radius: var(--radius-12);
+  background: var(--bg-subtle); color: var(--gray-900); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); box-shadow: none }
+.select-button:not(.input):not(.set-pick):hover { background: var(--bg-subtle); border-color: var(--gray-300) }
+.select-button:not(.input):not(.set-pick)[aria-expanded="true"] { background: var(--bg-selected); border-color: var(--gray-300); box-shadow: none }
+.select-button .select-preformatted { color: var(--gray-600); font-weight: var(--fw-regular) } .select-button .select-value { font-weight: var(--fw-medium) }
 
 /* ---------- Interaction states, 1 rule per control type (state audit, 22 Oct 2026: tests/states.audit.mjs). ---------- */
 /* Sidebar: hover lifts the row to Neutral 800; the current page is Neutral 800 with light text; hovering it goes a step lighter. */
-.side-dark :is(.nav-row, .side-search, .side-toggle, .plan-credits, .user-button, .workspace-switcher-button) { transition: none }
-.side-dark :is(.nav-row, .side-search, .side-toggle, .plan-credits, .user-button, .workspace-switcher-button):hover { background: var(--p-neutral-800); color: var(--p-neutral-50) }
-.side-dark .nav-row.on, .side-dark .nav-row[aria-current="page"] { background: var(--p-neutral-800); color: var(--p-neutral-50); font-weight: 500 }
-.side-dark .nav-row.on:hover, .side-dark .nav-row[aria-current="page"]:hover { background: var(--p-neutral-700) }
-.side-dark .plan-up:hover { background: var(--p-neutral-700); color: var(--p-neutral-50) }
+.side-dark :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button) { transition: none }
+.side-dark :is(.nav-row, .side-search, .side-toggle, .user-button, .workspace-switcher-button):hover { background: var(--gray-800); color: var(--gray-50) }
+.side-dark .nav-row.on, .side-dark .nav-row[aria-current="page"] { background: var(--gray-800); color: var(--gray-50); font-weight: var(--fw-medium) }
+.side-dark .nav-row.on:hover, .side-dark .nav-row[aria-current="page"]:hover { background: var(--gray-700) }
 /* Selected tabs, segments and filter chips: 1 look (Neutral 200), and a hover that still answers. */
-.tab.on:hover, .tab[aria-selected="true"]:hover, .seg button.on:hover, .seg button[aria-pressed="true"]:hover { background: var(--p-neutral-300) }
-.fchip { height: var(--ds-h); border: 1px solid var(--ds-line); background: var(--ds-fill); color: var(--p-neutral-900); border-radius: var(--ds-btn-r) }
-.fchip:hover { background: var(--ds-hover); border-color: var(--ds-line-hover) }
-.fchip.on, .fchip[aria-pressed="true"] { background: var(--ds-press); border-color: var(--ds-line-hover); color: var(--p-neutral-900) }
+.fchip { height: var(--ds-h); border: 1px solid var(--border-default); background: var(--bg-subtle); color: var(--gray-900); border-radius: var(--radius-12) }
+.fchip:hover { background: var(--bg-subtle); border-color: var(--gray-300) }
+.fchip.on, .fchip[aria-pressed="true"] { background: var(--bg-selected); border-color: var(--gray-300); color: var(--gray-900) }
 /* Icon buttons: 32px, quiet ink, the same hover and pressed everywhere (the composer's included). */
-main .icon-button, .menu .icon-button, [role=dialog] .icon-button, .composer .icon-button { width: var(--ds-h); height: var(--ds-h); color: var(--p-neutral-600); background: transparent }
-main .icon-button:hover:not(:disabled), [role=dialog] .icon-button:hover:not(:disabled), .composer .icon-button:hover:not(:disabled) { background: var(--ds-hover); color: var(--p-neutral-900) }
-main .icon-button[aria-expanded="true"], main .icon-button[aria-pressed="true"], main .icon-button:active:not(:disabled) { background: var(--ds-press); color: var(--p-neutral-900) }
+main .icon-button, .menu .icon-button, [role=dialog] .icon-button, .composer .icon-button { width: var(--ds-h); height: var(--ds-h); color: var(--gray-600); background: transparent }
+main .icon-button:hover:not(:disabled), [role=dialog] .icon-button:hover:not(:disabled), .composer .icon-button:hover:not(:disabled) { background: var(--bg-subtle); color: var(--gray-900) }
+main .icon-button[aria-expanded="true"], main .icon-button[aria-pressed="true"], main .icon-button:active:not(:disabled) { background: var(--bg-selected); color: var(--gray-900) }
 /* Inline links: dark text with a light underline that darkens on hover. Breadcrumb links are quiet grey until hovered. */
-.link-button { color: var(--p-neutral-900); text-decoration: underline; text-decoration-color: var(--p-neutral-300); text-underline-offset: 3px; border-radius: 4px }
+.link-button { text-decoration: underline; text-decoration-color: var(--gray-200); text-underline-offset: var(--line-3); border-radius: var(--radius-12) }
 .link-button:hover { text-decoration-color: currentColor }
-:is(.crm-breadcrumb, .crm-settings-breadcrumb) .link-button { color: var(--p-neutral-600); text-decoration: none } :is(.crm-breadcrumb, .crm-settings-breadcrumb) .link-button:hover { color: var(--p-neutral-900); text-decoration: underline }
+:is(.crm-breadcrumb, .crm-settings-breadcrumb) .link-button { color: var(--gray-600); text-decoration: none } :is(.crm-breadcrumb, .crm-settings-breadcrumb) .link-button:hover { color: var(--gray-900); text-decoration: underline }
 /* Send: primary when there is something to send, a quiet fill when empty. */
-.send, .send.big { width: var(--ds-h); height: var(--ds-h); background: var(--ds-pri); color: var(--ds-on-pri) }
-.send:hover:not(:disabled), .send.big:hover:not(:disabled) { background: var(--ds-pri-hover) }
-.send:disabled, .send.big:disabled, .send:not(.ready) { background: var(--p-neutral-200); color: var(--p-neutral-500) }
-.send.ready:hover { background: var(--ds-pri-hover) }
+.send, .send.big { width: var(--ds-h); height: var(--ds-h); background: var(--primary-solid); color: var(--text-inverse) }
+.send:hover:not(:disabled), .send.big:hover:not(:disabled) { background: var(--green-500) }
+.send:disabled, .send.big:disabled, .send:not(.ready) { background: var(--gray-200); color: var(--gray-500) }
+.send.ready:hover { background: var(--green-500) }
 /* Clickable cards (templates, recommended jobs, skills, tiles, choices): border darkens and a soft shadow on hover; pressed sinks back. */
 :is(.spec-card, .explore-rec, .tpl-card, .skill-card, .import-card, .choice, .set-choice, .health-row, .crm-settings-row-button, .files-preview-button) { transition: border-color .12s, box-shadow .12s, background-color .12s }
-:is(.spec-card, .explore-rec, .tpl-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):hover { border-color: var(--p-neutral-400); box-shadow: var(--shadow-2) }
+:is(.spec-card, .explore-rec, .tpl-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):hover { border-color: var(--text-disabled); box-shadow: var(--shadow-2) }
 :is(.spec-card, .explore-rec, .tpl-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):active { box-shadow: none }
-:is(.health-row, .crm-settings-row-button, .admin-tap):hover { background: var(--ds-hover) }
+:is(.health-row, .crm-settings-row-button, .admin-tap):hover { background: var(--bg-subtle) }
 /* Name links inside cards and rows: underline on hover so they read as links. */
-:is(.automation-name, .mate-open, .lead-name, .crm-settings-definition, .explore-open, .plugin-catalog-who):hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: currentColor }
+:is(.mate-open, .lead-name, .crm-settings-definition, .explore-open, .plugin-catalog-who):hover { text-decoration: underline; text-underline-offset: var(--line-3); text-decoration-color: currentColor }
 /* Progress rings fill green, never red (setup redesign, 22 Oct 2026). */
-.setup-guide-ring .setup-guide-ring-progress, .setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--p-green-600) } .side-dark .setup-guide-ring-track { stroke: var(--p-neutral-700) }
+.setup-guide-ring .setup-guide-ring-progress, .setup-guide-ring:not(.full) .setup-guide-ring-progress { stroke: var(--primary-solid) } .side-dark .setup-guide-ring-track { stroke: var(--gray-700) }
 
 /* ---------- Collapsed sidebar: icons only. The 14/20 sidebar rule above must not bring labels back (bug seen 22 Oct 2026). ---------- */
-.side.mini :is(.nav-row, .side-search, .plan-credits, .user-button, .workspace-switcher-button) { font-size: 0 !important }
-.side.mini :is(.nav-row, .side-search, .plan-credits, .user-button) :is(span, b, small):not(.icon-glyph):not(.side-icon):not(.avatar):not(.rail-new):not(.logo-box):not(.nav-count) { display: none }
+.side.mini :is(.nav-row, .side-search, .user-button, .workspace-switcher-button) { font-size: 0 !important }
 .side.mini .nav-row, .side.mini .side-search { height: var(--ds-h); justify-content: center; padding: 0 }
-.side.mini .avatar { font-size: 12px !important }
+.side.mini .avatar { font-size: var(--fs-caption) !important }
 
 /* ---------- Search palette (Cmd K), refined 22 Oct 2026 (Mothi: "green boxes are too weird", "improve visual aesthetics").
    The field is focused when the palette opens; the caret is the only focus cue. 1 line per result, same height everywhere. ---------- */
-.command-palette-overlay { background: rgba(18, 18, 18, .32); backdrop-filter: blur(2px) }
-.command-palette { background: #FFFFFF; border: 1px solid var(--p-neutral-200); border-radius: 16px; box-shadow: var(--shadow-4), var(--shadow-2); overflow: hidden }
-.command-palette-input { height: 56px; padding: 0 20px; gap: 12px; border-bottom: 1px solid var(--p-neutral-100); color: var(--p-neutral-500); --icon-size: var(--icon-xl); box-shadow: none !important }
-.command-palette-input:focus-within { box-shadow: none !important; border-bottom-color: var(--p-neutral-100) }
+.command-palette-overlay { background: var(--scrim); backdrop-filter: blur(2px) }
+.command-palette { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-12); box-shadow: var(--shadow-4), var(--shadow-2); overflow: hidden }
+.command-palette-input { height: var(--s-14); padding: 0 var(--s-5); gap: var(--s-3); border-bottom: 1px solid var(--gray-100); color: var(--gray-500); --icon-size: var(--icon-xl); box-shadow: none !important }
+.command-palette-input:focus-within { box-shadow: none !important; border-bottom-color: var(--gray-100) }
 .command-palette-input input, .command-palette-input input:focus, .command-palette-input input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important;
-  font-size: 16px; line-height: 24px; font-weight: 400; color: var(--p-neutral-900); caret-color: var(--p-green-700) }
-.command-palette-input input::placeholder { color: var(--p-neutral-500) }
-.command-palette-list { padding: 8px }
-.command-palette-head { padding: 12px 12px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--p-neutral-500) }
-.command-palette-row { min-height: 40px; padding: 4px 12px 4px 6px; gap: 12px; border-radius: 10px; font-size: 14px; line-height: 20px; color: var(--p-neutral-900) }
-.command-palette-row > .grow { display: flex; align-items: baseline; gap: 8px; min-width: 0 }
+  font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-regular); color: var(--gray-900); caret-color: var(--primary-solid) }
+.command-palette-input input::placeholder { color: var(--gray-500) }
+.command-palette-list { padding: var(--s-2) }
+.command-palette-head { padding: var(--s-3) var(--s-3) var(--s-1); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--gray-500) }
+.command-palette-row { min-height: var(--s-10); padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2); gap: var(--s-3); border-radius: var(--radius-12); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--gray-900) }
+.command-palette-row > .grow { display: flex; align-items: baseline; gap: var(--s-2); min-width: 0 }
 .command-palette-row > .grow > .truncate:first-child { flex: 0 1 auto; min-width: 0 }
-.command-palette-row small { margin-left: auto; flex: 0 1 auto; min-width: 0; font-size: 12px; line-height: 16px; color: var(--p-neutral-500); padding-left: 8px }
-.command-palette-lead { width: 28px; height: 28px; border-radius: 8px; background: var(--p-neutral-100); color: var(--p-neutral-700); --icon-size: var(--icon-md) }
+.command-palette-row small { margin-left: auto; flex: 0 1 auto; min-width: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-500); padding-left: var(--s-2) }
+.command-palette-lead { width: var(--s-7); height: var(--s-7); border-radius: var(--radius-12); background: var(--gray-100); color: var(--gray-700); --icon-size: var(--icon-md) }
 .command-palette-lead .avatar { --av: 28px }
-.command-palette-row.on { background: var(--p-neutral-100) }
-.command-palette-row.on .command-palette-lead { background: #FFFFFF; box-shadow: 0 0 0 1px var(--p-neutral-200) }
-.command-palette-enter { --icon-size: var(--icon-sm); flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; background: #FFFFFF;
-  border: 1px solid var(--p-neutral-200); color: var(--p-neutral-600); font-size: 12px; line-height: 16px }
-.command-palette-row.more { color: var(--p-neutral-600) }
-.command-palette-foot { min-height: 40px; padding: 8px 20px; background: var(--p-neutral-50); border-top: 1px solid var(--p-neutral-100); font-size: 12px; line-height: 16px; color: var(--p-neutral-600) }
-.command-palette-keys kbd { min-width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--p-neutral-200); background: #FFFFFF; color: var(--p-neutral-700); font-size: 12px; line-height: 16px; box-shadow: 0 1px 0 var(--p-neutral-200) }
+.command-palette-row.on { background: var(--gray-100) }
+.command-palette-row.on .command-palette-lead { background: var(--white); box-shadow: 0 0 0 1px var(--gray-200) }
+.command-palette-enter { --icon-size: var(--icon-sm); flex: none; width: var(--s-6); height: var(--s-6); display: grid; place-items: center; border-radius: var(--radius-12); background: var(--white);
+  border: 1px solid var(--gray-200); color: var(--gray-600); font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.command-palette-row.more { color: var(--gray-600) }
+.command-palette-foot { min-height: var(--s-10); padding: var(--s-2) var(--s-5); background: var(--gray-50); border-top: 1px solid var(--gray-100); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--gray-600) }
+.command-palette-keys kbd { min-width: var(--s-5); height: var(--s-5); border-radius: var(--radius-12); border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-700); font-size: var(--fs-caption); line-height: var(--lh-caption); box-shadow: 0 1px 0 var(--gray-200) }
 
 /* ---------- Dropdown fields (Select used as a form field) and their lists (Mothi, 22 Oct 2026: "fix this, improve visual aesthetics").
    The field looks like every other input: white, 1px border, green border when open. The list is as wide as the field.
    Rows: hover and keyboard focus are a quiet fill (no box); the picked option has a green check and medium weight. ---------- */
-.select-button.input, .select-button.input.set-pick, button.select-button.input { height: var(--ds-h); border: 1px solid var(--ds-line) !important; background: #FFFFFF; border-radius: var(--ds-r);
-  padding: 0 10px 0 12px; color: var(--p-neutral-900); font-size: 14px; line-height: 20px; font-weight: 400; box-shadow: none }
-.select-button.input:hover { border-color: var(--ds-line-hover) !important }
-.select-button.input[aria-expanded="true"], .select-button.input:focus-visible { border-color: var(--ds-focus) !important; box-shadow: var(--ds-ring); outline: none !important }
-.select-button.input .select-value { flex: 1; text-align: left; font-weight: 400 }
-.select-button .icon-glyph:last-child { color: var(--p-neutral-500); transition: transform .12s } .select-button[aria-expanded="true"] .icon-glyph:last-child { transform: rotate(180deg) }
-.menu { background: #FFFFFF; border: 1px solid var(--p-neutral-200); border-radius: 12px; padding: 4px; box-shadow: var(--shadow-4), var(--shadow-2) }
-.menu-item:hover, .menu-item:focus-visible, .menu-item:focus { background: var(--p-neutral-100) !important; box-shadow: none !important; outline: none !important }
-.menu-item[role="menuitemradio"] { padding-left: 8px }
-.menu-item[aria-checked="true"] { font-weight: 500; color: var(--p-neutral-900) }
-.menu-check { width: 16px; color: var(--p-green-700); --icon-size: var(--icon-md); flex: none; display: inline-flex }
-.menu-item .menu-check, .menu-item .menu-check .icon-glyph { color: var(--p-green-700) }
+.select-button.input, .select-button.input.set-pick, button.select-button.input { height: var(--ds-h); border: 1px solid var(--border-default) !important; background: var(--white); border-radius: var(--radius-12);
+  padding: 0 var(--s-2) 0 var(--s-3); color: var(--gray-900); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); box-shadow: none }
+.select-button.input:hover { border-color: var(--gray-300) !important }
+.select-button.input[aria-expanded="true"], .select-button.input:focus-visible { border-color: var(--border-focus) !important; box-shadow: var(--ds-ring); outline: none !important }
+.select-button.input .select-value { flex: 1; text-align: left; font-weight: var(--fw-regular) }
+.select-button .icon-glyph:last-child { color: var(--gray-500); transition: transform .12s } .select-button[aria-expanded="true"] .icon-glyph:last-child { transform: rotate(180deg) }
+.menu { border: 1px solid var(--gray-200); border-radius: var(--radius-12); padding: var(--s-1); box-shadow: var(--shadow-4), var(--shadow-2) }
+.menu-item:hover, .menu-item:focus-visible, .menu-item:focus { background: var(--gray-100) !important; box-shadow: none !important; outline: none !important }
+.menu-item[role="menuitemradio"] { padding-left: var(--s-2) }
+.menu-item[aria-checked="true"] { font-weight: var(--fw-medium); color: var(--gray-900) }
+.menu-check { width: var(--s-4); color: var(--primary-solid); --icon-size: var(--icon-md); flex: none; display: inline-flex }
+.menu-item .menu-check, .menu-item .menu-check .icon-glyph { color: var(--primary-solid) }
 
 /* ---------- Sidebar stress test (Mothi, 22 Oct 2026). 1 spec for the rail, after 5 older layers each sized it their own way.
    Found: items at 32, 40 and 48px with 5 different radii; New's 40px hover circle clipped by the 32px column; credits in a bordered box;
    a 24px setup ring; an 18px avatar; the bell badge covering the bell; labels wrapping letter by letter while the sidebar widens.
    Now: every rail item is 1 32px square, radius 8, icon 20, centred in the 56px rail. 1 hover, 1 focus ring. Badges sit on the corner. */
-.side :is(.nav-row, .side-search, .workspace-switcher-button, .user-button, .plan-credits, .workspace-switcher-text) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.app > .side.mini { width: 56px; padding: 0 12px }
-.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .plan-credits, .user-button) {
-  width: 32px !important; height: 32px !important; min-height: 32px; min-width: 32px; padding: 0 !important; margin: 0 !important; border: 0 !important;
-  border-radius: 8px !important; display: inline-flex; align-items: center; justify-content: center; gap: 0; background: transparent; box-shadow: none; --icon-size: var(--icon-lg) }
-.app > .side.mini .nav-row.on { background: var(--p-neutral-800) }
-.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .plan-credits, .user-button):hover { background: var(--p-neutral-800); color: var(--p-neutral-50) }
-.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .plan-credits, .user-button):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 0 }
+.side :is(.nav-row, .side-search, .workspace-switcher-button, .user-button, .workspace-switcher-text) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.app > .side.mini { width: var(--s-14); padding: 0 var(--s-3) }
+.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .user-button) {
+  width: var(--s-8) !important; height: var(--s-8) !important; min-height: var(--s-8); min-width: var(--s-8); padding: 0 !important; margin: 0 !important; border: 0 !important;
+  border-radius: var(--radius-12) !important; display: inline-flex; align-items: center; justify-content: center; gap: 0; background: transparent; box-shadow: none; --icon-size: var(--icon-lg) }
+.app > .side.mini :is(.workspace-switcher-button, .approvals-drawer-bell, .side-toggle, .nav-row, .side-search, .user-button):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 0 }
 .app > .side.mini .workspace-switcher-button > .icon-glyph { display: none }
-.app > .side.mini .logo-box { width: 24px; height: 24px; border-radius: 6px; --icon-size: var(--icon-sm) }
-.app > .side.mini .side-head { gap: 4px; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; align-items: center }
-.app > .side.mini .side-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px 0 12px }
+.app > .side.mini .logo-box { width: var(--s-6); height: var(--s-6); border-radius: var(--radius-12); --icon-size: var(--icon-sm) }
+.app > .side.mini .side-head { gap: var(--s-1); padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; align-items: center }
+.app > .side.mini .side-foot { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); margin: 0; padding: var(--s-2) 0 var(--s-3) }
 .app > .side.mini .side-foot .plan-card { display: contents }
-.app > .side.mini .plan-up { display: none }
-.app > .side.mini .user-button .avatar { --av: 24px; width: 24px; height: 24px; font-size: 12px !important }
+.app > .side.mini .user-button .avatar { --av: 24px; width: var(--s-6); height: var(--s-6); font-size: var(--fs-caption) !important }
 .app > .side.mini .side-user { display: flex; justify-content: center }
 .app > .side.mini .nav { align-items: center }
 /* Badges: on the button's top right corner with a ring of sidebar colour, so the bell stays readable. 99+ at most. */
-.side .approvals-drawer-bell .approvals-drawer-badge { top: 0; right: 0; transform: translate(35%, -25%); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9999px;
-  font-size: 12px; line-height: 16px; box-shadow: 0 0 0 2px var(--p-neutral-950); pointer-events: none }
+.side .approvals-drawer-bell .approvals-drawer-badge { top: 0; right: 0; transform: translate(35%, -25%); min-width: var(--s-4); height: var(--s-4); padding: 0 var(--s-1); border-radius: var(--radius-pill);
+  font-size: var(--fs-caption); line-height: var(--lh-caption); pointer-events: none }
 .app > .side.mini .approvals-drawer-bell { overflow: visible }
 .app > .side.mini .approvals-drawer-bell .approvals-drawer-badge { transform: translate(25%, -20%) }
-.side .plan-card { overflow: hidden } .side .plan-up { white-space: nowrap; flex: none }
+.side .plan-card { overflow: hidden }
 /* Collapsed Settings sidebar (Mothi, 22 Oct 2026): "Settings" wrapped 1 letter per line and the warning dot sat outside its row.
    Back becomes a 32px arrow, the search and group labels hide, and the dot sits on the icon's corner. */
-.app > .side.mini .side-back { flex: none; width: 32px; height: 32px; padding: 0; justify-content: center; font-size: 0; border-radius: 8px }
-.app > .side.mini :is(.side-find, .set-group-heading) { display: none }
-.app > .side.mini .set-nav .set-group + .set-group { margin: 6px 0 0; padding: 6px 0 0 }
-.app > .side.mini .set-group { display: flex; flex-direction: column; align-items: center; gap: 2px }
+.app > .side.mini .side-back { flex: none; width: var(--s-8); height: var(--s-8); padding: 0; justify-content: center; font-size: 0; border-radius: var(--radius-12) }
 .app > .side.mini .nav-row { position: relative; overflow: visible }
+
+/* 1 header line across the 3 columns (8 Nov 2026, Mothi): the sidebar head, the page header and the Ask Raya head all end at 57px
+   (56 plus a 1px border), on every screen. Was 53, 57 or 69, and 56. A short page description sits beside the title, not under it. */
+.side .side-head { height: var(--bar-h); box-sizing: border-box }
+.page-hero, .topbar, .set-top { min-height: var(--bar-h); box-sizing: border-box }
+@media (min-width: 641px) {
+  .page-hero > .grow:has(> h1 + p) { display: flex; align-items: baseline; gap: var(--s-3) }
+  .page-hero > .grow:has(> h1 + p) > h1 { flex: none }
+  .page-hero > .grow:has(> h1 + p) > p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+}
+/* "Chief of Staff sent this to …": the words wrap, Switch never splits (8 Nov 2026: it broke to "Swit / ch" in the panel). */
+.route-chip { max-width: 100% }
+.route-chip > span { min-width: 0 }
+.route-switch { flex: none; white-space: nowrap }
+
+/* Icon scale (8 Nov 2026, Mothi: "fix all icon sizes in consistent sizes"). 3 sizes, set by what holds the icon, not by the screen:
+   16 inside every 32px control (buttons, icon buttons, chips, tabs, inputs, menus) and beside text; 20 in the sidebar's navigation
+   and its controls, and as the lead icon of a list row or card; 24 for empty states and feature tiles. 12 is retired: it shrank
+   Fluent's 16px drawings and blurred them. Was 12, 16, 20 and 24 mixed, and the same ⋯ button drew 16 on 1 page and 20 on the next. */
+.shell .icon-button, .modal .icon-button, .menu .icon-button, .shell .chip.lg, .shell .set-crumbs, .shell .message-plus, .composer .composer-plus-plus { --icon-size: var(--icon-sm) }
+/* The workspace mark is a logo, not a UI icon: it keeps its own size in its 20px box. */
+.workspace-switcher-button .logo-box, .side-dark .logo-box { --icon-size: 12px }
+/* A 20px remove target was too small to hit, and too small for a 16px icon. */
+.crm-settings-remove { width: var(--s-6); height: var(--s-6) }
+/* Sidebar count badge (8 Nov 2026, Mothi): 12px on the type scale (12 on 16), centred in its 20px pill. A row's 14px text was winning. */
+.side .nav-row .nav-count { display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-caption); line-height: var(--lh-caption) }
+/* Settings section heading inside a page (8 Nov 2026: Account's "How you sign in"). 14 on 20, semibold, like other in-page headings. */
+/* Usage by agent: the name gets room (was 88px, so "Deal Manager" read "Deal Mana…"). */
+@media (min-width: 641px) { .use-row { grid-template-columns: var(--s-6) minmax(var(--s-30), var(--s-50)) minmax(0, 1fr) auto } }
+/* Settings pages made of several blocks (Credits: billing, usage, payment history) keep 24px between blocks (8 Nov 2026). The page
+   stack has no gap on purpose (sections there are split by a top border), so nested blocks touched. */
+.set-page .set-main > .stack16 > .stack16 + :is(.stack16, section), .set-page .set-main > .stack16 > section + .stack16 { margin-top: var(--s-6) }
+/* Settings fields fill their column, as docs/design-system.md says (8 Nov 2026). They stopped at 552px inside wider cards. */
+.set-page .set-field { width: 100% }
+.set-page .set-field > .set-input { max-width: none }
+
+/* Settings > Notifications (8 Nov 2026, Mothi: "fix the ux & spacing, 4pt grid"). 1 rhythm for every row on the page:
+   section 24 top and bottom, heading 14/20 semibold then 8 to the 1st row, each row 56 tall (8 + 20 label + 16 line + 8 + 4),
+   label 14/20 medium, its line 12/16 muted, control on the right. Channels are rows like the rest, not a boxed list. */
+.set-page .set-main > .stack16 > .notif-sec { padding: var(--s-6) 0; gap: 0 }
+.set-page .set-main > .stack16 > .tabs + .notif-sec { border-top: 0; padding-top: var(--s-2) }
+.notif-h { margin: 0 0 var(--s-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.notif-sec .set-line.notif-row { min-height: var(--s-14); padding: var(--s-2) 0; gap: var(--s-4); border-bottom: 0; align-items: center }
+.notif-row > .grow { display: flex; flex-direction: column; gap: 0 }
+.notif-row > .grow > b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium) }
+.notif-row > .grow > small { font-size: var(--fs-caption); line-height: var(--lh-caption) }
+.notif-sec .plugin-catalog-sec { gap: 0 }
+.notif-sec .plugin-catalog-list { border: 0; border-radius: 0; background: none }
+.notif-sec .plugin-catalog-row { min-height: var(--s-14); padding: var(--s-2) 0; gap: var(--s-3) }
+.notif-sec .plugin-catalog-row + .plugin-catalog-row { border-top: 0 }
+.notif-sec .plugin-catalog-row b { font-weight: var(--fw-medium) }
+.notif-sec .pref-warn { margin: 0 0 var(--s-2) }
+
+/* Fewer divider lines (8 Nov 2026, Mothi: "reduce divider lines as much as possible, across all screens"). Was 272 lines on 30 screens.
+   A line stays only where it does structural work: the page header line (it aligns the 3 columns), the object tabs line (it carries
+   the underline), and row lines in data tables wide enough that the eye needs help along a row (record tables, data tables, invites).
+   Everything else is separated by space: sections by 32px and their heading, list rows by their own padding, cards by their edge. */
+/* Above a record list: 1 line (under the object tabs), not 3. Views and Filter rows sit in space. */
+.shell main .record-view-bar, .shell main .record-view-control { border-bottom: 0 }
+/* Short lists: rows breathe instead of sitting between rules. */
+.shell main :is(.kb-row, .your-day-row, .crm-row, .signals-row, .set-line, .tr, .meeting-list-prep, .automation-panel-heading, .brief-row, .report-foot), .shell main :is(.meeting-summary, .sales-cycle-list, .timeline) > li, .shell main .faq details { border-top: 0; border-bottom: 0 }
+/* Inside cards: the card's edge is the frame, so no inner rules. */
+.shell main :is(.skill-card-foot, .plan-list, .checks.plan-list, .skill-detail-example-block) { border-top: 0 }
+/* Small tables (a few rows, a few columns): a line under the header, none between rows. */
+.shell main :is(.sales-cycle-table, .plan-compare-table) :is(td, tbody th) { border-top: 0; border-bottom: 0 }
+/* Settings: sections split by 32px of space and their heading, not a rule above each. */
+.set-page .set-main > .stack16 > .card, .set-page .set-main > .stack16 > .notif-sec { border-top: 0; padding-top: var(--s-4); padding-bottom: var(--s-4) }
+.set-page .set-main > .stack16 > .card + .card, .set-page .set-main > .stack16 > .notif-sec + .notif-sec { margin-top: var(--s-4) }
+
+/* Form fields share 1 look (8 Nov 2026, tests/modules/field-states.test.mjs): settings fields and form dropdowns were white, every other
+   form field the Neutral 50 fill. docs/design-system.md section 4: Neutral 50 fill, 1px line border, 8px radius. */
+.set-input, .select-button.input, :is(label, .set-field, .events-field) > .select-button.input { background: var(--bg-subtle); border-radius: var(--radius-12) }
+.set-input { height: var(--ds-h, var(--s-8)) }
+
+/* Field hover and sizes (8 Nov 2026, tests/modules/field-states.test.mjs). Every boxed typing field shows the Neutral 400 border on hover,
+   as section 4 says; the Ask pill and the explore box had none. Checkboxes are 16px everywhere (Support had 20). The memory search is a
+   search box like every other, not a white pill. */
+:is(.set-input, .crm-search, .ask-pill, .explore-describe, .search, input.input, textarea.input, .composer, .build-top, .automation-compose, .skill-ask, .files-search, .plugin-catalog-hero-search):hover:not(:focus-within):not(:focus) { border-color: var(--border-hover) }
+.knowledge-base-search { border-radius: var(--radius-12); background: var(--bg-subtle) }
+/* 1 prompt box, 1 search box (8 Nov 2026, tests/modules/field-states.test.mjs). The places you describe what you want (new job, new skill,
+   new automation, the explore box) now look like the composer: 16px radius, 1px line, white, 16px text, and the composer's focus (green
+   border, halo, lift). They were 12px boxes in 3 variants, one with no border that grew 2px on click. Search boxes (files, tools) match
+   the record search: 32px, 8px radius, Neutral 50 fill. They were a white pill and a 40px box. */
+.shell main :is(.build-top, .automation-compose, .skill-ask) { border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--white) }
+:is(.build-top, .automation-compose, .skill-ask) :is(textarea, input) { font-size: var(--fs-lead); line-height: var(--lh-lead) }
+.shell main :is(.build-top, .automation-compose, .skill-ask):focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 var(--line-3) var(--primary-bg), 0 var(--s-2) var(--s-6) var(--ink-a08) }
+:is(.files-search, .plugin-catalog-hero-search) { height: var(--ds-h, var(--s-8)); min-height: var(--ds-h, var(--s-8)); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-subtle); padding: 0 var(--s-3) }
+:is(.files-search, .plugin-catalog-hero-search):focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 var(--line-3) var(--primary-bg) }
+
+.automation-compose textarea::placeholder { color: var(--text-muted) } /* 1 placeholder colour (8 Nov 2026) */
+/* Hover for 3 clickable things that gave none (8 Nov 2026, tests/states.audit.mjs). Card-like buttons take the hover border like fields
+   and cards; a title that opens something underlines like a link. */
+.shell main :is(.events-results-line, .automation-node):hover { border-color: var(--border-hover) }
+.shell main .your-day-title:hover { text-decoration: underline; text-underline-offset: 2px }
+
+/* Record properties panel (8 Nov 2026, Mothi: "fix the dropdown & UX of this panel"). Labels sit on the value's 1st line, not centred on
+   a 2-line value. Who may change the field (You only / Raya suggests / Raya updates) stays visible but is 1 quiet 12px line, not a
+   body-size line under every value with a green block on 1 of them. Rows are 8 apart. The editor is the app menu (CrmField). */
+.record-page-property, .record-page-property.record-view-property { align-items: start; row-gap: 0; padding: var(--s-1) 0 }
+.record-page-property .record-page-label { padding-top: var(--s-1); line-height: var(--lh-body) }
+.record-page-property .record-page-auto { font-size: var(--fs-caption); line-height: var(--lh-caption); padding-bottom: 0; color: var(--text-muted); background: none }
+.record-page-property .record-page-auto.auto { color: var(--green-600); background: none }
+.record-page-property .crm-field-select { width: 100%; justify-content: space-between }
+/* Disabled buttons look disabled (8 Nov 2026, found building docs/design-system.html): only the cursor changed, so a disabled Add or
+   Create read as ready. docs/design-system.md section 4: Neutral 100 fill, Neutral 500 text, its own border. */
+.btn:disabled, .btn[aria-disabled="true"], .btn.primary:disabled, .btn.danger:disabled, .btn.danger.fill:disabled { background: var(--gray-100); color: var(--text-disabled); border-color: var(--gray-200); box-shadow: none }
+
+/* Card hover (9 Nov 2026, Mothi: "why border is 2px and heavy shadows?"). A hovered card darkened nothing and dropped a shadow-2 or
+   shadow-3 under its 1px edge, which read as a 2px border. Now every clickable card answers hover the same way: its 1px edge turns
+   --border-strong, with no shadow and no movement. Keyboard focus keeps its ring (rules with :focus-visible come later and win). */
+html :is(.mate-card, .tpl-card, .explore-rec, .lead-card, .home-card, .automation-idea, .files-card, .plays-card,
+  .skill-cards .skill-card, .spec-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):hover:not(:focus-visible) {
+  border-color: var(--border-strong); box-shadow: none; transform: none }
+html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }

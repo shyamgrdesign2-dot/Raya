@@ -158,7 +158,7 @@ export function agentReply(text, a, state, { pending = false, prev = null } = {}
     const was = s && s !== 'On demand' && !/^Every /.test(s) ? `, not ${runWords(s)}` : ''
     return { intent: 'schedule', patch: { schedule: p.schedule }, ...(running ? { reply: `Done. I'll run ${runWords(p.schedule)}${was}.`, nextAt: nextRun(p.schedule) || undefined } : { reply: `Done. I'll run ${runWords(p.schedule)}${was} once you resume me.`, chips: ['Resume'] }) }
   }
-  if (ADD_RULE.test(w)) return { intent: 'help', reply: 'Tell me the rule in plain words, like skip accounts under 50 people.' }
+  if (ADD_RULE.test(w)) return { intent: 'help', reply: 'Tell me the rule in plain words, like skip companies under 50 people.' }
   if (rule) {
     const r = cleanRule(text), have = a.instructions || []
     if (have.some(x => x.toLowerCase() === r.toLowerCase())) return { intent: 'instruction', reply: `I have that rule already. ${restate(r)}` }

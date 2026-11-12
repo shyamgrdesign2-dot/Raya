@@ -40,12 +40,12 @@ export function TeamThreads({ isNew }) {
   )
   return (
     <>
-      <PageHead title="Team threads" hero>{list.length > 0 && !isNew && <button className="btn" onClick={() => go('/team-thread/new')}><Icon name="plus" />New team thread</button>}</PageHead>
+      <PageHead title="New team thread" hero>{list.length > 0 && !isNew && <button className="btn" onClick={() => go('/team-thread/new')}><Icon name="plus" />New team thread</button>}</PageHead>
       <div className="page-body narrow">
         {!list.length ? (
           <div className="team-thread-empty">
             <span className="team-thread-empty-faces" aria-hidden="true"><FaceStack mates={['isha', 'gagan', 'sachin'].map(id => ({ t: mateOf(state, id) }))} size={48} dot={false} /></span>
-            <h3 title={EXPLAIN}>Put teammates on 1 goal</h3>
+            <h3 title={EXPLAIN}>Put agents on 1 goal</h3>
             {starters}
           </div>
         ) : (
@@ -61,7 +61,7 @@ export function TeamThreads({ isNew }) {
           </div>
         )}
         {/* Growth loop (Proposed): teammates work as a team here, so this is where people bring theirs. */}
-        <p className="muted small row gap8 wrap mt24"><button className="link-button" onClick={() => { track('invite_prompt_clicked', { from: 'team_threads' }); setInviteOpen(true) }}>Invite a teammate</button></p>
+        <p className={'muted small row gap8 wrap mt24' + (list.length ? '' : ' team-thread-invite')}><button className="link-button" onClick={() => { track('invite_prompt_clicked', { from: 'team_threads' }); setInviteOpen(true) }}>Invite a teammate</button></p>
       </div>
     </>
   )
@@ -81,14 +81,14 @@ export function TeamThread({ id }) {
   // Journeys (Proposed, 19 Oct 2026): a thread on an account opens that account's open run, or starts one (renewal for a customer).
   const jRun = t.accountId && runsAt(state, t.accountId).find(isOpen), jKind = CUSTOMERS.includes(t.accountId) ? 'renewal' : 'newlogo'
   const journeyItem = t.accountId ? [jRun ? { label: 'Open journey run', icon: 'journey', sub: stageOf(journeyById(state, jRun.journeyId), jRun.stageId)?.name, onClick: () => go('/journeys/r/' + jRun.id) }
-    : { label: 'Track as a journey', icon: 'journey', sub: jKind === 'renewal' ? 'Renewal' : 'New logo', onClick: () => { dispatch({ type: 'journeyStart', journeyId: JOURNEY_IDS[jKind], accountIds: [t.accountId], from: 'Team thread' }); notify('Journey run started for this account.') } }, '-'] : []
+    : { label: 'Track as a journey', icon: 'journey', sub: jKind === 'renewal' ? 'Renewal' : 'New logo', onClick: () => { dispatch({ type: 'journeyStart', journeyId: JOURNEY_IDS[jKind], accountIds: [t.accountId], from: 'Team thread' }); notify('Journey run started for this company.') } }, '-'] : []
   const more = [
     ...journeyItem,
-    { heading: 'Add teammate' },
+    { heading: 'Add agent' },
     ...(add.length ? add.map(x => ({ label: nameOf(state, TEAMMATE[x]), sub: TEAMMATE[x].role, lead: <Face teammate={mateOf(state, x)} size={24} dot={false} />, onClick: () => { dispatch({ type: 'threadAddMate', id: t.id, tid: x }); notify(s => `${nameOf(s, TEAMMATE[x])} joined this thread`) } }))
-      : [{ label: 'New job', icon: 'plus', sub: 'Everyone on your team is here', onClick: () => go('/agents/marketplace') }]),
+      : [{ label: 'New job', icon: 'botAdd', sub: 'Everyone on your team is here', onClick: () => go('/agents/marketplace') }]),
     '-',
-    { label: 'Delete thread', icon: 'trash', danger: true, sub: 'Drafts in Review stay there', onClick: () => { dispatch({ type: 'threadDelete', id: t.id }); go('/team-thread'); notify('Thread deleted. Drafts in Review stay there.') } },
+    { label: 'Delete thread', icon: 'trash', danger: true, sub: 'Drafts in Review stay there', onClick: () => { dispatch({ type: 'threadDelete', id: t.id }); go('/chats'); notify('Thread deleted. Drafts in Review stay there.') } },
   ]
   // A status line is live while its teammate works and has not posted their piece yet.
   const rows = t.messages.map((m, i) => {
@@ -115,7 +115,7 @@ export function TeamThread({ id }) {
         <div className="chat grok">
           <div className="thread">
             <div className="thread-col agent-chat-thread team-thread-thread" role="log" aria-live="polite">
-              <p className="team-thread-system">{names(state, t.memberIds) || 'Your teammates'} · {TAG}</p>
+              <p className="team-thread-system">{names(state, t.memberIds) || 'Your agents'} · {TAG}</p>
               {rows}
               {writing && <div className="team-thread-writing" aria-label={`${nameOf(state, TEAMMATE[next.from])} is writing`}><Face teammate={mateOf(state, next.from)} size={24} state="working" /><span className="team-thread-dots" aria-hidden="true"><i /><i /><i /></span></div>}
               <div ref={end} />

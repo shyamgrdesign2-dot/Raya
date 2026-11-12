@@ -20,7 +20,7 @@ export function Cycle() {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/crm/deals')}>Deals</button><Icon name="right" /><h1 aria-current="page">Sales cycle</h1></nav>
+        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/pipeline')}>Deals</button><Icon name="right" /><h1 aria-current="page">Sales cycle</h1></nav>
       </div>
       <div className="sales-cycle-body">
         <p className="sales-cycle-lede">How long your deals take to close, where they wait, and whether Raya is making it shorter. Counted from your closed deals; nothing here is estimated unless it says so.</p>
@@ -47,8 +47,9 @@ export function Cycle() {
           <h2 id="cy-st" className="sales-cycle-heading">By stage</h2>
           <table className="sales-cycle-table">
             <thead><tr><th scope="col">Stage</th><th scope="col" className="num">Usual days</th><th scope="col" className="num">Open deals now</th><th scope="col" className="num">Over the usual</th></tr></thead>
+            {/* Empty cells read '–', as on Events, not 0 (8 Nov 2026, declutter; audit open item 5). */}
             <tbody>{STAGES.map(st => { const u = c.usual[st], now = inStage(st), over = now.filter(d => d.over > 0).length
-              return <tr key={st}><th scope="row">{st}</th><td className="num">{u?.median ?? '–'}{u?.n ? <small> from {u.n}</small> : ''}</td><td className="num">{now.length}</td><td className={'num' + (over ? ' over' : '')}>{over}</td></tr> })}</tbody>
+              return <tr key={st}><th scope="row">{st}</th><td className="num">{u?.median ?? '–'}{u?.n ? <small> from {u.n}</small> : ''}</td><td className="num">{now.length || '–'}</td><td className={'num' + (over ? ' over' : '')}>{over || '–'}</td></tr> })}</tbody>
           </table>
         </section>
 

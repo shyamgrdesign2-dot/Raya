@@ -1,0 +1,745 @@
+{
+ "at": "2026-11-10T10:00:00.000Z",
+ "acct": "001RAYA00000001YDA",
+ "input": {
+  "clock": 1794304800000,
+  "opps": [
+   {
+    "Id": "006RAYA00000001YDA",
+    "Name": "Acme Corp, Platform expansion",
+    "AccountId": "001RAYA00000001YDA",
+    "OwnerId": "005RAYA00000002YDA",
+    "StageName": "Negotiation",
+    "Amount": 420000,
+    "NextStep": "Send the security pack to Priya",
+    "CloseDate": "2026-11-27",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Event",
+    "LastStageChangeDate": "2026-10-29T03:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000012DA",
+      "OpportunityId": "006RAYA00000001YDA",
+      "ContactId": "003RAYA00000001YDA",
+      "Role": null,
+      "IsPrimary": true,
+      "raya": {
+       "role": "Champion"
+      }
+     },
+     {
+      "Id": "00KRAYA000000022DA",
+      "OpportunityId": "006RAYA00000001YDA",
+      "ContactId": "003RAYA00000002YDA",
+      "Role": "Decision Maker",
+      "IsPrimary": false
+     }
+    ],
+    "activity": [
+     {
+      "Id": "~TKRAYA000000014DA",
+      "TaskSubtype": "Email",
+      "Subject": "Priya: \"Procurement will need the full security pack.\"",
+      "OwnerId": "005RAYA00000002YDA",
+      "WhatId": "006RAYA00000001YDA",
+      "Status": "Completed",
+      "IsClosed": true,
+      "ActivityDate": "2026-10-30",
+      "CreatedDate": "2026-10-30T03:30:00.000Z"
+     },
+     {
+      "Id": "~TKRAYA000000024DA",
+      "TaskSubtype": "Call",
+      "Subject": "Pricing call with Ron. Agreed on 3-year term.",
+      "OwnerId": "005RAYA00000002YDA",
+      "WhatId": "006RAYA00000001YDA",
+      "Status": "Completed",
+      "IsClosed": true,
+      "ActivityDate": "2026-10-27",
+      "CreatedDate": "2026-10-27T03:30:00.000Z"
+     },
+     {
+      "Id": "~TKRAYA000000034DA",
+      "TaskSubtype": "Task",
+      "Subject": "Send security pack",
+      "OwnerId": "005RAYA00000002YDA",
+      "WhatId": "006RAYA00000001YDA",
+      "ActivityDate": "2026-11-10",
+      "Status": "Not Started",
+      "IsClosed": false
+     }
+    ],
+    "raya": {
+     "risks": [
+      {
+       "id": "rsk_0000000000RAYASEED00000001",
+       "title": "Close date can’t survive approvals ahead",
+       "why": "Security review and procurement are both still open.",
+       "evidence": [
+        {
+         "kind": "mail",
+         "id": "~TKRAYA000000014DA",
+         "text": "Email from Priya, 30 Oct: “Procurement will need the full security pack.”"
+        },
+        {
+         "kind": "record",
+         "source": "crm",
+         "text": "Security review stage not started"
+        }
+       ],
+       "resolved": false
+      }
+     ]
+    }
+   },
+   {
+    "Id": "006RAYA00000002YDA",
+    "Name": "Limon Industries, New logo",
+    "AccountId": "001RAYA00000002YDA",
+    "OwnerId": "005RAYA00000003YDA",
+    "StageName": "Proposal",
+    "Amount": 1200000,
+    "NextStep": "Re-engage Lena with the forecasting case study",
+    "CloseDate": "2026-12-13",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Outbound",
+    "LastStageChangeDate": "2026-10-11T03:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000032DA",
+      "OpportunityId": "006RAYA00000002YDA",
+      "ContactId": "003RAYA00000004YDA",
+      "Role": "Economic Buyer",
+      "IsPrimary": true
+     }
+    ],
+    "activity": [
+     {
+      "Id": "~EVRAYA000000074DA",
+      "Subject": "Meeting \"Proposal review\" cancelled",
+      "OwnerId": "005RAYA00000003YDA",
+      "WhatId": "006RAYA00000002YDA",
+      "StartDateTime": "2026-10-20T03:30:00.000Z",
+      "CreatedDate": "2026-10-20T03:30:00.000Z"
+     },
+     {
+      "Id": "~TKRAYA000000044DA",
+      "TaskSubtype": "Email",
+      "Subject": "3 emails to Lena Morris, no reply",
+      "OwnerId": "005RAYA00000003YDA",
+      "WhatId": "006RAYA00000002YDA",
+      "Status": "Completed",
+      "IsClosed": true,
+      "ActivityDate": "2026-10-18",
+      "CreatedDate": "2026-10-18T03:30:00.000Z"
+     },
+     {
+      "Id": "~TKRAYA000000054DA",
+      "TaskSubtype": "Task",
+      "Subject": "Call Lena about the cancelled review",
+      "OwnerId": "005RAYA00000003YDA",
+      "WhatId": "006RAYA00000002YDA",
+      "ActivityDate": "2026-11-05",
+      "Status": "Not Started",
+      "IsClosed": false
+     }
+    ],
+    "raya": {
+     "risks": [
+      {
+       "id": "rsk_0000000000RAYASEED00000002",
+       "title": "Sponsor has gone quiet",
+       "why": "No reply from the economic buyer since 18 Oct. Last meeting was cancelled.",
+       "evidence": [
+        {
+         "kind": "meet",
+         "id": "~EVRAYA000000074DA",
+         "text": "Meeting “Proposal review” cancelled, 20 Oct"
+        },
+        {
+         "kind": "mail",
+         "id": "~TKRAYA000000044DA",
+         "text": "3 emails to Lena Morris unanswered since 18 Oct"
+        }
+       ],
+       "resolved": false
+      }
+     ]
+    }
+   },
+   {
+    "Id": "006RAYA00000003YDA",
+    "Name": "Northstar Bio, Pilot",
+    "AccountId": "001RAYA00000003YDA",
+    "OwnerId": "005RAYA00000004YDA",
+    "StageName": "Evaluation",
+    "Amount": 180000,
+    "NextStep": "Agree pilot success criteria",
+    "CloseDate": "2026-11-27",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Web",
+    "LastStageChangeDate": "2026-11-01T03:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000042DA",
+      "OpportunityId": "006RAYA00000003YDA",
+      "ContactId": "003RAYA00000005YDA",
+      "Role": null,
+      "IsPrimary": true,
+      "raya": {
+       "role": "Champion"
+      }
+     }
+    ],
+    "activity": [
+     {
+      "Id": "~TKRAYA000000064DA",
+      "TaskSubtype": "Call",
+      "Subject": "Discovery recap with Maya",
+      "OwnerId": "005RAYA00000004YDA",
+      "WhatId": "006RAYA00000003YDA",
+      "Status": "Completed",
+      "IsClosed": true,
+      "ActivityDate": "2026-11-03",
+      "CreatedDate": "2026-11-03T03:30:00.000Z"
+     }
+    ],
+    "raya": {
+     "risks": []
+    }
+   },
+   {
+    "Id": "006RAYA00000004YDA",
+    "Name": "Helix Data, Enterprise",
+    "AccountId": "001RAYA00000008YDA",
+    "OwnerId": "005RAYA00000005YDA",
+    "StageName": "Discovery",
+    "Amount": 260000,
+    "NextStep": "Book technical deep dive",
+    "CloseDate": "2027-02-17",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Event",
+    "LastStageChangeDate": "2026-11-09T20:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000052DA",
+      "OpportunityId": "006RAYA00000004YDA",
+      "ContactId": "003RAYA00000006YDA",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+     }
+    ],
+    "activity": [
+     {
+      "Id": "~FHRAYA000000014DA",
+      "OpportunityId": "006RAYA00000004YDA",
+      "Field": "StageName",
+      "OldValue": "Lead Staging",
+      "NewValue": "Discovery",
+      "CreatedDate": "2026-11-09T20:30:00.000Z",
+      "CreatedById": "005RAYA00000005YDA",
+      "raya": {
+       "text": "Stage changed from Lead Staging to Discovery",
+       "change": {
+        "type": "stage",
+        "from": "Lead Staging",
+        "to": "Discovery"
+       }
+      }
+     },
+     {
+      "Id": "~TKRAYA000000074DA",
+      "TaskSubtype": "Email",
+      "Subject": "Congrats on the Series B, intro sent",
+      "OwnerId": "005RAYA00000005YDA",
+      "WhatId": "006RAYA00000004YDA",
+      "Status": "Completed",
+      "IsClosed": true,
+      "ActivityDate": "2026-11-06",
+      "CreatedDate": "2026-11-06T03:30:00.000Z"
+     }
+    ],
+    "raya": {
+     "risks": []
+    }
+   },
+   {
+    "Id": "006RAYA00000005YDA",
+    "Name": "Brightline Health, Renewal + upsell",
+    "AccountId": "001RAYA00000009YDA",
+    "OwnerId": "005RAYA00000003YDA",
+    "StageName": "Proposal",
+    "Amount": 640000,
+    "NextStep": "Confirm new budget owner after Ines promotion",
+    "CloseDate": "2026-11-29",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Referral",
+    "LastStageChangeDate": "2026-10-25T03:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000062DA",
+      "OpportunityId": "006RAYA00000005YDA",
+      "ContactId": "003RAYA00000007YDA",
+      "Role": null,
+      "IsPrimary": true,
+      "raya": {
+       "role": "Champion"
+      }
+     }
+    ],
+    "activity": [
+     {
+      "Id": "~FHRAYA000000034DA",
+      "OpportunityId": "006RAYA00000005YDA",
+      "Field": "Amount",
+      "OldValue": 520000,
+      "NewValue": 640000,
+      "CreatedDate": "2026-11-09T16:30:00.000Z",
+      "CreatedById": "005RAYA00000003YDA",
+      "raya": {
+       "text": "Amount changed from $520K to $640K",
+       "change": {
+        "type": "amount",
+        "from": 520000,
+        "to": 640000
+       }
+      }
+     },
+     {
+      "Id": "~NTRAYA000000014DA",
+      "Title": "Ines promoted to Head of RevOps",
+      "OwnerId": "005RAYA00000003YDA",
+      "Body": null,
+      "IsPrivate": false,
+      "ParentId": "006RAYA00000005YDA",
+      "CreatedDate": "2026-10-26T03:30:00.000Z"
+     },
+     {
+      "Id": "~EVRAYA000000084DA",
+      "Subject": "QBR with Ines Duarte",
+      "OwnerId": "005RAYA00000003YDA",
+      "WhatId": "006RAYA00000005YDA",
+      "StartDateTime": "2026-11-03T03:30:00.000Z",
+      "CreatedDate": "2026-11-03T03:30:00.000Z"
+     }
+    ],
+    "raya": {
+     "risks": [
+      {
+       "id": "rsk_0000000000RAYASEED00000003",
+       "title": "Champion changed roles",
+       "why": "Ines Duarte moved from Director to Head of RevOps. Budget owner may have changed.",
+       "evidence": [
+        {
+         "kind": "record",
+         "source": "LinkedIn",
+         "text": "title change detected 26 Oct"
+        }
+       ],
+       "resolved": false
+      }
+     ]
+    }
+   },
+   {
+    "Id": "006RAYA00000006YDA",
+    "Name": "Vantage Freight, Lead",
+    "AccountId": "001RAYA00000010YDA",
+    "OwnerId": "005RAYA00000006YDA",
+    "StageName": "Lead Staging",
+    "Amount": 6400000,
+    "NextStep": "",
+    "CloseDate": "2027-04-28",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Web",
+    "LastStageChangeDate": "2026-11-09T17:30:00.000Z",
+    "contactRoles": [],
+    "activity": [
+     {
+      "Id": "~FHRAYA000000024DA",
+      "OpportunityId": "006RAYA00000006YDA",
+      "Field": "created",
+      "OldValue": null,
+      "NewValue": null,
+      "CreatedDate": "2026-11-09T17:30:00.000Z",
+      "CreatedById": "005RAYA00000006YDA",
+      "raya": {
+       "text": "Created at Lead Staging",
+       "change": {
+        "type": "created",
+        "to": "Lead Staging"
+       }
+      }
+     }
+    ],
+    "raya": {
+     "risks": [],
+     "captured": true
+    }
+   },
+   {
+    "Id": "006RAYA00000007YDA",
+    "Name": "Quarry Labs, Starter",
+    "AccountId": "001RAYA00000011YDA",
+    "SourceEventId": "ev-austin",
+    "OwnerId": "005RAYA00000006YDA",
+    "StageName": "Discovery",
+    "Amount": 45000,
+    "NextStep": "Decide whether to disqualify",
+    "CloseDate": "2027-01-12",
+    "Description": "",
+    "IsClosed": false,
+    "IsWon": false,
+    "LeadSource": "Outbound",
+    "LastStageChangeDate": "2026-10-21T03:30:00.000Z",
+    "contactRoles": [
+     {
+      "Id": "00KRAYA000000072DA",
+      "OpportunityId": "006RAYA00000007YDA",
+      "ContactId": "003RAYA00000008YDA",
+      "Role": "Influencer",
+      "IsPrimary": false
+     }
+    ],
+    "activity": [],
+    "raya": {
+     "risks": [
+      {
+       "id": "rsk_0000000000RAYASEED00000004",
+       "title": "Outside ICP",
+       "why": "Company size 95. ICP floor is 200 employees.",
+       "evidence": [
+        {
+         "kind": "record",
+         "source": "Enrichment",
+         "text": "employee count 95"
+        }
+       ],
+       "resolved": false
+      }
+     ]
+    }
+   }
+  ],
+  "user": {
+   "Id": "005RAYA00000001YDA",
+   "FirstName": "Ben",
+   "LastName": null,
+   "Name": "Ben",
+   "Email": "ben@raya.ai",
+   "IsActive": true,
+   "raya": {
+    "org": "Raya",
+    "myAccountIds": [],
+    "brief": {
+     "time": "8:00",
+     "slack": false,
+     "email": false
+    },
+    "prefs": {
+     "timezone": "Asia/Kolkata",
+     "currency": "USD",
+     "quiet": {
+      "on": false,
+      "from": "23:00",
+      "until": "07:00"
+     },
+     "reach": "slack",
+     "ownTone": true,
+     "notify": {
+      "drafts": true,
+      "runs": true,
+      "lowCredits": true
+     },
+     "savedAt": null
+    },
+    "channels": {
+     "slack": {
+      "linked": true,
+      "handle": "ben@raya.ai",
+      "linkedAt": "2026-09-26T03:30:00.000Z",
+      "saidHiAt": "2026-09-26T03:30:00.000Z"
+     }
+    },
+    "sending": {
+     "inboxLimit": 50
+    }
+   }
+  },
+  "meetings": [
+   {
+    "Id": "~EVRAYA000000014DA",
+    "Subject": "Acme security review prep",
+    "StartDateTime": "2026-11-10T15:36:24.665Z",
+    "EndDateTime": "2026-11-10T16:06:24.665Z",
+    "DurationInMinutes": 30,
+    "IsAllDayEvent": false,
+    "ShowAs": "Busy",
+    "WhatId": "001RAYA00000001YDA",
+    "WhoId": "003RAYA00000001YDA",
+    "OwnerId": "005RAYA00000001YDA",
+    "raya": {
+     "live": true,
+     "followUp": {
+      "lines": [
+       "I will send the security pack today.",
+       "I will intro you to our manufacturing reference by Fri 13 Nov."
+      ],
+      "next": "Next step: 30 minutes with Priya on Mon 16 Nov to confirm SSO."
+     }
+    }
+   },
+   {
+    "Id": "~EVRAYA000000024DA",
+    "Subject": "Limon budget call",
+    "StartDateTime": "2026-11-11T05:30:00.000Z",
+    "EndDateTime": "2026-11-11T06:00:00.000Z",
+    "DurationInMinutes": 30,
+    "IsAllDayEvent": false,
+    "ShowAs": "Busy",
+    "WhatId": "001RAYA00000002YDA",
+    "WhoId": "003RAYA00000004YDA",
+    "OwnerId": "005RAYA00000001YDA",
+    "raya": {
+     "followUp": {
+      "lines": [
+       "I will send the forecasting case study by Mon 16 Nov."
+      ],
+      "next": "Next step: 30 minutes to agree the rollout plan."
+     }
+    }
+   },
+   {
+    "Id": "~EVRAYA000000034DA",
+    "Subject": "Helix Data, Discovery",
+    "StartDateTime": "2026-11-11T04:30:00.000Z",
+    "EndDateTime": "2026-11-11T05:00:00.000Z",
+    "DurationInMinutes": 30,
+    "IsAllDayEvent": false,
+    "ShowAs": "Busy",
+    "WhatId": "001RAYA00000008YDA",
+    "WhoId": "003RAYA00000006YDA",
+    "OwnerId": "005RAYA00000001YDA",
+    "raya": {
+     "bookedByAgentId": "agt_0000000000RAYASEED00000001",
+     "followUp": {
+      "lines": [],
+      "next": "Next step: a technical deep dive with your team."
+     }
+    }
+   },
+   {
+    "Id": "~EVRAYA000000044DA",
+    "Subject": "Brightline renewal sync",
+    "StartDateTime": "2026-11-09T12:36:24.665Z",
+    "EndDateTime": "2026-11-09T13:21:24.665Z",
+    "DurationInMinutes": 45,
+    "IsAllDayEvent": false,
+    "ShowAs": "Busy",
+    "WhatId": "001RAYA00000009YDA",
+    "WhoId": "003RAYA00000007YDA",
+    "OwnerId": "005RAYA00000001YDA",
+    "raya": {
+     "followUp": {
+      "lines": [],
+      "next": "Can you confirm who owns the renewal budget now that you lead RevOps?"
+     }
+    }
+   }
+  ],
+  "agents": [
+   {
+    "id": "agt_0000000000RAYASEED00000001",
+    "seed": "a-ny",
+    "needs": [
+     "email"
+    ],
+    "kind": "outbound",
+    "ownerId": "005RAYA00000001YDA",
+    "visibility": "private",
+    "name": "NY AI Startup CTOs",
+    "status": "running",
+    "autopilot": true,
+    "sequenceId": "seq_0000000000RAYASEED00000001",
+    "sendMode": "followups",
+    "clean": 2,
+    "seeded": true,
+    "createdAt": "2026-10-11T03:30:00.000Z",
+    "tuning": {
+     "settings": [
+      {
+       "id": "social",
+       "label": "Social personalization",
+       "icon": "linkedin",
+       "kind": "bool",
+       "value": true
+      },
+      {
+       "id": "cols",
+       "label": "Company clever columns",
+       "icon": "column",
+       "kind": "num",
+       "value": 1
+      },
+      {
+       "id": "people",
+       "label": "People columns",
+       "icon": "people",
+       "kind": "num",
+       "value": 0
+      },
+      {
+       "id": "docs",
+       "label": "Documents",
+       "icon": "file",
+       "kind": "num",
+       "value": 0
+      },
+      {
+       "id": "reply",
+       "label": "Reply handling",
+       "icon": "reply",
+       "kind": "bool",
+       "value": true
+      },
+      {
+       "id": "meet",
+       "label": "Meeting scheduling",
+       "icon": "meet",
+       "kind": "bool",
+       "value": true
+      }
+     ]
+    },
+    "counts": {
+     "prospects": 48,
+     "sent": 112,
+     "replies": 9,
+     "meetings": 3
+    },
+    "brief": {
+     "target": "CTOs and co-founder CTOs of AI startups in New York",
+     "goal": "Book a 30 minute discovery call",
+     "positioning": "Clean pipeline data so your AI acts on the right leads"
+    },
+    "thread": [],
+    "teammateId": "sachin"
+   },
+   {
+    "id": "agt_0000000000RAYASEED00000002",
+    "seed": "a-inbound",
+    "needs": [
+     "email"
+    ],
+    "kind": "inbound",
+    "ownerId": "005RAYA00000003YDA",
+    "visibility": "shared",
+    "name": "Demo request responder",
+    "status": "running",
+    "autopilot": true,
+    "sequenceId": "seq_0000000000RAYASEED00000003",
+    "seeded": true,
+    "createdAt": "2026-10-08T03:30:00.000Z",
+    "counts": {
+     "prospects": 131,
+     "sent": 131,
+     "replies": 64,
+     "meetings": 22
+    },
+    "brief": {
+     "target": "Every inbound demo request",
+     "goal": "Qualify and book within 5 minutes",
+     "positioning": "Speed to lead"
+    },
+    "thread": [],
+    "teammateId": "tara"
+   },
+   {
+    "id": "agt_0000000000RAYASEED00000007",
+    "seed": "a-forecast",
+    "needs": [
+     "crm",
+     "chat"
+    ],
+    "templateId": "forecast",
+    "kind": "custom",
+    "name": "Weekly Forecast",
+    "status": "paused",
+    "ownerId": "005RAYA00000001YDA",
+    "visibility": "private",
+    "schedule": "Every Monday at 9:00",
+    "createdAt": "2026-09-29T03:30:00.000Z",
+    "prompt": "Every Monday at 9am, generate a weekly sales forecast and send it via Slack.",
+    "counts": {
+     "runs": 5
+    },
+    "tools": [
+     "query",
+     "catalog",
+     "insights",
+     "html"
+    ],
+    "thread": [],
+    "teammateId": "arjun"
+   }
+  ]
+ },
+ "out": {
+  "pipeline": {
+   "ver": 1,
+   "hash": "76f71ecb"
+  },
+  "account": {
+   "ver": 1,
+   "hash": "45a0b020"
+  },
+  "forecast": {
+   "ver": 1,
+   "hash": "27791283"
+  },
+  "risks": {
+   "ver": 1,
+   "hash": "282c9746"
+  },
+  "promises": {
+   "ver": 1,
+   "hash": "deb9758a"
+  },
+  "reps": {
+   "ver": 1,
+   "hash": "42efbd30"
+  },
+  "marketing": {
+   "ver": 1,
+   "hash": "31634155"
+  },
+  "inbound": {
+   "ver": 1,
+   "hash": "396e67b2"
+  },
+  "outbound": {
+   "ver": 1,
+   "hash": "bedbdce2"
+  },
+  "velocity": {
+   "ver": 1,
+   "hash": "31634155"
+  },
+  "team": {
+   "ver": 1,
+   "hash": "18a4c378"
+  }
+ }
+}

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Avatar, Toggle } from '../components/ui'
+import { Avatar, Tabs, Toggle, Segmented, SectionLabel } from '../components/ui'
 import { SuggestionCard, recordPath, updatesOf } from '../components/Suggestion'
 import { crmOf, display, fieldOf, recordsOf } from '../crm'
 import { CONTACTS } from '../data'
@@ -54,7 +54,7 @@ function Status({ m, state, u }) {
   const n = pendingCount(m, state, u), draft = !u.drafts[m.id]?.queued && m.followup
   return <>{n > 0 && <span className="meeting-list-chip act">{n} to approve</span>}{draft && <span className="meeting-list-chip act">Follow-up draft</span>}</>
 }
-function MeetingList() {
+function MeetingList({ inHub }) {
   const { state, go } = useStore()
   const u = useMeetUi()
   const [all, setAll] = useState(false)
@@ -72,12 +72,11 @@ function MeetingList() {
   const p = next?.prep
   return (
     <>
-      <div className="page-hero row gap8"><h1 className="grow">Meetings</h1>
-        <div className="tabs" role="tablist" aria-label="Which meetings">
-          <button role="tab" aria-selected={!all} className={'tab' + (!all ? ' on' : '')} onClick={() => setAll(false)}>External only</button>
-          <button role="tab" aria-selected={all} className={'tab' + (all ? ' on' : '')} onClick={() => setAll(true)}>All{hidden > 0 && <span className="tab-count"> {MEETINGS.length}</span>}</button>
-        </div>
-      </div>
+      {/* In Accounts (inHub) the page h1 is "Accounts" and the tab says Meetings: 1 h1 per page (8 Nov 2026). 9 Nov 2026: the filter sits
+          in a slim bar at the left, like Table/Board on the other lists, not alone on an empty title row. */}
+      {(() => { const seg = <Segmented label="Which meetings" value={all ? 'all' : 'external'} onChange={v => setAll(v === 'all')}
+          opts={[{ id: 'external', label: 'External only' }, { id: 'all', label: 'All', count: hidden > 0 ? MEETINGS.length : null }]} />
+        return inHub ? <div className="meeting-list-bar">{seg}</div> : <div className="page-hero row gap8"><h1 className="grow">Meetings</h1>{seg}</div> })()}
       <div className="crm-body meeting-body meeting-list">
         {next && <section className="meeting-list-next" aria-labelledby="ml-next-h">
           <div className="meeting-list-next-main">
@@ -102,11 +101,11 @@ function MeetingList() {
         </section>}
         {groups.map(([label, rows]) => (
           <section key={label} className="meeting-group" aria-labelledby={'meeting-g-' + label}>
-            <h2 id={'meeting-g-' + label} className="meeting-group-heading">{label}<span className="meeting-prep-count">{rows.length}</span></h2>
+            <SectionLabel id={'meeting-g-' + label} icon={label === 'Past' ? 'clock' : 'calendar'} title={label} count={rows.length} />
             <div className="crm-list meeting-list-card">{rows.map(m => (
               <button key={m.id} className="crm-row meeting-list-row" onClick={() => go('/meetings/' + m.id)}>
                 <span className="meeting-list-time"><b>{isToday(m.at) ? fmtClock(m.at) : fmtShortDay(m.at)}</b>{!isToday(m.at) && <span>{fmtClock(m.at)}</span>}</span>
-                <span className="meeting-list-what min-width-0"><span className="meeting-list-title-row"><b className="meeting-list-title truncate">{m.title}</b><Status m={m} state={state} u={u} /></span><span className="meeting-list-company">{m.company}{!m.external && ' · internal'}</span></span>
+                <span className="meeting-list-what min-width-0"><span className="meeting-list-title-row"><b className="meeting-list-title truncate">{m.title}</b><Status m={m} state={state} u={u} /></span><span className="meeting-list-company">{m.company}{!m.external && m.company !== 'Internal' && ' · internal'}</span></span>
                 <Faces people={m.attendees} />
                 <span className="meeting-list-rec" title={RECORDER_LABEL[recorderOf(m, u)]}><Icon name={recorderOf(m, u) === 'will' || recorderOf(m, u) === 'recorded' ? 'record' : 'lock'} /><span>{RECORDER_LABEL[recorderOf(m, u)]}</span></span>
                 <Icon name="right" className="meeting-list-go" />
@@ -127,7 +126,7 @@ function Head({ m }) {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/meetings')}>Meetings</button><Icon name="chev" /><span aria-current="page">{m.title}</span></nav>
+        <nav className="crm-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="chev" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="chev" /><span aria-current="page">{m.title}</span></nav>
       </div>
       <div className="meeting-head">
         <h1 className="record-page-title">{m.title}</h1>
@@ -192,7 +191,7 @@ function Prep({ m }) {
   return (
     <>
       <div className="page-hero row gap8">
-        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/meetings')}>Meetings</button><Icon name="right" /><span aria-current="page">{m.title}</span></nav>
+        <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="right" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="right" /><span aria-current="page">{m.title}</span></nav>
       </div>
       <div className="meeting-prep">
         <header className="meeting-prep-head">
@@ -350,7 +349,7 @@ function Followup({ m }) {
             : edit ? <><span className="grow" /><button className="btn ghost sm" onClick={() => { setText(d.body); setEdit(false) }}>Cancel</button><button className="btn sm" onClick={() => { save({ body: text }); setEdit(false) }}>Save</button></>
             : <><span className="crm-meta grow">Nothing sends until you approve it in Approvals.</span><button className="btn sm" onClick={() => setEdit(true)}>Edit</button>
               {/* A real draft in state.drafts (store.jsx draftCreate), so it shows in Approvals with Send and Skip. */}
-              <button className="btn primary sm" onClick={() => { dispatch({ type: 'draftCreate', draft: { id: 'd_meet_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: m.followup.subject, toAddress: to?.Email || m.followup.to, ...(to ? { whoId: to.Id } : {}), body: d.body, source: { kind: 'meeting', title: m.title, at: m.at } } }); save({ queued: true }); notify('Waiting in Approvals') }}>Send to Approvals</button></>}
+              <button className="btn sm" onClick={() => { dispatch({ type: 'draftCreate', draft: { id: 'd_meet_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: m.followup.subject, toAddress: to?.Email || m.followup.to, ...(to ? { whoId: to.Id } : {}), body: d.body, source: { kind: 'meeting', title: m.title, at: m.at } } }); save({ queued: true }); notify('Waiting in Approvals') }}>Send to Approvals</button></>}
         </div>
       </div>
     </section>
@@ -366,9 +365,7 @@ function Recap({ m }) {
   const TABS = [['summary', 'Summary'], ['transcript', 'Transcript'], ['actions', 'Action items']]
   return (
     <div className="meeting-main">
-      <div className="tabs" role="tablist" aria-label="Meeting">
-        {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'tab' + (tab === id ? ' on' : '')} onClick={() => setTab(id)}>{label}{id === 'actions' && <span className="tab-number">{m.actions.length}</span>}</button>)}
-      </div>
+      <Tabs label="Meeting" value={tab} onChange={setTab} tabs={TABS.map(([id, label]) => ({ id, label, count: id === 'actions' ? m.actions.length : undefined }))} />
       <div className="meeting-pane" role="tabpanel">
         {tab === 'summary' && <ul className="meeting-summary">{m.summary.map(s => <li key={s.t}><span>{s.text}</span><Stamp t={s.t} onJump={jump} /></li>)}</ul>}
         {tab === 'transcript' && <Transcript m={m} hi={hi} />}
@@ -392,12 +389,12 @@ function Unrecorded({ m }) {
   return <div className="meeting-main"><p className="crm-none">{m.external ? 'This meeting was not recorded.' : 'Internal meeting. Raya does not record or summarise internal meetings unless you turn it on.'}</p></div>
 }
 
-export function Meetings({ id }) {
+export function Meetings({ id, inHub }) {
   const { go } = useStore()
   useQueueSuggestions()
   const m = id ? meetingOf(id) : null
-  if (!id) return <MeetingList />
-  if (!m) return <div className="crm-body meeting-body"><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/meetings')}>Back to Meetings</button></p></div>
+  if (!id) return <MeetingList inHub={inHub} />
+  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Back to Meetings</button></p></div>
   return (
     <div className="meeting-page">
       {!isPast(m) ? <Prep m={m} /> : <><Head m={m} />{m.transcript ? <Recap m={m} /> : <Unrecorded m={m} />}</>}

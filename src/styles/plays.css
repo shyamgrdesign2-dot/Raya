@@ -1,44 +1,44 @@
 /* Plays (Proposed, 18 Oct 2026, GefvL2XtDEI). */
-.plays-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px }
-.plays-card { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: var(--surface); min-width: 0 }
+.plays-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-70), 1fr)); gap: var(--s-3) }
+.plays-card { display: flex; flex-direction: column; gap: var(--s-2); text-align: left; border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-4); background: var(--bg-surface); min-width: 0 }
 .plays-card:hover { box-shadow: var(--shadow-2) } .plays-card b { font-weight: var(--fw-semibold) }
 .plays-card:focus-visible { outline: none; box-shadow: var(--action-ring) }
-.plays-mini { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--fs-caption); color: var(--muted); --fw-b: 500; line-height: var(--lh-caption) } .plays-mini b { color: var(--ink) }
+.plays-mini { display: flex; gap: var(--s-3); flex-wrap: wrap; font-size: var(--fs-caption); color: var(--text-muted); --fw-b: 600; line-height: var(--lh-caption) } .plays-mini b { color: var(--text-default) }
 .plays-scroll { overflow-x: auto; max-width: 100% } .plays-scroll:focus-visible { outline: none; box-shadow: var(--action-ring) }
 .plays-tcard { padding: 0 }
 .plays-table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) }
-.plays-table th, .plays-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle }
-.plays-table th { font-weight: var(--fw-medium); color: var(--muted); font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
+.plays-table th, .plays-table td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border-default); text-align: left; white-space: nowrap; vertical-align: middle }
+.plays-table th { font-weight: var(--fw-semibold); color: var(--text-muted); font-size: var(--fs-caption); --fw-b: 600; line-height: var(--lh-caption) }
 .plays-table tr:last-child td { border-bottom: 0 } .plays-table .num { text-align: right }
 .plays-total td { font-weight: var(--fw-semibold) }
 .plays-analysis { font-style: italic }
-.plays-wizard { display: flex; flex-direction: column; gap: 8px }
-.plays-steps { display: flex; gap: 4px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px }
-.plays-steps li { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: var(--pill); background: var(--hover); font-size: var(--fs-caption); color: var(--muted); --icon-size: var(--icon-md); --fw-b: 500; line-height: var(--lh-caption) }
-.plays-steps li span, .plays-steps li > .icon-glyph { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 14px; line-height: 20px; --fw-b: 600 }
+.plays-wizard { display: flex; flex-direction: column; gap: var(--s-2) }
+.plays-steps { display: flex; gap: var(--s-1); flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 var(--s-2) }
+.plays-steps li { display: inline-flex; align-items: center; gap: var(--s-2); height: var(--s-7); padding: 0 var(--s-2) 0 var(--s-1); border-radius: var(--radius-pill); background: var(--bg-subtle); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-md); --fw-b: 600; line-height: var(--lh-caption) }
+.plays-steps li span, .plays-steps li > .icon-glyph { width: var(--s-5); height: var(--s-5); border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--bg-surface); font-size: var(--fs-body); line-height: var(--lh-body); --fw-b: 600 }
 .plays-steps li em { font-style: normal }
-.plays-steps li.on { background: var(--ink); color: var(--on-ink, #fff) } .plays-steps li.on span { color: var(--ink) }
-.plays-steps li.done { color: var(--ink) }
-@media (max-width: 640px) { .plays-steps li:not(.on) em { display: none } .plays-steps li:not(.on) { padding: 0 4px } }
-.plays-plan { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 14px; margin-top: 8px }
-.plays-plan span { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .plays-plan span.done { color: var(--ink) }
-.plays-suggestions { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px }
-.plays-suggestions li { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px }
+.plays-steps li.on { background: var(--text-default); color: var(--text-inverse) } .plays-steps li.on span { color: var(--text-default) }
+.plays-steps li.done { color: var(--text-default) }
+@media (max-width: 640px) { .plays-steps li:not(.on) em { display: none } .plays-steps li:not(.on) { padding: 0 var(--s-1) } }
+.plays-plan { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); border: 1px dashed var(--border-default); border-radius: var(--radius-12); margin-top: var(--s-2) }
+.plays-plan span { display: flex; align-items: center; gap: var(--s-2); color: var(--text-muted); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .plays-plan span.done { color: var(--text-default) }
+.plays-suggestions { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: flex; flex-direction: column; gap: var(--s-2) }
+.plays-suggestions li { display: flex; gap: var(--s-2); align-items: flex-start; border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3) }
 .plays-suggestions b { display: block; font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .plays-suggestions small { display: block }
-.plays-why { display: flex !important; gap: 4px; align-items: flex-start; color: var(--text); margin-top: 4px; --icon-size: var(--icon-md) }
-.plays-docs { display: flex; flex-direction: column; gap: 4px; margin-top: 8px }
-.plays-doc { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; min-height: 44px; min-width: 0 }
+.plays-why { display: flex !important; gap: var(--s-1); align-items: flex-start; color: var(--text-secondary); margin-top: var(--s-1); --icon-size: var(--icon-md) }
+.plays-docs { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2) }
+.plays-doc { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); border: 1px solid var(--border-default); border-radius: var(--radius-12); cursor: pointer; min-height: var(--s-11); min-width: 0 }
 .plays-doc b { display: block; font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .plays-doc small { display: block }
-.plays-doc input { width: 18px; height: 18px; flex: none }
-.plays-template { display: flex; flex-direction: column; gap: 6px; margin-top: 8px }
-.plays-wizard-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
-.plays-funnel { display: flex; flex-direction: column; gap: 12px }
-.plays-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
-.plays-bar { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .plays-bar b { font-size: 20px; font-weight: var(--fw-semibold); line-height: 28px; --fw-b: 600 }
-.plays-bar .meter { margin-top: 4px }
+.plays-doc input { width: var(--s-5); height: var(--s-5); flex: none }
+.plays-template { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2) }
+.plays-wizard-foot { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border-default) }
+.plays-funnel { display: flex; flex-direction: column; gap: var(--s-3) }
+.plays-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3) }
+.plays-bar { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .plays-bar b { font-size: var(--fs-h1); font-weight: var(--fw-semibold); line-height: var(--lh-h1); --fw-b: 600 }
+.plays-bar .meter { margin-top: var(--s-1) }
 @media (max-width: 640px) { .plays-bars { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-.plays-rep { width: auto; height: 36px; border-radius: var(--pill) }
-.plays-drafts { list-style: none; padding: 0; margin: 8px 0 0 } .plays-drafts li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0 } .plays-drafts li:last-child { border-bottom: 0 }
+.plays-rep { width: auto; height: var(--s-9); border-radius: var(--radius-pill) }
+.plays-drafts { list-style: none; padding: 0; margin: var(--s-2) 0 0 } .plays-drafts li { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--border-default); min-width: 0 } .plays-drafts li:last-child { border-bottom: 0 }
 .plays-drafts b { display: block; font-weight: var(--fw-medium); font-size: var(--fs-small); --fw-b: 600; line-height: var(--lh-small) } .plays-drafts small { display: block }
-.plays-lock { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--red-bg); color: var(--red); font-size: var(--fs-small); --icon-size: var(--icon-md); --fw-b: 600; line-height: var(--lh-small) }
-.plays-teams { border: 0; padding: 0; margin-left: 0; margin-right: 0; display: flex; flex-direction: column; gap: 4px } .plays-teams legend { margin-bottom: 4px; font-weight: var(--fw-medium) }
+.plays-lock { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--danger-bg-subtle); color: var(--danger-text); font-size: var(--fs-small); --icon-size: var(--icon-md); --fw-b: 600; line-height: var(--lh-small) }
+.plays-teams { border: 0; padding: 0; margin-left: 0; margin-right: 0; display: flex; flex-direction: column; gap: var(--s-1) } .plays-teams legend { margin-bottom: var(--s-1); font-weight: var(--fw-medium) }

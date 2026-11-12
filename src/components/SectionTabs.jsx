@@ -6,7 +6,10 @@ import { useStore } from '../store'
 import { Tabs } from './ui'
 
 const SECTIONS = {
-  accounts: { title: 'Accounts', tabs: [['accounts', 'All accounts'], ['customers', 'Customers']] },
+  accounts: { title: 'Companies', tabs: [['accounts', 'All companies'], ['customers', 'Customers']] },
+  // Signals sits with what it starts (10 Nov 2026, Mothi: "signals ... should be moved under automations not companies"). A signal is
+  // a trigger; the feed, its sources and the signal templates are 1 click apart. #/signals keeps working and lights Automations.
+  automations: { title: 'Automations', tabs: [['automations', 'Automations'], ['signals', 'Signals']] },
 }
 // Route (first path part) to its sidebar section.
 export const SECTION_OF = Object.fromEntries(Object.entries(SECTIONS).flatMap(([k, s]) => s.tabs.map(([r]) => [r, k])))

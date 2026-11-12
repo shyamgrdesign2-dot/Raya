@@ -1,0 +1,5 @@
+/* Artifact page (pages/Artifacts.jsx, 10 Nov 2026). Tokens only. The frame holds a page Raya wrote; its height follows the page (--artifact-h,
+   set from the frame's content). The breadcrumb's last item is the h1, at the breadcrumb's own size. */
+.artifact-crumb-title { margin: 0; min-width: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+/* The reply in chat that carries an artifact: 1 quiet row with its name and Open. */
+.artifact-link { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2) }

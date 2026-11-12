@@ -39,7 +39,7 @@ const leadSignalLine = l => `I saw ${l.company} ${/^Hiring\b/i.test(l.signal) ? 
 const RANK = { lead: 90, jobChange: 88, Funding: 85, 'Leadership change': 80, Hiring: 75, Headcount: 70, Earnings: 65, meeting: 60, fundingRecord: 55 }
 
 /* Every signal for 1 person and account, strongest first. p: a person record or null. lead: model.js runLead or null. */
-function collectSignals(state, { whoId, accountId, lead } = {}) {
+export function collectSignals(state, { whoId, accountId, lead } = {}) {
   const p = whoId ? personById(whoId) : null, a = accountById(accountId || lead?.accountId || null)
   const co = lead?.company || a?.Name || companyOf(p) || ''
   const out = [], add = x => out.push({ rank: 0, use: 'context', ...x })
@@ -54,7 +54,7 @@ function collectSignals(state, { whoId, accountId, lead } = {}) {
     // News about this person is theirs, so it reads in the second person ('the new CRO role'), never as 'I saw Acme hired you'.
     const role = about && /\bas (.+?)\.?$/i.exec(sig.text || '')?.[1]
     const line = about ? (role ? `Congratulations on the new ${role} role at ${co}.` : '') : accountSignalLine(sig, co)
-    add({ id: sig.id, kind: about ? 'jobChange' : sig.type, label: about ? 'Job change' : sig.type, text: noStop(sig.text) + '.', source: sig.sourceUrl || 'Account signals · sample data', when: signalWhen(sig) || NO_DATE, line, rank: about ? RANK.jobChange : RANK[sig.type] || 50 })
+    add({ id: sig.id, kind: about ? 'jobChange' : sig.type, label: about ? 'Job change' : sig.type, text: noStop(sig.text) + '.', source: sig.sourceUrl || 'Company signals · sample data', when: signalWhen(sig) || NO_DATE, line, rank: about ? RANK.jobChange : RANK[sig.type] || 50 })
   }
   // A job change on the contact or champion record, when no signal already said it.
   const champ = whoId && ACCOUNT_CONTACT_RELATIONS.find(r => r.ContactId === whoId && r.IsActive && r.raya?.changedRole)
@@ -66,7 +66,7 @@ function collectSignals(state, { whoId, accountId, lead } = {}) {
   const fund = a?.raya?.lastFunding
   if (fund && !out.some(x => x.kind === 'Funding')) {
     const [round, amount] = fund.split(',').map(x => x.trim())
-    add({ id: 'fund:' + a.Id, kind: 'fundingRecord', label: 'Funding', text: fund + '.', source: 'Account record · sample data', when: NO_DATE, line: round ? `Congratulations on the ${round}${amount ? ` (${amount})` : ''}.` : '', rank: RANK.fundingRecord })
+    add({ id: 'fund:' + a.Id, kind: 'fundingRecord', label: 'Funding', text: fund + '.', source: 'Company record · sample data', when: NO_DATE, line: round ? `Congratulations on the ${round}${amount ? ` (${amount})` : ''}.` : '', rank: RANK.fundingRecord })
   }
   // The open deal and its latest activity: context only. A cold opener never quotes the user's own pipeline back.
   const deals = crm ? state.opps || [] : OPPORTUNITIES
@@ -91,7 +91,7 @@ function collectSignals(state, { whoId, accountId, lead } = {}) {
   for (const c of Array.isArray(state?.columns) ? state.columns : []) {
     const v = answers[c.id]
     if (v == null || v === '' || v === false) continue
-    add({ id: `col:${a.Id}:${c.id}`, kind: 'research', label: 'Account research', text: `${c.name}: ${v === true ? 'Yes' : String(v)}`, source: 'Your column, from sample data', when: NO_DATE })
+    add({ id: `col:${a.Id}:${c.id}`, kind: 'research', label: 'Company research', text: `${c.name}: ${v === true ? 'Yes' : String(v)}`, source: 'Your column, from sample data', when: NO_DATE })
   }
   return out.sort((x, y) => y.rank - x.rank)
 }

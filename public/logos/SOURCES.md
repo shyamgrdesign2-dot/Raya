@@ -12,7 +12,6 @@ Official files, downloaded 12 Oct 2026 from each brand's own servers. Brand mark
 | attio.png | attio.com site icon, downloaded 13 Oct 2026: attio.com/favicon.ico (32 px .ico, converted to PNG with sips, pixels unchanged) |
 
 `name.tile.png` or `name.tile.svg` = the file already includes its own background tile, so the app shows it edge to edge.
-| cashfree.png | cashfree.com site icon, downloaded 15 Oct 2026: cdn.prod.website-files.com/6a60525e5f4d2e4f1faed952/6a9071adf2e50b884a7b33cd_Icon.png (192 px) |
 | instantly.png | instantly.ai app icon, downloaded 20 Oct 2026: cdn.prod.website-files.com/63860c8c65e7bef4a1eeebeb/63f62e4d1df86f1bf7f133d5_cleaned_rounded.png (256 px) |
 | smartlead.tile.png | smartlead.ai site icon, downloaded 20 Oct 2026: cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43ae701e4cb68cdb196_512.png (192 px, has its own tile, rendered full-bleed) |
 

@@ -1,196 +1,116 @@
 /* Linear theme (22 Oct 2026). Every value below is read from Linear's own computed styles (linear.app agent, issues and members
    pages, dark theme, 1440px): font, colours, sizes, radii, borders and shadows. Loaded last (main.jsx), so it re-points the tokens
    in styles.css and restyles the shell and the shared controls. Page CSS keeps its layout and follows through the tokens. */
-:root, .side-dark {
+.side-dark { /* root values live in the Tokens block, styles.css */
   /* Linear surfaces */
-  --l-bg: lch(2.595% .4 272); --l-base: lch(5.52% .4 272); --l-bg2: lch(7.32% .85 272); --l-bg3: lch(8.22% 1.3 272); --l-bg4: lch(9.345% .85 272);
-  --l-ctl: lch(10.149% .689 272); --l-ctl-quiet: lch(10.149% .593 272); --l-ctl-on: lch(16.706% .979 272); --l-nav-on: lch(13.845% 1.3 272);
-  --l-pop: lch(12.72% .85 272); --l-pop-on: lch(17.5% 1.2 272);
-  --l-b1: lch(9.84% 1.48 272); --l-b2: lch(14.16% 1.48 272); --l-b3: lch(16.32% 1.48 272); --l-b-panel: lch(13.08% 1.48 272);
-  --l-b-input: lch(27.12% 1.48 272); --l-b-pop: lch(34.32% 1.93 272);
+
   /* Linear text */
-  --l-t1: lch(100% 0 272); --l-t2: lch(90.451% 1.2 272); --l-t3: lch(61.803% 1.2 272); --l-t4: lch(36.975% 1.2 272);
+
   /* Linear accent (indigo) */
-  --l-acc: lch(47.918% 59.303 288.421); --l-acc-hover: lch(53% 59.303 288.421); --l-acc-ink: lch(100% 5 288.421);
-  --l-acc-tint: lch(48% 59.31 288.43 / .2); --l-acc-text: lch(80% 80 288.43);
-  --l-shadow-ctl: lch(0 0 0 / .3) 0 .5px 1px 1px;
-  --l-shadow-pop: var(--l-b-pop) 0 0 0 .5px, lch(0 0 0 / .125) 0 3px 8px, lch(0 0 0 / .125) 0 2px 5px, lch(0 0 0 / .125) 0 1px 1px;
 
   /* Raya tokens re-pointed */
-  --page: var(--l-bg); --body: var(--l-bg); --surface: var(--l-base); --panel: var(--l-bg2); --card-soft: var(--l-bg2); --pop: var(--l-pop);
-  --ink: var(--l-t1); --text: var(--l-t2); --muted: var(--l-t3); --faint: var(--l-t3); --faint2: var(--l-t4); --placeholder: var(--l-t4);
-  --line: var(--l-b2); --line-strong: var(--l-b3); --hover: var(--l-ctl); --btn: var(--l-acc); --accent: var(--l-acc); --brand: var(--l-t1);
-  --focus: #5e69d1;
-  --red: lch(60% 65 30); --green: lch(70% 50 155); --blue: lch(68% 50 255); --amber: lch(78% 60 80); --purple: lch(65% 55 300); --teal: lch(72% 35 190);
-  --red-bg: lch(60% 65 30 / .15); --green-bg: lch(70% 50 155 / .15); --blue-bg: lch(68% 50 255 / .15); --amber-bg: lch(78% 60 80 / .15);
-  --purple-bg: lch(65% 55 300 / .15); --teal-bg: lch(72% 35 190 / .15);
-  --new-bg: var(--green-bg); --new-ink: var(--green); --danger: var(--red); --ok: var(--green); --bad: var(--red); --warn: var(--amber);
-  --run: var(--blue); --run-bg: var(--blue-bg); --done: var(--green); --done-bg: var(--green-bg);
-  --human: var(--amber); --human-bg: var(--amber-bg); --human-line: lch(78% 60 80 / .35);
-  --dot-on: var(--green); --dot-need: var(--amber); --dot-off: var(--l-t4);
-  --cal-busy: var(--blue-bg); --cal-busy-ink: var(--blue);
-  --action-50: var(--l-acc-tint); --action-100: var(--l-acc-tint); --action-500: var(--l-acc); --action-600: var(--l-acc-hover); --action-700: var(--l-acc-hover);
-  --action-ring: 0 0 0 1px #5e69d1;
-  --grey-0: var(--l-base); --grey-50: var(--l-bg2); --grey-100: var(--l-bg3); --grey-150: var(--l-ctl); --grey-200: var(--l-b2); --grey-300: var(--l-b3);
-  --grey-400: var(--l-t4); --grey-500: var(--l-t4); --grey-600: var(--l-t3); --grey-700: var(--l-t3); --grey-800: var(--l-t2); --grey-900: var(--l-t1);
-  --g-bg: var(--l-bg2); --g-border: var(--l-b2); --g-surface-2: var(--l-ctl); --g-muted: var(--l-t3); --g-send-dim: var(--l-t4);
 
   /* Type scale (22 Oct 2026): these tokens win over styles.css. 13/20 meta, 14/20 base, 16/24 body and lead, 20/28 titles, 28/36 display. See styles.css :root. */
-  --font: 'Inter Variable', 'SF Pro Display', -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --fs-display: 20px; --lh-display: 28px; --ls-display: -.16px;
+  --fs-display: 20px; --ls-display: -.16px;
   --fs-h1: 20px; --lh-h1: 28px; --ls-h1: -.16px;
-  --fs-h2: 16px; --lh-h2: 24px; --ls-h2: 0;
+  --fs-h2: 16px; --lh-h2: 24px;
   --fs-h3: 16px; --lh-h3: 24px;
   --fs-h4: 14px; --lh-h4: 20px;
   --fs-lead: 16px; --lh-lead: 24px;
   --fs-body: 14px; --lh-body: 20px;
   --fs-small: 14px; --lh-small: 20px;
   --fs-caption: 12px; --lh-caption: 16px;
-  --fs-overline: 12px; --lh-overline: 16px; --ls-overline: 0;
-  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 600;
-  --pill: 9999px; --r-card: 8px; --r-compose: 10px; --r-shell: 12px;
-  --icon-size: var(--icon-md);
-  --shadow-compose: var(--l-shadow-ctl); --shadow-pop: var(--l-shadow-pop);
+  --fs-overline: 12px;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
+  --icon-size: var(--icon-md); --shadow-pop: var(--l-shadow-pop);
 }
-html { background: var(--l-bg); color-scheme: dark }
-body { font-feature-settings: normal; text-rendering: optimizeLegibility; font-weight: 400 }
-:focus-visible { outline: 1px solid var(--focus); outline-offset: 0 }
-* { scrollbar-color: var(--l-t4) transparent }
-::placeholder { color: var(--l-t3) }
+body { text-rendering: optimizeLegibility; font-weight: var(--fw-regular) }
 
 /* Shell: 244px sidebar on the app background, main panel inset 8px with a 12px radius, a .5px border and Linear's shadow. */
-.app { background: var(--l-bg) }
-.app > .side, .side { width: 244px; padding: 0 12px; background: var(--l-bg); border-right: 0 }
+.app > .side, .side { border-right: 0 }
 .app > .side + .shell { margin-left: 0 }
-.shell { margin: 8px 8px 8px 0; background: var(--l-base); border-radius: 12px; border: .5px solid var(--l-b-panel); box-shadow: var(--l-shadow-ctl) }
-.side-dark { background: var(--l-bg); color: var(--l-t2) }
 
 /* Sidebar head: 60px, workspace button 28px with an 18px logo, 13px/550 name. */
-.side-head { height: 60px; padding: 16px 0; gap: 4px; align-items: center }
-.workspace-switcher-button { height: 28px; padding: 0 4px; gap: 6px; border-radius: 8px; color: var(--l-t2) }
-.workspace-switcher-button .workspace-switcher-text b { font-size: 14px; line-height: 20px; font-weight: 500; --fw-b: 600 }
+.side-head { gap: var(--s-1); align-items: center }
+.workspace-switcher-button { padding: 0 var(--s-1); gap: var(--s-2); border-radius: var(--radius-12); color: var(--text-secondary) }
+.workspace-switcher-button .workspace-switcher-text b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); --fw-b: 600 }
 .workspace-switcher-button .workspace-switcher-text small { display: none }
-.workspace-switcher-button .logo-box, .side-dark .logo-box { width: 18px; height: 18px; border-radius: 5px; border: 0; background: var(--l-acc); color: var(--l-acc-ink); --icon-size: var(--icon-xs) }
-.side-head .icon-button, .side-dark .icon-button { width: 32px; height: 32px; border-radius: 9999px; color: var(--l-t3); --icon-size: var(--icon-lg) }
-.side-dark .icon-button:hover { background: var(--l-ctl); color: var(--l-t1) }
+.workspace-switcher-button .logo-box, .side-dark .logo-box { width: var(--s-5); height: var(--s-5); border-radius: var(--radius-12); border: 0}
+.side-head .icon-button, .side-dark .icon-button { border-radius: var(--radius-pill); color: var(--text-muted); --icon-size: var(--icon-lg) }
+.side-dark .icon-button:hover { background: var(--bg-subtle); color: var(--text-default) }
 
 /* Nav rows: 28px, 1px apart, 8px radius, 14px icon then 6px gap, 13px/500 text in tertiary, white on the active row. */
-.side-scroll { padding-bottom: 8px; scrollbar-color: var(--l-t4) transparent }
-.side-scroll .nav { padding-top: 1px; display: flex; flex-direction: column; gap: 1px }
-.nav-row, .side .nav-row { height: 28px; padding: 0 9px 0 8px; gap: 6px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--l-t3); --icon-size: var(--icon-md); --fw-b: 600 }
-.side-dark .nav-row .icon-glyph { color: var(--l-t3) }
-.side-dark .nav-row:hover:not(.on) { background: var(--l-ctl-quiet); color: var(--l-t2) }
-.side-dark .nav-row.on, .nav-row.on { background: var(--l-nav-on); color: var(--l-t1); font-weight: 500 }
-.side-dark .nav-row.on .icon-glyph { color: var(--l-t1) }
-.side-search kbd, .side-dark .side-search kbd { border: 0; background: none; color: var(--l-t4); font-size: 12px; padding: 0; line-height: 16px; --fw-b: 500 }
-.side-agents { display: flex; flex-direction: column; gap: 1px }
+.side-scroll { padding-bottom: var(--s-2); scrollbar-color: var(--text-disabled) transparent }
+.side-scroll .nav { padding-top: 1px; display: flex; flex-direction: column }
+.side-search kbd, .side-dark .side-search kbd { border: 0; background: none; font-size: var(--fs-caption); padding: 0; line-height: var(--lh-caption); --fw-b: 600 }
 
 /* Section heads (Team, Recent chats): 28px, 12px/500 tertiary, 4px inset, 16px above. */
-.recent-heading { height: 28px; margin-top: 16px; padding: 0 4px 0 9px; color: var(--l-t3); font-size: 14px; font-weight: 500; line-height: 20px; --fw-b: 600 }
-.team-heading-link { font-size: 14px; font-weight: 500; color: var(--l-t3); border-radius: 8px; padding: 0 4px; height: 28px; margin-left: -4px; line-height: 20px; --fw-b: 600 }
-.team-heading-link:hover { color: var(--l-t2) }
-.recent-heading .icon-button.sm { width: 24px; height: 24px; --icon-size: var(--icon-sm) }
-.side-word { font-size: 14px; font-weight: 500; color: var(--l-t3); line-height: 20px; --fw-b: 600 }
-.side-word.need { color: var(--amber) } .side-word.run { color: var(--blue) }
+.recent-heading { margin-top: var(--s-4)}
+.recent-heading .icon-button.sm { width: var(--s-6); height: var(--s-6); --icon-size: var(--icon-sm) }
 
 /* Foot: no rule, quiet rows, plan card as a Linear secondary surface. */
-.side-foot { border-top: 0; gap: 1px; padding: 8px 0 12px }
-.side-foot .plan-card, .plan-card { background: var(--l-bg2); border: .5px solid var(--l-b2); border-radius: 8px }
-.plan-up { height: 32px; padding: 0 10px; font-size: 14px; font-weight: 500; background: var(--l-ctl); color: var(--l-t2); line-height: 20px; --fw-b: 600 }
-.plan-up:hover { background: var(--l-ctl-on); color: var(--l-t1) }
-.user-button, .side-dark .user-button { height: 28px; padding: 0 4px; gap: 6px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--l-t2); line-height: 20px; --fw-b: 600 }
-.user-button .avatar { --av: 18px; font-size: 12px }
-.side.mini .nav-row { height: 28px; border-radius: 8px }
-.app > .side.mini { width: 56px; padding: 0 12px }
+.side-foot { gap: 1px }
+.side-foot .plan-card, .plan-card { background: var(--bg-subtle); border: .5px solid var(--border-default); border-radius: var(--radius-12) }
+.user-button, .side-dark .user-button { padding: 0 var(--s-1); gap: var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.user-button .avatar { --av: 20px; font-size: var(--fs-caption) }
+.side.mini .nav-row { border-radius: var(--radius-12) }
 
 /* Header bar: 44px, 13px/500 secondary title like Linear's breadcrumb, actions as 28px pill buttons. */
-.topbar { height: 44px; padding: 0 8px 0 16px; background: transparent; border-bottom: .5px solid var(--l-b1) }
-.topbar h4 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--l-t2); --fw-b: 600 }
-.page-hero { min-height: 44px; padding: 8px 8px 8px 16px; gap: 8px; align-items: center; border-bottom: .5px solid var(--l-b1) }
-.page-hero h1 { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--l-t2); --fw-b: 600 }
-.page-hero p { font-size: 14px; line-height: 20px; color: var(--l-t3); margin-top: 0; --fw-b: 600 }
-.page-hero .hero-actions { gap: 4px }
-.page-tabs { padding: 8px 8px 0 }
-.page-body { padding: 16px var(--ds-margin) 24px }
-
-.btn { --fw-b: 600 }
-
-
-
- 
- 
-.btn.sm { --fw-b: 600 }
+.page-hero { gap: var(--s-2); align-items: center }
+.page-hero h1 { letter-spacing: 0}
+.page-hero p { margin-top: 0}
+.page-hero .hero-actions { gap: var(--s-1) }
+.page-tabs { padding: var(--s-2) var(--s-2) 0 }
+.page-body { padding: var(--s-4) var(--ds-margin) var(--s-6) }
 .btn.lg { --fw-b: 600 }
  
-.icon-button { width: 32px; height: 32px; border-radius: 9999px; color: var(--l-t3); --icon-size: var(--icon-lg) }
-.icon-button:hover { background: var(--l-ctl); color: var(--l-t1) }
-.icon-button.sm { width: 28px; height: 28px; --icon-size: var(--icon-md) }
-.link-button { color: var(--l-t2) } .link-button:hover { color: var(--l-t1) }
+.icon-button { --icon-size: var(--icon-lg) }
+.icon-button.sm { --icon-size: var(--icon-md) } .link-button:hover { color: var(--text-default) }
 
 /* View tabs and segmented controls: 28px pills, 4px apart, 12px/500. Quiet surface, lighter when on. */
-.tabs { gap: 4px }
-.tab { height: 28px; padding: 0 10px; border-radius: 9999px; border: .5px solid transparent; background: var(--l-ctl-quiet); color: var(--l-t3); font-size: 14px; line-height: 20px; font-weight: 500; gap: 6px; --icon-size: var(--icon-sm); --fw-b: 600 }
-.tab:hover { background: var(--l-ctl); color: var(--l-t2) }
-.tab.on { background: var(--l-ctl-on); color: var(--l-t1) }
-.seg { background: transparent; padding: 0; gap: 4px }
-.seg button { height: 28px; padding: 0 10px; border-radius: 9999px; background: var(--l-ctl-quiet); color: var(--l-t3); font-size: 14px; line-height: 20px; font-weight: 500; --icon-size: var(--icon-sm); --fw-b: 600 }
-.seg button.on { background: var(--l-ctl-on); color: var(--l-t1); box-shadow: none }
+.tabs { gap: var(--s-1) }
+.tab { gap: var(--s-2); --icon-size: var(--icon-sm)}
+.seg { background: transparent; padding: 0; gap: var(--s-1) }
+.seg button { --icon-size: var(--icon-sm)}
+.seg button.on { box-shadow: none }
 
 /* Chips and badges: Linear's badge is 12px/450 on a 20% tint, 2px 6px, 3px radius. Chips are pill outlines. */
-.chip { height: 24px; padding: 0 8px; border-radius: 9999px; background: transparent; border: .5px solid var(--l-b3); color: var(--l-t2); font-size: 12px; font-weight: 500; line-height: 16px; --fw-b: 500 }
-.status { padding: 2px 6px; border-radius: 3px; font-size: 14px; font-weight: 400; line-height: 20px; background: var(--l-ctl); color: var(--l-t3); --fw-b: 600 }
-.status.running, .status.booked { background: var(--green-bg); color: var(--green) }
-.status.active { background: var(--l-acc-tint); color: var(--l-acc-text) }
-.status.paused { background: var(--amber-bg); color: var(--amber) }
+.chip { height: var(--s-6); padding: 0 var(--s-2); background: transparent; border: .5px solid var(--border-default); color: var(--text-secondary); font-size: var(--fs-caption); font-weight: var(--fw-semibold); line-height: var(--lh-caption); --fw-b: 600 }
+.status { padding: 2px var(--s-2); border-radius: var(--radius-12); font-size: var(--fs-body); font-weight: var(--fw-regular); line-height: var(--lh-body); background: var(--bg-subtle); color: var(--text-muted); --fw-b: 600 }
+.status.running, .status.booked { background: var(--primary-bg); color: var(--primary-text) }
+.status.paused { background: var(--warning-bg-subtle); color: var(--warning-text) }
 
 /* Cards and tables: secondary surface, .5px border, 8px radius. Table head 12px/450 tertiary, rows 13px/500 secondary. */
-.card { background: var(--l-bg2); border: .5px solid var(--l-b2); border-radius: 8px; padding: 12px }
-.card .tr { border-bottom: .5px solid var(--l-b1) }
-.table { border: .5px solid var(--l-b2); border-radius: 8px }
-.journey-header-cell { font-size: 14px; font-weight: 400; color: var(--l-t3); line-height: 20px; --fw-b: 600 }
-.tr, .journey-row { font-size: 14px; color: var(--l-t2); line-height: 20px; --fw-b: 600 }
-.tr:hover, .journey-row:hover { background: var(--l-bg2) }
-.kpis > div { background: var(--l-bg2); border: .5px solid var(--l-b2); border-radius: 8px }
+.card .tr { border-bottom: .5px solid var(--border-default) }
+.table { border: .5px solid var(--border-default) }
+.journey-header-cell { --fw-b: 600 }
+.tr, .journey-row { font-size: var(--fs-body); color: var(--text-secondary); line-height: var(--lh-body); --fw-b: 600 }
+.tr:hover, .journey-row:hover { background: var(--bg-subtle) }
 
 /* Inputs: 32px, control surface, .5px border, 8px radius, 13px/500. */
-.input, .select-button { background: var(--l-ctl); border: .5px solid var(--l-b-input); border-radius: 8px; color: var(--l-t1); font-size: 14px; line-height: 20px; --fw-b: 600 }
-.input { padding: 6px 10px; min-height: 32px }
-.input:focus { border-color: var(--focus) }
-.select-button { height: 32px; padding: 0 8px 0 10px; font-weight: 400 }
-.select-button.input { height: 32px; border-radius: 8px }
+.select-button { font-weight: var(--fw-regular) }
 
 /* Menus: Linear's popover, 12px radius, 4px 0 padding, 32px rows of 13px text, full width. */
-.menu { background: var(--l-pop); border-radius: 12px; padding: 4px 0; box-shadow: var(--l-shadow-pop); color: lch(91.178% 1.425 272) }
-.menu-item { min-height: 32px; padding: 6px 12px; border-radius: 0; font-size: 14px; line-height: 20px; gap: 8px; color: lch(91.178% 1.425 272); --icon-size: var(--icon-md); --fw-b: 600 }
-.menu-item:hover { background: var(--l-pop-on) }
-.menu-item small { font-size: 12px; color: var(--l-t3); line-height: 16px; --fw-b: 500 }
-.menu-item.danger { color: var(--red) }
+.menu-item { --icon-size: var(--icon-md)}
+.menu-item small { --fw-b: 600 }
 
 /* Composer: Linear's agent box. Secondary surface, 10px radius, 12px padding, 15/24 at 450. */
-.composer { background: var(--l-bg2); border: 0; border-radius: 10px; padding: 12px; box-shadow: var(--l-shadow-ctl) }
-.composer:focus-within { border-color: transparent }
-.composer textarea { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--l-t1); padding: 0; letter-spacing: -.01em; --fw-b: 600 }
+.composer textarea { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-regular); padding: 0; --fw-b: 600 }
 
 /* Empty states: left-aligned text in a centred block. 15/23 at 600, body 13/18.2 at 450 tertiary. */
-.empty { align-items: flex-start; text-align: left; gap: 8px; max-width: 340px }
-.empty h3 { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--l-t2); --fw-b: 600 }
-.empty p { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--l-t3); --fw-b: 600 }
+.empty { align-items: flex-start; text-align: left; gap: var(--s-2); max-width: var(--s-85) }
+.empty h3 { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-semibold); color: var(--text-secondary); --fw-b: 600 }
+.empty p { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-regular); color: var(--text-muted); --fw-b: 600 }
 
 /* Type helpers */
-.h2 { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0; --fw-b: 600 } .h3 { font-size: 14px; line-height: 20px; font-weight: 500; --fw-b: 600 }
-.small { font-size: 12px; line-height: 16px; --fw-b: 500 } .muted { color: var(--l-t3) } .faint { color: var(--l-t3) }
-kbd { font-family: var(--font) }
+.h2 { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: var(--fw-regular); letter-spacing: 0; --fw-b: 600 } .h3 { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); --fw-b: 600 }
+.small { font-size: var(--fs-caption); line-height: var(--lh-caption); --fw-b: 600 } .muted { color: var(--text-muted) } .faint { color: var(--text-muted) }
 
 /* Measured fixes (22 Oct 2026): 14px nav icons put the label at x40 as on Linear; the New row is an ordinary 28px row; sidebar
    status words are plain text, no pill; the header is exactly 44px. */
 /* Sidebar nav icons at 20px (23 Oct 2026, Mothi's ask). Fluent icons are drawn on a 20px grid, so 20px is their native size. Was 14px.
    Written with 3 classes because devrev.css loads after this file and sets the same property on .side .nav-row. */
 .side.side-dark .nav-row { --icon-size: var(--icon-lg) }
-.side-dark .nav-row.nav-new { height: 28px; margin: 0; background: transparent; color: var(--l-t2); font-weight: 500 }
-.side-dark .nav-row.nav-new .icon-glyph { color: var(--l-t2) }
-.side-dark .nav-row.nav-new:hover, .side-dark .nav-row.nav-new.on { background: var(--l-ctl-quiet); color: var(--l-t1) }
-.side-word, .side-word.need, .side-word.run, .side-word.off { background: none; padding: 0; line-height: normal; font-weight: 500 }
-.side-word.need { color: var(--amber) } .side-word.run { color: var(--blue) } .side-word.off { color: var(--l-t4) }
 .page-hero .hero-actions { padding: 0 }
 
 /* Fluent icons (icons.jsx) fill the .icon-glyph box. Fluent's Regular icons are filled outlines about 1px wide at 20px, which reads thin
@@ -202,23 +122,16 @@ kbd { font-family: var(--font) }
    so a selected row does not fill every icon nested inside it. .keep-regular (fill={false}) never fills. */
 .icon-glyph .icon-glyph-filled { display: none }
 .icon-glyph.fill .icon-glyph-regular, :is([aria-current="page"], [aria-current="true"], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], .on) > .icon-glyph:not(.keep-regular) .icon-glyph-regular { display: none }
-.icon-glyph.fill .icon-glyph-filled, :is([aria-current="page"], [aria-current="true"], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], .on) > .icon-glyph:not(.keep-regular) .icon-glyph-filled { display: block }
-.page-hero { padding: 8px 8px 7.5px 18px } .topbar { padding-left: 18px }
+.icon-glyph.fill .icon-glyph-filled, :is([aria-current="page"], [aria-current="true"], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], .on) > .icon-glyph:not(.keep-regular) .icon-glyph-filled { display: block } .topbar { padding-left: var(--s-5) }
 
 /* Accessibility over pixel match (22 Oct 2026, a11y suite): Linear's 1px focus ring and its quaternary text (lch 37) fail Raya's
    WCAG 2.2 AA bar. Rings are 2px in Linear's indigo; any text that was quaternary reads in tertiary (lch 62, about 6:1). */
-:focus-visible { outline: 2px solid #5e69d1; outline-offset: 1px }
-:root, .side-dark { --placeholder: var(--l-t3) }
-kbd, .side-search kbd, .side-dark .side-search kbd, .side-word.off { color: var(--l-t3) }
+kbd, .side-search kbd, .side-dark .side-search kbd { color: var(--text-muted) }
 /* Indigo as text uses Linear's lighter badge ink (lch 80), which passes AA on every surface; fills keep the indigo. Focus rings on
    filled buttons are a 2px indigo shadow. */
-:root, .side-dark { --accent-text: var(--l-acc-text); --action-text: var(--l-acc-text); --action-ring: 0 0 0 2px rgb(94, 105, 209) }
-
+.side-dark { /* root values live in the Tokens block, styles.css */--action-ring: 0 0 0 2px rgb(94, 105, 209) }
 
 /* Dark theme: a fill of --ink is now light, so text on it is the panel colour. */
-:root { --on-ink: var(--l-base) }
-.toast { box-shadow: var(--l-shadow-pop) }
-.toast { background: var(--l-pop); color: var(--l-t1) }
 
 /* An arrow between names in a hand-off chain (Fluent arrow-right, 22 Oct 2026). */
-.chain-arrow { --icon-size: var(--icon-xs); margin: 0 4px; vertical-align: -1px; color: var(--l-t3) }
+.chain-arrow { --icon-size: var(--icon-xs); margin: 0 var(--s-1); vertical-align: -1px; color: var(--text-muted) }

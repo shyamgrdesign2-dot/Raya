@@ -39,10 +39,11 @@ export function Review({ tab }) {
   const { total } = reviewCounts(state)
   const saved = state.drafts.filter(d => d.status === 'saved').length, team = teamCount(state)
   const tabs = [
-    { id: 'review', label: `To review (${total})` },
+    // Counts as chips, like every other tab bar, not "(4)" (8 Nov 2026, declutter; audit open item 6). 0 shows no chip.
+    { id: 'review', label: 'To review', count: total || null },
     // Team (Proposed, Admin console): Salesforce writes that wait for a manager or an admin. Managers and admins only.
-    ...(team != null ? [{ id: 'team', label: `Team (${team})` }] : []),
-    { id: 'saved', label: `Saved (${saved})` },
+    ...(team != null ? [{ id: 'team', label: 'Team', count: team || null }] : []),
+    { id: 'saved', label: 'Saved', count: saved || null },
     { id: 'approved', label: 'Approved' },
     { id: 'skipped', label: 'Skipped' },
   ]
@@ -116,7 +117,7 @@ function TodayBars() {
   if (!prepared) return null
   return (
     <section className="today-bars" aria-label="Today">
-      <div className="today-bars-row"><span className="today-bars-label">Prepared by teammates</span><Meter value={1} max={1} className="tb-bar" /><b className="today-bars-count">{prepared}/{prepared}</b></div>
+      <div className="today-bars-row"><span className="today-bars-label">Prepared by agents</span><Meter value={1} max={1} className="tb-bar" /><b className="today-bars-count">{prepared}/{prepared}</b></div>
       <div className="today-bars-row"><span className="today-bars-label">Approved by you</span><MeterStack className="tb-bar"><Meter value={approved + skipped} max={prepared} tone="faint" /><Meter layer value={approved} max={prepared} tone="success" /></MeterStack><b className="today-bars-count">{approved}/{prepared}</b></div>
       <p className="small muted">{waiting ? `${n(waiting, 'item')} ${waiting === 1 ? 'waits' : 'wait'} for you` : 'Nothing waits for you'}{skipped ? `. ${skipped} skipped` : ''}. Today.</p>
     </section>
@@ -375,7 +376,7 @@ function Decided({ status }) {
   // Who: the teammate, then the job ('Outbound Prospector, NY AI Startup CTOs').
   const agentName = id => { const g = agentById(state, id); return g ? `${mateOf(state, g).name}, ${jobName(g)}` : null }
   // Who wrote the draft: the run agent or the enroll batch's sequence, another agent, a meeting's follow-up (Meetings > Follow-up) or a job in chat.
-  const draftFrom = d => d.runId ? (isEnroll(runOf(d.runId)) ? runOf(d.runId).sequenceName : OUTBOUND_RUN.agent) : d.origin === 'agent' ? agentName(d.agentId) || 'A teammate' : d.origin === 'step' ? `${sequenceById(state, d.sequenceId)?.name || 'Sequence'}, step ${d.step}` : d.origin === 'meeting' ? 'Meeting follow-up' : d.origin === 'triage' ? 'Inbox triage' : d.origin === 'health' ? 'Customer health' : d.origin === 'journey' ? `${journeyById(state, journeyRunById(state, d.journeyRunId)?.journeyId)?.name || 'A'} journey` : 'Job'
+  const draftFrom = d => d.runId ? (isEnroll(runOf(d.runId)) ? runOf(d.runId).sequenceName : OUTBOUND_RUN.agent) : d.origin === 'agent' ? agentName(d.agentId) || 'An agent' : d.origin === 'step' ? `${sequenceById(state, d.sequenceId)?.name || 'Sequence'}, step ${d.step}` : d.origin === 'meeting' ? 'Meeting follow-up' : d.origin === 'triage' ? 'Inbox triage' : d.origin === 'health' ? 'Customer health' : d.origin === 'journey' ? `${journeyById(state, journeyRunById(state, d.journeyRunId)?.journeyId)?.name || 'A'} journey` : 'Job'
   const openChat = r => state.chats.some(c => c.id === r.chatId) ? () => go('/chat/' + r.chatId) : null
   const drafts = state.drafts.filter(d => d.status === (approved ? 'sent' : 'skipped') && !(d.runId && runOf(d.runId)?.status === 'skipped')).map(d => ({
     key: d.id, kind: 'draft', id: d.id, item: `Email to ${recipientOf(d).names}`, account: draftAccount(d),
@@ -420,7 +421,7 @@ function Decided({ status }) {
 const KIND_ICON = { draft: 'mail', run: 'send', update: 'record' }
 const FIRST = { k: 'item', label: 'Item', icon: 'inbox', w: 300, sort: r => r.item, cell: r => <span className="row gap8 min-width-0"><Icon name={KIND_ICON[r.kind]} className="faint" /><b className="truncate">{r.item}</b></span> }
 const COLS = [
-  { k: 'account', label: 'Account', icon: 'accounts', w: 170, sort: r => r.account, cell: r => <span className="truncate">{r.account}</span> },
+  { k: 'account', label: 'Company', icon: 'building', w: 170, sort: r => r.account, cell: r => <span className="truncate">{r.account}</span> },
   { k: 'detail', label: 'Detail', icon: 'notes', w: 280, sort: r => r.detail, cell: r => <span className="truncate muted">{r.detail}</span> },
   { k: 'from', label: 'From', icon: 'agents', w: 180, sort: r => r.from, cell: r => <span className="truncate">{r.from}</span> },
   { k: 'when', label: 'When', icon: 'clock', w: 130, sort: r => r.at, csv: r => rel(r.at), cell: r => <span className="muted">{rel(r.at)}</span> },

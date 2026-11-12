@@ -81,7 +81,7 @@ export function CrmSync() {
 
       <section className="card set-card" aria-label="Matching">
         <h4 className="sub">Matching and duplicates</h4>
-        <p className="small">Accounts match by domain ({m.accounts} of {m.accountsAll}). People match by email ({m.people} of {m.peopleAll}). Raya never merges records.</p>
+        <p className="small">Companies match by domain ({m.accounts} of {m.accountsAll}). People match by email ({m.people} of {m.peopleAll}). Raya never merges records.</p>
         {dup.length ? <ul className="platform-list">{dup.map(d => <li key={d.kind + d.key} className="small"><b>{d.kind}</b> <span className="muted">{d.key}: {d.names.join(' and ')}</span></li>)}</ul>
           : <p className="small row gap6 mt8"><Icon name="checkCircle" className="ok" />No duplicates found.</p>}
       </section>

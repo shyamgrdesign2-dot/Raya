@@ -24,3 +24,5 @@ s = await st(p)
 ok('Approve over my edit applies the suggestion', s.crm.suggestions.find(u => u.id === 'sug_04').status === 'applied')
 
 // 3. MCP approvals: removed from beta (19 Oct 2026), so the test that covered them is gone with the panel.
+
+await done(b)

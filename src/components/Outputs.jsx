@@ -4,7 +4,7 @@ import { isHired, jobPath, ownerOfRole } from '../teammates'
 import Icon from '../icons'
 import { CONTACT_ROLES, DEFAULT_TOOLS, NEEDS, NEED_LABEL, ROLES, STAGES, TEMPLATES } from '../data'
 import { useStore } from '../store'
-import { STEP_MS, confidenceOf, crmReq, updateLabel } from '../jobs'
+import { STEP_MS, confidenceOf, crmReq, runStatus, updateLabel } from '../jobs'
 import { approvalsOf, namesOf, newRequest, pendingOf, phasesFor } from '../approvals'
 import { sendCheck } from '../deliverability'
 import { appFor, evidenceLabel, has, missingNeeds } from '../connect'
@@ -23,6 +23,7 @@ import { changedSince } from '../crm'
 // The pre-meeting upsell brief (Proposed, 18 Oct 2026, lzdEAqML-u8 @ 0:37.1): its own card, a report.
 import { UpsellCard } from './UpsellBrief'
 // Signal-grounded drafts and the voice profile (Proposed, 18 Oct 2026, after Unify's drafts; signals.js, voice.js).
+import { DraftWhy } from './DraftWhy'
 import { GroundingBar, PersonalBody, SuggestBody } from './Grounding'
 import { withEdit } from '../voice'
 
@@ -49,21 +50,23 @@ const COLLAPSE_MS = 300
 const sinceStart = iso => { const s = Date.parse(iso); return Number.isFinite(s) ? Date.now() - s : Infinity }
 
 export function RunCard({ chat, m }) {
-  const { dispatch, track } = useStore()
-  const r = m.result, steps = r?.steps || [], k = steps.length
+  const { dispatch, track, runJob, openConnect } = useStore()
+  const r = m.result, steps = r?.steps || []
   const [fired, tick] = useState(0)
   const [open, setOpen] = useState(null) // null follows the derived collapse; true or false once the reader clicks the header
-  const t = sinceStart(m.startedAt), endAt = k * STEP_MS, collapseAt = endAt + COLLAPSE_MS
-  const done = Math.min(k, Math.max(0, Math.floor(t / STEP_MS)))
-  const complete = done >= k, expanded = open ?? t < collapseAt
-  const next = t < endAt ? (done + 1) * STEP_MS : t < collapseAt ? collapseAt : null
+  // Where the run is (jobs.js runStatus): running, done, failed at a step, or stopped by you.
+  const rs = runStatus(m), k = rs.k, t = rs.t, collapseAt = rs.endT + COLLAPSE_MS
+  const complete = rs.state === 'done', ended = rs.state === 'failed' || rs.state === 'stopped'
+  // A run that ended early keeps its steps open, so you see where and why. A finished one folds to 1 line.
+  const expanded = open ?? (ended || sinceStart(m.startedAt) < collapseAt)
+  const next = rs.state === 'running' ? (rs.done + 1) * STEP_MS : complete && sinceStart(m.startedAt) < collapseAt ? collapseAt : null
   const wasComplete = useRef(complete), shown = useRef(false), out = useRef()
 
   useEffect(() => {
     if (next == null) return
     const id = setTimeout(() => tick(x => x + 1), Math.max(0, next - sinceStart(m.startedAt)))
     return () => clearTimeout(id)
-  }, [next, fired, m.startedAt])
+  }, [next, fired, m.startedAt, m.stoppedAt])
 
   useEffect(() => {
     if (!complete) return
@@ -75,19 +78,41 @@ export function RunCard({ chat, m }) {
     if (!wasComplete.current) out.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [complete])
 
+  // An early end is recorded once, so the rest of the chat (topic chip, status) updates when it happens, not on the next change.
+  useEffect(() => { if (ended && m.ended !== rs.state) dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { ended: rs.state } }) }, [ended, rs.state])
+  const stop = () => { dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { stoppedAt: new Date().toISOString() } }); track('job_run_stopped', { job: m.jobId, at: rs.done }) }
+  const again = say => runJob(m.jobId, m.input, { chatId: chat.id, say })
+  const head = rs.state === 'running' ? `Running ${k} ${k === 1 ? 'step' : 'steps'}` : rs.state === 'done' ? `Ran ${k} ${k === 1 ? 'step' : 'steps'}`
+    : rs.state === 'failed' ? `Stopped at step ${rs.done + 1} of ${k}` : `Stopped after ${rs.done} of ${k} ${k === 1 ? 'step' : 'steps'}`
+  // A row's state once the run ended early: done before the end, failed or stopped at it, not run after it.
+  const ended0 = i => !ended ? undefined : i < rs.done ? undefined : i === rs.done ? (rs.state === 'failed' ? 'failed' : 'stopped') : 'skipped'
+
   return (
-    <div className="run">
+    <div className={'run' + (ended ? ' run-' + rs.state : '')}>
       <section className="tool-call tool-call-steps" aria-live="polite">
         <div className="row gap8 full-width">
           {k ? <button type="button" className="tool-call-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
-            <Icon name="record" />{complete ? 'Ran' : 'Running'} {k} {k === 1 ? 'step' : 'steps'}<Icon name="chev" className={expanded ? 'flip' : ''} />
+            <Icon name={ended ? (rs.state === 'failed' ? 'warn' : 'pause') : 'record'} />{head}<Icon name="chev" className={expanded ? 'flip' : ''} />
           </button> : <p className="muted">This job is not in the prototype yet.</p>}
           <span className="grow" />
+          {rs.state === 'running' && <button type="button" className="btn sm run-stop" onClick={stop}><Icon name="stop" />Stop</button>}
         </div>
-        {k > 0 && expanded && <div className="tool-call-rows">{steps.map((s, i) => (
-          <ToolRow key={i} name={s} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" />
+        {k > 0 && expanded && <div className="tool-call-rows">{steps.map((st, i) => (
+          <ToolRow key={i} name={st} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" status={ended0(i)}
+            note={ended0(i) === 'failed' ? r.fail.reason : undefined} />
         ))}</div>}
       </section>
+      {rs.state === 'failed' && <div className="run-end" role="alert">
+        <p>Fix the sign-in, then try again. Nothing was charged.</p>
+        <div className="row gap8 wrap">
+          {r.fail.need && <button className="btn primary sm" onClick={() => openConnect({ need: r.fail.need, reason: r.fail.reason, doneLabel: 'Try again', onDone: () => again('Try again') })}>Reconnect {r.fail.app || NEEDS[r.fail.need]?.label}</button>}
+          <button className="btn sm" onClick={() => again('Try again')}><Icon name="refresh" />Try again</button>
+        </div>
+      </div>}
+      {rs.state === 'stopped' && <div className="run-end">
+        <p>You stopped this run after {rs.done} of {k} {k === 1 ? 'step' : 'steps'}. Nothing was saved.</p>
+        <div className="row gap8 wrap"><button className="btn sm" onClick={() => again('Run again')}><Icon name="refresh" />Run again</button></div>
+      </div>}
       {complete && r && <div ref={out} className="run-out">
         {r.kind === 'brief_email' && <>
           <BriefCard r={r} chatId={chat.id} msgId={m.id} job={m.jobId} />
@@ -110,7 +135,7 @@ function BriefCard({ r, chatId, msgId, job }) {
   const { state, keep, notify } = useStore()
   const a = accountById(r.whatId), b = r.brief, sig = signalById(b.signalId), p = b.contact ? personById(b.contact.whoId) : null, c = p ? b.contact : null
   const saved = state.kept.some(k => k.messageId === msgId && k.kind === 'brief')
-  const save = () => { keep({ kind: 'brief', action: 'save', jobId: job, whatIds: [a.Id], chatId, messageId: msgId, label: `Account brief, ${a.Name}` }); notify('Account saved') }
+  const save = () => { keep({ kind: 'brief', action: 'save', jobId: job, whatIds: [a.Id], chatId, messageId: msgId, label: `Company brief, ${a.Name}` }); notify('Company saved') }
   return (
     <section className="card out-card">
       <div className="row gap8"><span className="favicon">{a.Name[0]}</span><b className="grow truncate">{a.Name}</b><span className="muted small truncate">{b.website}</span></div>
@@ -121,7 +146,7 @@ function BriefCard({ r, chatId, msgId, job }) {
         <dt>Best contact</dt><dd>{c ? `${displayName(p)}, ${p.Title}. ${c.why}.` : 'No verified contact in the sample data.'}</dd>
       </dl>
       {!c && <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <><Icon name="check" />Saved</> : 'Save account'}</button>
+        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <><Icon name="check" />Saved</> : 'Save company'}</button>
       </div>}
     </section>
   )
@@ -181,6 +206,13 @@ export function DraftCard({ draft, chatId, msgId, job, mode }) {
     track('draft_sent', { job, account: d.whatId })
   }
 
+  // Decline: a skipped draft is recorded (so the agent learns you said no) and nothing goes out. Undo removes it and asks again.
+  const decline = () => {
+    const x = commit()
+    dispatch({ type: 'draftCreate', draft: { ...fromJob, ...x, status: 'skipped', decidedAt: now() } })
+    track('draft_declined', { job, account: d.whatId })
+    notify('Declined. Nothing was sent.', { label: 'Undo', onClick: () => dispatch({ type: 'draftRemove', id: x.id }) })
+  }
   // Approve is the confirmation (Claude Duet): it sends at once, asking for email first only when none is connected.
   const sendNow = () => { commit(); if (has(state, 'email')) return send()
     openConnect({ need: 'email', title: 'Send from your inbox', reason: 'Connect your email so Raya can send this draft from your address and track the reply.', job, doneLabel: 'Back to your draft', onDone: send }) }
@@ -206,9 +238,9 @@ export function DraftCard({ draft, chatId, msgId, job, mode }) {
   return (
     <ApprovalCard className="draft-card" lead={<Icon name="mail" />} title={`Email to ${to.name}`} sub={`${to.company} · ${cur.subject}`} meta="Waits for you"
       warn={d.held && status !== 'sent' ? `Held: ${d.held}` : null} detailLabel={buf ? 'Editing the email' : 'Read the email'} detail={email} forceOpen={!!buf}
-      decided={status !== 'unsaved'} badge={status === 'sent' ? `Sent ${fmtClock(d.sentAt)}` : 'Saved for later'} tone={status === 'sent' ? 'done' : 'later'}
-      decidedLinks={status === 'saved' ? <button className="link-button" onClick={sendNow}><Icon name="send" />Send now</button> : <span className="small muted">Sending is simulated.</span>}
-      approveLabel="Approve and send" approveIcon="send" onApprove={sendNow} onLater={save}
+      decided={status !== 'unsaved'} badge={status === 'sent' ? `Sent ${fmtClock(d.sentAt)}` : status === 'skipped' ? 'Declined' : 'Saved for later'} tone={status === 'sent' ? 'done' : status === 'skipped' ? 'skip' : 'later'}
+      decidedLinks={status === 'saved' ? <button className="link-button" onClick={sendNow}><Icon name="send" />Send now</button> : status === 'skipped' ? <button className="link-button" onClick={() => dispatch({ type: 'draftRemove', id: d.id })}><Icon name="undo" />Undo</button> : <span className="small muted">Sending is simulated.</span>}
+      approveLabel="Approve and send" approveIcon="send" onApprove={sendNow} onLater={save} laterLabel="Save for later" onDecline={decline}
       links={<><button className="link-button" onClick={toggleEdit}><Icon name="edit" />{buf ? 'Done editing' : 'Edit'}</button><button className="link-button" onClick={copy}><Icon name="copy" />Copy</button></>} />
   )
 }
@@ -243,6 +275,7 @@ function ReviewDraft({ draft }) {
       <p><span className="muted">Subject: </span><b>{d.subject}</b></p>
       <div className="email draft-body"><PersonalBody d={d} /></div>
       <GroundingBar d={d} />
+      <DraftWhy d={d} />
       <ReplyElsewhere />
     </>
   return (
@@ -262,7 +295,7 @@ function updateDiff(state, u) {
   const o = (state.opps || []).find(x => x.Id === u.whatId), v = reviewValue(u)
   if (u.field === 'StageName') return { field: 'Stage', from: o ? openStageOf(o) : null, to: v }
   if (u.field === 'CloseDate') return { field: 'Close date', from: o?.CloseDate ? fmtDate(o.CloseDate) : null, to: fmtDate(v) }
-  return { field: whoName(u.whoId) || 'Contact', from: roleOf(o?.contactRoles?.find(r => r.ContactId === u.whoId)) || null, to: v }
+  return { field: whoName(u.whoId) || 'Person', from: roleOf(o?.contactRoles?.find(r => r.ContactId === u.whoId)) || null, to: v }
 }
 export function Diff({ d, label }) {
   return <span className="diff" aria-label={label}><span className="diff-field">{d.field}</span>{d.from && d.from !== d.to && <><s className="diff-old">{d.from}</s><Icon name="arrowR" className="diff-arrow" /></>}<b className="diff-new">{d.to}</b></span>
@@ -379,7 +412,7 @@ function SignalsCard({ r, chatId, msgId, job }) {
   const { state, keep, notify, runJob } = useStore()
   const accounts = [...new Set(r.rows.map(x => x.whatId))]
   const watching = keptHere(state, msgId, 'watch')
-  const watch = () => { keep({ kind: 'watch', action: 'watch', jobId: job, whatIds: accounts, chatId, messageId: msgId, label: `Watching ${accounts.length} accounts` }); notify(`Watching ${accounts.length} accounts`) }
+  const watch = () => { keep({ kind: 'watch', action: 'watch', jobId: job, whatIds: accounts, chatId, messageId: msgId, label: `Watching ${accounts.length} companies` }); notify(`Watching ${accounts.length} companies`) }
   return (
     <section className="card out-card">
       <div className="row gap8"><Icon name="signal" /><b className="grow">Buying signals</b></div>
@@ -395,7 +428,7 @@ function SignalsCard({ r, chatId, msgId, job }) {
         </div>
       ) })}</div>
       <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={watching} onClick={watch}>{watching ? <><Icon name="check" />Watching</> : 'Watch these accounts'}</button>
+        <button className="btn primary" disabled={watching} onClick={watch}>{watching ? <><Icon name="check" />Watching</> : 'Watch these companies'}</button>
       </div>
     </section>
   )
@@ -454,7 +487,7 @@ export function AgentOutput({ entry, when = true }) {
   const o = entry.output || {}
   return (
     <div className="agent-out">
-      {entry.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your accounts.</b></div>}
+      {entry.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your companies.</b></div>}
       <p><b>{o.headline}</b></p>
       {o.lines?.length > 0 && <ul className="checks">{o.lines.map((l, i) => <li key={i}><Icon name="right" />{l}</li>)}</ul>}
       {when && <small className="faint">{fmtWhen(entry.at)}</small>}
@@ -471,7 +504,7 @@ function TemplateRunCard({ r }) {
   const give = who ? (hired ? `Give this job to ${who.name}` : `Hire ${who.name}`) : 'Start this job'
   return (
     <section className="card out-card">
-      {r.output.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your accounts.</b></div>}
+      {r.output.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your companies.</b></div>}
       <div className="row gap8">{who ? <Face teammate={who} size={24} dot={false} /> : <Icon name="agents" />}<b className="grow">{r.title}</b></div>
       <AgentOutput entry={{ output: { ...r.output, sample: false } }} when={false} />
       {t && <div className="row gap8 wrap out-actions"><span className="grow" />
@@ -496,10 +529,10 @@ export function SuccessStrip({ ev }) {
   const monday = state.agents.find(a => a.templateId === 'briefs')
   const every = () => {
     const a = accountById(brief.whatId), c = brief.brief.contact && personById(brief.brief.contact.whoId), id = newId('agt')
-    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: 'Monday account briefs', status: 'running', schedule: 'Every Monday at 8:00', templateId: 'briefs', needs: [], tools: DEFAULT_TOOLS, onHome: true, prompt: 'Every Monday, research new target accounts and draft a first email for each.', counts: { runs: 0 } } })
+    dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: 'Monday company briefs', status: 'running', schedule: 'Every Monday at 8:00', templateId: 'briefs', needs: [], tools: DEFAULT_TOOLS, onHome: true, prompt: 'Every Monday, research new target companies and draft a first email for each.', counts: { runs: 0 } } })
     track('agent_created', { agent: id, template: 'briefs' })
     dispatch({ type: 'agentRun', id, output: { headline: `Brief and first email for ${a.Name}.`, lines: c ? [`Best contact: ${displayName(c)}, ${c.Title}.`, `Subject: ${brief.draft.subject}`] : [] } })
-    notify('Deal Manager took on Monday account briefs. First output attached.')
+    notify('Deal Manager took on Monday company briefs. First output attached.')
   }
   return (
     <section ref={ref} className="success-strip" role="status">
@@ -508,8 +541,8 @@ export function SuccessStrip({ ev }) {
         <span>Next:</span>
         <button className="chip btnchip" onClick={() => go('/home')}><Icon name="search" />Research another company</button>
         {brief && (monday
-          ? <button className="chip btnchip" onClick={() => go(jobPath(monday))}><Icon name="agents" />Open Monday account briefs</button>
-          : <button className="chip btnchip" onClick={every}><Icon name="history" />Do this every Monday for new accounts</button>)}
+          ? <button className="chip btnchip" onClick={() => go(jobPath(monday))}><Icon name="agents" />Open Monday company briefs</button>
+          : <button className="chip btnchip" onClick={every}><Icon name="history" />Do this every Monday for new companies</button>)}
       </div>
       <div className="strip-role mt12">
         {role && !changing

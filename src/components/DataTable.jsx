@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { MoreMenu } from './ui'
+import { MoreMenu, Select, cssVars } from './ui'
 import { LEGACY_KEYS, colsKey, readKey } from '../model'
 
 /* One table for the whole app (Twenty style), first built for Opportunities. Made scalable on 19 Oct 2026, after IBM Carbon's
@@ -20,14 +20,15 @@ import { LEGACY_KEYS, colsKey, readKey } from '../model'
    picked / onPicked / canPick: optional controlled selection (the prospect review uses it as "keep")
    plain:   a table inside chat or the demo stage. No bar, no select column, no pager: every row shows and the table grows with them.
             Columns follow defaultCols (no saved Fields choice, since there is no Fields picker).
-   footText: a footer row on the rows' grid, text in the first cell (in place of the row count when columns have foot values) */
+   footText: a footer row on the rows' grid, text in the first cell (in place of the row count when columns have foot values)
+   noCount: the bar leaves out "N rows" (9 Nov 2026), for a table under a heading that already counts them (Events' groups) */
 const SIZES = [25, 50, 100, 250]
 const DENSITY = [['compact', 'Compact'], ['default', 'Default'], ['tall', 'Tall']]
 const fmt = n => n.toLocaleString('en-US')
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch { return d } }
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 
-export default function DataTable({ id, rows, rowKey = r => r.id, first, columns, defaultCols, initialSort, onRow, activeKey, rowClass, bulk, picked: pickedIn, onPicked, canPick = () => true, pickLabel = 'selected', actions, empty = 'Nothing matches these filters.', footRow, exportName, toolbar, plain = false, footText }) {
+export default function DataTable({ id, rows, rowKey = r => r.id, first, columns, defaultCols, initialSort, onRow, activeKey, rowClass, bulk, picked: pickedIn, onPicked, canPick = () => true, pickLabel = 'selected', actions, empty = 'Nothing matches these filters.', footRow, exportName, toolbar, plain = false, footText, noCount = false }) {
   const { notify } = useStore()
   const store = colsKey(id)
   const [sort, setSort] = useState(initialSort || null)
@@ -86,7 +87,7 @@ export default function DataTable({ id, rows, rowKey = r => r.id, first, columns
           {bulk?.(list.filter(r => picked.includes(rowKey(r))), () => setPicked([]))}
           <span className="grow" />
           {!pickedIn && <button className="link-button" onClick={() => setPicked([])}>Cancel</button>}
-        </> : <span className="small muted">{fmt(list.length)} {list.length === 1 ? 'row' : 'rows'}{sortLabel ? ' · sorted by ' + sortLabel : ''}</span>}
+        </> : noCount ? (sortLabel ? <span className="small muted">Sorted by {sortLabel}</span> : null) : <span className="small muted">{fmt(list.length)} {list.length === 1 ? 'row' : 'rows'}{sortLabel ? ' · sorted by ' + sortLabel : ''}</span>}
         {toolbar}
         {!picked.length && <span className="grow" />}
         {/* Export, Row height and Fields sit behind ⋯ (Proposed, 15 Oct 2026): the bar keeps at most 1 visible action. */}
@@ -100,7 +101,7 @@ export default function DataTable({ id, rows, rowKey = r => r.id, first, columns
       {/* Carbon's select-all across pages: shown once the whole page is picked and more rows match. */}
       {!plain && !pickedIn && pageOn && !everyOn && pages > 1 && <div className="data-table-select-all small" role="status">All {fmt(pagePick.length)} on this page are selected. <button className="link-button" onClick={() => setPicked(pickable.map(rowKey))}>Select all {fmt(pickable.length)}</button></div>}
       {!plain && !pickedIn && everyOn && pages > 1 && <div className="data-table-select-all small" role="status">All {fmt(pickable.length)} are selected. <button className="link-button" onClick={() => setPicked([])}>Clear selection</button></div>}
-      <div className="data-table-scroll" style={grid} role="table" aria-label={first.label} aria-rowcount={list.length + 1}>
+      <div className="data-table-scroll" ref={cssVars(grid)} role="table" aria-label={first.label} aria-rowcount={list.length + 1}>
         <div className="data-table-row data-table-head" role="row" aria-rowindex={1}>
           {!plain && <span className="data-cell data-table-selection" role="columnheader"><input type="checkbox" aria-label="Select all" checked={pageOn} disabled={!pagePick.length} onChange={togglePage} /></span>}
           <span className="data-cell dname" role="columnheader" aria-sort={ariaSort(first)}>{head(first)}</span>
@@ -117,14 +118,14 @@ export default function DataTable({ id, rows, rowKey = r => r.id, first, columns
         {!list.length && <div className="pad16 muted small">{empty}</div>}
         {footRow}
         {(footText != null || (list.length > 0 && hasFoot)) && <div className="data-table-row data-table-foot static" role="row">
-          {!plain && <span className="data-cell data-table-selection" role="cell" />}<span className="data-cell dname small muted" role="cell">{footText ?? `${fmt(list.length)} rows`}</span>
+          {!plain && <span className="data-cell data-table-selection" role="cell" />}<span className="data-cell dname small muted" role="cell">{footText ?? `${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}`}</span>
           {vis.map(c => <span key={c.k} className={'data-cell small muted' + (c.num ? ' num' : '')} role="cell">{c.foot?.(list) || ''}</span>)}{actions && <span className="data-cell" role="cell" />}<span aria-hidden="true" />
         </div>}
       </div>
       {/* Pagination (Carbon): items per page, the range, page n of m, previous and next. Hidden when everything fits on 1 page of 25. */}
       {!plain && list.length > SIZES[0] && <nav className="dpager row gap12 wrap" aria-label={`${first.label} pages`}>
         <label className="row gap6 small muted">Items per page
-          <select className="dpager-size" value={size} onChange={e => setSize(Number(e.target.value))}>{SIZES.map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          <Select className="dpager-size" aria-label="Items per page" align="left up" value={size} onChange={e => setSize(Number(e.target.value))}>{SIZES.map(n => <option key={n} value={n}>{n}</option>)}</Select></label>
         <span className="small">{fmt(from)} to {fmt(to)} of {fmt(list.length)}</span>
         <span className="grow" />
         <span className="small muted">Page {at} of {pages}</span>

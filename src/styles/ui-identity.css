@@ -1,15 +1,15 @@
 /* Logos and avatars (components/ui.jsx Logo and Avatar, 23 Oct 2026). Variants are classes; tokens only.
    Logo: logo-size-N sets the tile and its corner radius together, so a tile never picks a radius on its own. */
-.logo-tile { --logo-size: 40px; --logo-radius: 10px; display: grid; place-items: center; flex: none; width: var(--logo-size); height: var(--logo-size);
-  border-radius: var(--logo-radius); overflow: hidden; font-size: 14px; font-weight: 600; --icon-size: calc(var(--logo-size) * .5) }
-.logo-size-14 { --logo-size: 14px; --logo-radius: 3px }
-.logo-size-16 { --logo-size: 16px; --logo-radius: 4px }
-.logo-size-20 { --logo-size: 20px; --logo-radius: 4px }
-.logo-size-24 { --logo-size: 24px; --logo-radius: 6px }
-.logo-size-32 { --logo-size: 32px; --logo-radius: 8px }
-.logo-size-36 { --logo-size: 36px; --logo-radius: 10px }
-.logo-size-40 { --logo-size: 40px; --logo-radius: 10px }
-.logo-size-56 { --logo-size: 56px; --logo-radius: 14px }
+.logo-tile { --logo-size: 40px; display: grid; place-items: center; flex: none; width: var(--logo-size); height: var(--logo-size);
+  border-radius: var(--radius-12); overflow: hidden; font-size: var(--fs-body); font-weight: var(--fw-semibold); --icon-size: calc(var(--logo-size) * .5) }
+.logo-size-14 { --logo-size: 16px }
+.logo-size-16 { --logo-size: 16px }
+.logo-size-20 { --logo-size: 20px }
+.logo-size-24 { --logo-size: 24px }
+.logo-size-32 { --logo-size: 32px }
+.logo-size-36 { --logo-size: 36px }
+.logo-size-40 { --logo-size: 40px }
+.logo-size-56 { --logo-size: 56px }
 .logo-tile img { display: block; object-fit: contain; width: 58%; height: 58% }
 /* A mark in a white tile with a hairline edge; bare at 24px and under. A tile logo fills its square. */
 .logo-img { background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--border-default) }
@@ -20,17 +20,17 @@
 .logo-tile.logo-raya { background: var(--primary-brand); color: var(--white) }
 
 /* Avatar tones: 6 badge pairs from the palette, each AA by construction. ui.jsx picks 1 from the name. */
-.avatar.avatar-tone-1 { background: var(--info-badge-bg); color: var(--info-badge-text) }
-.avatar.avatar-tone-2 { background: var(--success-badge-bg); color: var(--success-badge-text) }
-.avatar.avatar-tone-3 { background: var(--warning-badge-bg); color: var(--warning-badge-text) }
-.avatar.avatar-tone-4 { background: var(--danger-badge-bg); color: var(--danger-badge-text) }
-.avatar.avatar-tone-5 { background: var(--primary-badge-bg); color: var(--primary-badge-text) }
-.avatar.avatar-tone-6 { background: var(--bg-muted); color: var(--text-default) }
+.avatar.avatar-tone-1 { background: var(--info-bg); color: var(--info-text-strong) }
+.avatar.avatar-tone-2 { background: var(--primary-bg); color: var(--primary-text-strong) }
+.avatar.avatar-tone-3 { background: var(--warning-bg); color: var(--warning-text-strong) }
+.avatar.avatar-tone-4 { background: var(--danger-bg); color: var(--danger-text-strong) }
+.avatar.avatar-tone-5 { background: var(--primary-bg); color: var(--primary-text-strong) }
+.avatar.avatar-tone-6 { background: var(--gray-100); color: var(--text-default) }
 
 /* Type scale (23 Oct 2026): logo letters step by tile size, all on 12, 14, 16, 20. */
-.logo-size-14 .logo-tile, .logo-tile.logo-size-14, .logo-tile.logo-size-16, .logo-tile.logo-size-20, .logo-tile.logo-size-24 { font-size: 12px }
-.logo-tile.logo-size-32, .logo-tile.logo-size-36 { font-size: 14px }
-.logo-tile.logo-size-40 { font-size: 16px }
-.logo-tile.logo-size-56 { font-size: 20px }
+.logo-size-14 .logo-tile, .logo-tile.logo-size-14, .logo-tile.logo-size-16, .logo-tile.logo-size-20, .logo-tile.logo-size-24 { font-size: var(--fs-caption) }
+.logo-tile.logo-size-32, .logo-tile.logo-size-36 { font-size: var(--fs-body) }
+.logo-tile.logo-size-40 { font-size: var(--fs-lead) }
+.logo-tile.logo-size-56 { font-size: var(--fs-h1) }
 /* Avatar initials in small contexts: 12px (on the scale). */
-.chip .avatar, .ostack .avatar, .bfield .avatar { font-size: 12px }
+.chip .avatar { font-size: var(--fs-caption) }

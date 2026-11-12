@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Empty, Logo, Menu, Modal, Toggle, Select, Meter } from '../components/ui'
+import { Empty, Logo, Menu, Modal, Toggle, Select, Meter, SettingsSection, Segmented } from '../components/ui'
 import DataTable from '../components/DataTable'
 import { TEAMMATE } from '../teammates'
 import { AccessTrace, RecordPrivacy } from '../components/RecordAccess'
@@ -40,7 +40,7 @@ export function AdminSection({ id }) {
   return id === 'org' ? <OrgSection /> : id === 'access' ? <AccessSection /> : id === 'trace' ? <AccessTrace /> : id === 'mapping' ? <MappingSection /> : id === 'rules' ? <RulesSection /> : id === 'pause' ? <PauseSection /> : <AuditSection />
 }
 
-function AskAdminNote() {
+export function AskAdminNote() {
   const { state } = useStore()
   const names = adminNames(state)
   return (
@@ -109,7 +109,7 @@ function OrgSection() {
               trigger={({ toggle, open: o }) => <button className="icon-button admin-tap" aria-label="More ways to connect" aria-haspopup="menu" aria-expanded={o} onClick={toggle}><Icon name="dotsH" /></button>} /></div>
         </> : <>
           <dl className="key-value key-value-box">
-            <dt>Environment</dt><dd><div className="seg sm" role="radiogroup" aria-label="Environment">{['sandbox', 'production'].map(e => <button key={e} role="radio" aria-checked={env === e} className={env === e ? 'on' : ''} onClick={() => env !== e && setAsk(e)}>{e === 'sandbox' ? 'Sandbox' : 'Production'}</button>)}</div></dd>
+            <dt>Environment</dt><dd><Segmented size="sm" label="Environment" value={env} onChange={setAsk} opts={[{ id: 'sandbox', label: 'Sandbox' }, { id: 'production', label: 'Production' }]} /></dd>
             <dt>Runs as</dt><dd className="truncate">{A.org?.user || DEMO_ORG.integrationUser}</dd>
             <dt>Org</dt><dd className="truncate">{DEMO_ORG.instance[env]}</dd>
             <dt>Connected</dt><dd>{A.org?.connectedAt ? `${fmtDay(A.org.connectedAt)} by ${userName(state, A.org.connectedBy)}` : 'Yes'}</dd>
@@ -209,7 +209,7 @@ function MappingSection() {
       </section>
       <section className="card">
         <h4 className="sub">Record types</h4>
-        {DEMO_ORG.recordTypes.map(r => <label key={r} className="tr row gap12 admin-tap"><input type="checkbox" checked={!!m.recordTypes[r]} onChange={() => set('recordTypes', r, !m.recordTypes[r])} /><span className="grow">{r}</span></label>)}
+        <div className="check-group" role="group" aria-label="Record types">{DEMO_ORG.recordTypes.map(r => <label key={r} className="check-option"><input type="checkbox" checked={!!m.recordTypes[r]} onChange={() => set('recordTypes', r, !m.recordTypes[r])} /><span>{r}</span></label>)}</div>
       </section>
       <section className="card">
         <h4 className="sub">Required fields</h4>
@@ -320,7 +320,7 @@ function AuditSection() {
   const tms = [...new Set(A.audit.map(e => e.teammateId || 'you'))], users = [...new Set(A.audit.map(e => e.approvedBy))], objs = [...new Set(A.audit.map(e => e.object))]
   const sel = (k, label, opts) => <Select className="pill-select" aria-label={label} value={f[k]} onChange={e => setF(x => ({ ...x, [k]: e.target.value }))}><option value="">{label}</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
   const toolbar = <span className="row gap8 wrap admin-filters">
-    {sel('tm', 'Any teammate', tms.map(t => [t, t === 'you' ? 'No teammate' : tmName(t)]))}
+    {sel('tm', 'Any agent', tms.map(t => [t, t === 'you' ? 'No agent' : tmName(t)]))}
     {sel('user', 'Anyone', users.map(u => [u, userName(state, u)]))}
     {sel('obj', 'Any object', objs.map(o => [o, objectLabel(o)]))}
   </span>
@@ -346,6 +346,7 @@ const COLS = state => [
   { k: 'field', label: 'Field', icon: 'column', w: 120, sort: r => r.field, csv: r => `${r.object}.${r.field}`, cell: r => <span className="truncate">{fieldLabel(r.field)}</span> },
   { k: 'change', label: 'Old to new', icon: 'sync', w: 240, sort: r => String(r.newValue), csv: r => `${val(r.oldValue)} -> ${val(r.newValue)}`, cell: r => <span className="truncate">{r.op === 'create' ? `New: ${val(r.newValue)}` : `${val(r.oldValue)} → ${val(r.newValue)}`}</span> },
   { k: 'tm', label: 'Agent', icon: 'agents', w: 110, sort: r => tmName(r.teammateId), csv: r => tmName(r.teammateId), cell: r => <span className="truncate">{r.teammateId ? tmName(r.teammateId) : 'None'}</span> },
+  { k: 'asked', label: 'Asked by', icon: 'user', w: 130, sort: r => userName(state, r.requestedBy), csv: r => userName(state, r.requestedBy), cell: r => <span className="truncate">{userName(state, r.requestedBy)}</span> },
   { k: 'by', label: 'Approved by', icon: 'user', w: 130, sort: r => userName(state, r.approvedBy), csv: r => userName(state, r.approvedBy), cell: r => <span className="truncate">{userName(state, r.approvedBy)}</span> },
   { k: 'result', label: 'Result', icon: 'checkCircle', w: 130, sort: r => r.result, csv: r => `${r.result} (${r.env})`, cell: r => <span className={'status ' + (r.result === 'success' ? 'running' : 'paused')}>{r.result === 'success' ? 'Written' : 'Failed'}{r.env === 'sandbox' ? ', sandbox' : ''}</span> },
 ]
@@ -370,8 +371,7 @@ export function TeamRoles() {
   const A = adminOf(state), admin = isAdmin(state), admins = Object.values(A.roles).filter(r => r === 'admin').length
   const set = (u, role) => { if (A.roles[u.Id] === 'admin' && role !== 'admin' && admins <= 1) return notify('Add another admin first. A workspace needs 1.'); dispatch({ type: 'admRole', userId: u.Id, role }); notify(`${u.Name} is now ${ROLE_LABEL[role]}`) }
   return (
-    <section className="card admin-team">
-      <h4 className="sub">Members</h4>
+    <SettingsSection id="set-members" title="Members" why={admin ? 'Change a role from its menu. A workspace keeps at least 1 admin.' : 'Only admins change roles.'}>
       {roster(state).map(u => { const r = A.roles[u.Id] || 'member', me = u.Id === state.user.Id; return (
         <div key={u.Id} className="tr row gap12 wrap">
           <span className="avatar">{u.Name[0]}</span>
@@ -381,8 +381,7 @@ export function TeamRoles() {
         </div>
       ) })}
       <dl className="key-value key-value-box">{ROLES.map(x => <Fragment key={x.id}><dt>{x.label}</dt><dd>{x.desc}</dd></Fragment>)}</dl>
-      {!admin && <small className="muted mt8 block">Only admins change roles.</small>}
-    </section>
+    </SettingsSection>
   )
 }
 

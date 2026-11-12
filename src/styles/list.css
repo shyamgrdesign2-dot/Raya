@@ -1,0 +1,50 @@
+/* List card (components/List.jsx, design system, 10 Nov 2026). Tokens only. 1 card, 1px lines, 40px rows, 12px radius. */
+.list-card { border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); overflow: hidden }
+.list-card-row + .list-card-row { border-top: 1px solid var(--border-default) }
+.list-card-line { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-10); padding: 0 var(--s-3) }
+.list-card-title { flex: 0 1 auto; min-width: 0; min-height: var(--s-8); display: inline-flex; align-items: center; text-align: left; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-default) }
+button.list-card-title:hover { text-decoration: underline; text-underline-offset: 2px }
+.list-card-meta { flex: 0 1 auto; min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted) }
+.list-card-gap { flex: 1 }
+.list-card-row.past .list-card-title { color: var(--text-muted) }
+.list-card-dot { flex: none; width: var(--s-2); height: var(--s-2); border-radius: var(--radius-pill); background: var(--text-disabled) }
+.list-card-dot.live { background: var(--primary-solid) }
+.list-card-dot.next { background: var(--info-text) }
+.list-card-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-4); text-align: center }
+.list-card-empty p { margin: 0 }
+.list-card-empty-title { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--text-default) }
+.list-card-empty-body { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted) }
+.list-card-empty .btn { margin-top: var(--s-2) }
+
+/* A title that is not a button: block, so it can cut off with dots; padded to the 32px control height. */
+.list-card-title.text { display: block; min-height: 0; padding: calc((var(--s-8) - var(--lh-body)) / 2) 0 }
+/* sub: the title over a quiet line that wraps. The pair takes the free width; the trail stays right. */
+.list-card-stack { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: var(--s-1) 0 var(--s-2) }
+.list-card-stack .list-card-title { max-width: 100% }
+.list-card-sub { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.list-card-stack + .list-card-gap { display: none }
+/* The General access icon in the share dialog (components/Share.jsx): a 32px tile, like an avatar. */
+.share-scope { flex: none; width: var(--s-8); height: var(--s-8); display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--text-secondary) }
+/* Controls in a row keep their own width: a role picker on the right, a picker as the row's title. */
+.list-card-line > .btn { flex: none }
+/* A Select in a row keeps its own width: styles.css lists .list-card-line and .list-card-stack with the other rows. */
+
+/* A value on the right (a time, a due date). Late is red. */
+.list-card-value { flex: none; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); font-variant-numeric: tabular-nums }
+.list-card-value.late { color: var(--danger-text) }
+
+/* People in an open row. */
+.list-card-people { display: flex; flex-direction: column; gap: var(--s-1) }
+.list-card-people ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1) }
+.list-card-people li { display: flex; align-items: center; gap: var(--s-2); min-height: var(--s-8) }
+.list-card-caption { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.list-card-count { margin-left: var(--s-1); color: var(--text-default) }
+.list-card-person { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-medium); color: var(--text-default) }
+.list-card-detail { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; padding: 0 var(--s-3) var(--s-3) calc(var(--s-3) + var(--s-2) + var(--s-3)) }
+
+
+@media (max-width: 640px) {
+  .list-card-line { min-height: var(--s-11) }
+  .list-card-meta { display: none }
+  .list-card-detail { padding-left: var(--s-3) }
+}

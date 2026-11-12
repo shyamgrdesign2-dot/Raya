@@ -1,16 +1,16 @@
 /* Journeys (pages/Journeys.jsx PlayPage, 19 Oct 2026): the board of accounts by stage. */
 .journey-board-head { align-items: center }
 .journey-board-stats b { font-weight: var(--fw-semibold) }
-.journey-board-board { display: grid; grid-template-columns: repeat(var(--board-column-count, 5), minmax(150px, 1fr)); gap: 10px; align-items: start; overflow-x: auto; padding-bottom: 4px }
-.journey-board-col { display: flex; flex-direction: column; gap: 8px; background: var(--hover); border-radius: 14px; padding: 10px; min-width: 0 }
-.journey-board-col.closed { background: transparent; border: 1px dashed var(--line-strong) }
-.journey-board-col > header { padding: 2px 4px 2px; min-width: 0 }
-.journey-board-card { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; color: inherit; min-width: 0 }
-.journey-board-card:hover { border-color: var(--line-strong) }
-.journey-board-card.you { border-left: 3px solid var(--warn) }
+.journey-board-board { display: grid; grid-template-columns: repeat(var(--board-column-count, 5), minmax(calc(var(--s-1) * 37.5), 1fr)); gap: var(--s-3); align-items: start; overflow-x: auto; padding-bottom: var(--s-1) }
+.journey-board-col { display: flex; flex-direction: column; gap: var(--s-2); background: var(--bg-subtle); border-radius: var(--radius-12); padding: var(--s-3); min-width: 0 }
+.journey-board-col.closed { background: transparent; border: 1px dashed var(--border-default) }
+.journey-board-col > header { padding: 2px var(--s-1) 2px; min-width: 0 }
+.journey-board-card { display: flex; flex-direction: column; gap: var(--s-1); text-align: left; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); cursor: pointer; font: inherit; color: inherit; min-width: 0 }
+.journey-board-card:hover { border-color: var(--border-default) }
+.journey-board-card.you { border-left: var(--line-1) solid var(--warning-text) }
 .journey-board-name { overflow-wrap: anywhere }
 .journey-board-next { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.journey-board-you { color: var(--warn); font-weight: var(--fw-semibold) }
-.journey-board-empty { padding: 2px 4px; color: var(--muted) }
-@media (max-width: 900px) { .journey-board-board { grid-template-columns: repeat(var(--board-column-count, 5), minmax(180px, 80%)) } }
-.journey-board-watch-list > summary { cursor: pointer; color: var(--muted); padding: 4px 0 } .journey-board-watch-list[open] > summary { margin-bottom: 8px }
+.journey-board-you { color: var(--warning-text); font-weight: var(--fw-semibold) }
+.journey-board-empty { padding: 2px var(--s-1); color: var(--text-muted) }
+@media (max-width: 900px) { .journey-board-board { grid-template-columns: repeat(var(--board-column-count, 5), minmax(var(--s-45), 80%)) } }
+.journey-board-watch-list > summary { cursor: pointer; color: var(--text-muted); padding: var(--s-1) 0 } .journey-board-watch-list[open] > summary { margin-bottom: var(--s-2) }

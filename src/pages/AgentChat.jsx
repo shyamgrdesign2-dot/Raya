@@ -50,7 +50,7 @@ export function AgentChat({ id }) {
   const { state } = useStore()
   const a = state.agents.find(x => x.id === id)
   useEffect(() => { if (a) window.location.replace('#' + teamPath(teammateIdFor(a)) + '?job=' + a.id) }, [a?.id])
-  if (!a) return <><PageHead back="/agents" title="Job not found" /><Empty title="This job was removed" body="Its teammate keeps their other jobs." /></>
+  if (!a) return <><PageHead back="/agents" title="Job not found" /><Empty title="This job was removed" body="Its agent keeps their other jobs." /></>
   return null
 }
 
@@ -129,7 +129,7 @@ function Thread({ t, jobs, focus }) {
   // A chip used from the keyboard unmounts, so focus moves to the composer. A tap does not, so a phone keyboard stays down.
   // Ask only (the composer mode): a line that would draft, send or run is declined, not handed to a job.
   const say = m => dispatch(only ? { type: 'agentSay', id: only.id, message: m } : { type: 'teamSay', id: t.id, message: m })
-  const decline = text => { say({ role: 'user', text }); say({ role: 'agent', text: 'Ask only is on, so I changed nothing. Switch the mode to Teammate and send it again to have me do this.' }) }
+  const decline = text => { say({ role: 'user', text }); say({ role: 'agent', text: 'Ask only is on, so I changed nothing. Switch the mode to Agent and send it again to have me do this.' }) }
   const ask = (text, o) => o?.mode === 'ask' && wouldAct(text) ? decline(text) : only ? agentAsk(only.id, text) : teammateAsk(t.id, text)
   const chip = (e, [c, , to, job]) => { if (to) return go(to); job ? agentAsk(job.id, c) : ask(c); if (!e.detail) foot.current?.querySelector('textarea')?.focus() }
   /* The newest line scrolls into view as it lands. The end marker's scroll-margin (the composer's height plus 16px, styles.css)
@@ -175,10 +175,10 @@ function Thread({ t, jobs, focus }) {
         trigger={({ open, toggle }) => <button className={runCls + (anyPending ? ' loading' : '')} onClick={toggle} aria-haspopup="menu" aria-expanded={open}>{anyPending ? <><span className="btn-spin" aria-hidden="true" />Running</> : <><Icon name="journey" />Run now</>}<Icon name="chev" /></button>} /> : null
   const more = [
     // Loop in (Proposed, team threads): a new thread with this teammate and the ones you pick, seeded with where this chat is.
-    { label: 'Loop in teammates', icon: 'people', sub: 'Start a team thread from here', onClick: () => setLooping(true) },
+    { label: 'Loop in agents', icon: 'people', sub: 'Start a team thread from here', onClick: () => setLooping(true) },
     { label: anyOn ? (multi ? 'Pause all jobs' : 'Pause') : (multi ? 'Resume all jobs' : 'Resume'), icon: anyOn ? 'pause' : 'toggleIc', onClick: () => setStatus(jobs, !anyOn) },
     ...jobs.map(a => ({ label: multi ? `Settings: ${jobName(a)}` : 'Settings', icon: 'gear', onClick: () => go(settingsPath(a)) })),
-    ...jobs.map(a => ({ label: a.onHome ? (multi ? `Remove ${jobName(a)} from Home` : 'Remove from Home') : (multi ? `Add ${jobName(a)} to Home` : 'Add to Home'), icon: 'home', onClick: () => { dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }); notify(a.onHome ? 'Removed from Home' : 'Added to Home') } })),
+    ...jobs.map(a => ({ label: a.onHome ? (multi ? `Hide ${jobName(a)} from Home` : 'Hide from Home') : (multi ? `Show ${jobName(a)} on Home` : 'Show on Home'), icon: 'home', onClick: () => { dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }); notify(a.onHome ? 'Removed from Home' : 'Added to Home') } })),
     '-',
     { label: 'Remove agent', sub: multi ? `${t.name} stops all ${jobs.length} jobs` : jobName(jobs[0]), icon: 'trash', danger: true, onClick: () => setDeleting(true) },
   ]
@@ -202,7 +202,7 @@ function Thread({ t, jobs, focus }) {
           {/* Settings is 1 click from the chat, on every screen, so a fix never needs the menu (24 Oct 2026). */}
           {jobs.length > 0 && <button className="btn" onClick={() => go(settingsPath(jobs.find(x => x.id === focus) || jobs[0]))}><Icon name="gear" />Settings</button>}
           {runBtn}
-          <button className={'icon-button' + (panel ? ' on' : '')} aria-label={panel ? 'Close side panel' : `Show ${t.name}'s routines and settings`} aria-pressed={!!panel} title="Routines and settings" onClick={() => setPanel(p => p ? null : 'overview')}><Icon name="screen" /></button>
+          <button className={'icon-button' + (panel ? ' on' : '')} aria-label={panel ? 'Close side panel' : `Show ${t.name}'s jobs and settings`} aria-pressed={!!panel} title="Jobs and settings" onClick={() => setPanel(p => p ? null : 'overview')}><Icon name="screen" /></button>
           <MoreMenu items={more} width={260} label={t.name + ': more actions'} />
         </PageHead>
         <div className="chat grok">
@@ -248,13 +248,13 @@ function LoopIn({ t, jobs, context, onClose }) {
   const flip = id => setPicked(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id])
   const start = () => { const id = loopIn(t.id, picked, context); onClose(); go('/team-thread/' + id) }
   return (
-    <Modal title={`Loop in teammates with ${t.name}`} size="medium" onClose={onClose}
+    <Modal title={`Loop in agents with ${t.name}`} size="medium" onClose={onClose}
       foot={<><span className="grow" /><span className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!picked.length} onClick={start}>Start team thread</button></span></>}>
       <p className="muted">{t.name} leads. You only approve what leaves Raya.</p>
       {context.text && <div className="quote mt12"><p className="small muted">{t.name} picks up from</p><p className="mt8">{context.text}</p></div>}
-      {others.length ? <div className="loop-list mt12" role="group" aria-label="Teammates to loop in">{others.map(id => { const m = withAlias(state, TEAMMATE[id]), on = picked.includes(id); return (
+      {others.length ? <div className="loop-list mt12" role="group" aria-label="Agents to loop in">{others.map(id => { const m = withAlias(state, TEAMMATE[id]), on = picked.includes(id); return (
         <button key={id} type="button" role="checkbox" aria-checked={on} className={'loop-row' + (on ? ' on' : '')} onClick={() => flip(id)}>
-          <Face teammate={m} size={32} dot={false} /><span className="grow min-width-0"><b>{m.name}</b><small className="muted block truncate">{m.role}</small></span><span className="loop-check" aria-hidden="true">{on && <Icon name="check" />}</span>
+          <Face teammate={m} size={32} dot={false} /><span className="grow min-width-0"><b>{m.name}</b><small className="muted block truncate">{m.role}</small></span><span className="check-box" aria-hidden="true" />
         </button>) })}</div>
         : <p className="mt12">No one else is on your team yet. <button className="link-button" onClick={() => { onClose(); go('/agents/marketplace') }}>New job</button></p>}
     </Modal>
@@ -339,8 +339,8 @@ export function NewChat() {
     <div className="message">
       <div className="message-main">
         <h1 className="sr-only">New message</h1>
-        <header className="topbar message-to"><span className="faint">To:</span><input autoFocus value={q} placeholder="Search teammates" aria-label="Search or hire a teammate" onChange={e => setQ(e.target.value)} /></header>
-        <div className="message-pick" role="listbox" aria-label="Teammates">
+        <header className="topbar message-to"><span className="faint">To:</span><input autoFocus value={q} placeholder="Search agents" aria-label="Search or hire an agent" onChange={e => setQ(e.target.value)} /></header>
+        <div className="message-pick" role="listbox" aria-label="Agents">
           <button className="message-pick-row" role="option" aria-selected="false" onClick={() => go('/agents/explore' + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : ''))}><span className="message-plus"><Icon name="plus" /></span><span className="grow">New job</span></button>
           {all.filter(hit).map(t => (
             <button key={t.id} className="message-pick-row" role="option" aria-selected="false" onClick={() => go(teamPath(t.id))}>
@@ -348,7 +348,7 @@ export function NewChat() {
             </button>
           ))}
         </div>
-        <div className="chat-foot agent-chat-foot message-foot"><Composer onSend={() => {}} placeholder="Pick a teammate first" disabled /></div>
+        <div className="chat-foot agent-chat-foot message-foot"><Composer onSend={() => {}} placeholder="Pick an agent first" disabled /></div>
       </div>
     </div>
   )
@@ -378,7 +378,7 @@ function SidePanel({ t, jobs, statuses, words, face, view, setView, focus }) {
       <div className="message-panel-body">
         <div className="message-now"><Face teammate={t} size={56} state={face} words={words} /><span className="min-width-0"><b>{t.name}</b><small className="muted">{p.title}</small><small className="muted">Now: {words}</small></span></div>
         <p className="muted small">{p.desc}</p>
-        <h4 className="sub mt8">Routines</h4>
+        <h4 className="sub mt8">Jobs</h4>
         {jobs.map((a, i) => (
           <button key={a.id} className={'message-routine' + (focus === a.id ? ' on' : '')} onClick={() => go(settingsPath(a))} title={`${jobName(a)}: ${statuses[i].words}. Open settings.`}>
             <Icon name="clock" /><b className="truncate">{jobName(a)}</b><small className="faint truncate grow">{a.schedule || 'On demand'}</small><StateDot state={statuses[i].state} words={statuses[i].words} />

@@ -1,0 +1,31 @@
+/* Action card (components/Cards.jsx, design system, 10 Nov 2026). Tokens only. A subtle fill, 1px line, 12px radius, 14/20 body, 12/16 meta. */
+.action-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-65), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none }
+.action-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-subtle); transition: border-color .12s }
+.action-card:hover { border-color: var(--border-strong) }
+.action-card-eyebrow { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --icon-size: var(--icon-sm) }
+.action-card-title { max-width: 100%; margin-top: 2px; text-align: left; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+/* The name as a button: a 32px control, pulled back by the difference so the card's lines keep their 4px rhythm. */
+button.action-card-title { display: inline-flex; align-items: center; min-height: var(--ds-h); margin: calc(var(--s-1) * -1) 0 calc(var(--s-2) * -1) }
+/* The -8px above pulls the next line 4px too close when the name wraps to 2 lines; give it back. */
+button.action-card-title + .action-card-body { margin-top: var(--s-1) }
+button.action-card-title:hover { text-decoration: underline; text-underline-offset: 2px }
+.action-card-body { flex: 1; align-self: stretch; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.action-card-foot { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-2); min-height: var(--ds-h) }
+.action-card-meta { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.action-card-actions { flex: none; display: inline-flex; align-items: center; gap: var(--s-1) }
+
+/* Preview card: the stage shows the thing at half size; the foot names it. Tokens only. */
+.action-card-grid.wide { grid-template-columns: repeat(auto-fill, minmax(var(--s-80), 1fr)); gap: var(--s-4) }
+.preview-card { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); overflow: hidden; transition: border-color .12s }
+.preview-card:hover { border-color: var(--border-strong) }
+.preview-card-stage { height: var(--s-60); padding: var(--s-6) var(--s-6) 0; background: var(--bg-subtle); border-bottom: 1px solid var(--border-default) }
+.preview-card-page { position: relative; height: 100%; overflow: hidden; border: 1px solid var(--border-default); border-bottom: 0; border-radius: var(--radius-12) var(--radius-12) 0 0; background: var(--bg-surface); box-shadow: var(--shadow-2) }
+/* Whatever is passed as the preview is drawn at twice the size and scaled to half, so a full page fits the stage. */
+.preview-card-page > * { position: absolute; top: 0; left: 0; width: 200%; height: 200%; border: 0; transform: scale(.5); transform-origin: 0 0; pointer-events: none }
+.preview-card-foot { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4) }
+.preview-card-icon { flex: none; width: var(--s-8); height: var(--s-8); display: grid; place-items: center; border-radius: var(--radius-12); background: var(--bg-inverse); color: var(--text-inverse) }
+.preview-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.preview-card-text b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); color: var(--text-default) }
+.preview-card-text span, .preview-card-time { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
+.preview-card-time { flex: none; align-self: flex-start; padding-top: 2px }
+.preview-card-open { position: absolute; inset: 0; border-radius: var(--radius-12) }

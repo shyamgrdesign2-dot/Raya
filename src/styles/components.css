@@ -8,51 +8,67 @@
      danger-text = ghost with pink ink. on (or aria-pressed) = selected.
    - size: every button is 32px (--btn-h). sm and lg are kept so old markup stays valid; they change nothing.
      On phones (640px and below) every button is 40px, the touch target.
+   Auto layout (10 Nov 2026): the height comes from the text, not a fixed height. Line height 20px + 2 x --btn-py + 2px border = 32px.
+     Padding is the same above and below. Plus Jakarta Sans since 11 Nov 2026; the gaps below were measured for Work Sans and are not remeasured. Work Sans needed no optical nudge: at 14/20 its cap top gap is 5.76px and its baseline gap
+     5.0px (canvas measureText), so text sits 0.38px low, under half a pixel. A label that wraps grows the button instead of clipping.
    Icons inside a button are --btn-icon (16px, icon scale on :root). */
-:root {
-  --btn-h: var(--ds-h, 32px); --btn-px: 12px; --btn-gap: 6px; --btn-r: 12px;
-  --btn-fs: 14px; --btn-lh: 20px; --btn-fw: 500; --btn-icon: var(--icon-md, 16px);
-  /* Secondary, the default */
-  --btn-bg: #FFFFFF; --btn-ink: var(--p-neutral-900); --btn-line: var(--ds-line);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: var(--ds-line-hover); --btn-ink-hover: var(--p-neutral-900);
-  --btn-bg-press: var(--ds-press);
-}
 @media (max-width: 640px) { :root { --btn-h: 40px } }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--btn-gap); flex: none;
-  height: var(--btn-h); min-height: var(--btn-h); padding: 0 var(--btn-px); border-radius: var(--btn-r);
+  height: auto; min-height: var(--btn-h); padding: var(--btn-py) var(--btn-px); border-radius: var(--radius-12);
   border: 1px solid var(--btn-line); background: var(--btn-bg); color: var(--btn-ink);
   font-size: var(--btn-fs); line-height: var(--btn-lh); font-weight: var(--btn-fw); --fw-b: 600; white-space: nowrap;
-  box-shadow: none; cursor: pointer; --icon-size: var(--btn-icon);
-  transition: background-color .12s, border-color .12s, color .12s;
+  box-shadow: var(--btn-shadow); cursor: pointer; --icon-size: var(--btn-icon);
+  transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s;
 }
-.btn:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-line-hover); color: var(--btn-ink-hover) }
-.btn:active:not(:disabled) { background: var(--btn-bg-press) }
+.btn:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--btn-line-hover); color: var(--btn-ink-hover); box-shadow: var(--btn-shadow-hover) }
+.btn:active:not(:disabled) { background: var(--btn-bg-press); box-shadow: none }
 .btn:focus-visible { box-shadow: none }
 
-/* Variants: each sets variables only. */
-.btn.primary {
-  --btn-bg: var(--ds-pri); --btn-ink: var(--ds-on-pri); --btn-line: var(--ds-pri);
-  --btn-bg-hover: var(--ds-pri-hover); --btn-line-hover: var(--ds-pri-hover); --btn-ink-hover: var(--ds-on-pri); --btn-bg-press: var(--ds-pri-press);
+/* Variants: each sets variables only. Primary and secondary after Peerlist (10 Nov 2026): a filled button has an edge 1 step darker than
+   its fill and the 3-layer shadow. Primary is the green action, secondary the dark one beside it. */
+.btn.primary { --btn-shadow: var(--shadow-btn-2);
+}
+.btn.secondary {
+  --btn-bg: var(--gray-800); --btn-ink: var(--text-inverse); --btn-line: var(--gray-900); --btn-shadow: var(--shadow-btn-2);
+  --btn-bg-hover: var(--gray-900); --btn-line-hover: var(--gray-900); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--gray-900);
 }
 .btn.ghost, .btn.tertiary, .btn.link {
-  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-neutral-700);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-neutral-900);
+  --btn-bg: transparent; --btn-line: transparent; --btn-shadow: none; --btn-shadow-hover: none; --btn-line-hover: transparent;
 }
 .btn.danger {
-  --btn-bg: var(--p-pink-800); --btn-ink: var(--p-neutral-50); --btn-line: var(--p-pink-800);
-  --btn-bg-hover: var(--p-pink-900); --btn-line-hover: var(--p-pink-900); --btn-ink-hover: var(--p-neutral-50); --btn-bg-press: var(--p-pink-900);
+  --btn-bg: var(--danger-text); --btn-line: var(--danger-text);
+  --btn-bg-hover: var(--danger-text-strong); --btn-line-hover: var(--danger-text-strong); --btn-bg-press: var(--danger-text-strong);
 }
 .btn.danger-text {
-  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--p-pink-800);
-  --btn-bg-hover: var(--ds-hover); --btn-line-hover: transparent; --btn-ink-hover: var(--p-pink-900);
+  --btn-bg: transparent; --btn-line: transparent; --btn-ink: var(--danger-text); --btn-shadow: none; --btn-shadow-hover: none;
+  --btn-bg-hover: var(--bg-subtle); --btn-line-hover: transparent; --btn-ink-hover: var(--danger-text-strong);
 }
 .btn.on, .btn[aria-pressed="true"] {
-  --btn-bg: var(--ds-selected); --btn-ink: var(--ds-selected-ink); --btn-line: var(--p-neutral-400);
-  --btn-bg-hover: var(--ds-selected); --btn-ink-hover: var(--ds-selected-ink);
+  --btn-bg: var(--bg-selected); --btn-ink: var(--bg-inverse); --btn-line: var(--text-disabled);
+  --btn-bg-hover: var(--bg-selected); --btn-ink-hover: var(--bg-inverse);
 }
 .btn:disabled, .btn[aria-disabled="true"] {
-  --btn-bg: var(--ds-dis-bg); --btn-line: var(--ds-dis-line); --btn-ink: var(--ds-dis-ink);
+  --btn-bg: var(--gray-100); --btn-line: var(--gray-200); --btn-ink: var(--gray-600); --btn-shadow: none;
   cursor: not-allowed; opacity: 1;
 }
+
+/* Touch hit areas (10 Nov 2026, Apple HIG: make the tap target bigger, not the control). On phones an icon button keeps its
+   visible size and gains an invisible 44px (--s-11) hit area centred on it. */
+@media (max-width: 640px) {
+  .icon-button { position: relative }
+  .icon-button::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--s-11)) / 2)) }
+}
+
+/* Space between buttons on phones (10 Nov 2026, Apple HIG: about 12px between bezeled controls on touch). 8px on desktop. */
+
+/* Dark mode (10 Nov 2026): the scales mirror (tokens.generated.css), so the dark secondary button turns light. Its ink follows: the
+   darkest step, not white. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .btn.secondary { --btn-ink: var(--gray-50); --btn-ink-hover: var(--gray-50) }
+}
+html[data-theme="dark"] .btn.secondary { --btn-ink: var(--gray-50); --btn-ink-hover: var(--gray-50) }
+/* Dark mode: the scales mirror, so the count badge outside the sidebar takes green-400 there (it holds light's 500 value) to keep white text at 4.87:1. */
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) :not(.side) > .approvals-drawer-bell .approvals-drawer-badge { background: var(--green-400) } }
+html[data-theme="dark"] :not(.side) > .approvals-drawer-bell .approvals-drawer-badge { background: var(--green-400) }

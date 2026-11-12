@@ -11,7 +11,7 @@ import { Logo } from './ui'
    no one does yet). words: what the tooltip and screen reader say after the name (default: the state's own words).
    The drawing is built as SVG markup from fixed shapes and the teammate's fixed traits, never from user text. */
 
-const OL = '#2A1A12', TEE = '#1C1C1E', IRIS = '#6B3E1F', PUPIL = '#1A0F08', LIP = '#8B2C2C'
+const OL = 'var(--face-hair-brown)', TEE = 'var(--face-ink)', IRIS = 'var(--face-skin-deep)', PUPIL = 'var(--face-ink)', LIP = 'var(--face-lip)'
 const X = (eyes, brows, mouth, o = {}) => ({ eyes, brows, mouth, ...o })
 const STATE_FACE = {
   resting: X('open', 'neutral', 'smile'), working: X('narrow', 'focus', 'flat', { dir: 'down-right' }),
@@ -53,7 +53,7 @@ function hairFront(a) {
 }
 function beard(a) {
   if (!a.beard) return ''
-  const c = a.bc || (a.hair === 'turban' ? '#1E1510' : a.hc)
+  const c = a.bc || (a.hair === 'turban' ? 'var(--face-ink)' : a.hc)
   const full = 'M50 106C50 152 76 170 100 170C124 170 150 152 150 106C144 128 130 138 116 136C110 132 90 132 84 136C70 138 56 128 50 106Z'
   const short = 'M54 112C56 148 78 162 100 162C122 162 144 148 146 112C138 132 124 140 114 138C106 134 94 134 86 138C76 140 62 132 54 112Z'
   const mo = `<path d="M84 121C92 115 108 115 116 121C108 125 92 125 84 121Z" fill="${c}"/>`
@@ -61,21 +61,21 @@ function beard(a) {
   return `<path d="${a.beard === 'full' ? full : short}" fill="${c}"/>${mo}<ellipse cx="100" cy="129" rx="11" ry="6" fill="${a.skin}"/>`
 }
 function eye(x, y, k, ix = 0, iy = 0) {
-  const irisAt = r => `<circle cx="${x + ix}" cy="${y + iy + 1}" r="${r}" fill="${IRIS}"/><circle cx="${x + ix}" cy="${y + iy + 1}" r="${r * 0.52}" fill="${PUPIL}"/><circle cx="${x + ix + 2.4}" cy="${y + iy - 2}" r="${r * 0.34}" fill="#fff"/><circle cx="${x + ix - 2}" cy="${y + iy + 3.4}" r="1" fill="#fff"/>`
+  const irisAt = r => `<circle cx="${x + ix}" cy="${y + iy + 1}" r="${r}" fill="${IRIS}"/><circle cx="${x + ix}" cy="${y + iy + 1}" r="${r * 0.52}" fill="${PUPIL}"/><circle cx="${x + ix + 2.4}" cy="${y + iy - 2}" r="${r * 0.34}" fill="var(--white)"/><circle cx="${x + ix - 2}" cy="${y + iy + 3.4}" r="1" fill="var(--white)"/>`
   switch (k) {
-    case 'open': return `<ellipse cx="${x}" cy="${y}" rx="11" ry="12" fill="#fff" ${ln(2.2)}/>${irisAt(7.6)}`
-    case 'wide': return `<ellipse cx="${x}" cy="${y}" rx="12.5" ry="14" fill="#fff" ${ln(2.2)}/>${irisAt(8.2)}`
-    case 'narrow': return `<ellipse cx="${x}" cy="${y + 1}" rx="11" ry="7" fill="#fff" ${ln(2.2)}/><circle cx="${x + ix}" cy="${y + 1 + iy * 0.4}" r="5.6" fill="${IRIS}"/><circle cx="${x + ix}" cy="${y + 1 + iy * 0.4}" r="2.4" fill="${PUPIL}"/>`
-    case 'half': return `<path d="M${x - 11} ${y - 1}A11 11 0 0 0 ${x + 11} ${y - 1}Z" fill="#fff" ${ln(2.2)}/><circle cx="${x}" cy="${y + 3.5}" r="4.2" fill="${IRIS}"/><path d="M${x - 10.5} ${y - 1}H${x + 10.5}" fill="none" ${ln(3)}/>`
+    case 'open': return `<ellipse cx="${x}" cy="${y}" rx="11" ry="12" fill="var(--white)" ${ln(2.2)}/>${irisAt(7.6)}`
+    case 'wide': return `<ellipse cx="${x}" cy="${y}" rx="12.5" ry="14" fill="var(--white)" ${ln(2.2)}/>${irisAt(8.2)}`
+    case 'narrow': return `<ellipse cx="${x}" cy="${y + 1}" rx="11" ry="7" fill="var(--white)" ${ln(2.2)}/><circle cx="${x + ix}" cy="${y + 1 + iy * 0.4}" r="5.6" fill="${IRIS}"/><circle cx="${x + ix}" cy="${y + 1 + iy * 0.4}" r="2.4" fill="${PUPIL}"/>`
+    case 'half': return `<path d="M${x - 11} ${y - 1}A11 11 0 0 0 ${x + 11} ${y - 1}Z" fill="var(--white)" ${ln(2.2)}/><circle cx="${x}" cy="${y + 3.5}" r="4.2" fill="${IRIS}"/><path d="M${x - 10.5} ${y - 1}H${x + 10.5}" fill="none" ${ln(3)}/>`
     case 'closed': return `<path d="M${x - 9} ${y}Q${x} ${y + 7} ${x + 9} ${y}" fill="none" ${ln(3.2)}/>`
     case 'happy': return `<path d="M${x - 9} ${y + 4}Q${x} ${y - 8} ${x + 9} ${y + 4}" fill="none" ${ln(3.4)}/>`
-    case 'star': return `<path d="M${x} ${y - 11}L${x + 3.4} ${y - 3.6}L${x + 11} ${y - 3}L${x + 5.2} ${y + 2.4}L${x + 7} ${y + 10}L${x} ${y + 6}L${x - 7} ${y + 10}L${x - 5.2} ${y + 2.4}L${x - 11} ${y - 3}L${x - 3.4} ${y - 3.6}Z" fill="#F7C531" ${ln(1.6)}/>`
+    case 'star': return `<path d="M${x} ${y - 11}L${x + 3.4} ${y - 3.6}L${x + 11} ${y - 3}L${x + 5.2} ${y + 2.4}L${x + 7} ${y + 10}L${x} ${y + 6}L${x - 7} ${y + 10}L${x - 5.2} ${y + 2.4}L${x - 11} ${y - 3}L${x - 3.4} ${y - 3.6}Z" fill="var(--face-cf7c531)" ${ln(1.6)}/>`
     default: return ''
   }
 }
 function brows(a, k) {
   if (k === 'none') return ''
-  const c = a.hc === '#A3A7AE' ? '#6E737A' : (['bald', 'turban', 'hijab'].includes(a.hair) ? OL : a.hc)
+  const c = a.hc === 'var(--face-grey)' ? 'var(--gray-500)' : (['bald', 'turban', 'hijab'].includes(a.hair) ? OL : a.hc)
   const by = 80, L = 79, R = 121
   const seg = (x, t) => t === 'up' ? `M${x - 8} ${by - 5}Q${x} ${by - 9} ${x + 8} ${by - 5}` : `M${x - 8} ${by}Q${x} ${by - 3} ${x + 8} ${by}`
   let d = ''
@@ -89,7 +89,7 @@ function mouth(k) {
   switch (k) {
     case 'smile': return `<path d="M91 127Q100 134 109 127" fill="none" ${ln(2.6)}/>`
     case 'small': return `<path d="M95 128Q100 131 105 128" fill="none" ${ln(2.6)}/>`
-    case 'grin': return `<path d="M88 124Q100 143 112 124Z" fill="${LIP}" ${ln(2.2)}/><path d="M91 125.5Q100 128 109 125.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M95 135Q100 131 105 135Q100 138 95 135Z" fill="#E86A6A"/>`
+    case 'grin': return `<path d="M88 124Q100 143 112 124Z" fill="${LIP}" ${ln(2.2)}/><path d="M91 125.5Q100 128 109 125.5" fill="none" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/><path d="M95 135Q100 131 105 135Q100 138 95 135Z" fill="var(--red-400)"/>`
     case 'flat': return `<path d="M94 129H106" fill="none" ${ln(2.6)}/>`
     case 'o': return `<ellipse cx="100" cy="130" rx="4" ry="5" fill="${LIP}" ${ln(1.8)}/>`
     case 'smirk': return `<path d="M93 129Q102 133 109 125" fill="none" ${ln(2.6)}/>`
@@ -109,8 +109,8 @@ function faceMarkup(a, state = 'resting', cid = 'fc', face) {
   const head = (hijab ? '' : earL + earR) + HP.replace('/>', ` fill="${a.skin}" ${ln()}/>`)
   const ix = dx * 3, iy = dy * 2.5
   const eyes = f.eyes === 'wink' ? eye(79, 100, 'open', ix, iy) + eye(121, 100, 'happy') : eye(79, 100, f.eyes, ix, iy) + eye(121, 100, f.eyes, ix, iy)
-  const glasses = a.glasses ? `<g fill="#fff" fill-opacity=".08" stroke="#141414" stroke-width="4.5" stroke-linejoin="round"><rect x="61" y="85" width="36" height="29" rx="8"/><rect x="103" y="85" width="36" height="29" rx="8"/></g><path d="M97 97Q100 94 103 97M61 95H50M139 95H150" fill="none" stroke="#141414" stroke-width="4.5" stroke-linecap="round"/>` : ''
-  const blush = `<g fill="#F28B82" opacity="${f.blush > 1 ? 0.55 : f.blush ? 0.38 : 0.22}"><ellipse cx="66" cy="118" rx="8" ry="5"/><ellipse cx="134" cy="118" rx="8" ry="5"/></g>`
+  const glasses = a.glasses ? `<g fill="var(--white)" fill-opacity=".08" stroke="var(--face-ink)" stroke-width="4.5" stroke-linejoin="round"><rect x="61" y="85" width="36" height="29" rx="8"/><rect x="103" y="85" width="36" height="29" rx="8"/></g><path d="M97 97Q100 94 103 97M61 95H50M139 95H150" fill="none" stroke="var(--face-ink)" stroke-width="4.5" stroke-linecap="round"/>` : ''
+  const blush = `<g fill="var(--face-blush)" opacity="${f.blush > 1 ? 0.55 : f.blush ? 0.38 : 0.22}"><ellipse cx="66" cy="118" rx="8" ry="5"/><ellipse cx="134" cy="118" rx="8" ry="5"/></g>`
   const nose = `<path d="M97 113Q100 116 103 113" fill="none" ${ln(2.2)}/>`
   return `<path d="M42 202C44 178 64 164 84 162H116C136 164 156 178 158 202Z" fill="${TEE}" ${ln()}/>`
     + `<path d="M88 138H112V160Q100 168 88 160Z" fill="${a.skin}" ${ln(2.6)}/>`

@@ -81,13 +81,6 @@ export function workdayAt(n, hm) {
   for (let left = -n; left > 0;) { d.setDate(d.getDate() - 1); if (!weekend(d)) left-- }
   return atTime(d.toISOString(), hm)
 }
-// The latest local {time} on weekday dow (0 Sunday to 6 Saturday) at or before now. Seeded weekly runs use it.
-export function lastWeekly(dow, time) {
-  const [h, m] = String(time).split(':').map(Number), d = new Date()
-  d.setHours(h || 0, m || 0, 0, 0)
-  while (d.getDay() !== dow || d.getTime() > Date.now()) d.setDate(d.getDate() - 1)
-  return d.toISOString()
-}
 // 'Fri 16 Oct'
 export const fmtShortDay = iso => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 // 'Friday at 14:00'

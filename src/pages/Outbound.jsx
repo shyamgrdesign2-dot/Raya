@@ -27,7 +27,7 @@ export function OutboundPrompt({ onClose, inbound }) {
         <div className="build-top">
           <textarea rows={4} autoFocus value={v} placeholder={OUTBOUND_PROMPT} aria-label="Who do you want to reach?" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() } }} />
           <div className="row">
-            <label className="row gap12 home-toggle"><Toggle on={mine} label="Limit prospecting to my accounts" onChange={() => setMine(m => !m)} />My accounts only</label>
+            <label className="row gap12 home-toggle"><Toggle on={mine} label="Limit prospecting to my companies" onChange={() => setMine(m => !m)} />My companies only</label>
             <span className="grow" />
             <button className={'send big' + (v.trim() ? ' ready' : '')} aria-label="Start" onClick={() => submit(v || OUTBOUND_PROMPT)}><Icon name="up" /></button>
           </div>
@@ -60,9 +60,9 @@ function FilterChips({ search }) {
     </div>
   )
 }
-const P_FIRST = { k: 'name', label: 'Contact', icon: 'user', w: 230, sort: p => p.name, cell: p => <span className="row gap8 min-width-0"><span className="initial">{p.name[0]}</span><b className="truncate">{p.name}</b><span className="linkedin">in</span></span> }
+const P_FIRST = { k: 'name', label: 'Person', icon: 'user', w: 230, sort: p => p.name, cell: p => <span className="row gap8 min-width-0"><span className="initial">{p.name[0]}</span><b className="truncate">{p.name}</b><span className="linkedin">in</span></span> }
 const P_COLS = [
-  { k: 'co', label: 'Account', icon: 'accounts', w: 180, sort: p => p.company, cell: p => <span className="row gap8 min-width-0"><span className="company-initial">{p.company[0]}</span><span className="truncate company-link">{p.company}</span></span> },
+  { k: 'co', label: 'Company', icon: 'building', w: 180, sort: p => p.company, cell: p => <span className="row gap8 min-width-0"><span className="company-initial">{p.company[0]}</span><span className="truncate company-link">{p.company}</span></span> },
   { k: 'title', label: 'Title', icon: 'role', w: 190, sort: p => p.title, cell: p => <span className="truncate">{p.title}</span> },
   { k: 'loc', label: 'Location', icon: 'globe', w: 190, sort: p => p.place, cell: p => <span className="truncate muted">{p.place}</span> },
   { k: 'fit', label: 'Fit', icon: 'thumbUp', w: 200, sort: p => p.ok === false ? 1 : 0, csv: p => p.ok === false ? p.reason : 'Good Fit', cell: p => p.ok === false ? <span className="row gap6 muted"><Icon name="thumbDown" fill className="bad" /><span className="truncate">{p.reason || 'Not a Fit'}</span></span> : <span className="row gap6"><Icon name="thumbUp" fill className="ok" />Good Fit</span> },
@@ -188,12 +188,17 @@ export function PerfChart() {
   const max = 8, n = PERF.dates.length, step = (W - L - R) / (n - 1), every = Math.max(1, Math.ceil(DATE_PX / step))
   const x = i => L + i * step, y = v => T + (1 - v / max) * (H - T - B)
   const [hover, setHover] = useState(null)
+  // 10 Nov 2026 (Apple HIG charts): the chart says its point in words, and its values read without a pointer. The summary is the
+  // 30-day total per series, from PERF. Arrow keys on the focused chart step through the days.
+  const summary = PERF.series.map(s => `${s.name} ${s.values.reduce((a, v) => a + v, 0)}`).join(', ')
+  const onKey = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); setHover(h => Math.max(0, Math.min(n - 1, (h ?? (e.key === 'ArrowLeft' ? n : -1)) + (e.key === 'ArrowLeft' ? -1 : 1)))) }
   return (
     <div className="card perf">
       <div className="row perf-head"><b className="grow">Performance</b><span className="muted small">last 30 days</span></div>
       <div className="row gap16 wrap legend">{PERF.series.map((s, k) => <span key={s.name} className="row gap6 small"><i className={'chart-series-' + (k + 1)} />{s.name}</span>)}</div>
+      <p className="muted small perf-summary">Last 30 days: {summary}.</p>
       <div ref={box} className="perf-plot">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="perf-svg" role="img" aria-label="Performance over the last 30 days" onMouseLeave={() => setHover(null)}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="perf-svg" role="img" aria-label={`Performance over the last 30 days: ${summary}`} tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)} onMouseLeave={() => setHover(null)}>
         {[0, 2, 4, 6, 8].map(v => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="grid-line" /><text x={L - 10} y={y(v) + 4} className="axis-label" textAnchor="end">{v}</text></g>)}
         {PERF.dates.map((d, i) => (n - 1 - i) % every === 0 && <text key={d} x={x(i)} y={H - 8} className="axis-label" textAnchor="middle">{d}</text>)}
         {PERF.series.map((s, k) => <g key={s.name} className={'chart-series-' + (k + 1)}><polyline points={s.values.map((v, i) => x(i) + ',' + y(v)).join(' ')} />{s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.5} />)}</g>)}
@@ -201,7 +206,7 @@ export function PerfChart() {
         {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="perf-hover-line" />}
       </svg>
       </div>
-      {hover != null && <div className="tip small">{PERF.dates[hover]}: {PERF.series.map(s => `${s.name} ${s.values[hover]}`).join(' · ')}</div>}
+      {hover != null && <div className="tip small" aria-live="polite">{PERF.dates[hover]}: {PERF.series.map(s => `${s.name} ${s.values[hover]}`).join(' · ')}</div>}
     </div>
   )
 }
@@ -368,7 +373,7 @@ export function NewOutbound() {
               <div className="draft-bar row gap8"><Icon name="info" /><span className="grow">Draft job. Nothing is saved or sent yet.</span></div>
               <div className="row gap8 wrap"><h3 className="h3 grow min-width-0 truncate">{plan.title}</h3><span className="status paused">Waiting for you</span></div>
               <FilterChips search={plan.search} />
-              <dl className="key-value key-value-box"><dt>Who</dt><dd>{plan.criteria}</dd><dt>Accounts</dt><dd>{mine ? 'Only your accounts' : 'Any company'}</dd><dt>Rhythm</dt><dd>{plan.defaults[0].value}</dd><dt>Matches</dt><dd>{plan.ok} of {plan.rows.length} in the sample search</dd></dl>
+              <dl className="key-value key-value-box"><dt>Who</dt><dd>{plan.criteria}</dd><dt>Companies</dt><dd>{mine ? 'Only your companies' : 'Any company'}</dd><dt>Rhythm</dt><dd>{plan.defaults[0].value}</dd><dt>Matches</dt><dd>{plan.ok} of {plan.rows.length} in the sample search</dd></dl>
               {planSample ? <div className="outbound-plan-sample">
                 <p className="small row gap6"><Icon name="user" />Sample preview for <b>{plan.sample.who}</b></p>
                 <p className="small muted">Real people are found once you create the job.</p>
@@ -384,7 +389,7 @@ export function NewOutbound() {
           <div className="stack16">
             <div>
               <div className="row gap8"><h3 className="h3 grow">Review matches</h3><span className="muted small">{kept.length} kept · {rows.filter(p => !p.ok).length} rejected</span></div>
-              <p className="small muted mt8">{plan.search ? 'Filtered from the sample accounts and people. Search is simulated.' : 'Sample prospects. Search is simulated.'}{!plan.matched && ' The list does not follow your prompt.'}</p>
+              <p className="small muted mt8">{plan.search ? 'Filtered from the sample companies and people. Search is simulated.' : 'Sample prospects. Search is simulated.'}{!plan.matched && ' The list does not follow your prompt.'}</p>
               {plan.search && <div className="mt8"><FilterChips search={plan.search} /></div>}
             </div>
             <ProspectTable search={plan.search} rows={rows} kept={kept} onToggle={id => setKept(k => k.includes(id) ? k.filter(x => x !== id) : [...k, id])} />

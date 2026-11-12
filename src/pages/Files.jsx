@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Empty, Modal, MoreMenu, Select } from '../components/ui'
+import { Empty, Modal, MoreMenu, Select, Segmented } from '../components/ui'
 import { SidePanel } from '../components/SidePanel'
 import { PageHead } from '../components/PageHead'
 import { LIBRARY_TYPES, SHARE, fileExt, fileSearchText, fileText, filesOf, libraryOf, nativeOf, shareOf, typeOf } from '../data/files'
@@ -41,7 +41,7 @@ export function Files({ query = {}, embedded }) {
   const openFile = f => go('/knowledge?tab=made&f=' + encodeURIComponent(f.id))
   return (
     <>
-      {!embedded && <PageHead title="Files" hero desc={state.stage === 'new' ? 'What your teammates make lands here.' : 'What your teammates make lands here. Sample data.'} />}
+      {!embedded && <PageHead title="Files" hero desc={state.stage === 'new' ? 'What your agents make lands here.' : 'What your agents make lands here. Sample data.'} />}
       <div className={embedded ? '' : 'page-body'}>
         <div className="files-tools">
           {/* Type is a dropdown (18 Oct 2026): 6 chips wrapped to 2 rows on a laptop. */}
@@ -51,13 +51,10 @@ export function Files({ query = {}, embedded }) {
           <div className="row gap8 files-right">
             <label className="search files-search"><Icon name="search" /><input value={q} placeholder="Search files" aria-label="Search files" onChange={e => setQ(e.target.value)} /></label>
             <Select prefix="Sort" aria-label="Sort files" value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Most recent</option><option value="name">Name</option></Select>
-            <div className="seg sm" role="group" aria-label="View">
-              <button className={view === 'grid' ? 'on' : ''} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Grid</button>
-              <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
-            </div>
+            <Segmented mode="pressed" size="sm" label="View" value={view} onChange={setView} opts={[{ id: 'grid', label: 'Grid' }, { id: 'list', label: 'List' }]} />
           </div>
         </div>
-        {!all.length ? <Empty icon="file" title="Nothing to share yet" body="Decks, pages, docs and sheets your teammates make land here." show>
+        {!all.length ? <Empty icon="file" title="Nothing to share yet" body="Decks, pages, docs and sheets your agents make land here." show>
             <button className="btn primary" onClick={() => go('/home')}>Ask Raya</button></Empty>
           : !list.length ? <Empty icon="search" title="No match" />
           : view === 'list' ? (

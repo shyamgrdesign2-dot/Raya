@@ -28,7 +28,7 @@ function touchesOn(s, accountId) {
   }
   for (const e of s.enrollments || []) for (const x of (e.log || []).slice(1)) if (x.status === 'sent' && accountOfWho(e.whoId) === accountId)
     out.push({ kind: 'sequence', at: x.at, label: sequenceById(s, e.sequenceId)?.name || 'Sequence', detail: 'Later step', evidence: `Email to ${displayName(personById(e.whoId)) || 'a contact'}` })
-  for (const g of SIGNALS) if (g.whatId === accountId && g.detectedAt) out.push({ kind: 'signal', at: g.detectedAt, label: g.type, detail: g.text, evidence: 'Signal on the account' })
+  for (const g of SIGNALS) if (g.whatId === accountId && g.detectedAt) out.push({ kind: 'signal', at: g.detectedAt, label: g.type, detail: g.text, evidence: 'Signal on the company' })
   return out.sort((a, b) => T(a.at) - T(b.at))
 }
 

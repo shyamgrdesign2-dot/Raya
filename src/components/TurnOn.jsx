@@ -17,8 +17,8 @@ const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 
 // Why Start cannot run yet, as 1 sentence, or null when it can.
 export function startBlocker({ accounts = 0, ready = null, rhythm }) {
-  if (!accounts) return 'Pick at least 1 account.'
-  if (rhythm && ready === 0) return 'Nobody here is ready: no free contact with a verified email. Create it and add contacts first.'
+  if (!accounts) return 'Pick at least 1 company.'
+  if (rhythm && ready === 0) return 'Nobody here is ready: no free contact with a verified email. Create it and add people first.'
   return null
 }
 
@@ -39,7 +39,7 @@ export function TurnOnConfirm({ name, mate, autoOn, outreach = true, people = []
     return { id, ok: true, text: `${who} writes to ${namesList(at.map(p => p.name))}. The first email waits in Review.` }
   })
   const starts = firstMoves.filter(m => m.ok).length
-  const count = people.length ? `${plural(people.length, 'person')} at ${plural(accountIds.length, 'account')}` : plural(accountIds.length, 'account')
+  const count = people.length ? `${plural(people.length, 'person')} at ${`${accountIds.length} ${accountIds.length === 1 ? 'company' : 'companies'}`}` : `${accountIds.length} ${accountIds.length === 1 ? 'company' : 'companies'}`
   return (
     <Modal title={`${verb} "${name}"?`} onClose={onCancel} size="medium"
       foot={<><span className="grow" /><button className="btn" onClick={onCancel}>Cancel</button>{!resume && <button className="btn" aria-pressed={dry} onClick={() => setDry(x => !x)}><Icon name="play" />{dry ? 'Hide dry run' : 'Dry run'}</button>}<button className="btn primary" onClick={onConfirm}><Icon name="play" />{verb} for {count}</button></>}>
@@ -55,11 +55,11 @@ export function TurnOnConfirm({ name, mate, autoOn, outreach = true, people = []
           <p className="small muted">Nothing is sent, written or charged. {starts} of {accountIds.length} would start now, using {fmtCredits(starts * RUN_COST)} {starts * RUN_COST === 1 ? 'credit' : 'credits'}.{starts < accountIds.length ? ` ${accountIds.length - starts} would wait for you.` : ''}</p>
           <ul className="turn-on-dry-list">{firstMoves.map(m => <li key={m.id} className="row top gap8"><Icon name={m.ok ? 'checkCircle' : 'info'} className={m.ok ? 'ok' : 'turn-on-dry-wait'} /><span className="grow min-width-0"><b className="small">{accountName(m.id)}</b><small className="block">{m.text}</small></span></li>)}</ul>
         </section>}
-        <section aria-label="What the teammate decides">
+        <section aria-label="What the agent decides">
           <h4 className="turn-on-heading">What {who} decides</h4>
           <p className="small">{outreach
             ? `${who} plans each person's next move from their replies, meetings and signals, and tells you why. A reply or "not now" changes the plan.`
-            : `${who} reads usage and escalations for each account first, then plans the next move and tells you why.`}</p>
+            : `${who} reads usage and escalations for each company first, then plans the next move and tells you why.`}</p>
         </section>
         <section aria-label="What waits for you">
           <h4 className="turn-on-heading">What waits for you</h4>
@@ -69,7 +69,7 @@ export function TurnOnConfirm({ name, mate, autoOn, outreach = true, people = []
         </section>
         <section aria-label="What it costs">
           <h4 className="turn-on-heading">What it costs</h4>
-          <p className="small">At most {fmtCredits(ceiling)} credits: {RUN_COST} per teammate run, up to {RUNS_PER_ACCOUNT} runs per account before {who} asks you. You have {fmtCredits(have)}.{have < ceiling ? ' That is less than the most it could use, so it may stop early. Top up in Credits and billing.' : ''}</p>
+          <p className="small">At most {fmtCredits(ceiling)} credits: {RUN_COST} per agent run, up to {RUNS_PER_ACCOUNT} runs per company before {who} asks you. You have {fmtCredits(have)}.{have < ceiling ? ' That is less than the most it could use, so it may stop early. Top up in Credits and billing.' : ''}</p>
         </section>
         <section aria-label="Limits">
           <h4 className="turn-on-heading">Limits {who} cannot change</h4>

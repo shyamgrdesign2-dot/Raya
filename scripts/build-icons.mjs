@@ -8,26 +8,32 @@ const set = require('@iconify-json/fluent/icons.json')
 
 // Raya icon name -> Fluent name (without the -20-regular suffix).
 const FLUENT = {
-  home: 'home', upload: 'arrow-upload', link: 'open', verified: 'checkmark-starburst', amount: 'money', chat: 'chat', agents: 'people-team',
+  home: 'home', upload: 'arrow-upload', link: 'open', verified: 'checkmark-starburst', amount: 'money', chat: 'chat', agents: 'bot', // 9 Nov 2026 (Mothi): agents are bots, not a people group
+ 
   accounts: 'building', people: 'people', send: 'send', calendar: 'calendar-ltr', opps: 'handshake', pipeline: 'board', apps: 'data-bar-vertical',
   connectors: 'plug-connected', plus: 'add', chev: 'chevron-down', right: 'chevron-right', left: 'arrow-left', x: 'dismiss',
   dots: 'more-vertical', dotsH: 'more-horizontal', mic: 'mic', up: 'arrow-up', down: 'arrow-down', sidebar: 'panel-left-contract',
   sidebarOpen: 'panel-left-expand', bolt: 'flash', search: 'search', check: 'checkmark', checkCircle: 'checkmark-circle', mail: 'mail',
   call: 'call', linkedin: 'share', pause: 'pause', play: 'play', edit: 'edit', compose: 'compose', trash: 'delete', star: 'star',
+  tag: 'tag', // 9 Nov 2026: tags on a record
   spark: 'sparkle', filter: 'filter', column: 'column-triple', flag: 'flag', meet: 'video', record: 'database', copy: 'copy',
   sync: 'arrow-sync', signal: 'arrow-trending', journey: 'branch', user: 'person', role: 'contact-card', logout: 'sign-out',
   gear: 'settings', refresh: 'arrow-counterclockwise', clock: 'clock', lightbulb: 'lightbulb', task: 'checkmark-circle',
-  history: 'history', notes: 'notebook', toggleIc: 'toggle-right', toggleOff: 'toggle-left', reply: 'chat-multiple',
+  history: 'history', notes: 'notebook', toggleIc: 'toggle-right', reply: 'chat-multiple',
   file: 'document-text', drag: 're-order-dots-vertical', dup: 'copy', info: 'info', help: 'question-circle', wallet: 'wallet',
   download: 'arrow-download', sheet: 'table', speaker: 'speaker-2', news: 'megaphone', thumbUp: 'thumb-like', thumbDown: 'thumb-dislike', globe: 'globe', arrowR: 'arrow-right', screen: 'desktop',
-  playO: 'play', menu: 'navigation', minus: 'subtract', headset: 'headset', chevUp: 'chevron-up', metrics: 'pulse', inbox: 'mail-inbox',
+  menu: 'navigation', minus: 'subtract', chevUp: 'chevron-up', metrics: 'pulse', inbox: 'mail-inbox',
   lock: 'lock-closed', hourglass: 'hourglass', checklist: 'task-list-square-ltr', brief: 'weather-sunny', warn: 'warning',
   prev: 'chevron-left', movie: 'video-clip', code: 'code', shield: 'shield', webhook: 'cloud-flow', source: 'flow', vault: 'archive',
   chain: 'link', tune: 'options', personAdd: 'person-add', bell: 'alert', alarm: 'clock-alarm', key: 'key', undo: 'arrow-undo',
   enter: 'arrow-enter-left', loop: 'arrow-repeat-all', pin: 'pin', unread: 'mail-unread', stop: 'stop',
   // Module icons (23 Oct 2026): one per sidebar module and Settings section, named for what the module does.
-  newChat: 'chat-add', agenda: 'calendar-agenda', building: 'building', orgs: 'building-multiple', handshake: 'handshake', bot: 'bot',
+  newChat: 'chat-add', agenda: 'calendar-agenda', building: 'building', orgs: 'building-multiple', handshake: 'handshake', botAdd: 'bot-add', botSparkle: 'bot-sparkle',
+  // Field types in the record grid header (9 Nov 2026, after Airtable), and its expand-record button.
+  fText: 'text-t', fNumber: 'number-symbol', fSelect: 'chevron-circle-down', fCheck: 'checkbox-checked', fLink: 'people-link', expand: 'arrow-expand', function: 'math-formula', form: 'form',
   brain: 'brain-circuit', bookOpen: 'book-open', ribbon: 'ribbon',
+  // 10 Nov 2026 (Mothi): Signals are Communication, Automations are Flow.
+  signals: 'communication', flow: 'flow', artifact: 'document-data',
 }
 
 const resolve = n => { const a = set.aliases?.[n]; return set.icons[n] || (a && set.icons[a.parent]) }

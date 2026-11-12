@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import '../styles/access.css'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Menu, Modal, Toggle, Select } from './ui'
+import { Menu, Modal, Toggle, Select, Segmented } from './ui'
 import {
   LEVELS, NO_ACCESS_REPLY, ORG, PRIVACY_OBJECTS, TEAMS, VIA_LABEL, allRecords, levelText, personName, recordName, recordRules,
   reportsOf, ruleText, sharedBy, titleOf, trace,
@@ -57,14 +57,14 @@ export function RecordPrivacy() {
         <OrgChart />
       </section>
 
-      <section className="card record-access-card" aria-label="Inherit from the account">
-        <h4 className="sub flush">Inherit from the account</h4>
-        <p className="small muted mt4">Seeing an account opens its linked records.</p>
-        <div className="record-access-rules mt8">{PRIVACY_OBJECTS.filter(o => o.id !== 'Account').map(o => { const on = !!R.cascade[o.id], t = `Anyone who can see an Account can also see its linked ${o.label}`; return (
+      <section className="card record-access-card" aria-label="Inherit from the company">
+        <h4 className="sub flush">Inherit from the company</h4>
+        <p className="small muted mt4">Seeing a company opens its linked records.</p>
+        <div className="record-access-rules mt8">{PRIVACY_OBJECTS.filter(o => o.id !== 'Account').map(o => { const on = !!R.cascade[o.id], t = `Anyone who can see a company can also see its linked ${o.label.toLowerCase()}`; return (
           <label key={o.id} className="record-access-rule row gap12 admin-tap">
             <Icon name={o.icon} className="faint" />
             <span className="grow min-width-0 record-access-sent">{t}</span>
-            <Toggle on={on} label={t} onChange={() => save({ cascade: { [o.id]: !on } }, `${o.label} inherit from the account: ${on ? 'off' : 'on'}`, on ? `Rule off. ${o.label} no longer inherit from the account.` : 'Flow rule activated')} />
+            <Toggle on={on} label={t} onChange={() => save({ cascade: { [o.id]: !on } }, `${o.label} inherit from the company: ${on ? 'off' : 'on'}`, on ? `Rule off. ${o.label} no longer inherit from the company.` : 'Flow rule activated')} />
           </label>
         ) })}</div>
         <div className="row gap8 mt12 wrap"><small className="muted grow">Check the effect on a real person and record.</small><button className="link-button admin-tap" onClick={() => go('/settings/trace')}>Why can this person see this?</button></div>
@@ -80,7 +80,7 @@ function AddRule({ onClose, onAdd }) {
   return (
     <Modal title="Add sharing rule" onClose={onClose} size="small"
       foot={<><span className="grow" /><span className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={() => onAdd(x)}>Add rule</button></span></>}>
-      <div className="seg sm" role="radiogroup" aria-label="Share by">{[['team', 'By team'], ['org', 'By org chart']].map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}</div>
+      <Segmented size="sm" label="Share by" value={kind} onChange={setKind} opts={[{ id: 'team', label: 'By team' }, { id: 'org', label: 'By org chart' }]} />
       <div className="row gap8 wrap mt12">
         {kind === 'team' && <Select className="pill-select" aria-label="Team" value={teamId} onChange={e => setTeam(e.target.value)}>{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>}
         <Select className="pill-select" aria-label="Records" value={object} onChange={e => setObject(e.target.value)}><option value="all">All records</option>{PRIVACY_OBJECTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</Select>

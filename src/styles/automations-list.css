@@ -1,13 +1,8 @@
-/* Automations list (24 Oct 2026): one list, one status per row, one action per row. Tokens only. */
-.automation-rows > .automation-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface) }
-.automation-rows > .automation-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 96px 96px 112px; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-top: 1px solid var(--line); cursor: pointer }
-.automation-rows > .automation-row:first-child { border-top: 0 }
-.automation-rows > .automation-row:hover { background: var(--hover) }
-.automation-rows > .automation-row-main { display: flex; flex-direction: column; min-width: 0 }
-.automation-rows > .automation-row-last, .automation-meta { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--muted) }
-.automation-rows > .automation-row-act { display: flex; justify-content: flex-end }
-.automation-state .automation-status { font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 2px 8px; border-radius: var(--pill); white-space: nowrap }
-.automation-state.attention .automation-status { color: var(--warn); background: var(--amber-bg, var(--panel)) }
-.automation-state.live .automation-status { color: var(--ok); background: var(--green-bg) }
-.automation-state.paused .automation-status { color: var(--muted); background: var(--panel) }
-@media (max-width: 640px) { .automation-rows > .automation-row { grid-template-columns: 24px minmax(0, 1fr) auto; } .automation-rows > .automation-row-last { display: none } .automation-state { display: none } }
+/* Automations page, phone layout (the list itself is the design system's ActionCard since 10 Nov 2026: components/Cards.jsx). Tokens only. */
+@media (max-width: 640px) {
+  /* The summary line takes the full width under the title, not a 4-line column beside the New button. */
+  .automation-scroll > .page-hero > .grow { flex-basis: 100% }
+  /* No keyboard shortcut hint on a phone; the "Say when..." hint wraps instead of cutting off. */
+  .automation-kbd { display: none }
+  .automation-guess.muted { display: block; white-space: normal; height: auto; overflow: visible; flex: 1 1 auto }
+}

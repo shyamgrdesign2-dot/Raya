@@ -1,8 +1,8 @@
 /* Content area (24 Oct 2026): the centre area of every page follows the design system page body. 16px above, 24px below, and
    --ds-margin (40px, 16px under 900px) on both sides. Loaded last (main.jsx), so it wins over page files. */
-.page-body, .automation-body, .meeting-body, .set-page > .set-main, .crm-body.up-next { padding-top: 16px; padding-bottom: 24px; padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
-.automation-body.automation-new { padding-top: 16px }
-.set-page > .set-main { padding-top: 16px }
+.page-body, .automation-body, .meeting-body, .set-page > .set-main, .crm-body.up-next { padding-top: var(--s-4); padding-bottom: var(--s-6); padding-left: var(--ds-margin); padding-right: var(--ds-margin) }
+.automation-body.automation-new { padding-top: var(--s-4) }
+.set-page > .set-main { padding-top: var(--s-4) }
 .meeting-list { padding-top: 0 }
 /* A section embedded in a page body (Agents > Library) takes the body margin; it does not add its own (24 Oct 2026). */
 .page-body .skill-lib { padding-inline: 0 }
@@ -11,8 +11,11 @@
    Companies and People carry Import and New in the header; Meetings carries none, so the row height is set here. */
 .accounts-hub { display: contents }
 @media (max-width: 640px) {
-  .accounts-hub > .page-hero { flex-wrap: nowrap; min-height: 65px; align-items: center }
-  .accounts-hub > .crm-bar { flex-wrap: nowrap; height: 49px; align-items: center }
+  .accounts-hub > .page-hero { flex-wrap: nowrap; min-height: calc(var(--s-16) + var(--line-1)); align-items: center }
+  .accounts-hub > .crm-bar { flex-wrap: nowrap; height: calc(var(--s-12) + var(--line-1)); align-items: center }
   .accounts-hub > .page-hero .btn { flex: none }
+  /* 3 large buttons ran 98px past a 390px screen, so New company was off-screen (8 Nov 2026, tests/modules/crm-records.test.mjs).
+     Suggestions and Import go icon-only here. The words stay in the DOM, so each button keeps its name. */
+  .accounts-hub > .page-hero .btn:not(.primary) { font-size: 0; gap: 0; padding: 0 var(--s-3) }
   .accounts-hub > .page-hero h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 }

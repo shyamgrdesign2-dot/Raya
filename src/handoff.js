@@ -8,16 +8,18 @@
    ('asking' | 'working' | 'stopped' | 'done'), nextAt, working: [tid], live: { from, to, what } | null, handoffs: [Handoff], asks: [tid] }.
    Handoff (hof_): { id, createdAt, from ('user' | tid), to, what, credits }. A step: { k, from, to?, text, lines?, working, wait, spend?,
    what?, outcome?, learn? }. Names in text are tokens ({@isha}) filled at render (fill), so a rename follows. */
-import { CALL_NOTES, CONTACTS, EMAIL_MESSAGES, INBOUND, LEADS, MEETINGS, SEED_IDS, TEMPLATES, inDays, CLOSE_IN, DEFAULT_TOOLS, CAT_COLOR } from './data'
+import { CALL_NOTES, CONTACTS, EMAIL_MESSAGES, INBOUND, LEADS, MEETINGS, SEED_IDS, TEMPLATES, inDays, CLOSE_IN, DEFAULT_TOOLS } from './data'
 import { accountById, customerOf, displayName, firstName, newId, opportunityById, personById, roleOf, whoName, agentRunLog } from './model'
 import { dayDiff, fmtDate, fmtShortDay, now, rel } from './time'
 import { accountIn } from './jobs'
 import { TEAM, TEAMMATE, isHired, jobsOf, nameOf, rolesOf, withAlias } from './teammates'
+import { fmtMoneyShort } from './locale'
 
 const A = SEED_IDS.account, P = SEED_IDS.person, O = SEED_IDS.opp
 export const TAG = 'Watch them hand off. You only approve what leaves Raya.'
 export const EXPLAIN = 'Agents pass work between themselves. You only approve what leaves Raya.'
-const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+const money = fmtMoneyShort
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const T = id => `{@${id}}`
 // '{@isha} is asking {@gagan}…' with the names you call them (teammates.js nameOf).
@@ -96,7 +98,7 @@ export function advance(s, t) {
       text: `${T(id)} isn't on your team yet. ${who.role}: ${who.job.toLowerCase()}.`,
       options: [{ value: 'add', label: `Add ${T(id)}`, sub: `${T(id)} joins your team and this thread` }, { value: 'skip', label: `Go on without ${T(id)}` }] })] }
   }
-  if (!t.memberIds.length) return { ...t, status: 'done', messages: [...t.messages, msg({ role: 'system', text: 'Nobody on your team can take this yet. Add a teammate from ⋯.' })] }
+  if (!t.memberIds.length) return { ...t, status: 'done', messages: [...t.messages, msg({ role: 'system', text: 'Nobody on your team can take this yet. Add an agent from ⋯.' })] }
   // Fewer than 2: the lead asks who to loop in, from the teammates you have hired (lettered choices).
   if (t.memberIds.length < 2 && !t.messages.some(m => m.k === 'who')) {
     const others = (hiredAll(s)).filter(id => !t.memberIds.includes(id)).slice(0, 5)
@@ -130,7 +132,7 @@ export function answer(s, t, msgId, value) {
 function hireJob(tid) {
   const t = TEAMMATE[tid], role = TEMPLATES.find(x => x.id === (HIRE_ROLE[tid] ?? rolesOf(tid)[0]?.id))
   return { id: newId('agt'), agent: { kind: 'custom', name: role ? role.title : t.job, status: 'running', schedule: role?.schedule || 'On demand', prompt: role?.desc || t.persona,
-    templateId: role?.id, teammateId: tid, needs: role?.needs || [], tools: DEFAULT_TOOLS, color: role ? CAT_COLOR[role.cat] : t.color, counts: { runs: 0 }, fromThread: true } }
+    templateId: role?.id, teammateId: tid, needs: role?.needs || [], tools: DEFAULT_TOOLS, counts: { runs: 0 }, fromThread: true } }
 }
 
 /* ---------- The script ---------- */
@@ -224,7 +226,7 @@ function pipeline(s, t, has, L) {
   out.push({ k: 'outcome', from: drafter, text: `Drafted a first email to ${displayName(d)}, the top score. It waits for your approval.`, working: [], wait: W.outcome, outcome: { kind: 'draft', draft } })
   const twin = web.find(p => LEADS.some(l => l.Id !== p.Id && l.Company === p.Company && l.raya?.fitScore))
   const other = twin && LEADS.find(l => l.Id !== twin.Id && l.Company === twin.Company && l.raya?.fitScore)
-  if (twin) out.push(learn(L, 'thread:pipeline:' + twin.Company, `${twin.Company} showed up twice. ${displayName(twin)} came in from the website and ${displayName(other)} is on your list at ${other.raya.fitScore}. I'll work them as 1 account.`))
+  if (twin) out.push(learn(L, 'thread:pipeline:' + twin.Company, `${twin.Company} showed up twice. ${displayName(twin)} came in from the website and ${displayName(other)} is on your list at ${other.raya.fitScore}. I'll work them as 1 company.`))
   return out
 }
 
@@ -254,7 +256,7 @@ function freeform(s, t, has, L) {
 const riskOf = o => (o?.raya?.risks || o?.risks || []).find(r => !r.resolved) || null
 // 'Limon Industries' to "Limon Industries'", 'Acme Corp' to "Acme Corp's".
 const poss = name => /s$/i.test(name) ? name + "'" : name + "'s"
-const TOPIC = { isha: 'usage and renewal', gagan: 'the deal', arjun: 'the close date', sachin: 'the contacts', tara: 'inbound', naina: 'fit', meera: 'what they said on calls',
+const TOPIC = { isha: 'usage and renewal', gagan: 'the deal', arjun: 'the close date', sachin: 'the people', tara: 'inbound', naina: 'fit', meera: 'what they said on calls',
   neel: 'the next meeting', kabir: 'the price', zoya: 'invoices', rohan: 'call notes', vad: 'the big picture' }
 const topicOf = (id, acc) => acc ? `${poss(acc.Name)} ${TOPIC[id].replace(/^the /, '')}` : 'their latest work'
 
@@ -271,7 +273,7 @@ function factFor(s, id, acc) {
     case 'isha': return c?.seats ? { text: `${name} is a customer.`, lines: [`${c.active[1]} of ${c.seats} seats active this month, ${c.active[0]} last month.`, c.renewalDate && `Renews on ${fmtDate(c.renewalDate)}.`].filter(Boolean) } : { text: `${name} isn't a customer yet, so there's no usage to read.` }
     case 'gagan': return o ? { text: `${o.Name} is in ${o.StageName}, ${money(o.Amount)}.`, lines: [o.NextStep && `Next step: ${o.NextStep}.`, riskOf(o) && `Risk: ${riskOf(o).title}. ${riskOf(o).why}`].filter(Boolean) } : { text: `No open deal with ${name}.` }
     case 'arjun': return o ? { text: `${o.Name} closes ${fmtDate(o.CloseDate)}.`, lines: stageDays(o) != null ? [`${plural(stageDays(o), 'day')} in ${o.StageName}.`] : undefined } : { text: `Nothing on ${name} in the forecast.` }
-    case 'sachin': return people.length ? { text: `${plural(people.length, 'contact')} at ${name}.`, lines: people.map(p => `${displayName(p)}, ${p.Title}.`) } : { text: `No contacts at ${name} yet.` }
+    case 'sachin': return people.length ? { text: `${`${people.length} ${people.length === 1 ? 'person' : 'people'}`} at ${name}.`, lines: people.map(p => `${displayName(p)}, ${p.Title}.`) } : { text: `No people at ${name} yet.` }
     case 'meera': case 'rohan': return call ? { text: `From the ${call.Subject} call:`, lines: [call.raya.quote && `"${call.raya.quote}"`, call.raya.objection && `Objection: "${call.raya.objection}"`].filter(Boolean) } : { text: `No recorded calls with ${name}.` }
     case 'neel': return meet ? { text: `Next meeting: ${meet.Subject}, ${fmtShortDay(meet.StartDateTime)}.` } : { text: `No meeting with ${name} on the calendar.` }
     case 'tara': { const inb = INBOUND.map(personById).filter(p => p && (p.AccountId === acc.Id || p.raya?.accountId === acc.Id)); return inb.length ? { text: `Inbound from ${name}: ${inb.map(displayName).join(', ')}.` } : { text: `No inbound from ${name}.` } }

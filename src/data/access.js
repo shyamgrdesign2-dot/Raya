@@ -21,8 +21,8 @@ export const TEAMS = [
 
 // The 3 objects record privacy covers. A deal is an Opportunity, a meeting is an Event.
 export const PRIVACY_OBJECTS = [
-  { id: 'Account', label: 'Accounts', one: 'Account', icon: 'accounts' },
-  { id: 'Opportunity', label: 'Opportunities', one: 'Deal', icon: 'opps' },
+  { id: 'Account', label: 'Companies', one: 'Company', icon: 'building' },
+  { id: 'Opportunity', label: 'Deals', one: 'Deal', icon: 'handshake' },
   { id: 'Event', label: 'Events', one: 'Event', icon: 'calendar' },
 ]
 // The 1 dropdown per object. The sentence is the policy, so a non-admin can read it.

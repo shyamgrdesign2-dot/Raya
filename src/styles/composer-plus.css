@@ -1,39 +1,38 @@
 /* The composer's + menu (Proposed, 18 Oct 2026, QcB8AyMTFzg @ 12.75s to 13.50s): file chips, the saved prompts library, skills. */
-.composer-plus-files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 4px 0 }
-.composer-plus-file { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 36px; padding: 0 2px 0 8px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--card-soft, var(--card-soft)); font-size: var(--fs-caption); line-height: 16px; --icon-size: var(--icon-md); --fw-b: 500 }
-.composer-plus-file .truncate { max-width: 220px }
-.composer-plus-file .icon-button.sm { width: 32px; height: 32px; min-width: 32px }
-.composer-plus-note { flex-basis: 100%; padding: 0 4px }
-.composer-plus-tools { margin-bottom: 12px; flex-wrap: wrap }
-.composer-plus-tools .search { min-width: 0; flex: 1 1 200px }
-.composer-plus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px }
-.composer-plus-card { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0 }
-.composer-plus-card:hover, .composer-plus-card:focus-within { border-color: var(--line-strong); background: var(--card-soft, var(--card-soft)) }
-.composer-plus-use { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; padding: 12px 12px 12px; background: none; border: 0; border-radius: 12px; cursor: pointer; min-height: 96px; --icon-size: var(--icon-md) }
+.composer-plus-files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-1) 0 }
+.composer-plus-file { display: inline-flex; align-items: center; gap: var(--s-1); max-width: 100%; min-height: var(--s-9); padding: 0 2px 0 var(--s-2); border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: var(--bg-subtle); font-size: var(--fs-caption); line-height: var(--lh-caption); --icon-size: var(--icon-md); --fw-b: 600 }
+.composer-plus-file .truncate { max-width: var(--s-55) }
+.composer-plus-file .icon-button.sm { width: var(--s-8); height: var(--s-8); min-width: var(--s-8) }
+.composer-plus-note { flex-basis: 100%; padding: 0 var(--s-1) }
+.composer-plus-tools { margin-bottom: var(--s-3); flex-wrap: wrap }
+.composer-plus-tools .search { min-width: 0; flex: 1 1 var(--s-50) }
+.composer-plus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-45), 1fr)); gap: var(--s-2) }
+.composer-plus-card { position: relative; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); min-width: 0 }
+.composer-plus-card:hover, .composer-plus-card:focus-within { border-color: var(--border-default); background: var(--bg-subtle) }
+.composer-plus-use { display: flex; flex-direction: column; gap: var(--s-2); width: 100%; text-align: left; padding: var(--s-3) var(--s-3) var(--s-3); background: none; border: 0; border-radius: var(--radius-12); cursor: pointer; min-height: var(--s-24); --icon-size: var(--icon-md) }
 .composer-plus-use b { overflow-wrap: anywhere }
-.composer-plus-preview { color: var(--muted); font-size: var(--fs-caption); line-height: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; --fw-b: 500 }
-.composer-plus-hover { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; opacity: 0; transition: opacity .12s }
+.composer-plus-preview { color: var(--text-muted); font-size: var(--fs-caption); line-height: var(--lh-caption); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; --fw-b: 600 }
+.composer-plus-hover { position: absolute; top: var(--s-2); right: var(--s-2); display: flex; gap: 2px; opacity: 0; transition: opacity .12s }
 .composer-plus-card:hover .composer-plus-hover, .composer-plus-card:focus-within .composer-plus-hover { opacity: 1 }
-.composer-plus-hover .icon-button.sm { width: 36px; height: 36px; background: var(--surface); --icon-size: var(--icon-md) }
-.composer-plus-delete { color: var(--danger) }
-.composer-plus-list { display: flex; flex-direction: column; gap: 4px }
-.composer-plus-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px; border-radius: 10px; cursor: pointer; text-align: left; background: none; border: 1px solid transparent; width: 100% }
-.composer-plus-row:hover { background: var(--hover) }
+.composer-plus-hover .icon-button.sm { width: var(--s-9); height: var(--s-9); background: var(--bg-surface); --icon-size: var(--icon-md) }
+.composer-plus-delete { color: var(--danger-text) }
+.composer-plus-list { display: flex; flex-direction: column; gap: var(--s-1) }
+.composer-plus-row { display: flex; align-items: center; gap: var(--s-3); min-height: var(--s-12); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); cursor: pointer; text-align: left; background: none; border: 1px solid transparent; width: 100% }
+.composer-plus-row:hover { background: var(--bg-subtle) }
 .composer-plus-row b, .composer-plus-row small { display: block }
 .composer-plus-row.off { cursor: default; opacity: .6 }
-.composer-plus-row input[type="checkbox"] { width: 18px; height: 18px; flex: none }
 /* Touch screens have no hover: the edit and delete buttons stay visible. */
 @media (hover: none) { .composer-plus-hover { opacity: 1 } }
 @media (max-width: 600px) { .composer-plus-grid { grid-template-columns: 1fr } .composer-plus-use { min-height: 0 } }
 
 /* Upload (18 Oct 2026): drop target on the composer, file sizes on chips, files on the sent message, Raya's file card. */
 .composer { position: relative }
-.composer.drop { border-color: var(--action-500, var(--accent)); box-shadow: 0 var(--shadow-1) }
-.composer-drop { position: absolute; inset: 0; z-index: var(--z-3); display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: inherit; background: rgba(255, 255, 255, .92); color: var(--action-text, var(--blue)); font-weight: var(--fw-semibold); pointer-events: none }
-.composer-plus-file small { margin-left: 2px } .composer-plus-file.bad { border-color: var(--human-line, var(--amber-bg)); color: var(--human, var(--amber)) }
-.bubble-wrap:has(.bubble-files) { display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
-.bubble-files { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; width: min(560px, 80vw) }
-.file-result-card { display: flex; flex-direction: column; gap: 6px; max-width: 640px }
+.composer.drop { border-color: var(--primary-solid); box-shadow: 0 var(--shadow-1) }
+.composer-drop { position: absolute; inset: 0; z-index: var(--z-3); display: flex; align-items: center; justify-content: center; gap: var(--s-2); border-radius: inherit; background: var(--glass); color: var(--primary-text); font-weight: var(--fw-semibold); pointer-events: none }
+.composer-plus-file small { margin-left: 2px } .composer-plus-file.bad { border-color: var(--warning-border); color: var(--warning-text) }
+.bubble-wrap:has(.bubble-files) { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-2) }
+.bubble-files { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: flex-end; width: min(var(--s-140), 80vw) }
+.file-result-card { display: flex; flex-direction: column; gap: var(--s-2); max-width: var(--s-160) }
 .file-result-card p { margin: 0 }
-.file-result-table { max-height: 220px } .file-result-table td { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.file-result-preformatted { margin: 0; padding: 10px 12px; background: var(--hover); border-radius: 10px; font: inherit; font-size: var(--fs-small); line-height: 20px; white-space: pre-wrap; max-height: 160px; overflow: auto; color: var(--muted); --fw-b: 600 }
+.file-result-table { max-height: var(--s-55) } .file-result-table td { max-width: var(--s-45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.file-result-preformatted { margin: 0; padding: var(--s-2) var(--s-3); background: var(--bg-subtle); border-radius: var(--radius-12); font: inherit; font-size: var(--fs-small); line-height: var(--lh-body); white-space: pre-wrap; max-height: var(--s-40); overflow: auto; color: var(--text-muted); --fw-b: 600 }

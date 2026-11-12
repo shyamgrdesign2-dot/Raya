@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Rich } from './ui'
-import { STEP_MS } from '../jobs'
+import { runStatus } from '../jobs'
 import '../styles/agent-state.css'
 
 const THINK_MS = 500 // thinking, then scaffolding, while a reply is pending
@@ -32,16 +32,19 @@ function usePendingSince(chat) {
 }
 
 // The run that is still working, if any: its step index and the step's words.
+// A run that ended early (jobs.js runStatus): failed needs you; stopped is simply over.
 function liveRun(chat) {
   const m = [...chat.messages].reverse().find(x => x.kind === 'run' && x.result?.steps?.length)
   if (!m) return null
-  const k = m.result.steps.length, t = since(m.startedAt), done = Math.min(k, Math.floor(t / STEP_MS))
-  return done >= k ? null : { m, k, i: done + 1, step: m.result.steps[done] }
+  const rs = runStatus(m)
+  if (rs.state === 'failed') return { failed: true, m }
+  return rs.state !== 'running' ? null : { m, k: rs.k, i: rs.done + 1, step: m.result.steps[rs.done] }
 }
 
 function phaseOf(chat, pendingSince) {
   if (chat.pending) return Date.now() - (pendingSince || Date.now()) < THINK_MS ? { id: 'thinking', label: 'Thinking' } : { id: 'scaffolding', label: 'Shaping the answer' }
   const run = liveRun(chat)
+  if (run?.failed) return { id: 'needs', label: 'Needs you', detail: run.m.result.fail.reason }
   if (run) return { id: 'working', label: `Working · ${run.i} of ${run.k}`, detail: run.step }
   if (chat.messages.some(x => x.needs || x.kind === 'pick' && !x.pickedId)) return { id: 'needs', label: 'Needs you' }
   return chat.messages.some(x => x.role !== 'user') ? { id: 'done', label: 'Done' } : { id: 'idle', label: 'Ready' }

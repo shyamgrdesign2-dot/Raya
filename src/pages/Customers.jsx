@@ -31,13 +31,13 @@ export default function Customers() {
   const atRisk = rows.filter(r => r.band.id === 'risk').length, soon = rows.filter(r => r.c.renewIn != null && r.c.renewIn >= 0 && r.c.renewIn <= RENEWAL_WINDOW).length
   return (
     <>
-      <PageHead title="Accounts" hero />
+      <PageHead title="Companies" hero />
       <SectionTabs at="customers" />
       <div className="page-body narrow stack16">
         <p className="small muted">{rows.length} customers · {atRisk} at risk · {soon} renew in the next {RENEWAL_WINDOW} days</p>
         <div className="card row gap12">
           <Face teammate={isha} size={32} state="resting" />
-          <p className="grow min-width-0">{isha.name} scores every customer each morning and drafts 1 play per account that needs it. You approve before anything goes out.</p>
+          <p className="grow min-width-0">{isha.name} scores every customer each morning and drafts 1 play per company that needs it. You approve before anything goes out.</p>
         </div>
         <div className="health-list">
           {rows.map(r => {

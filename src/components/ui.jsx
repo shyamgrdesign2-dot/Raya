@@ -6,6 +6,7 @@ import { COMMANDS } from '../assist'
 // The composer's + menu (Proposed, 18 Oct 2026, QcB8AyMTFzg @ 12.75s): Add files, Saved prompts, Skills.
 import { FileChips, PlusMenu } from './ComposerPlus'
 import { MAX_FILES, fileMeta, readUpload } from '../uploads'
+import { fmtMoneyShort } from '../locale'
 
 function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
 
@@ -20,7 +21,8 @@ export function useFootSpace(ref, onResize) {
     let h = 0
     // --foot-top: from the bottom of the window to the composer area's top edge, for toasts (the app shell may inset the chat).
     const set = () => {
-      const b = el.getBoundingClientRect(), k = Math.ceil(b.height)
+      // Rounded up to the 4px grid: space laid out from it (the thread's bottom padding) stays on the grid.
+      const b = el.getBoundingClientRect(), k = Math.ceil(b.height / 4) * 4
       root.style.setProperty('--foot-top', Math.ceil(window.innerHeight - b.top) + 'px')
       if (k === h) return
       const old = h; h = k; root.style.setProperty('--foot-h', k + 'px'); cb.current?.(old, k)
@@ -74,18 +76,25 @@ export function useDialogFocus(ref, active = true) {
   }, [active])
 }
 
-/* size: small (440px), medium (520px, the default) or large (640px). On a phone every size is the screen less a 16px margin. */
+/* size: small (440px), medium (520px, the default) or large (640px). On a phone every size is the screen less a 16px margin.
+   Discard guard (10 Nov 2026, Apple HIG modality: warn before a dismiss loses input). Once the person types or picks inside the
+   modal, Escape, a click outside and the X first ask "Discard your changes?". Cancel and Save in the foot are explicit, so they close. */
 export function Modal({ title, label, onClose, children, size = 'medium', foot }) {
-  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
+  const dirty = useRef(false)
+  const [asking, setAsking] = useState(false)
+  const leave = () => { if (dirty.current) setAsking(true); else onClose() }
+  useEffect(() => { const k = e => { if (e.key !== 'Escape') return; if (asking) setAsking(false); else leave() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose, asking])
   const box = useRef()
   useDialogFocus(box)
+  const typed = e => { if (e.isTrusted && e.target.matches?.('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable="true"]')) dirty.current = true }
   // A portal to <body>: a modal opened inside a side panel (the deal record's Close) sits above the panel, not under its stacking context.
   return createPortal(
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)}>
-        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && leave()}>
+      <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)} onInput={typed} onChange={typed}>
+        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={leave}><Icon name="x" /></button></div>
         <div className="modal-body">{children}</div>
-        {foot && <div className="modal-foot">{foot}</div>}
+        {asking ? <div className="modal-foot modal-discard" role="alert"><span className="grow">Discard your changes?</span><button className="btn" autoFocus onClick={() => setAsking(false)}>Keep editing</button><button className="btn danger" onClick={onClose}>Discard</button></div>
+          : foot && <div className="modal-foot">{foot}</div>}
       </div>
     </div>, document.body)
 }
@@ -102,7 +111,7 @@ export function BlastConfirm({ title, lines, label, danger, onConfirm, onClose }
   )
 }
 
-/* Popover menu. items: [{label, icon, lead, sub, danger, onClick}] or '-'. lead: a node in place of the icon (a teammate's face). head: an optional line above the items that is not a button.
+/* Popover menu. items: [{label, icon, lead, sub, danger, disabled, onClick}] or '-'. lead: a node in place of the icon (a teammate's face). head: an optional line above the items that is not a button.
    Placement (fixed 15 Oct 2026): the menu renders in a portal on <body> at position: fixed, measured from the trigger every frame while
    open. So no scrolling or rounded container clips it, it follows the trigger on scroll and while the rail widens, it opens upward when
    there is no room below, and it shifts sideways to stay 8px inside the viewport. align: 'left' or 'right' (which trigger edge it lines
@@ -133,25 +142,29 @@ const optionsOf = children => {
   walk(children)
   return out
 }
-export function Select({ value, onChange, children, className = '', disabled, title, prefix, align = 'left', id, ...rest }) {
+// placeholder (7 Nov 2026): with no value the trigger shows it in the placeholder colour, and it is not a pickable row in the menu.
+export function Select({ value, onChange, children, className = '', disabled, title, prefix, align = 'left', id, placeholder, defaultOpen, onClose, ...rest }) {
   const opts = optionsOf(children)
-  const cur = opts.find(o => o.value === String(value ?? '')) || opts[0]
+  const cur = opts.find(o => o.value === String(value ?? '')) || (placeholder ? null : opts[0])
   const label = rest['aria-label']
   const width = Math.min(320, Math.max(180, ...opts.map(o => o.label.length * 8 + 56)))
   const pick = v => { if (v === cur?.value) return; onChange?.({ target: { value: v }, currentTarget: { value: v } }) }
   return (
-    <Menu align={align} width={width} fit items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, onClick: o.disabled ? undefined : () => pick(o.value) }))}
+    <Menu align={align} width={width} fit defaultOpen={defaultOpen} onClose={onClose} items={opts.map(o => ({ label: o.label, check: o.value === cur?.value, disabled: o.disabled, onClick: () => pick(o.value) }))}
       trigger={({ open, toggle }) => (
-        <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || ''}` : undefined}
+        <button type="button" id={id} className={'select-button ' + className.replace(/\bselect\b/, '')} aria-haspopup="menu" aria-expanded={open} aria-label={label ? `${label}: ${cur?.label || placeholder || ''}` : undefined}
           title={title} disabled={disabled} onClick={toggle} onKeyDown={e => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) { e.preventDefault(); toggle() } }}>
-          {prefix && <span className="select-preformatted">{prefix}</span>}<span className="select-value">{cur?.label || 'Select'}</span><Icon name="chev" />
+          {prefix && <span className="select-preformatted">{prefix}</span>}<span className={'select-value' + (cur && cur.value !== '' ? '' : ' is-placeholder')}>{cur?.label || placeholder || 'Select'}</span><Icon name="chev" />
         </button>
       )} />
   )
 }
 
-export function Menu({ trigger, items, align = 'left', width = 220, head, fit }) {
-  const [open, setOpen] = useState(false)
+// defaultOpen: open on mount (a cell editor). onClose: called each time the menu closes, after any pick (8 Nov 2026, CrmField).
+export function Menu({ trigger, items, align = 'left', width = 220, head, fit, defaultOpen, onClose }) {
+  const [open, setOpen] = useState(!!defaultOpen)
+  const wasOpen = useRef(open)
+  useEffect(() => { if (wasOpen.current && !open) onClose?.(); wasOpen.current = open }, [open])
   const [pos, setPos] = useState(null)
   const ref = useRef(), box = useRef()
   const opts = () => [...(box.current?.querySelectorAll('.menu-item') || [])]
@@ -194,13 +207,12 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit })
     <span className={'menu-wrap' + (open ? ' open' : '')} ref={ref}>
       {trigger({ open, toggle: () => setOpen(o => !o) })}
       {open && createPortal(
-        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={box} onKeyDown={onKey}
-          style={pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }}>
+        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
           {head && <div className="menu-head row gap8">{head}</div>}
           {/* { heading }: a small group label, not a button (the keyboard skips it). */}
           {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
             // check (true/false): a pick-1 list, the tick column is kept so labels line up. meta: a muted count on the right.
-            <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} onClick={() => { close(); it.onClick?.() }}>
+            <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} aria-disabled={it.disabled || undefined} title={it.disabled && typeof it.disabled === 'string' ? it.disabled : undefined} onClick={() => { if (it.disabled) return; close(); it.onClick?.() }}>
               {it.check !== undefined ? <span className="menu-check">{it.check && <Icon name="check" />}</span> : it.lead || (it.icon && <Icon name={it.icon} />)}
               <span className="grow">{it.label}{it.sub && <small>{it.sub}</small>}</span>
               {it.meta != null && <span className="menu-meta">{it.meta}</span>}
@@ -219,11 +231,14 @@ export function MoreMenu({ items, label = 'More actions', align = 'right', width
       onClick={e => { e.stopPropagation(); onOpen?.(); toggle() }} onKeyDown={e => e.stopPropagation()}><Icon name="dotsH" /></button>)} />
 }
 
-export function Tabs({ tabs, value, onChange, className = '' }) {
+/* Section tabs (8 Nov 2026, Mothi: the record tabs' look everywhere): 'line' by default, capitals on a rule with a green underline
+   when selected. 'pill' only for a small switch inside a section (a code sample's language). Filters are not tabs: they are a
+   segmented control or views. count 0 shows no count. */
+export function Tabs({ tabs, value, onChange, className = '', variant = 'line', label, tabClass = '' }) {
   return (
-    <div className={'tabs ' + className} role="tablist">
+    <div className={'tabs ' + (variant === 'line' ? 'tabs-line ' : '') + className} role="tablist" aria-label={label}>
       {tabs.map(t => { const id = t.id ?? t, label = t.label ?? t; return (
-        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{label}{t.count != null && <span className="tab-count">{t.count}</span>}</button>
+        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (tabClass ? ' ' + tabClass : '') + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
       ) })}
     </div>
   )
@@ -263,6 +278,116 @@ export function Rich({ text }) {
 
 /* Empty state (18 Oct 2026, design talks): a ghosted preview of what will appear, 1 line, then the action. body is kept for callers
    but not shown: the preview and the button carry it. Pass body only when it is state the user must read (show: true). */
+/* Runtime numbers for CSS (8 Nov 2026, Mothi: "zero inline style"). A few values only exist at run time: a menu's position, a
+   calendar event's minutes, a table's column widths. Components never write style props; they pass those numbers here, and this
+   callback ref sets them as CSS variables on the element. Every look (colour, size, spacing) stays in the stylesheets. With a
+   second ref, both are set. Usage: <div ref={cssVars({ '--menu-top': 120 + 'px' })} /> */
+export function cssVars(vars, also) {
+  return el => {
+    if (also) { if (typeof also === 'function') also(el); else also.current = el }
+    if (!el) return
+    // Clear what the last call set and this one does not (a popover that flips from --popover-top to --popover-bottom).
+    for (const k of el.__cssVarKeys || []) if (!vars || !(k in vars)) el.style.removeProperty(k)
+    el.__cssVarKeys = vars ? Object.keys(vars) : []
+    for (const k in vars || {}) el.style.setProperty(k, String(vars[k]))
+  }
+}
+
+/* Settings section (8 Nov 2026, UX from AutoSend's project settings; Raya's own type and colours). A header with the section's name,
+   1 line on why it matters or what it does, and its own action on the right; the body below holds its fields. The header sits on the
+   subtle fill and the body on the surface, so a change of fill marks the edge, not a line. tone="danger": the last section on a page,
+   for actions that cannot be undone. A section with no children is 1 action (Download my data). */
+export function SettingsSection({ id, title, why, action, tone, children }) {
+  return (
+    <section className={'set-block' + (tone === 'danger' ? ' danger' : '') + (children ? '' : ' head-only')} aria-labelledby={id}>
+      <header className="set-block-head">
+        <div className="set-block-text"><h2 id={id} className="set-block-title">{title}</h2>{why && <p className="set-block-why">{why}</p>}</div>
+        {action && <div className="set-block-action">{action}</div>}
+      </header>
+      {children && <div className="set-block-body">{children}</div>}
+    </section>
+  )
+}
+/* Save for 1 section: a plain button until the section has unsaved changes, then the green primary (1 primary per view stays true
+   at rest). Discard appears beside it while there is something to discard. */
+export function SectionSave({ dirty, ok = true, onSave, onDiscard, label = 'Save' }) {
+  return <span className="row gap8">{dirty && onDiscard && <button className="btn sm" onClick={onDiscard}>Discard</button>}<button className={'btn sm' + (dirty ? ' primary' : '')} disabled={!dirty || !ok} onClick={onSave}>{label}</button></span>
+}
+/* A read-only value people paste elsewhere (an ID), with a Copy button. The field looks disabled because it cannot be edited. */
+export function CopyField({ label, hint, value, notify }) {
+  const copy = () => { try { navigator.clipboard?.writeText(value)?.catch?.(() => {}) } catch { /* clipboard blocked: the value stays selectable */ } notify?.(`${label} copied`) }
+  return (
+    <div className="set-field copy-field">
+      <b>{label}</b>{hint && <small className="muted">{hint}</small>}
+      <span className="set-input copy-field-box"><span className="copy-field-value" aria-label={label}>{value}</span><button className="icon-button" aria-label={`Copy ${label}`} title="Copy" onClick={copy}><Icon name="copy" /></button></span>
+    </div>
+  )
+}
+
+/* Segmented control (8 Nov 2026): the 1 component for 2 to 5 options that switch a view, filter or setting (External only or All,
+   Table or Board, Monthly or Yearly). Not for page sections: those are Tabs. Every hand-written .seg moved here.
+   opts: [{ id, label, icon?, count?, off? }] (off: why it cannot be picked, shown as its tooltip).
+   mode: 'radio' (default; a choice), 'pressed' (toggle buttons), 'tabs' (it switches panels, as on sign in). size: 'sm' for tight rows. */
+export function Segmented({ value, onChange, opts, label, labelledBy, id, mode = 'radio', size, className = '' }) {
+  const group = mode === 'tabs' ? 'tablist' : mode === 'pressed' ? 'group' : 'radiogroup'
+  const on = o => value === o.id
+  const aria = o => mode === 'tabs' ? { role: 'tab', 'aria-selected': on(o) } : mode === 'pressed' ? { 'aria-pressed': on(o) } : { role: 'radio', 'aria-checked': on(o) }
+  return (
+    <div id={id} className={'seg' + (size ? ' ' + size : '') + (className ? ' ' + className : '')} role={group} aria-label={label} aria-labelledby={labelledBy}>
+      {opts.map(o => <button key={String(o.id)} type="button" {...aria(o)} disabled={!!o.off} title={o.off || undefined}
+        className={on(o) ? 'on' : ''} onClick={() => !on(o) && onChange(o.id)}>{o.icon && <Icon name={o.icon} />}{o.label}{o.count != null && <span className="tab-count">{o.count}</span>}</button>)}
+    </div>
+  )
+}
+
+/* Section label (8 Nov 2026, UX from AutoSend's dashboard; Raya's own type and colours): an icon, the section's name and its count,
+   then a hairline to the right edge, so the label reads as the start of a section without a box around it. as: the heading level. */
+/* Pills (9 Nov 2026, styles/pill.css, after Peerlist's skills picker). A picked value with an x, a suggestion with a green +, and the
+   picker: picked pills plus a box to type a new one (Enter or a comma adds it), the limit on the right. logo: a brand mark, 20px.
+   Used for a region's places (Settings > Workspace). */
+function Pill({ label, logo, onRemove, onAdd }) {
+  if (onAdd) return <button type="button" className="pill add" aria-label={`Add ${label}`} onClick={onAdd}>{logo && <img className="pill-logo" src={logo} alt="" />}<span className="truncate">{label}</span><span className="pill-plus" aria-hidden="true"><Icon name="plus" /></span></button>
+  return <span className="pill">{logo && <img className="pill-logo" src={logo} alt="" />}<span className="truncate">{label}</span>{onRemove && <button type="button" className="pill-x" aria-label={`Remove ${label}`} onClick={onRemove}><Icon name="x" /></button>}</span>
+}
+export function PillPicker({ label, values, onChange, limit, placeholder, suggest = [], disabled }) {
+  const [text, setText] = useState(''), [active, setActive] = useState(false)
+  const full = limit && values.length >= limit
+  const add = v => { const t = String(v).trim(); if (!t || full || values.some(x => x.toLowerCase() === t.toLowerCase())) return; onChange([...values, t]); setText('') }
+  const left = suggest.filter(s => !values.some(x => x.toLowerCase() === s.toLowerCase())).slice(0, 8)
+  return (
+    // Suggestions show while you work in this picker, so a page of pickers does not repeat them under each one.
+    <div className="pill-field" onFocus={() => setActive(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setActive(false) }}>
+      {label && <div className="pill-field-head"><label>{label}</label>{limit && <span className="pill-field-limit">Up to {limit}</span>}</div>}
+      <div className="pill-picker">
+        {values.map(v => <Pill key={v} label={v} onRemove={disabled ? undefined : () => onChange(values.filter(x => x !== v))} />)}
+        {!disabled && !full && <input aria-label={label ? `Add to ${label}` : 'Add'} placeholder={values.length ? '' : placeholder} value={text} onChange={e => setText(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(text) } else if (e.key === 'Backspace' && !text && values.length) onChange(values.slice(0, -1)) }} onBlur={() => add(text)} />}
+      </div>
+      {!disabled && active && left.length > 0 && <div className="pill-suggest"><span>Suggested</span><div className="pill-row">{left.map(s => <Pill key={s} label={s} onAdd={() => add(s)} />)}</div></div>}
+    </div>
+  )
+}
+
+export function SectionLabel({ icon, title, count, id, as: H = 'h2', action }) {
+  return (
+    <div className="section-label">
+      <H id={id} className="section-label-title">{icon && <Icon name={icon} />}{title}{count != null && <span className="section-label-count">{count}</span>}</H>
+      <span className="section-label-rule" aria-hidden="true" />
+      {action}
+    </div>
+  )
+}
+
+/* Empty table body (8 Nov 2026, UX from AutoSend's Suppressions): the header row stays, so you still see what the table holds, and
+   the body says why it is empty and what will appear. 1 row spanning every column. */
+export function TableEmpty({ cols, icon = 'search', title, body, children }) {
+  return (
+    <tr className="table-empty-row"><td colSpan={cols}>
+      <div className="table-empty"><span className="table-empty-icon"><Icon name={icon} /></span><p className="table-empty-title">{title}</p>{body && <p className="table-empty-body">{body}</p>}{children && <div className="row gap8 center">{children}</div>}</div>
+    </td></tr>
+  )
+}
+
 export function Empty({ icon = 'spark', title, body, show, children }) {
   return (
     <div className="empty">
@@ -278,6 +403,26 @@ export function Empty({ icon = 'spark', title, body, show, children }) {
    tabIndex goes on every control, so the demo stage has nothing to tab to.
    onCommand (Proposed, after the earlier live app): a line that starts with '/' goes to onCommand instead of onSend (store.jsx command).
    While the first word is typed, a popover lists the commands that match: Up and Down move, Enter or Tab picks, Esc closes. */
+/* Dictation (shared by the composer and the Ask pill, 10 Nov 2026): the browser's own speech recognition (Chrome). Words land in the
+   box; nothing sends until Send. text, setText: the box. onEnd: runs when listening stops (focus the box). */
+export function useDictation(text, setText, onEnd) {
+  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
+  useEffect(() => () => rec.current?.abort?.(), [])
+  const dictate = () => {
+    if (mic === 'on') { rec.current?.stop(); return }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
+    const r = new SR(), base = text ? text.replace(/\s*$/, ' ') : ''
+    r.interimResults = true; r.lang = 'en-IN'
+    r.onresult = e => setText(base + [...e.results].map(x => x[0].transcript).join(''))
+    r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
+    r.onend = () => { setMic('off'); onEnd?.() }
+    try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
+  }
+  useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
+  return { mic, micNote, dictate }
+}
+
 /* The composer. placeholder: 1 string, or a list of tips that rotate every TIP_MS while the box is empty (Grok-style, Proposed
    16 Oct 2026). Reduced motion: the first tip stays. mentions: [{ id, label, kind, sub }]. Typing @ opens a picker of accounts,
    people, teammates and files (mentions.js); a pick inserts '@Name ' as text. Slash commands (assist.js COMMANDS) work as before.
@@ -288,7 +433,9 @@ const COMPOSER_MODES = [
   { id: 'teammate', label: 'Agent', sub: 'Does the work. Changes wait for your approval.' },
   { id: 'ask', label: 'Ask only', sub: 'Answers questions. Changes nothing.' },
 ]
-export function Composer({ onSend, onCommand, placeholder = 'Ask a question, type @ to add context', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef }) {
+// plain (11 Nov 2026, the onboarding): the text, 1 button to attach a file (drop and paste work too), the mic and Send. No menu of
+// sample files and no mode.
+export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef, running, onStop, plain }) {
   const [own, setV] = useState(initial)
   const [files, setFiles] = useState([])
   const put = t => { setV(t); requestAnimationFrame(() => { const el = ref.current; if (!el) return; el.focus(); el.setSelectionRange(t.length, t.length); setCaret(t.length) }) }
@@ -301,7 +448,12 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
   useEffect(() => { if (!tips || still || v) return; const id = setInterval(() => setTip(i => (i + 1) % tips.length), TIP_MS); return () => clearInterval(id) }, [tips?.length, still, !v])
   const shownTip = tips ? tips[still ? 0 : tip % tips.length] : placeholder
   useEffect(() => { if (inputRef) inputRef.current = ref.current })
-  useEffect(() => { if (autoFocus) ref.current?.focus() }, [autoFocus])
+  // Never take focus from an open dialog or drawer (9 Nov 2026): Home's ask box re-mounted after an approval and pulled focus out of the
+  // Approvals drawer, so Escape no longer closed it. It focuses only when focus is on the page itself, or already inside the composer's region.
+  useEffect(() => { if (!autoFocus) return; const a = document.activeElement
+    const box = a && a !== document.body && a.closest?.('[role="dialog"], .approvals-drawer, .modal, aside.side-chat')
+    if (box && !box.contains(ref.current)) return // focus sits in another region: leave it there
+    ref.current?.focus() }, [autoFocus])
   // The composer grows with its text up to 220px: measured at auto, then set as --textarea-height (styles.css .composer textarea).
   useEffect(() => { const el = ref.current; if (!el) return; el.style.setProperty('--textarea-height', 'auto'); el.style.setProperty('--textarea-height', Math.min(el.scrollHeight, 220) + 'px'); onTyping?.(!!v); onText?.(v) }, [v])
   const word = onCommand && !readOnly && /^\/\S*$/.test(v) ? v.toLowerCase() : null
@@ -334,21 +486,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
     onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
   }
   const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
-  // Dictation: the browser's own speech recognition (Chrome). Words land in the box; nothing sends until Send.
-  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
-  useEffect(() => () => rec.current?.abort?.(), [])
-  const dictate = () => {
-    if (mic === 'on') { rec.current?.stop(); return }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
-    const r = new SR(), base = v ? v.replace(/\s*$/, ' ') : ''
-    r.interimResults = true; r.lang = 'en-IN'
-    r.onresult = e => setV(base + [...e.results].map(x => x[0].transcript).join(''))
-    r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
-    r.onend = () => { setMic('off'); ref.current?.focus() }
-    try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
-  }
-  useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
+  const { mic, micNote, dictate } = useDictation(v, setV, () => ref.current?.focus())
   // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
   const pick = c => { if (c[2]) { setV(c[0] + ' '); ref.current?.focus() } else { setV(''); onCommand(c[0]) } }
   const mention = m => {
@@ -377,23 +515,26 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
         {cmds.map((c, i) => <button key={c[0]} type="button" role="option" aria-selected={i === hi} className={'cmd-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => pick(c)}><b>{c[0]}{c[2] ? ' <app>' : ''}</b><span className="muted">{c[1]}</span></button>)}
         <small className="faint cmd-foot">Works in any chat. Nothing goes without a confirm.</small>
       </div>}
-      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Accounts, people and teammates">
+      {picks.length > 0 && <div className="cmd-popover at-popover" role="listbox" aria-label="Companies, people and agents">
         {picks.map((m, i) => <button key={m.kind + m.id} type="button" role="option" aria-selected={i === hi} className={'cmd-item at-item' + (i === hi ? ' on' : '')} onMouseDown={e => e.preventDefault()} onClick={() => mention(m)}>
           {m.face || <span className="at-icon"><Icon name={m.kind === 'account' ? 'accounts' : m.kind === 'file' ? 'file' : 'user'} /></span>}<b className="truncate">{m.label}</b><span className="muted truncate">{m.sub}</span></button>)}
         <small className="faint cmd-foot">Up and down to move, Enter to add.</small>
       </div>}
-      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No account, person or teammate starts with “{at[1]}”.</small></div>}
+      {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No company, person or agent starts with “{at[1]}”.</small></div>}
       {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
       <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
       <div className="row composer-bar">
-        {readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
+        {plain ? <button type="button" className="icon-button" aria-label="Attach a file" title="Attach a file, or drop it here" tabIndex={tabIndex} disabled={files.length >= MAX_FILES} onClick={() => fileIn.current?.click()}><Icon name="plus" /></button>
+          : readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
           : <PlusMenu text={v} onInsert={put} files={files} onFiles={setFiles} onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} tabIndex={tabIndex} />}
         <span className="grow" />
         {/* Mode (18 Oct 2026): Teammate does the work and queues changes for approval; Ask only answers and changes nothing. Sent with the message. */}
-        <Menu align="right up" width={260} items={COMPOSER_MODES.map(m => ({ label: m.label, sub: m.sub, check: mode === m.id, onClick: () => setMode(m.id) }))}
-          trigger={({ toggle, open }) => <button className="mode-pill" aria-label={'Mode: ' + modeLabel} aria-haspopup="menu" aria-expanded={open} disabled={readOnly} tabIndex={tabIndex} onClick={toggle}>{modeLabel}<Icon name="chev" /></button>} />
+        {!plain && <Menu align="right up" width={260} items={COMPOSER_MODES.map(m => ({ label: m.label, sub: m.sub, check: mode === m.id, onClick: () => setMode(m.id) }))}
+          trigger={({ toggle, open }) => <button className="mode-pill" aria-label={'Mode: ' + modeLabel} aria-haspopup="menu" aria-expanded={open} disabled={readOnly} tabIndex={tabIndex} onClick={toggle}>{modeLabel}<Icon name="chev" /></button>} />}
         <button className={'icon-button' + (mic === 'on' ? ' on' : '')} aria-label={mic === 'on' ? 'Stop dictation' : 'Dictate'} aria-pressed={mic === 'on'} disabled={readOnly} tabIndex={tabIndex} onClick={dictate}><Icon name="mic" /></button>
-        <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>
+        {/* running + onStop: Raya is working, so the same slot stops her. It goes back to Send when she is done. */}
+        {running && onStop ? <button type="button" className="send stop" aria-label="Stop Raya" title="Stop" tabIndex={tabIndex} onClick={onStop}><Icon name="stop" fill /></button>
+          : <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>}
       </div>
       {micNote && <small className="muted composer-note" role="status">{micNote}</small>}
       {mode === 'ask' && !micNote && <small className="muted composer-note">Ask only: Raya answers and changes nothing.</small>}
@@ -405,35 +546,40 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask a question, typ
    options: [{ value, label, sub? }]. A, B, C… on the left; tap or press the letter to pick, Enter or Submit to answer. Once answered
    (picked) the card stays as a record: the answer is marked and nothing can be picked again. onDismiss adds a close button. */
 const LETTERS = 'ABCDEFGHIJ'
-export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial }) {
-  const [sel, setSel] = useState(initial ?? null)
+export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial, multi, emptyLabel = 'None of these' }) {
+  // multi (11 Nov 2026, the onboarding): any number of options. A letter or a tap toggles one; Enter or the button answers with the
+  // list, which may be empty (the button then says emptyLabel). The answer is an array.
+  const [sel, setSel] = useState(initial ?? (multi ? [] : null))
   const box = useRef()
   const done = picked != null
   useEffect(() => { if (autoFocus && !done) box.current?.focus({ preventScroll: true }) }, [autoFocus, done])
-  const go = () => { if (!done && sel != null) onSubmit(sel) }
+  const has = v => multi ? sel.includes(v) : sel === v
+  const tap = v => setSel(multi ? (sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]) : v)
+  const go = () => { if (!done && (multi || sel != null)) onSubmit(sel) }
   const onKey = e => {
     if (done || e.metaKey || e.ctrlKey || e.altKey) return
     const i = LETTERS.indexOf(e.key.toUpperCase())
-    if (e.key.length === 1 && i >= 0 && i < options.length) { e.preventDefault(); setSel(options[i].value); return }
-    if (e.key === 'Enter' && sel != null) { e.preventDefault(); go() }
+    if (e.key.length === 1 && i >= 0 && i < options.length) { e.preventDefault(); tap(options[i].value); return }
+    if (e.key === 'Enter' && (multi || sel != null)) { e.preventDefault(); go() }
   }
   return (
     <div className={'choices' + (done ? ' done' : '')} ref={box} tabIndex={done ? -1 : 0} onKeyDown={onKey} role="group" aria-label={label || question || 'Choose 1'}>
       {(question || onDismiss) && <div className="choices-head">{question && <b className="grow">{question}</b>}{onDismiss && !done && <button className="icon-button sm" aria-label="Dismiss" onClick={onDismiss}><Icon name="x" /></button>}</div>}
       {note && <small className="muted choices-note">{note}</small>}
-      <div className="choices-list" role="radiogroup" aria-label={label || question || 'Options'}>
-        {options.map((o, i) => { const on = done ? picked === o.value : sel === o.value; return (
-          <button key={String(o.value)} type="button" role="radio" aria-checked={on} disabled={done && !on} className={'choice' + (on ? ' on' : '')} onClick={() => { if (!done) setSel(o.value) }} onDoubleClick={() => { if (!done) onSubmit(o.value) }}>
+      <div className="choices-list" role={multi ? 'group' : 'radiogroup'} aria-label={label || question || 'Options'}>
+        {options.map((o, i) => { const on = done ? picked === o.value : has(o.value); return (
+          <button key={String(o.value)} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} disabled={done && !on} className={'choice' + (on ? ' on' : '')} onClick={() => { if (!done) tap(o.value) }} onDoubleClick={() => { if (!done && !multi) onSubmit(o.value) }}>
             <span className="choice-key" aria-hidden="true">{LETTERS[i]}</span><span className="grow min-width-0">{o.label}{o.sub && <small className="muted block">{o.sub}</small>}</span>{on && <Icon name="check" />}
           </button>
         ) })}
       </div>
-      {!done && <div className="choices-foot"><small className="faint grow choices-hint">Letter, then Enter</small><button type="button" className="btn sm secondary" disabled={sel == null} onClick={go}>{submitLabel}</button></div>}
+      {!done && <div className="choices-foot"><small className="faint grow choices-hint">{multi ? 'Letters, then Enter' : 'Letter, then Enter'}</small><button type="button" className="btn sm secondary" disabled={!multi && sel == null} onClick={go}>{multi && !sel.length ? emptyLabel : submitLabel}</button></div>}
     </div>
   )
 }
 
-export const money = n => !n ? '$0' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : '$' + Math.round(n / 1e3) + 'K'
+// Workspace currency (locale.js, 9 Nov 2026): $45K, ₹45K, €1.2M.
+export const money = fmtMoneyShort
 
 /* Meter (23 Oct 2026): the 1 bar for an amount of a whole (styles/meter.css). A native <progress>, so no inline style.
    label names it for screen readers; a meter whose number is printed beside it passes no label and is hidden from them.

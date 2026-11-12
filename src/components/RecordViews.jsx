@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { OBJECTS, display, getPath, historyOf, optionsOf, primaryOf } from '../crm'
+import { OBJECTS, display, fieldsAllOf, getPath, historyOf, optionsOf, primaryOf, titleOf } from '../crm'
 import { USERS, STAGES } from '../data'
-import { fmtDate, fmtClock, rel } from '../time'
+import { fmtDate, fmtClock, rel, ymd } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Menu, Modal, Select } from './ui'
+import { Menu, Modal, SectionLabel, Select, Tabs, cssVars, Segmented } from './ui'
 import { FieldValue } from './CrmField'
 import { recordPath, sourceLine } from './Suggestion'
-import { opsOf, newId, addRecord, emailsOf, meetingsOf, notesOf, tasksOf, filesOf, addNote, addTask, toggleDone, addFile, olderValues, useLocal, sourceRef, AI_TYPES, aiCost, aiAnswer, LOSS_REASONS } from '../data/crmViews'
+import { columnsOf, opsOf, newId, createRecord, emailsOf, meetingsOf, notesOf, tasksOf, filesOf, addNote, addTask, toggleDone, addFile, olderValues, useLocal, sourceRef, AI_TYPES, aiCost, aiAnswer, LOSS_REASONS } from '../data/crmViews'
 
 /* Record views and record page parts (Proposed, 22 Oct 2026).
    Lightfield and Twenty parity: saved views as tabs, table or board, filter and sort chips, group by, bulk select (update, assign,
@@ -16,8 +16,8 @@ import { opsOf, newId, addRecord, emailsOf, meetingsOf, notesOf, tasksOf, filesO
    Raya does better: a restore is a suggestion that waits in Approvals, a merge shows what will change before it applies, automated senders are
    marked and never become people, and a renewal's health shows the email or meeting behind each reason. Demo data throughout. */
 
-const NOUN = { company: ['company', 'companies'], person: ['person', 'people'], deal: ['deal', 'deals'] }
-export const nounOf = (object, n) => `${n} ${NOUN[object][n === 1 ? 0 : 1]}`
+const NOUN = { company: ['company', 'companies'], person: ['person', 'people'], deal: ['deal', 'deals'], lead: ['lead', 'leads'], event: ['event', 'events'] }
+export const nounOf = (object, n) => `${n} ${(NOUN[object] || [OBJECTS[object]?.one?.toLowerCase() || 'record', OBJECTS[object]?.label?.toLowerCase() || 'records'])[n === 1 ? 0 : 1]}`
 
 /* A small popover under its trigger. Escape or a click outside closes it. */
 function Pop({ label, icon, children, className = '', count }) {
@@ -56,9 +56,7 @@ export function ViewTabs({ views, vid, dirty, onPick, onSave, onSaveAs, onRename
   const cur = views.find(v => v.id === vid)
   return (
     <div className="record-view-bar row gap8">
-      <div className="tabs record-view-tabs" role="tablist" aria-label="Views">
-        {views.map(v => <button key={v.id} role="tab" aria-selected={v.id === vid} className={'tab record-view-tab' + (v.id === vid ? ' on' : '')} onClick={() => onPick(v.id)}>{v.name}</button>)}
-      </div>
+      <Tabs variant="pill" className="record-view-tabs" label="Views" value={vid} onChange={onPick} tabs={views.map(v => ({ id: v.id, label: v.name }))} tabClass="record-view-tab" />
       {/* Star pins the view under Favorites in the sidebar (25 Oct 2026, after Clarify's starred lists). */}
       {onPin && <button className="icon-button record-view-inline-button" aria-pressed={!!pinned} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${cur?.name || 'view'} ${pinned ? 'from' : 'to'} the sidebar`} title={pinned ? 'Unpin from sidebar' : 'Pin to sidebar'} onClick={onPin}><Icon name="star" fill={!!pinned} /></button>}
       {dirty && <button className="btn ghost lg" onClick={vid === 'all' ? onSaveAs : onSave}>Save view</button>}
@@ -69,12 +67,14 @@ export function ViewTabs({ views, vid, dirty, onPick, onSave, onSaveAs, onRename
         { label: 'Export CSV', icon: 'upload', sub: 'Every row shown', onClick: onExport },
         ...(vid !== 'all' ? ['-', { label: 'Delete view', icon: 'trash', danger: true, onClick: onDelete }] : []),
       ]} trigger={({ open, toggle }) => <button className="icon-button record-view-inline-button" aria-label={`View options for ${cur?.name || 'view'}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="dotsH" /></button>} />
-      <span className="grow" />
-      <div className="seg record-view-segment" role="group" aria-label="Layout">
-        <button className={layout === 'table' ? 'on' : ''} aria-pressed={layout === 'table'} onClick={() => onLayout('table')}><Icon name="column" />Table</button>
-        <button className={layout === 'board' ? 'on' : ''} aria-pressed={layout === 'board'} onClick={() => onLayout('board')}><Icon name="pipeline" />Board</button>
-      </div>
     </div>
+  )
+}
+/* Table or Board (8 Nov 2026, declutter; audit open item 7): on the Filter row, not the views row. The views row kept wrapping it onto
+   its own line, so the list header grew to 4 rows at about 1024px. */
+function LayoutSwitch({ layout, onLayout }) {
+  return (
+    <Segmented mode="pressed" className="record-view-segment" label="Layout" value={layout} onChange={onLayout} opts={[{ id: 'table', label: 'Table', icon: 'column' }, { id: 'board', label: 'Board', icon: 'pipeline' }, { id: 'form', label: 'Form', icon: 'form' }]} />
   )
 }
 
@@ -92,11 +92,12 @@ export function NameModal({ title, initial = '', action, onDone, onClose }) {
 const labelOf = (fields, key) => fields.find(f => f.key === key)?.label || key
 function FilterForm({ fields, onAdd, close }) {
   const [key, setKey] = useState(fields[1]?.key || fields[0].key)
-  const f = fields.find(x => x.key === key), ops = opsOf(f)
+  const formOps = x => opsOf(x).filter(o => !o.sheet)
+  const f = fields.find(x => x.key === key), ops = formOps(f)
   const [op, setOp] = useState(ops[0].id)
   const [value, setValue] = useState(null)
   const cur = ops.find(o => o.id === op) || ops[0]
-  const pickField = k => { setKey(k); const nf = fields.find(x => x.key === k); setOp(opsOf(nf)[0].id); setValue(null) }
+  const pickField = k => { setKey(k); const nf = fields.find(x => x.key === k); setOp(formOps(nf)[0].id); setValue(null) }
   const ok = !cur.value || (value != null && value !== '')
   return (
     <div className="record-view-form">
@@ -104,22 +105,75 @@ function FilterForm({ fields, onAdd, close }) {
       <Select className="input select record-view-input" aria-label="Condition" value={cur.id} onChange={e => setOp(e.target.value)}>{ops.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</Select>
       {cur.value && (cur.unit ? <label className="record-view-unit"><input className="input record-view-input" inputMode="numeric" aria-label="Days" value={value ?? ''} onChange={e => setValue(e.target.value.replace(/\D/g, ''))} />{cur.unit}</label>
         : <ValueInput f={f} value={value} onChange={setValue} label="Value" />)}
-      <div className="row gap8"><span className="grow" /><button className="btn primary lg" disabled={!ok} onClick={() => { onAdd({ id: newId('f'), key, op: cur.id, value: cur.unit ? Number(value) : value }); close() }}>Add filter</button></div>
+      <div className="row gap8"><span className="grow" /><button className="btn primary lg" disabled={!ok} onClick={() => { onAdd({ id: newId('f'), key, op: cur.id, value: cur.unit ? Number(value) : value }); setValue(null); close?.() }}>Add filter</button></div>
     </div>
   )
 }
 function chipText(fields, c) {
   const f = fields.find(x => x.key === c.key); if (!f) return c.key
   const op = opsOf(f).find(o => o.id === c.op)
-  return `${f.label} ${op?.label || c.op}${op?.value ? ' ' + (op.unit ? `${c.value} ${op.unit}` : display(f, c.value)) : ''}`
+  const val = Array.isArray(c.value) ? c.value.map(x => display(f, x) || 'Empty').join(', ') : display(f, c.value)
+  return `${f.label} ${op?.label || c.op}${op?.value ? ' ' + (op.unit ? `${c.value} ${op.unit}` : val) : ''}`
 }
-export function ViewControls({ fields, view, setView, layout, groupFields }) {
+/* Filter sheet (8 Nov 2026, UX from AutoSend's "Filter by"; Raya's own components and colours). Each pick-1 field with a short list
+   (Stage, Health, Owner) is a group of checkboxes under a section label; a deal matches if it has any ticked value. Any other condition
+   goes in the last group. Nothing changes until Apply; Cancel or Escape leaves the view as it was. */
+const SHEET_MAX = 12
+function FilterSheet({ fields, filters, onApply, onClose }) {
+  const picks = fields.filter(f => (f.type === 'select' || f.type === 'owner') && optionsOf(f).length <= SHEET_MAX)
+  const [ticked, setTicked] = useState(() => Object.fromEntries(picks.map(f => [f.key, new Set(filters.find(c => c.key === f.key && c.op === 'in')?.value || [])])))
+  const [others, setOthers] = useState(() => filters.filter(c => !(c.op === 'in' && picks.some(f => f.key === c.key))))
+  const flip = (k, v) => setTicked(t => { const n = new Set(t[k]); n.has(v) ? n.delete(v) : n.add(v); return { ...t, [k]: n } })
+  const apply = () => { onApply([...others, ...picks.filter(f => ticked[f.key].size).map(f => ({ id: newId('f'), key: f.key, op: 'in', value: [...ticked[f.key]] }))]); onClose() }
+  return (
+    <Modal title="Filter by" onClose={onClose} size="medium" foot={<div className="filter-sheet-foot"><button className="btn lg" onClick={onClose}>Cancel</button><button className="btn primary lg" onClick={apply}>Apply filters</button></div>}>
+      {picks.map(f => <section key={f.key} className="filter-sheet-group" aria-labelledby={'fs-' + f.key}>
+        <SectionLabel id={'fs-' + f.key} as="h4" title={f.label} count={ticked[f.key].size || null} />
+        <div className="filter-sheet-grid">{optionsOf(f).map(o => <label key={o.value} className="filter-sheet-option"><input type="checkbox" checked={ticked[f.key].has(o.value)} onChange={() => flip(f.key, o.value)} /><FieldValue f={f} v={o.value} /></label>)}</div>
+      </section>)}
+      <section className="filter-sheet-group" aria-labelledby="fs-more">
+        <SectionLabel id="fs-more" as="h4" title="Other conditions" count={others.length || null} />
+        {others.length > 0 && <div className="record-view-chips">{others.map(c => <span key={c.id} className="record-view-chip"><Icon name="filter" />{chipText(fields, c)}<button className="record-view-remove" aria-label={`Remove filter ${chipText(fields, c)}`} onClick={() => setOthers(o => o.filter(x => x.id !== c.id))}><Icon name="x" /></button></span>)}</div>}
+        <FilterForm fields={fields} onAdd={c => setOthers(o => [...o, c])} />
+      </section>
+    </Modal>
+  )
+}
+/* Columns (8 Nov 2026, Frappe CRM parity): tick to show, arrows to move. The view's columns change at once and Save view keeps them,
+   like a filter. The name column is always first. Reset goes back to every column in its default order. */
+function ColumnPicker({ fields, columns, onChange }) {
+  const rest = fields.filter(f => !f.primary), prim = fields.find(f => f.primary)
+  const shown = columnsOf(fields, columns).filter(f => !f.primary).map(f => f.key)
+  const hidden = rest.filter(f => !shown.includes(f.key)).map(f => f.key)
+  const list = [...shown, ...hidden].map(k => rest.find(f => f.key === k))
+  const flip = k => onChange(shown.includes(k) ? shown.filter(x => x !== k) : [...shown, k])
+  const move = (k, d) => { const i = shown.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= shown.length) return; const n = [...shown]; [n[i], n[j]] = [n[j], n[i]]; onChange(n) }
+  return (
+    <div className="column-picker">
+      <ul className="column-picker-list" aria-label="Columns">
+        {prim && <li className="column-picker-row"><label><input type="checkbox" checked disabled />{prim.label}</label><span className="crm-meta">Always first</span></li>}
+        {list.map(f => { const on = shown.includes(f.key), i = shown.indexOf(f.key); return (
+          <li key={f.key} className="column-picker-row">
+            <label><input type="checkbox" checked={on} onChange={() => flip(f.key)} />{f.label}</label>
+            {on && <span className="column-picker-move">
+              <button className="icon-button sm" aria-label={`Move ${f.label} earlier`} disabled={i === 0} onClick={() => move(f.key, -1)}><Icon name="up" /></button>
+              <button className="icon-button sm" aria-label={`Move ${f.label} later`} disabled={i === shown.length - 1} onClick={() => move(f.key, 1)}><Icon name="down" /></button>
+            </span>}
+          </li>) })}
+      </ul>
+      <div className="row gap8"><span className="crm-meta grow">{shown.length + 1} of {rest.length + 1} shown</span><button className="btn lg" disabled={!Array.isArray(columns)} onClick={() => onChange(null)}>Reset</button></div>
+    </div>
+  )
+}
+export function ViewControls({ fields, view, setView, layout, groupFields, onLayout, columns }) {
   const filters = view.filters || [], sorts = view.sorts || []
   const set = patch => setView({ ...view, ...patch })
   const [sk, setSk] = useState(fields[0].key)
+  const [sheet, setSheet] = useState(false)
   return (
     <div className="record-view-control row gap8">
-      <Pop label="Filter" icon="filter" count={filters.length}>{close => <FilterForm fields={fields} onAdd={c => set({ filters: [...filters, c] })} close={close} />}</Pop>
+      <button className={'btn lg' + (filters.length ? ' record-view-on' : '')} aria-haspopup="dialog" aria-expanded={sheet} onClick={() => setSheet(true)}><Icon name="filter" />Filter{filters.length ? <span className="record-view-number">{filters.length}</span> : null}</button>
+      {sheet && <FilterSheet fields={fields} filters={filters} onApply={f => set({ filters: f })} onClose={() => setSheet(false)} />}
       <Pop label="Sort" icon="up" count={sorts.length}>{close => (
         <div className="record-view-form">
           <Select className="input select record-view-input" aria-label="Sort by" value={sk} onChange={e => setSk(e.target.value)}>{fields.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</Select>
@@ -127,6 +181,7 @@ export function ViewControls({ fields, view, setView, layout, groupFields }) {
             <button className="btn lg" onClick={() => { set({ sorts: [...sorts.filter(s => s.key !== sk), { key: sk, dir: 'desc' }] }); close() }}>Descending</button>
             <button className="btn primary lg" onClick={() => { set({ sorts: [...sorts.filter(s => s.key !== sk), { key: sk, dir: 'asc' }] }); close() }}>Ascending</button></div>
         </div>)}</Pop>
+      {layout === 'table' && columns && <Pop label="Columns" icon="column" count={Array.isArray(view.columns) ? columnsOf(columns, view.columns).length : 0}>{() => <ColumnPicker fields={columns} columns={view.columns} onChange={c => set({ columns: c })} />}</Pop>}
       {layout === 'table' && <Select className="record-view-group" prefix="Group" aria-label="Group by" value={view.groupBy || ''} onChange={e => set({ groupBy: e.target.value || null })}>
         <option value="">None</option>{groupFields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
       </Select>}
@@ -138,6 +193,7 @@ export function ViewControls({ fields, view, setView, layout, groupFields }) {
           </span>))}
         {sorts.map(s => <span key={s.key} className="record-view-chip"><Icon name={s.dir === 'asc' ? 'up' : 'down'} />{labelOf(fields, s.key)}<button className="record-view-remove" aria-label={`Remove sort by ${labelOf(fields, s.key)}`} onClick={() => set({ sorts: sorts.filter(x => x.key !== s.key) })}><Icon name="x" /></button></span>)}
       </div>
+      {onLayout && <><span className="grow" /><LayoutSwitch layout={layout} onLayout={onLayout} /></>}
     </div>
   )
 }
@@ -215,18 +271,56 @@ export function MergeModal({ object, fields, a, b, onApply, onClose }) {
 
 /* New record: the object's fields. Deals start at the first stage. */
 export function NewRecordModal({ object, onCreated, onClose }) {
+  const { dispatch } = useStore()
   const meta = OBJECTS[object]
   const [vals, setVals] = useState(object === 'deal' ? { StageName: STAGES[0] } : {})
   const prim = primaryOf(object), ok = String(vals[prim.key] || '').trim().length > 0
   const create = () => {
     const row = { Id: newId(object), raya: {}, ...(object === 'deal' ? { IsClosed: false, activity: [], roles: [], risks: [] } : {}) }
     Object.entries(vals).forEach(([k, v]) => { if (v == null || v === '') return; const [h, t] = k.split('.'); if (t) row[h] = { ...(row[h] || {}), [t]: v }; else row[h] = v })
-    addRecord(object, row); onCreated(row); onClose()
+    createRecord(dispatch, object, row); onCreated(row); onClose()
   }
   return (
     <Modal title={`New ${meta.one.toLowerCase()}`} onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn lg" onClick={onClose}>Cancel</button><button className="btn primary lg" disabled={!ok} onClick={create}>Create</button></>}>
       <div className="record-view-form">{meta.fields.map(f => <label key={f.key} className="record-view-field"><span>{f.label}{f.primary ? ' (required)' : ''}</span><ValueInput f={f} value={vals[f.key]} onChange={v => setVals(x => ({ ...x, [f.key]: v }))} /></label>)}</div>
     </Modal>
+  )
+}
+
+/* ---------- Form: a view that adds records (9 Nov 2026, after Airtable form views). ----------
+   It is a view like Table and Board: its fields are view.formFields (JSON, saved with the view), else every field a person can type.
+   Formula and computed fields are never on a form. Submit creates the record the same way New does (createRecord), so it shows in the
+   list, the board and search at once. Required: the record's name. onFields(keys) saves the field list on the view. */
+export function FormView({ object, view, onFields, onCreated }) {
+  const { dispatch } = useStore()
+  const meta = OBJECTS[object], prim = primaryOf(object)
+  const typable = fieldsAllOf(object).filter(f => f.type !== 'formula' && !f.ro && !f.render)
+  const keys = Array.isArray(view.formFields) && view.formFields.length ? view.formFields : typable.map(f => f.key)
+  const shown = typable.filter(f => f.primary || keys.includes(f.key))
+  const blank = () => object === 'deal' ? { StageName: STAGES[0] } : {}
+  const [vals, setVals] = useState(blank), [editing, setEditing] = useState(false)
+  const ok = String(vals[prim.key] || '').trim().length > 0
+  const submit = e => {
+    e.preventDefault(); if (!ok) return
+    const row = { Id: newId(object), raya: {}, ...(object === 'deal' ? { IsClosed: false, activity: [], roles: [], risks: [] } : {}) }
+    Object.entries(vals).forEach(([k, v]) => { if (v == null || v === '') return; const [h, t] = k.split('.'); if (t) row[h] = { ...(row[h] || {}), [t]: v }; else row[h] = v })
+    createRecord(dispatch, object, row); onCreated(row); setVals(blank())
+  }
+  const toggle = k => onFields(keys.includes(k) ? keys.filter(x => x !== k) : typable.filter(f => [...keys, k].includes(f.key)).map(f => f.key))
+  return (
+    <div className="form-view">
+      <form className="form-view-card" onSubmit={submit} aria-label={`New ${meta.one.toLowerCase()} form`}>
+        <div className="form-view-head"><h2>New {meta.one.toLowerCase()}</h2><p className="muted">Each answer adds 1 {meta.one.toLowerCase()} to {meta.label}. Fields marked required must be filled.</p></div>
+        {shown.map(f => <label key={f.key} className="record-view-field"><span>{f.label}{f.primary ? ' (required)' : ''}</span>
+          <ValueInput f={f} value={vals[f.key]} onChange={v => setVals(x => ({ ...x, [f.key]: v }))} /></label>)}
+        <div className="form-view-foot"><button className="btn primary lg" disabled={!ok}>Submit</button></div>
+      </form>
+      <aside className="form-view-fields" aria-label="Fields on this form">
+        <div className="row gap8"><b className="grow">Fields on the form</b><button className="link-button" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button></div>
+        {editing ? <ul className="form-view-list">{typable.map(f => <li key={f.key}><label className="row gap8"><input type="checkbox" checked={f.primary || keys.includes(f.key)} disabled={f.primary} onChange={() => toggle(f.key)} />{f.label}{f.primary && <small className="muted">required</small>}</label></li>)}</ul>
+          : <p className="muted small">{shown.length} of {typable.length} fields. Formulas are worked out, so they are never asked.</p>}
+      </aside>
+    </div>
   )
 }
 
@@ -263,13 +357,11 @@ export function Board({ object, rows, field, onMove, onOpen }) {
 const RECORD_TABS = [['overview', 'Overview'], ['emails', 'Emails'], ['meetings', 'Meetings'], ['notes', 'Notes'], ['tasks', 'Tasks'], ['files', 'Files']]
 // extra: [[id, label, count]] inserted after Overview (the deal page passes Qualification, 22 Oct 2026).
 export function RecordTabs({ object, row, tab, onTab, extra = [] }) {
-  const s = useLocal()
-  const n = { emails: emailsOf(object, row).length, meetings: meetingsOf(object, row).length, notes: notesOf(object, row, s).length, tasks: tasksOf(object, row, s).filter(t => !t.done).length, files: filesOf(object, row, s).length, ...Object.fromEntries(extra.map(([id, , c]) => [id, c])) }
+  const s = useLocal(), { state } = useStore()
+  const n = { emails: emailsOf(object, row).length, meetings: meetingsOf(object, row).length, notes: notesOf(object, row, s).length, tasks: allTasks(state, object, row, s).filter(t => !t.done).length, files: filesOf(object, row, s).length, ...Object.fromEntries(extra.map(([id, , c]) => [id, c])) }
   const tabs = [RECORD_TABS[0], ...extra.map(([id, label]) => [id, label]), ...RECORD_TABS.slice(1)]
   return (
-    <div className="tabs record-page-tabs" role="tablist" aria-label="Record sections">
-      {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={'tab record-view-tab' + (tab === id ? ' on' : '')} onClick={() => onTab(id)}>{label}{n[id] ? <span className="tab-number">{n[id]}</span> : null}</button>)}
-    </div>
+    <Tabs variant="line" className="record-page-tabs" label="Record sections" value={tab} onChange={onTab} tabs={tabs.map(([id, label]) => ({ id, label, count: n[id] || 0 }))} />
   )
 }
 export function EmailsTab({ object, row, open }) {
@@ -295,7 +387,7 @@ export function MeetingsTab({ object, row }) {
   return <ul className="crm-list">{list.map(m => <li key={m.id}><button className="crm-row" onClick={() => go('/meetings/' + m.id)}><Icon name="meet" /><span className="grow truncate">{m.title}</span><span className="crm-meta">{fmtDate(m.at.slice(0, 10))}, {fmtClock(m.at)}</span><Icon name="right" /></button></li>)}</ul>
 }
 export function NotesTab({ object, row }) {
-  const s = useLocal(), { notify } = useStore()
+  const s = useLocal(), { state, notify } = useStore()
   const [text, setText] = useState('')
   const m = /@(\w*)$/.exec(text), people = m ? USERS.filter(u => u.Name.toLowerCase().startsWith(m[1].toLowerCase())) : []
   const save = () => { addNote(row.Id, { id: newId('n'), by: 'You', at: new Date().toISOString(), text: text.trim() }); setText(''); notify('Note added.') }
@@ -305,27 +397,55 @@ export function NotesTab({ object, row }) {
       <textarea id="record-view-note" className="input record-view-textarea" rows={3} value={text} onChange={e => setText(e.target.value)} placeholder="Write a note. Type @ to mention a teammate." />
       {people.length > 0 && <ul className="record-view-mention" role="listbox" aria-label="Mention a teammate">{people.map(u => <li key={u.Id}><button role="option" aria-selected="false" onClick={() => setText(t => t.replace(/@\w*$/, '@' + u.Name + ' '))}><i className="crm-field-avatar" aria-hidden="true">{u.Name[0]}</i>{u.Name}</button></li>)}</ul>}
       <div className="row gap8"><span className="grow" /><button className="btn primary lg" disabled={!text.trim()} onClick={save}>Add note</button></div>
-      <ul className="record-view-notelist">{notesOf(object, row, s).map(n => <li key={n.id}><div className="row gap8"><b>{n.by}</b><span className="crm-meta">{rel(n.at)}</span></div><p>{n.text}</p></li>)}</ul>
+      <ul className="record-view-notelist">{notesOf(object, row, s).map(n => <li key={n.id}><div className="row gap8"><b>{n.by}</b><span className="crm-meta">{rel(n.at)}</span>{n.on && <span className="crm-meta">on {titleOf(state, 'company', n.on)}</span>}</div><p>{n.text}</p></li>)}</ul>
     </div>
   )
 }
+/* Every task on a record (8 Nov 2026): the CRM's open and closed tasks from its deals' activity (a company: all its deals; a person: their
+   company's deals) plus tasks added here. Ticking a CRM task done is kept locally, like a Raya one. */
+function allTasks(state, object, row, s) {
+  const company = object === 'company' ? row.Id : object === 'person' ? row.AccountId : null
+  const deals = object === 'deal' ? [row] : company ? (state.opps || []).filter(o => o.AccountId === company) : []
+  const crm = deals.flatMap(d => (d.activity || []).filter(x => x.TaskSubtype === 'Task' && x.Subject).map(x => ({ id: x.Id, title: x.Subject, due: x.ActivityDate || null,
+    owner: x.OwnerId || d.OwnerId, done: !!x.IsClosed || s.done.includes(x.Id), deal: object === 'deal' ? null : d.Name })))
+  const mine = tasksOf(object, row, s)
+  return [...crm, ...mine.filter(t => !crm.some(c => c.id === t.id))]
+}
+/* Tasks (8 Nov 2026, Mothi: "even more simple and scalable"). 1 line to add: type, Enter. Due and owner are 2 chips in that line with
+   quick picks, so nobody types a date. Open tasks sort by due date, overdue first; done ones fold under Done. */
+const dueIn = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d.toISOString()) }
+const DUE_PICKS = [['Today', 0], ['Tomorrow', 1], ['In 3 days', 3], ['Next week', 7], ['In 2 weeks', 14]]
+const dueText = (d, today) => !d ? null : d < today ? 'Overdue · ' + fmtDate(d).replace(/ \d{4}$/, '') : d === today ? 'Today' : d === dueIn(1) ? 'Tomorrow' : fmtDate(d).replace(/ \d{4}$/, '')
+const userName = id => USERS.find(u => u.Id === id)?.Name || 'Unassigned'
 export function TasksTab({ object, row }) {
-  const s = useLocal(), { notify } = useStore()
-  const [title, setTitle] = useState(''), [due, setDue] = useState(''), [owner, setOwner] = useState(row.OwnerId || USERS[0].Id)
-  const list = tasksOf(object, row, s)
-  const add = () => { addTask(row.Id, { id: newId('t'), title: title.trim(), due: due || null, owner }); setTitle(''); setDue(''); notify('Task added.') }
+  const s = useLocal(), { state, notify } = useStore()
+  const [title, setTitle] = useState(''), [due, setDue] = useState(null), [owner, setOwner] = useState(row.OwnerId || USERS[0].Id)
+  const [showDone, setShowDone] = useState(false)
+  const today = dueIn(0)
+  const all = allTasks(state, object, row, s)
+  const open = all.filter(t => !t.done).sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : 1), done = all.filter(t => t.done)
+  const add = () => { if (!title.trim()) return; addTask(row.Id, { id: newId('t'), title: title.trim(), due, owner }); setTitle(''); setDue(null); notify('Task added.') }
+  const dueChip = <Menu width={200} items={[...DUE_PICKS.map(([l, n]) => ({ label: l, meta: fmtDate(dueIn(n)).replace(/ \d{4}$/, ''), check: due === dueIn(n), onClick: () => setDue(dueIn(n)) })), '-', { label: 'No due date', check: !due, onClick: () => setDue(null) }]}
+    trigger={({ open: on, toggle }) => <button className={'task-chip' + (due ? ' set' : '')} aria-haspopup="menu" aria-expanded={on} aria-label={'Due: ' + (dueText(due, today) || 'none')} onClick={toggle}><Icon name="calendar" />{dueText(due, today) || 'Due'}</button>} />
+  const ownerChip = <Menu width={200} align="right" items={USERS.map(u => ({ label: u.Name, check: owner === u.Id, onClick: () => setOwner(u.Id) }))}
+    trigger={({ open: on, toggle }) => <button className="task-chip set" aria-haspopup="menu" aria-expanded={on} aria-label={'Owner: ' + userName(owner)} onClick={toggle}><i className="task-avatar" aria-hidden="true">{userName(owner)[0]}</i>{userName(owner).split(' ')[0]}</button>} />
+  const item = t => <li key={t.id} className={'task-row' + (t.done ? ' done' : '')}>
+    <label className="task-title"><input type="checkbox" checked={t.done} onChange={() => toggleDone(t.id)} aria-label={(t.done ? 'Reopen: ' : 'Done: ') + t.title} /><span>{t.title}</span>{t.deal && <small className="task-deal">{t.deal}</small>}</label>
+    {t.due && <span className={'task-due' + (!t.done && t.due < today ? ' late' : '')}>{dueText(t.due, today)}</span>}
+    <i className="task-avatar" title={userName(t.owner)} aria-label={'Owner: ' + userName(t.owner)}>{userName(t.owner)[0]}</i>
+  </li>
   return (
     <div className="record-view-tasks">
-      <div className="record-view-taskform">
-        <input className="input record-view-input grow" aria-label="Task" placeholder="Add a task" value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && title.trim()) add() }} />
-        <input className="input record-view-input" type="date" aria-label="Due date" value={due} onChange={e => setDue(e.target.value)} />
-        <Select className="input select record-view-input" aria-label="Owner" value={owner} onChange={e => setOwner(e.target.value)}>{USERS.map(u => <option key={u.Id} value={u.Id}>{u.Name}</option>)}</Select>
-        <button className="btn primary lg" disabled={!title.trim()} onClick={add}>Add</button>
+      <div className="task-add">
+        <Icon name="plus" />
+        <input aria-label="Add a task" placeholder="Add a task, then press Enter" value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add() }} />
+        {dueChip}{ownerChip}
       </div>
-      {!list.length ? <p className="crm-none">No tasks yet.</p> : <ul className="record-view-tasklist">{list.map(t => <li key={t.id} className={t.done ? 'done' : ''}>
-        <label className="grow"><input type="checkbox" checked={t.done} onChange={() => toggleDone(t.id)} /><span>{t.title}</span></label>
-        <span className="crm-meta">{t.due ? 'Due ' + fmtDate(t.due) : 'No due date'}</span><span className="crm-field-owner crm-meta"><i className="crm-field-avatar" aria-hidden="true">{(USERS.find(u => u.Id === t.owner)?.Name || '?')[0]}</i>{USERS.find(u => u.Id === t.owner)?.Name}</span>
-      </li>)}</ul>}
+      {!all.length ? <p className="crm-none">No tasks yet. Add the next step above.</p> : <>
+        {open.length > 0 ? <ul className="task-list" aria-label="Open tasks">{open.map(item)}</ul> : <p className="crm-none">All done.</p>}
+        {done.length > 0 && <button className="task-done-toggle" aria-expanded={showDone} onClick={() => setShowDone(v => !v)}><Icon name={showDone ? 'chevUp' : 'chev'} />Done · {done.length}</button>}
+        {showDone && done.length > 0 && <ul className="task-list" aria-label="Done tasks">{done.map(item)}</ul>}
+      </>}
     </div>
   )
 }
@@ -358,7 +478,7 @@ export function HistoryButton({ object, row, f, onRestore, autoOpen }) {
     return () => { document.removeEventListener('mousedown', off); window.removeEventListener('keydown', k) }
   }, [open])
   const live = historyOf(state, object, row.Id).filter(h => h.field === f.key && h.from != null && h.from !== '')
-    .map(h => ({ id: h.id, value: h.from, by: h.by === 'raya' ? 'Raya, approved by you' : 'You', at: h.at, quote: h.source?.quote, source: h.source ? sourceLine(h.source) : 'Edited in Raya' }))
+    .map(h => ({ id: h.id, value: h.from, by: h.edited ? 'You, editing Raya\'s suggestion' : h.source?.kind === 'undo' ? 'You, undoing Raya\'s change' : h.by === 'raya' ? 'Raya, approved by ' + (h.approvedBy && h.approvedBy !== state.user?.Id ? userName(h.approvedBy) : 'you') : 'You', at: h.at, quote: h.source?.quote, source: h.source ? sourceLine(h.source) : 'Edited in Raya' }))
   const seeded = olderValues(object, row).filter(x => x.field === f.key).map((x, i) => ({ id: 'old' + i, ...x }))
   const list = [...live, ...seeded].filter(x => x.value !== getPath(row, f.key))
   return (
@@ -400,7 +520,7 @@ export function RenewalBlock({ object, row, renewal }) {
       {renewal.reasons.length > 0 ? <ul className="record-view-reasons">{renewal.reasons.map((x, i) => <li key={i}>
         <Icon name={x.tone === 'good' ? 'check' : 'warn'} className={x.tone === 'good' ? 'record-view-good' : 'record-view-warn'} /><span className="grow">{x.text}</span>
         <button className="link-button record-view-src" onClick={() => go(x.link.kind === 'meeting' ? '/meetings/' + x.link.id : recordPath(object, row.Id) + '?tab=emails&thread=' + x.link.id)}><Icon name={x.link.kind === 'meeting' ? 'meet' : 'mail'} />{x.link.label}</button>
-      </li>)}</ul> : <p className="crm-none">I score health once I have read emails and meetings for this account.</p>}
+      </li>)}</ul> : <p className="crm-none">I score health once I have read emails and meetings for this company.</p>}
     </section>
   )
 }
@@ -442,18 +562,21 @@ export function ProvMark({ p, kind = p?.kind, object, row, label, onHistory }) {
       <button ref={btn} type="button" className={'provenance-mark ' + kind} aria-label={`${label ? label + ': ' : ''}${title}. Details`} title={TIP[kind]} aria-expanded={!!pos} aria-haspopup="dialog"
         onClick={toggle} onKeyDown={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}><Icon name={icon} /></button>
       {pos && createPortal(
-        <div ref={box} className="provenance-popover" role="dialog" aria-label={`${title}${label ? ', ' + label : ''}`} style={pos}>
-          <div className="meeting-prep-heading"><Icon name={icon} /><b>{title}</b>{label && <span className="crm-meta truncate">{label}</span>}</div>
-          {p.quote && <blockquote className="suggestion-quote">{p.quote}</blockquote>}
-          {p.source && kind !== 'import' && <div className="crm-meta meeting-prep-src">{p.source.kind === 'note' ? `Note from ${p.source.from}${p.source.at ? ' · ' + rel(p.source.at) : ''}` : sourceLine(p.source)}</div>}
+        <div ref={cssVars(pos, box)} className="provenance-popover" role="dialog" aria-label={`${title}${label ? ', ' + label : ''}`}>
+          {/* 9 Nov 2026: 1 quote block, the source as its caption (it was a 24px meeting chip, so 2 lines spilled out of it). */}
+          <div className="provenance-head"><Icon name={icon} /><b className="grow">{title}</b>{label && <span className="provenance-field truncate">{label}</span>}</div>
+          {(p.quote || (p.source && kind !== 'import')) && <figure className="provenance-quote">
+            {p.quote && <blockquote>{p.quote}</blockquote>}
+            {p.source && kind !== 'import' && <figcaption>{p.source.kind === 'note' ? `Note from ${p.source.from}${p.source.at ? ' · ' + rel(p.source.at) : ''}` : sourceLine(p.source)}</figcaption>}
+          </figure>}
           {kind === 'you' && <p className="provenance-why">You set this{p.at ? ' on ' + day(p.at) : ''}. Raya can suggest, never overwrite.</p>}
           {kind === 'import' && <p className="provenance-why">Imported from {p.source || 'a file'}{p.at ? ' on ' + day(p.at) : ''}. Raya can suggest changes. You approve each one.</p>}
           {p.why && <p className="provenance-why">{p.why}</p>}
           {kind === 'raya' && <p className="provenance-ok"><Icon name="check" />Approved by you{p.at ? ', ' + day(p.at) : ''}{p.edited ? ', after your edit' : ''}</p>}
           {kind === 'answer' && <p className="provenance-ok"><Icon name="info" />Read only. This column never changes a field.</p>}
           <div className="provenance-links">
-            {onHistory && <button type="button" className="btn ghost" onClick={() => { setPos(null); onHistory() }}><Icon name="history" />History</button>}
-            {ref && <button type="button" className="btn ghost" onClick={() => open(ref)}><Icon name="link" />Open source</button>}
+            {onHistory && <button type="button" className="btn sm" onClick={() => { setPos(null); onHistory() }}><Icon name="history" />History</button>}
+            {ref && <button type="button" className="btn sm" onClick={() => open(ref)}><Icon name="link" />Open source</button>}
           </div>
         </div>, document.body)}
     </>
@@ -481,7 +604,7 @@ export function AiColumnModal({ object, rows, onAdd, onClose }) {
       <div className="record-view-form">
         <label className="record-view-field"><span>Question</span><input className="input" autoFocus value={q} placeholder="Uses Salesforce today?" onChange={e => change(setQ)(e.target.value)} /></label>
         <div className="record-view-field"><span id="ai-type">Answer type</span>
-          <div className="seg ai-column-segment" role="group" aria-labelledby="ai-type">{AI_TYPES.map(([id, l]) => <button key={id} type="button" className={type === id ? 'on' : ''} aria-pressed={type === id} onClick={() => change(setType)(id)}>{l}</button>)}</div></div>
+          <Segmented mode="pressed" className="ai-column-segment" labelledBy="ai-type" value={type} onChange={id => change(setType)(id)} opts={AI_TYPES.map(([id, l]) => ({ id, label: l }))} /></div>
         {type === 'pick' && <label className="record-view-field"><span>Options, separated by commas</span><input className="input" value={opts} placeholder="HubSpot, Salesforce, Pipedrive" onChange={e => change(setOpts)(e.target.value)} /></label>}
         <p className="ai-column-cost"><Icon name="wallet" />About {cost.per} credit a row, {cost.rows} {cost.rows === 1 ? 'row' : 'rows'}: {cost.total} {cost.total === 1 ? 'credit' : 'credits'}</p>
         <p className="crm-meta ai-column-note">Raya answers from each record's emails, meetings and notes. No evidence means Unknown. It never changes a field.</p>

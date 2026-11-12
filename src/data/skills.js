@@ -17,7 +17,7 @@ const A = SEED_IDS.account
 export const GROUPS = [
   { id: 'deals', label: 'Deals' },
   { id: 'meetings', label: 'Meetings' },
-  { id: 'accounts', label: 'Accounts and renewals' },
+  { id: 'accounts', label: 'Companies and renewals' },
   { id: 'writing', label: 'Writing' },
   // Prospecting and events (22 Oct 2026): from a design partner call (an observability vendor whose only working channel is events).
   { id: 'prospecting', label: 'Prospecting and events' },
@@ -74,14 +74,14 @@ const BUILT_IN = [
   S('follow-up', 'Follow-up email', 'meetings', 'A short follow-up that answers what the buyer asked.', {
     when: 'When a buyer question is waiting.', reads: ['emails', 'meetings', 'knowledge'], output: 'email', credits: 2, on: ['deal', 'company'],
     knowledge: ['Acme security pack.pdf', 'Raya product overview'] }),
-  S('account-health', 'Account health score', 'accounts', 'A score out of 100 with 3 reasons and a renewal note.', {
+  S('account-health', 'Company health score', 'accounts', 'A score out of 100 with 3 reasons and a renewal note.', {
     when: 'Monthly, and 120 days before a renewal.', reads: ['companies', 'deals', 'emails', 'meetings'], output: 'fields', credits: 4, on: ['company'], suggests: true,
     files: [{ name: 'health-rubric.md', size: '2 KB' }],
-    steps: ['Read 90 days of email and meetings with the account.', 'Score usage, sentiment and stakeholder coverage with health-rubric.md.', 'Give 3 reasons, each with a source.', 'Write a renewal note. Suggest a Health value for Approvals.'],
+    steps: ['Read 90 days of email and meetings with the company.', 'Score usage, sentiment and stakeholder coverage with health-rubric.md.', 'Give 3 reasons, each with a source.', 'Write a renewal note. Suggest a Health value for Approvals.'],
     out: 'A score, 3 reasons with sources, a renewal note and 1 field suggestion.' }),
   S('renewal-risk', 'Renewal risk', 'accounts', 'Every renewal in the next 120 days, ranked by risk.', {
     when: 'At the start of each month.', reads: ['companies', 'deals', 'emails'], output: 'table', credits: 6, on: ['company'], who: 'Admins' }),
-  S('stakeholder-map', 'Stakeholder map', 'accounts', 'Who matters on the account and how each person leans.', {
+  S('stakeholder-map', 'Stakeholder map', 'accounts', 'Who matters on the company and how each person leans.', {
     when: 'Before a multi-threading push.', reads: ['people', 'emails', 'meetings'], output: 'table', credits: 3, on: ['company', 'deal'], suggests: true }),
   S('expansion', 'Expansion finder', 'accounts', 'Teams and seats a customer mentioned but has not bought.', {
     when: 'Before a QBR.', reads: ['companies', 'emails', 'meetings'], output: 'table', credits: 4, on: ['company'] }),
@@ -93,7 +93,7 @@ const BUILT_IN = [
     steps: ['Read the last thread and meeting with the company.', 'Check for a new leader, a role you sell to being hired, funding or news.', 'Pick the 1 person to contact now and say why now.', 'Draft a short note that names the reason, for your approval.'],
     out: 'Who to contact, why now, and a draft note. Each reason cites its source and date.' }),
   S('warm-intro', 'Warm intro finder', 'prospecting', 'Finds who on your team, or in your network, knows someone at the company, and drafts the intro ask.', {
-    when: 'Before you reach out to a new account cold.', reads: ['people', 'emails', 'meetings'], output: 'table', credits: 3, on: ['company', 'deal'],
+    when: 'Before you reach out to a new company cold.', reads: ['people', 'emails', 'meetings'], output: 'table', credits: 3, on: ['company', 'deal'],
     steps: ['List the people you want to reach at the company.', 'Find teammates who emailed or met them, and connections you allow Raya to read.', 'Rank each path by how recent and how strong it is.', 'Draft the ask to the teammate with the best path.'],
     out: 'A table: person, who knows them, how, and the drafted ask.' }),
   S('new-leader', 'New leader welcome', 'prospecting', 'When someone new joins a company you work, finds them and drafts a first email that fits their role.', {

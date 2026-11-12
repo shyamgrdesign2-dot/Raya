@@ -1,20 +1,23 @@
+import { TeamChat } from '../components/TeamChat'
+import { TEAM_SETUP_IDS, TeamLists, TeamSetupPage } from './TeamSetup'
 import { useEffect, useState } from 'react'
 import Icon from '../icons'
-import { SUPPORT_TOPICS } from '../data'
+import { CONTACTS, LEADS, SUPPORT_TOPICS } from '../data'
 import { useStore } from '../store'
 import { Memory } from './Vault'
-import { Empty, Select, Tabs } from '../components/ui'
-import { CHANNELS, CURRENCIES, ZONES, channelOf, prefsOf } from '../account'
+import { CopyField, PillPicker, SectionSave, Segmented, Select, SettingsSection, Tabs } from '../components/ui'
+import { THEMES, getTheme, setTheme } from '../theme'
+import { CHANNELS, INVITE_LIMIT, ZONES, channelOf, invitesLeft, prefsOf } from '../account'
+import { CURRENCIES, currencyOf, regionsOf } from '../locale'
 import { DataControls, Notifications, SignInCard, WritingStyle } from './Preferences'
 // Your voice, learned from edits (Proposed, 18 Oct 2026, after Unify's "Written in your voice").
 import VoiceProfile from '../components/VoiceProfile'
 import { InviteLinks } from '../components/Invite'
-import { ContactCard, Connectors } from './Workspace'
 import { CrmSync } from './Platform'
 // Email validation through mailguard (19 Oct 2026).
 import EmailCheck from '../components/EmailCheck'
 import { Sending } from '../components/Sending'
-import { Billing, Plans, Usage } from './Billing'
+import { Billing, PaymentHistory, Plans, Usage } from './Billing'
 import { backOf, creditsOf, lowOnCredits, planOf } from '../billing'
 import { dayMonth, fmtClock } from '../time'
 // Admin group (Proposed, Salesforce Admin console): sections live in Admin.jsx.
@@ -36,7 +39,7 @@ import { adminOf, envOf, isAdmin, paused, sfOn } from '../admin'
 /* 'Needs you': only what is broken or waiting, each with the 1 action that fixes it. Empty means the strip is hidden. */
 function needsOf(state) {
   const out = [], p = prefsOf(state)
-  Object.values(state.conn || {}).filter(c => c.status === 'expired').forEach(c => out.push({ k: 'conn' + c.app, icon: 'sync', text: `${c.app} stopped syncing`, sub: 'Teammates using it work from older data.', act: 'Reconnect', to: '/settings/connectors' }))
+  Object.values(state.conn || {}).filter(c => c.status === 'expired').forEach(c => out.push({ k: 'conn' + c.app, icon: 'sync', text: `${c.app} stopped syncing`, sub: 'Agents using it work from older data.', act: 'Reconnect', to: '/settings/connectors' }))
   const want = p.reach === 'both' ? ['slack', 'telegram'] : [p.reach]
   const off = want.filter(ch => !channelOf(state, ch).linked)
   if (off.length) out.push({ k: 'reach', icon: 'bell', text: `${off.map(ch => CHANNELS.find(c => c.id === ch).label).join(' and ')} is not linked`, sub: 'Until then, nudges wait in the app.', act: 'Link', to: '/settings/connectors' })
@@ -57,15 +60,14 @@ export function Settings({ section, query }) {
   // #/settings opens Workspace, the first page (Clay has no hub). Sign-in methods is Account's Security tab.
   useEffect(() => { if (!section) window.location.replace('#/settings/workspace'); else if (section === 'signin') window.location.replace('#/settings/profile?tab=security') }, [section])
   const known = section && TITLE[section]
-  // Plugins (Connectors) moved into the Agents hub (24 Oct 2026). Old settings links land there.
-  useEffect(() => { if (section === 'usage') go('/settings/billing'); else if (section === 'connectors') go('/agents/connectors'); else if (section && !known) go('/settings/workspace') }, [section, known])
+  // Connectors is a page of its own (#/connectors, 10 Nov 2026). Old settings links land there.
+  useEffect(() => { if (section === 'usage') go('/settings/billing'); else if (section === 'connectors') window.location.replace('#/connectors' + (query.cat ? '?cat=' + query.cat : '')); else if (section && !known) go('/settings/workspace') }, [section, known])
   if (!known || section === 'signin') return null
-  const body = section === 'workspace' ? <WorkspaceSettings /> : section === 'profile' ? <Account tab={query.tab} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team />
+  const body = section === 'workspace' ? <WorkspaceSettings /> : section === 'profile' ? <Account tab={query.tab} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team /> : TEAM_SETUP_IDS.includes(section) ? <TeamSetupPage id={section} />
     : section === 'sync' ? <CrmSync />
     : section === 'data-model' ? <DataModel query={query} /> : section === 'capture' ? <Capture /> : section === 'developers' ? <Developers /> : section === 'trash' ? <Trash />
-    : section === 'connectors' ? <Connectors embedded /> : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} /><Usage embedded query={query} /></>
-    : section === 'usage' ? <><Billing query={query} /><Usage embedded query={query} /></> : section === 'privacy' ? <DataControls /> : ADMIN_IDS.includes(section) ? <AdminSection id={section} /> : <Support query={query} />
-  const own = ['plans', 'billing', 'usage'].includes(section)
+    : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></>
+    : section === 'usage' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></> : section === 'privacy' ? <DataControls /> : ADMIN_IDS.includes(section) ? <AdminSection id={section} /> : <Support query={query} />
   // Inside a section with more than one page, its pages show as tabs (SettingsNav SECTIONS).
   const sec = sectionOf(section), tabs = sec && visiblePages(state, sec).length > 1 ? visiblePages(state, sec) : null
   const tabsEl = tabs && <Tabs tabs={tabs.map(id => ({ id, label: TITLE[id] }))} value={section} onChange={id => go(pathOf(id))} className="settings-tabs" />
@@ -75,34 +77,37 @@ export function Settings({ section, query }) {
       {/* Top bar, as in Clay: back, Settings > this page, then Upgrade and Help on the right. */}
       <header className="set-top">
         <button className="icon-button set-back" aria-label="Back" title={backOf(query) ? `Back to ${backOf(query).label}` : "Back to where you were"} onClick={() => go(backOf(query)?.to || backTo())}><Icon name="left" /></button>
-        <nav className="set-crumbs" aria-label="Breadcrumb"><span className="row gap6"><Icon name="gear" />Settings</span><Icon name="right" className="faint" /><span className="row gap6" aria-current="page"><Icon name={sec ? 'gear' : (ICON[section] || 'gear')} />{sec ? sec.label : TITLE[section]}</span></nav>
+        <nav className="set-crumbs" aria-label="Breadcrumb"><span className="row gap6"><Icon name="gear" />Settings</span><Icon name="right" className="faint" /><span className="row gap6" aria-current="page"><Icon name={sec ? sec.icon : (ICON[section] || 'gear')} />{sec ? sec.label : TITLE[section]}</span></nav>
         {/* Phones: the sidebar hides, so the sections are a dropdown here. */}
         <span className="settings-picker-mobile"><Select prefix="Settings" aria-label="Settings section" value={section} onChange={e => go(pathOf(e.target.value))}>{groupsFor(state).flatMap(g => g.items).map(([id, , label]) => <option key={id} value={id}>{label}</option>)}</Select></span>
         <span className="grow" />
-        {planOf(state).id === 'starter' && section !== 'plans' && <button className="btn primary sm set-upgrade" aria-label="Upgrade your plan" onClick={() => go('/settings/plans')}><Icon name="spark" /><span>Upgrade your plan</span></button>}
+        {/* No Upgrade here (8 Nov 2026): it put a 2nd green button on every settings page, beside Save. The sidebar has Upgrade. */}
       </header>
       <div className={'set-main min-width-0' + (!SET_NARROW.includes(section) ? ' set-wide' : '')}>
-        {own ? <>{tabsEl}{body}</> : <div className="stack16"><h1 className="set-h1">{H1[section] || TITLE[section]}</h1>{tabsEl}{body}</div>}
+        {/* Every page: the section's name, its tabs, then the page, with no 2nd heading (8 Nov 2026). Was a heading above the tabs on
+            Account and below them on Plan and credits, each repeating the tab's name. */}
+        <div className="stack16"><h1 className="set-h1">{sec ? sec.label : (H1[section] || TITLE[section])}</h1>{tabsEl}{body}</div>
       </div>
     </div>
   )
 }
 
 /* A Clay-style field: label, 1 line on what it is, an input with a leading icon. */
-function Field({ label, hint, icon, children }) {
-  return <label className="set-field"><b>{label}</b>{hint && <small className="muted">{hint}</small>}<span className="set-input">{icon && <Icon name={icon} />}{children}</span></label>
+// required: a red * after the label (read as "required" by screen readers).
+function Field({ label, hint, icon, required, children }) {
+  return <label className="set-field"><b>{label}{required && <span className="set-required" aria-label="required">*</span>}</b>{hint && <small className="muted">{hint}</small>}<span className="set-input">{icon && <Icon name={icon} />}{children}</span></label>
 }
-// A picture: an uploaded image (kept small, as a data URL in this browser) or the initials. Upload new picture and Delete.
-function PictureRow({ src, initials, onPick, onDelete, square }) {
+// A picture (8 Nov 2026, compact): 40px, Upload, and an icon-only Delete that shows only when there is a picture. It sits inside its
+// section's body. The image is kept small, as a data URL in this browser.
+function PictureRow({ src, initials, onPick, onDelete, square, label = 'picture' }) {
   const { notify } = useStore()
   const pick = e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!/^image\//.test(f.type)) return notify('Pick an image file.'); if (f.size > 400 * 1024) return notify('Pick an image under 400 KB.'); const r = new FileReader(); r.onload = () => onPick(r.result); r.readAsDataURL(f) }
   return (
-    <section className="set-sec set-pic">
+    <div className="set-pic-row">
       {src ? <img className={'set-avatar' + (square ? ' square' : '')} src={src} alt="" /> : <span className={'set-avatar' + (square ? ' square' : '')} aria-hidden="true">{initials}</span>}
-      <span className="grow" />
-      <label className="btn primary sm"><input type="file" accept="image/*" hidden onChange={pick} />Upload new picture</label>
-      <button className="btn sm" disabled={!src} onClick={onDelete}>Delete</button>
-    </section>
+      <label className="btn sm"><input type="file" accept="image/*" hidden onChange={pick} /><Icon name="upload" />Upload {label}</label>
+      {src && <button className="icon-button" aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={onDelete}><Icon name="trash" /></button>}
+    </div>
   )
 }
 // 1 letter, as on every avatar (19 Oct 2026).
@@ -118,10 +123,9 @@ function SetupSteps() {
     { label: 'Pick a plan', done: planOf(state).id !== 'starter', to: 'plans', act: 'See plans', note: 'Starter is a free trial.' },
   ]
   const left = steps.filter(x => !x.done).length
-  return <section className="card set-setup" aria-labelledby="set-setup-h">
-    <h2 id="set-setup-h" className="sub">{left ? `Set up Raya: ${steps.length - left} of ${steps.length} done` : 'Raya is set up'}</h2>
+  return <SettingsSection id="set-setup-h" title={left ? 'Set up Raya' : 'Raya is set up'} why={left ? `${steps.length - left} of ${steps.length} done.` : 'Every step is done.'}>
     {steps.map(x => <div key={x.label} className="set-line"><Icon name={x.done ? 'checkCircle' : 'info'} className={x.done ? 'ok' : 'muted'} /><span className="grow min-width-0"><b>{x.label}</b>{x.note && !x.done && <small className="muted block">{x.note}</small>}</span>{!x.done && <button className="btn sm" onClick={() => go(pathOf(x.to))}>{x.act}</button>}</div>)}
-  </section>
+  </SettingsSection>
 }
 function WorkspaceSettings() {
   const { state, dispatch, notify } = useStore()
@@ -135,91 +139,151 @@ function WorkspaceSettings() {
     <>
       <SetupSteps />
       {needs.length > 0 && <section className="set-needs" aria-label="Needs you">{needs.map(n => <div key={n.k} className="row gap12 wrap"><Icon name={n.icon} className="warn" /><span className="grow min-width-0"><b>{n.text}</b><small className="muted block">{n.sub}</small></span><button className="btn sm" onClick={() => window.location.assign('#' + n.to)}>{n.act}</button></div>)}</section>}
-      <PictureRow square src={ws.logo} initials={initialsOf(ws.name)} onPick={logo => put({ logo }, 'Workspace picture updated')} onDelete={() => put({ logo: null }, 'Workspace picture removed')} />
-      <section className="set-sec">
-        <Field label="Workspace name" icon="orgs"><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} aria-label="Workspace name" /></Field>
-        <Field label="Billing email" hint="Receipts go here." icon="mail"><input type="email" value={f.billingEmail} onChange={e => setF({ ...f, billingEmail: e.target.value })} aria-label="Billing email" /></Field>
+      <SettingsSection id="set-ws" title="Workspace" why="How your team sees this workspace, and where receipts go."
+        action={<SectionSave dirty={dirty} ok={ok} onSave={() => put({ name: f.name.trim(), billingEmail: f.billingEmail.trim() }, 'Workspace saved')} onDiscard={() => setF({ name: ws.name, billingEmail: ws.billingEmail })} />}>
+        <PictureRow square label="workspace picture" src={ws.logo} initials={initialsOf(ws.name)} onPick={logo => put({ logo }, 'Workspace picture updated')} onDelete={() => put({ logo: null }, 'Workspace picture removed')} />
+        <div className="set-block-grid">
+          <Field label="Workspace name" icon="orgs" required><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} aria-label="Workspace name" aria-invalid={!f.name.trim() || undefined} /></Field>
+          <Field label="Billing email" icon="mail" required><input type="email" autoComplete="email" value={f.billingEmail} onChange={e => setF({ ...f, billingEmail: e.target.value })} aria-label="Billing email" aria-invalid={!/^\S+@\S+\.\S+$/.test(f.billingEmail.trim()) || undefined} /></Field>
+        </div>
         {!ok && <small className="bad block" role="alert">{!f.name.trim() ? 'Add a workspace name.' : 'Add a valid billing email.'}</small>}
-        <div className="row gap8"><button className="btn primary sm" disabled={!dirty || !ok} onClick={() => put({ name: f.name.trim(), billingEmail: f.billingEmail.trim() }, 'Workspace saved')}>Save</button>{dirty && <button className="btn sm" onClick={() => setF({ name: ws.name, billingEmail: ws.billingEmail })}>Discard</button>}</div>
-      </section>
+        <CopyField label="Your user ID" hint="Support asks for this." value={state.user.Id} notify={notify} />
+      </SettingsSection>
+      <WorkspaceLocale />
     </>
   )
 }
 
-/* Account (Clay's Your profile): tabs Your details and Security (sign-in methods). Name and email are identity, so Save is explicit. */
+/* Currency and regions (9 Nov 2026, Mothi: "admin should configure this in settings"). The workspace's currency for every deal amount,
+   event cost and answer, and the regions Events uses: a region holds the places a rep can reach, so a new event's city picks its region
+   and the invite list finds people who live there. Admins edit; members read. Stored in state.workspace (locale.js reads it). */
+const placesIn = regions => regions.flatMap(r => r.places.map(x => x.trim().toLowerCase()))
+function WorkspaceLocale() {
+  const { state, dispatch, notify } = useStore()
+  const admin = isAdmin(state)
+  const saved = { currency: currencyOf(state), regions: regionsOf(state).map(r => ({ name: r.name, places: [...r.places] })) }
+  const [f, setF] = useState(saved)
+  // Cities where people in the CRM live that no region covers yet: offered as pills, so regions match the data.
+  const covered = new Set(placesIn(f.regions))
+  const cities = [...new Set([...CONTACTS, ...LEADS].map(p => p.MailingCity || p.City).filter(Boolean))].filter(c => !covered.has(c.toLowerCase())).sort()
+  const dirty = JSON.stringify(f) !== JSON.stringify(saved)
+  const names = f.regions.map(r => r.name.trim().toLowerCase())
+  const bad = f.regions.findIndex((r, i) => !r.name.trim() || names.indexOf(r.name.trim().toLowerCase()) !== i)
+  const ok = bad < 0
+  const setRegion = (i, patch) => setF(x => ({ ...x, regions: x.regions.map((r, j) => j === i ? { ...r, ...patch } : r) }))
+  const save = () => {
+    const regions = f.regions.map(r => ({ name: r.name.trim(), places: r.places }))
+    dispatch({ type: 'set', key: 'workspace', value: { ...(state.workspace || {}), currency: f.currency, regions } }); notify('Currency and regions saved')
+  }
+  return (
+    <SettingsSection id="set-locale" title="Currency and regions" why={admin ? 'Deal amounts and event costs show in this currency. Regions group the places your reps can reach.' : 'Set by an admin. Deal amounts and event costs show in this currency.'}
+      action={admin ? <SectionSave dirty={dirty} ok={ok} onSave={save} onDiscard={() => setF(saved)} /> : null}>
+      <label className="set-field"><b>Currency</b><small className="muted">For deal amounts, event costs and Raya's answers. Raya's own plans are billed in USD.</small>
+        <Select className="input select" aria-label="Currency" value={f.currency} disabled={!admin} onChange={e => setF({ ...f, currency: e.target.value })}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</Select></label>
+      <div className="set-field"><b>Regions</b><small className="muted">A new event picks its region from its city. Raya invites people who live in the event's region.</small>
+        <ul className="locale-regions">{f.regions.map((r, i) => (
+          <li key={i} className="locale-region">
+            <input className="input" aria-label={`Region ${i + 1} name`} placeholder="Region" value={r.name} disabled={!admin} aria-invalid={i === bad || undefined} onChange={e => setRegion(i, { name: e.target.value })} />
+            <span className="grow min-width-0"><PillPicker values={r.places} disabled={!admin} limit={20} placeholder="Type a city, then Enter" suggest={cities}
+              onChange={places => setRegion(i, { places })} /></span>
+            {admin && <button className="icon-button" aria-label={`Remove ${r.name || 'region'}`} onClick={() => setF(x => ({ ...x, regions: x.regions.filter((_, j) => j !== i) }))}><Icon name="trash" /></button>}
+          </li>))}</ul>
+        {admin && <button className="btn sm locale-add" onClick={() => setF(x => ({ ...x, regions: [...x.regions, { name: '', places: [] }] }))}><Icon name="plus" />Add region</button>}
+        {!ok && <small className="bad block" role="alert">Each region needs its own name.</small>}
+      </div>
+    </SettingsSection>
+  )
+}
+
+/* Account (8 Nov 2026): 1 page, no sub-tabs. Your details, then how you sign in. Where Raya reaches you moved to Notifications, next to
+   "Reach me first on" (both are how Raya contacts you). Old ?tab=reach links land there. Name and email are identity, so Save is explicit. */
+/* Appearance (10 Nov 2026): light, dark, or follow the computer. Yours alone and kept in this browser, so it sits in Your profile,
+   not Workspace settings. Saves on change; the page repaints at once. */
+function Appearance() {
+  const { notify } = useStore()
+  const [v, setV] = useState(getTheme)
+  const pick = t => { setV(t); setTheme(t); notify(t === 'system' ? 'Raya follows your computer' : `${t === 'dark' ? 'Dark' : 'Light'} mode is on`) }
+  return (
+    <SettingsSection id="set-appearance" title="Appearance" why="Light, dark, or the same as your computer. Only you see this, in this browser."
+      action={<Segmented label="Appearance" value={v} onChange={pick} opts={THEMES.map(([id, label]) => ({ id, label }))} />} />
+  )
+}
+
 function Account({ tab }) {
   const { go } = useStore()
-  // Where Raya reaches you moved here from Plugins (22 Oct 2026, Mothi): it is yours, not the workspace's.
-  const t = ['security', 'reach'].includes(tab) ? tab : 'details'
-  return (
-    <>
-      <div className="set-tabs" role="tablist" aria-label="Your profile">
-        {[['details', 'Your details'], ['reach', 'Where Raya reaches you'], ['security', 'Security']].map(([id, label]) => <button key={id} role="tab" aria-selected={t === id} className={t === id ? 'on' : ''} onClick={() => go('/settings/profile' + (id === 'details' ? '' : '?tab=' + id))}>{label}</button>)}
-      </div>
-      {t === 'security' ? <SignInCard /> : t === 'reach' ? <ContactCard bare /> : <Profile />}
-    </>
-  )
+  useEffect(() => { if (tab === 'reach') go('/settings/notifications') }, [tab])
+  return <><Profile /><Appearance /><SignInCard />
+    {/* Account deletion was a whole card to say it lives elsewhere: 1 line now, at the foot of the page. */}
+    <p className="muted small">To delete your account, go to <button className="link-button" onClick={() => go('/settings/privacy')}>Your data</button>.</p></>
 }
 
 function Profile() {
-  const { state, dispatch, notify, go } = useStore()
+  const { state, dispatch, notify } = useStore()
   const p = prefsOf(state)
-  const saved = { name: state.user.Name || '', email: state.user.Email || '', timezone: p.timezone, currency: p.currency }
+  // Currency moved to the workspace (Currency and regions, 9 Nov 2026): it was personal here and nothing used it.
+  const saved = { name: state.user.Name || '', email: state.user.Email || '', timezone: p.timezone }
   const [f, setF] = useState(saved)
   const set = patch => setF(x => ({ ...x, ...patch }))
   const dirty = JSON.stringify(f) !== JSON.stringify(saved)
   const emailOk = /^\S+@\S+\.\S+$/.test(f.email.trim())
   const valid = f.name.trim() && emailOk
-  const save = () => { if (!dirty || !valid) return; dispatch({ type: 'profileSave', name: f.name.trim(), email: f.email.trim(), timezone: f.timezone, currency: f.currency }); notify('Profile saved') }
+  const save = () => { if (!dirty || !valid) return; dispatch({ type: 'profileSave', name: f.name.trim(), email: f.email.trim(), timezone: f.timezone }); notify('Profile saved') }
   return (
-    <>
-      <PictureRow src={state.avatar} initials={initialsOf(f.name)} onPick={v => { dispatch({ type: 'set', key: 'avatar', value: v }); notify('Picture updated') }} onDelete={() => { dispatch({ type: 'set', key: 'avatar', value: null }); notify('Picture removed') }} />
-      <section className="set-sec">
-        <Field label="Name" hint="Teammates and prospects see this." icon="user"><input autoComplete="name" value={f.name} aria-label="Name" aria-invalid={!f.name.trim() || undefined} aria-describedby={!f.name.trim() ? 'profile-err' : undefined} onChange={e => set({ name: e.target.value })} /></Field>
-        <Field label="Email" hint="You sign in with this." icon="mail"><input type="email" autoComplete="email" value={f.email} aria-label="Email" aria-invalid={!emailOk || undefined} aria-describedby={!emailOk ? 'profile-err' : undefined} onChange={e => set({ email: e.target.value })} /></Field>
-        <div className="set-pair">
-          <label className="set-field"><b>Timezone</b><small className="muted">For check-ins and quiet hours.</small><Select className="input select" aria-label="Timezone" value={f.timezone} onChange={e => set({ timezone: e.target.value })}>{ZONES().map(z => <option key={z}>{z}</option>)}</Select></label>
-          <label className="set-field"><b>Currency</b><small className="muted">For deal amounts.</small><Select className="input select" aria-label="Currency" value={f.currency} onChange={e => set({ currency: e.target.value })}>{CURRENCIES.map(z => <option key={z}>{z}</option>)}</Select></label>
-        </div>
-        <small id="profile-err" className="bad block" role="alert">{!valid ? (!f.name.trim() ? 'Add your name.' : 'Add a valid email.') : ''}</small>
-        <div className="row gap8"><button className="btn primary sm" disabled={!dirty || !valid} onClick={save}>Save</button>{dirty && <button className="btn sm" onClick={() => setF(saved)}>Discard</button>}</div>
-      </section>
-      <section className="set-sec">
-        <b>Account deletion</b>
-        <small className="muted block">Done in Data and privacy.</small>
-        <span className="mt8 block"><button className="btn danger sm" onClick={() => go('/settings/privacy')}><Icon name="trash" />Delete account</button></span>
-      </section>
-    </>
+    <SettingsSection id="set-profile" title="Your details" why="Teammates and prospects see your name. You sign in with your email."
+      action={<SectionSave dirty={dirty} ok={!!valid} onSave={save} onDiscard={() => setF(saved)} />}>
+      <PictureRow label="picture" src={state.avatar} initials={initialsOf(f.name)} onPick={v => { dispatch({ type: 'set', key: 'avatar', value: v }); notify('Picture updated') }} onDelete={() => { dispatch({ type: 'set', key: 'avatar', value: null }); notify('Picture removed') }} />
+      <div className="set-block-grid">
+        <Field label="Name" icon="user" required><input autoComplete="name" value={f.name} aria-label="Name" aria-invalid={!f.name.trim() || undefined} aria-describedby={!f.name.trim() ? 'profile-err' : undefined} onChange={e => set({ name: e.target.value })} /></Field>
+        <Field label="Email" icon="mail" required><input type="email" autoComplete="email" value={f.email} aria-label="Email" aria-invalid={!emailOk || undefined} aria-describedby={!emailOk ? 'profile-err' : undefined} onChange={e => set({ email: e.target.value })} /></Field>
+        <label className="set-field"><b>Timezone</b><small className="muted">For check-ins and quiet hours.</small><Select className="input select" aria-label="Timezone" value={f.timezone} onChange={e => set({ timezone: e.target.value })}>{ZONES().map(z => <option key={z}>{z}</option>)}</Select></label>
+      </div>
+      <small id="profile-err" className="bad block" role="alert">{!valid ? (!f.name.trim() ? 'Add your name.' : 'Add a valid email.') : ''}</small>
+    </SettingsSection>
   )
 }
 
 /* Invite your team (18 Oct 2026: the only place Invite lives; it left the sidebar). Invite by email first, then members with their
    roles, then invite links. */
 function Team() {
-  const { setInviteOpen } = useStore()
+  const { state, setInviteOpen } = useStore()
+  const left = invitesLeft(state)
   // Roles (Proposed): Admin, Manager, Member. Admins change them (Admin.jsx TeamRoles).
   return (
     <>
-      <section className="card row gap12 wrap"><span className="grow min-width-0"><b>Invite by email</b><small className="muted block">They see shared jobs and plays. Org facts are for managers and admins.</small></span><button className="btn primary" onClick={() => setInviteOpen(true)}><Icon name="personAdd" />Invite</button></section>
+      <SettingsSection id="set-invite" title="Invite by email" why="They see shared jobs and plays. Org facts are for managers and admins."
+        action={<button className="btn primary sm" onClick={() => setInviteOpen(true)}><Icon name="personAdd" />Invite</button>} />
+      <TeamChat />
+      <TeamLists />
       <TeamRoles />
-      <section className="card"><InviteLinks /></section>
+      <SettingsSection id="set-links" title="Invite links" why={`Each link adds 1 person as a Member. ${left ? `${left} left.` : `All ${INVITE_LIMIT} used. Revoke 1 to add.`}`}><InviteLinks bare /></SettingsSection>
     </>
   )
 }
 
 // A page's name, not its path: 'Opportunities' for /opportunities (billing.js backOf names). '' when it has none.
 const pageName = r => { const l = r && backOf({ from: 'user_menu', back: r })?.label; return l && l !== 'where you were' ? l : '' }
+/* Where Support was opened from. ?at= (Report a problem) and ?here= (Help) can wrap another Support link when Help is pressed on this
+   page; unwrap to the page the person was really on, and keep the topic it carried (9 Nov 2026). */
+function supportOrigin(query) {
+  let at = query.at || query.here || '', topic = query.topic || '', reported = !!query.at
+  for (let i = 0; i < 5 && at.startsWith('/settings/support'); i++) {
+    const q = Object.fromEntries(new URLSearchParams(at.split('?')[1] || ''))
+    topic = topic || q.topic || ''; reported = reported || !!q.at; at = q.at || q.here || ''
+  }
+  return { at, topic, reported }
+}
 /* Support (Demo): a short request saved in this browser. Nothing is sent anywhere. ?topic= and ?at= prefill it (Report a problem). */
 function Support({ query }) {
   const { state, dispatch, notify } = useStore()
   // at: attach by default (Report a problem). here: offered, not ticked (Help > Contact support).
-  const at = query.at || query.here || ''
+  const origin = supportOrigin(query)
+  const at = origin.at
   const named = pageName(at)
-  const [topic, setTopic] = useState(SUPPORT_TOPICS.includes(query.topic) ? query.topic : 'Other')
+  const [topic, setTopic] = useState(SUPPORT_TOPICS.includes(origin.topic) ? origin.topic : 'Other')
   const [msg, setMsg] = useState('')
-  const [attach, setAttach] = useState(!!at)
+  const [attach, setAttach] = useState(origin.reported && !!at)
   const [sent, setSent] = useState(false)
-  useEffect(() => { if (SUPPORT_TOPICS.includes(query.topic)) setTopic(query.topic); setAttach(!!query.at) }, [query.topic, query.at, query.here])
+  useEffect(() => { if (SUPPORT_TOPICS.includes(origin.topic)) setTopic(origin.topic); setAttach(origin.reported && !!origin.at) }, [query.topic, query.at, query.here])
   const send = () => {
     if (!msg.trim()) return
     dispatch({ type: 'supportSend', topic, message: msg.trim(), route: attach ? at || '/settings/support' : null })
@@ -233,12 +297,14 @@ function Support({ query }) {
         {sent && <p className="ok-line row gap8 mt8" role="status"><Icon name="checkCircle" />Sent. Reply via Slack or Telegram.<small className="faint">Simulated</small></p>}
         <label className="pref-field mt12"><span className="small muted">Topic</span><Select className="input select" value={topic} onChange={e => setTopic(e.target.value)}>{SUPPORT_TOPICS.map(t => <option key={t}>{t}</option>)}</Select></label>
         <label className="pref-field mt12"><span className="small muted">What happened?</span><textarea className="input" rows={4} value={msg} maxLength={2000} placeholder="A few words" onChange={e => { setMsg(e.target.value); setSent(false) }} /></label>
-        <label className="row gap8 pref-check mt12"><input type="checkbox" checked={attach} onChange={e => setAttach(e.target.checked)} />Attach this page{named ? `: ${named}` : ''}</label>
-        <div className="row gap8 mt16"><span className="grow" /><button className="btn primary" disabled={!msg.trim()} onClick={send}><Icon name="send" />Send</button></div>
+        <div className="support-actions mt12">
+          {at && <label className="row gap8 pref-check"><input type="checkbox" checked={attach} onChange={e => setAttach(e.target.checked)} />Attach the page you were on{named ? `: ${named}` : ''}</label>}
+          <span className="grow" /><button className="btn primary" disabled={!msg.trim()} onClick={send}><Icon name="send" />Send</button>
+        </div>
       </section>
       <section className="card">
         <h4 className="sub">Your requests</h4>
-        {!list.length ? <Empty icon="help" title="No requests yet" /> : list.map(t => (
+        {!list.length ? <p className="muted small">Nothing sent yet. What you send shows here.</p> : list.map(t => (
           <div key={t.id} className="tr row top gap12">
             <span className="grow min-width-0"><b>{t.topic}</b><small className="muted clamp2">{t.message}</small><small className="faint">{dayMonth(t.createdAt)}, {fmtClock(t.createdAt)}{pageName(t.route) ? ` · ${pageName(t.route)}` : ''}</small></span>
             <span className="status running">Sent</span>

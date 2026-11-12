@@ -9,7 +9,7 @@ import { calendarEvents } from '../calendar'
 import { fmtRange, now, workdays, ymd } from '../time'
 import { ChapterChips, OutboundRun, approveNote } from '../components/OutboundRun'
 import WeekCalendar from '../components/WeekCalendar'
-import { Composer, useMedia } from '../components/ui'
+import { Composer, useMedia, cssVars } from '../components/ui'
 
 /* #/demo (Proposed), after the outbound SDR demo teardown: a silent 25s loop of the run a repeat user gets in chat.
    Every number, name, reply time and calendar event comes from outbound.js demoRun, the same seed and functions as the product,
@@ -224,12 +224,12 @@ export function OutboundDemo({ canBack = false }) {
       </header>
       <p className="sr-only">{sr}</p>
       <div className="demo-fit" ref={fitRef}>
-        <div className="demo-box" style={{ '--demo-stage-width': S.w + 'px', '--demo-stage-height': S.h + 'px', '--demo-scale': k }}>
+        <div className="demo-box" ref={cssVars({ '--demo-stage-width': S.w + 'px', '--demo-stage-height': S.h + 'px', '--demo-scale': k })}>
           <div ref={stageRef} className={'demo-stage' + (portrait ? ' portrait' : '')} aria-hidden="true">
             <div className="demo-chips"><ChapterChips active={active} onPick={pick} keyboard={false} /></div>
             {/* inert as a string attribute: React 18.3 has no boolean inert. */}
             <div className="demo-screen" inert="">
-              <div className="demo-win" style={{ '--layer-opacity': 1 - ca }}>
+              <div className="demo-win" ref={cssVars({ '--layer-opacity': 1 - ca })}>
                 {!portrait && <StageSide />}
                 <div className="demo-main">
                   <div className="demo-head">
@@ -238,7 +238,7 @@ export function OutboundDemo({ canBack = false }) {
                     <span className="muted truncate">{OUTBOUND_RUN.desc}</span>
                   </div>
                   <div className="demo-body">
-                    <div ref={threadRef} className="demo-thread" style={{ '--layer-opacity': threadAlpha(t) }}>
+                    <div ref={cssVars({ '--layer-opacity': threadAlpha(t) }, threadRef)} className="demo-thread">
                       {t >= B.send && <div className="thread-col">
                         <div className={'bubble outbound-run-rise' + (mt - B.send > 1000 ? ' no-anim' : '')}>{OUTBOUND_RUN.prompt}</div>
                         <div className="answer run-answer">
@@ -247,7 +247,7 @@ export function OutboundDemo({ canBack = false }) {
                         </div>
                       </div>}
                     </div>
-                    {ea > 0 && <div className="demo-empty" style={{ '--layer-opacity': ea }}>
+                    {ea > 0 && <div className="demo-empty" ref={cssVars({ '--layer-opacity': ea })}>
                       <Face teammate={TEAMMATE.sachin} size={48} dot={false} />
                       <h2>{OUTBOUND_RUN.agent}</h2>
                       <p className="muted">{OUTBOUND_RUN.desc}</p>
@@ -259,7 +259,7 @@ export function OutboundDemo({ canBack = false }) {
                   </div>
                 </div>
               </div>
-              {ca > 0 && week.days.length > 0 && <div className="demo-calwin" style={{ '--layer-opacity': ca }}>
+              {ca > 0 && week.days.length > 0 && <div className="demo-calwin" ref={cssVars({ '--layer-opacity': ca })}>
                 <WeekCalendar variant="gcal" compact={portrait} app={demo.cal} account={week.account} days={week.days} events={week.events} rangeLabel={fmtRange(week.days[0], week.days.at(-1))}
                   t={t} drops={drops} creditAt={B.credit} credit={`${OUTBOUND_RUN.agent} booked ${n(demo.bookings.length, 'meeting')}`} />
               </div>}

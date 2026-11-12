@@ -72,14 +72,13 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
 {
   const F = 'today', e0 = errs.length
   await fresh(p, '/today')
-  const secs = await p.evaluate(() => [...document.querySelectorAll('.up-next-sec')].map(s => s.getAttribute('aria-label')))
-  // The seed's meetings fall on weekdays (the nearest is next Monday on a weekend), and no seeded deal is at risk, so on a weekend
-  // Today has 1 section: the approvals. On a weekday "Meetings today" joins it (24 Oct 2026, checked with calendar.js meetingRows).
-  const weekday = ![0, 6].includes(new Date().getDay())
-  ok(`${F}: sections render`, secs.includes('Waiting for your approval') && (!weekday || secs.length >= 2), secs.join('|'))
+  // Home was simplified after Attio's home (10 Nov 2026): what waits for approval is the "Review N changes" quick action.
+  await p.waitForFunction(() => [...document.querySelectorAll('.home-chips .starter')].some(x => /^Review \d+ change/.test(x.textContent.trim())), { timeout: 5000 }).catch(() => {})
+  const chip = await p.evaluate(() => [...document.querySelectorAll('.home-chips .starter')].map(x => x.textContent.trim()).find(t => /^Review \d+ change/.test(t)) || '')
+  ok(`${F}: Home offers Review N changes`, !!chip, chip)
   await shot(F, 1, 'sections')
-  // Open the drawer from the Today row, then wait for its rows to render (a fixed wait was flaky).
-  await p.evaluate(() => document.querySelector('.up-next-sec[aria-label="Waiting for your approval"] .crm-row')?.click())
+  // Open the drawer from the Review quick action, then wait for its rows to render (a fixed wait was flaky).
+  await p.evaluate(() => [...document.querySelectorAll('.home-chips .starter')].find(x => /^Review \d+ change/.test(x.textContent.trim()))?.click())
   await p.waitForSelector('aside.approvals-drawer section.ap-group:not([aria-labelledby="ap-e"]) .approval-feed-list li', { timeout: 5000 }).catch(() => {})
   const first = await p.evaluate(() => { const r = document.querySelector('aside.approvals-drawer section.ap-group:not([aria-labelledby="ap-e"]) .approval-feed-list li'); return r && { label: r.textContent.trim().slice(0, 80), field: r.querySelector('.approval-feed-field')?.textContent } })
   const s0 = await st(p)
@@ -109,7 +108,7 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   await put(p, "s.drafts = s.drafts.map((d, i) => i < 2 ? { ...d, agentId: undefined, runId: undefined, origin: 'chat', ...(i === 0 ? { toAddress: 'lena.morris@limon.io' } : {}) } : d)")
   // An old #/for-review link lands on Up next with the drawer open.
   await go(p, '/for-review', 900)
-  ok(`${F}: #/for-review opens Today with the Notifications drawer`, (await hash()) === '#/today' && (await text(AP + ' #ap-h')) === 'Notifications', await hash())
+  ok(`${F}: #/for-review opens Home with the Notifications drawer`, (await hash()) === '#/home' && (await text(AP + ' #ap-h')) === 'Notifications', await hash())
   const s00 = await st(p), rows0 = await apRows(), mails0 = await apMails()
   const batched = s00.drafts.filter(d => d.status === 'pending' && (d.agentId || d.runId)).length
   const head = await text(AP + ' .approvals-drawer-head p'), n0 = await bellN()
@@ -222,17 +221,22 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   ok(`${F}: Renewals in 120 days view`, rr.length > 0 && rr.length < all.length && /Renewal date/.test(note), rr.join('|'))
   await shot(F, 5, 'view-renewals')
   await click('[role="tablist"][aria-label="Views"] [role="tab"]', '^\\|?All$'); await wt(400)
-  // Filter: Stage is Proposal.
-  await click('.record-view-control button', '^\\|?Filter'); await wt(200)
-  await click('.record-view-popover button', '^Field: '); await wt(200); await menuPick('Stage'); await wt(200)
-  await click('.record-view-popover button', '^Value: '); await wt(200); await menuPick('^\\|?Proposal$'); await wt(200)
-  await shot(F, 6, 'filter-form')
-  await click('.record-view-popover button', '^\\|?Add filter$'); await wt(400)
+  // Filter sheet (8 Nov 2026): tick Proposal under Stage, Cancel changes nothing, Apply filters.
+  const tickStage = () => p.evaluate(() => [...document.querySelectorAll('.filter-sheet-group')].find(g => /^Stage/.test(g.querySelector('.section-label-title')?.textContent || ''))
+    ?.querySelectorAll('.filter-sheet-option').forEach(l => { if (l.textContent.trim() === 'Proposal') l.querySelector('input').click() }))
+  await click('.record-view-control button', '^\\|?Filter'); await wt(300)
+  await tickStage(); await wt(100)
+  await click('.modal-foot button', '^\\|?Cancel$'); await wt(300)
+  ok(`${F}: Cancel on the filter sheet changes nothing`, !(await p.evaluate(() => document.querySelectorAll('.record-view-chip').length)) && (await rowNames()).length === all.length)
+  await click('.record-view-control button', '^\\|?Filter'); await wt(300)
+  await tickStage(); await wt(100)
+  await shot(F, 6, 'filter-sheet')
+  await click('.modal-foot button', '^\\|?Apply filters$'); await wt(400)
   const chip = await p.evaluate(() => [...document.querySelectorAll('.record-view-chip')].map(c => c.textContent.trim()))
   const stages = await colVals('Stage')
-  ok(`${F}: filter chip shows and rows match`, chip.includes('Stage is Proposal') && stages.length > 0 && stages.every(s => s === 'Proposal'), `${chip} ${stages}`)
+  ok(`${F}: filter chip shows and rows match`, chip.includes('Stage is any of Proposal') && stages.length > 0 && stages.every(s => s === 'Proposal'), `${chip} ${stages}`)
   await shot(F, 7, 'filtered')
-  await click('.record-view-chip button', 'Remove filter Stage is Proposal'); await wt(300)
+  await click('.record-view-chip button', 'Remove filter Stage is any of Proposal'); await wt(300)
   ok(`${F}: removing the chip shows every row`, !(await p.evaluate(() => document.querySelectorAll('.record-view-chip').length)) && (await rowNames()).length === all.length)
   // Sort by Amount (header), ascending.
   await click('table.record-table thead .record-table-sort', '^\\|?Amount$'); await wt(300)
@@ -261,7 +265,10 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   const card = await p.evaluate(() => { const c = [...document.querySelectorAll('.record-board-col')].find(c => c.querySelector('.record-board-card')); return { col: c.getAttribute('aria-label'), name: c.querySelector('.record-board-title').textContent } })
   await click('.record-board-card button', '^Move ' + card.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); await wt(300)
   const targets = await p.evaluate(() => [...document.querySelectorAll('.menu [role="menuitem"]')].map(x => x.textContent.trim()))
-  const to = targets.find(x => x !== 'Empty' && !card.col.startsWith(x + ','))
+  // A forward move that leaves Evaluation or Proposal waits for approval (data/approvals.js), so pick a move that needs none.
+  const ORDER = ['Lead Staging', 'Discovery', 'Evaluation', 'Proposal', 'Negotiation'], GATED = ['Evaluation', 'Proposal']
+  const free = x => { const i = ORDER.indexOf(card.col.split(',')[0]), j = ORDER.indexOf(x); return i < 0 || j < 0 || j < i || !ORDER.slice(i, j).some(st => GATED.includes(st)) }
+  const to = targets.find(x => x !== 'Empty' && !card.col.startsWith(x + ',') && free(x))
   await shot(F, 2, 'move-menu')
   await menuPick('^\\|?' + to + '$'); await wt(500)
   // 22 Oct 2026: a stage gate holds a move whose entry fields are empty (Vantage has no Next step). Fill it, then Move.
@@ -353,18 +360,16 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   await click('.record-view-notes .btn', '^\\|?Add note$'); await wt(300)
   ok(`${F}: add a note`, (await text('.record-view-notelist')).includes('Ron wants the security pack before the review.'))
   await shot(F, 7, 'note-added')
-  // Task with a due date, then tick it.
+  // Task with a due date (8 Nov 2026: 1 add line, due from a quick pick), then tick it: it folds under Done.
   await click('[aria-label="Record sections"] [role="tab"]', '^\\|?Tasks'); await wt(200)
-  await p.type('input[aria-label="Task"]', 'Send the signed NDA to Priya')
-  // Type the date in the order this browser's locale shows it (dd/mm or mm/dd).
-  const dmy = await p.evaluate(() => new Intl.DateTimeFormat(navigator.language).formatToParts(new Date(2026, 9, 30)).find(x => x.type === 'day' || x.type === 'month').type === 'day')
-  await p.focus('input[aria-label="Due date"]'); await p.keyboard.type(dmy ? '30102026' : '10302026'); await wt(100)
-  const due = await p.evaluate(() => document.querySelector('input[aria-label="Due date"]').value)
-  await click('.record-view-taskform .btn', '^\\|?Add$'); await wt(300)
-  const li = await p.evaluate(() => [...document.querySelectorAll('.record-view-tasklist li')].find(l => l.textContent.includes('Send the signed NDA to Priya'))?.innerText)
-  ok(`${F}: add a task with a due date`, due === '2026-10-30' && /Due/.test(li || '') && /30/.test(li || ''), `${due} ${li}`)
-  await p.evaluate(() => [...document.querySelectorAll('.record-view-tasklist li')].find(l => l.textContent.includes('Send the signed NDA to Priya'))?.querySelector('input[type="checkbox"]').click()); await wt(300)
-  ok(`${F}: check the task off`, await p.evaluate(() => [...document.querySelectorAll('.record-view-tasklist li')].find(l => l.textContent.includes('Send the signed NDA to Priya'))?.classList.contains('done')))
+  await p.type('.task-add input[aria-label="Add a task"]', 'Send the signed NDA to Priya')
+  await click('.task-add .task-chip', '^\\|?Due'); await wt(200); await menuPick('^\\|?Tomorrow'); await wt(150)
+  await p.focus('.task-add input'); await p.keyboard.press('Enter'); await wt(300)
+  const li = await p.evaluate(() => [...document.querySelectorAll('.task-row')].find(l => l.textContent.includes('Send the signed NDA to Priya'))?.innerText)
+  ok(`${F}: add a task with a due date`, /Tomorrow/.test(li || '') && await p.evaluate(() => document.querySelector('.task-add input').value === ''), li)
+  await p.evaluate(() => [...document.querySelectorAll('.task-row')].find(l => l.textContent.includes('Send the signed NDA to Priya'))?.querySelector('input[type="checkbox"]').click()); await wt(300)
+  await p.evaluate(() => document.querySelector('.task-done-toggle')?.click()); await wt(200)
+  ok(`${F}: check the task off`, await p.evaluate(() => [...document.querySelectorAll('.task-row.done')].some(l => l.textContent.includes('Send the signed NDA to Priya'))))
   await shot(F, 8, 'task-done')
   // Emails: an automated sender is marked skipped.
   await click('[aria-label="Record sections"] [role="tab"]', '^\\|?Emails'); await wt(300)
@@ -438,7 +443,7 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   const marks = await p.evaluate(() => [...document.querySelectorAll('table.record-table .provenance-mark')].map(m => [m.className, m.getAttribute('title')]))
   ok(`${F}: table shows Raya, Pinned and Imported marks`, ['raya', 'you', 'import'].every(k => marks.some(m => m[0].includes(k))) && marks.some(m => m[1] === 'You set this. Raya can suggest, never overwrite.'), JSON.stringify(marks))
   const box = await p.evaluate(() => { const m = document.querySelector('table.record-table .provenance-mark'), r = m.getBoundingClientRect(), c = getComputedStyle(m); return { w: r.width, h: r.height, m: c.marginLeft, row: m.closest('tr').getBoundingClientRect().height } })
-  ok(`${F}: mark has a 32px hit area and keeps the row height`, box.w === 32 && box.h === 32 && box.m === '-6px' && box.row <= 41, JSON.stringify(box))
+  ok(`${F}: mark has a 32px hit area and keeps the row height`, box.w === 32 && box.h === 32 && box.m === '0px' && box.row <= 41 /* 9 Nov 2026: no side margin, so the mark never covers the value */, JSON.stringify(box))
   await click('table.record-table .provenance-mark', '^Next step: Set by Raya'); await wt(300)
   const pop = await text('.provenance-popover')
   ok(`${F}: popover shows quote, source, reason, approval, History and Open source`, /security pack/.test(pop) && /Email from Priya Natarajan/.test(pop) && /Approved by you/.test(pop) && /History/.test(pop) && /Open source/.test(pop), pop)
@@ -501,7 +506,8 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   const VAN = 'Vantage Freight, Lead'
   const editStage = async (name, to) => {
     await p.evaluate(name => { const tr = [...document.querySelectorAll('table.record-table tbody tr')].find(t => t.querySelector('td.record-table-primary a')?.textContent.trim() === name); const i = [...document.querySelectorAll('table.record-table thead th')].findIndex(h => h.textContent.trim() === 'Stage'); tr.children[i].dispatchEvent(new MouseEvent('dblclick', { bubbles: true })) }, name); await wt(200)
-    await p.select(`select[aria-label="Stage for ${name}"]`, to); await wt(400)
+    // A pick-1 cell opens the app's own menu at once (CrmField Select, defaultOpen): pick the stage from it.
+    await p.evaluate(to => [...document.querySelectorAll('.menu [role^="menuitem"]')].find(x => x.textContent.trim().replace(/^\|/, '') === to)?.click(), to); await wt(400)
   }
   await editStage(VAN, 'Proposal')
   const m = await text('.modal')
@@ -512,14 +518,16 @@ const alRows = () => p.evaluate(() => [...document.querySelectorAll('li.activity
   await editStage(VAN, 'Proposal')
   ok(`${F}: Move is disabled until filled`, await p.evaluate(() => [...document.querySelectorAll('.modal .btn')].find(b => b.textContent === 'Move')?.disabled))
   await p.type('.modal input', 'Send pricing to the ops lead'); await click('.modal .btn', '^\\|?Move$'); await wt(500)
-  const v = (await st(p)).opps.find(o => o.Name === VAN)
-  ok(`${F}: Move fills the field, then moves`, v.StageName === 'Proposal' && v.NextStep === 'Send pricing to the ops lead' && /Moved to Proposal/.test(await toast()), `${v.StageName} ${v.NextStep}`)
+  // Lead Staging to Proposal leaves Evaluation, which needs approval (10 Nov 2026: the same rule on every stage move). The field is saved,
+  // a request is sent, and the deal stays put until the last approval.
+  const v = (await st(p)).opps.find(o => o.Name === VAN), req = (await st(p)).stageApprovals?.find(r => r.oppId === v.Id && r.status === 'waiting')
+  ok(`${F}: Move fills the field, then sends the move for approval`, v.StageName === 'Lead Staging' && v.NextStep === 'Send pricing to the ops lead' && req?.to === 'Proposal' && /Sent for approval/.test(await toast()), `${v.StageName} ${v.NextStep} ${req?.to}`)
   await shot(F, 2, 'moved')
   // Closed Lost from the record page Stage property.
   const q = (await st(p)).opps.find(o => /Quarry/.test(o.Name))
   await go(p, `/crm/deals/${q.Id}`, 700)
   await click('.record-page-side .record-page-value', '^Stage:'); await wt(200)
-  await p.select('.record-page-side select', 'Closed Lost'); await wt(400)
+  await menuPick('^\\|?Closed Lost$'); await wt(400)
   ok(`${F}: Closed Lost asks for a loss reason`, /Move to Closed Lost/.test(await text('.modal')) && !!(await p.$('.modal button[aria-label^="Loss reason"]')))
   await click('.modal button', '^Loss reason'); await wt(200); await menuPick('^\\|?Price$'); await wt(200)
   await shot(F, 3, 'loss')

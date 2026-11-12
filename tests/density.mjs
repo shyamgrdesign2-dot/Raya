@@ -7,7 +7,7 @@ const shots = process.argv[2] === 'shots'
 const IDS = { ':acc': '001RAYA00000001YDA', ':opp': '006RAYA00000001YDA', ':seq': 'seq_0000000000RAYASEED00000001', ':evt': '~EVRAYA000000014DA' }
 const ROUTES = ['/home', '/brief', '/review', '/review?tab=approved', '/agents', '/agents/explore', '/agents/outbound', '/agents/runs', '/team/new', '/team/isha', '/team/sachin', '/team-thread', '/team-thread/new',
   '/accounts', '/accounts/:acc', '/contacts', '/sequences', '/sequences/:seq', '/opportunities', '/opportunities/:opp', '/settings/memory', '/sequences/seq_0000000000RAYASEED00000002',
-  '/agents/new/outbound', '/agents/new/custom', '/agents/explore?a=renewals',
+  '/agents/new/outbound', '/agents/explore?a=renewals',
   '/settings', ...['profile', 'signin', 'team', 'connectors', 'notifications', 'org', 'access', 'mapping', 'rules', 'pause', 'audit', 'plans', 'billing', 'usage', 'privacy', 'support', 'sync', 'sending'].map(x => '/settings/' + x)]
 const ALL = [...ROUTES.map(r => ['repeat', r]), ...['/home', '/agents', '/settings/connectors', '/review', '/brief', '/team-thread'].map(r => ['new', r]), ['out', '/signin'], ['out', '/invite/RAYADEMO']]
 const count = p => p.evaluate(() => {

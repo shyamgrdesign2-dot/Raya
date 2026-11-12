@@ -14,7 +14,7 @@ import { WEB_VISITS, USAGE_CHANGES, JOB_CHANGES, CRM_EVENTS } from './data/signa
 import { meetingRows } from './calendar'
 
 export const TRIGGERS = [
-  { id: 'web', label: 'Website visit', icon: 'globe', desc: 'Someone at the account visits a page you pick.' },
+  { id: 'web', label: 'Website visit', icon: 'globe', desc: 'Someone at the company visits a page you pick.' },
   { id: 'usage', label: 'Product usage change', icon: 'metrics', desc: 'Seats or invites move up or down.' },
   { id: 'job', label: 'Job change', icon: 'role', desc: 'A known contact starts a new role.' },
   { id: 'crm', label: 'CRM event', icon: 'record', desc: 'A deal changes stage or a contact role is added.' },
@@ -28,7 +28,6 @@ export const blankPlay = (seqId = '') => ({
   steps: { enrich: { on: true }, people: { on: true, titles: 'Revenue, Sales, RevOps, CTO' }, qualify: { on: true, rule: 'Qualify if they have 200 people or more and run Snowflake or BigQuery.' },
     enroll: { on: true, sequenceId: seqId }, slack: { on: true, channel: '#signals' } },
 })
-export const samplePlay = seqId => ({ ...blankPlay(seqId), name: 'Pricing page visitors' })
 
 const pct = (a, b) => a ? Math.round(Math.abs(b - a) / a * 100) : 100
 const first = name => String(name || '').split(' ')[0]
@@ -84,7 +83,7 @@ function qualify(rule, a, state) {
   if (/\bnot a customer\b|\bnon.customer/i.test(t)) checks.push([a.Type !== 'Customer', a.Type === 'Customer' ? 'is already a customer' : 'is not a customer'])
   else if (/\bcustomer\b/i.test(t)) checks.push([a.Type === 'Customer', a.Type === 'Customer' ? 'is a customer' : 'is not a customer'])
   if (/\bno open deal|without an open deal/i.test(t)) { const open = (state.opps || []).some(o => o && o.AccountId === a.Id && !o.IsClosed); checks.push([!open, open ? 'has an open deal' : 'no open deal']) }
-  if (!checks.length) return { verdict: null, reason: 'Raya found nothing it can check in this rule, so the account passes.' }
+  if (!checks.length) return { verdict: null, reason: 'Raya found nothing it can check in this rule, so the company passes.' }
   const bad = checks.filter(c => !c[0]), list = xs => xs.map(c => c[1]).join(', ')
   return bad.length ? { verdict: false, reason: `Not qualified: ${list(bad)}.` } : { verdict: true, reason: `Qualified: ${list(checks)}.` }
 }
@@ -111,7 +110,7 @@ export function runPlay(state, play) {
     steps.people = S.people.on ? { on: true, text: found.length ? `Found ${found.map(p => `${p.Name}, ${p.Title}`).join('; ')}.` : `No contact at ${a.Name} matches ${S.people.titles || 'those titles'}.`, tone: found.length ? '' : 'warn' }
       : { on: false, text: found.length ? `Off. Kept ${found.map(p => p.Name).join(', ')} from the signal.` : 'Off' }
     const q = S.qualify.on ? qualify(S.qualify.rule, a, state) : { verdict: null, reason: '' }
-    steps.qualify = S.qualify.on ? { on: true, text: q.reason, tone: q.verdict === false ? 'bad' : q.verdict ? 'ok' : '' } : { on: false, text: 'Off. Every account goes on.' }
+    steps.qualify = S.qualify.on ? { on: true, text: q.reason, tone: q.verdict === false ? 'bad' : q.verdict ? 'ok' : '' } : { on: false, text: 'Off. Every company goes on.' }
     const go = q.verdict !== false, enrollIds = go && S.enroll.on && S.enroll.sequenceId ? found.map(p => p.Id) : []
     steps.enroll = !S.enroll.on ? { on: false, text: 'Off' } : !go ? { on: true, text: 'Skipped: not qualified.' } : !found.length ? { on: true, text: 'Nobody to enroll.', tone: 'warn' } : { on: true, text: '' }
     steps.slack = !S.slack.on ? { on: false, text: 'Off' } : { on: true, text: `${S.slack.channel || '#signals'}: ${a.Name}. ${x.sig.why} ${go ? (q.verdict ? 'Qualified.' : '') : 'Not qualified.'}`.replace(/\s+/g, ' ').trim() }

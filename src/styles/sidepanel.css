@@ -1,11 +1,11 @@
 /* SidePanel (Proposed, 18 Oct 2026). */
-.side-panel-scrim { position: fixed; inset: 0; z-index: var(--z-60); background: rgba(20, 20, 20, .3); display: flex; justify-content: flex-end; animation: fade .15s ease }
-.side-panel { background: var(--surface, var(--surface)); height: 100%; max-width: 100vw; display: flex; flex-direction: column; box-shadow: var(--shadow-pop); outline: none }
-.side-panel-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); min-width: 0 }
-.side-panel-head h2 { font-size: var(--fs-h4, 18px); font-weight: var(--fw-semibold); flex: 1; min-width: 0 }
+.side-panel-scrim { position: fixed; inset: 0; z-index: var(--z-60); background: var(--scrim); display: flex; justify-content: flex-end; animation: fade .15s ease }
+.side-panel { background: var(--bg-surface); height: 100%; max-width: 100vw; display: flex; flex-direction: column; box-shadow: var(--shadow-pop); outline: none }
+.side-panel-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--border-default); min-width: 0 }
+.side-panel-head h2 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: var(--fw-semibold); flex: 1; min-width: 0 }
 .side-panel-head > :first-child { flex: 1; min-width: 0 }
 .side-panel-tools { flex: none }
-.side-panel-body { flex: 1; overflow: auto; padding: 16px 20px; min-height: 0 }
-.side-panel-foot { border-top: 1px solid var(--line); padding: 12px 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
-.side-panel-size-small { width: 440px } .side-panel-size-medium { width: 560px } .side-panel-size-large { width: 640px }
-@media (max-width: 640px) { .side-panel { width: 100vw } .side-panel-head, .side-panel-body, .side-panel-foot { padding-left: 16px; padding-right: 16px } }
+.side-panel-body { flex: 1; overflow: auto; padding: var(--s-4) var(--s-5); min-height: 0 }
+.side-panel-foot { border-top: 1px solid var(--border-default); padding: var(--s-3) var(--s-5); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap }
+.side-panel-size-small { width: var(--s-110) } .side-panel-size-medium { width: var(--s-140) } .side-panel-size-large { width: var(--s-160) }
+@media (max-width: 640px) { .side-panel { width: 100vw } .side-panel-head, .side-panel-body, .side-panel-foot { padding-left: var(--s-4); padding-right: var(--s-4) } }

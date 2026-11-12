@@ -26,7 +26,7 @@ export const linkedChannels = s => CHANNELS.filter(c => channelOf(s, c.id).linke
 const ZONE_ALIAS = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu' }
 const browserZone = () => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; return ZONE_ALIAS[z] || z } catch { return 'UTC' } }
 export const ZONES = () => [...new Set([browserZone(), 'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Kolkata', 'Asia/Singapore', 'Australia/Sydney', 'UTC'])]
-export const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'SGD', 'AUD']
+// Currencies moved to locale.js (workspace setting, 9 Nov 2026).
 // reach: where Raya reaches out first. ownTone: write drafts in the user's tone. Quiet hours default to the live app's sample, off.
 export const defaultPrefs = () => ({ timezone: browserZone(), currency: 'USD', quiet: { on: false, from: '23:00', until: '07:00' }, reach: 'slack', ownTone: true, notify: { drafts: true, runs: true, lowCredits: true }, savedAt: null })
 export const prefsOf = s => { const d = defaultPrefs(), p = s?.user?.raya?.prefs || {}; return { ...d, ...p, quiet: { ...d.quiet, ...(p.quiet || {}) }, notify: { ...d.notify, ...(p.notify || {}) } } }

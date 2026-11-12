@@ -35,10 +35,18 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 { const p = await page(b, 1440)
   for (const r of ['/signin', '/signin?mode=signin', '/invite/RAYADEMO']) { await fresh(p); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('raya_state_v1')); s.session = null; localStorage.setItem('raya_state_v1', JSON.stringify(s)) }); await go(p, r, 500); const v = await axe(p); for (const x of v) { (byRule[x.id] ||= { help: x.help, impact: x.impact, n: 0, where: [] }); byRule[x.id].n += x.n; if (byRule[x.id].where.length < 6) byRule[x.id].where.push(`out ${r}: ${x.nodes[0]}`) } }
   await p.close() }
+// Dark mode (10 Nov 2026): the system appearance switches the tokens (tokens.generated.css). Every route at 1440, contrast only.
+const darkBad = {}
+{ const p = await page(b, 1440, 900); await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]); await fresh(p)
+  for (const r of ROUTES) { await go(p, r, 450); await p.evaluate(AXE)
+    const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] }, resultTypes: ['violations'] })).violations.flatMap(x => x.nodes.map(n => n.target.join(' ') + ' :: ' + (n.failureSummary || '').split('\n').slice(1, 2).join(' '))))
+    for (const x of v) (darkBad[x.split(' :: ')[0].slice(0, 80)] ||= `${r}: ${x}`) }
+  await p.close() }
 fs.writeFileSync(ART + 'axe.json', JSON.stringify(byRule, null, 1))
 const rules = Object.entries(byRule)
 console.log('axe rules violated:', rules.length, rules.map(([id, x]) => `${id}(${x.n})`).join(', '))
 ok(`axe: 0 WCAG 2.2 AA violations on ${ROUTES.length} routes x 2 users x 2 widths + 3 signed-out`, rules.length === 0, rules.map(([id, x]) => `${id} ${x.impact} ${x.n}: ${x.where[0]}`).join('\n'))
+ok(`dark mode: 0 contrast violations on ${ROUTES.length} routes`, !Object.keys(darkBad).length, Object.values(darkBad).slice(0, 15).join('\n'))
 
 if (!process.env.AXE_ONLY) {
   const p = await page(b, 1440)

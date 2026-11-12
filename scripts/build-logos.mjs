@@ -20,7 +20,7 @@ const MAP = {
   'Snowflake': [['snowflake-icon'], 'snowflake'], 'Zendesk': [['zendesk-icon'], 'zendesk'], 'Outreach': [[], null], 'Instantly': [[], null], 'Smartlead': [[], null],
   // Pipedrive and Attio have no open-licence square mark: their official files in public/logos (SOURCES.md) win as overrides.
   'Zoho CRM': [[], 'zoho'], 'Pipedrive': [[], null], 'Attio': [[], null], 'Mixpanel': [[], 'mixpanel'], 'PostHog': [['posthog-icon'], 'posthog'],
-  // Cashfree has no open-licence mark: its official file in public/logos (SOURCES.md) wins as an override.
+  // Cashfree has no open-licence mark. It is not a connector today, so no file ships; add its official icon to public/logos if it becomes one.
   'Cashfree': [[], null], 'Razorpay': [[], 'razorpay'], 'Stripe': [[], 'stripe'],
   'X': [['x'], 'x'], 'Reddit': [['reddit-icon'], 'reddit'],
   // Not a connector: a channel Raya reaches the user on (account.js CHANNELS).

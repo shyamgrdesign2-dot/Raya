@@ -9,7 +9,7 @@ import { prospectSearch } from './prospectSearch'
 
 // The captions the search shows while it works (Rox: "Validating fit", "Building your prospect list", "Researching your accounts",
 // "Discovering matching prospects"). Raya's words. Each step is paced by the prototype, not by real work.
-export const LOADER_STEPS = ['Validating fit', 'Building your prospect list', 'Researching your accounts', 'Finding matching people']
+export const LOADER_STEPS = ['Validating fit', 'Building your prospect list', 'Researching your companies', 'Finding matching people']
 export const LOADER_MS = 520
 
 const num = s => Number(String(s).replace(/,/g, ''))
@@ -102,7 +102,7 @@ export function outboundPlan({ prompt, cons = [], mine = false, inbound = false,
   const defaults = [
     { label: 'Cadence', value: cadenceWords(steps), why: said('emails') || said('weeks') || cons.some(c => c.kind === 'emails' || c.kind === 'weeks') ? 'You set it.' : 'You did not give a cadence, so I used the usual 3 emails over about 2 weeks.' },
     { label: 'Channels', value: saidCh ? [...new Set(steps.map(s => s.channel))].join(', ') : 'Email only', why: saidCh ? 'You asked for it.' : 'You did not ask for calls or LinkedIn. Add them in chat.' },
-    { label: 'Accounts', value: mine ? 'Only your accounts' : 'Any company', why: mine ? 'You turned on My accounts only.' : 'You did not limit it to your accounts.' },
+    { label: 'Companies', value: mine ? 'Only your companies' : 'Any company', why: mine ? 'You turned on My companies only.' : 'You did not limit it to your companies.' },
     { label: 'Number of results', value: 'As many as the search finds', why: `The sample search has ${rows.length}. The count is not guaranteed.` },
     { label: 'Sending', value: 'Every email waits for your approval', why: 'A new job starts in review mode.' },
   ]
@@ -112,9 +112,9 @@ export function outboundPlan({ prompt, cons = [], mine = false, inbound = false,
   const unk = unknownSize(rows, all)
   const reasoning = [
     `You want to reach: ${noStop(prompt)}. I will build an ${inbound ? 'inbound' : 'outbound'} job for ${inbound ? 'Inbound Responder' : 'Outbound Prospector'}.`,
-    search ? `I read these filters from your prompt: ${search.filters.map(x => `${x.label} ${x.value}`).join(', ')}. I filtered the sample accounts and people on them.`
+    search ? `I read these filters from your prompt: ${search.filters.map(x => `${x.label} ${x.value}`).join(', ')}. I filtered the sample companies and people on them.`
       : `First I search for people who match, then I check each one for fit and a verified email.${set.matched ? '' : ' The sample search has no list for this role, so it shows its general list.'}`,
-    ...(search ? [`Round and tech stack come from each account record. Where the record has none, I show Unknown and do not count the person as a match.`,
+    ...(search ? [`Round and tech stack come from each company record. Where the record has none, I show Unknown and do not count the person as a match.`,
       `${search.ok} ${search.ok === 1 ? 'person matches' : 'people match'} every filter.${search.rows.length > search.ok ? ` I also list ${search.rows.length - search.ok} who miss on 1 filter, with the reason.` : ''}`,
       ...search.notFiltered.map(x => `Not filtered: ${x}. The sample data has nothing to check it against.`)] : []),
     ...sizeCons.map(x => `Only companies with ${x}.`),

@@ -24,8 +24,8 @@ export function callScript(state, whoId) {
   const whyNow = []
   const sig = SIGNALS.filter(x => x.whatId === prof.accountId)
   sig.forEach(x => { whyNow.push(`${x.type}: ${stop(x.text)} (${dayMonth(x.detectedAt)}).`); sources.add('Signals') })
-  if (/^Yes/.test(r.cro || '') && !sig.some(x => x.type === 'Leadership change')) { whyNow.push(`${stop(r.cro)}.`); sources.add('Account research') }
-  if (r.lastFunding && !sig.some(x => x.type === 'Funding')) { whyNow.push(`Last funding: ${r.lastFunding}.`); sources.add('Account research') }
+  if (/^Yes/.test(r.cro || '') && !sig.some(x => x.type === 'Leadership change')) { whyNow.push(`${stop(r.cro)}.`); sources.add('Company research') }
+  if (r.lastFunding && !sig.some(x => x.type === 'Funding')) { whyNow.push(`Last funding: ${r.lastFunding}.`); sources.add('Company research') }
   const open = (state?.opps || []).filter(o => o.AccountId === prof.accountId && !/^Closed/.test(o.StageName || ''))
   open.forEach(o => { whyNow.push(`Open deal: ${o.Name}, ${o.StageName}${o.NextStep ? `. Next step: ${stop(o.NextStep)}` : ''}.`); sources.add('CRM deals') })
   if (!whyNow.length) whyNow.push('No recent signal on file. Ask what changed for them this quarter.')
@@ -33,8 +33,8 @@ export function callScript(state, whoId) {
   const questions = []
   if (sig.some(x => x.type === 'Leadership change') || /^Yes/.test(r.cro || '')) questions.push('What is the new revenue leader changing first?')
   if (sig.some(x => x.type === 'Funding') || r.lastFunding) questions.push('How does the new funding change your sales hiring plan?')
-  if (sig.some(x => x.type === 'Hiring' || x.type === 'Headcount')) questions.push('With the team growing, how do new reps learn your accounts?')
-  if (r.warehouse) { questions.push(`How does account data get from ${r.warehouse} to your reps today?`); sources.add('Account research') }
+  if (sig.some(x => x.type === 'Hiring' || x.type === 'Headcount')) questions.push('With the team growing, how do new reps learn your companies?')
+  if (r.warehouse) { questions.push(`How does company data get from ${r.warehouse} to your reps today?`); sources.add('Company research') }
   if (prof.employees != null) questions.push(`At ${fmtCount(prof.employees)} people, who keeps the CRM up to date?`)
   questions.push('How does your team prep for calls and follow ups today?')
 

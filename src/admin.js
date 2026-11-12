@@ -4,6 +4,9 @@
    'adm*' actions are handled here, and the actions that write to Salesforce are gated, queued or logged here.
    Rules: 1 integration user per workspace. Every write to Salesforce needs an approval. No field auto-applies.
    Imports data.js, model.js, time.js and connect.js only, never the store, a page or teammates.js (teammates.js imports outbound.js). */
+import { RevOps } from './revops/RevOps'
+import { runCommand } from './revops/commands'
+import { leadSubjects } from './teamSetup'
 import { CLOSED_LOST, CLOSED_WON, CURRENT_USER_ID, SHARED_OWNER_ID, STAGES, USERS } from './data'
 import { newId, openStageOf, roleOf as contactRoleOf, whoName } from './model'
 import { daysAgo, isToday, now } from './time'
@@ -32,8 +35,8 @@ export const RAYA_STAGES = [...STAGES, CLOSED_WON, CLOSED_LOST]
 /* ---------- Roles ---------- */
 export const ROLES = [
   { id: 'admin', label: 'Admin', desc: 'Connects Salesforce, sets the rules.' },
-  { id: 'manager', label: 'Manager', desc: 'Approves team updates, hires shared teammates.' },
-  { id: 'member', label: 'Member', desc: 'Hires own teammates, approves own drafts.' },
+  { id: 'manager', label: 'Manager', desc: 'Approves team updates, hires shared agents.' },
+  { id: 'member', label: 'Member', desc: 'Hires own agents, approves own drafts.' },
 ]
 export const ROLE_LABEL = Object.fromEntries(ROLES.map(r => [r.id, r.label]))
 const RANK = { member: 1, manager: 2, admin: 3 }
@@ -53,10 +56,12 @@ export const SF_OBJECTS = [
   { id: 'Task', fields: ['Subject', 'Status', 'ActivityDate', 'TaskSubtype', 'WhoId', 'WhatId'] },
   { id: 'Event', fields: ['Subject', 'StartDateTime', 'EndDateTime', 'WhoId', 'WhatId'] },
 ]
-const FIELD_LABEL = { StageName: 'Stage', CloseDate: 'Close date', NextStep: 'Next step', OwnerId: 'Owner', AccountId: 'Account', ContactId: 'Contact', IsPrimary: 'Primary', NumberOfEmployees: 'Employees',
+const FIELD_LABEL = { StageName: 'Stage', CloseDate: 'Close date', NextStep: 'Next step', OwnerId: 'Owner', AccountId: 'Company', ContactId: 'Person', IsPrimary: 'Primary', NumberOfEmployees: 'Employees',
   ActivityDate: 'Due date', TaskSubtype: 'Type', WhoId: 'Person', WhatId: 'Related to', StartDateTime: 'Start', EndDateTime: 'End', FirstName: 'First name', LastName: 'Last name' }
 export const fieldLabel = f => FIELD_LABEL[f] || f
-export const objectLabel = o => o === 'OpportunityContactRole' ? 'Contact role' : o
+// Raya's name for each CRM object (9 Nov 2026, 1 name per object, src/crm.js OBJECTS). The id stays the CRM's API name.
+const RAYA_NAME = { Account: 'Company', Contact: 'Person', Opportunity: 'Deal', OpportunityContactRole: 'Deal role' }
+export const objectLabel = o => RAYA_NAME[o] || o
 
 /* ---------- AdminSettings (state.admin) ---------- */
 // AccessRule per object: { read, write, fields: { [field]: { read, write } } }. Default: read on, write off (read-only).
@@ -107,6 +112,20 @@ export function loadAdmin(saved, n) {
     paused: { ...f.paused, ...(a.paused || {}) }, setup: { ...f.setup, ...(a.setup || {}) }, audit: arr('audit'), queue: arr('queue'), requests: arr('requests'), events: arr('events') }
 }
 export const adminOf = s => s.admin || freshAdmin(s.stage, s.user?.Id)
+/* Teams, territories, quotas and lead routing (src/revops, 11 Nov 2026). The stored model is admin.team; every signed-in person
+   is a member of it. 1 RevOps per admin slice, so a screen that asks twice gets the same object. */
+const REV = new WeakMap()
+export const revOf = s => { const A = adminOf(s); if (!REV.has(A)) REV.set(A, new RevOps(A.team, now()).withPeople(roster(s))); return REV.get(A) }
+/* Did a lead's routed owner reach the CRM? { written, text }. Read from the audit log, so it stays true after an Undo there.
+   Not written: the reason the gate gives now, or that the owner cannot sign in, or that the write waits for approval. */
+export function leadWrite(s, x) {
+  const m = revOf(s).get('member', x.memberId), last = adminOf(s).audit.find(e => e.object === 'Lead' && e.field === 'OwnerId' && e.recordId === x.id)
+  if (last && m && last.newValue === m.name) return { written: true, text: `Owner written to Salesforce${last.env === 'sandbox' ? ' (sandbox)' : ''}` }
+  if (!m?.userId) return { written: false, text: `In Raya only. ${m?.name || 'The owner'} has no Salesforce user.` }
+  if (adminOf(s).queue.some(q => q.status === 'pending' && q.object === 'Lead' && q.field === 'OwnerId' && q.recordId === x.id)) return { written: false, text: 'In Raya. The owner change waits for approval.' }
+  const g = gate(s, 'Lead', 'OwnerId'), why = g.why ? g.why[0].toUpperCase() + g.why.slice(1) : 'The owner change was undone in the audit log.'
+  return { written: false, text: `In Raya only. ${why}` }
+}
 // The signed-in user's role. viewAs is the prototype-only 'Switch role' (it never changes the saved role).
 export const realRole = s => adminOf(s).roles?.[s.user?.Id] || 'member'
 export const roleOf = s => adminOf(s).viewAs || realRole(s)
@@ -139,7 +158,7 @@ export function gate(s, object, field) {
    the gate, then whether this role may approve. '' when there is nothing to add: no Salesforce, or a write that goes straight through.
    Kept in Raya (Access, write-back off, the kill switch) it says why; waiting for a manager or an admin, it says so. */
 const NEEDS_WHOSE = { rep: "the rep's", manager: "a manager's", admin: "an admin's" }
-export function writeNote(s, object, field) {
+function writeNote(s, object, field) {
   const g = gate(s, object, field)
   if (!g.sf) return ''
   if (!g.ok) return `Not written to Salesforce: ${g.why}`
@@ -225,8 +244,13 @@ const TEST_WRITES = s => {
     { teammateId: 'arjun', object: 'Task', op: 'create', recordId: null, recordName: 'Sample task', field: 'Subject', oldValue: null, newValue: 'Sample: fill the missing next step' },
   ]
 }
+/* Admin-only actions (11 Nov 2026, RBAC test finding 1). The rule lives here, where the action runs, not only on the page that draws
+   the control. Anyone may ask for a connection (admAsk), mark the log seen, and act on the Team queue, which has its own rule.
+   "View as" is the real admin's own switch. Every other 'adm' action needs the Admin role, as it is acting now. */
+const OPEN_ACTIONS = ['admAsk', 'admSeen', 'admQueueApprove', 'admQueueSkip', 'admRole', 'admRecords']
 function adminCore(s, a, core) {
   const A = adminOf(s), me = s.user.Id
+  if (a.type === 'admViewAs' ? realRole(s) !== 'admin' : !OPEN_ACTIONS.includes(a.type) && roleOf(s) !== 'admin') return s
   switch (a.type) {
     // { userId, role }: Settings > Team members (Admin only). The last real admin cannot step down.
     case 'admRole': {
@@ -236,6 +260,19 @@ function adminCore(s, a, core) {
       return put(s, addEvent({ ...A, roles: { ...A.roles, [a.userId]: a.role } }, 'role', me, `${userName(s, a.userId)} is now ${ROLE_LABEL[a.role]}`))
     }
     case 'admViewAs': return put(s, { ...A, viewAs: a.role && a.role !== realRole(s) ? a.role : null })
+    // { cmd: { name, fields } }: the 1 write into the team model (revops/commands.js), from a form or the chat. Admin only (the check
+    // above). A command that cannot run changes nothing. Logged.
+    case 'admTeam': {
+      const rev = revOf(s), out = runCommand(rev, a.cmd, now(), { subjects: leadSubjects() }); if (!out) return s
+      let n = put(s, addEvent({ ...A, team: out.team }, 'team', me, out.text))
+      /* Routing changes who owns a lead, so each change is also a write of Lead.OwnerId through the same gate as every other write
+         (11 Nov 2026): Access, write-back, the approval rule and the kill switch. A gate that is closed leaves the assignment in
+         Raya, and the routing page says why (leadWrite). Only a member who signs in can own a record in the CRM. */
+      const was = rev.data.assignments, is = out.team.assignments, owner = x => x && out.team.members[x.memberId]?.userId ? out.team.members[x.memberId].name : null
+      for (const id of new Set([...Object.keys(was), ...Object.keys(is)])) { if (was[id]?.memberId === is[id]?.memberId || owner(was[id]) === owner(is[id])) continue
+        n = propose(n, { object: 'Lead', op: 'update', recordId: id, recordName: (is[id] || was[id]).name, field: 'OwnerId', oldValue: owner(was[id]), newValue: owner(is[id]), teammateId: null }) }
+      return n
+    }
     // { env }: connect Salesforce once for the workspace as the integration user (simulated sign-in).
     case 'admConnect': {
       const n = core(s, { type: 'connectResult', name: 'Salesforce', outcome: 'connected', replace: peerOf(s, 'Salesforce') })
@@ -313,7 +350,8 @@ function adminCore(s, a, core) {
     }
     case 'admQueueSkip': {
       const q = A.queue.find(x => x.id === a.id && x.status === 'pending')
-      if (!q) return s
+      // Skip (finding 4): the person who asked may withdraw it, and so may anyone who could have approved it. A peer cannot.
+      if (!q || (q.requestedBy !== me && !canApprove(roleOf(s), q.approver))) return s
       const n = q.reviewItemId ? core(s, { type: 'updateSkip', id: q.reviewItemId, origin: 'team' }) : s
       return closeQueue(n, x => x.id === q.id, 'skipped')
     }

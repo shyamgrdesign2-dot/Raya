@@ -289,7 +289,7 @@ export function enrollBlockIn(state, sequenceId) {
   if (block) return block
   const g = seqAgent(state, sequenceId)
   if (!g || g.status !== 'paused') return null
-  return g.name === q.name ? `${g.name} is paused in Agents. Resume it to enroll people.` : `${q.name} runs on ${g.name}, which is paused. Resume it in Teammates to enroll people.`
+  return g.name === q.name ? `${g.name} is paused in Agents. Resume it to enroll people.` : `${q.name} runs on ${g.name}, which is paused. Resume it in Agents to enroll people.`
 }
 /* Who goes in (People rows). Left out as already in a sequence: a Sequence status other than 'Not enrolled', a draft in any batch
    that waits, sent or booked (a run's, an enroll batch's or an agent's step-1 email, heldBy), or a meeting an agent or a run booked.

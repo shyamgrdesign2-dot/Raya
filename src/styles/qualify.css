@@ -1,56 +1,54 @@
 /* Qualification tab and field history (Proposed, 21 Oct 2026, docs/agentic-crm-vnext.md 3.1 and 3.3).
    1px borders only, no accent stripes. Amber = needs a person, green = backed, blue = filled by Raya on Auto, grey = nothing heard. */
-.qualification-head { display: flex; flex-direction: column; gap: 4px }
-.qualification-lead { font-size: var(--fs-h4); line-height: 20px; --fw-b: 600 }
-.qualification-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
-.qualification-row { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; min-width: 0 }
-.qualification-row.qualification-conflict, .qualification-row.qualification-suggested { border-color: var(--human-line) }
-.qualification-value { margin: 0; font-size: var(--fs-body); line-height: 20px; color: var(--ink); overflow-wrap: anywhere; --fw-b: 600 }
-.qualification-src { margin: 0; display: flex; gap: 8px; align-items: flex-start; color: var(--text); --icon-size: var(--icon-md); overflow-wrap: anywhere }
-.qualification-src > .icon-glyph { color: var(--faint); margin-top: 2px; flex: none }
+.qualification-head { display: flex; flex-direction: column; gap: var(--s-1) }
+.qualification-lead { font-size: var(--fs-h4); line-height: var(--lh-body); --fw-b: 600 }
+.qualification-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3) }
+.qualification-row { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-4); background: var(--bg-surface); display: flex; flex-direction: column; gap: var(--s-2); min-width: 0 }
+.qualification-row.qualification-conflict, .qualification-row.qualification-suggested { border-color: var(--warning-border) }
+.qualification-value { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default); overflow-wrap: anywhere; --fw-b: 600 }
+.qualification-src { margin: 0; display: flex; gap: var(--s-2); align-items: flex-start; color: var(--text-secondary); --icon-size: var(--icon-md); overflow-wrap: anywhere }
+.qualification-src > .icon-glyph { color: var(--text-muted); margin-top: 2px; flex: none }
 .qualification-ask { margin: 0 }
 .qualification-action:empty { display: none }
-.qualification-action .link-button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; --icon-size: var(--icon-md) }
-.qualification-chip { font-size: var(--fs-caption); line-height: 16px; padding: 2px 10px; border-radius: var(--pill); white-space: nowrap; background: var(--hover); color: var(--muted); --fw-b: 500 }
-.qualification-chip-conflict, .qualification-chip-suggested { background: var(--human-bg); color: var(--warn) }
-.qualification-chip-backed, .qualification-chip-rep { background: var(--done-bg); color: var(--done) }
-.qualification-chip-auto { background: var(--run-bg); color: var(--blue) }
-.qualification-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-.qualification-compare > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0 }
-.qualification-compare p { margin: 4px 0 0; font-size: var(--fs-body); line-height: 20px; color: var(--ink); overflow-wrap: anywhere; --fw-b: 600 }
+.qualification-action .link-button { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--s-8); --icon-size: var(--icon-md) }
+.qualification-chip { font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 2px var(--s-3); border-radius: var(--radius-pill); white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); --fw-b: 600 }
+.qualification-chip-conflict, .qualification-chip-suggested { background: var(--warning-bg-subtle); color: var(--warning-text) }
+.qualification-chip-backed, .qualification-chip-rep { background: var(--primary-bg); color: var(--primary-text) }
+.qualification-chip-auto { background: var(--primary-bg-subtle); color: var(--info-text) }
+.qualification-compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) }
+.qualification-compare > div { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); min-width: 0 }
+.qualification-compare p { margin: var(--s-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-default); overflow-wrap: anywhere; --fw-b: 600 }
 @media (max-width: 640px) { .qualification-compare { grid-template-columns: 1fr }  }
-.filter-row .qualification-hist { color: var(--faint); opacity: 0; transition: opacity .12s }
-.filter-row:hover .qualification-hist, .filter-row:focus-within .qualification-hist, .qualification-hist:focus-visible { opacity: 1 }
-@media (hover: none) { .filter-row .qualification-hist { opacity: 1 } }
+.qualification-hist:focus-visible { opacity: 1 }
 .qualification-hlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
-.qualification-hlist li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px }
+.qualification-hlist li { padding: var(--s-3) 0; border-bottom: 1px solid var(--border-default); display: flex; flex-direction: column; gap: var(--s-1) }
 .qualification-hlist li:last-child { border-bottom: 0 }
 .qualification-hlist p { margin: 0 }
 /* Autonomy dial rows in Write rules */
 .dial-row { flex-wrap: wrap }
-.dial-track { font-size: var(--fs-caption); line-height: 16px; color: var(--muted); --fw-b: 500 }
-.dial-track.ready { color: var(--done) }
+.dial-track { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); --fw-b: 600 }
+.dial-track.ready { color: var(--primary-text) }
 /* Deals found in email (21 Oct 2026, components/FoundInEmail.jsx) */
-.found-in-email-line { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); --icon-size: var(--icon-md); font-size: var(--fs-small); line-height: 20px; --fw-b: 600 }
-.found-in-email-line > .icon-glyph { color: var(--faint) }
-.found-in-email-list, .found-in-email-slist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
-.found-in-email-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px }
+.found-in-email-line { padding: var(--s-2) var(--s-4); border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--bg-surface); --icon-size: var(--icon-md); font-size: var(--fs-small); line-height: var(--lh-body); --fw-b: 600 }
+.found-in-email-line > .icon-glyph { color: var(--text-muted) }
+.found-in-email-list, .found-in-email-slist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3) }
+.found-in-email-card { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2) }
 .found-in-email-card p { margin: 0 }
-.found-in-email-skip summary { cursor: pointer; font-size: var(--fs-small); min-height: 32px; display: flex; align-items: center; --fw-b: 600; line-height: var(--lh-small) }
-.found-in-email-slist { margin-top: 8px; gap: 8px }
-.found-in-email-slist li { padding: 8px 0; border-bottom: 1px solid var(--line) }
+.found-in-email-skip summary { cursor: pointer; font-size: var(--fs-small); min-height: var(--s-8); display: flex; align-items: center; --fw-b: 600; line-height: var(--lh-small) }
+.found-in-email-slist { margin-top: var(--s-2); gap: var(--s-2) }
+.found-in-email-slist li { padding: var(--s-2) 0; border-bottom: 1px solid var(--border-default) }
 .found-in-email-slist li:last-child { border-bottom: 0 }
-.qualification-restore { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; --icon-size: var(--icon-md) }
+.qualification-restore { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--s-8); align-self: flex-start; --icon-size: var(--icon-md) }
 /* Current vs suggested on CRM update cards (21 Oct 2026, components/Outputs.jsx UpdateCard) */
-.value-compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch }
-.value-compare-cell { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0 }
-.value-compare-cell p { margin: 4px 0 0; font-size: var(--fs-body); line-height: 20px; overflow-wrap: anywhere; --fw-b: 600 }
-.value-compare-cell:first-child p { color: var(--muted) }
-.value-compare-new { border-color: var(--action-100, var(--blue-bg)) }
-.value-compare-arrow { align-self: center; color: var(--faint); --icon-size: var(--icon-md) }
-.value-compare-guard { color: var(--warn) } .value-compare-guard .icon-glyph { --icon-size: var(--icon-md); margin-top: 2px }
+.value-compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-2); align-items: stretch }
+.value-compare-cell { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-2) var(--s-3); min-width: 0 }
+.value-compare-cell p { margin: var(--s-1) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); overflow-wrap: anywhere; --fw-b: 600 }
+.value-compare-cell:first-child p { color: var(--text-muted) }
+.value-compare-new { border-color: var(--primary-bg) }
+.value-compare-arrow { align-self: center; color: var(--text-muted); --icon-size: var(--icon-md) }
+.value-compare-guard { color: var(--warning-text) } .value-compare-guard .icon-glyph { --icon-size: var(--icon-md); margin-top: 2px }
 @media (max-width: 480px) { .value-compare { grid-template-columns: 1fr } .value-compare-arrow { transform: rotate(90deg); justify-self: center } }
 /* Dry run in Turn on (21 Oct 2026, components/TurnOn.jsx) */
-.turn-on-dry { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px }
-.turn-on-dry-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; --icon-size: var(--icon-md) }
-.turn-on-dry-wait { color: var(--warn) }
+.turn-on-dry { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-3) var(--s-4) }
+.turn-on-dry-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); --icon-size: var(--icon-md) }
+.turn-on-dry-wait { color: var(--warning-text) }

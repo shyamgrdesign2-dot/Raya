@@ -45,8 +45,8 @@ export const runnable = s => TEMPLATES.filter(t => !missingNeeds(s, t.needs).len
 
 // What a sync finds. Counts come from seed data only.
 const SYNC = {
-  crm: () => [`Imported ${ACCOUNTS.length} accounts, ${CONTACTS.length} contacts, ${OPPORTUNITIES.length} open deals.`],
-  email: () => [`Matched ${CONTACTS.filter(p => p.raya?.emailVerified).length} contacts from your threads.`],
+  crm: () => [`Imported ${ACCOUNTS.length} companies, ${CONTACTS.length} people, ${OPPORTUNITIES.length} open deals.`],
+  email: () => [`Matched ${CONTACTS.filter(p => p.raya?.emailVerified).length} people from your threads.`],
   // The calendar's own events: seeded meetings still to come (not on a past day, the calendar.js rule) and the user's internal events.
   calendar: () => [`Found ${MEETINGS.filter(m => dayDiff(m.StartDateTime) <= 0).length} upcoming meetings and ${CAL_EVENTS.length} internal events.`],
   // The recorded calls the call agents read (CALL_NOTES, Demo), so the sync and their first run agree.
@@ -55,7 +55,7 @@ const SYNC = {
   // The Demo documents Raya answers from (data.js DOCS).
   docs: () => [`Found ${DOCS.length} documents Raya can answer from.`],
   engagement: () => [`Found ${SEQUENCES.length} sequences to bring in as journeys.`],
-  payments: () => ['Matched payments to your accounts.'],
+  payments: () => ['Matched payments to your companies.'],
 }
 export const syncResult = app => needsOf(app).flatMap(n => SYNC[n]?.() || [])
 
@@ -72,8 +72,6 @@ export const visibleAccounts = s => holdsNeed(s, 'crm') ? ACCOUNTS : ACCOUNTS.fi
 export const evidenceLabel = (e, crmName) => !e ? '' : e.source === 'crm' ? `${crmName}: ${e.text}` : e.source ? `${e.source}: ${e.text}` : e.text || ''
 export const evidenceText = (s, e) => evidenceLabel(e, appFor(s, 'crm'))
 // Older text that starts with 'Salesforce:' reads as the connected CRM. Seeds no longer write it; kept for saved text.
-const asCrm = (name, text) => String(text || '').replace(/^Salesforce:/, name + ':')
-export const crmText = (s, text) => asCrm(appFor(s, 'crm'), text)
 
 /* Morning brief (P10). Store-safe: the store reads briefUnlocked, pages read the rest. */
 // A section is live when its needs are met and, with anyOf, at least 1 of those needs is.

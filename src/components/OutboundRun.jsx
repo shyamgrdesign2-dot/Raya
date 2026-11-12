@@ -17,6 +17,7 @@ import { sendCheck } from '../deliverability'
 import { capText, draftMailbox, primaryMailbox, sendCap, unsubLine } from './Sending'
 import '../styles/outbound-plan.css'
 // Signal-grounded drafts and the voice profile (Proposed, 18 Oct 2026, after Unify's drafts; signals.js, voice.js).
+import { DraftWhy } from './DraftWhy'
 import { GroundingBar, PersonalBody, PersonalizingLine, SuggestBody } from './Grounding'
 import { withEdit } from '../voice'
 
@@ -121,17 +122,21 @@ export function ChapterChips({ active, onPick, keyboard = true }) {
 /* 1 tool row: icon, name, detail, then a blue dot and runLabel until doneAt, a green check and Done after.
    ic: an Icon name or a node (an app Logo), optional. note: a small muted line under the row. Outside a ToolCard it draws its own box.
    wait: before startAt the row shows a faint ring and this label (job steps, the connect sync). Without it the row appears at startAt. */
-export function ToolRow({ ic, name, detail, t, startAt = 0, doneAt, runLabel = 'Running', note, wait }) {
-  const waiting = t < startAt
+// status (8 Nov 2026): set by a run that ended early. 'failed' (the step broke: note says why), 'stopped' (you stopped it on this
+// step), 'skipped' (never reached). Without it the row follows the clock: waiting, running, done.
+const ENDED = { failed: ['fail', 'warn', 'Failed'], stopped: ['stop', 'pause', 'Stopped'], skipped: ['skip', null, 'Not run'] }
+export function ToolRow({ ic, name, detail, t, startAt = 0, doneAt, runLabel = 'Running', note, wait, status }) {
+  const ended = status && ENDED[status]
+  const waiting = !ended && t < startAt
   if (waiting && !wait) return null
-  const done = !waiting && t >= doneAt
+  const done = !ended && !waiting && t >= doneAt
   return (
-    <div className={'tool-call-row' + (waiting ? ' wait' : '')}>
+    <div className={'tool-call-row' + (waiting ? ' wait' : '') + (ended ? ' ' + ended[0] : '')}>
       <div className="tool-call-line">
         {ic != null && <span className="tool-call-icon">{typeof ic === 'string' ? <Icon name={ic} /> : ic}</span>}
         <span className="tool-call-name">{name}</span>
         {detail && <span className="tool-call-detail truncate">· {detail}</span>}
-        <span className={'tool-call-status ' + (waiting ? 'wait' : done ? 'done' : 'run')}>{waiting ? <><i className="tool-call-ring" />{wait}</> : done ? <><Icon name="check" />Done</> : <><i className="tool-call-dot" />{runLabel}</>}</span>
+        <span className={'tool-call-status ' + (ended ? ended[0] : waiting ? 'wait' : done ? 'done' : 'run')}>{ended ? <>{ended[1] && <Icon name={ended[1]} />}{ended[2]}</> : waiting ? <><i className="tool-call-ring" />{wait}</> : done ? <><Icon name="check" />Done</> : <><i className="tool-call-dot" />{runLabel}</>}</span>
       </div>
       {note && <p className="tool-call-note">{note}</p>}
     </div>
@@ -168,7 +173,7 @@ function LeadTable({ run, t, beats, compact, mountT = -Infinity }) {
   const idx = whoId => fresh.indexOf(whoId)
   const firstCol = { k: 'co', label: 'Company', w: compact ? 156 : 172, cell: l => <span className="dstack"><b className="truncate">{l.company}</b><small className="muted truncate">{compact ? people(l) : sizeText(l)}</small></span> }
   const columns = [
-    { k: 'contact', label: 'Contact', w: 122, cell: l => <span className="dstack"><span className="truncate">{l.name}</span><small className="muted truncate">{l.title}</small></span> },
+    { k: 'contact', label: 'Person', w: 122, cell: l => <span className="dstack"><span className="truncate">{l.name}</span><small className="muted truncate">{l.title}</small></span> },
     { k: 'signal', label: 'Signal', w: 180, cell: l => <span className="dstack"><span className="truncate">{l.signal}</span><small className="muted truncate">Posted {rel(run.postedAt?.[l.whoId])}</small></span> },
     { k: 'fit', label: 'Fit', w: compact ? 140 : 228, cell: l => {
       const i = idx(l.whoId)
@@ -242,6 +247,8 @@ export function ApprovalCard({ drafts, from, via, phase = 'awaiting', interactiv
         {live && open && (d.held || sendCheck(state, d)) && <><dt>Held</dt><dd className="held-why">{d.held || sendCheck(state, d)}</dd></>}
         {!compact && <><dt>Email</dt><dd className="outbound-approval-body"><PersonalBody d={d} flat />{interactive && unsubLine(state) && <small className="muted outbound-approval-unsubscribe">{unsubLine(state)}</small>}</dd></>}
       </dl>}
+      {/* Why this email, for the one on screen (11 Nov 2026, DraftWhy). Not on the #/demo picture or the compact card. */}
+      {interactive && !compact && open && !buf && <DraftWhy key={'why' + d.id} d={d} />}
       {interactive && !buf && !compact && <GroundingBar key={d.id} d={d} />}
       {/* Email and calendar can both point at 1 app (Google Workspace): 1 row per app, its Connect covers both. */}
       {open && needs.filter((x, j, all) => all.findIndex(y => y.app === x.app) === j).map(x => (
@@ -321,7 +328,7 @@ function OutcomeChips({ run, nums, t = Infinity, beats, mountT = -Infinity }) {
 function skipLine({ skippedDeal: d = 0, skippedEarlier: e = 0, skippedContact: c = 0 }, where, sample, skipped = []) {
   const deals = d === 1 ? 'has an open deal' : 'have open deals', were = e === 1 ? 'was' : 'were', them = d + e + c === 1 ? 'it' : 'them'
   const x = skipped.find(z => z.why === 'contact')
-  const contact = c === 1 ? (x?.sequenceName ? `1 is already in ${x.sequenceName}` : '1 already has a meeting with you') : `${c} are already your contacts`
+  const contact = c === 1 ? (x?.sequenceName ? `1 is already in ${x.sequenceName}` : '1 already has a meeting with you') : `${c} are already your people`
   const parts = [d && `${d} ${sample || e || c ? '' : 'already '}${deals} in ${where}`, e && `${e} ${were} in an earlier run`, c && contact].filter(Boolean)
   if (!parts.length) return `None of them has an open deal in ${where}.`
   return `${namesList(parts)}, so I left ${them} out.`

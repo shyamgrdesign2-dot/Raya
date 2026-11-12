@@ -3,7 +3,7 @@
 import { launch, page, go, wt, errs } from './lib.mjs'
 
 const SETS = [
-  { name: 'Agents', start: '/agents', tabs: ['Agents', 'Skills', 'Connectors', 'Jobs', 'Runs'] },
+  { name: 'Agents', start: '/agents', tabs: ['Agents', 'Library', 'Jobs', 'Activity'] },
   { name: 'Accounts', start: '/accounts', tabs: ['Companies', 'People', 'Meetings'] },
 ]
 const WIDTHS = [1280, 390]

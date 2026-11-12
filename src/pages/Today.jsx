@@ -1,147 +1,111 @@
 import { useState } from 'react'
-import { atRisk, display, fieldOf, openTasks } from '../crm'
-import { meetingRows } from '../calendar'
-import { opportunityById } from '../model'
-import { fmtClock, fmtDate, isToday, now, ymd } from '../time'
+import { openTasks } from '../crm'
+import { fmtClock, fmtDate, now, ymd } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
-import { Composer, Select, Tabs, Toggle } from '../components/ui'
-import { mentionList } from '../mentions'
+import { Logo, SectionLabel, Select, Toggle, money } from '../components/ui'
+import { ListCard, ListPeople, ListRow } from '../components/List'
+import { displayName, personById } from '../model'
 import { recordPath, updatesOf } from '../components/Suggestion'
 import { openApprovals } from '../components/ReviewTable'
 import Face from '../components/Face'
-import { TEAMMATE } from '../teammates'
+import { appFor } from '../connect'
+import { waitingByTeammate, workItems } from '../context'
+import { pipelineInsight } from '../reason'
+import { TEAMMATE, jobName, mateOf, teammateFor } from '../teammates'
 import '../styles/crm.css'
 import '../styles/your-day.css'
 
-/* Today, as "Your day" (25 Oct 2026, roadmap 13 and 22, after Clarify's Home; docs/clarify-ux-by-roadmap.md M2).
-   1 reading column: the date, "Your day", 1 line with today's counts, a composer that opens Ask Raya beside the page, then cards:
-   approvals waiting (Raya's own, Clarify has none), Meetings with a Record switch each, Tasks with Add, then Closing this month.
-   #/today?tab=tasks keeps every open task grouped by due date. Recording is simulated: the switch is kept in state.recordSkip. */
-export function Today({ tab = 'today' }) {
-  const { state } = useStore()
-  const tasks = openTasks(state)
-  if (tab === 'tasks') return <AllTasks tasks={tasks} />
-  const meetings = meetingRows(state).filter(m => isToday(m.at)).sort((a, b) => a.at.localeCompare(b.at))
-  const waiting = updatesOf(state).length + (state.drafts || []).filter(d => d.status === 'pending').length
-  const today = ymd(now())
-  const late = tasks.filter(t => t.ActivityDate && t.ActivityDate < today), due = tasks.filter(t => t.ActivityDate === today)
-  const shown = [...late, ...due, ...tasks.filter(t => !late.includes(t) && !due.includes(t))].slice(0, 5)
-  const hour = new Date().getHours(), hello = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening'
-  const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
+/* Your day on Home (10 Nov 2026 after Attio's home; rebuilt 11 Nov 2026 after DreamTeam's My Day, both at Mothi's ask).
+   Under the ask box, 2 sections: From your team (1 line per teammate, in their voice) and Prioritized for you (today's meetings and
+   your open tasks as 1 ranked list, each with its reason, priority, who it is on and who put it there). Other days' meetings are on
+   Meetings; every task is on Tasks. Built from design system parts: SectionLabel, ListCard, ListRow, the read chip. No new colour. */
+export function YourDay() {
   return (
-    <div className="scroll your-day">
-      <div className="your-day-col">
-        <p className="your-day-date">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1>Your day</h1>
-        <p className="your-day-hello"><Face teammate={TEAMMATE.vad} size={24} dot={false} />{hello}, {(state.user.Name || '').split(' ')[0]}. You have {n(meetings.length, 'meeting')} and {n(due.length, 'task')} due today.{late.length ? ` ${late.length} overdue.` : ''}</p>
-        <AskHere />
-        {waiting > 0 && <section className="up-next-sec your-day-card" aria-label="Waiting for your approval">
-          <button className="crm-row your-day-approve" onClick={openApprovals}><Icon name="spark" /><span className="grow">{waiting} {waiting === 1 ? 'change or draft waits' : 'changes and drafts wait'} for your approval</span><span className="btn sm">Review</span></button>
-        </section>}
-        <Card id="Meetings today" icon="calendar" tone="meet" title="Meetings" to="/accounts?tab=meetings">
-          {!meetings.length ? <p className="your-day-empty">No meetings today.</p> : meetings.map(m => <MeetingRow key={m.id} m={m} />)}
-        </Card>
-        <TasksCard shown={shown} late={late.length} total={tasks.length} />
-        <Closing />
-      </div>
+    <div className="your-day your-day-home">
+      <TeamDay />
+      <PriorityDay />
     </div>
   )
 }
 
-// The composer: the ask opens in the panel beside the page (components/SideChat.jsx), so Today stays in view.
-function AskHere() {
-  const { state, send, command, dispatch } = useStore()
-  return <div className="your-day-ask"><Composer onSend={(t, o) => dispatch({ type: 'set', key: 'sideChat', value: send(t, undefined, undefined, o) })} onCommand={t => command(t)} placeholder="Ask, update or prepare anything" mentions={mentionList(state)} /></div>
-}
-
-function Card({ id, icon, tone, title, to, add, children }) {
-  const { go } = useStore()
+/* What your team has for you, 1 line per teammate, in their voice: what waits for approval, and the Forecast Analyst's read of the
+   pipeline. Every approval row opens Review; the pipeline row opens the review in words (#/pipeline-review). */
+function TeamDay() {
+  const { state, go } = useStore()
+  // Every change to a record that waits for you, from both sources, as 1 row: what a buyer said in mail or a meeting, and fields Raya
+  // can fill. They open in the Approvals drawer. 1 row, so the total matches the chip above.
+  const changes = updatesOf(state), inferred = changes.filter(u => !u.quote).length
+  const rows = [...waitingByTeammate(state), ...(changes.length ? [{ key: 'changes', kind: 'changes', title: 'Record changes', count: changes.length, open: openApprovals,
+    line: `I found ${changes.length} ${changes.length === 1 ? 'change' : 'changes'} for your records in email and meetings. ${inferred ? `${inferred} ${inferred === 1 ? 'has' : 'have'} no quote behind ${inferred === 1 ? 'it' : 'them'}, so read ${inferred === 1 ? 'it' : 'them'} first.` : 'Each has the words it came from.'}` }] : [])]
+  const total = rows.reduce((k, r) => k + r.count, 0), pipe = pipelineInsight(state), risky = pipe.groups[0]
+  const lead = r => r.agent ? <Face teammate={teammateFor(r.agent)} size={24} state="waiting" words="needs your approval" /> : r.kind === 'run' ? <Face teammate={TEAMMATE.sachin} size={24} state="waiting" words="needs your approval" />
+    : r.kind === 'changes' ? <Logo name={appFor(state, 'crm')} size={20} /> : <Icon name="mail" />
   return (
-    <section className="up-next-sec your-day-card" aria-label={id}>
-      <h2 className="your-day-card-head">
-        <button className="your-day-card-link" onClick={() => go(to)}><span className={'your-day-tile ' + tone}><Icon name={icon} /></span>{title}<Icon name="right" /></button>
-        <span className="grow" />{add}
-      </h2>
-      <div className="your-day-card-body">{children}</div>
+    <section className="your-day-sec" aria-labelledby="yd-wait">
+      <SectionLabel id="yd-wait" title="From your team" count={total || null} action={total > 0 && <button className="btn ghost" onClick={() => go('/review')}>Review all</button>} />
+      <ListCard label="From your team">
+        {rows.map(r => <ListRow key={r.key} onOpen={r.open || (() => go('/review'))} sub={r.line} lead={lead(r)}
+          title={r.agent ? `${mateOf(state, r.agent).name}, ${jobName(r.agent)}` : r.kind === 'run' ? TEAMMATE.sachin.name : r.title} trail={<span className="list-card-value">{r.count}</span>} />)}
+        {pipe.total > 0 && <ListRow title={TEAMMATE.arjun.name} onOpen={() => go('/pipeline-review')} lead={<Face teammate={TEAMMATE.arjun} size={24} />}
+          sub={risky.n ? `I flagged ${risky.n} ${risky.n === 1 ? 'deal' : 'deals'} at risk (${money(risky.amount)}). ${pipe.actions.length} ${pipe.actions.length === 1 ? 'action' : 'actions'} queued for this week.` : `No deal is at risk. Open pipeline is ${money(pipe.total)}.`}
+          trail={<span className="list-card-value">{risky.n || ''}</span>} />}
+      </ListCard>
     </section>
   )
 }
 
-function MeetingRow({ m }) {
-  const { state, go, dispatch } = useStore()
-  const end = Date.parse(m.at) + m.min * 60e3, past = end < Date.now(), live = Date.parse(m.at) <= Date.now() && !past
-  const skip = state.recordSkip || {}, on = !skip[m.id]
-  const open = m.whatId && opportunityById(state, m.whatId) ? () => go(recordPath('deal', m.whatId)) : () => go('/meetings')
-  return (
-    <div className={'your-day-row' + (past ? ' past' : '') + (live ? ' live' : '')}>
-      <span className="your-day-time">{fmtClock(m.at)} to {fmtClock(new Date(end).toISOString())}</span>
-      <button className="your-day-title truncate" onClick={open}>{m.title}</button>
-      {m.company && <span className="your-day-meta truncate">{m.company}</span>}
-      {/* Record switch per meeting (Clarify). Simulated: nothing joins a call. */}
-      {past ? <span className="your-day-meta">{on ? 'Recorded' : 'Not recorded'}</span>
-        : <span className="your-day-record"><Toggle on={on} label={`Record ${m.title}`} onChange={() => dispatch({ type: 'set', key: 'recordSkip', value: { ...skip, [m.id]: on } })} />Record</span>}
-    </div>
-  )
-}
-
-function TasksCard({ shown, late, total }) {
+/* Prioritized for you: today's meetings and your open tasks as 1 ranked list (context.js workItems). Each row says what it is, why it
+   is here, who it is on, when, and who put it there, with its priority. The next meeting opens in place with its people and Record. */
+function PriorityDay() {
   const { state, dispatch, go, notify } = useStore()
-  const [adding, setAdding] = useState(false), [text, setText] = useState(''), [deal, setDeal] = useState(''), [due, setDue] = useState(ymd(now()))
-  const open = (state.opps || []).filter(o => !o.IsClosed)
-  const add = () => { if (!text.trim() || !deal) return; dispatch({ type: 'oppActivity', id: deal, item: { kind: 'task', text: text.trim(), due } }); setText(''); setAdding(false); notify('Task added.') }
-  const today = ymd(now())
+  const items = workItems(state), today = ymd(now()), [all, setAll] = useState(false)
+  const shown = all ? items : items.slice(0, 8), nextMeet = items.find(x => x.kind === 'meeting')
+  const [adding, setAdding] = useState(false), [text, setText] = useState(''), [deal, setDeal] = useState(''), [when, setWhen] = useState(today)
+  const open = (state.opps || []).filter(o => !o.IsClosed), skip = state.recordSkip || {}
+  const add = () => { if (!text.trim() || !deal) return; dispatch({ type: 'oppActivity', id: deal, item: { kind: 'task', text: text.trim(), due: when } }); setText(''); setAdding(false); notify('Task added.') }
+  const done = t => { const undo = { type: 'oppTask', id: t.deal.Id, task: t.Id }; dispatch(undo); notify('Task done.', { label: 'Undo', onClick: () => dispatch(undo) }) }
   return (
-    <Card id="Tasks" icon="task" tone="task" title="Tasks" to="/today?tab=tasks" add={<button className="icon-button" aria-label="Add a task" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" /></button>}>
+    <section className="your-day-sec" aria-labelledby="yd-tasks">
+      <SectionLabel id="yd-tasks" title="Prioritized for you" count={items.length || null} action={<span className="your-day-actions">
+        <button className="icon-button" aria-label="Add a task" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" /></button>
+        <button className="btn ghost" onClick={() => go('/meetings')}>Meetings</button>
+        <button className="btn ghost" onClick={() => go('/tasks')}>Tasks</button></span>} />
       {adding && <div className="your-day-addtask">
         <input className="input grow" autoFocus aria-label="Task" placeholder="Send pricing to Acme" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
         <Select className="input select" aria-label="Deal" value={deal} onChange={e => setDeal(e.target.value)}><option value="">Pick a deal</option>{open.map(o => <option key={o.Id} value={o.Id}>{o.Name}</option>)}</Select>
-        <input className="input" type="date" aria-label="Due date" value={due} onChange={e => setDue(e.target.value)} />
+        <input className="input" type="date" aria-label="Due date" value={when} onChange={e => setWhen(e.target.value)} />
         <button className="btn primary" disabled={!text.trim() || !deal} onClick={add}>Add</button>
       </div>}
-      {!shown.length && !adding ? <p className="your-day-empty">You are all caught up.</p> : shown.map(t => (
-        <div key={t.Id} className="your-day-row">
-          <input type="checkbox" className="your-day-check" aria-label={`Done: ${t.Subject || 'Task'}`} onChange={() => { const undo = { type: 'oppTask', id: t.deal.Id, task: t.Id }; dispatch(undo); notify('Task done.', { label: 'Undo', onClick: () => dispatch(undo) }) }} />
-          <button className="your-day-title truncate" onClick={() => go(recordPath('deal', t.deal.Id))}>{t.Subject || 'Task'}</button>
-          <span className="your-day-meta truncate">{t.deal.Name}</span>
-          <span className={'your-day-due' + (t.ActivityDate && t.ActivityDate < today ? ' late' : '')}>{t.ActivityDate ? fmtDate(t.ActivityDate) : 'No date'}</span>
-        </div>))}
-      {late > 0 && <button className="your-day-foot" onClick={() => go('/today?tab=tasks')}>See all {late} overdue {late === 1 ? 'task' : 'tasks'}<Icon name="right" /></button>}
-      {!late && total > shown.length && <button className="your-day-foot" onClick={() => go('/today?tab=tasks')}>See all {total} tasks<Icon name="right" /></button>}
-    </Card>
+      <ListCard ranked label="Prioritized for you" empty={!adding && { title: 'You are all caught up.', body: 'Today\'s meetings and your open tasks show here, most pressing first.', action: <button className="btn" onClick={() => setAdding(true)}><Icon name="plus" />New task</button> }}>
+        {shown.map(x => { const m = x.meeting, t = x.task, on = m && !skip[m.id]
+          const people = m && x === nextMeet ? (m.whoIds || []).map(personById).filter(Boolean) : []
+          const when = m ? `${fmtClock(m.at)} to ${fmtClock(new Date(Date.parse(m.at) + m.min * 60e3).toISOString())}` : x.at ? fmtDate(x.at) : 'No date'
+          return <ListRow key={x.id} title={x.title} onOpen={() => go(m ? x.open : recordPath('deal', t.deal.Id))}
+            dot={m ? (x.tag === 'Meeting now' ? 'live' : 'next') : undefined}
+            lead={t && <input type="checkbox" className="your-day-check" aria-label={`Done: ${x.title}`} onChange={() => done(t)} />}
+            sub={<><b>{x.tag}</b> · {x.why}<br />On {x.assignee} · <span className={x.late ? 'list-card-value late' : undefined}>{when}</span> · From {x.by}</>}
+            trail={<span className={'read-chip read-' + x.tone} title={x.label + ' priority'}><span className="read-dot" aria-hidden="true" />{x.label}<span className="sr-only"> priority</span></span>}
+            detail={m && x === nextMeet && <>
+              {people.length > 0 && <ListPeople label="Participants" people={people.map(p => ({ id: p.Id, name: displayName(p), sub: p.Email || p.Title }))} />}
+              {/* Record switch (Clarify). Simulated: nothing joins a call. */}
+              <span className="your-day-record"><Toggle on={on} label={`Record ${m.title}`} onChange={() => dispatch({ type: 'set', key: 'recordSkip', value: { ...skip, [m.id]: on } })} />Record</span>
+            </>} /> })}
+      </ListCard>
+      {items.length > 8 && <button className="btn ghost" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${items.length}`}</button>}
+    </section>
   )
 }
 
-// Open deals that close in the next 30 days (Clarify: this month; 30 days keeps the old Deals at risk list in view). At risk: no contact in 14 days.
-function Closing() {
-  const { state, go } = useStore()
-  const end = ymd(new Date(Date.parse(now()) + 30 * 864e5).toISOString())
-  const risk = new Set(atRisk(state).map(o => o.Id))
-  const list = (state.opps || []).filter(o => !o.IsClosed && o.CloseDate && o.CloseDate <= end).sort((a, b) => a.CloseDate.localeCompare(b.CloseDate))
-  return (
-    <Card id="Closing in 30 days" icon="opps" tone="deal" title="Closing in 30 days" to="/pipeline">
-      {!list.length ? <p className="your-day-empty">No deals close in the next 30 days.</p> : list.map(o => (
-        <button key={o.Id} className="your-day-row your-day-deal" onClick={() => go(recordPath('deal', o.Id))}>
-          <span className="your-day-title truncate">{o.Name}</span>
-          <span className="chip">{o.StageName}</span>
-          {risk.has(o.Id) && <span className="chip your-day-risk">At risk</span>}
-          <span className="grow" />
-          <span className="your-day-amount">{display(fieldOf('deal', 'Amount'), o.Amount)}</span>
-          <span className="your-day-due">{fmtDate(o.CloseDate)}</span>
-        </button>))}
-    </Card>
-  )
-}
-
-// #/today?tab=tasks: every open task, grouped by when it is due.
-function AllTasks({ tasks }) {
-  const { go, dispatch, notify } = useStore()
+// #/tasks: every open task, grouped by when it is due. Home's Tasks card opens it; Back returns to Home.
+export function Tasks() {
+  const { state, go, dispatch, notify } = useStore()
+  const tasks = openTasks(state)
   const today = ymd(now())
   const groups = [['Overdue', tasks.filter(t => t.ActivityDate && t.ActivityDate < today)], ['Due today', tasks.filter(t => t.ActivityDate === today)], ['Later', tasks.filter(t => t.ActivityDate > today)], ['No due date', tasks.filter(t => !t.ActivityDate)]]
   return (
     <>
-      <div className="page-hero row gap8"><h1 className="grow">Tasks</h1></div>
-      <Tabs tabs={[{ id: 'today', label: 'Today' }, { id: 'tasks', label: `Tasks · ${tasks.length}` }]} value="tasks" onChange={id => go(id === 'tasks' ? '/today?tab=tasks' : '/today')} className="page-tabs" />
+      <div className="page-hero row gap8"><h1 className="grow">Tasks</h1><span className="crm-meta">{tasks.length} open</span></div>
       <div className="crm-body up-next">
         {!tasks.length && <div className="empty"><h3>No open tasks</h3><p>Tasks on a deal show here, grouped by due date.</p></div>}
         {groups.map(([title, list]) => list.length > 0 && <section key={title} className="up-next-sec" aria-label={title}>

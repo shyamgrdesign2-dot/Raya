@@ -1,12 +1,16 @@
+import { Build } from './Build'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { APPS, CONNECTOR_GROUPS, CONSENT, FALLIBLE, OUTBOUND_RUN, TRUST, connectorGroup, groupApps } from '../data'
 import { COVERED_BY, INVITE_PROMPT, useStore } from '../store'
-import { Composer, Logo, Menu, Modal, Select, useFootSpace } from '../components/ui'
+import { Composer, Logo, Menu, Modal, MoreMenu, Select, useFootSpace } from '../components/ui'
+import { ActionCard, CardGrid } from '../components/Cards'
+import { chatActions } from '../components/RecentChats'
+import { NameModal } from '../components/RecordViews'
 import { mentionList } from '../mentions'
 import { AppDrawer, STATUS } from '../components/ConnectSheet'
 import { CHANNELS, CHANNEL_LINK, channelOf, prefsOf } from '../account'
-import { has, needsOf } from '../connect'
+import { has, holdsNeed, needsOf } from '../connect'
 import { Thread } from '../components/Shell'
 import { PageHead } from '../components/PageHead'
 import { LoopBar, LoopButton } from '../components/Loop'
@@ -15,13 +19,18 @@ import { LogoDot } from '../components/Face'
 import { GettingStarted, JobGrid } from '../components/Onboarding'
 import { ConnectFirst, SyncPanel } from '../components/Sync'
 import { syncing } from '../sync'
-import { rel } from '../time'
-import { accountIn, jobFor, jobsIn } from '../jobs'
+import { isToday, rel } from '../time'
+import { meetingRows } from '../calendar'
+import { updatesOf } from '../components/Suggestion'
+import { openApprovals } from '../components/ReviewTable'
+import { isArchived, lastAt } from '../chatLife'
+import { accountIn, chatRunning, jobFor, jobsIn } from '../jobs'
 // Salesforce is the admin's (Proposed): members and managers see 'Connected by your admin' and a read-only Manage.
 import { SalesforceReadOnly, byAdmin } from './Admin'
 // Team threads (Proposed): a multi-step goal on Home goes to a thread of teammates (handoff.js). Today shows who hands to whom.
 import { isTeamGoal } from '../handoff'
 import '../styles/connections.css'
+import { YourDay } from './Today'
 
 
 // Short chip labels for the jobs. The full titles stay on the job cards and in chat.
@@ -56,15 +65,14 @@ function homeChips(state) {
 }
 
 // The composer's rotating tips (Grok-style, 16 Oct 2026), 1 every 4 seconds while it is empty. Reduced motion keeps the first.
-const HOME_TIPS = ['Ask Raya, or describe a job', 'Type @ to pull in an account or person', 'Ask about a deal, e.tone-good. is Acme slipping?', 'Paste a list of leads to qualify', 'Answer a security questionnaire for Acme']
 // Morning, Afternoon or Evening, from the clock in this browser.
-const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Morning' : h >= 12 && h < 18 ? 'Afternoon' : 'Evening' }
+const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening' }
 
 
 /* Home suggestion cards (22 Oct 2026, Mothi: "make home screen clean like indus.sarvam.ai/indus"): 3 cards under the composer, each an
    icon, a title and 1 line. A card asks Raya in a new chat, like the chips it replaces. */
 const CARD_LINE = { triage: 'Sort what needs a reply today', brief_email: 'A 1 page brief on any company', outbound: 'Find, qualify and email new leads',
-  renewal: 'Plan the save with your teammates', pipeline_risk: 'Deals likely to slip, and why' }
+  renewal: 'Plan the save with your agents', pipeline_risk: 'Deals likely to slip, and why' }
 function HomeCards({ start }) {
   const { state } = useStore()
   const all = homeChips(state), cards = all.length > 3 ? all.slice(1) : all
@@ -79,7 +87,26 @@ function HomeCards({ start }) {
   )
 }
 
-function ChatHero({ children, examples }) {
+/* Home's 2 quick actions on a normal day (10 Nov 2026, after Attio's "Prep for next meeting" and "Recap last call"): the next meeting's
+   brief, and the changes waiting for approval. When either has nothing to act on, a suggestion from homeChips takes its place. */
+function dayChips(state, go) {
+  const cal = holdsNeed(state, 'calendar')
+  const next = meetingRows(state).filter(m => isToday(m.at) && (cal || m.kind === 'booking') && Date.parse(m.at) + m.min * 60e3 > Date.now()).sort((a, b) => a.at.localeCompare(b.at))[0]
+  const waiting = updatesOf(state).length + (state.drafts || []).filter(d => d.status === 'pending').length
+  const own = [next && { key: 'prep', label: 'Prep for next meeting', icon: 'meet', text: 'Open the brief for ' + next.title, go: () => go('/meetings/' + next.id) },
+    waiting > 0 && { key: 'review', label: `Review ${waiting} ${waiting === 1 ? 'change' : 'changes'}`, icon: 'spark', text: 'Open what waits for your approval', go: openApprovals }].filter(Boolean)
+  return [...own, ...homeChips(state)].slice(0, 2)
+}
+
+// The last chat, 1 quiet line above the ask box (Attio's "Recent chat"). Opens it.
+function RecentChatLine() {
+  const { state, go } = useStore()
+  const c = (state.chats || []).filter(x => !isArchived(x)).sort((a, b) => (lastAt(b) || '').localeCompare(lastAt(a) || ''))[0]
+  if (!c) return null
+  return <button className="home-recent link-button" onClick={() => go('/chat/' + c.id)}><Icon name="history" /><span className="home-recent-kind">Recent chat</span><span className="truncate">{c.title}</span></button>
+}
+
+function ChatHero({ children, examples, day }) {
   const { state, send, go, command, startThread } = useStore()
   const [text, setText] = useState('')
   // The website's hero prompt (main.jsx keeps it in sessionStorage): prefill the composer once, never send it. Removed after use.
@@ -91,12 +118,14 @@ function ChatHero({ children, examples }) {
   const name = (state.user.Name || '').split(' ')[0]
   return (
     <div className="hero home-hero">
-      <h1>{greeting()}{name ? `, ${name}` : ''}. What should we work on?</h1>
-      <div className="home-compose"><Composer big autoFocus initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder={HOME_TIPS} mentions={mentionList(state)} />
+      {/* Simplified 10 Nov 2026 (Attio's home, at Mothi's ask): the greeting alone. A new workspace keeps the line that says what Raya does. */}
+      <h1>{greeting()}{name ? `, ${name}` : ''}.</h1>
+      {examples !== false && !day && <p className="home-what">Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.</p>}
+      <div className="home-compose">{day && <RecentChatLine />}<Composer big autoFocus initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder="Ask Raya" mentions={mentionList(state)} />
         <p className="home-fall">{FALLIBLE}</p></div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
         : examples ? <HomeCards start={start} />
-        : <div className="starters home-chips">{homeChips(state).map(c => <button key={c.key} className="starter" title={c.text} onClick={() => start(c.text, c.job ? { job: c.job } : undefined)}><Icon name={c.icon} /><span className="truncate">{c.label}</span></button>)}</div>}
+        : <div className="starters home-chips">{(day ? dayChips(state, go) : homeChips(state)).map(c => <button key={c.key} className="starter" title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}><Icon name={c.icon} /><span className="truncate">{c.label}</span></button>)}</div>}
       {children}
     </div>
   )
@@ -111,15 +140,22 @@ export function Home() {
   const job = route.query.job && jobFor(route.query.job) ? route.query.job : null
   // A brand-new workspace connects first (components/Sync.jsx): sample cards and Getting started wait until Google or the CRM is in, or the user skips.
   const first = !state.sync?.skipped && !has(state, 'email') && !has(state, 'crm')
+  // Someone who typed an ask on the landing page gets that ask first: Home opens with it in the box, as before.
+  const [asked] = useState(() => { try { return !!sessionStorage.getItem('raya_hero_prompt') } catch { return false } })
+  /* A new workspace starts by saying how it runs (11 Nov 2026, Mothi: "Yes, on Home", after first.new and the call with Suraj Sharma):
+     the onboarding (pages/Build.jsx) is Home until it is built or skipped. Then Home is the page below, as before. */
+  if (state.stage === 'new' && !state.build?.closed && !job && !asked) return <Build home />
   return (
     <div className="scroll grok">
       {/* While a sync runs, its progress takes the spot under the composer, where the sample cards would be (the reference's layout). */}
       {/* Clean Home (22 Oct 2026, after Indus Cowork): greeting, composer, 3 cards. What used to stack below moved to where it is acted on:
           approvals to the bell, the morning brief and finished jobs to Notifications > Updates, Today and Raya noticed to Today.
           A new workspace still sees its connect step and the Getting started pill; #/home?job=<id> still shows that job's card. */}
-      <ChatHero examples={!first && !syncing(state)}>{first ? <ConnectFirst /> : syncing(state) ? <SyncPanel /> : state.stage === 'new' ? <GettingStarted /> : null}</ChatHero>
+      {/* 9 Nov 2026 (docs/ia-home-2026-11-09.md): Home is the 1 daily page. Once there is a day to show (not a brand-new account,
+          not mid-sync), the day sits under the ask box and the example cards give way to the small chips. */}
+      <ChatHero examples={!first && !syncing(state) && state.stage === 'new'} day={!first && !syncing(state) && state.stage !== 'new'}>{first ? <ConnectFirst /> : syncing(state) ? <SyncPanel /> : state.stage === 'new' ? <GettingStarted /> : null}</ChatHero>
       {/* The invite line stays: 1 quiet line after a new account's first approval, until dismissed (growth loop). */}
-      <div className="content home-stack">{job && <JobGrid only={job} focus={job} />}<InviteLine /></div>
+      <div className="content home-stack">{job && <JobGrid only={job} focus={job} />}<InviteLine />{!first && !syncing(state) && state.stage !== 'new' && <YourDay />}</div>
     </div>
   )
 }
@@ -147,19 +183,24 @@ function InviteLine() {
 function ChatFoot({ children }) { const foot = useRef(); useFootSpace(foot); return <div className="chat-foot" ref={foot}>{children}</div> }
 
 export function Chat({ id }) {
-  const { state, send, command, dispatch } = useStore()
+  const store = useStore(), { state, send, command, dispatch } = store
   const chat = state.chats.find(c => c.id === id)
+  const [renaming, setRenaming] = useState(false)
   // Lifecycle (chatLife.js): a chat on screen is read, including replies that land while it is open.
   const lastId = chat?.messages?.[chat.messages.length - 1]?.id
   useEffect(() => { if (chat) dispatch({ type: 'chatPatch', id: chat.id, patch: { lastReadAt: new Date().toISOString() } }) }, [chat?.id, lastId])
-  if (!chat) return <div className="scroll grok grok-new"><ChatHero /><div className="grok-foot"><Icon name="lock" />{TRUST}</div></div>
+  // A link to a chat that is gone (deleted, or from another browser) says so, then offers a new one. It never looks like a blank chat.
+  if (!chat) return <div className="scroll grok grok-new">{id && <p className="chat-gone" role="status"><Icon name="info" />That chat is gone: it was deleted, or it lives in another browser. Start a new one below.</p>}<ChatHero /><div className="grok-foot"><Icon name="lock" />{TRUST}</div></div>
+  // The chat's ⋮ in its header: the same actions as its row in Recents (RecentChats.jsx chatActions).
+  const actions = chatActions(chat, { ...store, onRename: () => setRenaming(true) })
   return (
     <>
-      <PageHead title={chat.title}><AgentBadge chat={chat} /><LoopButton chat={chat} /></PageHead>
+      <PageHead title={chat.title}><AgentBadge chat={chat} /><LoopButton chat={chat} /><MoreMenu label="Chat options" items={actions} /></PageHead>
+      {renaming && <NameModal title="Rename chat" initial={chat.title} action="Rename" onDone={t => dispatch({ type: 'chatPatch', id: chat.id, patch: { title: t } })} onClose={() => setRenaming(false)} />}
       <div className="chat grok">
         <LoopBar chat={chat} />
         <div className="thread"><Thread chat={chat} /></div>
-        <ChatFoot><Composer onSend={(t, o) => send(t, chat.id, undefined, o)} onCommand={t => command(t, { chatId: chat.id })} placeholder="Ask a follow-up" disabled={chat.pending} mentions={mentionList(state)} /><p className="fallible">{FALLIBLE}</p></ChatFoot>
+        <ChatFoot><Composer onSend={(t, o) => send(t, chat.id, undefined, o)} onCommand={t => command(t, { chatId: chat.id })} placeholder="Ask Raya" disabled={chat.pending} running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} /><p className="fallible">{FALLIBLE}</p></ChatFoot>
       </div>
     </>
   )
@@ -181,9 +222,9 @@ const dotOf = st => st === 'connected' ? 'connected' : st ? 'attention' : null
    what it is, what Raya reads and writes (CONSENT) and how setup goes, then Connect. No ratings or install counts: Raya has none.
    ?cat= still lands on its group. Test hooks kept: #cx-connected .plugin-catalog-row, its Manage button. */
 const GOALS = [
-  { id: 'crm', label: 'Keep my CRM current', icon: 'record' }, { id: 'email', label: 'Prep and recap meetings', icon: 'calendar' },
+  { id: 'crm', label: 'Keep my CRM current', icon: 'record' }, { id: 'email', label: 'Prep and recap meetings', icon: 'meet' },
   { id: 'calls', label: 'Learn from my calls', icon: 'meet' }, { id: 'chat', label: 'Get updates in team chat', icon: 'people' },
-  { id: 'prospects', label: 'Find new prospects', icon: 'search' }, { id: 'signals', label: 'Spot buying signals', icon: 'bolt' },
+  { id: 'prospects', label: 'Find new prospects', icon: 'search' }, { id: 'signals', label: 'Spot buying signals', icon: 'signals' },
   { id: 'engagement', label: 'Run my outreach', icon: 'send' }, { id: 'social', label: 'Sell on social', icon: 'globe' },
   { id: 'payments', label: 'See payments and renewals', icon: 'wallet' }, { id: 'support', label: 'Know open support issues', icon: 'help' },
   { id: 'data', label: 'Use product usage', icon: 'sheet' },
@@ -221,7 +262,7 @@ export function Connectors({ embedded }) {
     .map(g => app(groupApps(g)[0])).filter(Boolean).slice(0, 4)
   const back = () => { setView('home'); setQ('') }
   const fGroup = CONNECTOR_GROUPS.find(g => g.id === view)
-  const card = a => <AppCard key={a.name} a={a} c={conn[a.name]} covered={covered.has(a.name)} group={groupOf(a.name)} onOpen={() => setDetail(a.name)} />
+  const card = a => <AppCard key={a.name} a={a} c={conn[a.name]} covered={covered.has(a.name)} onOpen={() => setDetail(a.name)} />
   const connectedSec = list => <section id="cx-connected" className={'plugin-catalog-sec' + (flash === 'cx-connected' ? ' plugin-catalog-flash' : '')} aria-labelledby="cx-connected-h">
     <h2 id="cx-connected-h" className="plugin-catalog-heading">Connected <span className="plugin-catalog-count">{list.length}</span></h2>
     {/* Team and Personal (25 Oct 2026, roadmap 31, after Clarify's Connectors): mail, calendar, calls and social sign in per person;
@@ -236,7 +277,7 @@ export function Connectors({ embedded }) {
   const results = ql ? APPS.filter(hits) : fGroup ? groupApps(fGroup).map(app).filter(Boolean) : []
   return (
     <>
-      {!embedded && <PageHead title="Plugins" hero />}
+      {!embedded && <PageHead title="Connectors" hero />}
       <div className={embedded ? 'plugin-catalog-embed' : 'page-body'}>
         <div className="plugin-catalog plugin-catalog-cat">
           <section className="plugin-catalog-hero">
@@ -264,15 +305,15 @@ export function Connectors({ embedded }) {
             <div className="plugin-catalog-crumbs"><button className="link-button" onClick={back}><Icon name="left" />All apps</button>
               <h2 className="plugin-catalog-heading">{ql ? `Results for “${q.trim()}”` : view === 'connected' ? 'Connected' : GOALS.find(g => g.id === view)?.label || fGroup?.label}</h2></div>
             {view === 'connected' && !ql ? (connected.length ? connectedSec(connected) : <p className="muted">Nothing connected yet.</p>)
-              : results.length ? <div id={fGroup ? 'cx-' + fGroup.id : undefined} className={'plugin-catalog-cards' + (fGroup && flash === 'cx-' + fGroup.id ? ' plugin-catalog-flash' : '')}>{results.map(card)}</div>
+              : results.length ? <div id={fGroup ? 'cx-' + fGroup.id : undefined} className={fGroup && flash === 'cx-' + fGroup.id ? 'plugin-catalog-flash' : undefined}><CardGrid label={fGroup?.label || 'Apps'}>{results.map(card)}</CardGrid></div>
               : <p className="muted">No apps match “{q.trim()}”. <button className="link-button" onClick={back}>Show all apps</button></p>}
           </> : <>
-            {recs.length > 0 && <section className="plugin-catalog-sec" aria-labelledby="cx-rec-h"><h2 id="cx-rec-h" className="plugin-catalog-heading">Recommended for you</h2><div className="plugin-catalog-cards">{recs.map(card)}</div></section>}
+            {recs.length > 0 && <section className="plugin-catalog-sec" aria-labelledby="cx-rec-h"><h2 id="cx-rec-h" className="plugin-catalog-heading">Recommended for you</h2><CardGrid labelledBy="cx-rec-h">{recs.map(card)}</CardGrid></section>}
             {connected.length > 0 && connectedSec(connected)}
             <section className="plugin-catalog-sec" aria-labelledby="cx-all-h"><h2 id="cx-all-h" className="plugin-catalog-heading">All apps</h2>
               {CONNECTOR_GROUPS.map(g => <div key={g.id} id={'cx-' + g.id} className="plugin-catalog-group">
                 <div className="plugin-catalog-group-heading"><h3>{g.label}</h3>{g.pick1 && <span className="plugin-catalog-caption" title="Raya uses 1 at a time">1 at a time</span>}</div>
-                <div className="plugin-catalog-cards">{groupApps(g).map(app).filter(Boolean).map(card)}</div>
+                <CardGrid label={g.label}>{groupApps(g).map(app).filter(Boolean).map(card)}</CardGrid>
               </div>)}
             </section>
           </>}
@@ -286,15 +327,13 @@ export function Connectors({ embedded }) {
 }
 
 /* 1 app in the catalog: logo, name, what it gives Raya (2 lines), its group, and its state. The whole card opens the detail. */
-function AppCard({ a, c, covered, group, onOpen }) {
+function AppCard({ a, c, covered, onOpen }) {
   const st = c?.status
-  return (
-    <button className="plugin-catalog-card" onClick={onOpen} title={a.name}>
-      <span className="plugin-catalog-card-top"><Logo name={a.name} size={40} />{st ? <span className={'plugin-catalog-state ' + (st === 'connected' ? 'on' : 'warn')}>{st === 'connected' ? 'Connected' : st === 'expired' ? 'Needs you' : 'Waiting on admin'}</span> : covered ? <span className="plugin-catalog-state on">Included</span> : null}</span>
-      <b className="truncate">{a.name}</b>
-      <span className="plugin-catalog-card-line">{a.desc || a.line}</span>
-    </button>
-  )
+  // 10 Nov 2026 (screen audit): the design system's ActionCard, the same card as Automations. The name opens the detail; the foot
+  // says the state and offers the 1 next step. Was a card built for this page, clickable as a whole.
+  const state = st ? <span className={'chip ' + (st === 'connected' ? 'new' : 'warn')}>{st === 'connected' ? 'Connected' : st === 'expired' ? 'Needs you' : 'Waiting on admin'}</span> : covered ? <span className="chip new">Included</span> : null
+  return <ActionCard lead={<Logo name={a.name} size={32} />} title={a.name} onOpen={onOpen} body={a.desc || a.line} meta={state}
+    action={<button className={'btn sm' + (st || covered ? ' ghost' : '')} onClick={onOpen} aria-label={`${st ? 'Manage' : covered ? 'Details for' : 'Connect'} ${a.name}`}>{st ? 'Manage' : covered ? 'Details' : 'Connect'}</button>} />
 }
 
 /* App detail (after Pipedrive's app dialog, cut to what it does, 22 Oct 2026): logo, name, group, 1 line, then Reads, Writes, Never.
@@ -329,7 +368,7 @@ function ConnectedRow({ name, c, admin, onManage, onReconnect }) {
         <LogoDot name={name} size={32} state={dotOf(st)} words={chip ? `${name}: ${chip[1]}` : undefined} />
         <span className="grow min-width-0"><b className="truncate">{name}</b><small className="muted truncate">{line}</small></span>
       </Who>
-      {st === 'expired' ? <button className="btn primary" onClick={onReconnect}>Reconnect</button>
+      {st === 'expired' ? <button className="btn" onClick={onReconnect}>Reconnect</button>
         : st === 'admin' ? <button className="plugin-catalog-wait" onClick={onManage}>Waiting on admin</button>
         : <button className="btn" onClick={onManage}>Manage</button>}
     </div>

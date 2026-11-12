@@ -3,3 +3,5 @@ dist
 .backup/
 tests/.artifacts/
 .vercel
+.DS_Store
+.artifacts/

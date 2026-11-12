@@ -34,7 +34,7 @@ export function JourneySequence({ j }) {
   }
   if (!q) return (
     <section className="card"><h4 className="sub">Rhythm</h4>
-      <p className="small muted">Reach needs a rhythm. Every run's contacts follow it.</p>
+      <p className="small muted">Reach needs a rhythm. Every run's people follow it.</p>
       <div className="row gap8 wrap mt8"><button className="btn primary sm" onClick={make}><Icon name="plus" />New rhythm</button>
         {seqs.length > 0 && <Select className="pill-select" aria-label="Use a sequence" value="" onChange={e => e.target.value && link(e.target.value)}><option value="">Use an existing one</option>{seqs.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>}</div>
     </section>
@@ -48,7 +48,7 @@ export function JourneySequence({ j }) {
     <section className="card jsq" aria-label="Sequence">
       <div className="row gap8 wrap"><h4 className="sub grow flush">Steps <span className="muted">· Reach stage</span></h4>
 </div>
-      <p className="small muted mt4">{j.template === 'outreach' ? "Each account's people follow these steps. A reply hands the account to you." : "Each account's people follow these steps. A reply moves the account to Engage."}</p>
+      <p className="small muted mt4">{j.template === 'outreach' ? "Each company's people follow these steps. A reply hands the company to you." : "Each company's people follow these steps. A reply moves the company to Engage."}</p>
       <ol className="journey-sequence-steps">
         <li className="journey-sequence-header-cell" aria-hidden="true"><span /><span>Channel</span><span>Day</span><span>Subject</span><span>Sends</span><span /><span /></li>
         {steps.map((s, i) => <li key={s.id || i}>
@@ -94,7 +94,7 @@ export function RunPeople({ r }) {
    guarded confirm (TurnOn.jsx) and starts 1 run per account with only that segment's people. segmentId: preselected (Contacts page). */
 const KINDS = [
   { id: 'newlogo', label: 'Win new customers', goal: 'Book demos and win new customers' },
-  { id: 'outreach', label: 'Get replies', goal: 'Get a reply from the right person at each account' },
+  { id: 'outreach', label: 'Get replies', goal: 'Get a reply from the right person at each company' },
   { id: 'renewal', label: 'Renew customers', goal: 'Renew every customer before the contract ends' },
 ]
 const kindOf = g => /renew|churn|retain|contract end/i.test(g) ? 'renewal' : /\b(reply|replies|intro|introduce|reach out|warm up)\b/i.test(g) && !/\b(demo|meeting|win|close)\b/i.test(g) ? 'outreach' : 'newlogo'
@@ -116,7 +116,7 @@ export function NewJourney({ onClose, segmentId = '' }) {
     const id = newId('jny')
     dispatch({ type: 'journeyCreate', id, journey: { name, template, goal: goal.trim() }, sequence: 'new' })
     if (start && accountIds.length) dispatch({ type: 'journeyStart', journeyId: id, accountIds, people: byAcct, from: `Segment: ${chosen.name}` })
-    notify(start && accountIds.length ? `${name} started for ${accountIds.length === 1 ? '1 account' : accountIds.length + ' accounts'}. The first emails wait in Review.` : `${name} created. Add accounts when you are ready.`)
+    notify(start && accountIds.length ? `${name} started for ${accountIds.length === 1 ? '1 company' : accountIds.length + ' accounts'}. The first emails wait in Review.` : `${name} created. Add companies when you are ready.`)
     onClose(); go('/journeys/' + id)
   }
   if (confirm) return <TurnOnConfirm name={name} mate={{ name: who }} autoOn outreach={hasRhythm({ template })} people={ready} accountIds={accountIds} onCancel={() => setConfirm(false)} onConfirm={() => create(true)} />
@@ -132,11 +132,11 @@ export function NewJourney({ onClose, segmentId = '' }) {
         <div className="row gap6 wrap" aria-label="Quick start">{KINDS.map(k => <button key={k.id} type="button" className={'chip' + (goal.trim() && template === k.id ? ' confidence' : '')} onClick={() => setGoal(k.goal)}>{k.label}</button>)}</div>
         <label className="stack8"><b className="small">Who</b>
           <Select aria-label="Who" value={seg} onChange={e => setSeg(e.target.value)}>
-            <option value="">I will add accounts later</option>
+            <option value="">I will add companies later</option>
             {segs.map(x => <option key={x.id} value={x.id}>{`${x.name} (${matchSegment(x.query, rows).length})`}</option>)}
           </Select>
-          <small className="muted">{chosen ? `${matched.length === 1 ? '1 contact' : matched.length + ' contacts'} at ${accountIds.length === 1 ? '1 account' : accountIds.length + ' accounts'}. Make a new segment in Contacts.` : 'Segments come from Contacts. You can also add accounts on the journey page.'}</small></label>
-        {goal.trim() && <p className="small next-journey-who"><b>{who}</b> runs this. {who} plans each account's next move and tells you why. Emails wait in Review until you let {who} send without you.</p>}
+          <small className="muted">{chosen ? `${matched.length === 1 ? '1 contact' : matched.length + ' contacts'} at ${accountIds.length === 1 ? '1 company' : accountIds.length + ' accounts'}. Make a new segment in People.` : 'Segments come from People. You can also add companies on the journey page.'}</small></label>
+        {goal.trim() && <p className="small next-journey-who"><b>{who}</b> runs this. {who} plans each company's next move and tells you why. Emails wait in Review until you let {who} send without you.</p>}
       </div>
     </Modal>
   )
@@ -169,7 +169,7 @@ export function JourneyProposal({ chat, m }) {
     dispatch({ type: 'journeyCreate', id, journey: { name: p.name, template: p.template, goal: p.goal }, sequence: 'new' })
     if (start && keep.length) dispatch({ type: 'journeyStart', journeyId: id, accountIds: keep, from: 'Described in chat' })
     dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { done: id, started: !!(start && keep.length) } })
-    notify(start && keep.length ? `${p.name} started for ${plural(keep.length, 'account')}. The first emails wait in Review.` : `${p.name} created. Nothing has started.`)
+    notify(start && keep.length ? `${p.name} started for ${`${keep.length} ${keep.length === 1 ? 'company' : 'companies'}`}. The first emails wait in Review.` : `${p.name} created. Nothing has started.`)
     setConfirm(false)
     if (!start) go('/journeys/' + id)
   }
@@ -186,7 +186,7 @@ export function JourneyProposal({ chat, m }) {
         <li><span className="journey-brief-count">1</span><div className="grow min-width-0"><b>Goal</b>
           <p className="small">{p.goal ? p.goal[0].toUpperCase() + p.goal.slice(1) + '.' : t.goal.text} Done when: {t.goal.done.toLowerCase()}</p></div></li>
         <li><span className="journey-brief-count">2</span><div className="grow min-width-0"><b>Who</b>
-          <p className="small">{plural(keep.length, 'account')}{rhythm ? `, ${people.length === 1 ? '1 person' : people.length + ' people'} ready to contact` : ''}. Tap to leave one out.</p>
+          <p className="small">{`${keep.length} ${keep.length === 1 ? 'company' : 'companies'}`}{rhythm ? `, ${people.length === 1 ? '1 person' : people.length + ' people'} ready to contact` : ''}. Tap to leave one out.</p>
           <div className="row gap6 wrap mt8">{p.accountIds.map(id => { const on = keep.includes(id); return <button key={id} type="button" className={'chip' + (on ? ' confidence' : '')} aria-pressed={on} onClick={() => setKeep(k => on ? k.filter(x => x !== id) : [...k, id])}>{on && <Icon name="check" />}{accountName(id)}{rhythm && <span className="muted"> · {plans[id].n} ready</span>}</button> })}</div>
           {p.reasons.length > 0 && <p className="small muted mt8">Picked because: {p.reasons.slice(0, 2).join(' ')}</p>}
           {p.leftOut.length > 0 && <p className="small muted">Already in a {t.name} journey, so left out: {p.leftOut.join(', ')}.</p>}

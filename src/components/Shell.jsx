@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { OBJECT_OF, customObjectsList } from '../crm'
+import { homeOf } from '../ia'
+import { useCs } from '../data/crmSettings'
 import { SECTION_OF } from './SectionTabs'
 import { createPortal } from 'react-dom'
 import Icon from '../icons'
 import { DEFAULT_JOBS, JOBS, NAV, NEEDS, ROLES } from '../data'
+import { nextMeeting } from '../calendar'
 import { useStore } from '../store'
 import { Menu, Meter, Modal } from './ui'
 import Face, { FaceStack } from './Face'
-import { outcomeOf, threadsOf } from '../handoff'
-import { threadLine, threadMates } from '../handoff'
 import { TEAMMATE, routedMate, teamOf, teamPath } from '../teammates'
 import { RunCard, SuccessStrip } from './Outputs'
 import { BookedChips, DocAnswer, SlotsCard, TriageCard, UserLine } from './Assist'
@@ -15,11 +17,10 @@ import { JourneyProposal } from './JourneySequence'
 import { SegmentProposal } from './SegmentCard'
 import { DemoButton, OutboundRunLive } from './OutboundRun'
 import { current, firstWin } from '../metrics'
-import { crmReq } from '../jobs'
-import { appFor, has } from '../connect'
+import { crmReq, runStatus } from '../jobs'
+import { appFor, has, holdsNeed } from '../connect'
 import { searchHint, searchKeys } from './GlobalSearch'
 import { Help, WhatsNew, markNewsSeen, newsUnseen } from './RailPanels'
-import PlanCard from './PlanCard'
 import { creditsOf, fmtCredits, planOf, withFrom } from '../billing'
 import { accountName, liveId } from '../model'
 import { InsightAnswer } from './Insights'
@@ -36,8 +37,9 @@ import { fmtSize } from '../uploads'
 import { guideOf } from '../guide'
 import { ReplyBar } from './ReplyBar'
 import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
-import { STEP_MS as RUN_STEP_MS } from '../jobs'
 import { Ring } from './Ring'
+import '../styles/artifact.css'
+import { THEMES, getTheme, setTheme } from '../theme'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
    them. Signal plays became a sequence's Start when tab. */
@@ -60,6 +62,9 @@ export function Logo() {
 export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
   const { state, go, dispatch, notify, reset, signOut } = useStore()
   const [confirm, setConfirm] = useState(null)
+  // Appearance in Ben's menu (10 Nov 2026, Mothi): the same choice as Settings, Account, Appearance, 1 click away.
+  const [theme, setThemeV] = useState(getTheme)
+  const pickTheme = (id, label) => { setTheme(id); setThemeV(id); notify(id === 'system' ? 'Raya follows your computer' : `${label} mode is on`) }
   const g = guideOf(state)
   const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
   return (
@@ -74,8 +79,12 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
         { label: 'Settings', icon: 'gear', onClick: () => go('/settings') },
         { label: 'Plans and billing', icon: 'wallet', meta: `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
         '-',
+        { heading: 'Appearance' },
+        ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) })),
+        '-',
         ...(onNews ? [{ label: "What's new", icon: 'news', meta: unseen ? 'New' : undefined, onClick: onNews }] : []),
-        { label: 'Help', icon: 'help', onClick: onHelp || (() => go('/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1)))) },
+        { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
+        { label: 'Help', icon: 'help', onClick: onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
         { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
         ...(state.gettingStartedHidden ? [{ label: 'Show getting started', icon: 'checklist', onClick: () => { dispatch({ type: 'set', key: 'gettingStartedHidden', value: false }); go('/home') } }] : []),
         '-',
@@ -89,14 +98,42 @@ export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
       )} />
       {confirm === 'fresh' && createPortal(
         <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>
-          <p>This clears teammates, chats, drafts and connections in this browser. The activation log is kept.</p>
+          <p>This clears agents, chats, drafts and connections in this browser. The activation log is kept.</p>
         </Modal>, document.body)}
     </>
   )
 }
 
 // Status words on sidebar rows (19 Oct 2026): Working, Needs you, Paused. The sidebar Team section that also used them was removed 22 Oct 2026.
-const SideWord = ({ w }) => w ? <span className={'side-word ' + w.tone}>{w.text}</span> : null
+
+/* Upcoming meeting card (Nov 2026, after Slack's call card): the meeting on now or starting within 60 minutes, in the sidebar foot.
+   Join opens its call link when it has one (raya.joinUrl, https only), else its brief. The X hides it until the page reloads.
+   It re-checks every 30 seconds, so "In 1 min" turns into "Live now" without a click. */
+const startsIn = (at, now) => { const d = Date.parse(at) - now; return d <= 0 ? 'Live now' : `In ${Math.ceil(d / 60e3)} min` }
+function UpcomingMeeting() {
+  const { state, go } = useStore()
+  const [now, setNow] = useState(() => Date.now())
+  const [hidden, setHidden] = useState(null)
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30e3); return () => clearInterval(t) }, [])
+  // 9 Nov 2026 (happy-flow test): only meetings Raya can know about. A calendar on record (connected or expired), or a meeting an agent
+  // booked. A new account with nothing connected showed a seeded 'Live now' call it never had.
+  const m = nextMeeting(state, now)
+  if (!m || m.id === hidden || !(holdsNeed(state, 'calendar') || m.kind === 'booking')) return null
+  const n = m.whoIds.length, join = m.event?.raya?.joinUrl
+  return (
+    <section className="upcoming-meeting" aria-label="Upcoming meeting">
+      <div className="upcoming-meeting-head">
+        <div className="upcoming-meeting-text grow">
+          <b className="upcoming-meeting-title truncate" title={m.title}>{m.title}</b>
+          <small className="upcoming-meeting-meta">{startsIn(m.at, now)} · {n} {n === 1 ? 'person' : 'people'}</small>
+        </div>
+        <button className="icon-button sm" aria-label="Hide this meeting" title="Hide" onClick={() => setHidden(m.id)}><Icon name="x" /></button>
+      </div>
+      {/^https:\/\//.test(join || '') ? <a className="btn primary upcoming-meeting-join" href={join} target="_blank" rel="noopener noreferrer">Join meeting</a>
+        : <button className="btn primary upcoming-meeting-join" onClick={() => go('/meetings/' + m.id)}>Meeting brief</button>}
+    </section>
+  )
+}
 
 /* Sync card (25 Oct 2026, roadmap 24, after Clarify's "Syncing Gmail, imported N emails" card): while a connected app syncs, the
    sidebar foot shows which app and how far along, on every page. Opens Home, where the full sync panel is. */
@@ -123,27 +160,6 @@ function FavViews() {
   )
 }
 
-/* Team threads in the sidebar (Proposed): only once 1 exists. 1 row per thread: stacked faces, its title, and a dot: blue pulsing
-   while they hand off, yellow while its outcome waits for your approval. The header opens the list, + starts a new one. */
-function SideThreads() {
-  const { state, route, go } = useStore()
-  const list = threadsOf(state)
-  if (!list.length) return null
-  return (
-    <>
-      <div className="recent-heading"><button className="team-heading-link" title="See every team thread" onClick={() => go('/team-thread')}>Team threads</button><button className="icon-button sm" aria-label="New team thread" title="New team thread" onClick={() => go('/team-thread/new')}><Icon name="plus" /></button></div>
-      <div className="side-agents">
-        {list.slice(0, 5).map(t => { const at = '/team-thread/' + t.id, on = route.path === at, wait = outcomeOf(state, t)?.waiting, line = threadLine(state, t); return (
-          <button key={t.id} className={'nav-row team-row team-thread-side' + (on ? ' on' : '')} onClick={() => go(at)} aria-current={on ? 'page' : undefined} title={`${t.title}, ${line}`}>
-            <FaceStack mates={threadMates(state, t)} size={20} max={2} dot={false} /><span className="grow truncate">{t.title}</span>
-            <SideWord w={t.status === 'working' ? { text: 'Working', tone: 'run' } : wait ? { text: 'Needs you', tone: 'need' } : null} />
-          </button>
-        ) })}
-      </div>
-    </>
-  )
-}
-
 /* Sidebar: title, search (App.jsx opens it), new chat (to Home, where every chat starts) and collapse, nav rows, Team, Recent chats (once there are any). */
 /* Settings back row (22 Oct 2026, after DevRev): in Settings the sidebar head is "‹ Settings", back to the page you came from
    (Settings.jsx keeps it in sessionStorage), so the main menu is 1 click away. */
@@ -166,21 +182,25 @@ function NavSection({ sec, items, row }) {
 }
 
 // The sidebar row a route lights (24 Oct 2026). Pages that moved under a row light that row; old links keep working.
-const ROW_OF = { meetings: 'accounts', accounts: 'accounts', contacts: 'accounts', opportunities: 'pipeline', pipeline: 'pipeline', automations: 'agents', skills: 'agents', team: 'agents', 'team-thread': 'agents', agents: 'agents', autofill: 'knowledge', knowledge: 'knowledge', settings: 'settings' }
-const navOf = route => { const p = route.parts[0]; if (p === 'crm') return route.parts[1] === 'deals' ? 'pipeline' : 'accounts'; return ROW_OF[p] || SECTION_OF[p] || p || 'home' }
+const ROW_OF = { meetings: 'accounts', accounts: 'accounts', contacts: 'accounts', opportunities: 'pipeline', pipeline: 'pipeline', automations: 'automations', skills: 'agents', team: 'agents', 'team-thread': 'agents', agents: 'agents', autofill: 'knowledge', knowledge: 'knowledge', settings: 'settings' }
+const navOf = route => { const p = route.parts[0]; if (p === 'agents' && route.parts[1] === 'new' && route.parts[2] === 'custom') return 'automations'; if (p === 'agents' && route.parts[1] === 'jobs' && route.query?.kind === 'custom') return 'automations'; if (p === 'crm') return route.parts[1] === 'deals' ? 'pipeline' : 'accounts'; return ROW_OF[p] || SECTION_OF[p] || p || 'home' }
 export function Sidebar({ collapsed, onCollapse, onSearch }) {
   const { state, route, go } = useStore()
   // A questionnaire's review table sits under Vault, where its file is.
   // Sequences sit under Journeys in the sidebar (19 Oct 2026).
   // A tab of a section (Customers) lights its section (SectionTabs.jsx SECTION_OF).
-  const cur = navOf(route)
+  // A custom object an admin put in the sidebar (Settings > Data model) gets its own row after Accounts, to /crm/<id> (9 Nov 2026).
+  useCs()
+  const customRows = customObjectsList().filter(o => o.inSidebar).map(o => ({ id: 'crm/' + o.id, label: o.label, icon: o.icon, core: true }))
+  // A Records page or record lights the module its object belongs to (src/ia.js): Attendance lights Events, Renewals Companies.
+  const cur = route.parts[0] === 'crm' && route.parts[1] ? homeOf(OBJECT_OF[route.parts[1]] || route.parts[1]).nav || 'accounts' : navOf(route)
   // New user: only the core pages, the rest under 'Show more' (Vault and Preferences too). The page you are on always shows. Repeat user: everything.
   const [more, setMore] = useState(false)
-  const pages = navFor(state)
+  const pages = navFor(state).flatMap(n => n.id === 'accounts' ? [n, ...customRows] : [n])
   const beginner = state.stage === 'new'
   const shown = beginner && !more ? pages.filter(n => cur === n.id || n.core) : pages
   const hidden = pages.length - shown.length
-  const row = n => <button key={n.id} className={'nav-row' + (n.id === 'home' ? ' nav-new' : '') + (cur === n.id ? ' on' : '')} aria-current={cur === n.id ? 'page' : undefined} title={collapsed ? n.label : undefined} onClick={() => go('/' + n.id)}><Icon name={n.icon} fill={cur === n.id} />{n.label}</button>
+  const row = n => <button key={n.id} className={'nav-row' + (cur === n.id ? ' on' : '')} aria-current={cur === n.id ? 'page' : undefined} title={collapsed ? n.label : undefined} onClick={() => go('/' + n.id)}><Icon name={n.icon} fill={cur === n.id} />{n.label}</button>
   // Settings sits in the foot with the profile (18 Oct 2026), not in the nav.
   const you = shown.filter(n => n.group === 'you' && n.id !== 'settings')
   // Settings (18 Oct 2026, after Clay): the same sidebar shows the settings groups instead of the app nav.
@@ -202,15 +222,14 @@ export function Sidebar({ collapsed, onCollapse, onSearch }) {
       </nav>
       {/* Team section removed from the sidebar (Mothi, 22 Oct 2026). Teammates stay reachable from #/agents, Home and search. */}
       <FavViews />
-      <SideThreads />
       <RecentChats />
       </>}
       </div>
       {/* Foot (18 Oct 2026, 1 sidebar): What's new and Help, the plan, then the profile row, which opens Settings, billing and Log out. */}
       <div className="side-foot">
         {/* Settings, What's new and Help live in the profile menu (Mothi, 22 Oct 2026: "they are in Ben dropdown"). */}
+        <UpcomingMeeting />
         <SideSync />
-        <PlanCard />
         <div className="side-user"><UserMenu onNews={openNews} onHelp={() => setPanel('help')} unseen={unseen} /></div>
       </div>
       {panel === 'news' && <WhatsNew onClose={() => setPanel(null)} />}
@@ -256,6 +275,11 @@ function FilesReply({ m }) {
 
 /* Chat thread. A job run renders as a RunCard, an outbound run as OutboundRunLive; the success strip sits under the output that earned this run's first win.
    Routed replies (Proposed): 'pick' asks for a company, 'jobs' lists what Raya can run, 'connect' asks for the 1 app a job needs. */
+function ArtifactLink({ id }) {
+  const { state, go } = useStore()
+  const a = (state.published || {})[id]
+  return <div className="artifact-link">{a ? <><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={() => go('/artifacts/' + id)}>Open page</button></> : <span className="muted small">This page was deleted.</span>}</div>
+}
 export function Thread({ chat }) {
   const { state, go } = useStore()
   const end = useRef()
@@ -269,7 +293,8 @@ export function Thread({ chat }) {
   // Topic chips (23 Oct 2026, after Claude Duet): the first Raya message after each ask carries what the group is about, with its state.
   const topicOf = m => { const i = chat.messages.indexOf(m), prev = chat.messages[i - 1]; if (!prev || prev.role !== 'user') return null
     const t = prev.text || chat.title; return t.length > 48 ? t.slice(0, 46) + '…' : t }
-  const runState = m => { const k = m.result?.steps?.length || 0, t = Date.now() - Date.parse(m.startedAt || 0); return k && t < k * RUN_STEP_MS ? 'working' : 'done' }
+  // The topic chip follows the run: working until it ends (finished, failed or stopped; jobs.js runStatus).
+  const runState = m => { if (!m.result?.steps?.length) return 'done'; const x = runStatus(m).state; return x === 'running' ? 'working' : x === 'failed' ? 'needs' : 'done' }
   return (
     <div className="thread-col">
       {chat.messages.map(m => m.role === 'user' ? <UserLine key={m.id} m={m} /> : <Frag key={m.id}>{routed === m && <RouteChip chat={chat} mate={routedMate(m)} />}{m.kind === 'loopMark' ? <LoopMark m={m} /> : m.kind === 'run' ? (
@@ -293,6 +318,8 @@ export function Thread({ chat }) {
           {/* Short bubbles that land 1 after another (Claude Duet). Lines join as the last bubble. */}
           {m.text ? <Bubbles text={m.text} fresh={isFresh(m)}>{m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}</Bubbles>
             : m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}
+          {/* A reply that made a page (src/artifacts.js): its name and Open, under the words. */}
+          {m.artifactId && <ArtifactLink id={m.artifactId} />}
           {m.kind === 'triage' && <TriageCard chat={chat} m={m} />}
           {m.kind === 'insight' && <InsightAnswer chat={chat} m={m} />}
           {m.kind === 'rfp' && <RfpCard m={m} />}
@@ -341,9 +368,10 @@ function RouteChip({ chat, mate }) {
   const others = teamOf(state).map(x => x.t).filter(t => t.id !== mate.id)
   const vad = TEAMMATE.vad
   return (
-    <div className="route-chip" role="note" aria-label={`Chief of Staff sent this to ${mate.name}`}>
+    // 9 Nov 2026 (happy-flow test): say who is on it, not the internal hand-off ("Chief of Staff sent this to ...").
+    <div className="route-chip" role="note" aria-label={`${mate.name} is on this`}>
       <FaceStack mates={[{ t: vad }, { t: mate }]} size={20} dot={false} label={`Chief of Staff and ${mate.name}`} />
-      <span>Chief of Staff sent this to <b>{mate.name}</b></span>
+      <span><b>{mate.name}</b> is on this</span>
       {others.length > 0 && <Menu align="left" width={220} items={others.map(t => ({ label: t.name, lead: <Face teammate={t} size={20} dot={false} />, sub: t.role, onClick: () => { teammateAsk(t.id, ask); go(teamPath(t.id)) } }))}
         trigger={({ toggle, open }) => <button className="link-button route-switch" onClick={toggle} aria-haspopup="menu" aria-expanded={open}>Switch<Icon name="chev" /></button>} />}
     </div>
@@ -382,6 +410,7 @@ function ConnectReply({ chat, m }) {
     <div className="chat-chips">
       {on ? <button className="btn primary" disabled={chat.pending} onClick={() => send(m.retry.text, chat.id)}><Icon name="refresh" />{m.retry.label}</button>
         : <button className="btn primary" onClick={() => openConnect({ need: m.need, reason: m.text, doneLabel: m.retry.label, onDone: () => send(m.retry.text, chat.id) })}>Connect {m.need === 'docs' ? 'Google Workspace' : label}</button>}
+      {!on && m.alt && <button className="btn" onClick={() => runJob(m.alt.jobId, m.alt.input, { chatId: chat.id, say: m.alt.label })}>{m.alt.label}</button>}
     </div>
   )
   if (m.brief) return (

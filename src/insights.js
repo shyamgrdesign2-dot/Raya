@@ -8,9 +8,10 @@ import { movements, stalls } from './brief'
 import { missing, openRisks, probOf } from './deals'
 import { ICP, LEADS, NEED_LABEL, USER_IDS } from './data'
 import { filterVisible } from './access'
+import { fmtMoneyShort } from './locale'
 
 const T = iso => Date.parse(iso) || 0
-const money = n => '$' + (n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : Math.round(n / 1e3) + 'K')
+const money = fmtMoneyShort // workspace currency (locale.js)
 const dealSrc = o => ({ kind: 'deal', label: o.Name, to: '/opportunities/' + o.Id })
 const KIND = { email: 'mail', call: 'call', event: 'meet', note: 'notes' }
 // The newest call, email or meeting on a deal, as a source chip.
@@ -97,7 +98,7 @@ export function teamEmail(s) {
 export function routeInbound() {
   return LEADS.filter(l => l.LeadSource === 'Web').map(l => {
     const acc = l.raya?.accountId ? accountById(l.raya.accountId) : null, n = l.NumberOfEmployees
-    const to = acc ? { who: userName(acc.OwnerId), why: `${acc.Name} is an existing account. Its owner takes it.` }
+    const to = acc ? { who: userName(acc.OwnerId), why: `${acc.Name} is an existing company. Its owner takes it.` }
       : n == null ? { who: null, why: 'Company size unknown. Inbound Responder asks 1 question before routing.' }
       : n < ICP.minSize ? { who: null, why: `${n} people, under the ${ICP.minSize}-person ICP floor. Goes to nurture.` }
       : n >= 500 ? { who: userName(USER_IDS.alex), why: `${n} people. Enterprise.` } : { who: userName(USER_IDS.taylor), why: `${n} people. Mid-market.` }

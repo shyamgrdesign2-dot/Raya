@@ -10,7 +10,7 @@ import '../styles/approval-card.css'
 
 export default function ApprovalCard({ lead, title, sub, meta, warn, detailLabel = 'Details', detail, open: open0 = false,
   decided, badge, tone = 'done', onUndo, approveLabel = 'Approve', onApprove, approveIcon, primary = true, disabled, disabledWhy,
-  laterLabel = 'Not now', onLater, links, decidedLinks, forceOpen, className = '' }) {
+  laterLabel = 'Not now', onLater, declineLabel = 'Decline', onDecline, links, decidedLinks, forceOpen, className = '' }) {
   const [open0s, setOpen] = useState(open0), open = open0s || !!forceOpen
   // Once decided, the card folds to its 1 line (Claude Duet); the detail stays 1 tap away.
   useEffect(() => { if (decided) setOpen(false) }, [decided])
@@ -30,6 +30,8 @@ export default function ApprovalCard({ lead, title, sub, meta, warn, detailLabel
         <div className="approval-card-actions">
           <button className={'btn lg apv-go' + (primary ? ' primary' : '')} disabled={disabled} title={disabled ? disabledWhy : undefined} onClick={onApprove}>{approveIcon && <Icon name={approveIcon} />}{approveLabel}</button>
           {onLater && <button className="btn lg apv-later" onClick={onLater}>{laterLabel}</button>}
+          {/* Decline (8 Nov 2026, after OpenDots' Approve or Decline): say no, and nothing is sent or saved. The decision shows, with Undo. */}
+          {onDecline && <button className="btn lg ghost apv-decline" onClick={onDecline}>{declineLabel}</button>}
         </div>
         {links && <div className="approval-card-links">{links}</div>}
       </>}

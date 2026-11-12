@@ -17,11 +17,11 @@ export function SegmentProposal({ chat, m }) {
     const x = { id: newId('seg'), name: (name.trim() || m.query).replace(/^./, c => c.toUpperCase()), query: m.query }
     dispatch({ type: 'set', key: 'segments', value: [...(state.segments || []), x] })
     dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { done: x.id } })
-    notify(`${x.name} saved to Contacts.`)
+    notify(`${x.name} saved to People.`)
   }
   if (saved) return (
     <div className="journey-sequence-property card stack16">
-      <p className="small row top gap8"><Icon name="checkCircle" className="ok" /><span><b>{saved.name}</b> is saved. {hits.length === 1 ? '1 contact' : hits.length + ' contacts'} today, and it updates as contacts change.</span></p>
+      <p className="small row top gap8"><Icon name="checkCircle" className="ok" /><span><b>{saved.name}</b> is saved. {hits.length === 1 ? '1 contact' : hits.length + ' contacts'} today, and it updates as people change.</span></p>
       <div className="row gap8 wrap"><span className="grow" /><button className="btn sm" onClick={() => go('/contacts?seg=' + saved.id)}>Open segment</button>
         <button className="btn sm primary" disabled={!hits.length} onClick={() => setJourney(true)}><Icon name="journey" />Start a journey for them</button></div>
       {journey && <NewJourney segmentId={saved.id} onClose={() => setJourney(false)} />}
@@ -32,12 +32,12 @@ export function SegmentProposal({ chat, m }) {
       <div><small className="journey-brief-eyebrow">New segment</small><h3 className="journey-brief-title">{m.query.replace(/^./, c => c.toUpperCase())}</h3></div>
       <div className="small">{rules.length ? <><span className="muted">Raya reads this as: </span>{rules.map(r => <span key={r.label} className="chip seg-rule">{r.label}</span>)}</> : <span className="muted">Raya could not read a rule from that. Try a title, an industry or "not contacted yet".</span>}</div>
       {rules.length > 0 && <div className="seg-preview">
-        <b className="small">{hits.length === 1 ? '1 contact matches' : `${hits.length} contacts match`}</b>
+        <b className="small">{hits.length === 1 ? '1 contact matches' : `${hits.length} people match`}</b>
         {hits.length ? <ul className="small mt8">{hits.slice(0, 5).map(p => <li key={p.id}>{p.name} <span className="muted">· {p.title}, {p.company}</span></li>)}{hits.length > 5 && <li className="muted">and {hits.length - 5} more</li>}</ul>
-          : <p className="small muted mt4">Nobody matches yet. You can still save it: it fills in as contacts arrive.</p>}
+          : <p className="small muted mt4">Nobody matches yet. You can still save it: it fills in as people arrive.</p>}
       </div>}
       <label className="stack8"><b className="small">Name</b><input className="input" value={name} placeholder={m.query} aria-label="Segment name" onChange={e => setName(e.target.value)} /></label>
-      <div className="row gap8 wrap"><span className="grow" /><button className="btn" onClick={() => go('/contacts')}>Open Contacts</button><button className="btn primary" disabled={!rules.length} onClick={save}>Save segment</button></div>
+      <div className="row gap8 wrap"><span className="grow" /><button className="btn" onClick={() => go('/contacts')}>Open People</button><button className="btn primary" disabled={!rules.length} onClick={save}>Save segment</button></div>
     </div>
   )
 }

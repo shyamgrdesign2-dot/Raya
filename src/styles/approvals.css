@@ -1,22 +1,21 @@
 /* Stage approvals (Proposed, 18 Oct 2026, after Rox OMPhKYQD3lw @ 4:28 to 5:06). Amber for waiting, green approved, red rejected. */
-.stage-approval-mark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--pill); background: var(--human-bg); color: var(--warn); flex: none }
-.stage-approval-mark .icon-glyph { font-size: 16px; line-height: 24px; --fw-b: 600 }
-.bcard.stage-approval-wait { border-color: var(--human-line) }
-.stage-approval-line { color: var(--warn); font-size: var(--fs-caption); line-height: 16px; --fw-b: 500 }
-.stage-approval-banner { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--human-bg); color: var(--warn); border: 1px solid var(--human-line) }
-.stage-approval-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--surface) }
-.stage-approval-card.stage-approval-waiting { border-color: var(--human-line) }
-.stage-approval-card b .icon-glyph { vertical-align: middle; font-size: 16px; line-height: 24px; --fw-b: 600 }
-.approval-card-meta { margin-top: 4px; font-size: var(--fs-caption); --fw-b: 500; line-height: var(--lh-caption) }
-.stage-approval-pill { font-size: var(--fs-caption); line-height: 16px; padding: 2px 8px; border-radius: var(--pill); white-space: nowrap; background: var(--hover); color: var(--muted); --fw-b: 500 }
-.stage-approval-pill.waiting { background: var(--human-bg); color: var(--warn) }
-.stage-approval-pill.approved { background: var(--done-bg); color: var(--done) }
-.stage-approval-pill.rejected { background: var(--red-bg); color: var(--bad) }
-.stage-approval-phases { display: flex; flex-direction: column; gap: 6px }
-.stage-approval-phase { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; min-width: 0 }
-.stage-approval-phase.waiting { border-left-color: var(--warn) }
-.stage-approval-phase.approved { border-left-color: var(--ok) }
-.stage-approval-phase.rejected { border-left-color: var(--bad) }
+.stage-approval-mark { display: inline-flex; align-items: center; justify-content: center; width: var(--s-6); height: var(--s-6); border-radius: var(--radius-pill); background: var(--warning-bg-subtle); color: var(--warning-text); flex: none }
+.stage-approval-mark .icon-glyph { font-size: var(--fs-lead); line-height: var(--lh-lead); --fw-b: 600 }
+.stage-approval-line { color: var(--warning-text); font-size: var(--fs-caption); line-height: var(--lh-caption); --fw-b: 600 }
+.stage-approval-banner { margin-top: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--radius-12); background: var(--warning-bg-subtle); color: var(--warning-text); border: 1px solid var(--warning-border) }
+.stage-approval-card { border: 1px solid var(--border-default); border-radius: var(--radius-12); padding: var(--s-3); background: var(--bg-surface) }
+.stage-approval-card.stage-approval-waiting { border-color: var(--warning-border) }
+.stage-approval-card b .icon-glyph { vertical-align: middle; font-size: var(--fs-lead); line-height: var(--lh-lead); --fw-b: 600 }
+.approval-card-meta { margin-top: var(--s-1); font-size: var(--fs-caption); --fw-b: 600; line-height: var(--lh-caption) }
+.stage-approval-pill { font-size: var(--fs-caption); line-height: var(--lh-caption); padding: 2px var(--s-2); border-radius: var(--radius-pill); white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); --fw-b: 600 }
+.stage-approval-pill.waiting { background: var(--warning-bg-subtle); color: var(--warning-text) }
+.stage-approval-pill.approved { background: var(--primary-bg); color: var(--primary-text) }
+.stage-approval-pill.rejected { background: var(--danger-bg-subtle); color: var(--danger-text) }
+.stage-approval-phases { display: flex; flex-direction: column; gap: var(--s-2) }
+.stage-approval-phase { border-left: var(--line-1) solid var(--border-default); padding: 2px 0 2px var(--s-2); min-width: 0 }
+.stage-approval-phase.waiting { border-left-color: var(--warning-text) }
+.stage-approval-phase.approved { border-left-color: var(--primary-text) }
+.stage-approval-phase.rejected { border-left-color: var(--danger-text) }
 .stage-approval-phase small { flex-wrap: wrap }
 .stage-approval-decision { margin-top: 2px; overflow-wrap: anywhere }
 .stage-approval-decision p { margin: 2px 0 0 }

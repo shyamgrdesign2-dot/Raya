@@ -12,6 +12,7 @@ import { ACCOUNT_IDS as A, ACCOUNTS, OPPORTUNITIES, PROMISE } from '../data'
 import { daysAgo } from '../time'
 import { accountName, personById } from '../model'
 import { TEAMMATE, teammateIdFor, jobName } from '../teammates'
+import { fmtMoneyShort } from '../locale'
 
 const FILE_TYPES = [
   { id: 'deck', label: 'Slide deck', icon: 'screen', tone: 'red' },
@@ -32,7 +33,7 @@ export const shareOf = (state, id) => state.fileShare?.[id] || 'private'
 
 const fid = n => 'fil_0000000000RAYASEED' + String(n).padStart(8, '0')
 const acct = id => ACCOUNTS.find(a => a.Id === id)
-const usd = n => '$' + Math.round(n / 1000) + 'K'
+const usd = fmtMoneyShort // workspace currency (locale.js)
 
 // Sample files (Demo). No numbers in them that the seed data does not hold.
 const SEED = () => {
@@ -46,7 +47,7 @@ const SEED = () => {
     ] } },
     { id: fid(2), type: 'sheet', title: 'Open pipeline tracker', by: 'Forecast Analyst', createdAt: daysAgo(2, 9), preview: {
       head: ['Deal', 'Stage', 'Amount'], rows: OPPORTUNITIES.slice(0, 6).map(o => [o.Name, o.StageName, usd(o.Amount)]) } },
-    { id: fid(3), type: 'doc', title: 'Northstar Bio account brief', whatId: A.northstar, by: 'Deal Manager', createdAt: daysAgo(4, 15), preview: { sections: [
+    { id: fid(3), type: 'doc', title: 'Northstar Bio company brief', whatId: A.northstar, by: 'Deal Manager', createdAt: daysAgo(4, 15), preview: { sections: [
       { h: 'Who they are', p: `${north.Name}: ${north.Industry.toLowerCase()}, ${north.NumberOfEmployees} people. Last funding: ${north.raya.lastFunding}.` },
       { h: 'Why now', p: `${north.raya.cro.replace(/^Yes, h/, 'H')}.` },
       { h: 'Fit', p: `ICP fit score ${north.raya.fitScore}. Data warehouse: ${north.raya.warehouse}.` },

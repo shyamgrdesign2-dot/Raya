@@ -10,7 +10,7 @@ const ASKS = new Set(['skillAsk', 'pick', 'connect', 'slots'])
 // Replies that are a piece of work: icon and words for Recents and its hover card.
 const OUTPUT = {
   skillRun: { icon: 'brain', label: 'Skill result' }, doc: { icon: 'file', label: 'Doc' }, rfp: { icon: 'checklist', label: 'Questionnaire' },
-  insight: { icon: 'signal', label: 'Answer from your deals' }, triage: { icon: 'inbox', label: 'Inbox triage' }, booked: { icon: 'calendar', label: 'Meeting booked' },
+  insight: { icon: 'signal', label: 'Answer from your deals' }, triage: { icon: 'inbox', label: 'Inbox triage' }, booked: { icon: 'meet', label: 'Meeting booked' },
   segmentProposal: { icon: 'people', label: 'Segment' }, journeyProposal: { icon: 'journey', label: 'Journey' },
 }
 const ms = iso => (iso ? Date.parse(iso) : 0) || 0
@@ -38,4 +38,13 @@ export function outputsOf(c, skillName = id => id) {
 export const whenOf = c => rel(lastAt(c))
 export const isArchived = c => !!c.archivedAt
 // Recents order: pinned first, then by last activity. Archived chats are left out.
-export const recentsOf = chats => chats.filter(c => !isArchived(c)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || ms(lastAt(b)) - ms(lastAt(a)))
+/* Conversations (9 Nov 2026, Mothi: "why still team threads & recents are separate"). 1 list for every conversation: a chat with
+   Raya, or a team conversation where several agents hand work to each other (handoff.js). Same order for both: pinned chats first,
+   then by last activity. A team conversation is told apart by its faces, not by a second list.
+   Entry: { kind: 'chat' | 'team', id, title, at, to, c? , t? }. */
+const threadAt = t => t.messages?.length ? t.messages[t.messages.length - 1].createdAt || t.createdAt : t.createdAt
+export function conversationsOf(chats, threads = []) {
+  const a = chats.filter(c => !isArchived(c)).map(c => ({ kind: 'chat', id: c.id, title: c.title, at: lastAt(c), pinned: !!c.pinned, to: '/chat/' + c.id, c }))
+  const b = threads.map(t => ({ kind: 'team', id: t.id, title: t.title, at: threadAt(t), pinned: false, to: '/team-thread/' + t.id, t }))
+  return [...a, ...b].sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || ms(y.at) - ms(x.at))
+}

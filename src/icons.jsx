@@ -18,8 +18,9 @@ export default function Icon({ name, fill, className = '', title, 'aria-label': 
   const named = label || title
   const key = ICONS[name] ? name : 'dotsH'
   const solid = fill ?? FILL_BY_DEFAULT.has(key)
+  // data-icon names the glyph (9 Nov 2026) so tests/icon-ontology.test.mjs can check 1 icon per entity across the app.
   // Both shapes render; CSS shows the filled one when the icon is forced (fill) or its control is ON (rule 1).
-  return <span className={'icon-glyph ' + (solid ? 'fill ' : fill === false ? 'reg keep-regular ' : 'reg ') + className} {...(named ? { role: 'img', 'aria-label': named, title: title || label } : { 'aria-hidden': true })}>
+  return <span data-icon={key} className={'icon-glyph ' + (solid ? 'fill ' : fill === false ? 'reg keep-regular ' : 'reg ') + className} {...(named ? { role: 'img', 'aria-label': named, title: title || label } : { 'aria-hidden': true })}>
     <svg className="icon-glyph-regular" viewBox="0 0 20 20" width="100%" height="100%" focusable="false" dangerouslySetInnerHTML={{ __html: ICONS[key] }} />
     <svg className="icon-glyph-filled" viewBox="0 0 20 20" width="100%" height="100%" focusable="false" dangerouslySetInnerHTML={{ __html: FILLED[key] || ICONS[key] }} />
   </span>

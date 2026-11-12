@@ -81,34 +81,25 @@ export const SEQUENCE_IDS = { s1: sid('seq', 1), s2: sid('seq', 2), s3: sid('seq
 export const NAV = [
   // Six rows, in the order of the day (24 Oct 2026, sidebar IA). Each one is a job a revenue person does: ask, start, work the pipeline,
   // prepare for accounts, delegate to agents, keep Raya's knowledge right. Settings sits at the bottom with the profile.
-  { id: 'home', label: 'New', icon: 'plus', core: true },
-  { id: 'today', label: 'Today', icon: 'agenda', core: true },
-  { id: 'pipeline', label: 'Pipeline', icon: 'handshake', core: true },
+  // Home is the 1 daily page (9 Nov 2026): it took Today's cards. New chat is the + on Home and in chat.
+  { id: 'home', label: 'Home', icon: 'home', core: true },
+  { id: 'pipeline', label: 'Deals', icon: 'handshake', core: true },
   // Events (25 Oct 2026, roadmap 1): events are Manuel's main channel, so they get a row of their own.
   { id: 'events', label: 'Events', icon: 'calendar', core: true },
-  // Signals (25 Oct 2026, roadmap 3, after Clarify's Signals page): job changes, hiring and funding at your accounts.
-  { id: 'signals', label: 'Signals', icon: 'bolt' },
-  { id: 'accounts', label: 'Accounts', icon: 'building', core: true },
+  // Signals left the sidebar on 10 Nov 2026: it is a tab of Automations (components/SectionTabs.jsx).
+  { id: 'accounts', label: 'Companies', icon: 'building', core: true },
   { id: 'agents', label: 'Agents', icon: 'agents', core: true },
+  // Automations (10 Nov 2026, docs/ia-agents-automations-2026-11-10.md): what runs on its own by fixed steps. Agents decide; automations follow steps.
+  { id: 'automations', label: 'Automations', icon: 'flow', core: true },
   { id: 'knowledge', label: 'Knowledge', icon: 'bookOpen', core: true },
+  // Artifacts (10 Nov 2026, src/artifacts.js): what Raya made that you keep and share. Scorecards, published briefs and reports.
+  { id: 'artifacts', label: 'Artifacts', icon: 'artifact', core: true },
+  // Connectors (10 Nov 2026, Mothi: "move connectors to sidebar as separate tab"): every app Raya reads, signal sources included.
+  // 1 home. It was a Settings section, then a tab of the Agents Library; both now land here.
+  { id: 'connectors', label: 'Connectors', icon: 'connectors', core: true },
   { id: 'settings', label: 'Settings', icon: 'gear', group: 'you' },
 ]
 
-// Dot-matrix palette per category (screenshot: blue, teal, pink, indigo).
-export const CAT_COLOR = {
-  'Pipeline Generation': '#3b9cf0',
-  'Pipeline Management': '#14a8a8',
-  'Pipeline': '#3b9cf0',
-  'Account Research': '#e8679a',
-  'Productivity': '#9b6cf0',
-  // The 4 categories the nex.ai agents add. Same saturation, hues the captured 5 leave free.
-  'Social Selling': '#ef6f5e',
-  'Customer Success': '#5b6df0',
-  'CRM Operations': '#e8913b',
-  'Founder': '#c65fd8',
-  // From a design partner call (21 Oct 2026).
-  'Events': '#d9a23b', 'Signals': '#3b9cf0', 'Engagement': '#14a8a8', 'Analytics': '#5b6df0',
-}
 
 // Explore groups agents by the job they do (display only, Proposed). cat stays as captured or assigned, so provenance holds.
 // 'Pipeline' (1 captured agent, meeting prep) joins Run meetings; Churn Risk Monitor (captured as Pipeline Management) joins Keep customers.
@@ -117,7 +108,7 @@ export const AGENT_GROUPS = [
   // Events (22 Oct 2026, from a design partner call): for teams whose best pipeline comes from events.
   { id: 'events', label: 'Run events', cats: ['Events'] },
   { id: 'social', label: 'Sell on social', cats: ['Social Selling'] },
-  { id: 'research', label: 'Research accounts', cats: ['Account Research'] },
+  { id: 'research', label: 'Research companies', cats: ['Company Research'] },
   { id: 'deals', label: 'Manage deals', cats: ['Pipeline Management', 'Engagement', 'Analytics'] },
   { id: 'meetings', label: 'Run meetings', cats: ['Productivity', 'Pipeline'] },
   { id: 'customers', label: 'Keep customers', cats: ['Customer Success'], ids: ['churn'] },
@@ -134,14 +125,14 @@ export const groupOf = t => AGENT_GROUPS.find(g => g.ids?.includes(t.id)) || AGE
 export const TEMPLATES = [
   { id: 'outbound', title: 'Find, qualify and book', cat: 'Pipeline Generation', kind: 'outbound', desc: 'Adds buyers showing fresh signals to your outreach journey.', schedule: 'On demand', needs: ['email', 'calendar'], optional: ['crm'], does: ['Finds companies hiring RevOps (sample leads)', 'Scores each lead with a 3-word reason', 'Writes 1 email per lead that fits', 'Waits for 1 approval, then books the times people pick'] },
   { id: 'risk', title: 'Pipeline Risk Report', cat: 'Pipeline Management', desc: 'Finds the deals most likely to slip, before they do.', schedule: 'Every Friday at 16:00', needs: ['crm'], optional: ['email', 'calls', 'chat'], does: ['Inspects every open deal', 'Flags stalled engagement and quiet sponsors', 'Links each flag to the emails and meetings behind it', 'Posts a ranked list to Slack'] },
-  { id: 'churn', title: 'Churn Risk Monitor', cat: 'Pipeline Management', desc: 'Spots customers at risk of churning before renewal.', schedule: 'Every day at 8:00', needs: ['crm', 'data'], optional: ['chat'], does: ['Tracks usage drops and support escalations', 'Flags renewals inside 90 days', 'Notes champion role changes', 'Suggests a save journey per account'] },
-  { id: 'prioritize', title: 'Weekly Account Prioritization', cat: 'Pipeline Generation', desc: 'Picks 5 accounts to focus on each week, and says why.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['social'], does: ['Scores your book against ICP fit', 'Weighs fresh buying signals', 'Picks the top 5 accounts', 'Explains the signal behind each pick'] },
-  { id: 'themes', title: 'Weekly Customer Themes', cat: 'Account Research', desc: 'Shows what your customers asked for this week.', schedule: 'Every Friday at 15:00', needs: ['calls'], optional: ['email', 'support'], does: ['Reads calls, emails and tickets from the week', 'Clusters requests into themes', 'Counts mentions per theme', 'Quotes the strongest examples'] },
-  { id: 'lookalike', title: 'Lookalike Accounts', cat: 'Pipeline Generation', desc: 'Finds new companies like the ones in your account list.', schedule: 'On demand', needs: ['crm'], optional: [], does: ['Learns from your best closed-won accounts', 'Finds companies with the same profile', 'Marks the ones already in your CRM', 'Adds results to a new list'] },
-  { id: 'competitor', title: 'Competitor Mention & Objections', cat: 'Account Research', desc: 'Spots the competitors and objections raised in your calls.', schedule: 'Every Friday at 17:00', needs: ['calls'], optional: [], does: ['Scans call transcripts for competitor names', 'Extracts objections with timestamps', 'Groups by deal stage', 'Suggests counters from past wins'] },
-  { id: 'news', title: 'Daily Industry News Brief', cat: 'Account Research', desc: 'Brings the news that matters to your accounts each morning.', schedule: 'Every day at 7:30', needs: [], optional: ['email', 'chat'], does: ['Monitors news for every account you own', 'Filters out noise', 'Ties each story to a next step', 'Sends 1 brief before your day starts'] },
+  { id: 'churn', title: 'Churn Risk Monitor', cat: 'Pipeline Management', desc: 'Spots customers at risk of churning before renewal.', schedule: 'Every day at 8:00', needs: ['crm', 'data'], optional: ['chat'], does: ['Tracks usage drops and support escalations', 'Flags renewals inside 90 days', 'Notes champion role changes', 'Suggests a save journey per company'] },
+  { id: 'prioritize', title: 'Weekly Company Prioritization', cat: 'Pipeline Generation', desc: 'Picks 5 companies to focus on each week, and says why.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['social'], does: ['Scores your book against ICP fit', 'Weighs fresh buying signals', 'Picks the top 5 companies', 'Explains the signal behind each pick'] },
+  { id: 'themes', title: 'Weekly Customer Themes', cat: 'Company Research', desc: 'Shows what your customers asked for this week.', schedule: 'Every Friday at 15:00', needs: ['calls'], optional: ['email', 'support'], does: ['Reads calls, emails and tickets from the week', 'Clusters requests into themes', 'Counts mentions per theme', 'Quotes the strongest examples'] },
+  { id: 'lookalike', title: 'Lookalike Companies', cat: 'Pipeline Generation', desc: 'Finds new companies like the ones in your account list.', schedule: 'On demand', needs: ['crm'], optional: [], does: ['Learns from your best closed-won companies', 'Finds companies with the same profile', 'Marks the ones already in your CRM', 'Adds results to a new list'] },
+  { id: 'competitor', title: 'Competitor Mention & Objections', cat: 'Company Research', desc: 'Spots the competitors and objections raised in your calls.', schedule: 'Every Friday at 17:00', needs: ['calls'], optional: [], does: ['Scans call transcripts for competitor names', 'Extracts objections with timestamps', 'Groups by deal stage', 'Suggests counters from past wins'] },
+  { id: 'news', title: 'Daily Industry News Brief', cat: 'Company Research', desc: 'Brings the news that matters to your companies each morning.', schedule: 'Every day at 7:30', needs: [], optional: ['email', 'chat'], does: ['Monitors news for every company you own', 'Filters out noise', 'Ties each story to a next step', 'Sends 1 brief before your day starts'] },
   { id: 'followup', title: 'Post-Meeting Follow-up', cat: 'Productivity', desc: 'Writes a summary and a follow-up email after every meeting.', schedule: 'After every meeting', needs: ['calls'], optional: ['email', 'crm'], does: ['Summarizes the call', 'Extracts action items with owners', 'Drafts the follow-up email', 'Writes notes back to the CRM'] },
-  { id: 'netnew', title: 'Top Net-New Accounts to Work', cat: 'Pipeline Generation', desc: 'Ranks your best untouched accounts and who to contact.', schedule: 'Every Monday at 8:30', needs: ['crm'], optional: ['social'], does: ['Finds accounts with no recent activity', 'Ranks them by ICP fit and signals', 'Picks the top contacts at each', 'Drafts a first touch'] },
+  { id: 'netnew', title: 'Top Net-New Companies to Work', cat: 'Pipeline Generation', desc: 'Ranks your best untouched companies and who to contact.', schedule: 'Every Monday at 8:30', needs: ['crm'], optional: ['social'], does: ['Finds companies with no recent activity', 'Ranks them by ICP fit and signals', 'Picks the top people at each', 'Drafts a first touch'] },
   { id: 'movement', title: 'Pipeline movement tracker', cat: 'Pipeline', desc: 'Preps you for every deal meeting in the next 24 hours.', schedule: 'Every day at 7:00', needs: ['calendar', 'crm'], optional: [], does: ['Reads tomorrow’s calendar', 'Pulls deal history for each meeting', 'Lists open questions and objections', 'Sends a brief per meeting'] },
   { id: 'forecast', title: 'Weekly Forecast', cat: 'Pipeline Management', desc: 'Shows what changed in your pipeline and what to do.', schedule: 'Every Monday at 9:00', needs: ['crm'], optional: ['chat'], does: ['Compares pipeline to last week', 'Calls out moved, slipped and new deals', 'Rolls up commit and best case', 'Sends it via Slack'] },
   // 40 more, src 'nex': names, categories and summaries from nex.ai/templates (13 Oct 2026). Descriptions rewritten.
@@ -150,12 +141,12 @@ export const TEMPLATES = [
   { id: 'outbound-sdr', src: 'nex', title: 'Outbound SDR', cat: 'Pipeline Generation', desc: 'Turns a raw list into verified, personal email campaigns.', schedule: 'On demand', needs: ['email'], optional: ['crm', 'engagement'], does: ['Cleans and enriches your prospect list', 'Verifies every email address', 'Writes a personal first email per prospect', 'Waits for your approval, then sends and routes replies to you'] },
   { id: 'founder-brand', src: 'nex', title: 'Founder Brand Manager', cat: 'Social Selling', desc: 'Drafts posts in your voice and spots buyers in the comments.', schedule: 'Every Monday at 9:00', needs: ['social'], optional: ['x', 'reddit'], does: ['Learns your voice from past posts', 'Drafts a post per platform and waits for your approval', 'Reads the comments on your posts', 'Flags commenters who look like buyers'] },
   { id: 'design-partners', src: 'nex', title: 'Design Partner Recruiter', cat: 'Founder', desc: 'Recruits design partners who fit, and tracks each to active.', schedule: 'Every Monday at 8:00', needs: [], optional: ['email', 'crm'], does: ['Finds companies that match your ideal design partner', 'Researches fit and the right person at each', 'Drafts outreach and waits for your approval', 'Tracks each one until 10 are active'] },
-  { id: 'social-seller', src: 'nex', title: 'Social Seller', cat: 'Social Selling', desc: 'Finds buyers in LinkedIn threads and drafts your replies.', schedule: 'Every day at 9:00', needs: ['social'], optional: ['crm'], does: ['Monitors the LinkedIn topics and accounts you approve', 'Spots posts where someone has a real need', 'Drafts a reply and waits for your approval', 'Saves each person to a list'] },
-  { id: 'account-plan', src: 'nex', title: 'Account Planner', cat: 'Account Research', desc: 'Keeps a living plan for every key account.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['email', 'calls'], does: ['Reads CRM history for the account', 'Researches priorities and pains in public sources', 'Maps the people and the risks', 'Updates the plan with next moves'] },
-  { id: 'account-intel', src: 'nex', title: 'Account Intelligence Analyst', cat: 'Account Research', desc: 'Flags leadership, funding and strategy changes at accounts.', schedule: 'Every day at 8:00', needs: [], optional: ['crm', 'chat'], does: ['Watches the accounts you approve', 'Catches leadership, product, tool and funding changes', 'Alerts the account owner', 'Updates the account plan'] },
-  { id: 'expansion', src: 'nex', title: 'Expansion Manager', cat: 'Customer Success', desc: 'Shows where each customer can grow next.', schedule: 'Every Monday at 9:00', needs: ['crm', 'data'], optional: ['support'], does: ['Reads usage and outcomes per customer', 'Finds teams not using you yet', 'Flags relationship gaps and renewal risk', 'Suggests an expansion path per account'] },
-  { id: 'buying-committee', src: 'nex', title: 'Deal Strategist', cat: 'Pipeline Management', desc: 'Maps who decides on each deal, and who to engage next.', schedule: 'On demand', needs: ['crm'], optional: ['email', 'calls'], does: ['Reads contacts, emails and meetings on the deal', 'Gives each person a role and stance, with evidence', 'Flags roles nobody covers', 'Recommends who to engage next'] },
-  { id: 'single-thread', src: 'nex', title: 'Deal Risk Analyst', cat: 'Pipeline Management', desc: 'Finds deals that hang on 1 contact or a quiet champion.', schedule: 'Every Friday at 15:00', needs: ['crm'], optional: ['email', 'calendar'], does: ['Audits every open deal and account', 'Flags single-threaded deals', 'Spots dormant champions and weak executive access', 'Shows where too much rests on 1 owner'] },
+  { id: 'social-seller', src: 'nex', title: 'Social Seller', cat: 'Social Selling', desc: 'Finds buyers in LinkedIn threads and drafts your replies.', schedule: 'Every day at 9:00', needs: ['social'], optional: ['crm'], does: ['Monitors the LinkedIn topics and companies you approve', 'Spots posts where someone has a real need', 'Drafts a reply and waits for your approval', 'Saves each person to a list'] },
+  { id: 'account-plan', src: 'nex', title: 'Company Planner', cat: 'Company Research', desc: 'Keeps a living plan for every key company.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['email', 'calls'], does: ['Reads CRM history for the company', 'Researches priorities and pains in public sources', 'Maps the people and the risks', 'Updates the plan with next moves'] },
+  { id: 'account-intel', src: 'nex', title: 'Company Intelligence Analyst', cat: 'Company Research', desc: 'Flags leadership, funding and strategy changes at companies.', schedule: 'Every day at 8:00', needs: [], optional: ['crm', 'chat'], does: ['Watches the companies you approve', 'Catches leadership, product, tool and funding changes', 'Alerts the company owner', 'Updates the company plan'] },
+  { id: 'expansion', src: 'nex', title: 'Expansion Manager', cat: 'Customer Success', desc: 'Shows where each customer can grow next.', schedule: 'Every Monday at 9:00', needs: ['crm', 'data'], optional: ['support'], does: ['Reads usage and outcomes per customer', 'Finds teams not using you yet', 'Flags relationship gaps and renewal risk', 'Suggests an expansion path per company'] },
+  { id: 'buying-committee', src: 'nex', title: 'Deal Strategist', cat: 'Pipeline Management', desc: 'Maps who decides on each deal, and who to engage next.', schedule: 'On demand', needs: ['crm'], optional: ['email', 'calls'], does: ['Reads people, emails and meetings on the deal', 'Gives each person a role and stance, with evidence', 'Flags roles nobody covers', 'Recommends who to engage next'] },
+  { id: 'single-thread', src: 'nex', title: 'Deal Risk Analyst', cat: 'Pipeline Management', desc: 'Finds deals that hang on 1 contact or a quiet champion.', schedule: 'Every Friday at 15:00', needs: ['crm'], optional: ['email', 'calendar'], does: ['Audits every open deal and company', 'Flags single-threaded deals', 'Spots dormant champions and weak executive access', 'Shows where too much rests on 1 owner'] },
   { id: 'discovery', src: 'nex', title: 'Customer Researcher', cat: 'Founder', desc: 'Turns customer interviews into patterns, with the quotes behind them.', schedule: 'After every meeting', needs: ['calls'], optional: ['calendar'], does: ['Preps questions for each interview', 'Pulls quotes with their source', 'Groups what you heard into patterns', 'Counts how often each pattern comes up'] },
   { id: 'hubspot-admin', src: 'nex', title: 'HubSpot Admin', cat: 'CRM Operations', desc: 'Audits HubSpot and fixes what you approve.', schedule: 'Every Monday at 7:00', needs: ['hubspot'], optional: [], does: ['Audits the HubSpot portal', 'Lists issues and missing data', 'Fixes each issue after you approve it', 'Proposes hygiene rules and reports for your approval'] },
   { id: 'attio-admin', src: 'nex', title: 'Attio Admin', cat: 'CRM Operations', desc: 'Audits Attio and fixes what you approve.', schedule: 'Every Monday at 7:00', needs: ['attio'], optional: [], does: ['Audits the Attio workspace', 'Lists issues and missing data', 'Fixes each issue after you approve it', 'Proposes hygiene rules and reports for your approval'] },
@@ -167,29 +158,29 @@ export const TEMPLATES = [
   { id: 'icp-list', src: 'nex', title: 'ICP List Builder', cat: 'Pipeline Generation', desc: 'Builds scored ICP lists from public data or your files.', schedule: 'On demand', needs: [], optional: ['crm'], does: ['Pulls companies from public sources or a file you upload', 'Enriches each one', 'Scores fit and removes duplicates', 'Saves the list'] },
   { id: 'lead-magnet', src: 'nex', title: 'Lead Magnet Manager', cat: 'Social Selling', desc: 'Runs keyword-comment posts and saves qualified leads.', schedule: 'Every day at 10:00', needs: ['social'], optional: ['x'], does: ['Drafts a keyword-comment post', 'Prepares the resource reply for each commenter', 'Waits for your approval before anything posts or sends', 'Saves responders who fit your ICP'] },
   { id: 'reddit-scout', src: 'nex', title: 'Reddit Buyer Scout', cat: 'Social Selling', desc: 'Finds buyers asking for help on Reddit and drafts replies.', schedule: 'Every day at 9:00', needs: ['reddit'], optional: ['crm'], does: ['Watches the subreddits you approve', 'Surfaces posts about a real problem', 'Drafts a helpful reply and waits for your approval', 'Saves people who fit'] },
-  { id: 'x-scout', src: 'nex', title: 'X Buyer Scout', cat: 'Social Selling', desc: 'Finds buyers with clear needs on X and drafts replies.', schedule: 'Every day at 9:00', needs: ['x'], optional: ['crm'], does: ['Monitors the topics, accounts and lists you approve', 'Reads replies for clear needs', 'Drafts a response and waits for your approval', 'Saves people who fit'] },
-  { id: 'demo-requests', src: 'nex', title: 'Enterprise SDR', cat: 'Pipeline Generation', desc: 'Qualifies demo requests and preps the right next step.', schedule: 'When a form is submitted', needs: ['crm'], optional: ['email'], does: ['Qualifies each demo request against your ICP', 'Researches the account and buying committee', 'Checks open deals and the owner', 'Drafts outreach and a demo path, then waits for your approval'] },
+  { id: 'x-scout', src: 'nex', title: 'X Buyer Scout', cat: 'Social Selling', desc: 'Finds buyers with clear needs on X and drafts replies.', schedule: 'Every day at 9:00', needs: ['x'], optional: ['crm'], does: ['Monitors the topics, companies and lists you approve', 'Reads replies for clear needs', 'Drafts a response and waits for your approval', 'Saves people who fit'] },
+  { id: 'demo-requests', src: 'nex', title: 'Enterprise SDR', cat: 'Pipeline Generation', desc: 'Qualifies demo requests and preps the right next step.', schedule: 'When a form is submitted', needs: ['crm'], optional: ['email'], does: ['Qualifies each demo request against your ICP', 'Researches the company and buying committee', 'Checks open deals and the owner', 'Drafts outreach and a demo path, then waits for your approval'] },
   { id: 'notetaker', src: 'nex', title: 'Meeting Notetaker', cat: 'Productivity', desc: 'Captures decisions, risks and next steps from every call.', schedule: 'After every meeting', needs: ['calls'], optional: ['crm'], does: ['Reads the call transcript', 'Captures decisions, risks and commitments', 'Notes stakeholder signals and next steps', 'Proposes CRM updates and waits for your approval'] },
-  { id: 'waitlist', src: 'nex', title: 'Waitlist Manager', cat: 'Founder', desc: 'Ranks your waitlist and drafts founder-style outreach.', schedule: 'Every day at 8:00', needs: [], optional: ['email', 'crm'], does: ['Researches each person and company on the waitlist', 'Ranks the strongest opportunities', 'Saves people and companies', 'Drafts founder-style outreach and waits for your approval'] },
-  { id: 'qbr', src: 'nex', title: 'QBR Manager', cat: 'Customer Success', desc: 'Preps each QBR: a pack for the customer, a runbook for you.', schedule: 'On demand', needs: ['crm'], optional: ['data', 'support', 'calls'], does: ['Pulls account history, usage and open risks', 'Builds the executive QBR pack', 'Writes the internal runbook', 'Waits for your approval before anything is shared'] },
+  { id: 'waitlist', src: 'nex', title: 'Waitlist Manager', cat: 'Founder', desc: 'Ranks your waitlist and drafts founder-style outreach.', schedule: 'Every day at 8:00', needs: [], optional: ['email', 'crm'], does: ['Researches each person and company on the waitlist', 'Ranks the strongest deals', 'Saves people and companies', 'Drafts founder-style outreach and waits for your approval'] },
+  { id: 'qbr', src: 'nex', title: 'QBR Manager', cat: 'Customer Success', desc: 'Preps each QBR: a pack for the customer, a runbook for you.', schedule: 'On demand', needs: ['crm'], optional: ['data', 'support', 'calls'], does: ['Pulls company history, usage and open risks', 'Builds the executive QBR pack', 'Writes the internal runbook', 'Waits for your approval before anything is shared'] },
   { id: 'demo-plan', src: 'nex', title: 'Solutions Engineer', cat: 'Pipeline Management', desc: 'Plans each demo: story, questions, proof and a fallback.', schedule: 'Before every demo', needs: ['crm'], optional: ['calls'], does: ['Reads the deal and discovery notes', 'Plans the demo story and workflow order', 'Lists questions, proof points and objection handling', 'Adds a fallback path'] },
   { id: 'exec-assistant', src: 'nex', title: 'Executive Assistant', cat: 'Productivity', desc: 'Preps meetings, takes notes and tracks every commitment.', schedule: 'Every day at 7:30', needs: ['calendar'], optional: ['email', 'calls'], does: ['Preps you before each meeting', 'Sends you reminders', 'Takes notes and drafts follow-ups for your approval', 'Checks that commitments get done'] },
   { id: 'closed-lost', src: 'nex', title: 'Revenue Recovery', cat: 'Pipeline Generation', desc: 'Finds closed-lost deals worth reviving and drafts the email.', schedule: 'Every Tuesday at 9:00', needs: ['crm'], optional: ['email'], does: ['Reviews closed-lost deals', 'Picks the ones worth another try', 'Pulls the context of each loss', 'Drafts a reconnection email and waits for your approval'] },
   { id: 'crm-hygiene', src: 'nex', title: 'CRM Admin', cat: 'CRM Operations', desc: 'Cleans up CRM records that are doubled, half-filled or out of date.', schedule: 'Every Friday at 18:00', needs: ['crm'], optional: [], does: ['Scans every CRM record', 'Finds duplicates and missing fields', 'Flags stale records', 'Proposes fixes and waits for your approval'] },
-  { id: 'meeting-brief', src: 'nex', title: 'Meeting Prep', cat: 'Productivity', desc: 'Writes a short brief before every call.', schedule: 'Before every meeting', needs: ['calendar', 'crm'], optional: ['email', 'calls'], does: ['Reads who is attending', 'Pulls account, email and CRM history', 'Adds notes from past calls', 'Has a short brief ready before the call'] },
+  { id: 'meeting-brief', src: 'nex', title: 'Meeting Prep', cat: 'Productivity', desc: 'Writes a short brief before every call.', schedule: 'Before every meeting', needs: ['calendar', 'crm'], optional: ['email', 'calls'], does: ['Reads who is attending', 'Pulls company, email and CRM history', 'Adds notes from past calls', 'Has a short brief ready before the call'] },
   { id: 'dark-deals', src: 'nex', title: 'Pipeline Manager', cat: 'Pipeline Management', desc: 'Catches deals going quiet and drafts the nudge.', schedule: 'Every day at 8:00', needs: ['crm'], optional: ['email'], does: ['Watches activity on every open deal', 'Flags deals losing momentum', 'Pulls the last touch and next step', 'Drafts a follow-up and waits for your approval'] },
   { id: 'lead-scoring', src: 'nex', title: 'Inbound SDR', cat: 'Pipeline Generation', desc: 'Ranks new inbound leads by ICP fit and flags who to call.', schedule: 'When a lead comes in', needs: ['crm'], optional: [], does: ['Checks each new inbound lead against your ICP', 'Scores its ICP fit', 'Gives the reason behind each score', 'Flags the leads worth a call today'] },
   { id: 'rev-cos', src: 'nex', title: 'Revenue Chief of Staff', cat: 'Pipeline Management', desc: 'Preps your weekly revenue review and chases open commitments.', schedule: 'Every Monday at 7:00', needs: ['crm'], optional: ['chat'], does: ['Pulls the week of pipeline, wins and losses', 'Prepares the revenue review', 'Drafts board updates and waits for your approval', 'Tracks each commitment until it is done'] },
   { id: 'forecast-range', src: 'nex', title: 'Forecast Manager', cat: 'Pipeline Management', desc: 'Tests each commit against evidence and gives a range.', schedule: 'Every Thursday at 16:00', needs: ['crm'], optional: ['email', 'calls', 'chat'], does: ['Reads every committed deal', 'Tests each commit against emails, meetings and stage', 'Flags deals likely to slip', 'Gives the forecast as a low to high range'] },
   { id: 'win-loss', src: 'nex', title: 'Win/Loss Analyst', cat: 'Pipeline Management', desc: 'Shows why you win and lose, by stage and competitor.', schedule: 'Every month on the 1st at 9:00', needs: ['crm'], optional: ['calls', 'email'], does: ['Reads closed deals with their calls and emails', 'Finds the reasons behind each win and loss', 'Groups them by stage and competitor', 'Reports what to repeat and what to fix'] },
   { id: 'onboarding', src: 'nex', title: 'Customer Onboarding Manager', cat: 'Customer Success', desc: 'Plans each new customer’s first 90 days and flags stalls.', schedule: 'Every day at 8:00', needs: ['crm'], optional: ['data', 'support'], does: ['Picks up each new closed-won deal', 'Builds a 90-day plan to first value', 'Tracks milestones against the plan', 'Flags onboarding that stalls'] },
-  { id: 'renewals', src: 'nex', title: 'Renewals Manager', cat: 'Customer Success', desc: 'Preps every renewal 120 days out, with outreach to approve.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['data', 'email'], does: ['Lists renewals in the next 120 days', 'Checks usage and open risks', 'Scores readiness per account', 'Drafts renewal outreach and waits for your approval'] },
-  { id: 'churn-save', src: 'nex', title: 'Churn Prevention', cat: 'Customer Success', desc: 'Catches churn signals early, with save journeys to approve.', schedule: 'Every day at 8:00', needs: ['crm', 'data'], optional: ['support', 'calls'], does: ['Watches usage, tickets and sentiment', 'Notes when a champion leaves or goes quiet', 'Ranks accounts by churn risk', 'Drafts a save journey and waits for your approval'] },
-  { id: 'compete', src: 'nex', title: 'Competitive Intel Analyst', cat: 'Account Research', desc: 'Keeps tabs on rivals in your deals and the objections they raise.', schedule: 'Every Friday at 16:00', needs: ['calls'], optional: ['crm', 'chat'], does: ['Finds competitor mentions in deals and calls', 'Tracks wins and losses against each competitor', 'Updates the battlecards', 'Notes what changed since last week'] },
+  { id: 'renewals', src: 'nex', title: 'Renewals Manager', cat: 'Customer Success', desc: 'Preps every renewal 120 days out, with outreach to approve.', schedule: 'Every Monday at 8:00', needs: ['crm'], optional: ['data', 'email'], does: ['Lists renewals in the next 120 days', 'Checks usage and open risks', 'Scores readiness per company', 'Drafts renewal outreach and waits for your approval'] },
+  { id: 'churn-save', src: 'nex', title: 'Churn Prevention', cat: 'Customer Success', desc: 'Catches churn signals early, with save journeys to approve.', schedule: 'Every day at 8:00', needs: ['crm', 'data'], optional: ['support', 'calls'], does: ['Watches usage, tickets and sentiment', 'Notes when a champion leaves or goes quiet', 'Ranks companies by churn risk', 'Drafts a save journey and waits for your approval'] },
+  { id: 'compete', src: 'nex', title: 'Competitive Intel Analyst', cat: 'Company Research', desc: 'Keeps tabs on rivals in your deals and the objections they raise.', schedule: 'Every Friday at 16:00', needs: ['calls'], optional: ['crm', 'chat'], does: ['Finds competitor mentions in deals and calls', 'Tracks wins and losses against each competitor', 'Updates the battlecards', 'Notes what changed since last week'] },
   // 7 from a design partner call (21 Oct 2026): proactive timing, warm intros, events, channels by region, cycle time and results.
   // Demo: LinkedIn moves, hiring and news are not a live feed yet; WhatsApp is not connected. Anything drafted waits for approval.
-  { id: 'timing-scout', src: 'field', title: 'Right-Time Scout', cat: 'Signals', desc: 'Watches your accounts for new leaders, hiring and news, and tells you when to reach out again.', schedule: 'Every day at 8:00', needs: ['crm'], optional: ['social', 'email', 'signals'], does: ['Watches LinkedIn moves, hiring and news on the accounts you own', 'Matches each change to your past threads with that company', 'Says who to contact and why now', 'Drafts the first note for your approval'] },
-  { id: 'warm-intros', src: 'field', title: 'Warm Intro Finder', cat: 'Pipeline Generation', desc: 'Finds who on your team knows someone at your target accounts.', schedule: 'Every Monday at 9:00', needs: ['email'], optional: ['social', 'crm'], does: ['Maps who your team has emailed or met at each account', 'Checks the LinkedIn connections you allow', 'Ranks the warmest path in', 'Drafts the intro ask to your teammate'] },
+  { id: 'timing-scout', src: 'field', title: 'Right-Time Scout', cat: 'Signals', desc: 'Watches your companies for new leaders, hiring and news, and tells you when to reach out again.', schedule: 'Every day at 8:00', needs: ['crm'], optional: ['social', 'email', 'signals'], does: ['Watches LinkedIn moves, hiring and news on the companies you own', 'Matches each change to your past threads with that company', 'Says who to contact and why now', 'Drafts the first note for your approval'] },
+  { id: 'warm-intros', src: 'field', title: 'Warm Intro Finder', cat: 'Pipeline Generation', desc: 'Finds who on your team knows someone at your target companies.', schedule: 'Every Monday at 9:00', needs: ['email'], optional: ['social', 'crm'], does: ['Maps who your team has emailed or met at each company', 'Checks the LinkedIn connections you allow', 'Ranks the warmest path in', 'Drafts the intro ask to your agent'] },
   { id: 'event-prospector', src: 'field', title: 'Event Prospector', cat: 'Events', desc: 'Before each event, picks past prospects in that city and drafts personal invites.', schedule: '2 weeks before each event', needs: ['crm', 'email'], optional: ['calendar'], does: ['Reads your event calendar', 'Finds prospects and customers near the venue', 'Prefers people who spoke with you in the last 6 months', 'Drafts an invite for each, waiting for your approval'] },
   { id: 'event-followup', src: 'field', title: 'Event Lead Follow-up', cat: 'Events', desc: 'Turns booth conversations and event leads into booked demos.', schedule: 'The day after each event', needs: ['email'], optional: ['crm', 'calendar'], does: ['Takes your event lead list', 'Matches each lead to what was said at the booth', 'Drafts a follow-up with the right next step', 'Books demos from the replies'] },
   { id: 'multichannel', src: 'field', title: 'Multichannel Follow-up', cat: 'Engagement', desc: 'Follows up by email, call or WhatsApp, using the channel each region replies on.', schedule: 'Every weekday at 10:00', needs: ['email'], optional: ['calls', 'chat', 'crm'], does: ['Tracks every open follow-up', 'After 2 emails with no reply, suggests a call with a short script', 'Uses WhatsApp where buyers reply there', 'Logs every touch to your CRM'] },
@@ -352,7 +343,6 @@ export const NEED_LABEL = { nextStep: 'Next step', contact: 'At least 1 contact 
 // Role picker values. 'Champion' is not a default OpportunityContactRole.Role value: it stays Raya-only (OCR raya.role, RAYA_ONLY_ROLES).
 export const CONTACT_ROLES = ['Decision Maker', 'Economic Buyer', 'Champion', 'Influencer', 'Technical Buyer']
 export const RAYA_ONLY_ROLES = ['Champion']
-export const LOSS_REASONS = ['Price', 'Lost to competitor', 'No decision', 'Timing', 'Missing feature', 'Other']
 
 // Close dates: days from today. Relative to now. The offsets are the seed dates as seen on 13 Oct 2026.
 // store.jsx reanchor moves a seeded close date on every load, unless the user approved or edited it.
@@ -404,7 +394,7 @@ const OPP_SEED = [
     risks: [{ id: sid('rsk', 3), title: 'Champion changed roles', why: 'Ines Duarte moved from Director to Head of RevOps. Budget owner may have changed.',
       evidence: [{ kind: 'record', source: 'LinkedIn', text: `title change detected ${dayMonth(daysAgo(15))}` }] }] },
   { Id: O.o6, Name: 'Vantage Freight, Lead', AccountId: A.vantage, OwnerId: USER_IDS.riley, StageName: 'Lead Staging', Amount: 6400000, NextStep: '', roles: [], activity: [], risks: [], captured: true },
-  { Id: O.o7, Name: 'Quarry Labs, Starter', AccountId: A.quarry, OwnerId: USER_IDS.riley, StageName: 'Discovery', Amount: 45000, NextStep: 'Decide whether to disqualify', stageDays: 20,
+  { Id: O.o7, Name: 'Quarry Labs, Starter', AccountId: A.quarry, SourceEventId: 'ev-austin', OwnerId: USER_IDS.riley, StageName: 'Discovery', Amount: 45000, NextStep: 'Decide whether to disqualify', stageDays: 20,
     roles: [['00KRAYA000000072DA', C.kai, 'Influencer']], activity: [],
     risks: [{ id: sid('rsk', 4), title: 'Outside ICP', why: `Company size 95. ICP floor is ${ICP.minSize} employees.`, evidence: [{ kind: 'record', source: 'Enrichment', text: 'employee count 95' }] }] },
 ]
@@ -469,12 +459,13 @@ export const PAST_OPPS = [
 
 /* ---------- Morning brief ---------- */
 // 5 sections in brief order. A section shows live when its needs are met; anyOf needs at least 1 of its needs.
+// Order (9 Nov 2026, docs/ia-home-2026-11-09.md): what to do first, then today's meetings, then what is slipping, then what changed.
 export const BRIEF_SECTIONS = [
-  { key: 'moves', title: 'Pipeline movements', needs: ['crm'] },
+  { key: 'priorities', title: 'Priorities', needs: ['crm'] },
+  { key: 'meetings', title: 'Meetings today', needs: ['calendar'] },
+  { key: 'stalled', title: 'Deals going quiet', needs: ['crm'] },
   { key: 'updates', title: 'Updates Raya found', needs: ['crm'], anyOf: ['email', 'calendar'] },
-  { key: 'stalled', title: 'Stalled deals', needs: ['crm'] },
-  { key: 'meetings', title: 'Meeting intel', needs: ['calendar'] },
-  { key: 'priorities', title: 'Top 3 priorities', needs: ['crm'] },
+  { key: 'moves', title: 'Pipeline movements', needs: ['crm'] },
 ]
 export const BRIEF_TIMES = ['7:00', '7:30', '8:00', '8:30', '9:00']
 // Proposed setting. Not a benchmark. A stage needs this many past deals before Raya judges a stall in it.
@@ -500,19 +491,25 @@ export const SIGNALS = [
 // The meeting's state is derived (calendar.js meetingRows): done once its day has passed, live on its day when raya.live, else upcoming.
 // raya.followUp: the promises made in the follow-up email and its closing ask. Its action items are Tasks (MEETING_TASKS).
 // raya.bookedByAgentId: the agent that booked it (credited only while that agent exists).
-const M_AT = { m1: workdayAt(0, '11:00'), m2: workdayAt(0, '15:30'), m3: workdayAt(1, '10:00'), m4: workdayAt(-5, '14:00') }
+/* 9 Nov 2026 (happy-flow test): the calendar and the Meetings page told 2 stories (Today listed an 11:00 Acme call and a 15:30 Limon call
+   that Meetings did not have). Each calendar meeting is now the Meetings page's meeting, same title, time and length: m1 is its
+   Acme prep (m3 there), m2 its Limon call (m4), m4 its Brightline sync (m2). data/meetings.js reads MEETING_AT, so they stay in step. */
+const laterToday = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime() > Date.now() + 30 * 60e3 ? d.toISOString() : new Date(Date.now() + 3600e3).toISOString() }
+const tomorrowAt = (h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, m, 0, 0); return d.toISOString() }
+const M_AT = { m1: laterToday(16), m2: tomorrowAt(11), m3: workdayAt(1, '10:00'), m4: hoursAgo(26) }
+export const MEETING_AT = M_AT
 const dueAfter = (key, n) => addWorkdays(M_AT[key], n)
 const by = (key, n) => fmtShortDay(dueAfter(key, n))
 const plusMin = (iso, min) => new Date(Date.parse(iso) + min * 60e3).toISOString()
 const event = (Id, Subject, StartDateTime, min, WhatId, WhoId, raya = {}) => ({ Id, Subject, StartDateTime, EndDateTime: plusMin(StartDateTime, min), DurationInMinutes: min, IsAllDayEvent: false, ShowAs: 'Busy', WhatId, WhoId, OwnerId: CURRENT_USER_ID, raya })
 export const MEETINGS = [
   // m1's security pack is due the day of the meeting, the same day as the Acme deal's 'Send security pack' task.
-  event(EV.m1, 'Acme Corp, Security review prep', M_AT.m1, 30, A.acme, C.ron, { live: true,
+  event(EV.m1, 'Acme security review prep', M_AT.m1, 30, A.acme, C.ron, { live: true,
     followUp: { lines: ['I will send the security pack today.', `I will intro you to our manufacturing reference by ${by('m1', 3)}.`], next: `Next step: 30 minutes with Priya on ${by('m1', 4)} to confirm SSO.` } }),
-  event(EV.m2, 'Limon Industries, Proposal walk-through', M_AT.m2, 45, A.limon, C.lena, { followUp: { lines: [`I will send the forecasting case study by ${by('m2', 3)}.`], next: 'Next step: 30 minutes to agree the rollout plan.' } }),
+  event(EV.m2, 'Limon budget call', M_AT.m2, 30, A.limon, C.lena, { followUp: { lines: [`I will send the forecasting case study by ${by('m2', 3)}.`], next: 'Next step: 30 minutes to agree the rollout plan.' } }),
   // Booked by the seeded NY AI Startup CTOs agent (Sam Whitaker's enrollment is 'booked'). Credited only while that agent exists.
   event(EV.m3, 'Helix Data, Discovery', M_AT.m3, 30, A.helix, C.sam, { bookedByAgentId: AGENT_IDS.ny, followUp: { lines: [], next: 'Next step: a technical deep dive with your team.' } }),
-  event(EV.m4, 'Brightline Health, QBR', M_AT.m4, 60, A.brightline, C.ines, { followUp: { lines: [], next: 'Can you confirm who owns the renewal budget now that you lead RevOps?' } }),
+  event(EV.m4, 'Brightline renewal sync', M_AT.m4, 45, A.brightline, C.ines, { followUp: { lines: [], next: 'Can you confirm who owns the renewal budget now that you lead RevOps?' } }),
 ]
 // Meetings the seeded NY AI Startup CTOs agent booked (Demo). Shown only while that agent exists (calendar.js meetingRows).
 // Julia Novak is the only CTO search person with no pending draft. Omar Haddad is a Demo name.
@@ -587,49 +584,49 @@ export const SEED_ENROLLMENTS = [
 
 /* ---------- Connectors ---------- */
 export const APPS = [
-  { name: 'Salesforce', cat: 'CRM', line: 'Your customers, deals and activity', desc: 'Sync accounts, contacts, opportunities and write activity back.', color: '#00a1e0' },
-  { name: 'HubSpot', cat: 'CRM', line: 'Your companies, contacts and deals', desc: 'Sync companies, contacts and deals.', color: '#ff7a59' },
-  { name: 'HighLevel', cat: 'CRM', line: 'Your contacts and sales pipelines', desc: 'Sync contacts, opportunities and pipelines.', color: '#188bf6' },
-  { name: 'Zoho CRM', cat: 'CRM', line: 'Your accounts, contacts and deals', desc: 'Sync accounts, contacts and deals.', color: '#e42527' },
-  { name: 'Pipedrive', cat: 'CRM', line: 'Your people, companies and deals', desc: 'Sync organizations, people and deals.', color: '#017737' },
-  { name: 'Attio', cat: 'CRM', line: 'Your companies, people and deals', desc: 'Sync companies, people and deals.', color: '#000000' },
+  { name: 'Salesforce', cat: 'CRM', line: 'Your customers, deals and activity', desc: 'Sync companies, people, deals and write activity back.' },
+  { name: 'HubSpot', cat: 'CRM', line: 'Your companies, people and deals', desc: 'Sync companies, people and deals.' },
+  { name: 'HighLevel', cat: 'CRM', line: 'Your people and sales pipelines', desc: 'Sync people, deals and pipelines.' },
+  { name: 'Zoho CRM', cat: 'CRM', line: 'Your companies, people and deals', desc: 'Sync companies, people and deals.' },
+  { name: 'Pipedrive', cat: 'CRM', line: 'Your people, companies and deals', desc: 'Sync organizations, people and deals.' },
+  { name: 'Attio', cat: 'CRM', line: 'Your companies, people and deals', desc: 'Sync companies, people and deals.' },
   // Google Workspace (Proposed, after the earlier live app's Workspace screen): 1 sign-in for mail, calendar and docs. Gmail and Google
   // Calendar stay as single-scope rows: the repeat user's seed reads them, and connecting Workspace replaces Gmail (email is pick 1).
-  { name: 'Google Workspace', cat: 'Email', line: 'Mail, calendar and docs in 1 sign-in', desc: 'Mail, calendar, Drive, Docs and Sheets in 1 sign-in.', color: '#4285f4' },
-  { name: 'Gmail', cat: 'Email', line: 'Read and send email from your inbox', desc: 'Read threads and send journey emails from your inbox.', color: '#ea4335' },
-  { name: 'Outlook', cat: 'Email', line: 'Your Microsoft email and calendar', desc: 'Read threads and send journey emails.', color: '#0a64d8' },
-  { name: 'Google Calendar', cat: 'Calendar', line: 'Prep before every meeting', desc: 'Find meetings to prep for and record.', color: '#1a73e8' },
-  { name: 'Zoom', cat: 'Meetings', line: 'Record and summarize your calls', desc: 'Capture and transcribe calls.', color: '#2d8cff' },
-  { name: 'Gong', cat: 'Meetings', line: 'Bring in your call recordings', desc: 'Import call recordings and transcripts.', color: '#8039df' },
+  { name: 'Google Workspace', cat: 'Email', line: 'Mail, calendar and docs in 1 sign-in', desc: 'Mail, calendar, Drive, Docs and Sheets in 1 sign-in.' },
+  { name: 'Gmail', cat: 'Email', line: 'Read and send email from your inbox', desc: 'Read threads and send journey emails from your inbox.' },
+  { name: 'Outlook', cat: 'Email', line: 'Your Microsoft email and calendar', desc: 'Read threads and send journey emails.' },
+  { name: 'Google Calendar', cat: 'Calendar', line: 'Prep before every meeting', desc: 'Find meetings to prep for and record.' },
+  { name: 'Zoom', cat: 'Meetings', line: 'Record and summarize your calls', desc: 'Capture and transcribe calls.' },
+  { name: 'Gong', cat: 'Meetings', line: 'Bring in your call recordings', desc: 'Import call recordings and transcripts.' },
   // More call recorders (Proposed, 15 Oct 2026, after the Rox tour: it plugs into the recorder you already use). Connecting is simulated.
-  { name: 'Fathom', cat: 'Meetings', line: 'Bring in your Fathom calls', desc: 'Import Fathom recordings, transcripts and summaries.', color: '#00beff' },
+  { name: 'Fathom', cat: 'Meetings', line: 'Bring in your Fathom calls', desc: 'Import Fathom recordings, transcripts and summaries.' },
   // Google Meet recordings (Proposed, 19 Oct 2026): recordings and transcripts Meet saves to Drive. Connecting is simulated.
-  { name: 'Google Meet', cat: 'Meetings', line: 'Bring in your Meet recordings', desc: 'Import Google Meet recordings and transcripts saved to Drive.', color: '#00897b' },
-  { name: 'Fireflies', cat: 'Meetings', line: 'Bring in your Fireflies calls', desc: 'Import Fireflies recordings and transcripts.', color: '#e22a85' },
-  { name: 'Otter', cat: 'Meetings', line: 'Bring in your Otter notes', desc: 'Import Otter transcripts and notes.', color: '#3d5afe' },
-  { name: 'Microsoft Teams', cat: 'Meetings', line: 'Record and summarize Teams calls', desc: 'Capture and transcribe Microsoft Teams calls.', color: '#5059c9' },
-  { name: 'Slack', cat: 'Messaging', line: 'Post updates to your team channels', desc: 'Send teammate reports and alerts to channels.', color: '#4a154b' },
-  { name: 'LinkedIn', cat: 'Social', line: 'Reach buyers on LinkedIn', desc: 'Run LinkedIn touches inside journeys.', color: '#0a66c2' },
-  { name: 'X', cat: 'Social', line: 'Spot buyers and post on X', desc: 'Watch the topics and accounts you pick, and post what you approve.', color: '#000000' },
-  { name: 'Reddit', cat: 'Social', line: 'Find people asking for help', desc: 'Watch the subreddits you pick, and post what you approve.', color: '#ff4500' },
-  { name: 'Snowflake', cat: 'Data', line: 'Usage data from your data warehouse', desc: 'Bring product usage into the account view.', color: '#29b5e8' },
-  { name: 'Mixpanel', cat: 'Analytics', line: 'See what customers do in your product', desc: 'Bring product events into the account view.', color: '#7856ff' },
-  { name: 'PostHog', cat: 'Analytics', line: 'See how customers use your product', desc: 'Bring product usage and events into the account view.', color: '#1d4aff' },
+  { name: 'Google Meet', cat: 'Meetings', line: 'Bring in your Meet recordings', desc: 'Import Google Meet recordings and transcripts saved to Drive.' },
+  { name: 'Fireflies', cat: 'Meetings', line: 'Bring in your Fireflies calls', desc: 'Import Fireflies recordings and transcripts.' },
+  { name: 'Otter', cat: 'Meetings', line: 'Bring in your Otter notes', desc: 'Import Otter transcripts and notes.' },
+  { name: 'Microsoft Teams', cat: 'Meetings', line: 'Record and summarize Teams calls', desc: 'Capture and transcribe Microsoft Teams calls.' },
+  { name: 'Slack', cat: 'Messaging', line: 'Post updates to your team channels', desc: 'Send agent reports and alerts to channels.' },
+  { name: 'LinkedIn', cat: 'Social', line: 'Reach buyers on LinkedIn', desc: 'Run LinkedIn touches inside journeys.' },
+  { name: 'X', cat: 'Social', line: 'Spot buyers and post on X', desc: 'Watch the topics and companies you pick, and post what you approve.' },
+  { name: 'Reddit', cat: 'Social', line: 'Find people asking for help', desc: 'Watch the subreddits you pick, and post what you approve.' },
+  { name: 'Snowflake', cat: 'Data', line: 'Usage data from your data warehouse', desc: 'Bring product usage into the company view.' },
+  { name: 'Mixpanel', cat: 'Analytics', line: 'See what customers do in your product', desc: 'Bring product events into the company view.' },
+  { name: 'PostHog', cat: 'Analytics', line: 'See how customers use your product', desc: 'Bring product usage and events into the company view.' },
   // Payments (Proposed, 15 Oct 2026): paid, failed and refunded payments per customer, read only.
-  { name: 'Razorpay', cat: 'Payments', line: 'Payments, subscriptions and refunds', desc: 'Bring payments, subscriptions and refunds into the account view.', color: '#0c2451' },
-  { name: 'Stripe', cat: 'Payments', line: 'Subscriptions, invoices and failed payments', desc: 'Bring subscriptions, invoices and refunds into the account view.', color: '#635bff' },
-  { name: 'Zendesk', cat: 'Support', line: 'Bring in customer support tickets', desc: 'Pull tickets into account history.', color: '#03363d' },
-  { name: 'Outreach', cat: 'Engagement', line: 'Bring in your email campaigns', desc: 'Import existing sequences.', color: '#5951ff' },
+  { name: 'Razorpay', cat: 'Payments', line: 'Payments, subscriptions and refunds', desc: 'Bring payments, subscriptions and refunds into the company view.' },
+  { name: 'Stripe', cat: 'Payments', line: 'Subscriptions, invoices and failed payments', desc: 'Bring subscriptions, invoices and refunds into the company view.' },
+  { name: 'Zendesk', cat: 'Support', line: 'Bring in customer support tickets', desc: 'Pull tickets into company history.' },
+  { name: 'Outreach', cat: 'Engagement', line: 'Bring in your email campaigns', desc: 'Import existing sequences.' },
   // Cold email tools (Proposed, 20 Oct 2026). Connecting is simulated; no vendor API is called.
-  { name: 'Instantly', cat: 'Engagement', line: 'Bring in your cold email campaigns', desc: 'Import campaigns, leads and replies from Instantly.', color: '#2563eb' },
-  { name: 'Smartlead', cat: 'Engagement', line: 'Bring in your cold email campaigns', desc: 'Import campaigns, leads and replies from Smartlead.', color: '#5b3df5' },
+  { name: 'Instantly', cat: 'Engagement', line: 'Bring in your cold email campaigns', desc: 'Import campaigns, leads and replies from Instantly.' },
+  { name: 'Smartlead', cat: 'Engagement', line: 'Bring in your cold email campaigns', desc: 'Import campaigns, leads and replies from Smartlead.' },
   // Prototype only (15 Oct 2026, after the Rox tour). Connecting is simulated; no vendor API is called.
-  { name: 'Apollo', cat: 'Prospect data', line: 'Find and enrich contacts', desc: 'Search people and companies, and fill in emails and titles.', color: '#1a1a1a' },
-  { name: 'Crunchbase', cat: 'Signals', line: 'Funding and leadership changes', desc: 'Watch funding rounds, acquisitions and new leaders at your accounts.', color: '#146aff' },
-  { name: 'G2', cat: 'Signals', line: 'Buyers researching your category', desc: 'See which companies compare tools like yours.', color: '#ff492c' },
+  { name: 'Apollo', cat: 'Prospect data', line: 'Find and enrich people', desc: 'Search people and companies, and fill in emails and titles.' },
+  { name: 'Crunchbase', cat: 'Signals', line: 'Funding and leadership changes', desc: 'Watch funding rounds, acquisitions and new leaders at your companies.' },
+  { name: 'G2', cat: 'Signals', line: 'Buyers researching your category', desc: 'See which companies compare tools like yours.' },
   // PredictLeads (26 Oct 2026, roadmap row 3, docs/signal-provider-comparison.md): job openings and leadership news per company, by webhook.
-  { name: 'PredictLeads', cat: 'Signals', line: 'Hiring and leadership changes', desc: 'Watch job openings and new leaders at your accounts, as they are posted.', color: '#1f6feb' },
-  { name: 'Meeting bot', cat: 'Meetings', line: 'Raya joins your calls', desc: 'A bot joins Zoom, Meet and Teams calls and streams the transcript live. Built on Recall.ai.', color: '#141414' },
+  { name: 'PredictLeads', cat: 'Signals', line: 'Hiring and leadership changes', desc: 'Watch job openings and new leaders at your companies, as they are posted.' },
+  { name: 'Meeting bot', cat: 'Meetings', line: 'Raya joins your calls', desc: 'A bot joins Zoom, Meet and Teams calls and streams the transcript live. Built on Recall.ai.' },
 ]
 
 // Connection model (Proposed). 1 need = 1 kind of data Raya reads. pick1: Raya reads 1 app of the group at a time.
@@ -673,7 +670,8 @@ export const CONNECTOR_GROUPS = [
   { id: 'support', label: 'Support', needs: ['support'] },
   { id: 'engagement', label: 'Outreach tools', needs: ['engagement'] },
   { id: 'prospects', label: 'Prospect data', needs: ['prospects'] },
-  { id: 'signals', label: 'Signals', needs: ['signals'] },
+  // Signal sources (10 Nov 2026): the apps that feed job-change, hiring and funding signals. Connected here, like every other app.
+  { id: 'signals', label: 'Signal sources', needs: ['signals'] },
 ]
 export const connectorGroup = cat => CONNECTOR_GROUPS.find(t => t.id === cat || t.needs.includes(cat))
 // A group's apps in need order, each once: Email and calendar reads Google Workspace, Gmail, Outlook, Google Calendar.
@@ -681,23 +679,23 @@ export const groupApps = g => [...new Set(g.needs.flatMap(k => NEEDS[k].apps))]
 
 // What each connection lets Raya do, shown on the consent step. CRM is read only until write-back is turned on.
 export const CONSENT = {
-  crm: { read: 'Accounts, contacts, open deals and activity.', write: 'Nothing until you turn on write-back.', never: 'Delete or merge records without your approval.' },
-  email: { read: 'Threads with people at your target accounts.', write: 'Emails you approve, and autopilot steps you turn on.', never: 'Delete or archive mail.' },
+  crm: { read: 'Companies, people, open deals and activity.', write: 'Nothing until you turn on write-back.', never: 'Delete or merge records without your approval.' },
+  email: { read: 'Threads with people at your target companies.', write: 'Emails you approve, and autopilot steps you turn on.', never: 'Delete or archive mail.' },
   // Calendar write matches what an approval does: the run books the times people pick. Nothing else on the calendar changes.
-  calendar: { read: 'Meeting titles, times and attendees.', write: 'Meetings a teammate books after you approve the emails.', never: 'Move or decline meetings you already have.' },
+  calendar: { read: 'Meeting titles, times and attendees.', write: 'Meetings an agent books after you approve the emails.', never: 'Move or decline meetings you already have.' },
   calls: { read: 'Recordings and transcripts of your calls.', write: 'Nothing.', never: 'Share recordings outside Raya.' },
   prospects: { read: 'People and companies that match your searches.', write: 'Nothing.', never: 'Email anyone without your approval.' },
-  signals: { read: 'Funding, hiring, leadership and research signals at your accounts.', write: 'Nothing.', never: 'Share your account list.' },
+  signals: { read: 'Funding, hiring, leadership and research signals at your companies.', write: 'Nothing.', never: 'Share your account list.' },
   docs: { read: 'Drive files, Docs and Sheets you can open.', write: 'Nothing.', never: 'Share, move or delete your files.' },
   chat: { read: 'Channel names.', write: 'Agents report to channels you pick.', never: 'Read direct messages.' },
   // LinkedIn, X and Reddit agents draft posts and replies. Nothing goes out until you approve it.
   social: { read: 'Your profile, connections, Page visitors and the topics you approve.', write: 'Connection requests, replies and posts you approve.', never: 'Post or message without your approval.' },
-  x: { read: 'Posts and replies in the topics and accounts you approve.', write: 'Posts and replies you approve.', never: 'Post, DM or follow without your approval.' },
+  x: { read: 'Posts and replies in the topics and companies you approve.', write: 'Posts and replies you approve.', never: 'Post, DM or follow without your approval.' },
   reddit: { read: 'Posts and replies in the subreddits you approve.', write: 'Posts and replies you approve.', never: 'Post, DM or follow without your approval.' },
   // Snowflake shares tables, Mixpanel and PostHog share events.
   data: { read: 'Product events and usage tables you share.', write: 'Nothing.', never: 'Change your data.' },
-  payments: { read: 'Payments, refunds, subscriptions and settlements for your accounts.', write: 'Nothing.', never: 'Issue refunds, cancel subscriptions or change payment settings.' },
-  support: { read: 'Tickets for your accounts.', write: 'Nothing.', never: 'Reply to tickets.' },
+  payments: { read: 'Payments, refunds, subscriptions and settlements for your companies.', write: 'Nothing.', never: 'Issue refunds, cancel subscriptions or change payment settings.' },
+  support: { read: 'Tickets for your companies.', write: 'Nothing.', never: 'Reply to tickets.' },
   engagement: { read: 'Your existing sequences.', write: 'Nothing.', never: 'Send from Outreach.' },
 }
 
@@ -794,12 +792,6 @@ export const SEED_REPLIES = [
   { whoId: L.elena, workdays: 2, at: '15:30', text: 'Happy to talk. {when} suits me.' },
 ]
 
-export const CLARIFY = [
-  { q: 'Where should the forecast go?', options: ['#sales-leadership in Slack', 'Email to me', 'Both'] },
-  { q: 'Which pipeline should it cover?', options: ['All opportunities', 'My team only', 'Enterprise segment'] },
-  { q: 'What should it compare against?', options: ['Last week', 'Last month', 'Quarter target'] },
-]
-
 // Tools captured from the agent Tools screenshot of the reference product (name + category path), product name shown as Raya.
 // need: the NEEDS key a tool reads or writes. An agent with that tool needs the app connected (Agents.jsx ToolsCard).
 export const TOOL_CATALOG = [
@@ -815,27 +807,26 @@ export const TOOL_CATALOG = [
 ]
 export const DEFAULT_TOOLS = ['query', 'catalog', 'insights', 'html']
 
-// Prompt captured from the agent-creation screenshot, with its 3 suggested templates.
-export const BUILD_PROMPT = 'Every Sunday, review my account list and identify accounts with no recent outreach activity and no open opportunity, rank the top 5 and create an outreach sequence'
+// 3 suggested templates, captured from the agent-creation screenshot.
 export const BUILD_SUGGESTIONS = ['lookalike', 'netnew', 'prioritize']
 
 // Outbound prompt modal: placeholder, toggle and 3 suggestion cards captured from the screenshot.
 // Card text is truncated in the source; the endings after "..." are reconstructed.
 export const OUTBOUND_PROMPT = 'Find me CEOs at AI startups and draft outreach'
 export const OUTBOUND_SUGGESTIONS = [
-  { title: 'ICP and Persona', prompt: 'Find me CIOs in the Global 2000, and then reach out to them to introduce our AI platform.' },
-  { title: 'Skills-based Search', prompt: 'Find me engineers in the Bay Area who use MongoDB, and then reach out about our data migration tool.' },
-  { title: 'New Accounts', prompt: 'Find me new accounts in B2B SaaS that have raised funding in the last 90 days.' },
+  { title: 'By job title', prompt: 'Find me CIOs in the Global 2000, and then reach out to them to introduce our AI platform.' },
+  { title: 'By skill', prompt: 'Find me engineers in the Bay Area who use MongoDB, and then reach out about our data migration tool.' },
+  { title: 'Newly funded', prompt: 'Find me new companies in B2B SaaS that have raised funding in the last 90 days.' },
 ]
 
 // Agent tuning card: the 6 settings captured from the screenshot. The summary restates each agent's own prompt (jobs.js tuningSummary).
 export const TUNING_SETTINGS = [
   { id: 'social', label: 'Social personalization', icon: 'linkedin', kind: 'bool', value: true },
-  { id: 'cols', label: 'Account clever columns', icon: 'column', kind: 'num', value: 1 },
+  { id: 'cols', label: 'Company clever columns', icon: 'column', kind: 'num', value: 1 },
   { id: 'people', label: 'People columns', icon: 'people', kind: 'num', value: 0 },
   { id: 'docs', label: 'Documents', icon: 'file', kind: 'num', value: 0 },
   { id: 'reply', label: 'Reply handling', icon: 'reply', kind: 'bool', value: true },
-  { id: 'meet', label: 'Meeting scheduling', icon: 'calendar', kind: 'bool', value: false },
+  { id: 'meet', label: 'Meeting scheduling', icon: 'meet', kind: 'bool', value: false },
 ]
 
 // Performance chart, last 30 days. Values read off the screenshot. Dates: relative to now, the last point is today.
@@ -879,7 +870,7 @@ export const SEED_REVIEW_ITEMS = [
 ]
 
 // The line every first draft pitches with. The user can change it from a Draft card.
-export const PITCH = 'Raya gives each rep AI teammates that prep accounts, draft outreach and keep the CRM current.'
+export const PITCH = 'Raya gives each rep AI agents that prep companies, draft outreach and keep the CRM current.'
 
 // Optional role, asked after the first win. jobs orders the Home JobGrid; picks orders the agent templates.
 // The outbound run is last in every order: the 5th Home card spans the grid (styles.css .job-grid).
@@ -896,8 +887,8 @@ export const DEFAULT_JOBS = ['brief_email', 'lookalike', 'signals', 'pipeline_ri
 // suggest: Account ids offered as chips when the job asks 'Which company?'.
 export const JOBS = [
   { id: 'brief_email', icon: 'mail', title: 'Research a company and draft a first email', outcome: 'A brief, the best contact and a draft you can send.', chip: 'Public data', input: 'company', inputLabel: 'Company you want to sell to', suggest: [A.helix, A.acme, A.brightline], recommended: true },
-  { id: 'lookalike', icon: 'search', title: 'Find companies like your best customer', outcome: 'A ranked list of similar accounts, with the reason for each.', chip: 'Public data', input: 'company', inputLabel: 'Your best customer', suggest: [A.acme, A.limon, A.northstar] },
-  { id: 'signals', icon: 'signal', title: 'Show buying signals on target accounts', outcome: 'Funding, hiring and leadership changes, with a next step each.', chip: 'Public data' },
+  { id: 'lookalike', icon: 'search', title: 'Find companies like your best customer', outcome: 'A ranked list of similar companies, with the reason for each.', chip: 'Public data', input: 'company', inputLabel: 'Your best customer', suggest: [A.acme, A.limon, A.northstar] },
+  { id: 'signals', icon: 'signal', title: 'Show buying signals on target companies', outcome: 'Funding, hiring and leadership changes, with a next step each.', chip: 'Public data' },
   { id: 'pipeline_risk', icon: 'flag', title: 'Find deals likely to slip', outcome: 'Deals at risk, with the evidence behind each flag.', chip: 'Needs your CRM', needs: ['crm'] },
   // The outbound run (OUTBOUND_RUN). Finding and scoring run with 0 connections; sending needs email and calendar. Last in every role order.
   { id: 'outbound', icon: 'send', title: 'Find leads, qualify them and book meetings', outcome: 'Leads that fit your ICP and the meetings they book. You approve once before anything sends.', chip: 'Needs email and calendar to send' },
@@ -932,7 +923,7 @@ export const ACCOUNT_CONTACT_RELATIONS = [
   { Id: '~ARRAYA000000044DA', AccountId: A.sable, ContactId: C.nora, Roles: null, IsActive: true, raya: { role: 'Champion' } },
 ]
 // Onboarding plan (Proposed): [milestone, plan day]. The last day is the plan length.
-export const ONBOARDING_PLAN = [['Kickoff call', 7], ['CRM connected', 14], ['First teammate live', 30], ['Team trained', 60], ['First value review', 90]]
+export const ONBOARDING_PLAN = [['Kickoff call', 7], ['CRM connected', 14], ['First agent live', 30], ['Team trained', 60], ['First value review', 90]]
 
 // Recorded calls (was CALL_NOTES): completed Tasks, TaskSubtype 'Call'. The Northstar, Acme and Brightline calls are the calls on
 // those deals and the QBR (MEETINGS). raya.theme: what the customer talked about. raya.share: a moment worth posting.
@@ -1051,7 +1042,7 @@ export const DOCS = [
    up to 3 users; Pro $999 and Growth $1,999 per workspace a month, billed annually; Enterprise custom. Extra users $200 a month.
    Credit allowances, START_CREDITS, LOW_CREDITS and top-up packs are still Demo placeholders. No payment is ever taken. */
 export const PRICE_TBD = '<TBD: pricing>'
-export const PROMISE = 'Teammates do the busywork on your deals, accounts and CRM. You approve what goes out.'
+export const PROMISE = 'Agents do the busywork on your deals, companies and CRM. You approve what goes out.'
 export const TRUST = 'Nothing sends or writes without your approval.'
 // Under every chat composer (Proposed, 18 Oct 2026, after Rox's 'can make mistakes' footer, UMiPGZ15ALg @ 0:36).
 export const FALLIBLE = 'Raya can make mistakes. Check the sources before you approve.'
@@ -1100,8 +1091,8 @@ export const TOPUP_THRESHOLDS = [10, 20, 50]
 export const FROM_PLACES = {
   rail_card: { label: 'where you were' }, rail_credits: { label: 'where you were' }, rail_icon: { label: 'where you were' },
   user_menu: { label: 'where you were' }, preferences: { label: 'Settings', to: '/settings' }, low_credits: { label: 'Home', to: '/home' },
-  out_of_credits: { label: 'your teammate' }, plans: { label: 'Plans', to: '/settings/plans' }, billing: { label: 'Billing', to: '/settings/billing' },
+  out_of_credits: { label: 'your agent' }, plans: { label: 'Plans', to: '/settings/plans' }, billing: { label: 'Billing', to: '/settings/billing' },
   usage: { label: 'Usage', to: '/settings/usage' },
 }
 // Support topics (Settings > Support).
-export const SUPPORT_TOPICS = ['Billing', 'Connectors', 'Teammates', 'Something broke', 'Other']
+export const SUPPORT_TOPICS = ['Billing', 'Connectors', 'Agents', 'Something broke', 'Other']

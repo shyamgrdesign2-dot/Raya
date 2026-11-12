@@ -49,195 +49,82 @@
 .scale-swatch-blue-700 { background: var(--blue-700); color: var(--white) }
 .scale-swatch-blue-800 { background: var(--blue-800); color: var(--white) }
 .scale-swatch-blue-900 { background: var(--blue-900); color: var(--white) }
-.token-swatch-bg-canvas { background: var(--bg-canvas) }
 .token-swatch-bg-surface { background: var(--bg-surface) }
 .token-swatch-bg-subtle { background: var(--bg-subtle) }
-.token-swatch-bg-muted { background: var(--bg-muted) }
-.token-swatch-bg-hover { background: var(--bg-hover) }
-.token-swatch-bg-pressed { background: var(--bg-pressed) }
 .token-swatch-bg-selected { background: var(--bg-selected) }
-.token-swatch-bg-disabled { background: var(--bg-disabled) }
 .token-swatch-bg-inverse { background: var(--bg-inverse) }
 .token-swatch-text-default { background: var(--text-default) }
-.token-swatch-text-default-on-muted { background: var(--text-default-on-muted) }
 .token-swatch-text-secondary { background: var(--text-secondary) }
 .token-swatch-text-muted { background: var(--text-muted) }
 .token-swatch-text-muted-on-muted { background: var(--text-muted-on-muted) }
 .token-swatch-text-disabled { background: var(--text-disabled) }
 .token-swatch-text-inverse { background: var(--text-inverse) }
-.token-swatch-text-link { background: var(--text-link) }
-.token-swatch-icon-default { background: var(--icon-default) }
-.token-swatch-icon-muted { background: var(--icon-muted) }
-.token-swatch-icon-disabled { background: var(--icon-disabled) }
 .token-swatch-border-default { background: var(--border-default) }
 .token-swatch-border-hover { background: var(--border-hover) }
 .token-swatch-border-strong { background: var(--border-strong) }
-.token-swatch-border-disabled { background: var(--border-disabled) }
 .token-swatch-border-focus { background: var(--border-focus) }
-.token-swatch-border-selected { background: var(--border-selected) }
 .token-swatch-primary-brand { background: var(--primary-brand) }
 .token-swatch-primary-solid { background: var(--primary-solid) }
-.token-swatch-primary-solid-hover { background: var(--primary-solid-hover) }
-.token-swatch-primary-solid-pressed { background: var(--primary-solid-pressed) }
-.token-swatch-primary-on-solid { background: var(--primary-on-solid) }
-.token-swatch-primary-on-solid-hover { background: var(--primary-on-solid-hover) }
 .token-swatch-primary-text { background: var(--primary-text) }
-.token-swatch-primary-text-on-subtle { background: var(--primary-text-on-subtle) }
-.token-swatch-primary-icon { background: var(--primary-icon) }
+.token-swatch-primary-text-strong { background: var(--primary-text-strong) }
 .token-swatch-primary-bg-subtle { background: var(--primary-bg-subtle) }
-.token-swatch-primary-bg-hover { background: var(--primary-bg-hover) }
-.token-swatch-primary-bg-selected { background: var(--primary-bg-selected) }
+.token-swatch-primary-bg { background: var(--primary-bg) }
 .token-swatch-primary-border { background: var(--primary-border) }
-.token-swatch-primary-border-strong { background: var(--primary-border-strong) }
-.token-swatch-primary-badge-bg { background: var(--primary-badge-bg) }
-.token-swatch-primary-badge-text { background: var(--primary-badge-text) }
-.token-swatch-secondary-bg { background: var(--secondary-bg) }
-.token-swatch-secondary-bg-hover { background: var(--secondary-bg-hover) }
-.token-swatch-secondary-bg-pressed { background: var(--secondary-bg-pressed) }
-.token-swatch-secondary-border { background: var(--secondary-border) }
-.token-swatch-secondary-border-hover { background: var(--secondary-border-hover) }
-.token-swatch-secondary-text { background: var(--secondary-text) }
-.token-swatch-secondary-text-hover { background: var(--secondary-text-hover) }
-.token-swatch-ghost-text { background: var(--ghost-text) }
 .token-swatch-side-bg { background: var(--side-bg) }
 .token-swatch-side-bg-hover { background: var(--side-bg-hover) }
-.token-swatch-side-bg-selected { background: var(--side-bg-selected) }
-.token-swatch-side-border { background: var(--side-border) }
 .token-swatch-side-text { background: var(--side-text) }
-.token-swatch-side-text-strong { background: var(--side-text-strong) }
 .token-swatch-side-text-muted { background: var(--side-text-muted) }
-.token-swatch-side-text-muted-on-hover { background: var(--side-text-muted-on-hover) }
 .token-swatch-side-icon { background: var(--side-icon) }
-.token-swatch-side-icon-active { background: var(--side-icon-active) }
-.token-swatch-side-input-bg { background: var(--side-input-bg) }
-.token-swatch-side-input-text { background: var(--side-input-text) }
 .token-swatch-danger-solid { background: var(--danger-solid) }
-.token-swatch-danger-solid-hover { background: var(--danger-solid-hover) }
-.token-swatch-danger-solid-pressed { background: var(--danger-solid-pressed) }
-.token-swatch-danger-on-solid { background: var(--danger-on-solid) }
-.token-swatch-danger-on-solid-hover { background: var(--danger-on-solid-hover) }
 .token-swatch-danger-text { background: var(--danger-text) }
-.token-swatch-danger-text-on-subtle { background: var(--danger-text-on-subtle) }
-.token-swatch-danger-icon { background: var(--danger-icon) }
+.token-swatch-danger-text-strong { background: var(--danger-text-strong) }
 .token-swatch-danger-bg-subtle { background: var(--danger-bg-subtle) }
-.token-swatch-danger-bg-hover { background: var(--danger-bg-hover) }
-.token-swatch-danger-bg-selected { background: var(--danger-bg-selected) }
+.token-swatch-danger-bg { background: var(--danger-bg) }
 .token-swatch-danger-border { background: var(--danger-border) }
-.token-swatch-danger-border-strong { background: var(--danger-border-strong) }
-.token-swatch-danger-badge-bg { background: var(--danger-badge-bg) }
-.token-swatch-danger-badge-text { background: var(--danger-badge-text) }
 .token-swatch-warning-solid { background: var(--warning-solid) }
-.token-swatch-warning-solid-hover { background: var(--warning-solid-hover) }
-.token-swatch-warning-solid-pressed { background: var(--warning-solid-pressed) }
-.token-swatch-warning-on-solid { background: var(--warning-on-solid) }
-.token-swatch-warning-on-solid-hover { background: var(--warning-on-solid-hover) }
 .token-swatch-warning-text { background: var(--warning-text) }
-.token-swatch-warning-text-on-subtle { background: var(--warning-text-on-subtle) }
-.token-swatch-warning-icon { background: var(--warning-icon) }
+.token-swatch-warning-text-strong { background: var(--warning-text-strong) }
 .token-swatch-warning-bg-subtle { background: var(--warning-bg-subtle) }
-.token-swatch-warning-bg-hover { background: var(--warning-bg-hover) }
-.token-swatch-warning-bg-selected { background: var(--warning-bg-selected) }
+.token-swatch-warning-bg { background: var(--warning-bg) }
 .token-swatch-warning-border { background: var(--warning-border) }
-.token-swatch-warning-border-strong { background: var(--warning-border-strong) }
-.token-swatch-warning-badge-bg { background: var(--warning-badge-bg) }
-.token-swatch-warning-badge-text { background: var(--warning-badge-text) }
 .token-swatch-info-solid { background: var(--info-solid) }
-.token-swatch-info-solid-hover { background: var(--info-solid-hover) }
-.token-swatch-info-solid-pressed { background: var(--info-solid-pressed) }
-.token-swatch-info-on-solid { background: var(--info-on-solid) }
-.token-swatch-info-on-solid-hover { background: var(--info-on-solid-hover) }
 .token-swatch-info-text { background: var(--info-text) }
-.token-swatch-info-text-on-subtle { background: var(--info-text-on-subtle) }
-.token-swatch-info-icon { background: var(--info-icon) }
+.token-swatch-info-text-strong { background: var(--info-text-strong) }
 .token-swatch-info-bg-subtle { background: var(--info-bg-subtle) }
-.token-swatch-info-bg-hover { background: var(--info-bg-hover) }
-.token-swatch-info-bg-selected { background: var(--info-bg-selected) }
+.token-swatch-info-bg { background: var(--info-bg) }
 .token-swatch-info-border { background: var(--info-border) }
-.token-swatch-info-border-strong { background: var(--info-border-strong) }
-.token-swatch-info-badge-bg { background: var(--info-badge-bg) }
-.token-swatch-info-badge-text { background: var(--info-badge-text) }
-.token-swatch-success-solid { background: var(--success-solid) }
-.token-swatch-success-solid-hover { background: var(--success-solid-hover) }
-.token-swatch-success-solid-pressed { background: var(--success-solid-pressed) }
-.token-swatch-success-on-solid { background: var(--success-on-solid) }
-.token-swatch-success-on-solid-hover { background: var(--success-on-solid-hover) }
-.token-swatch-success-text { background: var(--success-text) }
-.token-swatch-success-text-on-subtle { background: var(--success-text-on-subtle) }
-.token-swatch-success-icon { background: var(--success-icon) }
-.token-swatch-success-bg-subtle { background: var(--success-bg-subtle) }
-.token-swatch-success-bg-hover { background: var(--success-bg-hover) }
-.token-swatch-success-bg-selected { background: var(--success-bg-selected) }
-.token-swatch-success-border { background: var(--success-border) }
-.token-swatch-success-border-strong { background: var(--success-border-strong) }
-.token-swatch-success-badge-bg { background: var(--success-badge-bg) }
-.token-swatch-success-badge-text { background: var(--success-badge-text) }
-.token-pair-text-default { background: var(--bg-canvas); color: var(--text-default) }
-.token-pair-text-default-on-muted { background: var(--bg-muted); color: var(--text-default-on-muted) }
-.token-pair-text-secondary { background: var(--bg-canvas); color: var(--text-secondary) }
+.token-pair-text-default { background: var(--bg-selected); color: var(--text-default) }
+.token-pair-text-secondary { background: var(--bg-selected); color: var(--text-secondary) }
 .token-pair-text-muted { background: var(--bg-subtle); color: var(--text-muted) }
-.token-pair-text-muted-on-muted { background: var(--bg-muted); color: var(--text-muted-on-muted) }
+.token-pair-text-muted-on-muted { background: var(--bg-selected); color: var(--text-muted-on-muted) }
 .token-pair-text-inverse { background: var(--bg-inverse); color: var(--text-inverse) }
-.token-pair-text-link { background: var(--bg-canvas); color: var(--text-link) }
-.token-pair-icon-default { background: var(--bg-canvas); color: var(--icon-default) }
-.token-pair-icon-muted { background: var(--bg-subtle); color: var(--icon-muted) }
-.token-pair-border-strong { background: var(--bg-canvas); color: var(--border-strong) }
-.token-pair-border-focus { background: var(--bg-canvas); color: var(--border-focus) }
-.token-pair-border-selected { background: var(--bg-canvas); color: var(--border-selected) }
-.token-pair-primary-brand { background: var(--bg-canvas); color: var(--primary-brand) }
-.token-pair-primary-on-solid { background: var(--primary-solid); color: var(--primary-on-solid) }
-.token-pair-primary-on-solid-hover { background: var(--primary-solid-hover); color: var(--primary-on-solid-hover) }
-.token-pair-primary-text { background: var(--white); color: var(--primary-text) }
-.token-pair-primary-text-on-subtle { background: var(--primary-bg-subtle); color: var(--primary-text-on-subtle) }
-.token-pair-primary-icon { background: var(--white); color: var(--primary-icon) }
-.token-pair-primary-border-strong { background: var(--white); color: var(--primary-border-strong) }
-.token-pair-primary-badge-text { background: var(--primary-badge-bg); color: var(--primary-badge-text) }
-.token-pair-secondary-text { background: var(--secondary-bg); color: var(--secondary-text) }
-.token-pair-secondary-text-hover { background: var(--secondary-bg-pressed); color: var(--secondary-text-hover) }
-.token-pair-ghost-text { background: var(--bg-hover); color: var(--ghost-text) }
+.token-pair-border-strong { background: var(--bg-surface); color: var(--border-strong) }
+.token-pair-border-focus { background: var(--bg-surface); color: var(--border-focus) }
+.token-pair-primary-brand { background: var(--bg-surface); color: var(--primary-brand) }
+.token-pair-primary-solid { background: var(--white); color: var(--primary-solid) }
+.token-pair-primary-text { background: var(--primary-bg-subtle); color: var(--primary-text) }
+.token-pair-primary-text-strong { background: var(--primary-bg); color: var(--primary-text-strong) }
 .token-pair-side-text { background: var(--side-bg); color: var(--side-text) }
-.token-pair-side-text-strong { background: var(--side-bg-selected); color: var(--side-text-strong) }
-.token-pair-side-text-muted { background: var(--side-bg); color: var(--side-text-muted) }
-.token-pair-side-text-muted-on-hover { background: var(--side-bg-hover); color: var(--side-text-muted-on-hover) }
+.token-pair-side-text-muted { background: var(--side-bg-hover); color: var(--side-text-muted) }
 .token-pair-side-icon { background: var(--side-bg-hover); color: var(--side-icon) }
-.token-pair-side-icon-active { background: var(--side-bg-selected); color: var(--side-icon-active) }
-.token-pair-side-input-text { background: var(--side-input-bg); color: var(--side-input-text) }
-.token-pair-danger-on-solid { background: var(--danger-solid); color: var(--danger-on-solid) }
-.token-pair-danger-on-solid-hover { background: var(--danger-solid-hover); color: var(--danger-on-solid-hover) }
-.token-pair-danger-text { background: var(--white); color: var(--danger-text) }
-.token-pair-danger-text-on-subtle { background: var(--danger-bg-subtle); color: var(--danger-text-on-subtle) }
-.token-pair-danger-icon { background: var(--white); color: var(--danger-icon) }
-.token-pair-danger-border-strong { background: var(--white); color: var(--danger-border-strong) }
-.token-pair-danger-badge-text { background: var(--danger-badge-bg); color: var(--danger-badge-text) }
-.token-pair-warning-on-solid { background: var(--warning-solid); color: var(--warning-on-solid) }
-.token-pair-warning-on-solid-hover { background: var(--warning-solid-hover); color: var(--warning-on-solid-hover) }
-.token-pair-warning-text { background: var(--white); color: var(--warning-text) }
-.token-pair-warning-text-on-subtle { background: var(--warning-bg-subtle); color: var(--warning-text-on-subtle) }
-.token-pair-warning-icon { background: var(--white); color: var(--warning-icon) }
-.token-pair-warning-border-strong { background: var(--white); color: var(--warning-border-strong) }
-.token-pair-warning-badge-text { background: var(--warning-badge-bg); color: var(--warning-badge-text) }
-.token-pair-info-on-solid { background: var(--info-solid); color: var(--info-on-solid) }
-.token-pair-info-on-solid-hover { background: var(--info-solid-hover); color: var(--info-on-solid-hover) }
-.token-pair-info-text { background: var(--white); color: var(--info-text) }
-.token-pair-info-text-on-subtle { background: var(--info-bg-subtle); color: var(--info-text-on-subtle) }
-.token-pair-info-icon { background: var(--white); color: var(--info-icon) }
-.token-pair-info-border-strong { background: var(--white); color: var(--info-border-strong) }
-.token-pair-info-badge-text { background: var(--info-badge-bg); color: var(--info-badge-text) }
-.token-pair-success-on-solid { background: var(--success-solid); color: var(--success-on-solid) }
-.token-pair-success-on-solid-hover { background: var(--success-solid-hover); color: var(--success-on-solid-hover) }
-.token-pair-success-text { background: var(--white); color: var(--success-text) }
-.token-pair-success-text-on-subtle { background: var(--success-bg-subtle); color: var(--success-text-on-subtle) }
-.token-pair-success-icon { background: var(--white); color: var(--success-icon) }
-.token-pair-success-border-strong { background: var(--white); color: var(--success-border-strong) }
-.token-pair-success-badge-text { background: var(--success-badge-bg); color: var(--success-badge-text) }
+.token-pair-danger-solid { background: var(--white); color: var(--danger-solid) }
+.token-pair-danger-text { background: var(--danger-bg-subtle); color: var(--danger-text) }
+.token-pair-danger-text-strong { background: var(--danger-bg); color: var(--danger-text-strong) }
+.token-pair-warning-solid { background: var(--white); color: var(--warning-solid) }
+.token-pair-warning-text { background: var(--warning-bg-subtle); color: var(--warning-text) }
+.token-pair-warning-text-strong { background: var(--warning-bg); color: var(--warning-text-strong) }
+.token-pair-info-solid { background: var(--white); color: var(--info-solid) }
+.token-pair-info-text { background: var(--info-bg-subtle); color: var(--info-text) }
+.token-pair-info-text-strong { background: var(--info-bg); color: var(--info-text-strong) }
 .shadow-preview-shadow-0 { box-shadow: var(--shadow-0) }
 .shadow-preview-shadow-1 { box-shadow: var(--shadow-1) }
 .shadow-preview-shadow-2 { box-shadow: var(--shadow-2) }
 .shadow-preview-shadow-3 { box-shadow: var(--shadow-3) }
 .shadow-preview-shadow-4 { box-shadow: var(--shadow-4) }
+.shadow-preview-shadow-btn-1 { box-shadow: var(--shadow-btn-1) }
+.shadow-preview-shadow-btn-2 { box-shadow: var(--shadow-btn-2) }
 .shadow-preview-shadow-focus { box-shadow: var(--shadow-focus) }
-.family-states-primary { --family-solid: var(--primary-solid); --family-solid-hover: var(--primary-solid-hover); --family-solid-pressed: var(--primary-solid-pressed); --family-on-solid: var(--primary-on-solid); --family-text: var(--primary-text); --family-bg-subtle: var(--primary-bg-subtle); --family-bg-selected: var(--primary-bg-selected); --family-border: var(--primary-border); --family-border-strong: var(--primary-border-strong); --family-badge-bg: var(--primary-badge-bg); --family-badge-text: var(--primary-badge-text); --family-icon: var(--primary-icon); }
-.family-states-sidebar { --family-solid: var(--sidebar-solid); --family-solid-hover: var(--sidebar-solid-hover); --family-solid-pressed: var(--sidebar-solid-pressed); --family-on-solid: var(--sidebar-on-solid); --family-text: var(--sidebar-text); --family-bg-subtle: var(--sidebar-bg-subtle); --family-bg-selected: var(--sidebar-bg-selected); --family-border: var(--sidebar-border); --family-border-strong: var(--sidebar-border-strong); --family-badge-bg: var(--sidebar-badge-bg); --family-badge-text: var(--sidebar-badge-text); --family-icon: var(--sidebar-icon); }
-.family-states-danger { --family-solid: var(--danger-solid); --family-solid-hover: var(--danger-solid-hover); --family-solid-pressed: var(--danger-solid-pressed); --family-on-solid: var(--danger-on-solid); --family-text: var(--danger-text); --family-bg-subtle: var(--danger-bg-subtle); --family-bg-selected: var(--danger-bg-selected); --family-border: var(--danger-border); --family-border-strong: var(--danger-border-strong); --family-badge-bg: var(--danger-badge-bg); --family-badge-text: var(--danger-badge-text); --family-icon: var(--danger-icon); }
-.family-states-warning { --family-solid: var(--warning-solid); --family-solid-hover: var(--warning-solid-hover); --family-solid-pressed: var(--warning-solid-pressed); --family-on-solid: var(--warning-on-solid); --family-text: var(--warning-text); --family-bg-subtle: var(--warning-bg-subtle); --family-bg-selected: var(--warning-bg-selected); --family-border: var(--warning-border); --family-border-strong: var(--warning-border-strong); --family-badge-bg: var(--warning-badge-bg); --family-badge-text: var(--warning-badge-text); --family-icon: var(--warning-icon); }
-.family-states-info { --family-solid: var(--info-solid); --family-solid-hover: var(--info-solid-hover); --family-solid-pressed: var(--info-solid-pressed); --family-on-solid: var(--info-on-solid); --family-text: var(--info-text); --family-bg-subtle: var(--info-bg-subtle); --family-bg-selected: var(--info-bg-selected); --family-border: var(--info-border); --family-border-strong: var(--info-border-strong); --family-badge-bg: var(--info-badge-bg); --family-badge-text: var(--info-badge-text); --family-icon: var(--info-icon); }
-.family-states-success { --family-solid: var(--success-solid); --family-solid-hover: var(--success-solid-hover); --family-solid-pressed: var(--success-solid-pressed); --family-on-solid: var(--success-on-solid); --family-text: var(--success-text); --family-bg-subtle: var(--success-bg-subtle); --family-bg-selected: var(--success-bg-selected); --family-border: var(--success-border); --family-border-strong: var(--success-border-strong); --family-badge-bg: var(--success-badge-bg); --family-badge-text: var(--success-badge-text); --family-icon: var(--success-icon); }
+.family-states-primary { --family-solid: var(--primary-solid); --family-text: var(--primary-text); --family-text-strong: var(--primary-text-strong); --family-bg-subtle: var(--primary-bg-subtle); --family-bg: var(--primary-bg); --family-border: var(--primary-border); }
+.family-states-danger { --family-solid: var(--danger-solid); --family-text: var(--danger-text); --family-text-strong: var(--danger-text-strong); --family-bg-subtle: var(--danger-bg-subtle); --family-bg: var(--danger-bg); --family-border: var(--danger-border); }
+.family-states-warning { --family-solid: var(--warning-solid); --family-text: var(--warning-text); --family-text-strong: var(--warning-text-strong); --family-bg-subtle: var(--warning-bg-subtle); --family-bg: var(--warning-bg); --family-border: var(--warning-border); }
+.family-states-info { --family-solid: var(--info-solid); --family-text: var(--info-text); --family-text-strong: var(--info-text-strong); --family-bg-subtle: var(--info-bg-subtle); --family-bg: var(--info-bg); --family-border: var(--info-border); }

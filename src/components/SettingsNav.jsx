@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { CHANNELS, linkedChannels, prefsOf, reachLabel } from '../account'
@@ -19,7 +18,10 @@ const SETTINGS_NAV = [
     ['workspace', 'orgs', 'Workspace', 'name logo workspace'],
   ] },
   { group: 'Team and approvals', items: [
-    ['team', 'personAdd', 'Invite your team', 'invite members team roles admin manager link'],
+    ['team', 'personAdd', 'Invite your team', 'invite members team roles admin manager link sales team'],
+    ['territories', 'globe', 'Territories', 'territory region state country industry coverage'],
+    ['quotas', 'amount', 'Quotas', 'quota target year quarter attainment'],
+    ['routing', 'flow', 'Lead routing', 'route leads assign round robin fallback rules owner'],
   ] },
   { group: 'CRM', items: [
     ['capture', 'mail', 'Mail and calendar', 'capture creation rule backsync history metadata do not track domains recording bots skipped'],
@@ -29,10 +31,10 @@ const SETTINGS_NAV = [
   { group: 'Salesforce admin', admin: true, items: ADMIN_NAV.map(([id, ic, label, sub]) => [id, ic, label, sub]) },
   { group: 'Credits and plan', items: [
     ['plans', 'ribbon', 'Plan', 'pricing upgrade seats'],
-    ['billing', 'wallet', 'Credits and usage', 'credits usage top-up auto payment history teammate job'],
+    ['billing', 'wallet', 'Credits and usage', 'credits usage top-up auto payment history agent teammate job'],
   ] },
   { group: 'Me', items: [
-    ['profile', 'user', 'Account', 'name email timezone currency picture security sign-in slack telegram reach channel google login'],
+    ['profile', 'user', 'Profile', 'name email timezone currency picture security sign-in slack telegram reach channel google login'],
     ['notifications', 'bell', 'Notifications', 'quiet hours check-in morning brief reach slack telegram alerts'],
     ['writing', 'edit', 'Writing style', 'tone drafts replies voice'],
     ['memory', 'vault', 'Memory', 'vault what raya knows remembers forget correct export'],
@@ -44,7 +46,7 @@ const SETTINGS_NAV = [
    show as tabs. Every page keeps its route, so old links still open it. adminPages are shown to admins only. */
 const SECTIONS = [
   { id: 'workspace', label: 'Workspace', icon: 'orgs', pages: ['workspace'] },
-  { id: 'people', label: 'People and approvals', icon: 'personAdd', pages: ['team', 'rules', 'pause'], adminPages: ['rules', 'pause'] },
+  { id: 'people', label: 'People and approvals', icon: 'personAdd', pages: ['team', 'territories', 'quotas', 'routing', 'rules', 'pause'], adminPages: ['territories', 'quotas', 'routing', 'rules', 'pause'] },
   // Connections left Settings on 24 Oct 2026: apps connect in Agents > Connectors, the 1 place. #/settings/connectors redirects there.
   { id: 'crm', label: 'CRM setup', icon: 'record', pages: ['capture', 'data-model', 'mapping', 'org', 'access', 'trace', 'trash'], adminPages: ['mapping', 'org', 'access', 'trace'] },
   { id: 'plan', label: 'Plan and credits', icon: 'ribbon', pages: ['plans', 'billing'] },
@@ -95,36 +97,23 @@ function valueOf(state, id) {
 export function groupsFor(state) {
   return SETTINGS_NAV.map(g => g.admin && !isAdmin(state) ? { ...g, locked: true, items: [['org', 'lock', 'Salesforce admin', 'salesforce admin org access mapping rules kill switch audit']] } : g)
 }
-const match = (q, [id, , label, kw]) => !q || (label + ' ' + (kw || '') + ' ' + id).toLowerCase().includes(q.toLowerCase().trim())
-
-/* Settings nav, in the app's sidebar while #/settings is open (components/Shell.jsx Sidebar). Search filters the rows; a dot marks
-   one that needs a look. Sign out ends the group, as in Clay. */
+/* Settings nav, in the app's sidebar while #/settings is open (components/Shell.jsx Sidebar): the 6 sections, then Sign out. A dot
+   marks one that needs a look. The settings search box left on 8 Nov 2026 (Mothi: "we can remove search settings"): 6 rows need no
+   search, and its field drew a second, odd-coloured box at the top of the dark sidebar. */
 export function SettingsNav() {
   const { state, route, go, signOut } = useStore()
-  const [q, setQ] = useState('')
   const section = route.parts[1] || 'workspace'
   const cur = sectionOf(section)
-  const groups = groupsFor(state)
-  const shown = groups.map(g => ({ ...g, items: g.items.filter(it => match(q, it)) })).filter(g => g.items.length)
   return (
     <nav className="nav set-nav" aria-label="Settings">
-      <label className="side-find"><Icon name="search" /><input value={q} placeholder="Search settings" aria-label="Search settings" onChange={e => setQ(e.target.value)} /></label>
-      {q ? <>
-        {shown.map(g => (
-          <div key={g.group} className="set-group" role="group" aria-label={g.group}>
-            <div className="set-group-heading">{g.group}</div>
-            {g.items.map(([id, icon, label]) => <button key={id} className="nav-row" onClick={() => go(pathOf(id))}><Icon name={icon} /><span className="grow truncate">{label}</span></button>)}
-          </div>
-        ))}
-        {!shown.length && <p className="recent-empty">No setting matches.</p>}
-      </> : SECTIONS.filter(x => visiblePages(state, x).length).map(x => {
+      {SECTIONS.filter(x => visiblePages(state, x).length).map(x => {
         const first = visiblePages(state, x)[0], on = cur?.id === x.id
         const needs = visiblePages(state, x).some(id => valueOf(state, id).warn)
         return <button key={x.id} className={'nav-row' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined} onClick={() => go(pathOf(first))}>
           <Icon name={x.icon} /><span className="grow truncate">{x.label}</span>{needs && <span className="set-needs-dot" role="img" aria-label="Needs a look" />}
         </button>
       })}
-      {!q && <button className="nav-row" onClick={() => signOut()}><Icon name="logout" />Sign out</button>}
+      <button className="nav-row" onClick={() => signOut()}><Icon name="logout" />Sign out</button>
     </nav>
   )
 }

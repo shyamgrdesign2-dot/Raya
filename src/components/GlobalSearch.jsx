@@ -12,6 +12,10 @@ import { filterVisible } from '../access'
 import { leadPeople } from '../outbound'
 import { reviewCounts } from '../jobs'
 import { accountName, personView, userName } from '../model'
+import { customObjectsList, getPath, isTrashed, localRecords, primaryOf, recordsOf } from '../crm'
+import { eventsOf } from '../data/events'
+import { recordPath } from './Suggestion'
+import { listPathOf } from '../ia'
 
 /* Global search (Proposed). Cmd K (Ctrl K off a Mac) from anywhere, or the search icon in the sidebar head, beside the
    collapsed sidebar's expand button and in the mobile top bar. App.jsx keeps it open and puts focus back on the trigger.
@@ -65,11 +69,15 @@ function groupsFor(state) {
     // 1 row per hired teammate: face with the presence dot, role and jobs. A job's name finds its teammate.
     { id: 'agents', title: 'Your team', items: teamOf(state).map(({ t, jobs, status }) => ({ key: 'tm-' + t.id, label: t.name, sub: join(t.role, jobs.length === 1 ? jobName(jobs[0]) : `${jobs.length} jobs`), extra: jobs.map(jobName), lead: <Face teammate={t} size={24} state={status.state} words={status.words} />, to: teamPath(t.id) })) },
     { id: 'explore', title: 'Explore jobs', all: q => '/agents/explore?q=' + enc(q), items: TEMPLATES.map(t => { const who = ownerOfRole(t.id); return { key: 'tp-' + t.id, label: t.title, sub: join(who && who.name + ' does this', groupOf(t)?.label), extra: [t.desc, who?.name].filter(Boolean), icon: 'agents', lead: who ? <Face teammate={who} size={24} dot={false} /> : null, to: '/agents/explore?a=' + t.id } }) },
-    { id: 'accounts', title: 'Companies', all: q => '/crm/companies?q=' + enc(q), items: filterVisible(state, visibleAccounts(state)).map(a => ({ key: 'ac-' + a.Id, label: a.Name, sub: a.Industry, extra: [a.Website], lead: <span className="favicon">{a.Name[0]}</span>, to: '/accounts/' + a.Id })) },
+    { id: 'accounts', title: 'Companies', all: q => listPathOf('company', q), items: filterVisible(state, visibleAccounts(state)).map(a => ({ key: 'ac-' + a.Id, label: a.Name, sub: a.Industry, extra: [a.Website], lead: <span className="favicon">{a.Name[0]}</span>, to: '/accounts/' + a.Id })) },
     // A contact opens its account, a lead its run's chat (while it exists), as on the People page.
-    { id: 'people', title: 'People', all: q => '/crm/people?q=' + enc(q), items: people.map(p => ({ key: 'pp-' + p.whoId, label: p.name, sub: join(p.title, p.company), extra: [p.email], lead: <Avatar name={p.name} />,
+    { id: 'people', title: 'People', all: q => listPathOf('person', q), items: people.map(p => ({ key: 'pp-' + p.whoId, label: p.name, sub: join(p.title, p.company), extra: [p.email], lead: <Avatar name={p.name} />,
       to: p.fromRun ? (p.chatId ? '/chat/' + p.chatId : '/contacts?q=' + enc(p.name)) : '/accounts/' + p.accountId })) },
-    { id: 'deals', title: 'Deals', all: q => '/opportunities?q=' + enc(q), items: filterVisible(state, state.opps || []).map(o => ({ key: 'dl-' + o.Id, label: o.Name, sub: join(o.StageName, money(o.Amount)), extra: [accountName(o.AccountId), userName(o.OwnerId)], icon: 'opps', to: '/opportunities/' + o.Id })) },
+    { id: 'deals', title: 'Deals', all: q => '/opportunities?q=' + enc(q), items: filterVisible(state, state.opps || []).map(o => ({ key: 'dl-' + o.Id, label: o.Name, sub: join(o.StageName, money(o.Amount)), extra: [accountName(o.AccountId), userName(o.OwnerId)], icon: 'handshake', to: '/opportunities/' + o.Id })) },
+    // Events and custom objects (9 Nov 2026): every object in the data model is searchable, with its own icon from the ontology.
+    { id: 'events', title: 'Events', all: q => listPathOf('event', q), items: eventsOf(state).map(e => ({ key: 'ev-' + e.id, label: e.name, sub: join(e.city, e.date), icon: 'calendar', to: '/events/' + e.id })) },
+    ...customObjectsList().map(o => { const key = primaryOf(o.id)?.key || 'name'
+      return { id: 'obj-' + o.id, title: o.label, all: q => listPathOf(o.id, q), items: [...localRecords(o.id), ...recordsOf(state, o.id)].filter(r => !isTrashed(r.Id)).map(r => ({ key: o.id + '-' + r.Id, label: String(getPath(r, key) ?? r.Id), icon: o.icon || 'record', to: recordPath(o.id, r.Id) })) } }),
     // Journeys (19 Oct 2026): every journey, sequences included (each lives in a journey as its rhythm).
     { id: 'plays', title: 'Journeys', items: (state.journeys || []).map(j => ({ key: 'pl-' + j.id, label: j.name, sub: join(j.status === 'live' ? 'Live' : 'Paused', j.goal?.text), icon: 'journey', to: '/journeys/' + j.id })) },
     { id: 'chats', title: 'Chats', items: state.chats.map(c => ({ key: 'ch-' + c.id, label: c.title, icon: 'chat', to: '/chat/' + c.id })) },
@@ -84,7 +92,7 @@ function groupsFor(state) {
 const ACTIONS = [
   { key: 'qa-chat', label: 'New chat', icon: 'compose', to: '/home' },
   { key: 'qa-agent', label: 'Explore jobs', icon: 'agents', to: '/agents/explore' },
-  { key: 'qa-conn', label: 'Add a connector', icon: 'connectors', to: '/connectors' },
+  { key: 'qa-conn', label: 'Add a connector', icon: 'apps', to: '/connectors' },
 ]
 
 // Empty query: Pages, up to 5 recent chats, quick actions. A query: matches per group, at most 5 and a 'Show all N' row.
@@ -150,7 +158,7 @@ export function GlobalSearch({ onClose }) {
       {/* A click inside keeps focus in the input, so the arrow keys keep working. */}
       <div className="command-palette" role="dialog" aria-modal="true" aria-label="Search" onMouseDown={e => e.target !== input.current && e.preventDefault()}>
         <div className="command-palette-input"><Icon name="search" />
-          <input ref={input} autoFocus value={q} placeholder="Search accounts, people, deals, teammates" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="command-palette-list" aria-autocomplete="list"
+          <input ref={input} autoFocus value={q} placeholder="Search companies, people, deals, agents" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="command-palette-list" aria-autocomplete="list"
             aria-activedescendant={cur ? oid(cur) : undefined} onChange={e => { setQ(e.target.value); setActive(0); setMore({}) }} onKeyDown={onKey} />
           {/* Phones have no Esc: a Cancel button, shown at 640px and below. */}
           <button type="button" className="link-button command-palette-cancel" onClick={onClose}>Cancel</button>

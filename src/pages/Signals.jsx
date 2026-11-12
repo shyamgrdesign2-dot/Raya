@@ -3,9 +3,11 @@ import Icon from '../icons'
 import { PageHead } from '../components/PageHead'
 import { openApprovals } from '../components/ReviewTable'
 import { newId } from '../data/crmViews'
-import { ACCOUNTS, APPS, CONTACTS, NEEDS, SIGNALS } from '../data'
+import { ACCOUNTS, CONTACTS, NEEDS, SIGNALS } from '../data'
 import { accountById, emailVerified, personById, signalWhen } from '../model'
-import { Logo } from '../components/ui'
+import { useState } from 'react'
+import { Segmented, SectionLabel } from '../components/ui'
+import SectionTabs from '../components/SectionTabs'
 import '../styles/signals.css'
 
 /* Signals (25 Oct 2026, roadmap 3 and 15; docs/clarify-ux-by-roadmap.md M6). Clarify's Signals page is a waitlist with 1 card per kind
@@ -16,9 +18,11 @@ import '../styles/signals.css'
    (docs/signal-provider-comparison.md): job openings, including DevOps roles, and leadership hires per company, by webhook. Crunchbase
    adds funding, acquisitions and new leaders; G2 adds buyers researching the category. Connecting 1 turns the feed live: its signals join the cards, with the source and when it
    last checked. Demo: the connection and its signals are simulated, like every connector here; which provider to buy is still open. */
+// Which source feeds each kind (LIVE below). An empty kind names it.
+const KIND_SOURCE = { leaders: ['Crunchbase', 'PredictLeads'], hiring: ['PredictLeads'], funding: ['Crunchbase'], company: ['Crunchbase'], intent: ['G2'] }
 const KINDS = [
   { id: 'leaders', title: 'New leaders', icon: 'personAdd', types: ['Leadership change'] },
-  { id: 'hiring', title: 'Hiring and headcount', icon: 'people', types: ['Hiring', 'Headcount'] },
+  { id: 'hiring', title: 'Hiring and headcount', short: 'Hiring', icon: 'people', types: ['Hiring', 'Headcount'] },
   { id: 'funding', title: 'Funding', icon: 'wallet', types: ['Funding'] },
   { id: 'company', title: 'Company news', icon: 'news', types: ['Earnings', 'Acquisition'] },
   { id: 'intent', title: 'Buyer intent', icon: 'search', types: ['Intent'] },
@@ -53,7 +57,8 @@ function reviveTo(sig) {
 const lowerFirst = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : ''
 
 export function Signals() {
-  const { state, go, send, dispatch, notify, openConnect } = useStore()
+  const { state, go, send, dispatch, notify } = useStore()
+  const [kind, setKind] = useState('all')
   const sources = NEEDS.signals.apps, live = sources.filter(a => state.conn?.[a]?.status === 'connected')
   const checked = live.map(a => state.conn[a].lastSyncAt || state.conn[a].connectedAt).filter(Boolean).sort().at(-1)
   const ask = (co, sig) => dispatch({ type: 'set', key: 'sideChat', value: send(`What should I send ${co} about this: ${sig.text}`) })
@@ -67,35 +72,47 @@ export function Signals() {
       status: 'pending', source: { title: `Signal: ${sig.type}` } } })
     notify(`Revive email to ${p.Name} waits for your approval. Nothing was sent.`, { label: 'Review', onClick: openApprovals })
   }
-  const newest = [...SIGNALS.map(x => ({ ...x, source: 'Sample' })), ...liveOf(live)].sort((a, b) => String(b.detectedAt).localeCompare(String(a.detectedAt)))
+  const newest = [...SIGNALS.map(x => ({ ...x, source: 'Sample data' })), ...liveOf(live)].sort((a, b) => String(b.detectedAt).localeCompare(String(a.detectedAt)))
+  // An empty kind says what would fill it (checklist: give feedback, say what happens next), and names the source that feeds it.
+  const emptyLine = k => { const srcs = KIND_SOURCE[k.id]; return srcs.some(a => live.includes(a)) ? 'Nothing new at your companies yet.' : `Connect ${srcs.join(' or ')} to see these.` }
+  const groups = KINDS.map(k => ({ k, list: newest.filter(s => k.types.includes(s.type)) }))
+  const shown = kind === 'all' ? groups.filter(g => g.list.length) : groups.filter(g => g.k.id === kind)
+  const empty = kind === 'all' ? groups.filter(g => !g.list.length) : []
+  const row = s => { const co = accountById(s.whatId)?.Name || 'Company', d = drafted(s.id), to = reviveTo(s); return (
+    <li key={s.id} className="signals-row">
+      <div className="signals-main">
+        <span className="signals-line"><button className="link-button signals-co" onClick={() => go('/accounts/' + s.whatId)}>{co}</button><span className="signals-meta">{signalWhen(s)} · {s.source}</span></span>
+        <p className="signals-text">{s.text}</p>
+        {s.nextStep && <p className="signals-next"><Icon name="right" />{s.nextStep}</p>}
+      </div>
+      <div className="signals-actions">
+        {d ? <span className={'chip events-state ' + d.status}>{d.status === 'pending' ? 'Email waiting' : d.status === 'sent' ? 'Email sent' : 'Email rejected'}</span>
+          : <button className="btn sm" disabled={!to} title={to ? `Draft an email to ${to.Name}` : 'No one at this company has an email on file'} onClick={() => revive(co, s)}><Icon name="mail" />Draft email</button>}
+        <button className="btn sm ghost" aria-label={`Ask about ${co}: ${s.text}`} title="Ask Raya about this" onClick={() => ask(co, s)}><Icon name="chat" />Ask</button>
+      </div>
+    </li>) }
   return (
     <>
-      <PageHead hero title="Signals" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample signals stay marked.` : 'Job changes, hiring and funding at your accounts. Sample signals until a source is connected.'} />
-      <section className="crm-body signals-sources" aria-label="Signal sources">
-        {sources.map(a => { const app = APPS.find(x => x.name === a), on = live.includes(a); return (
-          <div key={a} className="signals-source">
-            <Logo name={a} size={24} /><span className="grow min-width-0"><span className="signals-source-name"><b>{a}</b>{a === 'PredictLeads' && !on && <span className="chip events-state sent">Recommended</span>}</span><small>{app?.line}</small></span>
-            {on ? <span className="chip events-state sent">Connected</span> : <button className="btn sm" onClick={() => openConnect({ need: 'signals', app: a, reason: app?.desc })}>Connect</button>}
-          </div>) })}
-      </section>
-      <div className="crm-body signals-grid">
-        {KINDS.map(k => ({ k, list: newest.filter(s => k.types.includes(s.type)) })).sort((x, y) => !x.list.length - !y.list.length).map(({ k, list }) => (
-          <section key={k.id} className={'signals-card' + (list.length ? '' : ' signals-card-empty')} aria-label={k.title}>
-            <h2 className="signals-head"><span className={'signals-icon ' + k.id}><Icon name={k.icon} /></span>{k.title}<span className="signals-count">{list.length}</span></h2>
-            {!list.length ? <p className="signals-empty">None yet.</p> : <ul className="signals-list">{list.map(s => { const co = accountById(s.whatId)?.Name || 'Account', d = drafted(s.id), to = reviveTo(s); return (
-              <li key={s.id} className="signals-row">
-                <div className="grow min-width-0">
-                  <button className="link-button signals-co" onClick={() => go('/accounts/' + s.whatId)}>{co}</button>
-                  <p className="signals-text">{s.text}</p>
-                  <p className="signals-meta">{signalWhen(s)} · {s.source}{s.nextStep ? ` · Next: ${s.nextStep}` : ''}</p>
-                </div>
-                <div className="signals-actions">
-                  {d ? <span className={'chip events-state ' + d.status}>{d.status === 'pending' ? 'Revive waiting' : d.status === 'sent' ? 'Revive sent' : 'Revive rejected'}</span>
-                    : <button className="btn sm" disabled={!to} title={to ? `To ${to.Name}` : 'No email on file at this account'} onClick={() => revive(co, s)}><Icon name="mail" />Draft revive</button>}
-                  <button className="btn sm ghost" onClick={() => ask(co, s)}><Icon name="chat" />Ask Raya</button>
-                </div>
-              </li>) })}</ul>}
+      <PageHead hero title="Automations" desc={live.length ? `Live from ${live.join(' and ')}${checked ? `, last checked ${signalWhen({ detectedAt: checked })}` : ''}. Sample data stays marked.` : 'Job changes, hiring and funding at your companies. Sample data until a source is connected.'} />
+      <SectionTabs at="signals" />
+      {/* 9 Nov 2026 redesign, after the Meetings tab: 1 filter bar (Segmented), groups under SectionLabel, 1 bordered list per group,
+          and the sources as rows in the same list. Was: 2 columns of tinted cards with uneven heights and a squeezed sources grid. */}
+      <div className="signals-bar">
+        <Segmented label="Which signals" value={kind} onChange={setKind}
+          opts={[{ id: 'all', label: 'All', count: newest.length }, ...groups.map(g => ({ id: g.k.id, label: g.k.short || g.k.title, count: g.list.length || null }))]} />
+      </div>
+      <div className="signals-scroll">
+        {shown.map(({ k, list }) => (
+          <section key={k.id} className="signals-group" aria-label={k.title}>
+            <SectionLabel icon={k.icon} title={k.title} count={list.length || null} />
+            {list.length ? <ul className="signals-list">{list.map(row)}</ul> : <p className="signals-empty">{emptyLine(k)}</p>}
           </section>))}
+        {empty.length > 0 && <p className="signals-empty signals-empty-all">{empty.map(g => <span key={g.k.id}><b>{g.k.title}:</b> {emptyLine(g.k)}</span>)}</p>}
+        {/* Sources live in Connectors (10 Nov 2026, Mothi: "add signal sources to connectors"): 1 place to connect any app. */}
+        <section className="signals-group" aria-label="Signal sources">
+          <SectionLabel icon="signal" title="Sources" count={`${live.length} of ${sources.length} connected`} action={<button className="btn sm" onClick={() => go('/connectors?cat=signals')}>{live.length ? 'Manage sources' : 'Connect a source'}</button>} />
+          <p className="signals-empty">{live.length ? `Live from ${live.join(' and ')}.` : `${sources.join(', ')}. Connect 1 and its signals join this page.`}</p>
+        </section>
       </div>
     </>
   )
