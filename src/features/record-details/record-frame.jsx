@@ -1,3 +1,4 @@
+import { StagePath } from '@/components/patterns/stage-path'
 import { useEffect, useRef, useState } from 'react'
 import { locationWith } from '@/app/router/surfaces'
 import { Icon } from '@/components/icons'
@@ -60,7 +61,8 @@ function detailModel(state, local, object, row) {
         { label: 'Open pipeline', value: pipeline, numeric: true, note: open.length ? `${open.length} open ${open.length === 1 ? 'deal' : 'deals'}` : null },
         { label: 'People', value: liveRecords(state, local, 'person').filter(person => person.AccountId === row.Id).length, numeric: true },
         { label: 'Last touch', value: lastTouch(object, row) },
-        { field: 'raya.health' }, { field: 'raya.tier' }, { field: 'raya.fitScore' },
+        // Tier is the chip beside the name, so it is not repeated here (user, 8 Dec 2026). It stays editable in Details.
+        { field: 'raya.health' }, { field: 'raya.fitScore' },
       ],
     }
   }
@@ -142,6 +144,19 @@ function Pager({ label, items, index, toPath, go }) {
   </div>
 }
 
+/* Lead status as a path (user, 8 Dec 2026), the same StagePath as deals: New, Contacted, Qualified, Converted. Converted is reached
+   by converting (it makes the deal), so that step runs Convert to deal. Unqualified sits off the path, shown on the right. */
+const LEAD_PATH = ['New', 'Contacted', 'Qualified', 'Converted']
+function LeadPath({ row, editField, onConvert }) {
+  const field = fieldOf('lead', 'Status')
+  const value = getPath(row, 'Status') || 'New'
+  const off = value === 'Unqualified'
+  const move = step => step === 'Converted' ? onConvert?.() : editField(field, step)
+  return <StagePath steps={LEAD_PATH} current={value} label="Lead status"
+    outcome={off ? { label: 'Unqualified', tone: 'lost' } : value === 'Converted' ? { label: 'Converted to a deal', tone: 'won' } : null}
+    onMove={editField && field && value !== 'Converted' ? move : undefined} />
+}
+
 export function RecordFrameHeader({ object, row, title, meta, state, local, pending, go, listPath, toPath, openRecord,
   editField, onReview, onRename, onCompose, onConvert, onOpenDeal, onTrash }) {
   const [renaming, setRenaming] = useState(false)
@@ -179,6 +194,7 @@ export function RecordFrameHeader({ object, row, title, meta, state, local, pend
         status={model.status ? { label: model.status, tone: statusTones[model.status] } : undefined}
         primary={primary} actions={review} more={more} moreLabel={`More ${meta.one.toLowerCase()} actions`} />
     </div>
+    {object === 'lead' && <LeadPath row={row} editField={editField} onConvert={onConvert} />}
     <RecordKeyStrip model={model} object={object} row={row} editField={editField} pending={pending} onReview={onReview} renderCompany={companyLink} />
   </TooltipProvider>
 }

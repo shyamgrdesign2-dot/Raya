@@ -338,60 +338,8 @@
   [data-slot="sheet-content"][data-deal-overlay][data-side="right"] { inline-size: 100%; }
 }
 
+[data-deal-record-pilot] [data-stage-path] { padding-inline: var(--space-page-x); background: var(--card); }
 /* Deal page, minimal pass (user, 8 Dec 2026). Stage path under the title, then 4 quiet facts without boxes, then Raya's read as 1 AI card. */
-[data-deal-part="stage-path"] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-inline-lg);
-  padding: var(--space-stack-xs) var(--space-page-x) 0;
-  background: var(--card);
-}
-[data-deal-part="stage-path"] ol {
-  display: grid;
-  flex: 1;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: var(--space-inline-2xs, var(--space-inline-xs));
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-[data-deal-part="stage-path"] li > :is(button, span) {
-  display: grid;
-  gap: var(--space-stack-xs);
-  inline-size: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted-foreground);
-  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
-  text-align: start;
-}
-[data-deal-part="stage-path"] li > button { cursor: pointer; }
-[data-deal-part="step-bar"] {
-  block-size: var(--space-stack-xs);
-  border-radius: var(--raya-radius-full);
-  background: var(--muted);
-  transition: background var(--motion-fast, 120ms) ease;
-}
-[data-deal-part="step-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-[data-deal-part="stage-path"] [data-step="done"] [data-deal-part="step-bar"] { background: color-mix(in oklab, var(--primary) 55%, transparent); }
-[data-deal-part="stage-path"] [data-step="current"] [data-deal-part="step-bar"] { background: var(--primary); }
-[data-deal-part="stage-path"] [data-step="current"] > * { color: var(--heading); font-weight: 600; }
-[data-deal-part="stage-path"] li > button:hover [data-deal-part="step-bar"] { background: color-mix(in oklab, var(--primary) 35%, var(--muted)); }
-[data-deal-part="stage-path"] li > button:hover { color: var(--foreground); }
-[data-deal-part="stage-path"] li > button:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--ring-offset); border-radius: var(--raya-radius-sm); }
-[data-deal-part="stage-meta"] {
-  display: grid;
-  flex: none;
-  justify-items: end;
-  color: var(--muted-foreground);
-  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
-}
-[data-deal-part="stage-meta"] strong { color: var(--heading); font-weight: 600; }
-[data-deal-part="stage-meta"] [data-late] { color: var(--warning-soft-foreground); }
-[data-deal-part="stage-meta"] [data-outcome="won"] { color: var(--success, var(--primary)); }
 [data-deal-part="key-strip"] { border-block-start: 0; }
 [data-deal-part="key-cell"]:not(:last-child) { border-inline-end: 0; }
 [data-deal-part="key-cell"] { padding-inline: 0 var(--space-inline-md); }
@@ -456,10 +404,4 @@
   border-block-start: var(--stroke-hairline) solid var(--border);
   color: var(--muted-foreground);
   font-size: var(--type-meta-size);
-}
-@media (width < 768px) {
-  [data-deal-part="stage-path"] { flex-direction: column; align-items: stretch; gap: var(--space-stack-xs); }
-  [data-deal-part="stage-meta"] { justify-items: start; }
-  [data-deal-part="step-label"] { display: none; }
-  [data-deal-part="stage-path"] [data-step="current"] [data-deal-part="step-label"] { display: block; }
 }

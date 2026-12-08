@@ -500,12 +500,31 @@
   margin-block-end: var(--space-stack-sm);
 }
 
+/* Raya's card on person and lead pages matches the deal page (user, 8 Dec 2026): AI tint, AI edge, spark and gradient title. */
 [data-record-detail] [data-detail-recommendation] > .reasoning {
-  padding: var(--space-card);
-  border: var(--stroke-1) solid var(--border);
-  border-radius: var(--raya-radius-xl);
-  background: radial-gradient(ellipse 60% 50% at 12% 0%, color-mix(in oklab, var(--ai-solid) 6%, var(--card)), var(--card));
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  border: var(--stroke-hairline) solid color-mix(in oklab, var(--ai-fg) 22%, var(--border));
+  border-radius: var(--raya-radius-lg);
+  background: var(--ai-bg-subtle);
 }
+[data-record-detail] [data-detail-recommendation] > .reasoning > .row:first-child > svg { color: var(--ai-fg); }
+[data-record-detail] [data-detail-recommendation] > .reasoning > .row:first-child > b {
+  background: var(--ai-gradient-text, var(--ai-gradient));
+  background-clip: text;
+  color: transparent;
+}
+[data-record-detail] [data-detail-recommendation] [data-reasoning-next] {
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--card);
+}
+
+/* Quiet key facts (user, 8 Dec 2026): the same as the deal page. No boxes between facts, no rule above; 1 hairline under the strip. */
+[data-detail-strip] { border-block-start: 0; }
+[data-detail-key] + [data-detail-key] { border-inline-start: 0; }
+[data-detail-key]:nth-child(n+3) { border-block-start: 0; }
+[data-record-detail] [data-stage-path] { padding-inline: var(--space-page-x); background: var(--card); }
 
 [data-custom-record-links] {
   padding-inline: var(--space-inline-md);

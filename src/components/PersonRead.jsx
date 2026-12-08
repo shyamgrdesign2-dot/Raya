@@ -21,15 +21,17 @@ export function PersonRead({ p, object, modern, readOnly }) {
   const r = object === 'lead' ? { ...insight, facts: insight.facts.map(fact => fact.src === 'Person record' ? { ...fact, src: 'Lead record' } : fact) } : insight
   const name = displayName(p), co = r.company?.Name || p.Company || ''
   const compose = () => go('/chat/' + send(`Draft an email to ${name}${co ? ` at ${co}` : ''}`))
+  // Modern record pages (user, 8 Dec 2026): no separate Summary list. Its rows repeated the header (title, company, source); every fact
+  // is still one click away under "How Raya got here" in the card below.
   return <>
-    <section className="record-page-sec" aria-labelledby="rp-sum">
+    {!modern && <section className="record-page-sec" aria-labelledby="rp-sum">
       <SectionLabel id="rp-sum" icon="spark" title="Summary" count={r.facts.length} />
       <ListCard label="Summary">
         {r.facts.map(f => <ListRow key={f.id} lead={<Icon name={ICON[f.id] || 'signal'} className="muted" />} title={<span className="list-card-title text">{f.text}</span>} sub={<>{f.src}{f.at ? ` · ${rel(f.at)}` : ''}</>} />)}
       </ListCard>
-    </section>
+    </section>}
     <section className="record-page-sec" aria-label="Raya recommends" data-detail-recommendation={modern ? '' : undefined}>
-      <Reasoning bare r={r} title="Raya recommends" pointsLabel="Points to address"
+      <Reasoning bare r={r} title="Raya recommends" pointsLabel="Points to address" lead={modern ? <Icon name="spark" /> : undefined}
         action={!readOnly && r.next.kind === 'email' && <button className="btn sm" onClick={compose}><Icon name="mail" />Compose email</button>} />
     </section>
   </>

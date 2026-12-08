@@ -1,0 +1,60 @@
+/* Stage path (stage-path.jsx). */
+[data-stage-path] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-lg);
+  padding-block-start: var(--space-stack-xs);
+}
+[data-stage-path] ol {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-inline-2xs, var(--space-inline-xs));
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-stage-path] li > :is(button, span) {
+  display: grid;
+  gap: var(--space-stack-xs);
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+  text-align: start;
+}
+[data-stage-path] li > button { cursor: pointer; }
+[data-stage-bar] {
+  block-size: var(--space-stack-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--muted);
+  transition: background var(--motion-fast, 120ms) ease;
+}
+[data-stage-label] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-stage-path] [data-step="done"] [data-stage-bar] { background: color-mix(in oklab, var(--primary) 55%, transparent); }
+[data-stage-path] [data-step="current"] [data-stage-bar] { background: var(--primary); }
+[data-stage-path] [data-step="current"] > * { color: var(--heading); font-weight: 600; }
+[data-stage-path] li > button:hover [data-stage-bar] { background: color-mix(in oklab, var(--primary) 35%, var(--muted)); }
+[data-stage-path] li > button:hover { color: var(--foreground); }
+[data-stage-path] li > button:focus-visible { border-radius: var(--raya-radius-sm); outline: var(--stroke-1) solid var(--ring); outline-offset: var(--ring-offset); }
+[data-stage-meta] {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+[data-stage-meta] strong { color: var(--heading); font-weight: 600; }
+[data-stage-meta] [data-late] { color: var(--warning-soft-foreground); }
+[data-stage-meta] [data-outcome="won"] { color: var(--success, var(--primary)); }
+[data-stage-meta] [data-outcome="lost"] { color: var(--muted-foreground); }
+@media (width < 768px) {
+  [data-stage-path] { flex-direction: column; align-items: stretch; gap: var(--space-stack-xs); }
+  [data-stage-meta] { justify-items: start; }
+  [data-stage-label] { display: none; }
+  [data-stage-path] [data-step="current"] [data-stage-label] { display: block; }
+}
