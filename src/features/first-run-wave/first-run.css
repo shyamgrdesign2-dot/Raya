@@ -597,7 +597,7 @@
   border-color: var(--border);
   background: var(--card);
 }
-.raya-setup-focus[data-embedded] li[data-state="next"]::after { inset-inline-start: calc(var(--space-inline-md) + var(--button-md) / 2); }
+.raya-setup-focus[data-embedded] .raya-setup-checklist > li[data-state="next"]:not(:last-child)::after { inset-inline-start: calc(var(--space-inline-md) + var(--button-md) / 2); }
 .raya-setup-focus[data-embedded] li[data-state="next"] .raya-setup-tile { border-color: var(--primary); color: var(--primary); }
 .raya-setup-focus[data-embedded] li h2 { margin: 0; font-size: var(--type-ui-size); font-weight: var(--type-ui-weight); line-height: var(--button-md); color: var(--heading); }
 .raya-setup-focus[data-embedded] li p { margin: 0; color: var(--muted-foreground); font-size: var(--type-meta-size); }
