@@ -100,14 +100,14 @@
   block-size: var(--button-sm);
   padding-inline: var(--space-inline-md) var(--space-inline-sm);
   border-radius: var(--raya-radius-md);
-  background: var(--tonal-success-bg);
-  color: var(--brand-fg);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  color: var(--heading, var(--foreground));
   font: var(--type-ui-weight) var(--type-small-size) / 1 var(--raya-font-sans);
   white-space: nowrap;
   transition: background 160ms ease;
 }
 [data-artifact-open] svg { transition: translate 160ms ease; }
-[data-artifact-card]:hover [data-artifact-open] { background: var(--brand-soft); }
+[data-artifact-card]:hover [data-artifact-open] { background: color-mix(in oklab, var(--foreground) 16%, transparent); }
 [data-artifact-card]:hover [data-artifact-open] svg { translate: var(--space-2xs) 0; }
 
 /* The preview stage: a sunken frame, and the artifact's page sitting in it like a sheet, cropped at the bottom edge. */
@@ -307,27 +307,48 @@
   background: var(--background);
 }
 
-/* Make something new (8 Dec 2026): 3 starting points above the list, like the live Apps page. */
-[data-app-starters] { display: grid; gap: var(--space-stack-sm); padding: var(--space-stack-sm) var(--space-page-x) var(--space-stack-lg); }
-[data-app-starters-heading] { margin: 0; color: var(--muted-foreground); font-size: var(--type-small-size); font-weight: 600; }
-[data-app-starters-row] { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-inline-md); }
-[data-app-starter] {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-inline-md);
+/* Tabs and toolbar pinned under the top bar while the list scrolls (user, 8 Dec 2026). */
+[data-apps-sticky] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-10);
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  gap: var(--space-stack-sm);
+  padding-block-end: var(--space-stack-sm);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--background);
+}
+[data-apps-sticky] > [data-artifact-header] { position: static; padding-block-start: var(--space-stack-sm); }
+[data-apps-sticky] > [data-collection-tabs], [data-apps-sticky] > [data-artifact-tools] { margin-inline: var(--space-page-x); }
+[data-apps-sticky] [data-artifact-tools] { margin-block-end: 0; }
+
+/* Card actions sit above the whole-card link; who can open it is a quiet tag at the bottom right. */
+[data-artifact-card-actions] { position: relative; z-index: var(--z-1); display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
+[data-artifact-access] {
+  padding: var(--space-stack-2xs, 0.125rem) var(--space-inline-sm);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  white-space: nowrap;
+}
+
+/* Templates tab. */
+[data-app-template] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-stack-sm) var(--space-inline-md);
   padding: var(--space-stack-md) var(--space-inline-md);
   border: var(--stroke-hairline) solid var(--border);
   border-radius: var(--raya-radius-lg);
   background: var(--card);
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
 }
-[data-app-starter]:hover { border-color: color-mix(in oklab, var(--ai-fg) 35%, var(--border)); background: var(--ai-bg-subtle); }
-[data-app-starter]:focus-visible { outline: var(--stroke-focus, 2px) solid var(--ring); outline-offset: var(--stroke-hairline); }
-[data-app-starter-icon] {
+[data-app-template] > [data-slot="button"] { grid-column: 2; justify-self: start; }
+[data-app-template-icon] {
   display: inline-grid;
-  flex: none;
   place-items: center;
   inline-size: var(--button-md, 2.25rem);
   block-size: var(--button-md, 2.25rem);
@@ -335,7 +356,6 @@
   background: var(--ai-bg-subtle);
   color: var(--ai-fg);
 }
-[data-app-starter-copy] { display: grid; min-inline-size: 0; }
-[data-app-starter-copy] strong { color: var(--heading); font-weight: 600; }
-[data-app-starter-copy] span { color: var(--foreground); font-size: var(--type-small-size); }
-[data-app-starter-copy] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-app-template-copy] { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
+[data-app-template-copy] h2 { margin: 0; color: var(--heading); font-size: var(--type-body-size); font-weight: 600; }
+[data-app-template-copy] p { margin: 0; color: var(--muted-foreground); font-size: var(--type-small-size); }

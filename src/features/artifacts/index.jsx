@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Icon } from '@/components/icons'
 import { CardShell, HeadingFacts } from '@/components/patterns/card-shell'
 import { FilterBar } from '@/components/patterns/filter-bar'
@@ -8,16 +8,18 @@ import { SectionToolbar, SegmentMenu, SegmentedControl } from '@/components/patt
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { TabsContent } from '@/components/ui/tabs'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { accessLabel, typeOf } from '@/artifacts'
 import { userName } from '@/admin'
 import { rel } from '@/time'
 import { CollectionEmpty, CollectionTabs, CollectionTabSet } from '@/features/collections/collection-controls'
 import { ArtifactPreview, artifactFacts, artifactStatus, artifactTone } from './artifact-poster'
 
-const tabsOf = (total, owned, shared) => [
+const tabsOf = (total, owned, shared, templates) => [
   { id: 'all', text: 'All', icon: 'customObject', count: total },
   { id: 'mine', text: 'Created by me', icon: 'user', count: owned },
   { id: 'shared', text: 'Shared with me', icon: 'people', count: shared },
+  { id: 'templates', text: 'Templates', icon: 'apps', count: templates },
 ]
 const layouts = [
   { value: 'grid', label: 'Grid' },
@@ -53,21 +55,55 @@ function NewArtifact({ items }) {
    Agents cards so the sections read as 1 family: a tile, the title with who can open it as a status tag, the kind and owner, a faint
    wash in the card's own tone, then the artifact itself small (its KPI tiles and first chart), then a footer with the time and Open.
    The whole card is the link (the title's ::after covers it); Open is the visible affordance, not a second tab stop. */
-function ArtifactCard({ artifact, state }) {
+/* Card actions (user, 8 Dec 2026): Open is a real button at the right of the heading (an arrow), with ⋯ beside it for Open, Download,
+   Copy link and Delete, so an app can be worked on from the list. Who can open it moves to the footer, bottom right. */
+function CardMenu({ artifact, actionsOf }) {
+  const actions = actionsOf ? actionsOf(artifact) : []
+  return <span data-artifact-card-actions="">
+    {actions.length > 0 && <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button type="button" size="icon-sm" variant="ghost" aria-label={`More for ${artifact.title}`}><Icon name="more" size="sm" variant="bold" /></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {actions.map(action => <Fragment key={action.id}>
+          {action.separate && <DropdownMenuSeparator />}
+          <DropdownMenuItem onSelect={action.onSelect} variant={action.theme === 'error' ? 'destructive' : undefined}><Icon name={action.icon} size="sm" />{action.label}</DropdownMenuItem>
+        </Fragment>)}
+      </DropdownMenuContent>
+    </DropdownMenu>}
+    <Tooltip><TooltipTrigger asChild><Button asChild size="icon-sm" variant="tonal" theme="neutral">
+      <a href={artifactHref(artifact)} aria-label={`Open ${artifact.title}`} data-artifact-open-icon=""><Icon name="right" size="sm" /></a>
+    </Button></TooltipTrigger><TooltipContent>Open</TooltipContent></Tooltip>
+  </span>
+}
+
+function ArtifactCard({ artifact, state, actionsOf }) {
   const facts = artifactFacts(state, artifact).filter(fact => fact.key !== 'access')
+  const status = artifactStatus(artifact)
   return <article data-artifact-card="" data-tone={artifactTone(artifact)}>
-    <CardShell titleElement="h2" icon={typeOf(artifact).icon} status={artifactStatus(artifact)} facts={facts}
+    <CardShell titleElement="h2" icon={typeOf(artifact).icon} facts={facts}
       title={<a href={artifactHref(artifact)} data-artifact-card-link="">{artifact.title}</a>}
+      headerActions={<CardMenu artifact={artifact} actionsOf={actionsOf} />}
       footerMeta={<time dateTime={updatedAt(artifact) || undefined}>{updated(artifact)}</time>}
-      secondaryAction={<span data-artifact-open="" aria-hidden="true">Open<Icon name="right" size="sm" /></span>}>
+      secondaryAction={status ? <span data-artifact-access="">{status.label}</span> : null}>
       <ArtifactPreview artifact={artifact} />
     </CardShell>
   </article>
 }
 
-function ArtifactGrid({ artifacts, state }) {
+/* Templates (user, 8 Dec 2026): what Raya can build, as its own tab instead of being made for you on first visit. Using one asks Raya
+   in the side chat (or, for the scorecard, makes it at once at no AI cost); the result lands under Created by me. */
+function TemplateGrid({ templates }) {
+  return <div data-collection-grid="" data-app-templates="">
+    {templates.map(t => <article key={t.label} data-app-template="">
+      <span data-app-template-icon=""><Icon name={t.icon} size="md" variant="bulk" /></span>
+      <div data-app-template-copy=""><h2>{t.label}</h2><p>{t.sub}</p></div>
+      <Button type="button" size="sm" variant="tonal" theme="neutral" onClick={t.onClick}>Use template<Icon name="right" size="xs" /></Button>
+    </article>)}
+  </div>
+}
+
+function ArtifactGrid({ artifacts, state, actionsOf }) {
   return <div data-collection-grid="" data-artifact-grid="">
-    {artifacts.map(artifact => <ArtifactCard key={artifact.id} artifact={artifact} state={state} />)}
+    {artifacts.map(artifact => <ArtifactCard key={artifact.id} artifact={artifact} state={state} actionsOf={actionsOf} />)}
   </div>
 }
 
@@ -87,7 +123,7 @@ function ArtifactList({ artifacts, state }) {
   </ul>
 }
 
-export function ArtifactsCollection({ state, artifacts, items, starters = [] }) {
+export function ArtifactsCollection({ state, artifacts, items, templates = [], actionsOf }) {
   const [view, setView] = useState('all')
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
@@ -103,46 +139,44 @@ export function ArtifactsCollection({ state, artifacts, items, starters = [] }) 
     return (!type || label === type) && (!term || `${artifact.title} ${label}`.toLowerCase().includes(term))
   }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : updatedAt(b).localeCompare(updatedAt(a)) || a.title.localeCompare(b.title))
 
+  const shownTemplates = templates.filter(t => !term || `${t.label} ${t.sub}`.toLowerCase().includes(term))
   const empty = () => {
     if (term || type) return <CollectionEmpty title="No matching apps" detail="Try another search or type.">
       <Button type="button" variant="tonal" onClick={() => { setSearch(''); setType('') }}>Clear filters</Button>
     </CollectionEmpty>
     if (view === 'shared') return <CollectionEmpty title="Nothing shared with you yet" detail="Apps your teammates share with you will appear here." icon="people" />
-    return <CollectionEmpty title="No apps yet" detail="Ask Raya for a dashboard or a brief, or make a scorecard." icon="apps"><NewArtifact items={items} /></CollectionEmpty>
+    return <CollectionEmpty title="No apps yet" detail="Start from a template, or ask Raya for a dashboard, a report or a brief." icon="apps">
+      <NewArtifact items={items} />
+      {templates.length > 0 && <Button type="button" variant="tonal" theme="neutral" onClick={() => setView('templates')}>Browse templates</Button>}
+    </CollectionEmpty>
   }
 
   return <section data-collection="artifacts" aria-labelledby="artifacts-heading">
-    <div data-artifact-header="" data-page-masthead="">
-      <PageHeader title="Apps" titleId="artifacts-heading" icon="apps" variant="section" />
-      <NewArtifact items={items} />
-    </div>
-    {starters.length > 0 && <section data-app-starters="" aria-labelledby="app-starters-heading">
-      <h2 id="app-starters-heading" data-app-starters-heading="">Make something new</h2>
-      <div data-app-starters-row="">
-        {starters.map(s => <button key={s.kind} type="button" data-app-starter="" onClick={s.onClick}>
-          <span data-app-starter-icon=""><Icon name={s.icon} size="md" variant="bulk" /></span>
-          <span data-app-starter-copy=""><strong>{s.kind}</strong><span>{s.label}</span><small>{s.sub}</small></span>
-        </button>)}
-      </div>
-    </section>}
     <CollectionTabSet value={view} onValueChange={setView} activationMode="manual">
-      <CollectionTabs items={tabsOf(artifacts.length, mine.length, shared.length)} value={view} label="App sections" />
-      {['all', 'mine', 'shared'].map(id => <TabsContent key={id} value={id} data-collection-body="">
-        {id === view && <>
-          <div data-artifact-tools="">
-            <SectionToolbar search={{ label: 'Search apps', value: search, onChange: setSearch }}>
-              {types.length > 1 && <SegmentMenu label="Type" value={type || 'all'} onChange={value => setType(value === 'all' ? '' : value)}
-                options={[{ value: 'all', label: 'All types' }, ...types.map(label => ({ value: label, label }))]} />}
-              <SegmentMenu label="Sort" value={sort} onChange={setSort} options={sorts.map(option => ({ ...option, icon: 'sort' }))} />
-              <SegmentedControl label="Layout" value={layout} onChange={setLayout} options={layouts} />
-            </SectionToolbar>
-            {(type || sort !== 'updated') && <FilterBar label="Active filters and sorting" onClearAll={() => { setType(''); setSort('updated') }}>
-              {type && <RecordChip tone="info" label={`Type: ${type}`} onRemove={() => setType('')} />}
-              {sort !== 'updated' && <RecordChip label="Name A to Z" icon={<Icon name="sortUp" size="xs" />} onRemove={() => setSort('updated')} />}
-            </FilterBar>}
-          </div>
-          {rows.length ? (layout === 'grid' ? <ArtifactGrid artifacts={rows} state={state} /> : <ArtifactList artifacts={rows} state={state} />) : empty()}
-        </>}
+      {/* Tabs and toolbar stay pinned under the top bar while the list scrolls (user, 8 Dec 2026). */}
+      <div data-apps-sticky="">
+        <div data-artifact-header="" data-page-masthead="">
+          <PageHeader title="Apps" titleId="artifacts-heading" icon="apps" variant="section" />
+          <NewArtifact items={items} />
+        </div>
+        <CollectionTabs items={tabsOf(artifacts.length, mine.length, shared.length, templates.length)} value={view} label="App sections" />
+        <div data-artifact-tools="">
+          <SectionToolbar search={{ label: view === 'templates' ? 'Search templates' : 'Search apps', value: search, onChange: setSearch }}>
+            {view !== 'templates' && types.length > 1 && <SegmentMenu label="Type" value={type || 'all'} onChange={value => setType(value === 'all' ? '' : value)}
+              options={[{ value: 'all', label: 'All types' }, ...types.map(label => ({ value: label, label }))]} />}
+            {view !== 'templates' && <SegmentMenu label="Sort" value={sort} onChange={setSort} options={sorts.map(option => ({ ...option, icon: 'sort' }))} />}
+            {view !== 'templates' && <SegmentedControl label="Layout" value={layout} onChange={setLayout} options={layouts} />}
+          </SectionToolbar>
+          {view !== 'templates' && (type || sort !== 'updated') && <FilterBar label="Active filters and sorting" onClearAll={() => { setType(''); setSort('updated') }}>
+            {type && <RecordChip tone="info" label={`Type: ${type}`} onRemove={() => setType('')} />}
+            {sort !== 'updated' && <RecordChip label="Name A to Z" icon={<Icon name="sortUp" size="xs" />} onRemove={() => setSort('updated')} />}
+          </FilterBar>}
+        </div>
+      </div>
+      {['all', 'mine', 'shared', 'templates'].map(id => <TabsContent key={id} value={id} data-collection-body="">
+        {id === view && (id === 'templates'
+          ? (shownTemplates.length ? <TemplateGrid templates={shownTemplates} /> : <CollectionEmpty title="No matching templates" detail="Try another search." />)
+          : rows.length ? (layout === 'grid' ? <ArtifactGrid artifacts={rows} state={state} actionsOf={actionsOf} /> : <ArtifactList artifacts={rows} state={state} />) : empty())}
       </TabsContent>)}
     </CollectionTabSet>
   </section>

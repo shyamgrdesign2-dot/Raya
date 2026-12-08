@@ -41,7 +41,8 @@ function ArtifactList({ modern }) {
   // stays deleted. 10 Nov 2026, later: it used to run only on an empty page, so 1 artifact of your own hid all 11. The tests switch this off
   // (raya_no_starters, set by tests/lib.mjs fresh) so each one starts from an empty page.
   useEffect(() => {
-    if (state.artifactStarters) return
+    // Apps (8 Dec 2026): templates are their own tab, so the new page no longer makes 11 apps in your name on first visit.
+    if (modern || state.artifactStarters) return
     let off = false; try { off = !!localStorage.getItem('raya_no_starters') } catch {}
     if (off) return
     const made = starterArtifacts(state, newId)
@@ -62,13 +63,25 @@ function ArtifactList({ modern }) {
   const item = ([, r]) => ({ label: r.title(state, { accountId: null }).replace(': Company', ''), sub: `Ask Raya: "${r.ask}"`, icon: r.icon, onClick: () => ask(r.ask) })
   const recipes = Object.entries(RECIPES)
   const items = [...recipes.map(item), '-', { label: 'Pipeline scorecard', sub: '6 numbers, fixed when it is made', icon: 'metrics', onClick: create }]
-  // Make something new (8 Dec 2026, the live build's Apps page): 3 starting points. Scorecard is made at once and costs nothing.
-  const starters = [
-    { kind: 'Dashboard', ...item(['pipeline', RECIPES.pipeline]) },
-    { kind: 'Scorecard', label: 'Pipeline scorecard', sub: '6 numbers, made now, no AI cost', icon: 'metrics', onClick: create },
-    { kind: 'Brief', ...item(['risks', RECIPES.risks]) },
+  // Templates tab: every recipe (asks Raya) plus the scorecard (made at once, no AI cost).
+  const templates = [
+    ...recipes.filter(([k]) => k !== 'account').map(([k, r]) => ({ ...item([k, r]), sub: `${r.type}. Ask Raya: "${r.ask}"` })),
+    { label: 'Pipeline scorecard', sub: 'Scorecard. 6 numbers, made now, no AI cost', icon: 'metrics', onClick: create },
   ]
-  if (modern) return <ArtifactsCollection state={state} artifacts={all} items={items} starters={starters} />
+  // The same actions as the open app, from the card's menu: open, download (pages), copy link, delete (yours).
+  const removeApp = a => { const id = a.id, kept = a; save(p => { const n = { ...p }; delete n[id]; return n }); notify('App deleted.', { label: 'Undo', onClick: () => { const rest = { ...kept }; delete rest.id; save(p => ({ ...p, [id]: rest })); notify('App is back.') } }) }
+  const copyApp = a => { navigator.clipboard?.writeText(window.location.origin + window.location.pathname + '#/artifacts/' + a.id); notify('Link copied.') }
+  const downloadApp = a => { const url = URL.createObjectURL(new Blob([pageDoc(a)], { type: 'text/html' })), link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w]+/g, '-').toLowerCase() + '.html'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); notify('Downloaded. The file is a copy: anyone you send it to can read it.') }
+  const actionsOf = a => {
+    const acc = accessOf(state, a), mine = acc.ok && acc.role === 'owner', canEdit = acc.ok && (mine || acc.role === 'editor')
+    return [
+      { id: 'open', label: 'Open', icon: 'right', onSelect: () => go('/artifacts/' + a.id) },
+      ...(a.kind === 'page' && a.html && canEdit ? [{ id: 'download', label: 'Download as a page', icon: 'download', onSelect: () => downloadApp(a) }] : []),
+      { id: 'copy', label: 'Copy link', icon: 'link', onSelect: () => copyApp(a) },
+      ...(mine ? [{ id: 'delete', label: 'Delete', icon: 'trash', theme: 'error', separate: true, onSelect: () => removeApp(a) }] : []),
+    ]
+  }
+  if (modern) return <ArtifactsCollection state={state} artifacts={all} items={items} templates={templates} actionsOf={actionsOf} />
   const add = <Menu align="right" width={320} items={items} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New app<Icon name="chev" /></button>} />
   return (
     <>

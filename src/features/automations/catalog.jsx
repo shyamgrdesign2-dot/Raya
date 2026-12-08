@@ -178,7 +178,7 @@ export function AutomationTable({ rows, statuses, statusId, triggerId, setStatus
                 <div>
                   {!compact && (action === 'Resume'
                     ? <Button variant="tonal" theme="neutral" size="sm" type="button" onClick={() => onResume(automation)}><Icon name="play" size="sm" />Resume</Button>
-                    : <Button asChild variant="tonal" theme="neutral" size="sm"><SectionLink href={action ? actionPath : href} aria-label={`${action || 'Open'} ${automation.name}`}>{action || 'Open'}</SectionLink></Button>)}
+                    : <Button asChild variant="tonal" theme="neutral" size="sm"><SectionLink href={action ? actionPath : href} aria-label={`${action || 'Open'} ${automation.name}`}>{action || 'Open'}{!action && <Icon name="right" size="xs" />}</SectionLink></Button>)}
                   <AutomationMenu label={`${automation.name} options`} items={[
                     ...(compact && action ? [{ label: action, icon: action === 'Resume' ? 'play' : 'right', onSelect: () => action === 'Resume' ? onResume(automation) : onNavigate(actionPath) }] : []),
                     { label: 'Run history', icon: 'history', onSelect: () => onNavigate(href + '/runs') },

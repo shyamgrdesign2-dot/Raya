@@ -53,7 +53,7 @@ export function CardHeadActions({ label, href, onOpenFull, onPeek, onSelect, sel
     onOpenFull()
   }
   return <span data-board-card-actions="">
-    <Button asChild variant="tonal" size="xs"><a href={href} onClick={full} aria-label={`Open ${label}`} data-board-open="">Open</a></Button>
+    <Button asChild variant="tonal" theme="neutral" size="xs"><a href={href} onClick={full} aria-label={`Open ${label}`} data-board-open="">Open<Icon name="right" size="xs" /></a></Button>
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild><Button ref={menuRef} type="button" size="icon-xs" variant="ghost" aria-label={`More for ${label}`}
         onClick={event => event.stopPropagation()}>
