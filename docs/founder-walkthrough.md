@@ -149,7 +149,7 @@ Enforced, not hoped for:
 
 Keep 1 browser tab, dark mode, desktop size. Practise the clicks twice.
 
-1. **Foundations, Start here** (3 min). Walk the 8 chapters: problem, who, what, agents, trust, principles, compare, where it stands.
+1. **Foundations, Start here** (3 min). Walk the 6 chapters: product understanding in one minute, why NN/g, the 7 principles, competitors, vision, where it stands.
    The read-aloud script is in docs/start-here-script.md.
 2. **#/signin** (30 s). One card, the Raya character, Start free or Sign in. Use **New user** under the card.
 3. **Welcome dialog** (1 min).

@@ -1,134 +1,142 @@
-# Start here: the 8-minute talk script
+# Start here: the talk script (about 9 minutes)
+
+He asked to hear three things: **the design principles you picked, your product understanding, and the vision.**
+This script covers exactly those, in that spirit. Product understanding is kept to one minute, because it is his product.
 
 Open `localhost:5175/#/ds/foundations`. It opens on **Start here**. Dark mode, full screen.
 Read the lines in quotes out loud. The lines in [brackets] tell you what to do on screen.
-Everything here comes from the Raya PRD (7 Dec 2026). Nothing is made up.
+Sources: the Raya PRD (7 Dec 2026), raya.works, the prototype, and vendor websites for competitors (checked 8 Dec 2026).
 
 ---
 
-## 0. Open (30 s)
+## 0. Open (20 s)
 
 [Stay on the top banner.]
 
-"Raya is the CRM where agents do the work, with a human in the loop on every change.
-It is one system of record for revenue teams. It fills itself from email, calendar, notetakers, LinkedIn and events.
-A team of named AI agents drafts the follow-ups, bookings and renewals.
-Anything that changes a record or leaves Raya waits for a person, and every value links back to the words it came from."
-
-[Point at the 4 numbers.]
-
-"One approval gate. Eleven agents. Eight product areas. And zero ways to take the human out of the loop. That last one matters most."
+"You asked for three things: the principles I picked, my product understanding, and the vision. I'll keep the product part to a minute, since you know it best. Most of the time goes to the principles: why I chose them and how they shape Raya. Then where Raya stands against others, and where it goes."
 
 ---
 
-## 1. The problem (1 min)
+## 1. Product understanding, in one minute (1 min)
 
-[Click "1. The problem".]
+[Scroll to chapter 1. Point at each row; do not open them unless he asks.]
 
-"Five things break for sales teams today.
-Reps don't type into the CRM, so it's stale the day after a call or an event.
-The same fact gets typed in three places, and nobody knows who changed a deal stage.
-Deals slip between meetings because follow-ups never get written.
-Leaders won't let AI touch the CRM or email a buyer unless they can see what it did and undo it.
-And simple pipeline questions take days, because someone has to wait for an analyst."
+"From the PRDs, this is what I took, in five lines. It is the base for every design decision after this.
 
-"So the real problem isn't missing AI. It's trust."
+- **The problem:** the CRM goes stale after every show and call, follow-ups slip, and leaders won't let software act unless they can see and undo it.
+- **Who it's for:** mid-market and enterprise SaaS sales teams that sell at events. Sales leaders buy, RevOps runs it, security has to say yes, reps use it daily.
+- **What Raya does:** it is the CRM itself. It fills itself from email, calendar, cards and calls, and drafts the next step for a person to approve.
+- **The agent team:** eleven named agents, one job each. None can change a record or send without approval.
+- **The trust rules:** one approval gate, a source for every value, undo for everything, autonomy earned field by field.
 
----
+If one line is wrong, tell me now, because everything after this stands on it."
 
-
-## 3. What Raya does (1 min)
-
-[Click "3. What Raya does".]
-
-"One thing to be clear on: Raya is the CRM itself. It doesn't sit on top of Salesforce.
-You start with a read-only sync beside your old CRM, and then the team moves over."
-
-"There are eight areas. I'll name the four that matter most.
-Records is the CRM: companies, people and deals, with the history and source of every value.
-Capture fills it for you: email, calendar, notetakers, LinkedIn, even booth photos.
-Selling: rules spot the moment, like a renewal date or a buying signal, and an agent drafts the next step.
-Apps: ask for a report or a dashboard in one line, and every number links back to its records."
+[Pause. This invites correction early and shows you listened.]
 
 ---
 
-## 4. The agent team (45 s)
+## 2. Why Nielsen Norman Group (1 min)
 
-[Click "4. The agent team". Let them scan the list.]
+[Scroll to chapter 2.]
 
-"You hire agents the way you hire teammates. Each one has a name, one job and its own chat.
-The Chief of Staff is the one place to ask; it routes the work to the others.
-The Deal Manager flags deals going quiet. The Renewals Manager starts reaching out 120 days before a renewal.
-None of them can change a record without approval."
+"Before the principles: whose research they stand on. Nielsen Norman Group is a UX research firm started in 1998 by Jakob Nielsen and Don Norman. Norman wrote *The Design of Everyday Things*. Nielsen wrote the 10 usability heuristics, which are among the most used rules for judging any interface.
 
----
+I used them for three reasons:
+- design decisions point to research, not my taste;
+- product, design and engineering get one vocabulary for reviews;
+- you can check every claim yourself on nngroup.com.
 
-## 5. Trust rules (1 min)
+The heuristics are broad on purpose. So I picked the 7 that matter most when software acts for you, and turned each into a rule the build can check. Shortcuts, error recovery and help are covered too, as build rules. They're just not what makes Raya different."
 
-[Click "5. Trust rules".]
-
-"This is what makes AI safe enough to let in.
-One: there is one gate, and the database enforces it. Agents have no write permission at all.
-Two: every claim has a source. Quotes are checked against stored text, and lines without a source are cut.
-Three: rules decide and AI writes, so the same deal always takes the same path.
-Four: autonomy is earned. A field can run on its own only after 10 decisions with 90% approved unedited.
-Five: first emails, LinkedIn messages, deletes and stage moves are never automatic.
-And every change can be undone, with a kill switch for admins."
+[Point at the list: the green rows are used, the grey rows are build rules.]
 
 ---
 
-## 6. Design principles (2 min)
+## 3. The design principles (about 4 min, roughly 30 s each)
 
-[Click "6. Design principles".]
+[Scroll to chapter 3.]
 
-"Our design principles come from Nielsen Norman Group's 10 usability heuristics, which is the standard reference in UX. We added one rule of our own, for AI."
+"One idea runs through all seven: **a human in the loop.** Agents do the work; a person sees it, approves it and can undo it. For each principle I'll say what it is, how Raya uses it, what it costs, and how it shapes the brand."
 
-[Scroll slowly. Say one line per card.]
+**01 One clear next step** (NN/g #8, #6)
+"Every extra element competes with the important one. So each screen has one solid green button: the step most people take next. The cost is that power actions sit one click away, in menus and ⌘K. For the brand, green always means 'your move', which keeps Raya calm and premium."
 
-"1. One clear next step. Every screen has one solid green button. NN/g calls this minimalist design: every extra element competes with the important one.
-2. Always show what's happening. Agents show their status, their steps and their price before they run. No fake spinners.
-3. Speak the seller's language. Deals, next steps, close dates. Money in lakhs and crores.
-4. Same thing, same way, everywhere. Every colour and spacing is a token, so all screens behave alike.
-5. You stay in control. Every dialog closes, setup can wait, and every change has undo.
-6. Stop mistakes before they happen. Risky actions always wait for a person.
-7. Trust you can check. This one is ours. If you can't check where an answer came from, you shouldn't have to trust it."
+**02 Always show what is happening** (NN/g #1, and NN/g response times)
+"People should always know what the system is doing. Agent runs take minutes, not seconds, so we show the steps and the result, and the price before the run starts. The cost is more states to design. For the brand, the Raya character is status you can see: idle, thinking, working."
 
-[If someone pushes back, open "Likely cross-questions" under that card and answer from it.]
+**03 Speak the seller's language** (NN/g #2)
+"Use the user's words. Deals, next step, close date, never 'entity' or 'sync job'. Rupees in lakhs and crores, because the first buyers are Indian. The cost is copy that has to be written and reviewed screen by screen. This is Raya's voice: short, first person, plain."
 
----
+**04 Same thing, same way** (NN/g #4)
+"Every colour, size and gap is a named token, and the build rejects one-off values. One prompt box on every page. The cost is that a one-off needs a new token first. For the brand, Raya looks like Raya on every screen."
 
-## 7. How we compare (30 s)
+**05 You stay in control: human in the loop** (NN/g #3)
+"Every dialog closes. Setup can wait. Every change has undo, and a person's edit always beats an agent's. The cost is that every write needs an undo path. This is the brand promise, in the site's own words: 'Agents do the work. You keep the keys.'"
 
-[Click "7. How we compare".]
+**06 Stop mistakes before they happen: a human approves** (NN/g #5)
+"Preventing a mistake beats a good error message. So there is one approval gate. First emails, LinkedIn messages, deletes and stage moves are never automatic. The cost is an extra step, which earned autonomy keeps small. For the brand, safety is part of the look: the same approval card everywhere, and the trust strip at first run."
 
-"Rox sits on top of Salesforce and has an Autopilot switch.
-Nevara writes into a CRM you keep, and assumes you have an AI team.
-Raya is the record itself, built for teams without an AI team, and the human is never taken out of the loop."
+**07 Trust you can check** (Raya's own)
+"NN/g covers usability in general. For agents I added one rule: if you cannot check it, you should not have to trust it. Every value and draft shows its source, and the audit shows who changed what and who approved it. The cost is that some drafts are shorter or held back. For the brand, it's evidence over magic: no sparkles, a careful colleague."
 
----
-
-## 8. Where it stands (45 s)
-
-[Click "8. Where it stands".]
-
-"To be honest about where we are: this is a working prototype of the whole product on a real design system.
-Connections and data are simulated today. Ten of 73 agent job templates run for real.
-We don't claim SOC 2 or ISO certification yet.
-Next up: learning from edits and rejections, the forecast as a range, and a Raya MCP.
-Pricing is credits, with the price shown before every run."
+[If he asks a cross-question, open "Likely cross-questions" under that principle. The answers are there.]
 
 ---
 
-## Close (15 s)
+## 4. Competitive landscape (1.5 min)
 
-[Scroll to the closing card.]
+[Scroll to chapter 4.]
 
-"Raya is the CRM that fills itself. Agents do the work, and a human stays in the loop on every change.
-Everything below this point is the design system that keeps that promise the same on every screen."
+"The PRD names three: Rox, Nevara and Grok Bot. A buyer will also look at three more groups:
+- AI-native CRMs: Attio, Day.ai, Lightfield;
+- the agent layers on Salesforce and HubSpot;
+- event-capture tools: Popl, Captello, Cvent.
 
-[Stop. Take questions.]
+Here is the honest picture:
+- **The white space:** event tools capture the lead and hand it to a CRM, and AI CRMs don't start at the event. Going from the business card to an approved follow-up in one tool looks open.
+- **Not unique on its own:** human in the loop. Day.ai, Lightfield, HubSpot and Salesforce all have review modes. What we can own is the strict version. Email never sends on its own, and every field has its own setting, source and undo.
+- **Where we're weaker:** Popl and Captello have deeper event hardware. Salesforce and HubSpot already hold the record, so 'replace the CRM' is a big ask. Day.ai's named agents overlap with ours."
 
 ---
 
-### If you run short on time
-Keep 0, 1, 3, 5 and the close. That's about 4 minutes.
+## 5. Vision (1 min)
+
+[Scroll to chapter 5. Read the big line first.]
+
+"A sales team where the CRM keeps itself true, agents do the busywork, and people only decide.
+
+- **Now:** capture, records and approvals, which is what the prototype shows.
+- **Next:** autonomy that's earned. A field runs on its own only after 10 decisions with 90% approved unedited. Plus the forecast as a range, and commitment chasing.
+- **Later:** Raya wherever the team works. Slack, Telegram, iMessage, apps from one request, and a Raya MCP.
+- **Always:** the human stays in the loop. There is no switch that removes approval."
+
+---
+
+## 6. Where it stands, and close (30 s)
+
+[Scroll to chapter 6, then to the closing card.]
+
+"To be clear about what's real:
+- this is a prototype of the whole product on a real design system;
+- connections are simulated and the data is sample data;
+- only some agent templates run for real;
+- we claim no certifications we don't have.
+
+Raya is the CRM that fills itself. Agents do the work, and a human stays in the loop on every change. Everything below this is the design system that makes that look and behave the same on every screen."
+
+[Stop. Ask: "Which of these do you want to go deeper on?"]
+
+---
+
+## The 4-minute cut
+
+If time is short, keep these:
+
+| Section | Time |
+|---|---|
+| 0. Open | 20 s |
+| 1. Product understanding | 40 s |
+| 2. Why NN/g | 30 s (who they are and why, one breath) |
+| 3. Principles | 1.5 min: 05 and 06 in full, the others one line each |
+| 4. Competitors | 30 s: white space and "not unique on its own" |
+| 5. Vision | 20 s: the big line and "Always" |

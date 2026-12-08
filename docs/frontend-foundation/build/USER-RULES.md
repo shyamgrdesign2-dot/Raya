@@ -733,3 +733,6 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **The boot screen ("Setting things up") is a plain page**, no background effects.
 - **Say "human in the loop".** Principles, trust copy and talk material use it: agents suggest, a person approves every change and send. No switch takes the human out of the loop.
 - **Explain Raya without "AI" first.** Lead with what it does (event leads and emails become records, follow-ups drafted for approval) and who it is for (mid-market and enterprise SaaS teams that sell at events), as raya.works does.
+
+- **Start here leads with what the founder asked for**: product understanding in one minute (5 rows, detail on demand), then why NN/g (who they are, why we use them), then each principle as What it is / How we use it / Trade-off / Shapes the brand, then competitors beyond the PRD's three (sourced, with weak spots), then vision (Now / Next / Later / Always). No on-screen lines that only make sense when spoken.
+- **Sign-in background is the green stipple**, softened across the whole page; `?bg=silk` shows the silk waves alternative.
