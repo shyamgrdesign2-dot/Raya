@@ -1283,6 +1283,29 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   .num-table td, .num-table th { padding-left: 8px; padding-right: 8px; }
 }
 </style>
+
+<style id="intro-style">
+/* Start here: the plain-language story told before the tokens (8 Dec 2026, user). */
+.intro-hero h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; max-width: 18ch; }
+.intro-hero .say { margin-top: 16px; font-size: 18px; color: var(--foreground); max-width: 60ch; }
+.intro-hero .say b { color: var(--primary); font-weight: 600; }
+.intro-kicker { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 12px; }
+.intro-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.intro-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--card); display: grid; gap: 6px; align-content: start; }
+.intro-card .num { font-size: 28px; font-weight: 700; color: var(--primary); font-family: var(--font-mono, monospace); }
+.intro-card .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.intro-card h4 { margin: 0; font-size: 15px; font-weight: 600; color: var(--foreground); }
+.intro-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted-foreground); }
+.intro-card .ask { font-size: 13.5px; color: var(--foreground); font-style: italic; }
+.intro-card.hl { border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); background: color-mix(in oklab, var(--primary) 8%, var(--card)); }
+.intro-lanes { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 900px) { .intro-lanes { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.intro-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 760px) { .intro-steps { grid-template-columns: 1fr; } }
+.intro-steps .intro-card .k { color: var(--primary); }
+.intro-close { margin-top: 8px; padding: 20px; border-radius: 12px; border: 1px dashed var(--border); font-size: 18px; color: var(--foreground); }
+.intro-close small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted-foreground); }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1319,6 +1342,52 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
   <main id="main" tabindex="-1">
     <div class="content" id="content">
       <div class="grid-overlay" aria-hidden="true" id="grid-overlay"></div>
+
+
+      <!-- ===================== START HERE ===================== -->
+      <section class="sec" id="intro" aria-labelledby="h-intro">
+        <div class="hero intro-hero">
+          <span class="intro-kicker"><span data-ico="star:bold:14"></span>Start here</span>
+          <h1 id="h-intro">Your CRM, kept true after every call.</h1>
+          <p class="say">Raya is an AI teammate for revenue teams. It reads your email and meetings, drafts the CRM updates, and <b>changes nothing until a person approves it.</b></p>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">1. The problem, in plain words</h3><p class="sub-note">Three things a sales leader says out loud.</p></div></div>
+          <div class="intro-grid"><div class="intro-card"><span class="num">7%</span><h4>Forecasts nobody trusts</h4><p>Only about 7 in 100 sales teams hit 90% forecast accuracy. Stale CRM records are a big reason.</p><span class="ask">“I can’t trust my number.”</span></div><div class="intro-card"><span class="num">40%</span><h4>Reps barely sell</h4><p>Reps spend about 40% of their week selling. The rest goes on logging calls, updating fields and chasing follow-ups.</p><span class="ask">“My reps don’t sell.”</span></div><div class="intro-card"><span class="num">1 in 3</span><h4>AI with no proof</h4><p>Most sales teams already use AI, yet only about 1 in 3 can show it paid back.</p><span class="ask">“We bought AI. Did it work?”</span></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">2. Who it is for</h3><p class="sub-note">Four people decide whether Raya works in a company. The one who can say no matters most.</p></div></div>
+          <div class="intro-grid"><div class="intro-card"><span class=k>Buyer</span><h4>CRO or Head of Sales</h4><p>Wants a forecast they can trust, time back for reps, and proof that AI pays.</p></div><div class="intro-card"><span class=k>Runs it</span><h4>RevOps</h4><p>Sets Raya up and keeps it running day to day.</p></div><div class="intro-card hl"><span class=k>Can say no</span><h4>CRM admin and security</h4><p>Decides whether any AI may touch the CRM. Raya is built to win this person over.</p></div><div class="intro-card"><span class=k>Uses it daily</span><h4>Reps and account managers</h4><p>Look at what Raya drafted and tap approve.</p></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">3. Where Raya fits</h3><p class="sub-note">No single feature is unique. The difference is who we serve and the trust we build in.</p></div></div>
+          <div class="intro-lanes"><div class="intro-card"><h4>Rox</h4><p>Helps reps sell.</p></div><div class="intro-card"><h4>Von</h4><p>Explains the number.</p></div><div class="intro-card"><h4>Nex</h4><p>Does the work for founders.</p></div><div class="intro-card hl"><h4>Raya</h4><p>Keeps the CRM true for the person who owns it, and lets them approve every change.</p></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">4. Product principles</h3><p class="sub-note">How Raya should feel to use. Inside the team we call it “Grok for revenue teams”.</p></div></div>
+          <div class="intro-grid"><div class="intro-card"><span class=k>Principle 1</span><h4>Chat first</h4><p>You ask, Raya does. Home is one question and a box to type in.</p></div><div class="intro-card"><span class=k>Principle 2</span><h4>Fast and plain</h4><p>Short answers in everyday words. Calm, never shouty.</p></div><div class="intro-card"><span class=k>Principle 3</span><h4>Little clutter</h4><p>One main button per screen. Everything else waits in a menu.</p></div><div class="intro-card"><span class=k>Principle 4</span><h4>Agents feel like people</h4><p>Each agent has a name, a face and its own chat, like a teammate you hired.</p></div><div class="intro-card"><span class=k>Principle 5</span><h4>Ask before acting</h4><p>Raya says what it will read and what it will not touch, before it does anything.</p></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">5. Design principles: 5 checks every screen passes</h3><p class="sub-note">A screen exists to help someone do one thing next.</p></div></div>
+          <div class="intro-grid"><div class="intro-card"><span class=k>Check 1</span><h4>Can I see what to do?</h4><p>One clear next step on every screen.</p></div><div class="intro-card"><span class=k>Check 2</span><h4>Can I do it without a fight?</h4><p>The same controls everywhere. Text never gets cut off.</p></div><div class="intro-card"><span class=k>Check 3</span><h4>Can I get out?</h4><p>Every pop-up closes. Every guided flow can be skipped.</p></div><div class="intro-card"><span class=k>Check 4</span><h4>Can I undo it?</h4><p>Every change has an undo or a confirm.</p></div><div class="intro-card hl"><span class=k>Check 5</span><h4>Can I see who did it?</h4><p>Every AI change shows who made it, from what, and who approved it. This one is Raya’s own.</p></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">How you see it in the product</h3><p class="sub-note">The checks above, turned into rules the build enforces.</p></div></div>
+          <div class="intro-grid"><div class="intro-card"><h4>Content gets the space</h4><p>Menus and toolbars stay small. Your deals and data get the rest.</p></div><div class="intro-card"><h4>No fake loading</h4><p>If something is ready, it shows. Raya never pretends to be busy.</p></div><div class="intro-card"><h4>Quiet AI</h4><p>AI work looks like any other task: a status, the steps, a result. No sparkles everywhere.</p></div><div class="intro-card"><h4>Words, not just colours</h4><p>A colour always comes with a word, so status is clear to everyone.</p></div><div class="intro-card"><h4>Built as a system</h4><p>Every colour, size and gap is a named token. The build rejects one-off values, so screens stay consistent.</p></div></div>
+        </div>
+
+        <div class="sub">
+          <div class="sub-head"><div><h3 class="sub-title">6. The vision</h3><p class="sub-note">Where this goes, in three steps.</p></div></div>
+          <div class="intro-steps"><div class="intro-card"><span class=k>Now</span><h4>Keep the record true</h4><p>After every call and email, Raya drafts the update: next step, close date, renewal risk. You approve it in one tap.</p></div><div class="intro-card"><span class=k>Next</span><h4>Close the loop</h4><p>Every next step gets a date and is marked kept or missed, so the forecast learns from what really happened.</p></div><div class="intro-card"><span class=k>Later</span><h4>A governed AI team</h4><p>Agents for pipeline, renewals and the CRM, on any CRM. Priced on approved updates, not seats.</p></div></div>
+          <div class="intro-close">Raya keeps the CRM true after every call, and the person who owns the CRM approves every change.<small>Everything below is the system that makes that promise look and behave the same on every screen.</small></div>
+        </div>
+      </section>
 
       <!-- ===================== OVERVIEW ===================== -->
       <section class="sec" id="overview" aria-labelledby="h-overview">
@@ -1948,7 +2017,17 @@ function icon(name, variant, size) {
 function hydrate(root) { $$('[data-ico]', root).forEach(function (el) { var a = el.getAttribute('data-ico').split(':'); el.innerHTML = icon(a[0], a[1], +a[2]); el.removeAttribute('data-ico'); if (!el.className) el.style.display = 'inline-flex'; }); }
 
 /* ---------------- Nav ---------------- */
-var SECTIONS = [['overview', 'Overview', 'element'], ['color', 'Color', 'colorfilter'], ['typography', 'Typography', 'text'], ['spacing', 'Spacing and grid', 'ruler'], ['radius', 'Radius and elevation', 'layer'], ['motion', 'Motion', 'flash'], ['icons', 'Iconography', 'shapes'], ['theming', 'Theming', 'brush'], ['components', 'Components preview', 'box']];
+var SECTIONS = [['intro', 'Start here', 'star'], ['overview', 'Overview', 'element'], ['color', 'Color', 'colorfilter'], ['typography', 'Typography', 'text'], ['spacing', 'Spacing and grid', 'ruler'], ['radius', 'Radius and elevation', 'layer'], ['motion', 'Motion', 'flash'], ['icons', 'Iconography', 'shapes'], ['theming', 'Theming', 'brush'], ['components', 'Components preview', 'box']];
+
+/* In-page links scroll inside this page. In the app this page sits in an iframe whose base is the app, so a plain #link would load the app. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, true);
 $('#nav').innerHTML = SECTIONS.map(function (s) { return '<li><a class="nav-link" href="#' + s[0] + '" data-sec="' + s[0] + '"><span class="ic-l">' + icon(s[2], 'linear', 20) + '</span><span class="ic-a">' + icon(s[2], 'bold', 20) + '</span><span>' + s[1] + '</span></a></li>'; }).join('');
 
 /* ---------------- Overview stats ---------------- */
