@@ -262,7 +262,7 @@ function buildIndex(
         id: 'page-' + item.id, label: item.label, icon: item.icon, to: item.href, keys: item.keys,
       })),
       ...(flags.pages.tasks ? [{ id: 'page-tasks', label: 'Tasks', icon: 'task' as const, to: '/tasks', keys: 'G T' }] : []),
-      ...(flags.pages.meetings ? [{ id: 'page-meetings', label: 'Meetings', icon: 'meet' as const, to: '/meetings', keys: 'G M' }] : []),
+      ...(flags.pages.meetings && !nav.some(item => item.id === 'meetings') ? [{ id: 'page-meetings', label: 'Meetings', icon: 'meet' as const, to: '/meetings', keys: 'G M' }] : []),
       ...(flags.pages.activity ? [
         { id: 'page-decided', label: 'Decided activity', icon: 'history' as const, to: flags.pages.inbox ? '/inbox/decided' : '/activity' },
         { id: 'page-agent-activity', label: 'Agent activity', icon: 'agent' as const, to: '/agents/activity' },

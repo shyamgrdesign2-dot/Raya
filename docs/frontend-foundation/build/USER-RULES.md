@@ -767,3 +767,4 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - Every "Open" CTA (board cards, app cards, automations) is tonal neutral, never green, with a right arrow after it (8 Dec 2026).
 - The Ask box + and mic sit on clearly visible fills (neutral for +, AI tint for mic); never use the undefined --tonal-bg token (8 Dec 2026).
 - An open app has a 1-row header like the record pages: back icon, title and facts, then Refresh data, Download and Share as buttons; Copy link, Details and Delete in ⋯. Page headers show up to 2 actions as buttons beside the primary (8 Dec 2026).
+- Meetings is its own Records item in the sidebar (after Events), like the live build, not folded under Home or Events (8 Dec 2026).

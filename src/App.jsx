@@ -677,7 +677,7 @@ function LegacyApp() {
   if (flags.shell) {
     const nav = buildNav({
       tasksUnderHome: modernTasks,
-      meetingsUnderHome: modernMeetings,
+      meetingsUnderHome: false, // Meetings is its own Records item, like the live build (8 Dec 2026)
       canonicalThreads: modernThreads,
       needsAttention: updatesOf(state).length + (state.drafts || []).filter(d => d.status === 'pending' && canReadJobWork(state, d)).length,
       waitingAgents: leadsFirst(teamOf(state, agentPending)).filter(({ status }) => status.state === 'needs-you').length,

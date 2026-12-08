@@ -23,7 +23,9 @@ const fixedNavigation = [
   { id: 'companies', label: 'Companies', icon: 'company', href: '/accounts', group: 'records', match: ['/companies', '/crm/companies', '/customers', '/crm/renewals'], keys: 'G C' },
   { id: 'people', label: 'People', icon: 'person', href: '/accounts?tab=people', group: 'records', match: ['/people', '/contacts', '/crm/people', '/crm/contacts'], keys: 'G P' },
   { id: 'leads', label: 'Leads', icon: 'personAdd', href: '/accounts?tab=leads', group: 'records', match: ['/crm/leads'] },
-  { id: 'events', label: 'Events', icon: 'calendar', href: '/events', group: 'records', match: ['/accounts?tab=meetings', '/crm/events', '/meetings', '/crm/meetings', '/crm/attendance'], keys: 'G E' },
+  { id: 'events', label: 'Events', icon: 'calendar', href: '/events', group: 'records', match: ['/crm/events', '/crm/attendance'], keys: 'G E' },
+  // Meetings as its own record item (8 Dec 2026, the live build's sidebar), no longer folded under Events.
+  { id: 'meetings', label: 'Meetings', icon: 'meet', href: '/meetings', group: 'records', match: ['/accounts?tab=meetings', '/crm/meetings', '/calls'], keys: 'G M' },
   { id: 'agents', label: 'Agents', icon: 'agent', href: '/agents', group: 'raya', match: ['/team', '/skills', '/brief/agents'], keys: 'G A' },
   { id: 'automations', label: 'Automations', icon: 'flow', href: '/automations', group: 'raya', match: ['/journeys', '/plays', '/sequences', '/signals', '/tasks', '/agents/new/custom'], keys: 'G U' },
   { id: 'knowledge', label: 'Knowledge', icon: 'knowledge', href: '/knowledge', group: 'raya', match: ['/files', '/vault'], keys: 'G K' },
@@ -53,6 +55,7 @@ export function buildNav(context: NavContext = {}) {
   const result: NavItem[] = []
   for (const item of fixedNavigation) {
     if (item.id === 'leads' && context.leads === false) continue
+    if (item.id === 'meetings' && context.meetingsUnderHome) continue
     if (item.id === 'threads') result.push(...append('threads'))
     const badge = item.id === 'inbox' ? context.needsAttention : item.id === 'agents' ? context.waitingAgents : undefined
     let match: readonly string[] = item.match
@@ -61,14 +64,13 @@ export function buildNav(context: NavContext = {}) {
       match = [...match, ...(context.tasksUnderHome ? ['/tasks', '/upnext'] : []),
         ...(context.meetingsUnderHome ? ['/meetings', '/accounts?tab=meetings', '/calls', '/crm/meetings'] : [])]
     }
-    if (item.id === 'events' && context.meetingsUnderHome) match = match.filter(path => !path.includes('meetings'))
     if (item.id === 'automations' && context.tasksUnderHome) match = match.filter(path => path !== '/tasks')
     if (item.id === 'threads' && context.canonicalThreads) {
       href = '/threads'
       match = [...match, '/chats']
     }
     result.push({ ...item, href, badge, match })
-    if (item.id === 'events') result.push(...append('records'))
+    if (item.id === (context.meetingsUnderHome ? 'events' : 'meetings')) result.push(...append('records'))
   }
   return result
 }

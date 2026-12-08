@@ -32,18 +32,18 @@ Repo: `~/Documents/work-tp/raya-app`, branch `raya-new-ui`. Everything below is 
 
 ## Still open (asked for, not done)
 
-1. **Open app header** (`ArtifactDetailHeader` in `src/features/artifacts/index.jsx`, and `ArtifactPage` in `src/pages/Artifacts.jsx`). The user called it "messed up". Do it like the record pages: back as an icon in the same row as the title, Refresh and Download as visible buttons next to Share, and Copy link, Details and Delete in ⋯. See `[data-detail-head]` in `src/features/record-details/record-details.css` for the pattern.
-2. **Verify the lead page** (`#/crm/leads/ld_01`). The status path sits between the header and the profile card. Check that the spacing is right.
-3. **Live-build gaps** (the live build is a teammate's unpushed local copy on ngrok, so it isn't on GitHub). Not built yet:
+1. ~~Open app header~~ done (400c3d0). PageHeader now shows up to 2 actions beside the primary on every page.
+2. ~~Lead page spacing~~ done (292fe8a).
+3. ~~Meetings top-level~~ done: its own Records item (`meetingsUnderHome: false` in `src/App.jsx`).
+4. **Live-build gaps** (the live build is a teammate's unpushed local copy on ngrok, so it isn't on GitHub). Not built yet:
    - Library as one file home (ours is Knowledge plus "Made by Raya").
-   - Meetings as a top-level item.
    - Chats list in the sidebar.
    - Person tabs Research, Messages and Campaigns.
    - Property provenance labels ("Raya suggests", "You only", "Raya updates").
    - Lists side panel and "Lookalikes of closed-won" on Companies.
    - Agent templates with personas, and Skills/Apps in the agent modal.
    - "Ask first" toggle and @teammate in the ask.
-4. `origin/claude/raya-agents-reports-query` (unmerged, 390 files) holds an Agents library with templates and an apps filter. Merging it is a big decision. Ask the user first.
+5. `origin/claude/raya-agents-reports-query` (unmerged, 390 files) holds an Agents library with templates and an apps filter. Merging it is a big decision. Ask the user first.
 
 ## Where things live
 
