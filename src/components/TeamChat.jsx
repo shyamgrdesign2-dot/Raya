@@ -11,6 +11,8 @@ import { EntityForm, show, useRevOps } from './RevOps'
 import { Reasoning } from './Reasoning'
 import Face from './Face'
 import { TEAMMATE } from '../teammates'
+import { Icon as RayaIcon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
 
 /* Settings by chat (11 Nov 2026, after DreamTeam's Admin Assistant, at Mothi's ask; made generic the same day). Admins only.
    Say what you need; the sentence becomes 1 command (revops/parse.js). Raya shows it as an approval card before anything is saved:
@@ -19,7 +21,7 @@ import { TEAMMATE } from '../teammates'
    A value you did not give stays empty. The card's fields, labels and empty-state words all come from the schema, so this file
    names no team, quota or rule. scope: which starters to offer ('team' | 'territories' | 'quotas' | 'routing').
    The thread lives on this page only. */
-const TITLE = { team: 'Set up your team by asking', territories: 'Set up territories by asking', quotas: 'Set quotas by asking', routing: 'Set up routing by asking' }
+const TITLE = { team: 'Or set up your team by asking', territories: 'Or set up territories by asking', quotas: 'Or set quotas by asking', routing: 'Or set up routing by asking' }
 
 function CommandCard({ m, onChange, onConfirm, onCancel }) {
   const { model, plan } = useRevOps(), c = m.cmd, C = COMMANDS[c.name], [edit, setEdit] = useState(false)
@@ -47,8 +49,10 @@ export function TeamChat({ scope = 'team' }) {
     if (run(m.cmd, true)) patch(m.id, { done, next: nextFor(m.cmd, model) }) }
   return <SettingsSection id={`set-${scope}-chat`} title={TITLE[scope]} why="Say what you need. Raya shows what it will save before it saves anything.">
     <div className="stack16">
-      <div className="row gap8 wrap"><Face teammate={mate} size={24} /><b>{mate.name}</b><span className="muted small">Team setup</span></div>
-      {!msgs.length && <div className="starters">{starters.map(s => <button key={s.label} className="starter" onClick={() => say(s.ask)}><Icon name="spark" /><span className="truncate">{s.label}</span></button>)}</div>}
+      {/* Starters (user, 8 Dec 2026): design-system outline buttons on their own row, under who answers, not beside them. */}
+      <div data-teamchat-who=""><Face teammate={mate} size={24} /><b>{mate.name}</b><span>answers here</span></div>
+      {!msgs.length && <div data-teamchat-starters="">{starters.map(s => <Button key={s.label} type="button" variant="outline" size="sm" onClick={() => say(s.ask)}>
+        <RayaIcon name="spark" size="sm" variant="bulk" />{s.label}</Button>)}</div>}
       {msgs.map(m => m.me ? <p key={m.id} className="quote">{m.me}</p>
         : m.help ? <p key={m.id}>{m.help} <button className="link-button" onClick={() => setDraft(m.example)}>"{m.example}"</button></p>
         : m.answer ? <Reasoning key={m.id} r={m.answer} title="Who gets this lead" lead={<Icon name="flow" />} open />

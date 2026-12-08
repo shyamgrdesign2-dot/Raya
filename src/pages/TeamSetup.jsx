@@ -37,11 +37,11 @@ export function TeamLists() {
 function Territories() {
   const { model, ctx } = useRevOps(), map = model.territories, tally = map.tally(ctx.subjects), placed = Object.values(tally).reduce((k, v) => k + v, 0)
   return <>
-    <TeamChat scope="territories" />
     <EntityList kind="territory" id="set-territories" title="Territories" why={<>A lead falls in a territory when every rule holds. The most specific territory wins. <strong data-emph="">{placed} of {n(ctx.subjects.length, 'lead')}</strong> fall in one.</>}
       empty="No territory yet. Name one and say which leads fall in it."
       extra={[{ k: 'cover', label: 'Covered by', w: 220, cell: t => { const c = map.cover(t.id); return c.members.length ? c.members.map(x => x.name).join(', ') + (c.via.id !== t.id ? `, through ${c.via.name}` : '') : none('Nobody covers it') } },
         { k: 'leads', label: 'Leads', w: 100, cell: t => n(tally[t.id] || 0, 'lead') }]} />
+    <TeamChat scope="territories" />
   </>
 }
 
@@ -51,7 +51,6 @@ function Quotas() {
   const set = (r, has) => <button className="btn sm" onClick={() => ed.edit({ ownerId: r.id, period, amount: book.get(r.id, period) })}>{has ? 'Change' : 'Set'}</button>
   const amount = v => v ? money(v) : none('No quota'), name = { k: 'name', label: 'Name', w: 220, cell: r => <span className="truncate">{r.name}</span> }
   return <>
-    <TeamChat scope="quotas" />
     <SettingsSection id="set-quotas" title="Quotas" why={<><strong data-emph="">{members.filter(m => book.member(m.id, period)).length} of {n(members.length, 'member')}</strong> have a quota for {when}. A number that is not set stays empty: Raya does not split a year or guess.</>}
       action={<Segmented label="Period" value={period} onChange={setPeriod} opts={periodsNear(now()).map(p => ({ id: p, label: periodLabel(p) }))} />}>
       <div className="stack16">
@@ -67,6 +66,7 @@ function Quotas() {
       </div>
       {ed.modal}
     </SettingsSection>
+    <TeamChat scope="quotas" />
   </>
 }
 
@@ -78,7 +78,15 @@ function Routing() {
   const move = (r, dir) => ({ label: dir < 0 ? 'Move up' : 'Move down', icon: dir < 0 ? 'up' : 'down', disabled: dir < 0 ? r.order <= 1 : r.order >= rules.length, onClick: () => run({ name: 'moveRule', fields: { id: r.id, dir } }, true) })
   const wrote = routed.filter(x => leadWrite(state, x).written).length
   return <>
-    <TeamChat scope="routing" />
+    {/* What lead routing is (user, 8 Dec 2026: "somewhere you need to explain what this lead routing is"). */}
+    <SettingsSection id="set-routing-how" title="How lead routing works" why="When a new lead comes in, Raya decides which teammate owns it. You set the rules once.">
+      <ol data-routing-how="">
+        <li><b>1. A lead arrives</b><span>From a form, an event, an import or a website visit.</span></li>
+        <li><b>2. Rules run from the top</b><span>The first rule that matches, and has someone free, wins. Round robin takes turns.</span></li>
+        <li><b>3. No match goes to the fallback</b><span>Pick who catches leftovers, or leave them unassigned.</span></li>
+        <li><b>4. You route them</b><span>Nothing moves until you press Route. Every owner change has Why, history and Undo.</span></li>
+      </ol>
+    </SettingsSection>
     <EntityList kind="rule" id="set-rules" title="Routing rules" why="Rules run from the top. The first that applies, and has someone to give the lead to, wins."
       empty="No rule yet. Without a rule or a fallback, a new lead stays unassigned." fresh={{ when: [], method: 'roundRobin', on: true }} menu={r => [move(r, -1), move(r, 1), '-']}
       cells={{ name: r => `${r.order}. ${r.name}`, method: r => model.locate(r.toId, ['member']) ? none('1 person') : METHODS[r.method],
@@ -105,6 +113,7 @@ function Routing() {
         { k: 'at', label: 'When', w: 110, cell: x => rel(x.at) },
         { k: 'undo', label: '', w: 110, cell: x => <button className="btn ghost sm" onClick={() => run({ name: 'unrouteLead', fields: { id: x.id } })}>Unassign</button> }]} />
     </SettingsSection>}
+    <TeamChat scope="routing" />
   </>
 }
 

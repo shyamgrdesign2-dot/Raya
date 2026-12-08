@@ -1,3 +1,5 @@
+/* Scope (8 Dec 2026): Settings opens in a portalled sheet (.raya-overlay-theme) outside [data-raya-shell], where the ask box lost every
+   style below and rendered as bare text. Both roots now get the same composer. */
 /* The Raya composer (components/ui.jsx Composer, modern mode). 8 Dec 2026, second designer review.
    1 calm surface with a living agent-colour edge (jade, teal, gold; tokens --agent-*):
    - idle: a slow gradient travels round the edge at low strength
@@ -13,7 +15,7 @@
   initial-value: 0deg;
 }
 
-[data-raya-shell] [data-raya-composer] {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer] {
   --composer-edge: conic-gradient(from var(--composer-angle), var(--agent-1), var(--agent-2) 33%, var(--agent-3) 66%, var(--agent-1));
   --composer-edge-strength: 0.55;
   --composer-halo-strength: 0.24;
@@ -28,10 +30,10 @@
   animation: composer-edge-turn 16s linear infinite;
   transition: box-shadow 200ms ease;
 }
-[data-raya-shell][data-theme="dark"] [data-raya-composer] { --composer-edge-strength: 0.45; --composer-halo-strength: 0.22; }
+:is([data-raya-shell], .raya-overlay-theme)[data-theme="dark"] [data-raya-composer] { --composer-edge-strength: 0.45; --composer-halo-strength: 0.22; }
 
 /* The edge: a masked pseudo-border keeps the radius and the fill intact. */
-[data-raya-shell] [data-raya-composer]::before {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]::before {
   content: "";
   position: absolute;
   inset: -1px;
@@ -47,7 +49,7 @@
   transition: opacity 240ms ease;
 }
 /* The halo: the same colours, blurred, under the box. */
-[data-raya-shell] [data-raya-composer]::after {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]::after {
   content: "";
   position: absolute;
   inset: 20% 8% -8%;
@@ -61,26 +63,26 @@
 }
 
 /* Active (fourth review): the edge comes to full strength and a soft agent glow rises behind the whole box. */
-[data-raya-shell] [data-raya-composer]:focus-within { --composer-edge-strength: 0.85; --composer-halo-strength: 0.42; outline: none; }
-[data-raya-shell] [data-raya-composer]:focus-within::after { inset: -6% -3% -14%; filter: blur(36px); }
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]:focus-within { --composer-edge-strength: 0.85; --composer-halo-strength: 0.42; outline: none; }
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]:focus-within::after { inset: -6% -3% -14%; filter: blur(36px); }
 
 /* Thinking: a comet of light runs round the edge, the halo breathes. */
-[data-raya-shell] [data-raya-composer][data-composer-state="thinking"] {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer][data-composer-state="thinking"] {
   --composer-edge: conic-gradient(from var(--composer-angle), transparent 0deg, transparent 200deg, var(--agent-1) 260deg, var(--agent-glow-3) 320deg, white 350deg, transparent 360deg);
   --composer-edge-strength: 1;
   --composer-halo-strength: 0.3;
   animation: composer-edge-turn 1.6s linear infinite;
 }
-[data-raya-shell] [data-raya-composer][data-composer-state="thinking"]::after {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer][data-composer-state="thinking"]::after {
   background: conic-gradient(from var(--composer-angle), var(--agent-1), var(--agent-2), var(--agent-3), var(--agent-1));
   animation: composer-halo-breathe 2s ease-in-out infinite;
 }
 
-[data-raya-shell] [data-raya-composer][data-composer-state="listening"] {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer][data-composer-state="listening"] {
   --composer-edge-strength: 0.9;
   animation: composer-edge-turn 6s linear infinite;
 }
-[data-raya-shell] [data-raya-composer][data-composer-state="listening"]::after {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer][data-composer-state="listening"]::after {
   opacity: calc(0.16 + var(--voice-level, 0.3) * 0.4);
   transform: scale(calc(1 + var(--voice-level, 0.3) * 0.05));
   transition: opacity 90ms linear, transform 90ms linear;
@@ -89,8 +91,8 @@
 @keyframes composer-edge-turn { to { --composer-angle: 360deg; } }
 @keyframes composer-halo-breathe { 50% { opacity: 0.5; transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) {
-  [data-raya-shell] [data-raya-composer],
-  [data-raya-shell] [data-raya-composer]::after { animation: none; }
+  :is([data-raya-shell], .raya-overlay-theme) [data-raya-composer],
+  :is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]::after { animation: none; }
 }
 
 [data-raya-composer] textarea {
@@ -378,7 +380,7 @@
 
 /* Seventh review (8 Dec 2026): the composer is TatvaPractice liquid glass: white gradient pane, blur, inner highlights on every
    side. The agent-colour edge and halo stay on top of it. */
-[data-raya-shell] [data-raya-composer] {
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer] {
   background: var(--glass-surface-strong);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
@@ -387,9 +389,9 @@
 
 /* Seventh review (8 Dec 2026): the FrameBorder light replaces the conic edge and the blurred halo (the halo showed through the
    glass as a blob). The frame sits over the edge, under the content, and takes no pointer events. */
-[data-raya-shell] [data-raya-composer] { corner-shape: round; }
-[data-raya-shell] [data-raya-composer]:has(> [data-frame-border]:not([data-frame-fallback]))::before,
-[data-raya-shell] [data-raya-composer]:has(> [data-frame-border])::after { display: none; }
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer] { corner-shape: round; }
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]:has(> [data-frame-border]:not([data-frame-fallback]))::before,
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer]:has(> [data-frame-border])::after { display: none; }
 [data-raya-composer] > [data-frame-border] {
   --frame-a: var(--agent-1);
   --frame-b: var(--agent-3);
@@ -417,7 +419,7 @@
 
 /* Voice: no violet pill and no halo wash, only the wave and the time on the composer's own surface. Cancel is a red tonal
    button, Done a green tonal one, both with a heavier stroke so they read at a glance. */
-[data-raya-shell] [data-raya-composer][data-composer-state="listening"]::after { opacity: 0; }
+:is([data-raya-shell], .raya-overlay-theme) [data-raya-composer][data-composer-state="listening"]::after { opacity: 0; }
 [data-voice-pill] {
   padding-inline: var(--space-inline-sm);
   color: var(--foreground);
@@ -503,4 +505,4 @@
 /* The wave is plain light ink (white in dark), not the AI gradient. */
 [data-voice-wave] i { background: var(--foreground); opacity: 0.9; }
 /* Home: the Continue strip tucks under the box, so the box keeps its glass over an opaque base (nothing shows through). */
-[data-raya-shell] .home-compose > [data-raya-composer] { background: var(--glass-surface-strong), var(--frame-surface); }
+:is([data-raya-shell], .raya-overlay-theme) .home-compose > [data-raya-composer] { background: var(--glass-surface-strong), var(--frame-surface); }
