@@ -240,13 +240,15 @@ function ModernSignIn({ invite, mode, next: rawNext }) {
 
   // Prototype only (8 Dec 2026, user): 1 click in as a new user or a repeat user, so demos skip the account steps.
   const prototype = <div className="raya-entry-prototype" role="group" aria-label="Prototype sign-in">
-    <span>Prototype</span>
-    <Button type="button" variant="ghost" size="sm" onClick={() => { reset('new'); signIn('google', { fresh: true }) }}>New user</Button>
-    <Button type="button" variant="ghost" size="sm" onClick={() => { reset('repeat'); signIn('google') }}>Repeat user</Button>
+    <span className="raya-entry-prototype-label">Prototype: sign in as</span>
+    <div className="raya-entry-prototype-actions">
+      <Button type="button" variant="tonal" theme="neutral" onClick={() => { reset('new'); signIn('google', { fresh: true }) }}><RayaIcon name="personAdd" variant="bulk" size="sm" />New user</Button>
+      <Button type="button" variant="tonal" theme="neutral" onClick={() => { reset('repeat'); signIn('google') }}><RayaIcon name="history" variant="bulk" size="sm" />Repeat user</Button>
+    </div>
   </div>
   return <EntryFrame prototype={prototype}>
     <Tabs value={tab} onValueChange={setTab} className="raya-entry-tabs">
-      <TabsList variant="line" className="w-full" aria-label="Start free or sign in">
+      <TabsList className="raya-entry-segment w-full" aria-label="Start free or sign in">
         {MODES.map(item => <TabsTrigger value={item.id} key={item.id}>{item.label}</TabsTrigger>)}
       </TabsList>
       <TabsContent value="start">

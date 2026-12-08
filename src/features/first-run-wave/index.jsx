@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Ring } from '../../components/Ring'
 import { RayaThemeScope } from '../../app/providers/raya-theme-provider'
@@ -73,8 +74,8 @@ export function SignInBoot() {
   }, [kind])
   if (gone) return null
   const first = state.user?.Name?.trim().split(/\s+/)[0]
-  return <div className="raya-boot" data-leaving={leaving || undefined} role="status" aria-live="polite">
-    <div className="raya-boot-bg" aria-hidden="true" />
+  // Portalled to the page root so the shell (sidebar, top bar) never shows through (8 Dec 2026, user: plain page).
+  return createPortal(<RayaThemeScope><div className="raya-boot" data-leaving={leaving || undefined} role="status" aria-live="polite">
     <div className="raya-boot-center">
       <span className="raya-boot-character"><WorkspaceCharacter size={96} hero state={tick >= 3 ? 'idle' : 'thinking'} /></span>
       <span className="raya-entry-wordmark raya-boot-wordmark">Raya</span>
@@ -85,7 +86,7 @@ export function SignInBoot() {
         </li>)}
       </ol>
     </div>
-  </div>
+  </div></RayaThemeScope>, document.body)
 }
 
 /* Confetti for the welcome dialog: 40 pieces in brand and agent colours, 1 burst, none with reduced motion. */
@@ -285,12 +286,12 @@ export function FirstRunCard() {
               <kbd aria-hidden="true">{index + 1}</kbd>
             </button>)}
           </div>
-          <ul className="raya-first-run-trust" aria-label="Our promises">
-            {promises.map(([icon, title]) => <li key={title}>
-              <Icon name={icon} variant="bulk" size="sm" />{title}
-            </li>)}
-          </ul>
         </DialogBody>
+        <ul className="raya-first-run-trust" data-strip="" aria-label="Our promises">
+          {promises.map(([icon, title]) => <li key={title}>
+            <Icon name={icon} variant="bulk" size="sm" />{title}
+          </li>)}
+        </ul>
         <DialogFooter className="raya-first-run-dialog-footer">
           <Button type="button" variant="tonal" theme="warning" onClick={hide}>Do this later</Button>
           <Button type="button" variant="tonal" theme="neutral" className="raya-first-run-sample-hint" onClick={sample}>No CRM handy?</Button>

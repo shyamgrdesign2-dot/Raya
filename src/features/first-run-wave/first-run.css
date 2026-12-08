@@ -1265,3 +1265,52 @@
 .raya-entry[data-entry-v2] .raya-entry-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-stack-sm); margin-block-end: var(--space-stack-sm); }
 .raya-entry[data-entry-v2] .raya-entry-brand .raya-entry-wordmark { font-size: var(--type-title-size); }
 .raya-entry[data-entry-v2] .raya-entry-card { text-align: start; }
+
+/* Prototype sign-in, round 2 (8 Dec 2026, user: "make the CTA better"). A small label, then 2 equal tonal buttons with icons. */
+.raya-entry[data-entry-v2] .raya-entry-prototype {
+  display: grid;
+  gap: var(--space-stack-sm);
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.raya-entry-prototype-label { color: color-mix(in oklab, var(--foreground) 60%, transparent); font-size: var(--type-meta-size); }
+.raya-entry-prototype-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-stack-sm); inline-size: 100%; }
+.raya-entry[data-entry-v2] .raya-entry-prototype .raya-button {
+  min-block-size: var(--button-lg);
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--background) 45%, transparent);
+  border: var(--stroke-1) solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  backdrop-filter: blur(12px);
+}
+.raya-entry[data-entry-v2] .raya-entry-prototype .raya-button:hover { background: color-mix(in oklab, var(--background) 25%, transparent); border-color: color-mix(in oklab, var(--brand-fg) 45%, transparent); }
+.raya-entry[data-entry-v2] .raya-entry-prototype .raya-button svg { color: var(--brand-fg); }
+.raya-entry[data-entry-v2] .raya-entry-prototype { justify-self: stretch; }
+.raya-entry-prototype-actions { justify-self: stretch; }
+
+/* Start free / Sign in as a segmented control (8 Dec 2026, user). */
+.raya-entry[data-entry-v2] .raya-entry-segment {
+  block-size: var(--button-lg);
+  padding: var(--space-stack-xs);
+  border-radius: var(--raya-radius-lg);
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  border: 0;
+}
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"] { border: 0; border-radius: var(--raya-radius-md); font-size: var(--type-ui-size); box-shadow: none; }
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"][data-state="active"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.raya-entry[data-entry-v2] .raya-entry-prototype-actions .raya-button { inline-size: 100%; }
+
+/* Boot screen, plain (8 Dec 2026, user): no background effects, just the page colour. */
+.raya-boot { z-index: calc(1000); background: var(--background); }
+
+/* Trust strip (8 Dec 2026, user): full width, pinned just above the footer, a quiet green tint. */
+.raya-first-run-dialog .raya-first-run-trust[data-strip] {
+  margin: 0;
+  padding: var(--space-stack-sm) var(--space-section);
+  border-block-start: var(--stroke-1) solid var(--border);
+  background: color-mix(in oklab, var(--brand-fg) 6%, transparent);
+}
