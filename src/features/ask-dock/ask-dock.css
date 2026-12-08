@@ -84,6 +84,11 @@
   transition: background var(--motion-fast, 120ms) ease, color var(--motion-fast, 120ms) ease, scale var(--motion-fast, 120ms) ease;
 }
 [data-ask-dock-action]:hover { background: var(--secondary); color: var(--foreground); }
+/* Attach and mic (user, 8 Dec 2026): side by side at the right, each on its own tonal fill, solid icons, like the home composer. */
+[data-ask-dock-action="attach"], [data-ask-dock-action="mic"] { background: var(--tonal-bg); color: var(--foreground); }
+[data-ask-dock-action="attach"]:hover, [data-ask-dock-action="mic"]:hover { background: var(--tonal-bg-hover); }
+[data-ask-dock-action="mic"] { background: var(--ai-tonal-fill); color: var(--ai-fg); }
+[data-ask-dock-action="mic"]:hover { background: color-mix(in oklab, var(--ai-fg) 22%, var(--ai-tonal-fill)); }
 [data-ask-dock-action]:focus-visible { outline: none; box-shadow: var(--action-ring, 0 0 0 var(--stroke-2) var(--ring)); }
 [data-ask-dock-action="send"] { background: var(--primary); color: var(--primary-foreground); animation: ask-dock-pop var(--motion-fast, 120ms) var(--ease-out, ease); }
 [data-ask-dock-action="send"]:hover { background: var(--primary); color: var(--primary-foreground); scale: 1.05; }

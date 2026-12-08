@@ -74,8 +74,6 @@ export function AskDock() {
   return <form data-ask-dock="" data-has-text={hasText || undefined} data-listening={listening || undefined} onSubmit={submit} role="search" aria-label="Ask Raya">
     <span data-ask-dock-face="" aria-hidden="true"><WorkspaceCharacter size={20} state={listening ? 'wide' : 'idle'} animated /></span>
     <input ref={fileIn} type="file" multiple hidden onChange={event => { addFiles(event.target.files); event.target.value = '' }} />
-    <button type="button" data-ask-dock-action="attach" aria-label="Attach files" title="Attach files"
-      disabled={files.length >= MAX_FILES} onClick={() => fileIn.current?.click()}><Icon name="plus" size="sm" /></button>
     {files.length > 0 && <span data-ask-dock-files="">
       {files.map(f => <span key={f.id} data-ask-dock-file="" data-error={f.error ? '' : undefined} title={f.error || f.name}>
         <Icon name="file" size="xs" /><span>{f.name}</span>
@@ -84,10 +82,12 @@ export function AskDock() {
     </span>}
     <input ref={box} value={value} onChange={event => setValue(event.target.value)} placeholder={listening ? 'Listening' : hintFor(route, ctx)}
       aria-label={ctx ? `Ask Raya about ${ctx.label}` : 'Ask Raya'} />
+    <button type="button" data-ask-dock-action="attach" aria-label="Attach files" title="Attach files"
+      disabled={files.length >= MAX_FILES} onClick={() => fileIn.current?.click()}><Icon name="plus" size="sm" /></button>
     {hasText
       ? <button type="submit" data-ask-dock-action="send" aria-label="Send"><Icon name="up" size="sm" /></button>
       : <button type="button" data-ask-dock-action="mic" aria-label={listening ? 'Stop dictation' : 'Dictate'} aria-pressed={listening} onClick={dictate}>
-        <Icon name="mic" size="sm" variant={listening ? 'bulk' : 'linear'} />
+        <Icon name="mic" size="sm" variant="bulk" />
       </button>}
   </form>
 }
