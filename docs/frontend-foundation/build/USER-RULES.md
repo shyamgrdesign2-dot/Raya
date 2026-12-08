@@ -702,13 +702,14 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Sticky toolbars show their surface only once stuck**, in pages and in drawers alike.
 - **Portaled menus carry the v2 token scope** (`data-ui="v2"`), or tokens resolve to nothing.
 - **Dark is the default appearance.** With nothing stored, Raya opens dark; System is an explicit choice.
-- **Profile avatar is a solid primary disc** with semibold initials, in the top bar and the menu.
+- **Profile avatar is a green-to-teal gradient disc** with bold initials, in the top bar and the menu, so it never reads as another green CTA.
 - **Menu tags and controls follow the app's scheme**: tonal neutral tags, a soft green gradient "New" tag, and the same tonal segmented control as the filter bars.
 - **Credits tag is gold** with the supplied coin glyph and reads "N credits". The billing row is "Plan and credits". Appearance sits between Report a problem and Prototype only, with no heading; the selected segment is inset with its own padding. No keycap tags in the menu.
 - **Menu shortcuts open their target directly.** "Plan and credits" opens the billing section drawer, not the Settings index first; Back from a directly opened section closes it.
 - **Drawers slide in from the right and slide back out to the right** on close, with a fading scrim. Off under reduced motion.
 - **Compact page header.** Title at the title size, a medium icon tile, medium block padding. Saved-view tabs are one step taller.
 - **Search and date inputs are outlined**, not tonal fills.
-- **Filters that pick a slice of one list are a segmented control in the toolbar** (Events: All, Upcoming, Past with counts), not a row of view tabs. A layout switch shows icons only.
+- **Filters that pick a slice of one list are a segmented control in the toolbar** (Events: All, Upcoming, Past with counts), not a row of view tabs. 
 - **A lone saved view is not a tab.** With only "All", the view strip is hidden and its actions menu sits next to Filter and Customize.
-- **Top-bar search hint is a vertical carousel**: each hint moves up and out as the next rises in. No caret.
+- **Top-bar search hint is a vertical carousel, one hint at a time**: the old hint leaves before the next rises in, never overlapping. Hints teach what the palette does (Search workspace, Type > to run a command, Type @ to find a person, Type # to open a record). No caret.
+- **Record lists switch Board and Table, never Calendar.** The switch is the labelled Board / Table segmented control on every list. Events' board groups by stage (On now, Upcoming, Past), its cards are not draggable because the stage comes from the dates, and the All / Upcoming / Past filter shows only in Table.

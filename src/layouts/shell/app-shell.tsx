@@ -255,7 +255,8 @@ function MobileNavigation({ triggerRef }: { triggerRef: RefObject<HTMLButtonElem
 
 /* Top-bar search hint (8 Dec 2026, user): like the agent composer, the placeholder rotates through what search can do, as a vertical
    carousel (each hint rises in, the last one moves up and out). Static (first hint) under reduced motion. */
-const SEARCH_HINTS = ['Search workspace', 'Find a deal, company or person', 'Jump to any page', 'Open a meeting or task']
+// Each hint teaches something the palette really does (user: hints should help, not just describe): the scopes > @ #.
+const SEARCH_HINTS = ['Search workspace', 'Type > to run a command', 'Type @ to find a person', 'Type # to open a record']
 function SearchHint() {
   const [at, setAt] = useState(0)
   const prev = useRef<number | null>(null)

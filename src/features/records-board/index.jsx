@@ -67,6 +67,7 @@ function cardFacts(object, row, field) {
 
 function RecordBoardIdentity({ object, id, title }) {
   const company = object === 'company'
+  if (object === 'event') return <span data-record-board-identity="company" aria-hidden="true"><Icon name="calendar" size="md" variant="bulk" /></span>
   return <span data-record-board-identity={company ? 'company' : 'person'} aria-hidden="true">
     {company ? Object.hasOwn(LOGOS, title) ? <Logo name={title} size={32} /> : <Icon name="building" size="md" variant="bulk" />
       : <PeopleStack people={[{ id, name: title }]} size={32} />}
@@ -124,6 +125,18 @@ function richCard(object, row, field) {
       tags: [tag(val('raya.stance'), statusTones[val('raya.stance')])].filter(Boolean),
       rows: [text('Company', company), text('City', val('MailingCity')), text('Email', row.Email)].filter(Boolean),
       owner: ownerName,
+    }
+  }
+  if (object === 'event') {
+    const when = has(row.date) ? display(fieldOf(object, 'date'), row.date) : ''
+    return {
+      sub: [when, row.city].filter(Boolean).join(' · '),
+      tags: [],
+      rows: [text('Cost', has(row.cost) ? display(fieldOf(object, 'cost'), row.cost) : ''), text('Invited', row.invited || ''),
+        text('Booth leads', row.leads || ''), text('Meetings', row.meetings || ''),
+        text('Pipeline', row.pipeline ? display(fieldOf(object, 'cost'), row.pipeline) : '')].filter(Boolean),
+      next: Array.isArray(row._next) ? row._next[0] : '',
+      owner: '',
     }
   }
   if (object === 'lead') {
@@ -274,7 +287,7 @@ function RecordBoardLane({ lane, grouped, collapsed, onCollapse, children }) {
   </section>
 }
 
-export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, selected, onSelect }) {
+export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, selected, onSelect, locked = false }) {
   const [active, setActive] = useState(null)
   const [collapsed, setCollapsed] = useState({})
   const board = useRef(null)
@@ -341,12 +354,12 @@ export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, 
       aria-label={grouped ? `Board grouped by ${field.label}` : `${meta.label} board`}>
       {lanes.map(lane => {
         const key = `${field?.key}:${lane.id}`
-        const destinations = grouped ? moveLanes.filter(target => target.id !== lane.id) : []
+        const destinations = grouped && !locked ? moveLanes.filter(target => target.id !== lane.id) : []
         return <RecordBoardLane key={key} lane={lane} grouped={grouped} collapsed={collapsed[key]}
           onCollapse={() => setCollapsed(previous => ({ ...previous, [key]: !previous[key] }))}>
           {lane.rows.map(row => <RecordBoardCard key={row.Id} lane={lane} destinations={destinations}
             item={{ row, object, title: String(getPath(row, primary.key) || `Untitled ${meta.one.toLowerCase()}`), facts: cardFacts(object, row, field), rich: richCard(object, row, field) }}
-            draggable={grouped && lanes.length > 1} checked={selected?.has(row.Id)}
+            draggable={grouped && !locked && lanes.length > 1} checked={selected?.has(row.Id)}
             onOpen={onOpen} onOpenFull={onOpenFull} onMove={move} onSelect={onSelect} />)}
         </RecordBoardLane>
       })}

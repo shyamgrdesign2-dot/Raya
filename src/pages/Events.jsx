@@ -22,7 +22,6 @@ import { SegmentedControl } from '../components/patterns/section-toolbar'
 import { SearchField } from '../components/patterns/search-field'
 import { FilterBar } from '../components/patterns/filter-bar'
 import { RecordChip } from '../components/patterns/record-controls'
-import { EventCalendar, isMonthKey, monthOf } from '../features/events-pilot/event-calendar'
 import { Menu, Meter, Modal, Select, Segmented } from '../components/ui'
 import { openApprovals } from '../components/ReviewTable'
 import { recordPath } from '../components/Suggestion'
@@ -52,8 +51,8 @@ const short = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric',
 const draftsFor = (state, id, origin) => (state.drafts || []).filter(d => d.origin === origin && d.eventId === id)
 const eventNumber = value => <span data-event-number="">{value}</span>
 /* The events list (8 Dec 2026): the same integrated record table as Deals (tonal filter bar, sticky header, 48px rows, Open in a
-   sticky Actions column, the totals row only while a column is summed), and a month calendar beside it, switched with Table and
-   Calendar. Each column keeps a plain value to sort on; render shows it the Events way. */
+   sticky Actions column, the totals row only while a column is summed), and a board beside it, switched with Board and Table like
+   every record list (8 Dec 2026, user: a calendar adds little for a handful of dated events). The board groups by stage. Each column keeps a plain value to sort on; render shows it the Events way. */
 const dash = value => value ? value : '–'
 const EVENT_FIELDS = go => [
   { key: 'name', label: 'Event', type: 'text', primary: true },
@@ -69,7 +68,9 @@ const EVENT_FIELDS = go => [
 ]
 // Before an event there are no results yet, so Upcoming leads with where, what it costs and the next step.
 const UPCOMING_FIELDS = ['name', 'date', 'city', 'cost', 'invited', 'next']
-const EVENT_LAYOUTS = [{ value: 'table', label: 'Table', icon: 'column' }, { value: 'calendar', label: 'Calendar', icon: 'calendar' }]
+const EVENT_LAYOUTS = [{ value: 'board', label: 'Board', icon: 'pipeline' }, { value: 'table', label: 'Table', icon: 'column' }]
+// Board lanes: the stage comes from the dates, so cards are not dragged between lanes.
+const STAGE_FIELD = { key: '_stage', label: 'Stage', type: 'select', options: [{ value: 'at', label: 'On now' }, { value: 'before', label: 'Upcoming' }, { value: 'after', label: 'Past' }] }
 const EVENT_VIEWS = [{ id: 'all', label: 'All', icon: 'column' }, { id: 'upcoming', label: 'Upcoming', icon: 'calendar' }, { id: 'past', label: 'Past', icon: 'history' }]
 const STATE_LABEL = { new: 'Not contacted', waiting: 'Waiting for approval', sent: 'Follow-up sent', replied: 'Replied', meeting: 'Meeting booked', closed: 'Not interested' }
 const MATCH_LABEL = { person: 'In Raya', account: 'Company in Raya', new: 'New' }
@@ -139,9 +140,7 @@ function EventList() {
   const [query, setQuery] = useState(() => route.query.q || '')
   const [sort, setSort] = useState(null)
   const view = EVENT_VIEWS.find(item => item.id === route.query.view)?.id || 'all'
-  const layout = route.query.layout === 'calendar' ? 'calendar' : 'table'
-  const thisMonth = monthOf(new Date())
-  const month = isMonthKey(route.query.month) ? route.query.month : thisMonth
+  const layout = route.query.layout === 'board' ? 'board' : 'table'
   const resultsId = 'event-list-results'
   useEffect(() => setQuery(route.query.q || ''), [route.query.q])
   // "/" jumps to the search, as on every record list.
@@ -163,8 +162,7 @@ function EventList() {
     go(`/events${params.size ? `?${params}` : ''}`)
   }
   const setView = id => setParams({ view: id === 'all' ? null : id })
-  const setLayout = next => setParams({ layout: next === 'table' ? null : next, month: null })
-  const setMonth = key => setParams({ month: key === thisMonth ? null : key })
+  const setLayout = next => setParams({ layout: next === 'table' ? null : next })
   const all = eventsOf(state).filter(e => `${e.name} ${e.city}`.toLowerCase().includes(needle)).map(e => {
     const r = results(state, e)
     return { ...e, Id: e.id, _next: nextStep(state, e), invited: draftsFor(state, e.id, 'event').filter(draft => draft.status === 'sent').length,
@@ -205,12 +203,12 @@ function EventList() {
           {/* 8 Dec 2026 (user): All / Upcoming / Past is a segmented filter in the toolbar, not a row of view tabs. */}
           <div data-record-table-toolbar="" role="group" aria-label="Event view controls">
             <SearchField className="record-search-field" data-record-search="" label="Search events" value={query} onChange={setQuery} shortcut="/" />
-            <div data-record-toolbar-actions="">
+            {layout === 'table' && <div data-record-toolbar-actions="">
               <SegmentedControl label="Event timing" value={view} onChange={setView}
                 options={EVENT_VIEWS.map(item => ({ value: item.id, label: item.label, count: item.id === 'upcoming' ? upcoming.length : item.id === 'past' ? past.length : upcoming.length + past.length }))} />
-            </div>
+            </div>}
             <span data-record-layout="">
-              <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} iconOnly />
+              <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} />
             </span>
           </div>
           {sort && layout === 'table' && <FilterBar label="Active sorting" onClearAll={() => setSort(null)}>
@@ -223,7 +221,7 @@ function EventList() {
             onOpen={open} onEdit={editName}
             empty={needle ? { icon: 'filter', title: 'No events match your search.', body: 'Clear the search to see more.' }
               : { icon: 'calendar', title: view === 'all' ? 'No events yet.' : `No ${view} events.`, body: view === 'all' ? 'Add an event to plan who to invite and follow up after it.' : undefined }} />
-          : <EventCalendar events={rows} month={month} onMonth={setMonth} onOpen={e => open(e.id)} phase={phaseOf} />}
+          : <RecordsBoard object="event" rows={[...upcoming, ...past].map(e => ({ ...e, _stage: phaseOf(e) }))} field={STAGE_FIELD} locked onOpen={open} />}
       </div>
       {adding && <EventModal onClose={() => setAdding(false)} />}
     </div>
