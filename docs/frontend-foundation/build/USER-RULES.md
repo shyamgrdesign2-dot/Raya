@@ -740,3 +740,6 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Foundations header is the mascot plus the RAYA wordmark, then "Foundations"**, not a generic spark icon. Start here has a chapter introducing Raya, the agent mascot.
 - **The wordmark is always "Raya"**: capital R, the rest lowercase, in the pixel font everywhere (top bar, sign-in, foundations). Never "RAYA".
 - **A saved-view tab must earn its place.** No tab that repeats the board grouping (Tier 1, Champions, Open leads) or a one-click filter (one company); filters do that. AI judgements such as "Lookalike of closed-won" are a violet tag on the card, not a tab. Deals keep time-based views (Closing in 30 days, Renewals in 120 days).
+- Boards and tables fill the page width on big screens. Lanes keep a minimum width and grow to share any extra space; on narrow screens they keep the minimum and the board scrolls inside itself (8 Dec 2026).
+- AI tags sit beside the record name, not buried in the card body, so they are seen first (Lookalike on company cards) (8 Dec 2026).
+- Any tooltip that explains Raya's own judgement (an AI tag, a score) uses the AI tooltip: gradient fill, gradient edge, spark and gradient title. Use `data-tone="ai"` on TooltipContent (8 Dec 2026).

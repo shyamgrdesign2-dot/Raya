@@ -50,12 +50,12 @@ const MEANING = {
 }
 const MONEY_MEANING = { Cost: 'What the event costs in total.', Pipeline: 'Open deal value that came from this event.' }
 
-function Explained({ title, body, children }) {
+function Explained({ title, body, ai, children }) {
   if (!title && !body) return children
   return <Tooltip>
     <TooltipTrigger asChild><span data-record-board-explain="" tabIndex={-1}>{children}</span></TooltipTrigger>
-    <TooltipContent side="top" data-record-board-tip="">
-      {title && <strong>{title}</strong>}
+    <TooltipContent side="top" data-record-board-tip="" data-tone={ai ? 'ai' : undefined}>
+      {title && (ai ? <strong data-ai-tip-title=""><Icon name="spark" size="xs" variant="bulk" />{title}</strong> : <strong>{title}</strong>)}
       {body && <span>{body}</span>}
     </TooltipContent>
   </Tooltip>
@@ -197,7 +197,7 @@ function richCard(object, row, field) {
 function RecordBoardRow({ item }) {
   if (item.kind === 'tag') return <HeaderStatusTag label={item.value} tone="neutral" />
   if (item.kind === 'money') return <Explained title={`${item.label}: ${item.value}`} body={MONEY_MEANING[item.label]}><span data-record-board-money="">{item.value}</span></Explained>
-  if (item.kind === 'scale') return <Explained title={`${item.label}: ${item.value} of 100`}
+  if (item.kind === 'scale') return <Explained ai title={`${item.label}: ${item.value} of 100`}
     body={`${item.tone === 'success' ? 'Strong fit.' : item.tone === 'warning' ? 'Partial fit.' : 'Weak fit.'} 85 and up is strong (green), 60 to 84 partial (amber), below 60 weak.`}>
     <span data-record-board-scale="" data-tone={item.tone}>
     <span data-record-board-scale-track="" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.value} aria-label={item.label}>
@@ -208,11 +208,13 @@ function RecordBoardRow({ item }) {
   return <span data-record-board-row-text="" title={item.value}>{item.value}</span>
 }
 
+// Lookalike (user, 8 Dec 2026): sits beside the name so it is seen first; hover or focus explains it in the AI tooltip.
+const LookalikeTag = () => <Explained ai title="Lookalike of closed-won" body="Raya scored this company 85 or more on ICP fit, against the companies you have won. Check it before you act on it.">
+  <span data-record-board-lookalike=""><Icon name="spark" size="xs" variant="bulk" />Lookalike</span></Explained>
+
 function RecordBoardBody({ rich }) {
   return <>
-    {(!!rich.tags.length || rich.lookalike) && <span data-record-board-tags="">
-      {rich.lookalike && <Explained title="Lookalike of closed-won" body="ICP fit is 85 or more, scored against the companies you have won.">
-        <span data-record-board-lookalike=""><Icon name="spark" size="xs" variant="bulk" />Lookalike</span></Explained>}
+    {!!rich.tags.length && <span data-record-board-tags="">
       {rich.tags.map(item => <Explained key={item.label} {...explainTag(item.name, item.label)}><HeaderStatusTag label={item.label} tone={item.tone} /></Explained>)}
     </span>}
     {!!rich.rows.length && <dl data-record-board-rows="">
@@ -279,7 +281,8 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
         onClick={openRecord} onKeyDown={keys}>
         <RecordBoardIdentity object={object} id={row.Id} title={facts.name || title} />
         {item.rich ? <span data-record-board-name="">
-          <span>{facts.name || title}</span>{item.rich.sub && <small title={item.rich.sub}>{item.rich.sub}</small>}
+          <span data-record-board-name-line=""><span>{facts.name || title}</span>{item.rich.lookalike && <LookalikeTag />}</span>
+          {item.rich.sub && <small title={item.rich.sub}>{item.rich.sub}</small>}
         </span> : <span>{facts.name || title}</span>}
       </a>
       <DropdownMenu open={open} onOpenChange={setOpen}>

@@ -435,3 +435,26 @@
   font-size: var(--type-meta-size);
   font-weight: 500;
 }
+
+/* Boards fill the page (user, 8 Dec 2026): lanes keep their minimum width (so narrow screens scroll as before) but grow to share
+   any extra width, so on a big screen the board spans the page instead of stopping at a fixed lane width. */
+[data-records-board="grouped"] [data-record-board-lane] { flex: 1 1 min(80vw, var(--record-lane-w)); min-inline-size: min(80vw, var(--record-lane-w)); }
+
+/* Lookalike beside the name (user, 8 Dec 2026): the name keeps its 2-line clamp, the AI tag follows it on the same line or wraps. */
+[data-record-board-name] > [data-record-board-name-line] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  overflow: visible;
+  -webkit-line-clamp: none;
+}
+[data-record-board-name-line] > span:first-child {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-record-board-name-line] [data-record-board-lookalike] { flex: none; }

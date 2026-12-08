@@ -367,6 +367,25 @@
   }
   [data-theme="dark"] .raya-tooltip { --tooltip-surface: var(--surface-raised); --tooltip-text: var(--foreground); border-color: var(--border); }
   .raya-tooltip__arrow { fill: var(--tooltip-surface); }
+  /* AI tooltip (user, 8 Dec 2026): any tooltip that explains Raya's own judgement (an AI tag, a score, a suggestion) takes the AI
+     gradient: the tonal gradient fill inside a vivid gradient edge, ink text and a gradient title, so it reads as Raya talking. */
+  .raya-tooltip[data-tone="ai"] {
+    --tooltip-text: var(--ai-fg);
+    border: var(--stroke-1, 1px) solid transparent;
+    background: var(--ai-gradient-fill) padding-box, var(--ai-gradient) border-box;
+    box-shadow: var(--shadow-md);
+  }
+  .raya-tooltip[data-tone="ai"] .raya-tooltip__arrow { fill: var(--ai-bg-subtle); }
+  .raya-tooltip[data-tone="ai"] [data-ai-tip-title] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-inline-xs);
+    background: var(--ai-gradient-text);
+    background-clip: text;
+    color: transparent;
+    font-weight: var(--type-subheading-weight, 600);
+  }
+  .raya-tooltip[data-tone="ai"] [data-ai-tip-title] svg { color: var(--ai-fg); }
   @media (hover: hover) {
     .raya-overlay-close:hover { background: var(--secondary); color: var(--heading); }
   }
