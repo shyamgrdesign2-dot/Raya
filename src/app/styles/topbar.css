@@ -484,7 +484,7 @@
   [data-raya-topbar] [data-topbar-search-text] { animation: none; }
 }
 
-/* Setup progress (8 Dec 2026, user): warning-toned while setup is pending, sized like the tonal top-bar buttons, with a small ring, and the same progress drawn around the avatar. */
+/* Setup progress (8 Dec 2026, user): warning-toned while setup is pending, sized like the tonal top-bar buttons, with a small ring. */
 [data-raya-topbar] [data-topbar-setup] {
   display: inline-flex;
   align-items: center;
