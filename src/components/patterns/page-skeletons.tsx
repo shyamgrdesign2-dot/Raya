@@ -69,19 +69,31 @@ export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; column
 
 /* The route fallback: picks the skeleton that matches the page being opened, from the hash. Anything without a shape of its own
    gets the generic page outline it had before. */
-export function routeShape(hash: string): 'inbox' | 'board' | 'table' | null {
+export type PageShape = 'inbox' | 'board' | 'table' | 'page'
+export function routeShape(hash: string): PageShape | null {
   const path = hash.replace(/^#/, '')
+  if (path === '' || path === '/' || /^\/(home|chat|c)\b/.test(path)) return null // Home and chats have no page header
   if (/^\/(inbox|review)\b/.test(path)) return 'inbox'
+  if (/layout=board/.test(path)) return 'board'
   if (/^\/pipeline\b/.test(path)) return /layout=table/.test(path) ? 'table' : 'board'
-  if (/^\/(companies|people|leads|records|accounts|contacts)\b/.test(path)) return 'table'
-  return null
+  if (/^\/(companies|people|leads|records|accounts|contacts|events|crm|meetings|deals)\b/.test(path)) return 'table'
+  return 'page'
 }
 
-export function PageShapeSkeleton({ shape }: { shape: 'inbox' | 'board' | 'table' }) {
+/* 8 Dec 2026 (user): the shimmer covers the page header too. The masthead matches the compact header (icon tile, title, count,
+   actions), then the section tabs, then the toolbar (search left, controls right), so nothing moves when the page lands. */
+export function PageShapeSkeleton({ shape }: { shape: PageShape }) {
+  const list = shape === 'board' || shape === 'table'
   return <div data-sk-shell="">
-    <div data-sk-row="masthead" aria-hidden="true"><Bar h="tile" /><Bar w="8rem" strong /><span data-sk-grow="" /><Bar h="button" w="7rem" /></div>
+    <div data-sk-head="" aria-hidden="true">
+      <div data-sk-row="masthead"><Bar h="tile" /><Bar w="7rem" strong /><Bar h="chip" w="1.5rem" /><span data-sk-grow="" /><Bar h="button" w="6.5rem" /><Bar h="button" w="7.5rem" /></div>
+      {list && <div data-sk-row="tabs"><Bar w="4.5rem" /><Bar w="5.5rem" /></div>}
+    </div>
     <div data-sk-body="">
-      {shape === 'inbox' ? <InboxSkeleton /> : shape === 'board' ? <BoardSkeleton /> : <TableSkeleton />}
+      {list && <div data-sk-row="toolbar" aria-hidden="true"><Bar h="button" w="18rem" /><span data-sk-grow="" /><Bar h="button" w="5rem" /><Bar h="button" w="9rem" /></div>}
+      {shape === 'inbox' ? <InboxSkeleton /> : shape === 'board' ? <BoardSkeleton lanes={4} /> : shape === 'table' ? <TableSkeleton /> : <Loading label="Loading the page">
+        {[1, 2, 3].map(i => <div key={i} data-sk-row="block" aria-hidden="true"><Bar h="tile" /><Bar w={`${30 + i * 12}%`} strong /><span data-sk-grow="" /><Bar w="12%" /></div>)}
+      </Loading>}
     </div>
   </div>
 }

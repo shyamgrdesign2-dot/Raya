@@ -83,7 +83,8 @@ export function RouteHold() { throw never }
    shows at once. Screen readers hear "Loading". */
 export function PageSkeleton({ held }) {
   const [instant] = useState(!!held)
-  // Dec 2026 review: pages with a shape of their own (Inbox, the Deals board, record tables) load into a skeleton of that shape.
+  // Dec 2026 review: pages with a shape of their own (Inbox, the Deals board, record tables) load into a skeleton of that shape;
+  // since 8 Dec 2026 every page with a header gets the header shimmer too. Home and chats keep the outline below.
   const shape = routeShape(window.location.hash)
   if (shape) return <div className={'page-skeleton' + (instant ? ' is-instant' : '')}><PageShapeSkeleton shape={shape} /></div>
   return (

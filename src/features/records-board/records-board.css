@@ -299,6 +299,29 @@
   font: var(--type-kbd-weight) var(--type-kbd-size)/var(--type-kbd-line) var(--raya-font-mono);
 }
 [data-record-board-empty] { border-radius: var(--board-card-radius); corner-shape: squircle; }
+
+/* Concentric corners (8 Dec 2026, user: "the lane, its header wash and the cards all round differently"). The lane clips its
+   children, so the header wash follows the lane's own squircle instead of drawing a second, plain-rounded curve inside the
+   hairline; cards sit 8px in (lane 4px + list 4px), so their radius is the lane's minus 8px. */
+[data-records-board] { --board-card-radius: calc(var(--raya-radius-soft) - var(--space-stack-xs) * 2); }
+[data-record-board-lane] { overflow: clip; }
+[data-record-board-lane-header] { border-radius: 0; }
+
+/* Money on a card is a tag (8 Dec 2026, user: "pricing should stand out"): a success-tonal chip in tabular figures. */
+[data-record-board-money] {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--space-5);
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-success-bg);
+  color: var(--success-soft-foreground);
+  font: var(--font-weight-semibold) var(--type-meta-size)/1 var(--raya-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-record-board-rows] > div[data-kind="money"] dt { align-self: center; padding: 0; }
+
 [data-record-board-card] { transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, translate var(--duration-fast) ease; }
 @media (hover: hover) {
   [data-record-board-card]:hover { translate: 0 calc(var(--stroke-1) * -1); box-shadow: var(--shadow-md); }
@@ -366,3 +389,8 @@
   -webkit-line-clamp: 2;
 }
 [data-record-board-owner-name] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The next step reads as 1 line (user): "Next step" as a meta label, then the step, truncated. */
+[data-record-board-next] { display: flex; align-items: baseline; gap: var(--space-inline-xs); }
+[data-record-board-next] > small { flex: none; }
+[data-record-board-next] > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

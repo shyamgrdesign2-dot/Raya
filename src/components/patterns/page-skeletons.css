@@ -9,10 +9,12 @@
   inline-size: 40%;
   block-size: 0.625rem;
   border-radius: var(--raya-radius-full);
-  background: var(--skeleton-fill);
-  animation: raya-sk-pulse 1.6s ease-in-out infinite;
+  /* Shimmer (8 Dec 2026, user): a soft highlight sweeps across every bar, in step, instead of a pulse. */
+  --sk-fill: var(--skeleton-fill);
+  background: linear-gradient(100deg, var(--sk-fill) 30%, color-mix(in oklab, var(--foreground) 9%, var(--sk-fill)) 50%, var(--sk-fill) 70%) 0 0 / 200vw 100% fixed;
+  animation: raya-sk-shimmer 1.6s linear infinite;
 }
-[data-sk-bar][data-sk-strong] { block-size: 0.75rem; background: var(--skeleton-fill-strong); }
+[data-sk-bar][data-sk-strong] { --sk-fill: var(--skeleton-fill-strong); block-size: 0.75rem; }
 [data-sk-bar="tile"] { inline-size: var(--button-sm); block-size: var(--button-sm); border-radius: var(--raya-radius-md); }
 [data-sk-bar="button"] { block-size: var(--button-md); border-radius: var(--raya-radius-lg); }
 [data-sk-bar="chip"] { inline-size: 2.5rem; block-size: 1.25rem; border-radius: var(--raya-radius-md); }
@@ -22,7 +24,10 @@
   background: linear-gradient(to right, var(--section-tag-line), transparent);
 }
 [data-sk-row="toolbar"] { padding-block: var(--space-inline-sm); }
-[data-sk-row="masthead"] { padding: var(--space-page-top) var(--space-page-x) var(--space-stack-md); }
+[data-sk-head] { border-block-end: var(--stroke-hairline) solid var(--border); }
+[data-sk-row="masthead"] { padding: var(--space-stack-md) var(--space-page-x); }
+[data-sk-row="tabs"] { gap: var(--space-inline-lg); block-size: var(--button-lg); padding-inline: var(--space-page-x); }
+[data-sk-row="block"] { padding-block: var(--space-stack-md); border-block-end: var(--stroke-hairline) solid var(--border); }
 [data-sk-body] { padding: var(--space-stack-sm) var(--space-page-x) var(--space-page-bottom); }
 
 /* Inbox decision card: header wash, body, Why row, footer under a faded hairline. */
@@ -70,5 +75,5 @@
 /* Progressive list (progressive-list.tsx): the loader at the end of a list that is still revealing. */
 [data-progressive-more] { display: grid; gap: var(--space-stack-md); }
 
-@keyframes raya-sk-pulse { 50% { opacity: 0.45; } }
+@keyframes raya-sk-shimmer { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
 @media (prefers-reduced-motion: reduce) { [data-sk-bar] { animation: none; } }

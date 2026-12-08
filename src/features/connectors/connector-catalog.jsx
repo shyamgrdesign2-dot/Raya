@@ -1,8 +1,8 @@
-import { Children, useState } from 'react'
+import { Children, useRef, useState } from 'react'
 import { CardShell, HeaderStatusTag } from '@/components/patterns/card-shell'
 import { Icon } from '@/components/icons'
 import { SearchField } from '@/components/patterns/search-field'
-import { SegmentMenu, SegmentedControl } from '@/components/patterns/section-toolbar'
+import { SegmentMenu, SegmentedControl, useStickyToolbar } from '@/components/patterns/section-toolbar'
 import { PageHeader } from '@/components/patterns/page-frames'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -32,7 +32,9 @@ export function connectorState(connection, included) {
 
 /* The 1 connector card (Dec 2026 restructure): every section, every state, both the page and the drawer use it.
    Header: logo tile, name, 1 meta line (the account email once connected, else the category). Body: what it does, 2 lines.
-   Footer: the status tag and 1 tonal action. Connect is primary, Reconnect warning, Manage and the rest neutral. */
+   Footer: the status tag and 1 tonal action. Connect is primary, Reconnect warning, Manage and the rest neutral.
+   8 Dec 2026 (user): Connect and Reconnect are solid buttons, so they never blend with the status tags; Connected is a subtle green
+   tag with a softly pulsing dot; other statuses stay tonal tags. The logo is drawn at the tile's own size (32), not cropped. */
 export function ConnectorCard({ app, connection, included, category, managedByAdmin, onOpen, onManage, onReconnect }) {
   const state = connectorState(connection, included)
   const status = connection?.status
@@ -50,10 +52,12 @@ export function ConnectorCard({ app, connection, included, category, managedByAd
       title={<button type="button" data-connector-name="" onClick={event => (connection ? onManage : onOpen)(event.currentTarget)}
         aria-label={`${connection ? 'Manage' : 'About'} ${app.name}`}>{app.name}</button>}
       tone={state.tone}
-      lead={<Logo name={app.name} size={26} />}
+      lead={<Logo name={app.name} size={32} />}
       facts={meta ? [{ key: 'meta', text: <span data-connector-meta="" title={meta}>{meta}</span> }] : undefined}
-      footerMeta={state.label ? <HeaderStatusTag label={state.label} tone={state.tone} /> : undefined}
-      primaryAction={<Button type="button" variant="tonal" theme={theme} size="sm" onClick={event => run(event.currentTarget)} aria-label={`${label} ${app.name}`}>
+      footerMeta={!state.label ? undefined : state.filter === 'connected'
+        ? <span data-connector-status="" data-tone="success"><span data-connector-dot="" aria-hidden="true" />{state.label}</span>
+        : <HeaderStatusTag label={state.label} tone={state.tone} />}
+      primaryAction={<Button type="button" variant={label === 'Connect' || label === 'Reconnect' ? 'solid' : 'tonal'} theme={theme} size="sm" onClick={event => run(event.currentTarget)} aria-label={`${label} ${app.name}`}>
         {label}
       </Button>}
     >
@@ -86,7 +90,10 @@ export function ConnectorGrid({ label, children }) {
 /* The filter bar: the Inbox's section toolbar (search left, filters right). segments: status filters with counts, folded into
    1 menu when the bar is narrow (the drawer). children: extra facets (the goal or category select). */
 export function ConnectorToolbar({ search, onSearch, searchLabel = 'Search tools', segments, children }) {
-  return <div data-section-toolbar="" data-connector-toolbar="" role="search" aria-label="Find apps">
+  const bar = useRef(null)
+  const [stuck, setStuck] = useState(false)
+  useStickyToolbar(bar, setStuck)
+  return <div ref={bar} data-section-toolbar="" data-connector-toolbar="" data-stuck={stuck || undefined} role="search" aria-label="Find apps">
     <SearchField data-section-search="" label={searchLabel} placeholder="Search apps" value={search} onChange={onSearch} />
     <div data-section-facets="">
       {children}
@@ -148,15 +155,9 @@ export function ConnectorCatalog({
         detail="Key tools Raya works best with.">
         <ConnectorGrid label="Recommended for you">{recs.map(app => card(app))}</ConnectorGrid>
       </ConnectorSection>}
+      {/* 8 Dec 2026 (user): Connected is 1 grid, not split into Team and Personal; the card's meta line already says whose account. */}
       {!!healthy.length && <ConnectorSection id="cx-connected-h" title="Connected" icon="connector" tone="success" count={healthy.length}>
-        <div id="cx-connected" data-connector-scopes="">
-          {CONNECTED_GROUPS.map(scope => {
-            const rows = healthy.filter(app => isPersonal(app.name) === (scope.id === 'personal'))
-            return rows.length > 0 && <ConnectorSection key={scope.id} id={`connectors-${scope.id}`} level="h3" title={scope.title} icon={scope.icon} count={rows.length} detail={scope.detail}>
-              <ConnectorGrid label={scope.title}>{rows.map(app => card(app))}</ConnectorGrid>
-            </ConnectorSection>
-          })}
-        </div>
+        <ConnectorGrid label="Connected">{healthy.map(app => card(app))}</ConnectorGrid>
       </ConnectorSection>}
       {groups.map(group => <ConnectorSection key={group.id} id={`connector-group-${group.id}`} title={group.label} icon={GROUP_ICON[group.id] || 'apps'}
         count={group.apps.length} detail={group.pick1 ? 'Raya uses 1 connection here at a time.' : undefined}>

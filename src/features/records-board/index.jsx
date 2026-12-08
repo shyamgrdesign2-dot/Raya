@@ -102,6 +102,7 @@ function richCard(object, row, field) {
   const tag = (label, tone = 'neutral') => has(label) ? { label: String(label), tone } : null
   const text = (label, value) => has(value) ? { label, kind: 'text', value: String(value) } : null
   const chip = (label, value) => has(value) ? { label, kind: 'tag', value: String(value) } : null
+  const money = (label, value) => has(value) ? { label, kind: 'money', value: String(value) } : null
   if (object === 'company') {
     const domain = String(row.Website || '').replace(/^https?:\/\//i, '').split('/')[0]
     const staff = Number(row.NumberOfEmployees)
@@ -132,9 +133,9 @@ function richCard(object, row, field) {
     return {
       sub: [when, row.city].filter(Boolean).join(' · '),
       tags: [],
-      rows: [text('Cost', has(row.cost) ? display(fieldOf(object, 'cost'), row.cost) : ''), text('Invited', row.invited || ''),
+      rows: [money('Cost', has(row.cost) ? display(fieldOf(object, 'cost'), row.cost) : ''), text('Invited', row.invited || ''),
         text('Booth leads', row.leads || ''), text('Meetings', row.meetings || ''),
-        text('Pipeline', row.pipeline ? display(fieldOf(object, 'cost'), row.pipeline) : '')].filter(Boolean),
+        money('Pipeline', row.pipeline ? display(fieldOf(object, 'cost'), row.pipeline) : '')].filter(Boolean),
       next: Array.isArray(row._next) ? row._next[0] : '',
       owner: '',
     }
@@ -152,6 +153,7 @@ function richCard(object, row, field) {
 
 function RecordBoardRow({ item }) {
   if (item.kind === 'tag') return <HeaderStatusTag label={item.value} tone="neutral" />
+  if (item.kind === 'money') return <span data-record-board-money="">{item.value}</span>
   if (item.kind === 'scale') return <span data-record-board-scale="" data-tone={item.tone}>
     <span data-record-board-scale-track="" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.value} aria-label={item.label}>
       <span ref={node => node?.style.setProperty('--fill', `${Math.max(0, Math.min(100, item.value))}%`)} />

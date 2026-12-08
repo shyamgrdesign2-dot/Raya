@@ -244,7 +244,18 @@
   border-block-start: var(--stroke-hairline) solid var(--masthead-rule);
   border-image: var(--masthead-rule-fade) 1;
 }
-[data-deal-card-money] { color: var(--heading); font-weight: 600; }
+/* Deal amount is a tag (8 Dec 2026, user), the same success-tonal money chip as the other boards. */
+[data-deal-card-money]:not([data-empty]) {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--space-5);
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-success-bg);
+  color: var(--success-soft-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: var(--font-weight-semibold);
+}
 [data-deal-card-money][data-empty] { color: var(--muted-foreground); font-family: var(--raya-font-sans); font-weight: 400; }
 [data-deal-due] {
   display: inline-flex;

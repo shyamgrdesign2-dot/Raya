@@ -8,8 +8,9 @@
   min-inline-size: 0;
 }
 
-/* The filter bar sits on the catalog's own gap, not a margin of its own, and scrolls with the clusters (it has no pinned line). */
-[data-connector-toolbar] { position: static; padding-block: 0; }
+/* The filter bar sits on the catalog's own gap and pins under the header while the clusters scroll (8 Dec 2026, user), with the
+   section toolbar's glass band once stuck. */
+[data-connector-toolbar] { padding-block: var(--space-inline-sm); }
 [data-connector-toolbar] [data-section-facets] { flex: 0 1 auto; }
 [data-connector-select] {
   block-size: var(--button-md);
@@ -42,8 +43,11 @@
   border: var(--stroke-1) solid var(--cluster-edge);
   border-radius: var(--raya-radius-soft);
   corner-shape: squircle;
-  background: var(--cluster-bg);
+  /* 8 Dec 2026 (user): the tone is a wash from the top that fades into the plain cluster surface, not a fill over the whole panel;
+     the edge keeps the tone. */
+  background: linear-gradient(to bottom, var(--cluster-bg), var(--connector-cluster-bg) 10rem);
 }
+[data-connector-tone="neutral"] { background: var(--connector-cluster-bg); }
 [data-connector-tone="info"] { --cluster-bg: var(--connector-cluster-info-bg); --cluster-edge: var(--connector-cluster-info-edge); --cluster-tile: var(--info-soft); --cluster-ink: var(--info-soft-foreground); }
 [data-connector-tone="success"] { --cluster-bg: var(--connector-cluster-success-bg); --cluster-edge: var(--connector-cluster-success-edge); --cluster-tile: var(--success-soft); --cluster-ink: var(--success-soft-foreground); }
 [data-connector-tone="warning"] { --cluster-bg: var(--connector-cluster-warning-bg); --cluster-edge: var(--connector-cluster-warning-edge); --cluster-tile: var(--warning-soft); --cluster-ink: var(--warning-soft-foreground); }
@@ -108,6 +112,32 @@
 [data-connector-card] > [data-raya-card] { flex: 1; min-inline-size: 0; background: var(--connector-card-bg); box-shadow: var(--glass-shadow); }
 [data-connector-card] [data-card-zone="header"] { align-items: center; }
 [data-connector-card] [data-card-tile] { background: var(--muted); overflow: hidden; }
+[data-connector-card] [data-card-tile] > .logo-tile { inline-size: 100%; block-size: 100%; }
+
+/* Status: Connected is a subtle green tag whose dot pulses softly (live); the rest are the tonal status tags. */
+[data-connector-status] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--space-5);
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-success-bg);
+  color: var(--success-soft-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+}
+[data-connector-dot] {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: var(--raya-radius-full);
+  background: var(--success);
+  animation: raya-connector-live 2s ease-in-out infinite;
+}
+@keyframes raya-connector-live {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 55%, transparent); }
+  50% { box-shadow: 0 0 0 var(--space-2xs) transparent; opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) { [data-connector-dot] { animation: none; } }
 [data-connector-card] [data-card-title-line] { min-inline-size: 0; }
 [data-connector-card] [data-card-title] { min-inline-size: 0; overflow: hidden; }
 [data-connector-name] {
@@ -168,3 +198,14 @@
   color: var(--muted-foreground);
   font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
 }
+
+/* Tags on this page (8 Dec 2026, user): no outer stroke and fully rounded, like the Connected tag. Status tags, the section counts
+   and the Connected tag all share 1 pill shape. */
+[data-connector-card] [data-header-status],
+[data-connector-status],
+[data-connector-count] {
+  border-color: transparent;
+  border-radius: var(--raya-radius-full);
+}
+[data-connector-card] [data-header-status] { padding-inline: var(--space-inline-sm); }
+[data-connector-status] { padding-inline: var(--space-inline-sm) var(--space-inline-sm); }

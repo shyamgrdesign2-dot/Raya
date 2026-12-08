@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { Icon, type IconName } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { SearchField } from '@/components/patterns/search-field'
@@ -71,18 +71,9 @@ export function SegmentMenu({ label, value, options, onChange }: {
   </DropdownMenu>
 }
 
-export function SectionToolbar({ search, segments, dates, actions, children }: {
-  search: { label: string; value: string; onChange: (value: string) => void }
-  segments?: { label: string; value: string; options: SegmentOption[]; onChange: (value: string) => void }
-  dates?: { label: string; value: DateRange | null; onChange: (value: DateRange | null) => void; placeholder?: string }
-  actions?: ReactNode
-  children?: ReactNode
-}) {
-  const bar = useRef<HTMLDivElement>(null)
-  const field = useRef<HTMLInputElement>(null)
-  const [stuck, setStuck] = useState(false)
-
-  /* Pin under the masthead and the tab strip: measure the strip, and mark the bar stuck once it reaches its pinned line. */
+/* Pin under the masthead and the tab strip: measure the strip, and mark the bar stuck once it reaches its pinned line. Shared with
+   the Connectors filter bar (8 Dec 2026, user: every section's filter toolbar stays pinned under the header). */
+export function useStickyToolbar(bar: RefObject<HTMLElement | null>, setStuck: (stuck: boolean) => void) {
   useLayoutEffect(() => {
     const el = bar.current
     // The page scroller, or a drawer body when the section is embedded in a sheet (Inbox drawer).
@@ -107,6 +98,21 @@ export function SectionToolbar({ search, segments, dates, actions, children }: {
     check()
     return () => { observer.disconnect(); scroller.removeEventListener('scroll', onScroll) }
   }, [])
+
+}
+
+export function SectionToolbar({ search, segments, dates, actions, children }: {
+  search: { label: string; value: string; onChange: (value: string) => void }
+  segments?: { label: string; value: string; options: SegmentOption[]; onChange: (value: string) => void }
+  dates?: { label: string; value: DateRange | null; onChange: (value: DateRange | null) => void; placeholder?: string }
+  actions?: ReactNode
+  children?: ReactNode
+}) {
+  const bar = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+  const [stuck, setStuck] = useState(false)
+
+  useStickyToolbar(bar, setStuck)
 
   /* "/" from anywhere on the page (not while typing) jumps to the search. */
   useEffect(() => {
