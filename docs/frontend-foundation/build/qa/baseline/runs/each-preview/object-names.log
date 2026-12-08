@@ -1,0 +1,4 @@
+PASS no short label calls an object by a synonym
+PASS no page title is Pipeline, Opportunities, Accounts or Contacts
+PASS the sidebar names Deals and Companies
+object-names: 3/3 passed, console errors 0

@@ -14,11 +14,28 @@ import { ApprovalCard, SendRow, approveNote, batchConnect, cardNeeds, phaseAt, u
 import DataTable from '../components/DataTable'
 import { PageHead } from '../components/PageHead'
 import Face from '../components/Face'
-import { TEAMMATE, jobName, jobPath, mateOf, teammateFor, withAlias } from '../teammates'
+import { ActivityPage } from '../components/ReviewTable'
+import { UpdatesList, feedOf, markUpdatesSeen, unreadOf, useSeen } from '../components/Notifications'
+import { TEAMMATE, canReadJobWork, jobName, jobPath, jobsVisibleToUser, mateOf, teammateFor, withAlias } from '../teammates'
 import { CONTACT_ROLES, STAGES } from '../data'
 import { NEEDS_TEXT, adminOf, canApprove, fieldLabel, gate, objectLabel, roleOf, userName } from '../admin'
 import { teamCount } from './Admin'
 import { journeyById, runById as journeyRunById } from '../journey'
+import { flags } from '../app/flags'
+import { readRecordScope } from '../app/router/surfaces'
+import { peekSummary } from '../layouts/shell/record-summary'
+import { OBJECTS, titleOf } from '../crm'
+import { recordPath, SuggestionCard, updatesOf } from '../components/Suggestion'
+import { PageHeader } from '../components/patterns/page-frames'
+import { Button } from '../components/ui/button'
+import { SectionDivider } from '../components/patterns/section-divider'
+import { WorkspaceCharacter } from '../features/agent-characters/workspace-character'
+import { Icon as RayaIcon } from '../components/icons'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/ui/collapsible'
+import { SectionToolbar, inRange, matchesQuery } from '../components/patterns/section-toolbar'
+import { ProgressiveList } from '../components/patterns/progressive-list'
+import { InboxUpdates } from '../features/workspace-overview/inbox-updates'
+import { InboxCardSkeleton } from '../components/patterns/page-skeletons'
 
 /* Review (Proposed). Batches, drafts and CRM updates wait here until the user approves them. Nothing sends or changes before that.
    1 approval grammar for all outbound email: a run's batch and an outbound agent's first emails are each 1 card with 1 Approve,
@@ -64,59 +81,289 @@ export function Review({ tab }) {
   )
 }
 
+/* `embedded` (the Inbox drawer): the same tabs and cards as the page, without the page masthead; tabs switch in place via onTab. */
+export function Inbox({ tab, filter, scope, embedded = false, onTab }) {
+  const { state, go } = useStore()
+  const seen = useSeen()
+  const [seenAtOpen] = useState(seen)
+  const active = tab === 'updates' || tab === 'decided' ? tab : 'needs'
+  const modernActivity = flags.shell && flags.pages.activity
+  const jobId = scope?.startsWith('batch:') ? scope.slice(6) || undefined : undefined
+  const { total } = reviewCounts(state)
+  const target = readRecordScope(scope)
+  // Object scope (drawer audit, 8 Dec 2026): Review on a list page (Deals, Companies) opens the Inbox narrowed to that object, with
+  // the same cards as the Inbox page.
+  const objectScope = !target && !jobId && scope && Object.hasOwn(OBJECTS, scope) ? scope : null
+  const overview = flags.shell && (flags.pages.inbox || Boolean(target) || Boolean(objectScope))
+  const scopedRecord = target && peekSummary(state, target)
+  const updates = target ? scopedRecord ? updatesOf(state, { object: target.object, recordId: target.id }) : []
+    : objectScope ? updatesOf(state).filter(update => update.object === objectScope)
+    : overview && !jobId ? updatesOf(state) : []
+  const recordUpdates = updates.filter(update => update.kind === 'crm')
+  const waiting = target || objectScope ? updates.length : overview ? updates.length + state.drafts.filter(draft => draft.status === 'pending' && canReadJobWork(state, draft)).length : total
+  const inboxHref = next => next === 'decided' && modernActivity && flags.pages.inbox
+    ? '/inbox/decided' : '/inbox' + (next === 'needs' ? '' : '?tab=' + next)
+  useEffect(() => { if (active === 'updates') markUpdatesSeen() }, [active])
+  // One filter set per tab; switching tabs starts clean so a stale search never hides a whole tab.
+  const [find, setFind] = useState({ tab: active, q: '', seg: 'all', dates: null })
+  const filters = find.tab === active ? find : { tab: active, q: '', seg: 'all', dates: null }
+  const setFilter = patch => setFind({ ...filters, ...patch })
+  const tabs = [
+    { id: 'needs', label: 'Needs you', icon: 'hourglass', count: (!overview || !jobId) && waiting || null },
+    { id: 'updates', label: 'Updates', icon: 'notification', count: unreadOf(feedOf(state), seen) || null },
+    { id: 'decided', label: 'Decided', icon: 'checklist' },
+  ]
+  if (overview) {
+    const job = jobId ? jobsVisibleToUser(state).find(agent => agent.id === jobId) : null
+    return <div data-workspace-overview="inbox" data-inbox-embedded={embedded || undefined}>
+      {!embedded && <PageHeader title="Inbox" icon="inbox" variant="section" />}
+      <nav data-workspace-tabs="" aria-label="Inbox sections">
+        {tabs.map(item => <a key={item.id} href={'#' + inboxHref(item.id)} aria-current={item.id === active ? 'page' : undefined}
+          onClick={event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+            event.preventDefault()
+            if (onTab) onTab(item.id)
+            else go(inboxHref(item.id))
+          }}><RayaIcon name={item.icon} size="sm" variant={item.id === active ? 'bulk' : 'linear'} /><span>{item.label}</span>{item.count && <span data-overview-part="tab-count">{item.count}</span>}</a>)}
+      </nav>
+      <div data-overview-part="canvas">
+        <div data-overview-part="inbox-content">
+          {active === 'needs' && (jobId || target || objectScope) && <div data-overview-part="scope">
+            <h2><RayaIcon name="filter" size="sm" />{target ? scopedRecord?.title || 'Record changes' : objectScope ? `${OBJECTS[objectScope].label} changes` : job ? jobName(job) : 'Agent approvals'}</h2>
+            <Button variant="ghost" size="sm" onClick={() => go('/inbox')}>Show all</Button>
+          </div>}
+          {active === 'needs' && (target || objectScope ? updates.length ? <RecordUpdates list={updates} /> : <Empty icon="inbox" title="No pending changes" />
+            : <ToReview jobId={jobId} overview recordUpdates={recordUpdates} filter={filters}
+              toolbar={counts => <SectionToolbar search={{ label: 'Search requests, people or records', value: filters.q, onChange: q => setFilter({ q }) }}
+                segments={{ label: 'Request type', value: filters.seg, onChange: seg => setFilter({ seg }), options: [
+                  { value: 'all', label: 'All', count: counts.all },
+                  { value: 'emails', label: 'Emails', count: counts.emails, disabled: !counts.emails },
+                  { value: 'changes', label: 'Changes', count: counts.changes, disabled: !counts.changes },
+                  { value: 'other', label: 'Other', count: counts.other, disabled: !counts.other },
+                ] }}
+                dates={{ label: 'Created between', value: filters.dates, onChange: dates => setFilter({ dates }) }} />} />)}
+          {active === 'updates' && <section aria-label="Update feed" data-overview-part="updates">
+            <SectionToolbar search={{ label: 'Search updates', value: filters.q, onChange: q => setFilter({ q }) }}
+              segments={{ label: 'Update type', value: filters.seg, onChange: seg => setFilter({ seg }), options: UPDATE_SEGMENTS }}
+              dates={{ label: 'Updated between', value: filters.dates, onChange: dates => setFilter({ dates }) }} />
+            <InboxUpdates seen={seenAtOpen} filter={update => matchesQuery(filters.q, update.text, update.mate?.name, update.act)
+              && inRange(filters.dates, update.at) && UPDATE_KIND[filters.seg](update, seenAtOpen)} />
+          </section>}
+          {active === 'decided' && <section aria-label="Decisions" data-overview-part="decisions"><ActivityPage filter={filter} embedded modern={modernActivity} /></section>}
+        </div>
+      </div>
+    </div>
+  }
+  return <>
+    <PageHead title="Inbox" hero />
+    {jobId && active === 'needs' && <div className="page-body"><div className="review-col"><ToReview jobId={jobId} /></div></div>}
+    {!(jobId && active === 'needs') && <>
+    <Tabs tabs={tabs} value={active} onChange={next => go(inboxHref(next))} className="page-tabs scroll-tabs" />
+    <div className="page-body">
+      {active === 'needs' && <div className="review-col"><ToReview /></div>}
+      {active === 'updates' && <div className="review-col"><UpdatesList state={state} seen={seenAtOpen} onGo={go} /></div>}
+      {active === 'decided' && <ActivityPage filter={filter} embedded modern={modernActivity} />}
+    </div></>}
+  </>
+}
+
 /* Order: unlock cards, run batches, agent batches, CRM updates, other drafts (inbound, later steps, job drafts) grouped by agent.
    A batch approved on this visit stays in place through Approved and Sent, then folds to 1 line. It is gone on the next visit. */
-function ToReview() {
-  const { state } = useStore()
+const UPDATE_SEGMENTS = [
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread' },
+  { value: 'jobs', label: 'Jobs' },
+  { value: 'connectors', label: 'Connectors' },
+]
+const UPDATE_KIND = {
+  all: () => true,
+  unread: (update, seen) => !!update.at && new Date(update.at).getTime() > new Date(seen || 0).getTime(),
+  jobs: update => /^(run|loop|thr):/.test(update.key || ''),
+  connectors: update => /^conn:/.test(update.key || ''),
+}
+const wordsOf = item => Object.values(item || {}).filter(value => typeof value === 'string')
+const whenOf = item => item?.at || item?.createdAt || item?.startedAt || item?.created || null
+
+export function ToReview({ jobId, overview = false, recordUpdates = [], filter = null, toolbar = null } = {}) {
+  const { state, go } = useStore()
   const [here, setHere] = useState({ runs: [], agents: {} })
-  const runs = outboundRuns(state).filter(r => r.status === 'awaiting' || (here.runs.includes(r.id) && ['sent', 'booked'].includes(r.status))).sort(byStart)
+  const visibleAgents = jobsVisibleToUser(state)
+  const scopedJob = jobId ? visibleAgents.find(job => job.id === jobId) : null
+  const belongsToJob = run => !jobId || !!scopedJob && (run.agentId === jobId
+    || !!scopedJob.sequenceId && run.sequenceId === scopedJob.sequenceId
+    || batchDrafts(state, run).some(draft => draft.agentId === jobId))
+  const runs = outboundRuns(state).filter(r => canReadJobWork(state, r) && belongsToJob(r) && (r.status === 'awaiting'
+    || (here.runs.includes(r.id) && ['sent', 'booked'].includes(r.status)))).sort(byStart)
   const live = new Map(agentBatches(state).map(b => [b.agent.id, b]))
-  const agentCards = state.agents.map(agent => live.get(agent.id) ? { ...live.get(agent.id), at: null }
+  const agents = jobId ? (scopedJob ? [scopedJob] : []) : visibleAgents
+  const agentCards = agents.map(agent => live.get(agent.id) ? { ...live.get(agent.id), at: null }
     : here.agents[agent.id] ? { agent, drafts: state.drafts.filter(d => here.agents[agent.id].ids.includes(d.id)), at: here.agents[agent.id].at } : null).filter(b => b && b.drafts.length)
   // Low confidence first, so the items that most need a human are read first (Proposed, 18 Oct 2026).
-  const pendingUpdates = (state.reviewItems || []).filter(u => u.status === 'pending').sort((x, y) => CONFIDENCE_RANK[confidenceOf(x).level] - CONFIDENCE_RANK[confidenceOf(y).level])
-  const pending = state.drafts.filter(d => d.status === 'pending' && !d.runId && !inAgentBatch(state, d))
-  const ready = state.agents.filter(a => (a.clean || 0) >= AUTOPILOT_AFTER && !a.autopilotDecided)
+  const pendingUpdates = (jobId ? [] : state.reviewItems || []).filter(u => u.status === 'pending').sort((x, y) => CONFIDENCE_RANK[confidenceOf(x).level] - CONFIDENCE_RANK[confidenceOf(y).level])
+  const pending = state.drafts.filter(d => canReadJobWork(state, d) && (!jobId || scopedJob && d.agentId === jobId) && d.status === 'pending' && !d.runId && !inAgentBatch(state, d))
+  const ready = jobId ? [] : visibleAgents.filter(a => (a.clean || 0) >= AUTOPILOT_AFTER && !a.autopilotDecided)
   // Drafts from a team thread (origin 'team') group under the teammate who drafted them.
   const groupOf = d => d.agentId || ((d.origin === 'team' || d.origin === 'journey') && d.teammateId ? 'team:' + d.teammateId : 'none')
-  const groups = [...new Set(pending.map(groupOf))]
   const keepRun = id => setHere(h => ({ ...h, runs: [...h.runs, id] }))
   const keepAgent = (id, ids) => setHere(h => ({ ...h, agents: { ...h.agents, [id]: { ids, at: new Date().toISOString() } } }))
-  if (!ready.length && !runs.length && !agentCards.length && !pendingUpdates.length && !pending.length) return <><TodayBars /><Empty icon="inbox" title="All clear" /></>
+  const batch = (key, title, meta, count, content, action, progress) => overview
+    ? <QueueBatch key={key} title={title} meta={meta} count={count} action={action} progress={progress}>{content}</QueueBatch> : content
+  if (!ready.length && !runs.length && !agentCards.length && !pendingUpdates.length && !pending.length && !recordUpdates.length) return <>{!jobId && <TodayBars overview={overview} />}<Empty icon="inbox" title="All clear" /></>
+  // The Inbox toolbar: counts come from everything waiting; the list shows what matches search, type and dates.
+  const counts = { emails: runs.reduce((sum, r) => sum + batchDrafts(state, r).length, 0) + agentCards.reduce((sum, b) => sum + b.drafts.length, 0) + pending.length,
+    changes: recordUpdates.length + pendingUpdates.length, other: ready.length }
+  counts.all = counts.emails + counts.changes + counts.other
+  const seg = filter?.seg || 'all'
+  const keep = (kind, item, ...words) => (seg === 'all' || seg === kind) && matchesQuery(filter?.q || '', ...words, ...wordsOf(item))
+    && inRange(filter?.dates || null, whenOf(item))
+  if (filter) {
+    const runWords = r => [r.name, r.sequenceName, OUTBOUND_RUN.agent, OUTBOUND_RUN.job, ...batchDrafts(state, r).flatMap(wordsOf)]
+    runs.splice(0, runs.length, ...runs.filter(r => keep('emails', r, ...runWords(r))))
+    agentCards.splice(0, agentCards.length, ...agentCards.filter(b => keep('emails', b.agent, mateOf(state, b.agent).name, jobName(b.agent), ...b.drafts.flatMap(wordsOf))))
+    pending.splice(0, pending.length, ...pending.filter(d => keep('emails', d)))
+    pendingUpdates.splice(0, pendingUpdates.length, ...pendingUpdates.filter(u => keep('changes', u)))
+    ready.splice(0, ready.length, ...ready.filter(a => keep('other', a, mateOf(state, a).name)))
+  }
+  const shownRecords = filter ? recordUpdates.filter(u => keep('changes', u, ...wordsOf(u.record))) : recordUpdates
+  counts.shown = runs.reduce((sum, r) => sum + batchDrafts(state, r).length, 0) + agentCards.reduce((sum, b) => sum + b.drafts.length, 0)
+    + pending.length + pendingUpdates.length + ready.length + shownRecords.length
+  const groupsShown = [...new Set(pending.map(groupOf))]
+  const shownEmails = runs.reduce((sum, r) => sum + batchDrafts(state, r).length, 0) + agentCards.reduce((sum, b) => sum + b.drafts.length, 0) + pending.length
+  const none = filter && !counts.shown
   return (
     <div className="stack16">
-      <TodayBars />
-      {ready.map(a => <UnlockCard key={a.id} a={a} />)}
-      {runs.map(r => isEnroll(r) ? <EnrollBatch key={r.id} run={r} onApprove={keepRun} /> : <RunBatch key={r.id} run={r} onApprove={keepRun} />)}
-      {agentCards.map(b => <AgentBatch key={b.agent.id} agent={b.agent} drafts={b.drafts} at={b.at} onApprove={keepAgent} />)}
-      {pendingUpdates.length > 0 && <section className="stack16">
-        <div className="review-head row gap8">
-          <Logo name={appFor(state, 'crm')} size={20} />
-          <b className="grow" title={`Found in ${sourcesText(pendingUpdates.map(u => reviewSource(u).kind))}`}>CRM updates</b>
-        </div>
-        {pendingUpdates.map(u => <UpdateCard key={u.id} u={u} origin="review" />)}
-      </section>}
-      {groups.map(id => <DraftGroup key={id} agent={agentById(state, id)} mate={id.startsWith('team:') ? TEAMMATE[id.slice(5)] : null} list={pending.filter(d => groupOf(d) === id)} />)}
+      {toolbar?.(counts)}
+      {!jobId && <TodayBars overview={overview} />}
+      {none && <Empty icon="search" title="Nothing matches" body="Try other words, another type or a wider date range." />}
+      {/* Dec 2026 review: the list reads in clusters by what you decide, each under a dotted divider with its count. Emails to
+          send (run batches, agent batches, single drafts), then Record changes (record suggestions and CRM updates), then agent
+          requests. Cards inside a cluster sit close; clusters keep clear air between them. */}
+      {(runs.length + agentCards.length + groupsShown.length > 0) && <InboxCluster id="inbox-emails" title="Emails to send" icon="mail" count={shownEmails}>
+        {runs.map(r => {
+          const enroll = isEnroll(r)
+          const title = enroll ? sequenceById(state, r.sequenceId)?.name || r.sequenceName : OUTBOUND_RUN.agent
+          return batch(r.id, title, enroll ? 'Enrollment' : OUTBOUND_RUN.job, batchDrafts(state, r).length,
+            enroll ? <EnrollBatch key={r.id} run={r} onApprove={keepRun} overview={overview} /> : <RunBatch key={r.id} run={r} onApprove={keepRun} overview={overview} />,
+            !enroll && state.chats.some(c => c.id === r.chatId) && <Button type="button" variant="tonal" theme="neutral" size="sm" data-batch-open="" onClick={() => go('/chat/' + r.chatId)}>Open the run<RayaIcon name="right" size="sm" /></Button>)
+        })}
+        {agentCards.map(b => batch(b.agent.id, mateOf(state, b.agent).name, jobName(b.agent), b.drafts.length,
+          <AgentBatch key={b.agent.id} agent={b.agent} drafts={b.drafts} at={b.at} onApprove={keepAgent} overview={overview} />,
+          <Button type="button" variant="tonal" theme="neutral" size="sm" data-batch-open="" onClick={() => go(jobPath(b.agent))}>Open job<RayaIcon name="right" size="sm" /></Button>,
+          b.agent.sendMode !== 'all' && <span data-batch-progress="" className="row gap8 small muted">Clean approvals toward autopilot<AutopilotProgress clean={b.agent.clean} /></span>))}
+        {groupsShown.map(id => <DraftGroup key={id} agent={agentById(state, id)} mate={id.startsWith('team:') ? TEAMMATE[id.slice(5)] : null} list={pending.filter(d => groupOf(d) === id)} overview={overview} />)}
+      </InboxCluster>}
+      {(shownRecords.length + pendingUpdates.length > 0) && <InboxCluster id="inbox-record-changes" title="Record changes" icon="record" count={shownRecords.length + pendingUpdates.length}>
+        {!!shownRecords.length && <RecordUpdates list={shownRecords} />}
+        {pendingUpdates.length > 0 && <section className="stack16">
+          <div className="review-head row gap8">
+            <Logo name={appFor(state, 'crm')} size={20} />
+            <QueueHeading overview={overview} className="grow" title={`Found in ${sourcesText(pendingUpdates.map(u => reviewSource(u).kind))}`}>CRM updates</QueueHeading>
+          </div>
+          {pendingUpdates.map(u => <UpdateCard key={u.id} u={u} origin="review" />)}
+        </section>}
+      </InboxCluster>}
+      {ready.length > 0 && <InboxCluster id="inbox-agent-requests" title="Agent requests" icon="agents" count={ready.length}>
+        {ready.map(a => <UnlockCard key={a.id} a={a} />)}
+      </InboxCluster>}
     </div>
   )
+}
+
+function InboxCluster({ id, title, count, icon, children }) {
+  return <section data-inbox-cluster="" aria-labelledby={id}>
+    <SectionDivider id={id} icon={icon} aside={<span data-section-divider-count="">{count}</span>}>{title}</SectionDivider>
+    <div data-inbox-cluster-list=""><ProgressiveList initial={4} step={3} skeleton={<InboxCardSkeleton />}>{children}</ProgressiveList></div>
+  </section>
+}
+
+/* The batch header carries its link out (Open job, Open the run) at the right, beside the count, so nothing floats above the card. */
+function QueueBatch({ title, meta, count, action, progress, children }) {
+  /* Dec 2026 review: the header names the batch with its count as a tag beside the title; the chevron is the only thing at the
+     right end. Links out (Open job, Open the run) and the autopilot progress live inside, on the first row when it is open. */
+  return <Collapsible data-overview-part="batch">
+    <h2 data-batch-head="">
+      <CollapsibleTrigger asChild>
+        <Button type="button" variant="ghost" data-overview-part="batch-toggle">
+          <span data-overview-part="tile"><RayaIcon name="mail" variant="bold" size="sm" /></span>
+          <span data-overview-part="batch-identity"><span data-batch-titleline=""><strong>{title}</strong><span data-overview-part="batch-count">{n(count, 'email')}</span></span>{meta && <span>{meta}</span>}</span>
+          <RayaIcon name="chev" size="sm" />
+        </Button>
+      </CollapsibleTrigger>
+    </h2>
+    <CollapsibleContent data-overview-part="batch-content">
+      {(action || progress) && <div data-batch-tools="">{progress}<span className="grow" />{action}</div>}
+      {children}
+    </CollapsibleContent>
+  </Collapsible>
+}
+
+function QueueHeading({ overview, children, onClick, ...props }) {
+  if (onClick) {
+    const control = <button className="link-button" onClick={onClick}>{overview ? children : <b>{children}</b>}</button>
+    return overview ? <h2 {...props}>{control}</h2> : control
+  }
+  const Heading = overview ? 'h2' : 'b'
+  return <Heading {...props}>{children}</Heading>
+}
+
+const RECORD_KIND = { company: 'Company', account: 'Company', person: 'Person', contact: 'Person', deal: 'Deal', opportunity: 'Deal' }
+function RecordUpdates({ list }) {
+  const { state, go } = useStore()
+  const groups = new Map()
+  for (const update of list) {
+    const key = `${update.object}:${update.recordId}`
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(update)
+  }
+  return <section data-overview-part="record-updates" aria-label="Record changes">
+    <ProgressiveList initial={3} step={3} skeleton={<><InboxCardSkeleton /><InboxCardSkeleton /></>}>{[...groups].map(([key, group]) => {
+      const { object, recordId } = group[0]
+      const title = titleOf(state, object, recordId)
+      return <section key={key} data-overview-part="record-group" aria-label={title}>
+        <header data-overview-part="record-group-heading">
+          <span data-overview-part="record-group-tile" data-ai-tile="" title="Suggested by Raya" aria-hidden="true"><WorkspaceCharacter size={20} state="idle" /></span>
+          <h3><button type="button" className="link-button" onClick={() => go(recordPath(object, recordId))}>{title}</button><span data-overview-part="tab-count">{group.length}</span></h3>
+          <span data-record-kind="">{RECORD_KIND[object] || ''}</span>
+        </header>
+        {group.map(u => <SuggestionCard key={u.key} u={u} />)}
+      </section>
+    })}</ProgressiveList>
+  </section>
 }
 
 /* Prepared vs approved, today (Proposed, 18 Oct 2026, after Rox's 'Answered' and 'Approved' bars, 82KLSJ1IlEQ @ 2:14).
    Done by a teammate never reads as done. Units: 1 email or 1 CRM update. Prepared: everything waiting now, plus what you approved or
    skipped today. Approved: sent drafts and applied updates decided today. Counts this browser's state only. Hidden when nothing is prepared. */
-function todayNumbers(s) {
-  const drafts = s.drafts || [], items = s.reviewItems || []
+function todayNumbers(s, overview) {
+  const drafts = s.drafts || []
+  const recordUpdates = overview ? [...updatesOf(s), ...updatesOf(s, { status: 'done' })].filter(update => update.kind === 'crm') : []
+  const items = [...(s.reviewItems || []), ...recordUpdates]
   const waiting = drafts.filter(d => d.status === 'pending').length + items.filter(u => u.status === 'pending').length
   const approved = drafts.filter(d => d.status === 'sent' && isToday(d.sentAt || d.decidedAt)).length + items.filter(u => u.status === 'applied' && isToday(u.decidedAt)).length
   const skipped = drafts.filter(d => d.status === 'skipped' && isToday(d.decidedAt)).length + items.filter(u => u.status === 'skipped' && isToday(u.decidedAt)).length
   return { waiting, approved, skipped, prepared: waiting + approved + skipped }
 }
-function TodayBars() {
+function TodayBars({ overview }) {
   const { state } = useStore()
-  const { prepared, approved, skipped, waiting } = todayNumbers(state)
+  const { prepared, approved, skipped, waiting } = todayNumbers(state, overview)
   if (!prepared) return null
+  /* Inbox (Dec 2026 review: "what is this, make it take very little space"): 1 quiet line. What matters is how much is left to
+     decide, so the line leads with that and 1 thin bar shows approved, skipped and still waiting. */
+  /* Inbox (Dec 2026 review): no progress strip. The Needs you tab already carries the count, so a second count only repeats it. */
+  if (overview) return null
+  if (overview) {
+    const pct = v => `${(v / prepared) * 100}%`
+    return <section data-today-strip="" aria-label="Today's progress">
+      <span data-today-lead=""><b>{waiting ? n(waiting, 'item') : 'All decided'}</b>{waiting ? ` ${waiting === 1 ? 'waits' : 'wait'} for you today` : ' for today'}</span>
+      <span data-today-bar="" role="img" aria-label={`${approved} approved, ${skipped} skipped, ${waiting} waiting, of ${prepared} prepared`}>
+        <i data-part="approved" style={{ inlineSize: pct(approved) }} /><i data-part="skipped" style={{ inlineSize: pct(skipped) }} />
+      </span>
+      <span data-today-count="">{approved + skipped}/{prepared} decided</span>
+    </section>
+  }
   return (
     <section className="today-bars" aria-label="Today">
+      {overview && <h2>Today</h2>}
       <div className="today-bars-row"><span className="today-bars-label">Prepared by agents</span><Meter value={1} max={1} className="tb-bar" /><b className="today-bars-count">{prepared}/{prepared}</b></div>
       <div className="today-bars-row"><span className="today-bars-label">Approved by you</span><MeterStack className="tb-bar"><Meter value={approved + skipped} max={prepared} tone="faint" /><Meter layer value={approved} max={prepared} tone="success" /></MeterStack><b className="today-bars-count">{approved}/{prepared}</b></div>
       <p className="small muted">{waiting ? `${n(waiting, 'item')} ${waiting === 1 ? 'waits' : 'wait'} for you` : 'Nothing waits for you'}{skipped ? `. ${skipped} skipped` : ''}. Today.</p>
@@ -127,14 +374,14 @@ function TodayBars() {
 /* 1 outbound run's batch, the same card as in chat. Approve sends from here and the chat card follows (1 run, 1 state).
    'Open the run' only while its chat exists: a deleted chat leaves the card, and Approve still works.
    While the card shows, the run counts as on screen (store.jsx showRun). Once it folds it does not, so the booking toast lands here. */
-function RunBatch({ run, onApprove }) {
+function RunBatch({ run, onApprove, overview }) {
   const { state, go, dispatch, openConnect, approveOutbound, removeFromBatch, skipBatch, showRun } = useStore()
   const beats = useMemo(() => { const b = runBeats(run); return { ...b, fold: b.sent + FOLD_MS } }, [run.startedAt, run.approvedAt])
   const { t } = useBeatClock(run.startedAt, beats)
   const drafts = batchDrafts(state, run).filter(d => d.status === 'pending' || d.status === 'sent')
   const k = drafts.filter(d => d.status === 'pending').length, sent = drafts.filter(d => d.status === 'sent').length
   const chat = state.chats.some(c => c.id === run.chatId)
-  const openRun = chat && <button className="link-button" onClick={() => go('/chat/' + run.chatId)}>Open the run</button>
+  const openRun = chat && <Button type="button" variant="tonal" theme="neutral" size="sm" data-batch-open="" onClick={() => go('/chat/' + run.chatId)}>Open the run<RayaIcon name="right" size="sm" /></Button>
   const folded = !!run.approvedAt && t >= beats.fold
   useEffect(() => folded ? undefined : showRun(run.id), [run.id, folded])
   const booked = runNumbers(run, state).booked
@@ -145,12 +392,12 @@ function RunBatch({ run, onApprove }) {
   const via = run.via || appFor(state, 'email'), from = run.from || state.conn?.[via]?.accountEmail || state.user.Email
   return (
     <section className="stack16" aria-label={OUTBOUND_RUN.agent}>
-      <div className="review-head row gap8 wrap">
+      {overview ? null : <div className="review-head row gap8 wrap">
         <Face teammate={TEAMMATE.sachin} size={24} state="waiting" words="needs your approval" />
-        <b>{OUTBOUND_RUN.agent}</b><span className="muted small">{OUTBOUND_RUN.job}</span>
+        <QueueHeading overview={overview}>{OUTBOUND_RUN.agent}</QueueHeading><span className="muted small">{OUTBOUND_RUN.job}</span>
         {openRun}
         <span className="grow" />
-      </div>
+      </div>}
       <ApprovalCard drafts={drafts} from={from} via={via} phase={phaseAt(run, beats, t)} needs={cardNeeds(state)} note={approveNote(state, k)}
         onConnect={need => openConnect(batchConnect(need, k))} onApprove={() => { onApprove(run.id); approveOutbound(run.id, 'review') }}
         onEdit={(id, patch) => dispatch({ type: 'draftUpdate', id, patch })} onRemove={id => removeFromBatch(run.id, id)} onSkip={() => skipBatch(run.id)} />
@@ -167,7 +414,7 @@ function RunBatch({ run, onApprove }) {
    A sequence paused after the batch was written, or whose agent is paused, sends nothing: the card says why and keeps Approve
    disabled (outbound.js enrollBlockIn, the rule People's menu and the store read). Each subject is the sequence's step 1, so the note
    says so and names anyone who got the plain subject instead (enrollDraft swap). */
-function EnrollBatch({ run, onApprove }) {
+function EnrollBatch({ run, onApprove, overview }) {
   const { state, go, dispatch, openConnect, approveOutbound, removeFromBatch, skipBatch } = useStore()
   const at = run.approvedAt || null, beats = at ? AGENT_POST : NOT_YET
   const { t } = useBeatClock(at, beats)
@@ -191,12 +438,15 @@ function EnrollBatch({ run, onApprove }) {
   const approve = () => { if (needs.length || block || !k) return; onApprove(run.id); approveOutbound(run.id, 'review') }
   return (
     <section className="stack16" aria-label={name}>
-      <div className="review-head row gap8 wrap">
+      {overview ? <div className="row gap8 wrap">
+        {openSeq && <Button variant="ghost" size="sm" onClick={openSeq}>Open play<RayaIcon name="right" size="xs" /></Button>}
+        <span className="grow" />{agent && agent.sendMode !== 'all' && <AutopilotProgress clean={agent.clean} />}
+      </div> : <div className="review-head row gap8 wrap">
         {agent ? <Face teammate={teammateFor(agent)} size={24} state="waiting" words="needs your approval" /> : <Icon name="send" className="muted" />}
-        {openSeq ? <button className="link-button" onClick={openSeq}><b>{name}</b></button> : <b>{name}</b>}
+        <QueueHeading overview={overview} onClick={openSeq}>{name}</QueueHeading>
         <span className="grow" />
         {agent && agent.sendMode !== 'all' && <AutopilotProgress clean={agent.clean} />}
-      </div>
+      </div>}
       <ApprovalCard drafts={drafts} from={from} via={via} name={name} per="person" phase={at ? phaseAt(null, beats, t) : 'awaiting'} needs={needs} block={block} note={note}
         onConnect={need => openConnect(batchConnect(need, k, 'enroll'))} onApprove={approve} onEdit={(id, patch) => dispatch({ type: 'draftUpdate', id, patch })}
         onRemove={id => removeFromBatch(run.id, id)} onSkip={() => skipBatch(run.id)} />
@@ -207,7 +457,7 @@ function EnrollBatch({ run, onApprove }) {
 
 /* 1 outbound job's pending step-1 drafts as 1 batch: the seeded NY drafts, or a wizard job's first emails.
    Approve sends all of them and counts as 1 approval toward autopilot. Remove from batch and Skip skip drafts. Email only: no booking. */
-function AgentBatch({ agent, drafts, at, onApprove }) {
+function AgentBatch({ agent, drafts, at, onApprove, overview }) {
   const { state, go, dispatch, notify, openConnect } = useStore()
   const beats = at ? AGENT_POST : NOT_YET
   const { t } = useBeatClock(at, beats)
@@ -224,12 +474,12 @@ function AgentBatch({ agent, drafts, at, onApprove }) {
   const removed = id => { const d = drafts.find(x => x.id === id); return (d && recipientOf(d).name) || 'That email' }
   return (
     <section className="stack16" aria-label={`${mateOf(state, agent).name}, ${jobName(agent)}`}>
-      <div className="review-head row gap8 wrap">
+      {overview ? null : <div className="review-head row gap8 wrap">
         <Face teammate={teammateFor(agent)} size={24} state="waiting" words="needs your approval" />
-        <button className="link-button" onClick={() => go(jobPath(agent))}><b>{mateOf(state, agent).name}</b></button><span className="muted small">{jobName(agent)}</span>
+        <QueueHeading overview={overview} onClick={() => go(jobPath(agent))}>{mateOf(state, agent).name}</QueueHeading><span className="muted small">{jobName(agent)}</span>
         <span className="grow" />
         {agent.sendMode !== 'all' && <AutopilotProgress clean={agent.clean} />}
-      </div>
+      </div>}
       {at && t >= beats.fold ? <div className="review-folded row gap8" role="status"><Icon name="checkCircle" className="ok" /><span className="grow min-width-0">Sent {n(drafts.length, 'email')}. Replies come to you.</span></div> : <>
         <ApprovalCard drafts={drafts} from={from} via={via} phase={at ? phaseAt(null, beats, t) : 'awaiting'} needs={needs}
           note={`Sends from ${needs.length ? 'your address' : from}. Replies come to you.`}
@@ -243,14 +493,14 @@ function AgentBatch({ agent, drafts, at, onApprove }) {
 
 /* Pending drafts that are not a batch (inbound, later steps, job drafts), 1 card each.
    The meter counts approvals with no edits toward the autopilot offer. It is hidden once the job sends every step on its own. */
-function DraftGroup({ agent, mate, list }) {
+function DraftGroup({ agent, mate, list, overview }) {
   const { state, go } = useStore()
   if (!agent && mate) return (
     <section className="stack16">
       <div className="review-head row gap8 wrap">
         <Face teammate={withAlias(state, mate)} size={24} state="waiting" words="needs your approval" />
-        {list[0].origin === 'journey' ? <><button className="link-button" onClick={() => go('/journeys/r/' + list[0].journeyRunId)}><b>{withAlias(state, mate).name}</b></button><span className="muted small">From a journey</span></>
-          : <><button className="link-button" onClick={() => go('/team-thread/' + list[0].teamThreadId)}><b>{withAlias(state, mate).name}</b></button><span className="muted small">From a team thread</span></>}
+        {list[0].origin === 'journey' ? <><QueueHeading overview={overview} onClick={() => go('/journeys/r/' + list[0].journeyRunId)}>{withAlias(state, mate).name}</QueueHeading><span className="muted small">From a journey</span></>
+          : <><QueueHeading overview={overview} onClick={() => go('/team-thread/' + list[0].teamThreadId)}>{withAlias(state, mate).name}</QueueHeading><span className="muted small">From a team thread</span></>}
       </div>
       {list.map(d => <DraftCard key={d.id} draft={d} mode="review" />)}
     </section>
@@ -259,7 +509,7 @@ function DraftGroup({ agent, mate, list }) {
     <section className="stack16">
       <div className="review-head row gap8 wrap">
         {agent ? <Face teammate={teammateFor(agent)} size={24} state="waiting" words="needs your approval" /> : <Icon name="mail" className="muted" />}
-        {agent ? <><button className="link-button" onClick={() => go(jobPath(agent))}><b>{mateOf(state, agent).name}</b></button><span className="muted small">{jobName(agent)}</span></> : <b>Drafts</b>}
+        {agent ? <><QueueHeading overview={overview} onClick={() => go(jobPath(agent))}>{mateOf(state, agent).name}</QueueHeading><span className="muted small">{jobName(agent)}</span></> : <QueueHeading overview={overview}>Drafts</QueueHeading>}
         <span className="grow" />
         {agent && agent.sendMode !== 'all' && <AutopilotProgress clean={agent.clean} />}
       </div>

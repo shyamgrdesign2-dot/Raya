@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "name": "Desktop directory answers search and has role-grouped links",
+      "pass": true
+    },
+    {
+      "name": "Profile shows one dirty bar and validates before saving at 1440",
+      "pass": true
+    },
+    {
+      "name": "Drawer discard guard and opener focus at 1440",
+      "pass": true
+    },
+    {
+      "name": "Profile shows one dirty bar and validates before saving at 390",
+      "pass": true
+    },
+    {
+      "name": "Drawer discard guard and opener focus at 390",
+      "pass": true
+    },
+    {
+      "name": "Dirty settings route holds navigation and keeps or discards changes",
+      "pass": true
+    },
+    {
+      "name": "General saves workspace name and region together",
+      "pass": true
+    },
+    {
+      "name": "Data model opens new object and object details on mobile",
+      "pass": true
+    },
+    {
+      "name": "Credits opens the existing top-up flow and uses the preserved usage deep link",
+      "pass": true
+    },
+    {
+      "name": "Notifications autosaves and supports undo",
+      "pass": true
+    },
+    {
+      "name": "Members see only one managed Salesforce entry and cannot edit developer settings",
+      "pass": true
+    },
+    {
+      "name": "Memory row menu exposes safe confirmation and supports Undo",
+      "pass": true
+    },
+    {
+      "name": "Security and connector aliases preserve their intent",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

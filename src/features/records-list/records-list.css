@@ -1,0 +1,703 @@
+[data-record-list] {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  background: var(--workspace-canvas, var(--background));
+  color: var(--foreground);
+}
+
+[data-record-list] [data-page-frame="header"] {
+  align-items: center;
+  padding: var(--space-stack-lg) var(--space-page-x) var(--space-stack-sm);
+}
+
+[data-record-list] [data-page-frame="identity"] { flex-basis: 8rem; }
+
+[data-record-list-body] {
+  min-inline-size: 0;
+  margin: 0 var(--space-page-x) var(--space-section);
+  padding-block-end: 0;
+}
+
+[data-record-table-tools] {
+  min-inline-size: 0;
+  margin-block: var(--space-stack-sm) var(--space-stack-md);
+}
+
+[data-record-table-toolbar] {
+  display: grid;
+  /* Sixteenth review: search is a compact field on the left, everything else sits on the right; the gap between them is free. */
+  --record-search-max: 22rem;
+  grid-template-columns: minmax(0, var(--record-search-max)) minmax(0, 1fr) auto auto;
+  grid-template-areas: "views views views views" "search . actions layout";
+  align-items: center;
+  gap: var(--space-stack-sm) var(--space-inline-md);
+  min-inline-size: 0;
+}
+
+[data-record-toolbar-views] {
+  grid-area: views;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+
+[data-record-toolbar-views] > button { flex: none; }
+
+[data-record-toolbar-views] > [data-slot="select-trigger"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  background: var(--card);
+}
+
+[data-record-toolbar-views] [data-slot="select-value"] {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+[data-record-toolbar-tabs] {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  /* Scrolls sideways only when the views truly overflow (narrow screens), with no visible bar; never vertically (8 Dec 2026: a
+     2px overflow-y from the selected bar drew a scrollbar under the tabs). */
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+[data-record-toolbar-tabs] [data-slot="tabs-list"] {
+  justify-content: flex-start;
+  gap: var(--space-inline-xs);
+}
+
+[data-record-toolbar-tabs] [data-slot="tabs-trigger"] {
+  flex: none;
+  outline-offset: -2px;
+}
+
+[data-record-toolbar-tabs] [data-record-view-label] {
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+[data-record-toolbar-tabs] [data-slot="tabs-trigger"][data-state="active"]::before {
+  position: absolute;
+  inset-inline: var(--space-inline-sm);
+  inset-block-end: 0;
+  block-size: var(--stroke-1);
+  background: var(--action-fg);
+  content: '';
+}
+
+[data-record-toolbar-tabs] [data-record-ai][data-state="active"]::before { background: var(--ai-gradient); }
+[data-record-ai] > svg { color: var(--ai-fg); }
+[data-record-ai-glyph] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: var(--raya-radius-sm);
+  background: var(--ai-gradient-fill);
+  color: var(--ai-fg);
+}
+[data-slot="select-trigger"][data-record-ai], [role="menuitem"][data-record-ai]:is(:hover, [data-highlighted]) {
+  background: var(--ai-gradient-fill);
+  color: var(--ai-fg);
+}
+
+[data-record-view-dirty] {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  flex: none;
+  border-radius: var(--raya-radius-full);
+  background: var(--action-fg);
+}
+
+[data-record-table-toolbar] > [data-search-field] { grid-area: search; }
+[data-record-search-box] {
+  grid-area: search;
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+
+[data-record-search-box] > svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-inline-md);
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+
+[data-record-search-box] > input {
+  inline-size: 100%;
+  min-block-size: var(--button-md);
+  padding-inline-start: var(--space-section);
+}
+/* Fill, stroke, hover and focus come from the shared toolbar controls (section-toolbar.css, --tool-* tokens). */
+
+[data-record-toolbar-actions] {
+  grid-area: actions;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-sm);
+}
+
+[data-record-toolbar-actions] > button,
+[data-record-toolbar-actions] [data-record-filter] > button { white-space: nowrap; }
+[data-record-toolbar-actions] [data-record-filter] > [data-record-chip] { display: none; }
+
+[data-record-layout] { grid-area: layout; justify-self: end; display: inline-flex; }
+
+/* Saved-view tabs: the icon tile and the label share 1 centre line. */
+[data-record-view-glyph] { display: inline-grid; flex: none; place-items: center; inline-size: 1.125rem; block-size: 1.125rem; }
+[data-record-view-glyph] > svg { display: block; }
+[data-record-toolbar-tabs] [data-slot="tabs-trigger"] { align-items: center; line-height: 1; }
+
+/* Every control in the records toolbar is 1 height: search, Filter, Customize and the layout segments. */
+[data-record-table-toolbar] :is(.raya-button--md, [data-segmented]) { block-size: var(--button-md); min-block-size: var(--button-md); }
+
+[data-record-conditions] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: var(--space-stack-xs) var(--space-inline-xs);
+  margin-block-start: var(--space-stack-xs);
+}
+[data-record-conditions] > * { flex: none; }
+
+[data-record-tools-popover] {
+  display: grid;
+  gap: var(--space-stack-sm);
+  inline-size: min(19rem, calc(100vw - var(--space-section)));
+  max-block-size: min(35rem, calc(100dvh - var(--space-section)));
+  overflow-y: auto;
+}
+[data-record-tools-popover] [data-slot="select-trigger"] { inline-size: 100%; }
+[data-record-display-label], [data-record-customize-section] > summary {
+  color: var(--card-foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+}
+[data-record-customize-section] > summary { cursor: pointer; padding-block: var(--space-stack-sm); }
+[data-record-sort-settings] { display: grid; gap: var(--space-stack-sm); }
+[data-record-sort-actions] { display: flex; justify-content: flex-end; gap: var(--space-inline-sm); }
+
+[data-record-intake-toolbar] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  padding-block: var(--space-stack-sm);
+  color: var(--muted-foreground);
+}
+
+[data-record-list-body] .record-view-bulk {
+  margin-inline: 0;
+  margin-block-end: var(--space-stack-md);
+  border-radius: var(--raya-radius-lg);
+}
+
+[data-record-list] .found-in-email-line {
+  margin: var(--space-stack-sm) 0 var(--space-stack-md);
+  min-inline-size: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-xs) var(--space-inline-md);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+
+[data-record-list] .found-in-email-line > .icon-glyph {
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  padding: var(--space-stack-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--ai-gradient-fill);
+  color: var(--ai-fg);
+}
+
+[data-record-list] .record-view-note { margin-block: var(--space-stack-sm); }
+
+[data-record-list] .record-table-wrap {
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+[data-record-list] .record-table-wrap:has(.airtable-grid) {
+  margin: 0;
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+
+[data-record-list] .found-in-email-line + .record-table-wrap:has(.airtable-grid),
+[data-record-list] .found-in-email-line + [data-record-table-frame] > .record-table-wrap:has(.airtable-grid) {
+  margin-block-start: var(--space-stack-sm);
+}
+
+[data-record-list] .record-table :is(th, td) {
+  border-inline-end: 0;
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+
+[data-record-list] .record-table th {
+  block-size: 2.25rem;
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+
+[data-record-list] .record-table tbody tr:where(:not(.record-table-spacer)) > td {
+  block-size: 2.5rem;
+  background: var(--card);
+}
+
+[data-record-list] .record-table tbody .record-table-group > td {
+  background: var(--surface-sunken);
+}
+
+[data-record-list] .record-table tfoot td {
+  background: var(--card);
+}
+
+[data-record-list] .record-table :is(.rt-type, .rt-num) { display: none; }
+
+[data-record-list] .record-table :is(th, td).record-table-check input {
+  display: inline-block;
+  margin: 0;
+}
+
+[data-record-list] .record-table .type-currency .provenance-cell {
+  font-family: var(--raya-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-record-list] .record-table .record-table-suggestion { background: var(--ai-gradient); }
+
+[data-record-list] .record-table td.on {
+  background: var(--info-soft);
+  box-shadow: none;
+}
+
+[data-record-list] .record-table td.on:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+[data-record-list] .record-table th:is(.record-table-primary, .record-table-check) {
+  background: var(--card);
+}
+
+[data-record-list] .record-table td:is(.record-table-primary, .record-table-check) {
+  background: var(--card);
+}
+
+[data-record-list] .record-table tbody tr:is(:hover, .picked) td {
+  background: var(--muted);
+}
+
+@media (max-width: 47.99rem) {
+  [data-record-table-toolbar] { column-gap: var(--space-inline-sm); }
+
+  [data-record-toolbar-views] {
+    border-block-end: 0;
+  }
+
+  [data-record-toolbar-actions] [data-record-toolbar-caption], [data-record-layout] [data-record-toolbar-caption] { display: none; }
+  [data-record-toolbar-actions] [data-record-filter] > button { font-size: 0; }
+  [data-record-toolbar-actions] [data-record-filter] > button > [data-slot="badge"] { font-size: var(--type-meta-size); }
+  [data-record-toolbar-actions] > button { min-inline-size: var(--button-md); padding-inline: var(--space-inline-sm); }
+}
+
+[data-record-list] [data-deal-stage] {
+  --deal-stage-ink: var(--info-soft-foreground);
+  --deal-stage-tint: 60%;
+  --deal-stage-fill: color-mix(in oklab, var(--info-soft) var(--deal-stage-tint), var(--card));
+  --deal-stage-line: color-mix(in oklab, var(--info-line) var(--deal-stage-tint), var(--border));
+  border: var(--stroke-hairline) solid var(--deal-stage-line);
+  border-radius: var(--raya-radius-md);
+  background: var(--deal-stage-fill);
+  color: var(--deal-stage-ink);
+  white-space: nowrap;
+}
+
+[data-record-list] [data-deal-stage="Lead Staging"] { --deal-stage-tint: 25%; }
+[data-record-list] [data-deal-stage="Discovery"] { --deal-stage-tint: 45%; }
+[data-record-list] [data-deal-stage="Proposal"] { --deal-stage-tint: 80%; }
+[data-record-list] [data-deal-stage="Negotiation"] { --deal-stage-tint: 100%; }
+
+[data-record-list] [data-deal-stage="Closed Won"] {
+  --deal-stage-fill: var(--success-soft);
+  --deal-stage-line: var(--success-line);
+  --deal-stage-ink: var(--success-soft-foreground);
+}
+
+[data-record-list] [data-deal-stage="Closed Lost"] {
+  --deal-stage-fill: var(--destructive-soft);
+  --deal-stage-line: var(--destructive-line);
+  --deal-stage-ink: var(--destructive-soft-foreground);
+}
+
+[data-record-list] [data-deal-stage="On hold" i] {
+  --deal-stage-fill: var(--muted);
+  --deal-stage-line: var(--border);
+  --deal-stage-ink: var(--muted-foreground);
+}
+
+[data-record-list] .provenance-cell > .crm-field-pill[data-deal-stage] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: 1.25rem;
+  min-inline-size: max-content;
+  max-inline-size: none;
+  padding-inline: var(--space-inline-sm);
+}
+
+[data-record-table="modern"] .record-table-sort {
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-record-table="modern"] .record-table-title {
+  min-inline-size: 0;
+}
+
+[data-record-table="modern"] .record-table-title a {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: var(--heading);
+  font-weight: var(--type-small-weight);
+}
+
+[data-record-table="modern"] [data-record-identity] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+[data-record-table="modern"] [data-record-row-actions] {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+[data-record-table="modern"] [data-record-row-actions][data-state="open"] {
+  background: var(--accent);
+  color: var(--heading);
+}
+
+[data-record-table="modern"] .record-table-suggestion {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+}
+
+@media (hover: hover) {
+  [data-record-table="modern"] .provenance-mark:not([aria-expanded="true"]) { opacity: 0; }
+  [data-record-table="modern"] td:is(:hover, :focus-within) .provenance-mark { opacity: 1; }
+}
+
+[data-record-company] :is([data-slot="avatar"], [data-slot="avatar-fallback"]) {
+  border-radius: var(--raya-radius-sm);
+}
+
+[data-record-table="modern"] .crm-field-pill:where(:not([data-deal-stage])) {
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-md);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+[data-record-table="modern"] .crm-field-pill.g:where(:not([data-deal-stage])) {
+  border-color: var(--success-line);
+  background: var(--success-soft);
+  color: var(--success-soft-foreground);
+}
+
+[data-record-table="modern"] .crm-field-pill.r:where(:not([data-deal-stage])) {
+  border-color: var(--destructive-line);
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+}
+
+[data-record-table="modern"] .crm-field-pill.b:where(:not([data-deal-stage])) {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+}
+
+[data-record-integrated-table] {
+  --ds-table-x: 0;
+  --record-summary-row: 36px;
+  --record-summary-height: var(--record-summary-row);
+
+  max-block-size: max(18rem, calc(100dvh - var(--record-table-top, 18rem) - var(--space-page-bottom)));
+  scroll-padding-block: var(--table-row-h) var(--record-summary-height);
+  scroll-padding-inline: var(--record-leading-width) var(--record-actions-width);
+}
+
+@media (max-width: 47.99rem) {
+  [data-record-integrated-table] { max-block-size: 60dvh; }
+
+  [data-record-integrated-table] [data-record-numeric] .record-table-aggregate:has([data-record-summary-label]) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    block-size: auto;
+    line-height: var(--type-meta-line);
+  }
+}
+
+[data-record-integrated-table][data-record-footer-add] {
+  --record-summary-height: calc(var(--record-summary-row) * 2);
+}
+
+[data-record-list] [data-record-integrated-table] .record-table tbody td {
+  border: 0;
+}
+
+[data-record-list] [data-record-integrated-table] .record-table :is(th, td)[data-record-numeric] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-record-integrated-table] [data-record-numeric] .record-table-sort {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: end;
+}
+
+[data-record-integrated-table] [data-record-numeric] .provenance-cell {
+  flex-direction: row-reverse;
+  font-family: var(--raya-font-mono);
+}
+
+[data-record-integrated-table] [data-record-numeric] .provenance-cell > :first-child {
+  flex: none;
+  overflow: visible;
+}
+
+[data-record-integrated-table] [data-record-numeric] .record-table-aggregate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  max-inline-size: 100%;
+  padding-inline: 0;
+  white-space: nowrap;
+}
+
+[data-record-integrated-table] [data-record-numeric] .record-table-aggregate b {
+  color: var(--foreground);
+  font-family: var(--raya-font-mono);
+}
+
+[data-record-integrated-table] .record-table > tfoot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  background: var(--card);
+}
+
+[data-record-list] [data-record-integrated-table] .record-table tfoot td {
+  block-size: var(--record-summary-row);
+  border-block-end: 0;
+  background: var(--card);
+}
+
+[data-record-list] [data-record-integrated-table] .record-table tfoot tr:first-child td {
+  border-block-start: var(--stroke-hairline) solid var(--border);
+}
+
+[data-record-integrated-table] .record-table tfoot .rt-add-row > td {
+  overflow: visible;
+  padding-inline: 0;
+}
+
+[data-record-integrated-table] .rt-add-row .rt-add-button {
+  position: sticky;
+  inset-inline-start: 0;
+}
+
+[data-record-integrated-table] .record-table > thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+}
+
+[data-record-list] [data-record-integrated-table] .record-table thead th {
+  block-size: 2.5rem;
+  background: var(--surface-sunken);
+  color: var(--foreground);
+}
+
+[data-record-integrated-table] .record-table .record-table-check {
+  text-align: center;
+}
+
+[data-record-integrated-table] .record-table :is(th, td).record-table-check input { vertical-align: middle; }
+
+[data-record-integrated-table] .record-table.sel .record-table-primary {
+  inset-inline-start: var(--record-check-width);
+}
+
+[data-record-list] [data-record-integrated-table] .record-table tbody tr:where(:not(.record-table-group, .record-table-spacer)) > td {
+  block-size: 3rem;
+}
+
+[data-record-integrated-table] .record-table td:not(.record-table-check, [data-record-actions-column]),
+[data-record-integrated-table] .record-table th:not(.record-table-check, [data-record-actions-column]) {
+  padding-inline: var(--space-inline-md);
+}
+
+[data-record-integrated-table] .record-table tbody tr:where(:not(.record-table-group, .record-table-spacer)) { --record-row-fill: var(--card); }
+[data-record-integrated-table] .record-table tbody tr:where(:not(.record-table-group, .record-table-spacer)):hover { --record-row-fill: var(--muted); }
+[data-record-integrated-table] .record-table tbody tr.picked { --record-row-fill: var(--info-soft); }
+[data-record-list] [data-record-integrated-table] .record-table tbody tr:where(:not(.record-table-group, .record-table-spacer)) > td {
+  background: var(--record-row-fill);
+}
+
+[data-record-integrated-table] .record-table [data-record-actions-column] {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: var(--z-raised);
+  text-align: center;
+  white-space: nowrap;
+}
+
+[data-record-integrated-table] .record-table thead [data-record-actions-column] {
+  z-index: var(--z-sticky);
+  font: var(--type-small-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-record-integrated-table].scrolled-x.scrolled-right [data-record-actions-column]::before {
+  content: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: var(--space-inline-md);
+  background: linear-gradient(to left, var(--border), transparent);
+  pointer-events: none;
+}
+
+.record-table-name-contents { display: contents; }
+
+[data-record-integrated-table] [data-record-name-stack] {
+  display: grid;
+  align-content: center;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  gap: var(--space-stack-xs);
+}
+
+[data-record-integrated-table] [data-record-name-stack] a,
+[data-record-integrated-table] [data-record-secondary] {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-record-integrated-table] [data-record-secondary] {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-record-sort-hint] {
+  flex: none;
+  display: grid;
+  gap: var(--stroke-hairline);
+  color: var(--muted-foreground);
+}
+
+/* HMS sort icon: 1 glyph in 3 states (unsorted lines, sorted up, sorted down); quiet until the column is sorted or hovered. */
+[data-record-sort-hint] svg { inline-size: var(--icon-sm, 16px); block-size: var(--icon-sm, 16px); opacity: 0.45; }
+.record-table-sort:hover [data-record-sort-hint] svg { opacity: 0.8; }
+[data-record-sort-hint][data-direction] svg { opacity: 1; color: var(--heading); }
+
+/* Dec 2026 review: record lists (Deals first) follow the Inbox frame. The masthead pins (its wrapper no longer traps it), the
+   saved views are the white tab band under it, and the search and filter row pins beneath on the canvas. Everything below scrolls. */
+[data-record-list-chrome] { display: contents; }
+[data-record-list] [data-record-table-tools] {
+  position: sticky;
+  inset-block-start: calc(var(--page-masthead-h, 0px) - var(--stroke-hairline));
+  z-index: calc(var(--z-sticky) - 1);
+  margin-block: 0 var(--space-stack-xs);
+  margin-inline: calc(var(--space-page-x) * -1);
+  padding: 0 var(--space-page-x) var(--space-stack-sm);
+  background: var(--workspace-canvas, var(--background));
+}
+[data-record-list] [data-record-toolbar-views] {
+  margin-inline: calc(var(--space-page-x) * -1);
+  padding-inline: var(--space-page-x);
+  border-block-end: var(--stroke-hairline) solid var(--masthead-rule);
+  border-image: var(--masthead-rule-fade) 1;
+  background: var(--masthead-glass);
+}
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"] { min-block-size: var(--button-lg); color: var(--muted-foreground); }
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"][data-state="active"] { color: var(--heading); }
+
+/* The email discovery notice: card styles live in app/styles/email-discovery.css. Review is a filled AI tonal button. */
+[data-record-list] .found-in-email-line [data-slot="alert-title"] { color: var(--heading); font-weight: 600; }
+[data-record-list] .found-in-email-line [data-slot="alert-description"] { color: var(--muted-foreground); }
+[data-record-list] .found-in-email-line .raya-button--tonal[data-tone="ai"] { background: var(--ai-tonal-fill); color: var(--ai-chip-icon); }
+[data-record-list] .found-in-email-line .raya-button--tonal[data-tone="ai"]:hover:not(:disabled) { background: var(--ai-tonal-fill-hover); }
+
+/* Fifteenth review (8 Dec 2026): the saved-view tabs showed no selected state. The tab list kept shadcn's fixed 36px height while the
+   triggers grew to --button-lg inside an overflow-x scroller, so the underline was clipped. The list now fits its triggers, the
+   shadcn bar is off, and the selected tab uses the shared line-tab bar (--tab-line-*): selected ink on text and icon, rounded bar. */
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-list"] {
+  block-size: auto;
+  gap: var(--space-inline-md);
+}
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"] {
+  position: relative;
+  block-size: auto;
+  padding-inline: var(--space-inline-sm);
+}
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"]::after { content: none; }
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"][data-state="active"],
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"][data-state="active"] svg { color: var(--tab-line-on); }
+[data-record-list] [data-record-toolbar-tabs] [data-slot="tabs-trigger"][data-state="active"]::before {
+  inset-inline: 0;
+  block-size: var(--tab-line-bar);
+  border-radius: var(--tab-line-bar) var(--tab-line-bar) 0 0;
+  background: var(--tab-line-on);
+}
+[data-record-list] [data-record-toolbar-tabs] [data-record-ai][data-state="active"]::before { background: var(--ai-gradient); }
+
+/* Fifteenth review (8 Dec 2026): the active cell is a field in waiting, so it wears the field active state in the product green:
+   a faint green fill and an inset green ring (--field-cell-*), never the blue info tint. */
+[data-deal-card] { --avatar-gap: var(--deal-card-bg); }
+
+/* Fifteenth review (8 Dec 2026): the saved-view tabs are their own band, no longer a row of the search toolbar, so each block is
+   its own unit. Sections stack on 1 rhythm: the toolbar starts a page-gutter below the tabs (the same as the side gutters), and
+   toolbar, filter bar, AI notice and results are --space-stack-md (12px) apart. */
+[data-record-table-toolbar] { grid-template-areas: "search . actions layout"; }
+[data-record-list] [data-record-table-tools] > [data-record-table-toolbar] { padding-block-start: var(--space-page-x); }
+[data-record-list] [data-record-table-tools] { padding-block-end: var(--space-stack-md); margin-block-end: 0; }
+[data-record-list] [data-filter-bar] { margin-block-start: var(--space-stack-md); }
+[data-record-list] [data-email-discovery] { margin-block: 0 var(--space-stack-md); }
+[data-record-list] .record-board { margin-block-start: 0; }
+
+/* Per-view count tags (fifteenth review: "the count tag at the right end of each tab"). A mono pill after the view name, using the
+   same tab-count tokens as the masthead count; the selected tab's pill takes the tab's line colour. */
+[data-record-view-count] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--space-5);
+  margin-inline-start: var(--space-inline-xs);
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--tab-count-bg);
+  color: var(--tab-count-ink);
+  font: var(--type-kbd-weight) var(--type-kbd-size)/var(--type-kbd-line) var(--raya-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-record-toolbar-tabs] [data-state="active"] [data-record-view-count] { color: var(--tab-line-on); }

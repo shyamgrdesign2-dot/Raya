@@ -1,0 +1,36 @@
+[
+  {
+    "key": "dark-1440",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(13, 118, 47)",
+      "trailingColor": "rgb(13, 118, 47)",
+      "bodyCreate": 0,
+      "gaps": [
+        795.75,
+        8
+      ],
+      "centers": [
+        193,
+        193,
+        193
+      ],
+      "rightEdge": 0,
+      "screen": 1440,
+      "searchWidth": 256
+    }
+  }
+]

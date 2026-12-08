@@ -1,3 +1,4 @@
+@layer legacy {
 /* Charts and dashboards (components/Charts.jsx, design system, 10 Nov 2026). Tokens only. The plot's own geometry (bar 20px, row 36px)
    is set in Charts.jsx, because an SVG chart takes numbers. */
 .chart-dash { display: flex; flex-direction: column; gap: var(--s-4); padding-bottom: var(--s-12) } /* room for the Ask pill under the last card */
@@ -43,3 +44,4 @@
 .chart-table th { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-muted) }
 .chart-table tr:last-child td { border-bottom: 0 }
 .chart-table .num { text-align: right; font-variant-numeric: tabular-nums }
+}

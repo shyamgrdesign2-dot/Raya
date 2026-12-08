@@ -1,0 +1,3 @@
+{"route":"/home","width":1440,"scheme":"light","findings":[{"rule":"color-contrast","count":1,"samples":[".primary"]}]}
+{"route":"/settings/team","width":390,"scheme":"light","findings":[{"rule":"scrollable-region-focusable","count":1,"samples":["div[aria-rowcount=\"1\"]"]}]}
+{"route":"/events/ev-chicago?tab=invites","width":1440,"scheme":"dark","findings":[]}

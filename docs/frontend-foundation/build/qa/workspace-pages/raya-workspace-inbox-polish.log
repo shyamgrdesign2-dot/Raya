@@ -1,0 +1,2 @@
+PASS 390 light: sentence-case Inbox tabs, one footer row, no overflow and focus restored
+PASS 390 dark: sentence-case Inbox tabs, one footer row, no overflow and focus restored

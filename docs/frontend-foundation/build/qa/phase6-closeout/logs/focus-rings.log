@@ -1,0 +1,4 @@
+PASS 1 focus ring per field: no double rings (98 routes, 3 tables)
+PASS no ring hidden under its own field (box in a box)
+PASS every table editor shows a ring
+focus-rings: 3/3 passed, console errors 0

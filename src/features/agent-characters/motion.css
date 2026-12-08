@@ -1,0 +1,170 @@
+[data-character-motion-effect] {
+  position: absolute;
+  inset: 0;
+  z-index: var(--character-face);
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  --motion-color: color-mix(in oklab, var(--character-color) 68%, var(--character-rim));
+  --motion-accent: color-mix(in oklab, var(--motion-color) 70%, var(--foreground, currentColor));
+  --motion-soft: color-mix(in oklab, var(--motion-color) 38%, transparent);
+}
+
+[data-character-motion-effect] :is(path, circle) { vector-effect: non-scaling-stroke; }
+
+[data-character-motion-effect="comet"],
+[data-character-motion-effect="orbit"] { z-index: auto; }
+
+[data-character-comet-fragment] {
+  fill: var(--comet-fragment-fill);
+  transform-box: fill-box;
+  transform-origin: right top;
+}
+
+[data-character-comet-fragment="near"] {
+  --comet-fragment-fill: color-mix(in oklab, var(--character-color) 82%, var(--character-rim));
+}
+
+[data-character-comet-fragment="middle"] {
+  --comet-fragment-fill: color-mix(in oklab, var(--character-color) 62%, transparent);
+}
+
+[data-character-comet-fragment="far"] {
+  --comet-fragment-fill: color-mix(in oklab, var(--character-rim) 67%, var(--character-color));
+}
+
+[data-character-thought-track],
+[data-character-ink-track],
+[data-character-orbit-track] {
+  fill: none;
+  stroke: var(--motion-color);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+[data-character-thought-track] { opacity: 0.64; }
+[data-character-ink-track] { opacity: 0.86; }
+[data-character-orbit-track] { opacity: 0.59; }
+
+[data-character-thought-bead],
+[data-character-orbit-bead] {
+  fill: var(--character-color);
+  stroke: var(--motion-accent);
+  stroke-width: 1;
+}
+
+[data-character-ink-tip],
+[data-character-burst-petal] { fill: var(--motion-accent); }
+
+[data-character-burst-detail] {
+  fill: var(--motion-accent);
+  opacity: 0.7;
+}
+
+[data-character-burst-petal],
+[data-character-burst-detail] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-character-burst-petal="north-west"] { --petal-from: 620% 520%; --petal-turn: -32deg; }
+[data-character-burst-petal="north-east"] { --petal-from: -575% 510%; --petal-turn: 24deg; }
+[data-character-burst-petal="south-east"] { --petal-from: -555% -510%; --petal-turn: 33deg; }
+[data-character-burst-petal="south-west"] { --petal-from: 515% -480%; --petal-turn: -27deg; }
+
+[data-agent-character][data-character-state="comet"] [data-character-figure] {
+  translate: 13% -6%;
+}
+
+[data-character-compact] :is([data-character-comet-fragment="far"], [data-character-burst-detail]) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-character-animation="on"] [data-character-figure] {
+    transition: transform 560ms cubic-bezier(.25, .15, .25, 1), translate 560ms cubic-bezier(.25, .15, .25, 1);
+  }
+
+  [data-character-motion-playing="on"] [data-character-comet-fragment] {
+    animation: raya-comet-echo 1.2s ease-in-out infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-comet-fragment="middle"] { animation-delay: -190ms; }
+  [data-character-motion-playing="on"] [data-character-comet-fragment="far"] { animation-delay: -370ms; }
+
+  [data-character-motion-playing="on"] [data-character-thought-track] {
+    animation: raya-thought-ripple 2.1s ease-in-out infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-thought-bead] {
+    animation: raya-thought-bead 2.1s ease-in-out infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-ink-track] {
+    stroke-dasharray: 1;
+    animation: raya-draw-ink 2.3s ease-in-out infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-ink-tip] {
+    animation: raya-draw-tip 2.3s ease-in-out infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-orbit-bead] {
+    cx: 0;
+    cy: 0;
+    offset-path: path("M11 79C1 68 25 47 57 38C88 29 111 33 113 47C116 61 93 78 63 86C34 95 15 90 11 79Z");
+    offset-rotate: 0deg;
+    animation: raya-orbit-bead 2.6s linear infinite;
+  }
+
+  [data-character-motion-playing="on"] [data-character-burst-petal] {
+    animation: raya-release-petal 810ms cubic-bezier(.19, .68, .24, 1) both;
+  }
+
+  [data-character-motion-playing="on"] [data-character-burst-detail] {
+    animation: raya-release-detail 810ms ease-out both;
+  }
+}
+
+@keyframes raya-comet-echo {
+  0%, 100% { translate: 1px -0.5px; scale: 0.96; opacity: 0.83; }
+  50% { translate: -2.5px 1.5px; scale: 1.03; opacity: 1; }
+}
+
+@keyframes raya-thought-ripple {
+  0%, 100% { d: path("M72 19C80 24 84 15 93 17C98 18 100 20 104 19"); }
+  50% { d: path("M72 19C80 15 84 23 93 21C97 20 100 16 104 19"); }
+}
+
+@keyframes raya-thought-bead {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 4px; }
+}
+
+@keyframes raya-draw-ink {
+  0%, 12% { stroke-dashoffset: 1; opacity: 0.16; }
+  66%, 92% { stroke-dashoffset: 0; opacity: 0.86; }
+  100% { stroke-dashoffset: 0; opacity: 0.16; }
+}
+
+@keyframes raya-draw-tip {
+  0%, 12% { translate: -19px 3px; }
+  66%, 92% { translate: 0 0; }
+  100% { translate: -19px 3px; }
+}
+
+@keyframes raya-orbit-bead {
+  to { offset-distance: 100%; }
+}
+
+@keyframes raya-release-petal {
+  0% { translate: var(--petal-from); rotate: var(--petal-turn); scale: 0.25; opacity: 0; }
+  58% { opacity: 1; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; opacity: 1; }
+}
+
+@keyframes raya-release-detail {
+  0%, 12% { scale: 0.1; opacity: 0; }
+  100% { scale: 1; opacity: 0.7; }
+}

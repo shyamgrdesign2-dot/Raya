@@ -1,0 +1,163 @@
+/* Drawers (Dec 2026, the HMS reference rules). Every side sheet in Raya is treated as a page of its own:
+     1. Its own header (title, description), with the actions top right: an optional linear expand (only drawers that also live
+        as a full page), then the close in the exact Close Square glyph. Both sit on tonal tiles.
+     2. A scrim: the page behind is dimmed and softly blurred while a drawer is open.
+     3. Full height: a side drawer runs the whole window height, over the top bar, never starting under it.
+   Unlayered so it settles the older per-drawer offsets (workspace drawers sat under the top bar and pushed the page). */
+
+.raya-overlay {
+  background: var(--overlay);
+  -webkit-backdrop-filter: var(--overlay-blur);
+  backdrop-filter: var(--overlay-blur);
+}
+
+.raya-sheet:is([data-side="right"], [data-side="left"]) {
+  inset-block: 0;
+  z-index: var(--z-sheet);
+  max-block-size: 100dvh;
+}
+
+.raya-overlay-actions {
+  position: absolute;
+  inset-block-start: var(--space-stack-md);
+  inset-inline-end: var(--overlay-padding);
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+}
+.raya-overlay-actions > .raya-overlay-close { position: static; }
+.raya-overlay-close {
+  background: var(--tonal-bg);
+  color: var(--heading);
+}
+@media (hover: hover) {
+  .raya-overlay-close:hover { background: var(--tonal-bg-hover); color: var(--heading); }
+}
+.raya-overlay-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--field-halo-size) var(--field-halo);
+}
+/* Header text keeps clear of the actions: room for 1 tile, or 2 when the drawer can expand. */
+.raya-sheet > .raya-overlay-header { padding-inline-end: calc(var(--overlay-padding) + var(--button-md) + var(--space-inline-sm)); }
+.raya-sheet:has(> .raya-overlay-actions [data-slot="sheet-expand"]) > .raya-overlay-header {
+  padding-inline-end: calc(var(--overlay-padding) + var(--button-md) * 2 + var(--space-inline-xs) + var(--space-inline-sm));
+}
+
+/* The workspace drawers (Settings, Connectors) used to start under the top bar and push the page on wide screens. They are now
+   drawers like any other: full height over a scrim, nothing pushed. */
+.raya-sheet[data-workspace-drawer][data-side="right"] { inset-block-start: 0; z-index: var(--z-sheet); }
+[data-raya-shell][data-utility-open] [data-shell-main] { padding-inline-end: 0; }
+
+/* Wide drawers (Dec 2026): Connectors and the Inbox cover 90% of the window, so their cards sit side by side like on the page. */
+.raya-sheet:is([data-workspace-drawer="connectors"], [data-inbox-full])[data-side="right"] { inline-size: min(100%, var(--sheet-wide)); }
+[data-workspace-drawer="connectors"] .plugin-catalog :is(.card-grid, .ds-card-grid, .plugin-catalog-list.plugin-catalog-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+[data-workspace-drawer="connectors"] .plugin-catalog-hero { padding: 0; }
+
+/* The Inbox drawer shows the Inbox page itself (embedded: no masthead). The drawer body is the scroller; tabs pin to its top and
+   the filter toolbar pins under them. */
+[data-inbox-embedded-body] { padding: 0; background: var(--workspace-canvas, var(--background)); }
+[data-inbox-embedded] { --page-masthead-h: 0px; min-block-size: 100%; }
+[data-inbox-embedded] > [data-workspace-tabs] { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); }
+[data-inbox-embedded] [data-section-toolbar] { --section-toolbar-top: calc(var(--button-lg) + var(--stroke-hairline)); }
+/* The toolbar's surface shows only once it is stuck (data-stuck), as on pages. */
+
+/* Legacy side panel (SidePanel.jsx): same blurred scrim and tonal close tile as the sheet drawers. */
+.side-panel-scrim { background: var(--overlay, var(--scrim)); backdrop-filter: var(--overlay-blur); }
+.side-panel-close { position: static; }
+
+/* Drawer header (8 Dec 2026 review): icon tile, title and an info tip on 1 line; no subtext line under the title. */
+.raya-sheet :is(.raya-overlay-header, [data-drawer-title] > div):has(> [data-slot="sheet-info"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-inline-xs);
+}
+.raya-overlay-title { display: inline-flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+[data-slot="sheet-title-icon"] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  border-radius: var(--raya-radius-tile);
+  corner-shape: squircle;
+  background: var(--tonal-bg);
+  color: var(--heading);
+}
+[data-slot="sheet-info"] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--button-xs, var(--space-6));
+  block-size: var(--button-xs, var(--space-6));
+  padding: 0;
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: help;
+}
+[data-slot="sheet-info"]:hover { color: var(--heading); background: var(--tonal-bg); }
+
+/* Drawers are as wide as their content needs, not a fixed narrow column: the Inbox drawer at every level takes 60% of the page
+   (the full-Inbox mode stays at 90%). */
+.raya-sheet[data-raya-inbox]:not([data-inbox-full]) { inline-size: min(100%, var(--sheet-roomy)); max-inline-size: none; }
+
+/* Drawer nav header (HMS reference, 8 Dec 2026): back tile, a full-height divider, then icon tile, title and info tip on 1 line.
+   No close or expand at the top right, so the header needs no reserved end padding. */
+.raya-sheet > .raya-overlay-header[data-sheet-nav-header] {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-inline-md);
+  padding-block: var(--space-stack-sm);
+  padding-inline-end: var(--overlay-padding);
+}
+/* Slim header (8 Dec 2026, user): 8px block padding, no title icon, a semibold title. */
+[data-sheet-nav-header] [data-slot="sheet-title"] { font-weight: var(--font-weight-semibold); }
+/* Back is a bare chevron (no tile), the same chevron as an accordion's. */
+[data-sheet-nav-header] > [data-slot="sheet-back"] {
+  display: inline-grid;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  margin-inline-start: calc(var(--space-inline-xs) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raya-radius-sm);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color var(--duration-base) ease;
+}
+[data-sheet-nav-header] > [data-slot="sheet-back"]:hover { color: var(--heading); }
+[data-sheet-nav-header] > [data-slot="sheet-back"]:focus-visible { outline: var(--stroke-hairline) solid var(--ring); outline-offset: 2px; }
+[data-sheet-nav-header] > [data-slot="sheet-header-divider"] {
+  flex: none;
+  inline-size: var(--stroke-1);
+  margin-block: calc(var(--space-stack-sm) * -1);
+  background: var(--border-strong);
+}
+[data-sheet-nav-header] > [data-slot="sheet-nav-title"] {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+}
+[data-sheet-nav-header] [data-slot="sheet-title-icon"] { inline-size: var(--button-md); block-size: var(--button-md); }
+[data-sheet-nav-header] > [data-slot="sheet-nav-actions"] { display: flex; align-items: center; gap: var(--space-inline-sm); }
+
+/* Settings opens as stacked drawers (8 Dec 2026): the index covers 90% of the window; a section opens on top of it, a step
+   narrower, so the index's edge stays visible behind it. The section's own page header is dropped: the drawer header names it. */
+.raya-sheet[data-workspace-drawer="settings"][data-side="right"] { inline-size: min(100%, var(--sheet-wide)); }
+.raya-sheet[data-settings-layer="detail"][data-side="right"] { inset-block-start: 0; z-index: var(--z-sheet); inline-size: min(100%, calc(var(--sheet-wide) - var(--space-12))); }
+[data-settings-layer="detail"] [data-settings-page] > header[data-page-frame="header"] { display: none; }
+.side-panel-head[data-sheet-nav-header] { display: flex; align-items: stretch; gap: var(--space-inline-md); }
+.side-panel-head[data-sheet-nav-header] > [data-slot="sheet-back"] { flex: none; }
+.side-panel-head[data-sheet-nav-header] > [data-slot="sheet-header-divider"] { min-inline-size: var(--stroke-1); margin-block: calc(var(--s-4) * -1); }
+.side-panel-head[data-sheet-nav-header] > [data-slot="sheet-nav-title"] { flex: 1 1 auto; }
+.side-panel-head[data-sheet-nav-header] > .side-panel-tools { align-self: center; }

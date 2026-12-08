@@ -1,0 +1,430 @@
+[
+  {
+    "key": "light-1440",
+    "checks": [
+      {
+        "name": "home",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": null,
+        "tabExcess": null,
+        "pageWidth": 1184
+      },
+      {
+        "name": "Home agent marks use visible local initials",
+        "initials": [
+          "OP",
+          "FA"
+        ]
+      },
+      {
+        "name": "Live Home composer opens and dismisses slash commands"
+      },
+      {
+        "name": "inbox-needs",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Keyboard opens and closes the batch while preserving live approval actions"
+      },
+      {
+        "name": "inbox-decided",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Live suggestion Skip, Decided rejection filter and Bring back",
+        "changeLabel": "Next step: Board decision on 4 Nov, Lena to confirm budget"
+      },
+      {
+        "name": "inbox-updates",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Updates records the read timestamp and Reconnect opens the connector route"
+      },
+      {
+        "name": "inbox-scoped",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Agent scope omits unrelated records and Show all clears the scope"
+      },
+      {
+        "name": "The live Home composer sends a normal question into a new chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-1440",
+    "checks": [
+      {
+        "name": "home",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": null,
+        "tabExcess": null,
+        "pageWidth": 1184
+      },
+      {
+        "name": "Home agent marks use visible local initials",
+        "initials": [
+          "OP",
+          "FA"
+        ]
+      },
+      {
+        "name": "Live Home composer opens and dismisses slash commands"
+      },
+      {
+        "name": "inbox-needs",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Keyboard opens and closes the batch while preserving live approval actions"
+      },
+      {
+        "name": "inbox-decided",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Live suggestion Skip, Decided rejection filter and Bring back",
+        "changeLabel": "Next step: Board decision on 4 Nov, Lena to confirm budget"
+      },
+      {
+        "name": "inbox-updates",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Updates records the read timestamp and Reconnect opens the connector route"
+      },
+      {
+        "name": "inbox-scoped",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 1184,
+        "tabExcess": 0,
+        "pageWidth": 1184,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          144,
+          145
+        ]
+      },
+      {
+        "name": "Agent scope omits unrelated records and Show all clears the scope"
+      },
+      {
+        "name": "The live Home composer sends a normal question into a new chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "light-390",
+    "checks": [
+      {
+        "name": "home",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": null,
+        "tabExcess": null,
+        "pageWidth": 390
+      },
+      {
+        "name": "Home agent marks use visible local initials",
+        "initials": [
+          "OP",
+          "FA"
+        ]
+      },
+      {
+        "name": "Live Home composer opens and dismisses slash commands"
+      },
+      {
+        "name": "inbox-needs",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Keyboard opens and closes the batch while preserving live approval actions"
+      },
+      {
+        "name": "inbox-decided",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Live suggestion Skip, Decided rejection filter and Bring back",
+        "changeLabel": "Next step: Board decision on 4 Nov, Lena to confirm budget"
+      },
+      {
+        "name": "inbox-updates",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Updates records the read timestamp and Reconnect opens the connector route"
+      },
+      {
+        "name": "inbox-scoped",
+        "headings": 1,
+        "chrome": "rgb(255, 255, 255)",
+        "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(60, 59, 181)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Agent scope omits unrelated records and Show all clears the scope"
+      },
+      {
+        "name": "The live Home composer sends a normal question into a new chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      {
+        "name": "home",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": null,
+        "tabExcess": null,
+        "pageWidth": 390
+      },
+      {
+        "name": "Home agent marks use visible local initials",
+        "initials": [
+          "OP",
+          "FA"
+        ]
+      },
+      {
+        "name": "Live Home composer opens and dismisses slash commands"
+      },
+      {
+        "name": "inbox-needs",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Keyboard opens and closes the batch while preserving live approval actions"
+      },
+      {
+        "name": "inbox-decided",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Live suggestion Skip, Decided rejection filter and Bring back",
+        "changeLabel": "Next step: Board decision on 4 Nov, Lena to confirm budget"
+      },
+      {
+        "name": "inbox-updates",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Updates records the read timestamp and Reconnect opens the connector route"
+      },
+      {
+        "name": "inbox-scoped",
+        "headings": 1,
+        "chrome": "rgb(23, 23, 23)",
+        "canvas": "rgb(10, 10, 10)",
+        "overflow": 0,
+        "tabWidth": 390,
+        "tabExcess": 0,
+        "pageWidth": 390,
+        "underline": [
+          "rgb(187, 195, 248)",
+          "1px",
+          173,
+          174
+        ]
+      },
+      {
+        "name": "Agent scope omits unrelated records and Show all clears the scope"
+      },
+      {
+        "name": "The live Home composer sends a normal question into a new chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  }
+]

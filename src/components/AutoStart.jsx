@@ -8,26 +8,25 @@ import { useStore } from '../store'
 import { Tabs } from './ui'
 import { ActionCard, CardGrid } from './Cards'
 import { TRIGGERS, TEMPLATES, creditsPerRun } from '../data/automations'
-import '../styles/auto-start.css'
 
-const GROUPS = [
+export const TEMPLATE_GROUPS = [
   { id: 'meetings', label: 'After meetings' },
   { id: 'pipeline', label: 'Deal risk' },
   { id: 'renewals', label: 'Renewals' },
   { id: 'signals', label: 'Signals' },
 ]
 const GROUP_OF = { followup: 'meetings', createdeal: 'meetings', atrisk: 'pipeline', closedlost: 'pipeline', renewal: 'renewals', signaljourney: 'signals', sigweb: 'signals', sigjob: 'signals', sigusage: 'signals', sigcrm: 'signals' }
-const groupOf = tp => GROUP_OF[tp.key] || 'pipeline'
+export const templateGroupOf = tp => GROUP_OF[tp.key] || 'pipeline'
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 export function AutoStart({ onTurnOn, inUse, onOpen, first }) {
   // #/automations?templates=signals opens on that group and scrolls here (old signal play links land this way).
   const { route } = useStore(), want = route.query.templates, box = useRef()
-  const [group, setGroup] = useState(GROUPS.some(g => g.id === want) ? want : 'all')
+  const [group, setGroup] = useState(TEMPLATE_GROUPS.some(g => g.id === want) ? want : 'all')
   useEffect(() => { if (want) box.current?.scrollIntoView({ block: 'start' }) }, [want])
-  const count = id => TEMPLATES.filter(tp => groupOf(tp) === id).length
-  const tabs = [{ id: 'all', label: 'All', count: TEMPLATES.length }, ...GROUPS.filter(g => count(g.id)).map(g => ({ ...g, count: count(g.id) }))]
-  const list = TEMPLATES.filter(tp => group === 'all' || groupOf(tp) === group)
+  const count = id => TEMPLATES.filter(tp => templateGroupOf(tp) === id).length
+  const tabs = [{ id: 'all', label: 'All', count: TEMPLATES.length }, ...TEMPLATE_GROUPS.filter(g => count(g.id)).map(g => ({ ...g, count: count(g.id) }))]
+  const list = TEMPLATES.filter(tp => group === 'all' || templateGroupOf(tp) === group)
   return (
     <section ref={box} className={'auto-start' + (first ? ' first' : '')} aria-labelledby="as-h">
       <div className="auto-start-head">

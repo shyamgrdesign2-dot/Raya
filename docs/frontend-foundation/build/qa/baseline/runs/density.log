@@ -1,0 +1,57 @@
+
+> raya-app@1.0.0 density
+> node tests/density.mjs shots
+
+  190   218  -15% repeat /home
+  456   351   23% repeat /brief
+  252   231    8% repeat /review
+   29    11   62% repeat /review?tab=approved
+   85    30   65% repeat /agents
+  818   163   80% repeat /agents/explore
+   71    55   23% repeat /agents/outbound
+   76    12   84% repeat /agents/runs
+   67    54   19% repeat /team/new
+   73    27   63% repeat /team/isha
+  115   174  -51% repeat /team/sachin
+   99    17   83% repeat /team-thread
+   99    51   48% repeat /team-thread/new
+  148    42   72% repeat /accounts
+  176   280  -59% repeat /accounts/:acc
+  207 undefined  100% repeat /people
+   51    56  -10% repeat /sequences
+   50   315 -530% repeat /sequences/:seq
+   76 undefined  100% repeat /meetings
+   73 undefined  100% repeat /meetings/:evt
+  179   161   10% repeat /opportunities
+  131   365 -179% repeat /opportunities/:opp
+  412 undefined  100% repeat /vault
+   70    16   77% repeat /agents/new/outbound
+   66 undefined  100% repeat /agents/new/custom
+  907   232   74% repeat /agents/explore?a=renewals
+  126   141  -12% repeat /settings
+   76    85  -12% repeat /settings/profile
+   79    85   -8% repeat /settings/signin
+  163   248  -52% repeat /settings/team
+  356   472  -33% repeat /settings/connectors
+  138    97   30% repeat /settings/notifications
+  119    80   33% repeat /settings/org
+  127   226  -78% repeat /settings/access
+  392   158   60% repeat /settings/mapping
+   71   202 -185% repeat /settings/rules
+   70    38   46% repeat /settings/pause
+   83    19   77% repeat /settings/audit
+  193   293  -52% repeat /settings/plans
+  100    62   38% repeat /settings/billing
+   96    62   35% repeat /settings/usage
+  192   154   20% repeat /settings/privacy
+   86    20   77% repeat /settings/support
+   54    77  -43% new /home
+   51    13   75% new /agents
+  367   438  -19% new /settings/connectors
+   30     9   70% new /review
+  150    43   71% new /brief
+  115    17   85% new /team-thread
+   89    76   15% out /signin
+   48    30   38% out /invite/RAYADEMO
+routes 51 · words 8347 -> 6006 · avg/screen 164 -> 118 · mean cut 14% · total cut 28%
+npm run density  50.73s user 17.91s system 19% cpu 5:46.43 total

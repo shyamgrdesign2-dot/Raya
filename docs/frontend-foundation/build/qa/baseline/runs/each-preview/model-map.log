@@ -1,0 +1,14 @@
+HTTP 404 GET http://localhost:4179/src/crm.js (page 1440 http://localhost:4179/?z=0.7563185239938669#/home, nav false)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error [TypeError]: Failed to fetch dynamically imported module: http://localhost:4179/src/crm.js
+    at #evaluate (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:402:19)
+    at async ExecutionContext.evaluate (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:288:16)
+    at async IsolatedWorld.evaluate (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:104:16)
+    at async CdpFrame.evaluate (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:364:20)
+    at async CdpPage.evaluate (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:832:20)
+    at async file:///Users/shyamsundar/Documents/work-tp/raya-app/tests/model-map.test.mjs:23:15
+
+Node.js v26.4.0

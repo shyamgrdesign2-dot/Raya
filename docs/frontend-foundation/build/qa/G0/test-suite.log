@@ -1,0 +1,657 @@
+vite v5.4.11 building for production...
+transforming...
+✓ 664 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-code.Kyi9MwSz/src/pages/Build.jsx is dynamically imported by /private/tmp/raya-code.Kyi9MwSz/src/App.jsx but also statically imported by /private/tmp/raya-code.Kyi9MwSz/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-code.Kyi9MwSz/src/pages/Today.jsx is dynamically imported by /private/tmp/raya-code.Kyi9MwSz/src/App.jsx but also statically imported by /private/tmp/raya-code.Kyi9MwSz/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                             0.54 kB │ gzip:   0.32 kB
+dist/assets/Signals-CxPrTR8n.css            2.16 kB │ gzip:   0.65 kB
+dist/assets/Artifacts-BYnKUdX3.css          4.30 kB │ gzip:   0.99 kB
+dist/assets/Automations-CBoDIVMj.css        4.62 kB │ gzip:   1.20 kB
+dist/assets/Events-q5jrp9hS.css             7.10 kB │ gzip:   1.58 kB
+dist/assets/Crm-Bz_XANxq.css               10.98 kB │ gzip:   2.32 kB
+dist/assets/AutomationMap-BIUD59ik.css     15.88 kB │ gzip:   2.68 kB
+dist/assets/index-C6CK64qU.css            520.25 kB │ gzip:  77.55 kB
+dist/assets/AccountsHub-BIFtjJY7.js         0.80 kB │ gzip:   0.47 kB
+dist/assets/signalPlays-CfArIuC6.js         2.18 kB │ gzip:   0.79 kB
+dist/assets/PipelineReview-DRgeWdCp.js      2.80 kB │ gzip:   1.07 kB
+dist/assets/Chats-CElJIpbp.js               3.59 kB │ gzip:   1.50 kB
+dist/assets/Guide-Dxd1KJCo.js               4.29 kB │ gzip:   1.62 kB
+dist/assets/Cycle-BP6yBw5n.js               5.26 kB │ gzip:   1.79 kB
+dist/assets/Signals-x_kNeYri.js             6.25 kB │ gzip:   2.77 kB
+dist/assets/Autofill-C64S6ID0.js            8.18 kB │ gzip:   3.20 kB
+dist/assets/Customers-ON5-8SIm.js           8.59 kB │ gzip:   3.53 kB
+dist/assets/Demo-BtjbufHR.js                8.64 kB │ gzip:   3.71 kB
+dist/assets/TeamThread-NfbfIZtD.js          9.25 kB │ gzip:   3.52 kB
+dist/assets/Welcome-D4CivB28.js            10.15 kB │ gzip:   3.86 kB
+dist/assets/Files-BQtPkmll.js              10.40 kB │ gzip:   3.56 kB
+dist/assets/Tokens-COnSbDgm.js             11.37 kB │ gzip:   3.83 kB
+dist/assets/Preferences-jIUhr-X-.js        13.13 kB │ gzip:   4.68 kB
+dist/assets/d3-interpolate-DmlyGpfa.js     17.72 kB │ gzip:   7.15 kB
+dist/assets/Plays-B2gHf9-t.js              18.58 kB │ gzip:   5.69 kB
+dist/assets/Review-Cx-gXTlp.js             21.65 kB │ gzip:   7.05 kB
+dist/assets/Brief-BhMpXZXr.js              21.72 kB │ gzip:   7.07 kB
+dist/assets/Vault-CS1Fk-ah.js              23.98 kB │ gzip:   7.84 kB
+dist/assets/SignalPlays-DyHYX95V.js        25.25 kB │ gzip:   8.26 kB
+dist/assets/Meetings-By-EhFnD.js           25.33 kB │ gzip:   6.90 kB
+dist/assets/AgentChat-BzWsYO08.js          35.29 kB │ gzip:  12.04 kB
+dist/assets/Skills-D46t9tYZ.js             35.77 kB │ gzip:  11.14 kB
+dist/assets/Events-irnUb6_f.js             37.88 kB │ gzip:  11.55 kB
+dist/assets/Outbound-BZiZ7dJ8.js           38.45 kB │ gzip:  13.01 kB
+dist/assets/Import-BTh7f4-o.js             38.61 kB │ gzip:  13.16 kB
+dist/assets/Agents-_QNjRYu1.js             44.84 kB │ gzip:  13.80 kB
+dist/assets/Journeys-Ba7tGDp6.js           56.67 kB │ gzip:  16.71 kB
+dist/assets/Automations-CEji7kc6.js        73.12 kB │ gzip:  22.96 kB
+dist/assets/Crm-Dtq6w-XC.js                80.37 kB │ gzip:  25.91 kB
+dist/assets/Settings-DjHeZF0p.js          110.81 kB │ gzip:  32.54 kB
+dist/assets/AutomationMap-CU55GhEx.js     176.09 kB │ gzip:  56.07 kB
+dist/assets/Artifacts-DgZu89Kv.js         401.58 kB │ gzip: 115.73 kB
+dist/assets/index-yhey9S5D.js           1,486.29 kB │ gzip: 484.23 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1m 35s
+
+=== flows ===
+PASS 1440 start free Google next=none
+PASS 1440 start free Google next=/agents/explore?a=renewals
+PASS 1440 start free Google next=https://evil.example/x
+PASS 1440 start free Slack next=none
+PASS 1440 start free Slack next=/agents/explore?a=renewals
+PASS 1440 start free Slack next=https://evil.example/x
+PASS 1440 start free Telegram next=none
+PASS 1440 start free Telegram next=/agents/explore?a=renewals
+PASS 1440 start free Telegram next=https://evil.example/x
+PASS 1440 signed-out deep link, sign-in keeps data
+PASS 1440 invite joins as Member
+PASS 1440 landing prompt prefills Home once, unsent
+PASS 1440 prefill is once: reload starts empty
+PASS 1440 new user: what do you use today
+PASS 1440 new user: connect first
+PASS 1440 getting started order
+PASS 1440 Home suggestion cards
+PASS 1440 Ask Raya opens a chat with a reply
+PASS 1440 hire a teammate from Explore
+PASS 1440 approve 2 changes in the drawer
+PASS 1440 first approval -> invite prompt once
+PASS 1440 team thread hands off
+PASS 1440 write rules page
+PASS 1440 kill switch pauses and resumes
+PASS 1440 Starter = $267/month per workspace
+PASS 1440 plans show the founder's prices (Lightfield tiers), no TBD
+PASS 1440 no horizontal scroll on plans
+PASS 1440 top-up packs priced at $0.01 a credit ($1, $5, $20), no TBD
+PASS 1440 add credits
+PASS 1440 Vault confirm
+PASS 1440 connectors: connected rows, Manage opens
+PASS 1440 settings nav lists the sections, no search
+PASS 375 start free Google next=none
+PASS 375 start free Google next=/agents/explore?a=renewals
+PASS 375 start free Slack next=none
+PASS 375 start free Slack next=/agents/explore?a=renewals
+PASS 375 start free Telegram next=none
+PASS 375 start free Telegram next=/agents/explore?a=renewals
+PASS 375 signed-out deep link, sign-in keeps data
+PASS 375 invite joins as Member
+PASS 375 landing prompt prefills Home once, unsent
+PASS 375 prefill is once: reload starts empty
+PASS 375 new user: what do you use today
+PASS 375 new user: connect first
+PASS 375 getting started order
+PASS 375 Home suggestion cards
+PASS 375 Ask Raya opens a chat with a reply
+PASS 375 hire a teammate from Explore
+PASS 375 approve 2 changes in the drawer
+PASS 375 first approval -> invite prompt once
+PASS 375 team thread hands off
+PASS 375 write rules page
+PASS 375 kill switch pauses and resumes
+PASS 375 Starter = $267/month per workspace
+PASS 375 plans show the founder's prices (Lightfield tiers), no TBD
+PASS 375 no horizontal scroll on plans
+PASS 375 top-up packs priced at $0.01 a credit ($1, $5, $20), no TBD
+PASS 375 add credits
+PASS 375 Vault confirm
+PASS 375 connectors: connected rows, Manage opens
+PASS 375 settings section picker on phones
+flows: 61/61 passed, console errors 0
+
+=== sweep ===
+PASS 98 routes x 2 users x 2 widths: no banned words
+PASS no horizontal scroll at 390
+sweep: 2/2 passed, console errors 0
+
+=== migrate ===
+PASS seed is 7 on a fresh blob (pending run)
+PASS seed 5 pending close date moves to Northstar Bio, Pilot
+PASS seed_refreshed logged once (pending)
+PASS seed is 7 on a fresh blob (approved run)
+PASS seed 5 approved item stays on Acme as decided
+PASS seed_refreshed logged once (approved)
+PASS seed 7 fills lead source, keeps the user's
+PASS null-size account and null amount: pages render
+migrate: 8/8 passed, console errors 0
+
+=== tiers ===
+PASS 1440 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 1440 10 specialists, leads not among them
+PASS 1440 roster sits above the job library
+PASS 1440 Find an agent opens the Library
+PASS 1440 specialist grid: 3 columns
+PASS 1440 Forecast Analyst's card links to the admin write rules
+PASS 1440 Team tab: Forecast Analyst (lead) first
+PASS sidebar has no Team section
+PASS 1440 routed ask shows "Outbound Prospector is on this"
+PASS 1440 Switch hands the ask to Forecast Analyst's chat
+PASS 1440 unrouted ask: no chip
+PASS 390 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 390 10 specialists, leads not among them
+PASS 390 roster sits above the job library
+PASS 390 Find an agent opens the Library
+PASS 390 specialist grid: 1 columns
+PASS 390 Forecast Analyst's card links to the admin write rules
+PASS 390 Team tab: Forecast Analyst (lead) first
+PASS 390 routed ask shows "Outbound Prospector is on this"
+PASS 390 Switch hands the ask to Forecast Analyst's chat
+PASS 390 unrouted ask: no chip
+tiers: 21/21 passed, console errors 0
+
+=== a11y ===
+axe rules violated: 2 color-contrast(305), scrollable-region-focusable(2)
+FAIL axe: 0 WCAG 2.2 AA violations on 98 routes x 2 users x 2 widths + 3 signed-out  color-contrast serious 305: 1440 repeat /home: .primary ::   Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #05a64d, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1
+scrollable-region-focusable serious 2: 390 repeat /settings/team: div[aria-rowcount="1"] ::   Element should have focusable content
+PASS dark mode: 0 contrast violations on 98 routes
+PASS every view: skip link to #main, 1 main, nav, 1 h1, lang en, title ends with Raya
+PASS page titles unique per view
+PASS route change announced (aria-live)
+PASS first Tab is the skip link; it moves focus to main
+PASS keyboard focus always shows a ring and stays in view
+PASS menu: opens from keyboard, Esc closes, focus returns
+PASS dialog: focus moves in, Tab stays inside, Esc closes, focus returns
+PASS side panel: focus moves in, Esc closes
+PASS teammate faces: role=img with a name, or hidden beside a visible name
+PASS toast is announced (role=status)
+PASS board: a non-drag way to change stage (stage control in the panel)
+PASS reflow at 320 and 200% zoom: no horizontal scroll
+PASS text spacing override: no horizontal overflow on Home
+PASS prefers-reduced-motion: no animation or transition runs
+PASS profile form: labelled, autocomplete name and email
+PASS profile error: aria-invalid + aria-describedby to a live message
+PASS Help sits in the same place on every view
+a11y: 18/19 passed, console errors 0
+
+=== controls ===
+covered {"tables":23,"headers":99,"searches":46,"selects":237,"chips":16,"mores":169}
+PASS sortable headers sort both ways (99)
+PASS select all selects every row, clear empties
+PASS fields menu hides and shows a column
+PASS search narrows and clearing restores (46)
+PASS dropdowns open in view and show the pick (237)
+PASS filter chips mark the pick (16)
+PASS more menus open and close (169)
+controls: 7/7 passed, console errors 0
+
+=== system ===
+PASS collapsed sidebar shows icons only, nothing spills out
+PASS contrast >= 3:1 on every control (98 routes)
+PASS every control >= 32px tall, every button 12px radius
+PASS every input shows the focus ring when clicked
+PASS every Tab stop shows a visible ring
+FAIL all text on the type scale  /automations/a1 A:React Flow 12/24/400
+/signals B:Buyer intent: 12/16/500
+PASS list tables start on the 16px table inset
+PASS every padding, margin and gap on the 4px grid
+PASS every icon 16, 20 or 24px; 16 in every icon button
+FAIL at most 3 divider lines per screen outside data tables  /artifacts 5 lines: page-hero, preview-card-stage, preview-card-stage, preview-card-stage, preview-card-stage
+FAIL every page body is full width (Home, Today and chats aside)  /review review-col L220
+/review stack16 L220
+/review?tab=saved review-col L220
+/review?tab=team review-col L220
+/setup thread-col agent-chat-thre L240
+/setup composer L240
+/today?tab=tasks crm-body up-next L160
+/today?tab=tasks up-next-sec L200
+/today?tab=tasks your-day-row L200
+/meetings crm-body meeting-body meet L120
+/meetings meeting-list-next L160
+/meetings meeting-list-wait L160
+PASS every text on every page >= 3:1
+PASS every text in every menu and popup >= 3:1
+FAIL every colour, type size, weight, radius, spacing and size in CSS rules is a token  chart.css radius: border-radius: 4px
+PASS every segmented control is <Segmented>
+FAIL only 2 radius tokens: --radius-12 and --radius-pill (checkbox 4px)  --radius-12, --radius-pill chart.css: 2px | chart.css: 4px | chart.css: 2px
+PASS no hard-coded colours in JS: components and data name a token
+PASS zero inline styles: no style prop or style attribute in src
+PASS root tokens are defined in 1 block (styles.css Tokens)
+system: 14/19 passed, console errors 0
+
+=== flows-records ===
+PASS today: Home offers Review N changes
+PASS today: approved suggestion leaves the list, toast says updated
+PASS today: exactly 1 suggestion is applied in state
+PASS today: approved change is in the record history with the approved value
+PASS today: 0 console errors
+PASS today: copy has no em dash, OK
+PASS forreview: #/for-review opens Home with the Notifications drawer
+PASS forreview: bell count equals waiting items
+PASS forreview: each change shows field, suggested value and who said it
+PASS forreview: Escape closes the drawer, the bell opens it again
+FAIL forreview: edit then approve stores the edited value  [{"kind":"crm","status":"applied","id":"sug_07","object":"company","recordId":"001RAYA00000002YDA","field":"raya.nextStep","value":"Board decision on 4 Nov, Lena to confirm budget","quote":"The board meets on the 4th. I will know about budget after that.","source":{"kind":"email","from":"Lena Morris","at":"2026-12-07T04:07:42.647Z"},"why":"The buyer gave a date and an owner.","decidedAt":"2026-12-07T12:07:46.975Z","decidedBy":"005RAYA00000001YDA","appliedValue":"Board decision on 4 Nov, Lena to confirm Call Lena on 5 Nov after the boardbudget","edited":true,"prevValue":"Re-engage Lena after the board"}]
+FAIL forreview: the record shows the edited value  Board decision on 4 Nov, Lena to confirm Call Lena on 5 Nov after the boardbudget
+PASS forreview: clicking a quote expands it
+PASS forreview: Approve in the drawer applies it and removes the row
+PASS forreview: the approved change is in Activity, Approved filter
+PASS forreview: Reject keeps the value and leaves the drawer
+PASS forreview: the rejected change is in Activity, Rejected filter, with Bring back
+PASS forreview: Bring back sets it to pending
+PASS forreview: Bring back returns it to the drawer
+PASS forreview: Approve all N applies every change on that record
+PASS forreview: Send marks a draft with an address sent
+PASS forreview: Send on a draft with no address holds it and says why
+PASS forreview: Reject marks the held draft skipped
+PASS forreview: Activity lists the sent and the rejected email
+PASS forreview: 0 console errors
+PASS forreview: copy has no em dash, OK
+PASS deals: search narrows rows
+FAIL deals: Open deals view shows the open deals on a board  1 cards, 7 open
+FAIL deals: Closing in 30 days view  1 rows, 3 expected
+FAIL deals: Renewals in 120 days view
+FAIL deals: Cancel on the filter sheet changes nothing
+FAIL deals: filter chip shows and rows match  Stage is any of Proposal 
+FAIL deals: removing the chip shows every row
+FAIL deals: sort by Amount  ascending 420000
+FAIL deals: group by Stage  Negotiation1$420,000
+FAIL deals: footer shows Sum of Amount  Sum $420,000 vs 9145000
+PASS deals: 0 console errors
+PASS deals: copy has no em dash, OK
+PASS board: stage gate names the missing field
+PASS board: column counts change
+PASS board: the deal's Stage changed in state, toast shows
+PASS board: 0 console errors
+PASS board: copy has no em dash, OK
+PASS bulk: 2 selected
+PASS bulk: owner changes on both
+PASS bulk: merge keeps 1, trashes the other
+PASS bulk: Undo restores the merged company
+PASS bulk: 0 console errors
+PASS bulk: copy has no em dash, OK
+PASS newdeal: row appears with name and amount
+PASS newdeal: 0 console errors
+PASS newdeal: copy has no em dash, OK
+PASS record: every tab opens
+PASS record: add a note
+PASS record: add a task with a due date
+PASS record: check the task off
+PASS record: Emails marks an automated sender as skipped
+PASS record: Meetings row opens the meeting
+PASS record: 0 console errors
+PASS record: copy has no em dash, OK
+PASS history: confirm says nothing changes, and nothing does
+PASS history: Open shows the restore in the Approvals drawer, from field history
+PASS history: approving it writes the old value back
+PASS history: 0 console errors
+PASS history: copy has no em dash, OK
+PASS renewal: 3 reasons
+PASS renewal: reason 1 opens its source
+PASS renewal: reason 2 opens its source
+PASS renewal: reason 3 opens its source
+PASS renewal: 0 console errors
+PASS renewal: copy has no em dash, OK
+PASS prov: table shows Raya, Pinned and Imported marks
+PASS prov: mark has a 32px hit area and keeps the row height
+PASS prov: popover shows quote, source, reason, approval, History and Open source
+PASS prov: Open source opens the email thread
+PASS prov: after approval the value carries the Raya mark
+PASS prov: History opens the field's history on the record
+PASS prov: Properties panel shows the marks too
+PASS prov: 0 console errors
+PASS prov: copy has no em dash, OK
+PASS aicol: cost preview says about 1 credit a row
+PASS aicol: dry run shows 3 rows
+PASS aicol: header shows the question with ?
+PASS aicol: answers Yes (green), No (grey) and Unknown from evidence
+PASS aicol: an answer opens its reason and source
+PASS aicol: no record field was written
+PASS aicol: Remove column drops it
+PASS aicol: Deals offers Add AI column too
+PASS aicol: 0 console errors
+PASS aicol: copy has no em dash, OK
+PASS gate: move to Proposal is held and names the empty field
+PASS gate: Cancel leaves the stage
+PASS gate: Move is disabled until filled
+PASS gate: Move fills the field, then sends the move for approval
+PASS gate: Closed Lost asks for a loss reason
+PASS gate: deal is Closed Lost with reason Price
+PASS gate: 0 console errors
+PASS gate: copy has no em dash, OK
+PASS layout: Name stays visible after a 200px sideways scroll
+PASS layout: tab labels carry counts
+PASS layout: Properties panel is 320px
+PASS layout: suggestions pill scrolls to Suggested updates
+PASS layout: panel collapses and stays collapsed
+PASS layout: panel opens again
+PASS layout: Qualification tab renders the qualification rows
+PASS layout: 0 console errors
+PASS layout: copy has no em dash, OK
+PASS phone: no horizontal page scroll
+PASS phone: the top bar bell opens Approvals
+PASS phone: 0 console errors
+PASS editing a cell shows the cell ring only: the field draws no outline, shadow or border
+flows-records: 100/111 passed, console errors 0
+
+=== flows-work ===
+PASS 1 Next up card shows the Acme call with a countdown and prep
+PASS 1 Waiting on you totals approvals and drafts from past calls
+PASS 1 rows grouped Upcoming then Past (the next call is in the card)
+PASS 1 status chips sit next to each name
+PASS 1 External only hides the internal meeting
+PASS 1 All shows the internal meeting
+PASS 1 Open For review opens the Approvals drawer
+PASS 1 Open brief opens the Acme prep
+PASS meetings-list: copy rules (no em dash, OK)
+PASS meetings-list: 0 console errors
+PASS 2 every brief line has a source next to it
+PASS 2 left column reads Before you join, Agenda, Where the deal stands
+PASS 2 deal facts come from the deal record
+PASS 2 opening a source shows the quote right under the line
+PASS 2 toggles flip
+PASS 2 Send agenda drafts an email that waits in For review
+PASS 2 Draft a note to the person not invited waits in For review
+PASS 2 both toggles persist after leaving and coming back
+PASS prep-brief: copy rules (no em dash, OK)
+PASS prep-brief: 0 console errors
+PASS 3 timestamp opens Transcript, matching turn highlighted and in view
+PASS 3 transcript search narrows
+PASS 3 Create task on 1, Create all for the rest
+PASS past-meeting: copy rules (no em dash, OK)
+PASS past-meeting: 0 console errors
+PASS 4 2 mapped meeting changes queued as pending suggestions
+PASS 4 approve 1 (record changes), skip 1
+PASS 4 the approved change is on the record
+PASS 4 the 2 meeting suggestions show in the Approvals drawer with the meeting as source
+PASS suggestions: copy rules (no em dash, OK)
+PASS suggestions: 0 console errors
+PASS 5 Edit and Save keep the change
+PASS 5 Send to For review creates a pending draft
+PASS 5 the Approvals drawer shows the draft under Emails to send
+PASS 5 Send it from the drawer
+PASS followup: copy rules (no em dash, OK)
+PASS followup: 0 console errors
+PASS 6 search "health" narrows
+FAIL 6 topic filter narrows
+PASS 6 Made by Raya shows only Raya skills
+FAIL 6 open Deal review
+FAIL skills: no exception  Error: no control matches /^Run on:/ in body
+PASS skills: copy rules (no em dash, OK)
+PASS skills: 0 console errors
+PASS 7 Describe it fills the form
+PASS 7 Try a request says Raya would pick the draft
+FAIL 7 Save opens the new skill, made by you  #/skills/list-every-seat-counseat-count-finder
+FAIL 7 edit SKILL.md and save
+PASS 7 duplicate a built-in skill
+PASS new-skill: copy rules (no em dash, OK)
+PASS new-skill: 0 console errors
+PASS 8 Turn on opens the editor as Draft
+PASS 8 Publish is blocked until a dry run: the primary action is Test draft
+PASS 8 dry run shows steps, For review, emails drafted and credits
+PASS 8 nothing written to state by the dry run
+PASS 8 Publish is enabled after the dry run
+PASS 8 Publish creates v1 live
+PASS 8 Run now queues items with origin automation
+PASS 8 the items show in the Approvals drawer, named as from the automation
+PASS automation: copy rules (no em dash, OK)
+PASS automation: 0 console errors
+PASS 9 Draft it writes the steps
+PASS 9 Open in editor shows the steps
+PASS 9 an unmatched description drafts plain steps
+PASS describe: copy rules (no em dash, OK)
+PASS describe: 0 console errors
+PASS 10 Pause all asks to confirm
+PASS 10 every running automation shows Paused under Pause all
+PASS 10 Resume all restores
+PASS pause-all: copy rules (no em dash, OK)
+PASS pause-all: 0 console errors
+PASS 390 /meetings: no horizontal scroll
+PASS 390 /meetings/m3: no horizontal scroll
+PASS 390 /meetings/m1: no horizontal scroll
+PASS 390 /skills: no horizontal scroll
+PASS 390 /skills/deal-review: no horizontal scroll
+PASS 390 /skills/new: no horizontal scroll
+PASS 390 /automations: no horizontal scroll
+PASS 390 /automations/a1: no horizontal scroll
+PASS 390 /automations/new: no horizontal scroll
+PASS 390 screens: 0 console errors
+flows-work: 76/81 passed, console errors 0
+
+=== flows-data ===
+PASS 1 /dashboards lands on Home
+PASS 1 /dashboards/pipeline lands on Home
+PASS 1 /reports lands on Home
+PASS 1 sidebar has no Dashboards row
+PASS 1 dashboards redirect: 0 console errors
+PASS 2 baseline is the median of won past deals
+PASS 2 with Raya waits for 3 closes
+PASS 2 slowest stage needs 3 past deals
+PASS 2 Limon is behind pace in Proposal
+PASS 2 days to close by lead source includes Event
+PASS 2 deals table shows lead source, days open and days in stage
+PASS 2 a deal won in Raya counts toward With Raya
+PASS 2 sales cycle: 0 console errors
+PASS import source: copy rules (no em dash, no OK, no agent)
+PASS 4 sample loads
+PASS 4 map: every column has confidence and a reason
+PASS 4 map: matched columns show a % confidence
+PASS import map: copy rules (no em dash, no OK, no agent)
+PASS 4 map: change 1 mapping
+PASS 4 map: changed row says so
+PASS 4 dry run: new, updated, unchanged, failing counts
+PASS 4 dry run: duplicates section and Nothing is written yet
+PASS 4 dry run: state unchanged
+PASS import dry run: copy rules (no em dash, no OK, no agent)
+PASS 4 import: progress then summary
+PASS 4 import: updated deals carry imported values, history actor import
+PASS 4 import: new deals are written to state
+PASS 4 re-run: same file changes nothing
+PASS 4 recent imports lists the run
+PASS 4 Undo import removes the new deals
+PASS 4 Undo import restores the old values
+PASS 4 import: 0 console errors
+PASS 5 file input reads the CSV
+PASS 5 preview shows the quoted name
+PASS 5 dry run: 2 new, 0 failing
+PASS 5 import file: 0 console errors
+PASS data model: copy rules (no em dash, no OK, no agent)
+PASS 6 open Deals
+PASS 6 edit a field definition
+PASS 6 Stage set to Auto
+PASS 6 field below the bar cannot be Auto and says why
+PASS 6 backfill dry run shows 3 records
+PASS 6 new field appears with backfill running
+FAIL 6 rename a stage  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation
+FAIL 6 reorder stages  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation
+FAIL 6 add an entry rule
+FAIL 6 rule chip shows
+PASS pipeline stages: copy rules (no em dash, no OK, no agent)
+PASS 6 data model: 0 console errors
+PASS capture: copy rules (no em dash, no OK, no agent)
+PASS 7 change Create records on Gmail
+PASS 7 Create records shows Always
+PASS 7 365 days asks first with an estimate
+PASS 7 history is 365 days
+PASS 7 Details only warns about quotes
+PASS 7 add a do-not-track domain
+PASS 7 remove it
+PASS 7 mark a skipped sender as a person
+PASS 7 Undo toast brings it back
+PASS 7 capture: 0 console errors
+PASS 8 API and webhooks link lands on Workspace
+PASS 8 API and webhooks is not in the settings nav
+PASS trash: copy rules (no em dash, no OK, no agent)
+PASS 9 merge: pick fields
+PASS 9 merge a duplicate pair
+PASS 9 mark Not a duplicate
+PASS 9 restore a trashed record
+PASS 9 trash: 0 console errors
+PASS 390 import: no horizontal scroll
+PASS 390 data-model: no horizontal scroll
+PASS 390 capture: no horizontal scroll
+PASS 390 trash: no horizontal scroll
+flows-data: 68/72 passed, console errors 0
+
+=== flows-footer ===
+PASS 0 sidebar foot has no Settings, What's new or Help rows
+PASS 1 Ben > Settings lands on a section
+PASS 1 settings page: copy (no em dash, OK)
+PASS 1 back arrow returns to Deals
+PASS 1 sidebar back row returns to Deals
+PASS 2 unseen dot on the avatar, Ben label says new updates
+PASS 2 What's new item has meta New
+PASS 2 What's new lists dated items
+PASS 2 What's new: copy (no em dash, OK)
+PASS 2 Esc closes What's new, focus back on Ben
+PASS 2 avatar dot cleared, Ben label plain
+PASS 2 dot stays cleared after reload
+PASS 2 Close button closes, focus back on Ben
+PASS 3 Help: copy (no em dash, OK)
+PASS 3 Help > Invite your team
+PASS 3 Help > How Raya handles your data
+PASS 3 Help > Contact support
+PASS 3 Help > Search
+PASS 3 Esc closes Help, focus back on Ben
+PASS 4 the sidebar has no credits card
+PASS 4 profile menu credits equal state and Credits and usage
+PASS 4 Plans and billing opens plans with from
+PASS 4 plans: copy (no em dash, OK)
+PASS 4 checkout: copy (no em dash, OK)
+PASS 4 confirm upgrade changes plan, profile menu reflects it
+PASS 5 Setup opens the checklist
+PASS 5 ring = guideOf = progress bar (10 steps)
+PASS 5 guideOf returns sections, tabs alias, steps
+PASS 5 no tabs, 3 sections, every step visible, done steps show a check and Done
+PASS 5 Up next card: 1 primary button and Skip for now
+PASS 5 checklist: copy (no em dash, OK)
+PASS 5 Up next Start opens the Approvals drawer; approving 1 update moves the ring N to N+1
+PASS 5 Skip for now moves Up next to the next open step
+FAIL 5 hide Getting started -> Show getting started in the profile menu  undefined | BBenben@raya.ai, Set up Raya1 / 10, Settings, Plans and billing100 credits, System, Light, Dark, What's newNew, Keyboard shortcuts?, Help, Report a problem, Start as new user, Switch to repeat user, Log out
+PASS 5 Show getting started brings it back on Home
+PASS 6 menu opens upward
+PASS 6 first row is the user: avatar, name, email
+PASS 6 Plans and billing meta equals state credits
+PASS 6 Prototype only heading, its rows have no sub line
+PASS 6 no Support row, Help and Report a problem present
+PASS 6 menu rows do not overlap, each 1 line (<= 40px) except the user row
+PASS 6 profile menu: copy (no em dash, OK)
+FAIL 6 arrow keys move between items  Light
+PASS 6 Esc closes, focus on the Ben button
+PASS 6 user row opens Profile
+PASS 6 Settings
+PASS 6 Plans and billing
+PASS 6 Report a problem
+PASS 6 start-new confirm: copy (no em dash, OK)
+PASS 6 Cancel keeps the repeat user
+PASS 6 Start fresh resets to a new user on Home
+PASS 6 Switch to repeat user brings seeded history back
+PASS 6 Log out lands on sign-in
+PASS 6 signing in again returns to Deals
+PASS 7 workspace menu: copy (no em dash, OK)
+PASS 7 Workspace > Ben's workspace
+PASS 7 Workspace > Workspace settings
+PASS 7 Workspace > Plans and billing
+PASS collapsed: Help, What's new, profile and Settings work
+PASS collapsed: foot controls >= 32px
+PASS sidebar: copy (no em dash, OK)
+PASS 390 profile menu in the top bar has every item
+PASS 390 menu rows do not overlap, each 1 line except the user row
+PASS 390 top-bar menu: Help, no What's new
+PASS 390 Help goes to Support
+PASS 390 Report a problem attaches the page
+PASS 390 checklist has no horizontal scroll
+PASS 8 contrast >= 3:1 in footer panels and menus
+PASS 8 controls >= 32px in footer panels and menus
+PASS 0 console errors
+flows-footer: 68/70 passed, console errors 0
+
+=== tabs-jump ===
+ok   1280 Agents -> Agents: strip top 57->57, left 240->240, hero 0->0, body h 803->803, scrollY 0
+ok   1280 Agents -> Library: strip top 57->57, left 240->240, hero 0->0, body h 803->803, scrollY 0
+ok   1280 Agents -> Jobs: strip top 57->57, left 240->240, hero 0->0, body h 803->803, scrollY 0
+ok   1280 Agents -> Activity: strip top 57->57, left 240->240, hero 0->0, body h 803->803, scrollY 0
+ok   1280 Accounts -> Companies: strip top 57->57, left 280->280, hero 0->0, body h 698->698, scrollY 0
+ok   1280 Accounts -> People: strip top 57->57, left 280->280, hero 0->0, body h 698->698, scrollY 0
+ok   1280 Accounts -> Meetings: strip top 57->57, left 280->280, hero 0->0, body h 698->755, scrollY 0
+ok   390 Agents -> Agents: strip top 153->153, left 0->0, hero 56->56, body h 707->707, scrollY 0
+ok   390 Agents -> Library: strip top 153->153, left 0->0, hero 56->56, body h 707->707, scrollY 0
+ok   390 Agents -> Jobs: strip top 153->153, left 0->0, hero 56->56, body h 707->707, scrollY 0
+ok   390 Agents -> Activity: strip top 153->153, left 0->0, hero 56->56, body h 707->707, scrollY 0
+ok   390 Accounts -> Companies: strip top 121->121, left 16->16, hero 56->56, body h 506->506, scrollY 0
+ok   390 Accounts -> People: strip top 121->121, left 16->16, hero 56->56, body h 506->470, scrollY 0
+ok   390 Accounts -> Meetings: strip top 121->121, left 16->16, hero 56->56, body h 470->690, scrollY 0
+PASS no tab switch moved the layout
+
+=== agents-happy ===
+PASS 1 roster loads with the Agents tab selected
+PASS 1 New job is the one primary action
+PASS 1 New job menu offers the 3 agent paths
+PASS 2 Jobs tab shows the kind filter with All, Outbound, Inbound and no Custom
+PASS 2 Jobs list holds agent jobs, Library jobs too, and no automations
+PASS 2 Automations lists automations and the step-built jobs moved in, not Library jobs
+PASS 2 the sidebar lights Automations on its page
+PASS 2 Jobs list has a trigger column
+PASS 2 search narrows to the job
+PASS 2 status filter reads Needs me, Running, Paused, Drafts, All, with All on for an admin
+PASS 2 Paused shows no running job
+PASS 2 Jobs list carries no library: templates live in the Marketplace
+PASS 3 an old step-job link opens the automation
+PASS 3 the sidebar lights Automations
+PASS 3 the automation has the editor tabs
+PASS 4 Monitor shows schedule, runs and last run
+PASS 4 Overview shows the prompt and latest output
+PASS 4 tabs read Overview, Runs, Settings
+PASS 4 an old Configure link opens Overview
+PASS 6 Resume starts the job
+PASS 6 Pause stops it again
+PASS 7 Run now runs the job and it stays on its page
+PASS 8 Runs tab loads with no error
+PASS 8 Library tab is selected and has 2 sections (Apps moved to Connectors, 10 Nov 2026)
+PASS 8 the old Job ideas link opens Automations with its templates
+PASS 8 Skills section lists skills (old route still opens it)
+PASS 8 Connectors section lists connections
+PASS 8 library opens a template with Add
+PASS 9 Loop in agents opens the team thread dialog from the chat
+PASS 9 new team thread form loads
+PASS 9 the old team threads list opens Threads
+PASS 10 the old builder link opens New automation with the words kept
+PASS 10 Open in editor makes the automation and opens it
+PASS 10 a dry-run draft publishes as v1 and goes live
+PASS 10 Run now runs it once with no error
+PASS 10 Delete on an Automations row asks first
+PASS 10 confirming removes the automation
+agents-happy: 37/37 passed, console errors 0
+
+=== focus-rings ===
+PASS 1 focus ring per field: no double rings (98 routes, 3 tables)
+PASS no ring hidden under its own field (box in a box)
+PASS every table editor shows a ring
+focus-rings: 3/3 passed, console errors 0
+
+PASS flows
+PASS sweep
+PASS migrate
+PASS tiers
+FAIL a11y
+PASS controls
+FAIL system
+FAIL flows-records
+FAIL flows-work
+FAIL flows-data
+FAIL flows-footer
+PASS tabs-jump
+PASS agents-happy
+PASS focus-rings

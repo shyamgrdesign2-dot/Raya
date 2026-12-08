@@ -1,0 +1,197 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "artifacts",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "artifacts-list",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "artifacts-list-chat",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "artifact-viewer",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "connector-details",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "name": "knowledge-edit",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "artifacts",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "artifacts-list",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "artifacts-list-chat",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "artifact-viewer",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "connector-details",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "name": "knowledge-edit",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "artifacts",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "artifacts-list",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "artifacts-list-chat",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "artifact-viewer",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "connector-details",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "name": "knowledge-edit",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "artifacts",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "artifacts-list",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "artifacts-list-chat",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "artifact-viewer",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "connector-details",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "name": "knowledge-edit",
+      "viewportFit": true,
+      "horizontalOverflow": 0,
+      "artifactSortClip": false
+    }
+  ],
+  "errs": []
+}

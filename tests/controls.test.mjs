@@ -3,10 +3,31 @@
 // and Clear empties it, the Fields menu hides and shows a column. Search boxes: a nonsense query empties the list, clearing restores it.
 // Dropdowns (Select): each opens a menu inside the viewport, a pick shows on the trigger (or moves the page), Escape closes.
 // Filter chips: each click marks 1 chip. More menus: each opens with items and Escape closes it, focus back on the trigger.
-import { launch, page, go, wt, newUser, fresh, suite, ROUTES } from './lib.mjs'
+import { launch, page, BASE, wt, newUser, fresh, suite, ROUTES } from './lib.mjs'
 const { ok, done } = suite('controls')
 const EXTRA = ['/opportunities?view=table', '/agents/runs', '/agents/jobs?kind=outbound', '/review?tab=approved']
 const routes = [...new Set([...ROUTES, ...EXTRA])]
+const configs = [[1440, 900, 'repeat'], [1440, 900, 'new'], [390, 844, 'repeat']]
+const shardValue = process.env.RAYA_CONTROLS_SHARD
+const shard = shardValue && /^(0|1|2):(0|1)$/.exec(shardValue)
+if (shardValue && !shard) throw new Error('Set RAYA_CONTROLS_SHARD to a browser configuration (0 to 2) and route half (0 or 1), for example 1:0')
+const modes = shard ? [configs[Number(shard[1])]] : configs
+const selectedRoutes = shard ? routes.filter((_, index) => index % 2 === Number(shard[2])) : routes
+let visit = 0
+
+// Wait for the usable route. Some settings keep background requests busy after rendering.
+async function go(p, route, settle) {
+  const url = new URL(BASE)
+  url.searchParams.set('controls-visit', String(++visit))
+  url.hash = route
+  await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await p.waitForFunction(() => {
+    const main = document.querySelector('main, .raya-entry')
+    return main && main.textContent.trim() && !main.querySelector(':scope > .page-skeleton:only-child')
+  }, { timeout: 12000 })
+  await wt(settle)
+}
+
 const bad = { sort: [], select: [], fields: [], search: [], drop: [], chip: [], more: [] }
 let counts = { tables: 0, headers: 0, searches: 0, selects: 0, chips: 0, mores: 0 }
 
@@ -132,20 +153,23 @@ async function mores(p, where) {
 }
 
 const b = await launch()
-for (const [w, h, kinds] of [[1440, 900, ['repeat', 'new']], [390, 844, ['repeat']]]) {
+for (const [w, h, kind] of modes) {
   const p = await page(b, w, h)
-  for (const kind of kinds) {
+  try {
     if (kind === 'repeat') await fresh(p); else await newUser(p)
-    for (const r of routes) {
-      await go(p, r, 500)
+    for (const r of selectedRoutes) {
       const where = `${w} ${kind} ${r}`
-      try { await tables(p, where); await go(p, r, 300); await searches(p, where); await go(p, r, 300); await chips(p, where); await go(p, r, 300); await selects(p, where); await go(p, r, 300); await mores(p, where) }
-      // A pick that moves the page (a job picker opening its job) can destroy the page mid-check: that is the control working.
-      catch (e) { if (!/context was destroyed|navigation/i.test(String(e))) bad.drop.push(`${where} threw ${String(e).slice(0, 100)}`) }
+      try {
+        await go(p, r, 500); await tables(p, where)
+        await go(p, r, 300); await searches(p, where)
+        await go(p, r, 300); await chips(p, where)
+        await go(p, r, 300); await selects(p, where)
+        await go(p, r, 300); await mores(p, where)
+      } catch (error) { bad.drop.push(`${where} threw ${String(error).slice(0, 160)}`) }
     }
-  }
-  await p.close()
+  } finally { await p.close() }
 }
+console.log('route coverage', JSON.stringify({ configs: modes, routes: selectedRoutes.length }))
 console.log('covered', JSON.stringify(counts))
 ok(`sortable headers sort both ways (${counts.headers})`, !bad.sort.length, bad.sort.slice(0, 10).join('\n'))
 ok('select all selects every row, clear empties', !bad.select.length, bad.select.slice(0, 10).join('\n'))

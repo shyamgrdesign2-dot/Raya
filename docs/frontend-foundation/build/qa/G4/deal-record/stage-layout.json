@@ -1,0 +1,22 @@
+[
+  {
+    "theme": "dark",
+    "width": 1440,
+    "current": "Evaluation",
+    "proposed": "Proposal",
+    "currentFits": true,
+    "proposedFits": true,
+    "disjoint": true,
+    "pageFits": true
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "current": "Evaluation",
+    "proposed": "Proposal",
+    "currentFits": true,
+    "proposedFits": true,
+    "disjoint": true,
+    "pageFits": true
+  }
+]

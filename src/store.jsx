@@ -1,3 +1,9 @@
+import { flags } from '@/app/flags'
+import { canAccessJob } from '@/features/agents-pilot/job-access'
+import { jobsVisibleToUser, restrictJobVisibility } from './teammates'
+import { jobRunRevertPlan } from '@/features/job-settings/run-model'
+import { createUndoStack } from '@/lib/undo'
+import { clearUserRecovery, createStorePersistence } from '@/lib/persist'
 import { autofillOf, isRfpAsk, newQuestionnaire } from './data/autofill'
 import { isMine, kbCore, knowledgeOf, readableDoc } from './knowledge'
 import { isIndexed } from './data/autofill'
@@ -63,6 +69,8 @@ import { currencyOf, setCurrency } from './locale'
 /* One persisted blob under STORAGE_KEY (model.js), shaped by DATA_MODEL.md (schemaVersion 2). Server lists in the live product,
    local state here. A blob an older build saved under LEGACY_KEYS.state is migrated once by migrate() (below) in load(). */
 const ANALYTICS_CAP = 500
+const modernOnboarding = flags.shell && flags.pages.onboarding
+const modernAuth = flags.shell && (flags.pages.onboarding || flags.pages.auth)
 // A manual agent run (Run now, Test Run, the first run on creation) takes this long: long enough to see its work trace
 // (Thinking, Spawning, Scaffolding, Working; AgentChat.jsx WorkTrace).
 export const AGENT_RUN_MS = 4200
@@ -702,7 +710,19 @@ const mapThread = (s, id, f) => ({ ...s, threads: threadsOf(s).map(t => t.id ===
 const tmsg = m => clean({ id: newId('msg'), createdAt: now(), ...m })
 const bump = (counts, k, by) => ({ ...(counts || {}), [k]: ((counts || {})[k] || 0) + by })
 
-const ev = (s, name, props = {}) => ({ ...s, analytics: [...(s.analytics || []), clean({ name, at: now(), stage: s.stage, ...props })].slice(-ANALYTICS_CAP) })
+const ev = (s, name, props = {}) => {
+  const at = now()
+  const analytics = [...(s.analytics || []), clean({ name, at, stage: s.stage, ...props })]
+  if (modernOnboarding && s.stage === 'new' && APPROVAL_EVENTS.includes(name) && !s.firstApprovalAt) {
+    const recorded = current(s.analytics)?.events.find(event => APPROVAL_EVENTS.includes(event.name) && !event.sample)
+    const firstApprovalAt = recorded?.at || (!props.sample ? at : null)
+    if (firstApprovalAt) {
+      if (!recorded) analytics.push({ name: 'first_approval', at, stage: s.stage, source: name })
+      return { ...s, firstApprovalAt, analytics: analytics.slice(-ANALYTICS_CAP) }
+    }
+  }
+  return { ...s, analytics: analytics.slice(-ANALYTICS_CAP) }
+}
 
 // After every change: find CRM updates, then prepare the first morning brief once it is unlocked.
 const derive = s => ensureBrief(findReviewItems(s))
@@ -746,7 +766,7 @@ function reducer(s, a) { const n = journeyTick(ensurePlays(withAdmin(s, a, core)
 function core(s, a) {
   switch (a.type) {
     case 'reset': { const f = freshState(a.kind); return { ...f, analytics: [...(s.analytics || []), ...f.analytics].slice(-ANALYTICS_CAP), idRemap: s.idRemap || {} } } // the analytics log survives resets
-    case 'event': return { ...s, analytics: [...(s.analytics || []), { name: a.name, at: now(), stage: s.stage, ...a.props }].slice(-ANALYTICS_CAP) }
+    case 'event': return ev(s, a.name, a.props)
     // Credits (Proposed, Demo). creditSpend: a chat job or outbound run. planUpgrade: { plan, seats, period, from }. creditTopUp: { credits }.
     case 'creditSpend': return { ...s, billing: spend(billingOf(s), clean({ teammateId: a.teammateId, jobId: a.jobId })) }
     case 'planUpgrade': return ev({ ...s, billing: upgrade(billingOf(s), a) }, 'plan_upgraded', clean({ plan: a.plan, from: a.from, seats: a.seats, period: a.period }))
@@ -763,6 +783,7 @@ function core(s, a) {
     }
     // key: 'pitch' | 'role' | 'gettingStartedHidden'.
     case 'set': return { ...s, [a.key]: a.value }
+    case 'workspacePatch': return { ...s, workspace: { ...(s.workspace || {}), ...a.patch } }
     // Welcome (22 Oct 2026, pages/Welcome.jsx): the answers, the role and the company name, saved once at the end.
     case 'welcomeDone': { const x = a.answers || {}; return ev({ ...s, role: x.role || s.role, onboarding: { ...x, doneAt: now() }, user: { ...s.user, raya: { ...(s.user.raya || {}), org: x.company?.trim() || s.user.raya?.org } } }, 'onboarding_finished', { skipped: !!x.skipped }) }
     // Morning brief: opening an unread brief marks it read and logs what it showed. Delivery settings are the user's (user.raya.brief).
@@ -791,13 +812,19 @@ function core(s, a) {
       const { drafts: handed, ...out } = a.output || {}
       const held = new Set((s.drafts || []).filter(d => d.status === 'pending' && d.agentId === x.id).map(d => d.whoId))
       const newDrafts = (handed || []).filter(d => !held.has(d.whoId)).map(d => clean({ ...d, id: newId('drf'), createdAt: at, ownerId: s.user.Id, origin: 'agent', agentId: x.id, status: 'pending', runId: undefined }))
-      const r = clean({ id: a.runId || newId('run'), createdAt: at, ownerId: x.ownerId || s.user.Id, kind: 'job', status: 'done', agentId: x.id, specV: specV(x), startedAt: at, output: out, sample: a.output?.sample || undefined })
+      const r = clean({ id: a.runId || newId('run'), createdAt: at, ownerId: x.ownerId || s.user.Id, kind: 'job', status: 'done', agentId: x.id, specV: specV(x), startedAt: at, output: out, sample: a.output?.sample || undefined, draftIds: newDrafts.map(draft => draft.id) })
       const mine = (s.runs || []).filter(z => z.kind === 'job' && z.agentId === x.id).sort((p, q) => Date.parse(q.startedAt) - Date.parse(p.startedAt))
       const drop = new Set(mine.slice(RUN_LOG_CAP - 1).map(z => z.id))
       const n0 = mapAgent({ ...s, drafts: [...newDrafts, ...(s.drafts || [])], runs: [r, ...(s.runs || []).filter(z => !drop.has(z.id))] }, x.id, g => ({ ...g, counts: bump(g.counts, 'runs', 1) }))
       // Each run spends RUN_COST credits (Demo), from now on.
-      const n = { ...n0, billing: spend(billingOf(n0), { teammateId: teammateIdFor(x), agentId: x.id }) }
+      const n = { ...n0, billing: spend(billingOf(n0), { teammateId: teammateIdFor(x), agentId: x.id, runId: r.id }) }
       return ev(n, first ? 'agent_first_output' : 'agent_run', { agent: x.id, template: x.templateId })
+    }
+    case 'jobRunRevert': {
+      const ids = new Set(jobRunRevertPlan(s, a.jobId, a.id))
+      if (!ids.size) return s
+      const changed = mapRun(s, a.id, run => ({ ...run, revertedAt: now() }))
+      return ev({ ...changed, drafts: s.drafts.filter(draft => !ids.has(draft.id)) }, 'job_run_reverted', { run: a.id, drafts: ids.size })
     }
     // A change to what the agent was told (prompt, rules, tools, tuning) is a new version (record.js). Pause, rename and Home are not.
     case 'agentUpdate': return mapAgent(s, a.id, x => withSpec(x, { ...x, ...a.patch }, s.user?.Id, now()))
@@ -865,7 +892,7 @@ function core(s, a) {
     // Email validation (mailguard.js). { status, version, results }: merges new results in. Nothing else changes.
     case 'verifySet': { const V = verifyOf(s); return { ...s, verify: { ...V, ...(a.status ? { status: a.status } : {}), ...(a.version ? { version: a.version } : {}), at: now(), results: { ...V.results, ...(a.results || {}) } } } }
     // Knowledge base docs you add (knowledge.js). kbAdd { docs }, kbUpdate { id, patch }, kbRemove { id }.
-    case 'kbAdd': case 'kbUpdate': case 'kbRemove': return ev(kbCore(s, a), 'knowledge_' + a.type.slice(2).toLowerCase(), { n: a.docs?.length })
+    case 'kbAdd': case 'kbUpdate': case 'kbRemove': case 'kbRestore': return ev(kbCore(s, a), 'knowledge_' + a.type.slice(2).toLowerCase(), { n: a.docs?.length })
     case 'crmRule': return { ...s, crmSync: { ...syncOf(s), rule: a.rule } }
     // { seq }: a new sequence. Steps get ids. Defaults: active, the user as owner, zero counts.
     case 'seqCreate': return { ...s, sequences: [{ active: true, ownerId: s.user.Id, createdAt: now(), counts: { enrolled: 0, replies: 0, meetings: 0 }, ...a.seq, steps: withStepIds(a.seq.steps) }, ...s.sequences] }
@@ -986,8 +1013,14 @@ function core(s, a) {
       const link = (n, via) => via === 'google' ? n : withChannel(n, via, linkOf(n, via))
       if (a.invite || a.fresh) {
         const f = freshState('new'), n = { ...f, analytics: [...(s.analytics || []), ...f.analytics].slice(-ANALYTICS_CAP), idRemap: s.idRemap || {} }
-        const ses = newSession(n.user.Id, a.via)
-        const m = ev(link({ ...n, session: ses, login: null, invitedBy: a.invite ? a.inviter || null : null }, a.via), 'signed_in', { via: a.via, invite: a.invite || undefined })
+        const user = a.invite && a.modern ? {
+          ...n.user,
+          ...(a.useCurrentAccount ? { ...splitName(s.user.Name), Email: s.user.Email } : {}),
+          raya: { ...n.user.raya, org: a.workspace || n.user.raya.org },
+        } : n.user
+        const ses = newSession(user.Id, a.via)
+        const workspace = a.invite && a.modern && a.workspace ? { name: a.workspace } : n.workspace
+        const m = ev(link({ ...n, user, workspace, session: ses, login: null, invitedBy: a.invite ? a.inviter || null : null }, a.via), 'signed_in', { via: a.via, invite: a.invite || undefined })
         return ev(m, 'signup_completed', { method: a.via, next: a.next || undefined, invite: a.invite ? true : undefined })
       }
       const ch = s.user.raya?.channels?.[a.via]?.linked ? s : link(s, a.via), ses = newSession(s.user.Id, a.via)
@@ -1187,7 +1220,7 @@ function core(s, a) {
       if (agent) n = mapAgent(n, agent, g => ({ ...g, counts: bump(g.counts, 'sent', 1), clean: (g.clean || 0) + (a.edited ? 0 : 1) }))
       // A later sequence step (cadence.js): sending it moves the person on to the next step.
       if (d.origin === 'step') n = stepDraftDone(n, { ...d, sentAt: at }, 'sent')
-      return ev(n, 'draft_approved', { edited: !!a.edited, agent, draft: a.id })
+      return ev(n, 'draft_approved', { edited: !!a.edited, agent, draft: a.id, sample: d?.sample || undefined })
     }
     // Undo send (10 Nov 2026, Apple HIG: a send gets a way back). Within 15s of sending, a sent draft goes back to pending. Not for
     // a sequence step: sending one has already moved the person to the next step.
@@ -1223,7 +1256,7 @@ function core(s, a) {
       const at = now(), edited = !!a.edited || list.some(d => d.edited), sent = new Set(list.map(d => d.id))
       let n = { ...s, drafts: s.drafts.map(d => sent.has(d.id) ? { ...d, status: 'sent', sentAt: at, edited: !!d.edited } : holds.has(d.id) ? { ...d, held: holds.get(d.id) } : d) }
       if (a.agentId) n = mapAgent(n, a.agentId, g => ({ ...g, counts: bump(g.counts, 'sent', list.length), clean: (g.clean || 0) + (edited ? 0 : 1) }))
-      return ev(n, 'draft_batch_approved', { agent: a.agentId, n: list.length, edited, origin: a.origin })
+      return ev(n, 'draft_batch_approved', { agent: a.agentId, n: list.length, edited, origin: a.origin, sample: list.every(draft => draft.sample) || undefined })
     }
     // Review items (Proposed). { id, value?, origin }. Analytics names carry 'brief_' because most approvals happen in the morning brief.
     // Approving applies the change as a logged opportunity edit, so Review and the brief are 1 action.
@@ -1343,7 +1376,7 @@ function core(s, a) {
         n = mapRun(n, r.id, z => clean({ ...z, status: 'sent', approvedAt: t, approvedFrom: a.origin, edited, from, via, agentId: g?.id }))
         // Multi-step sequences (cadence.js): each person sent step 1 gets an Enrollment that walks the later steps.
         n = enrollSent(n, r.sequenceId, send, t)
-        return ev(n, 'outbound_approved', { run: r.id, emails: k, edited, origin: a.origin, sequence: r.sequenceName, agent: g?.id })
+        return ev(n, 'outbound_approved', { run: r.id, emails: k, edited, origin: a.origin, sample: r.sample || undefined, sequence: r.sequenceName, agent: g?.id })
       }
       const t = now(), via = appFor(s, 'email'), from = s.conn?.[via]?.accountEmail || s.user.Email, cal = appFor(s, 'calendar'), d = leadsDest(s)
       const k = batch.length, edited = batch.some(x => x.edited), fresh = (r.leads?.fresh || []).length
@@ -1365,7 +1398,7 @@ function core(s, a) {
       const ids = new Set(batch.map(b => b.id))
       n = { ...n, drafts: n.drafts.map(z => ids.has(z.id) ? clean({ ...z, status: 'sent', sentAt: t, agentId, sequenceId }) : z) }
       n = mapRun(n, r.id, z => ({ ...z, status: 'sent', approvedAt: t, approvedFrom: a.origin, edited, from, via, cal, dest: d.write ? d.app : 'Raya', agentId, sequenceId }))
-      n = ev(n, 'outbound_approved', { run: r.id, emails: k, edited, origin: a.origin })
+      n = ev(n, 'outbound_approved', { run: r.id, emails: k, edited, origin: a.origin, sample: r.sample || undefined })
       if (d.write) n = ev(n, 'leads_written', { run: r.id, n: k, crm: d.app })
       // A deleted chat keeps no link: the kept result and the first win point at the run only.
       const chat = n.chats.some(c => c.id === r.chatId)
@@ -1431,8 +1464,12 @@ const PICK = 'Which company? Pick one from the sample data.'
 const Ctx = createContext(null)
 export const INVITE_PROMPT = 'Raya works better with your team. Invite a teammate.'
 
-export function StoreProvider({ children }) {
+export function StoreProvider({ children, navigation }) {
   const [state, dispatch] = useReducer(reducer, undefined, load)
+  const shellRouting = !!navigation
+  const persistence = useRef(null)
+  const [persistenceIssue, setPersistenceIssue] = useState(null)
+  const reloadWorkspace = () => window.location.reload()
   // Latest state for callbacks that run after a dispatch, such as a ConnectSheet onDone.
   const stateRef = useRef(state); stateRef.current = state
   // The workspace currency (locale.js) for every money formatter below this, set before children render (9 Nov 2026).
@@ -1455,21 +1492,61 @@ export function StoreProvider({ children }) {
   }, [state.drafts, state.enrollments, state.verify?.status])
   // Multi-step sequences (cadence.js): due steps and replies are read on load and every minute while the app is open.
   useEffect(() => { if (!state.session) return; dispatch({ type: 'cadenceTick' }); const id = setInterval(() => dispatch({ type: 'cadenceTick' }), 60000); return () => clearInterval(id) }, [!!state.session])
-  useEffect(() => { if (saveBlocked) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, chats: state.chats.map(c => ({ ...c, pending: false })) })) } catch {} }, [state])
+  useEffect(() => {
+    if (!shellRouting || saveBlocked) return
+    try {
+      const writer = createStorePersistence({
+        key: STORAGE_KEY,
+        onIssue: issue => { if (issue.kind !== 'size-warning') setPersistenceIssue(issue) },
+      })
+      persistence.current = writer
+      return () => {
+        writer.flush()
+        writer.dispose()
+        persistence.current = null
+      }
+    } catch (error) {
+      setPersistenceIssue({ kind: 'error', error })
+    }
+  }, [shellRouting])
+  useEffect(() => {
+    if (saveBlocked) return
+    const saved = { ...state, chats: state.chats.map(c => ({ ...c, pending: false })) }
+    if (shellRouting) persistence.current?.schedule(saved)
+    else {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)) } catch {}
+    }
+  }, [state, shellRouting])
 
-  const [route, setRoute] = useState(parseHash)
-  useEffect(() => { const on = () => setRoute(parseHash()); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on) }, [])
-  const go = (path) => { window.location.hash = path }
+  const [legacyRoute, setRoute] = useState(parseHash)
+  useEffect(() => {
+    if (shellRouting) return
+    const on = () => setRoute(parseHash())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [shellRouting])
+  const route = navigation?.route ?? legacyRoute
+  const go = navigation?.go ?? (path => { window.location.hash = path })
 
   // A toast: text, and an optional action ({ label, onClick }, such as Undo). A toast with an action stays 5s, so it can be clicked.
   // text can be a function of state, worded on each render, so a toast that names a teammate follows a rename while it is up.
   const [toast, setToast] = useState(null)
+  const [undoStack] = useState(createUndoStack)
+  useEffect(() => { undoStack.clear() }, [state.session?.id, state.user.Id])
   const tRef = useRef()
   // 10 Nov 2026 (Apple HIG, accessibility: avoid UI that vanishes on a timer): pointer or focus on the toast pauses it; leaving
   // restarts the full time. holdToast(true | false) is wired on the toast in App.jsx.
   const tLeft = useRef(0)
   const arm = ms => { clearTimeout(tRef.current); tLeft.current = ms; tRef.current = setTimeout(() => setToast(null), ms) }
-  const notify = (text, action) => { setToast({ text, action: action || null }); arm(action ? 5000 : 2000) }
+  const notify = (text, action, opts = {}) => {
+    const undo = shellRouting && action?.label === 'Undo' && typeof action.onClick === 'function'
+    const onClick = undo ? undoStack.register(action.onClick) : action?.onClick
+    // Status for the HMS-style toast (opts.status wins): an Undo means something was done; failure words read as an error.
+    const words = typeof text === 'string' ? text : ''
+    const status = opts.status || (/\b(couldn.t|could not|failed|error|not sent)\b/i.test(words) ? 'error' : /\b(no credits|limit|paused|waiting)\b/i.test(words) ? 'warning' : /\bwaits?\b/i.test(words) && !undo ? 'info' : undo || /\b(saved|sent|done|added|booked|loaded|connected|copied|created|updated|removed|deleted|archived|scheduled|marked)\b/i.test(words) ? 'success' : 'info')
+    setToast({ text, status, action: action ? { ...action, onClick } : null })
+    arm(shellRouting ? (undo ? 8000 : 4000) : (action ? 5000 : 2000))
+  }
   const holdToast = on => { if (on) clearTimeout(tRef.current); else if (tLeft.current) arm(tLeft.current) }
   const dismissToast = () => { clearTimeout(tRef.current); tLeft.current = 0; setToast(null) }
 
@@ -1614,6 +1691,9 @@ export function StoreProvider({ children }) {
     track('files_uploaded', { n: files.length, read })
   }, 900)
   // A line that drafts, books, sends, reminds or runs a job. Book-wide questions and finding a free time only read.
+  // Thirteenth review (8 Dec 2026): in the shell a chat reply thinks for about 5 s, so the character's thinking, searching and
+  // writing poses (AgentState.jsx PENDING_POSES) each get time on screen. The legacy UI keeps its 1.1 s.
+  const THINK_MS = flags.shell ? 5000 : 1100
   const wouldAct = text => !insightAsk(text) && !isFindTime(text) && !!(isRfpAsk(text) || isSendWord(text) || parseBook(text, nextWeek()) || isTriageAsk(text) || isRemindBefore(text) || isReminderAsk(text) || matchJob(text))
   const reply = (id, text, forced) => later(() => {
     dispatch({ type: 'chatPending', chatId: id, pending: false })
@@ -1623,7 +1703,7 @@ export function StoreProvider({ children }) {
     if (!forced && assist(id, text)) return
     if (!forced && skillAsk(id, text, last)) return
     respond(id, forced || matchJob(text) || (pick ? { job: last.jobId, whatId: pick } : null), text)
-  }, 1100)
+  }, THINK_MS)
 
   /* Model-invoked skills (22 Oct 2026, like Claude Code). A line whose words match a skill's description runs that skill on the record it
      names (skillRun.js), and the answer card says which skill ran and why it was picked. A job that also matches wins unless the skill
@@ -2025,11 +2105,13 @@ export function StoreProvider({ children }) {
   const [agentPending, setAgentPending] = useState({})
   const pendingRef = useRef({})
   const runAgent = id => {
-    if (pendingRef.current[id] || blockedByCredits()) return
+    const initial = getState()
+    const job = initial.agents.find(item => item.id === id)
+    if ((job && restrictJobVisibility && !canAccessJob(job, initial.user.Id)) || pendingRef.current[id] || blockedByCredits()) return
     pendingRef.current[id] = true; setAgentPending(p => ({ ...p, [id]: true }))
     later(() => {
       delete pendingRef.current[id]; setAgentPending(p => { const n = { ...p }; delete n[id]; return n })
-      const s = getState(), a = s.agents.find(x => x.id === id)
+      const s = getState(), a = jobsVisibleToUser(s).find(x => x.id === id)
       if (!a) return
       // A job reads its template's output (jobs.js agentOutput).
       const output = agentOutput(a, s)
@@ -2041,7 +2123,7 @@ export function StoreProvider({ children }) {
   // The job goes to the teammate who owns the role (teammates.js ROLE_OWNER). A first job hires them.
   const startTemplate = t => {
     // 1 job per template (8 Nov 2026, tests/modules/agents-team.test.mjs): a direct link to a template already added made a 2nd job.
-    const have = (getState().agents || []).find(a => a.templateId === t.id)
+    const have = jobsVisibleToUser(getState()).find(a => a.templateId === t.id)
     if (have) { notify(`${jobName(t.title)} is already set up.`); return have.id }
     const id = newId('agt'), tid = teammateIdFor({ templateId: t.id }), hired = jobsOf(getState(), tid).length > 0
     dispatch({ type: 'agentCreate', id, agent: { kind: 'custom', name: jobName(t.title), status: 'running', schedule: t.schedule, prompt: t.desc, templateId: t.id, teammateId: tid, needs: t.needs, tools: DEFAULT_TOOLS, onHome: true, counts: { runs: 0 } } })
@@ -2080,13 +2162,14 @@ export function StoreProvider({ children }) {
   const [agentTyping, setAgentTyping] = useState({})
   // quiet: the user's line is already in the teammate's chat (teammateAsk), so only the job's reply lands in the job's thread.
   const agentAsk = (id, text, { quiet = false } = {}) => {
+    if (restrictJobVisibility && !jobsVisibleToUser(getState()).some(job => job.id === id)) return
     if (!quiet) dispatch({ type: 'agentSay', id, message: { role: 'user', text } })
     setAgentTyping(p => ({ ...p, [id]: true }))
     agentAnswer(id, text)
   }
   const agentAnswer = (id, text) => later(() => {
     setAgentTyping(p => { const n = { ...p }; delete n[id]; return n })
-    const s = getState(), a = s.agents.find(x => x.id === id)
+    const s = getState(), a = jobsVisibleToUser(s).find(x => x.id === id)
     if (!a) return
     // prev: the agent's line just before the user's, so 'yes' or '9am' can answer the question it asked.
     const th = a.thread || [], i = th.findLastIndex(m => m.role === 'user'), prev = th[i - 1]?.role === 'agent' ? th[i - 1] : null
@@ -2155,8 +2238,9 @@ export function StoreProvider({ children }) {
 
   // A 'Which job?' chip: the line goes to that job, its reply lands tagged with the job.
   const pickJob = (tid, msgId, jobId) => {
-    const m = (getState().team?.[tid]?.thread || []).find(x => x.id === msgId)
-    if (!m?.ask || m.pickedId) return
+    const s = getState()
+    const m = (s.team?.[tid]?.thread || []).find(x => x.id === msgId)
+    if (!m?.ask || m.pickedId || (restrictJobVisibility && !jobsOf(s, tid).some(job => job.id === jobId))) return
     dispatch({ type: 'teamMessageUpdate', id: tid, msgId, patch: { pickedId: jobId } })
     agentAsk(jobId, m.ask, { quiet: true })
   }
@@ -2187,15 +2271,19 @@ export function StoreProvider({ children }) {
   /* opts: { invite, inviter, fresh, next }. fresh: Start free, a new account. next: a deep link from the website (account.js safeNext),
      where the user lands; else a plain sign-in lands where the last sign-out left (returnTo), and a new account lands on Ask Raya (Home). */
   const signIn = (via, opts = {}) => {
-    const { invite, inviter, fresh } = opts, next = safeNext(opts.next)
+    const { invite, inviter, fresh, workspace, useCurrentAccount } = opts, next = safeNext(opts.next)
     epoch.current++; const back = !invite && !fresh && getState().returnTo
     if (fresh || invite) { prompted.current = false; pendingRef.current = {}; approving.current = {}; toasted.current = {}; setAgentPending({}); setAgentTyping({}); setTeamTyping({}) }
-    dispatch({ type: 'signIn', via, invite, inviter, fresh, next })
+    dispatch({ type: 'signIn', via, invite, inviter, fresh, next, workspace, useCurrentAccount, modern: modernAuth })
     // A new account goes through Welcome first (22 Oct 2026), unless the website sent it somewhere (next) or it joins by invite.
-    window.location.replace('#' + (next || (fresh && !invite ? '/welcome' : back && !/^\/(signin|invite)/.test(back) ? back : '/home')))
-    notify(fresh ? `Welcome to Raya. You are on the Starter plan, free to start.` : `Signed in with ${methodLabel(via)}`)
+    window.location.replace('#' + (next || (fresh && !invite && !modernOnboarding ? '/welcome' : back && !/^\/(signin|invite)/.test(back) ? back : '/home')))
+    if (!modernAuth) notify(fresh ? 'Welcome to Raya. You are on the Starter plan, free to start.' : `Signed in with ${methodLabel(via)}`)
   }
-  const signOut = () => { const here = window.location.hash.slice(1); dispatch({ type: 'signOut', returnTo: here && !/^\/(signin|invite)/.test(here) ? here : null }); go('/signin?mode=signin'); notify('Signed out') }
+  const signOut = () => {
+    if (shellRouting) {
+      try { clearUserRecovery(stateRef.current.user.Id) } catch {}
+    }
+    const here = window.location.hash.slice(1); dispatch({ type: 'signOut', returnTo: here && !/^\/(signin|invite)/.test(here) ? here : null }); go('/signin?mode=signin'); notify('Signed out') }
   // The Invite your team dialog opens from the sidebar and the mobile menu.
   const [inviteOpen, setInviteOpen] = useState(false)
 
@@ -2205,12 +2293,12 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     const s = getState()
     if (prompted.current || !s.session || s.stage !== 'new' || s.invitePrompt?.shownAt) return
-    if (!current(s.analytics)?.events.some(e => APPROVAL_EVENTS.includes(e.name))) return
+    if (!current(s.analytics)?.events.some(e => APPROVAL_EVENTS.includes(e.name) && (!modernOnboarding || !e.sample))) return
     prompted.current = true
     later(() => {
       if (getState().invitePrompt?.shownAt) return
       dispatch({ type: 'invitePrompt', op: 'shown', from: 'first_approval' })
-      notify(INVITE_PROMPT, { label: 'Invite', onClick: () => { track('invite_prompt_clicked', { from: 'toast' }); setInviteOpen(true) } })
+      if (!modernOnboarding) notify(INVITE_PROMPT, { label: 'Invite', onClick: () => { track('invite_prompt_clicked', { from: 'toast' }); setInviteOpen(true) } })
     }, 2400)
   }, [state.analytics?.length, state.session])
 
@@ -2262,7 +2350,7 @@ export function StoreProvider({ children }) {
     }
   }, [])
 
-  return <Ctx.Provider value={{ state, dispatch, getState, route, go, notify, toast, send, runLoop, setLoop, newId, tempId, track, connectReq, openConnect, closeConnect, runJob, runOutbound, approveOutbound, removeFromBatch, skipBatch, restoreBatch, enrollIn, addToPlay, showRun, keep, agentPending, runAgent, agentAsk, agentTyping, teammateAsk, wouldAct, teamTyping, pickJob, startThread, loopIn, answerThread, resumeThread, startTemplate, connectThen, reset, later, signIn, signOut, inviteOpen, setInviteOpen, dismissToast, holdToast, command, confirmAsk, askFor, sendDrafts }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ state, dispatch, getState, route, go, navigation, persistenceIssue, reloadWorkspace, notify, toast, undoLast: undoStack.undoLast, send, runLoop, setLoop, newId, tempId, track, connectReq, openConnect, closeConnect, runJob, runOutbound, approveOutbound, removeFromBatch, skipBatch, restoreBatch, enrollIn, addToPlay, showRun, keep, agentPending, runAgent, agentAsk, agentTyping, teammateAsk, wouldAct, teamTyping, pickJob, startThread, loopIn, answerThread, resumeThread, startTemplate, connectThen, reset, later, signIn, signOut, inviteOpen, setInviteOpen, dismissToast, holdToast, command, confirmAsk, askFor, sendDrafts }}>{children}</Ctx.Provider>
 }
 
 // 'Open pipeline $9.1M across 7 deals.' from a longer headline, for the toast.

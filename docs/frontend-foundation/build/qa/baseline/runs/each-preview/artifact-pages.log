@@ -1,0 +1,21 @@
+PASS an ask in chat makes an artifact, private, linked to that chat and prompt
+PASS the reply shows it by name with Open
+PASS it records the connectors it read and a format version
+PASS its page is an interactive dashboard: tiles and chart cards, drawn in the app, not a frame
+PASS the page shows the dashboard only: no lineage card and no view switches
+PASS Details, from the menu, shows Conversation, Read from, Data, Sharing, Record, History
+PASS the card shows a still page in a sandboxed frame with no scripts and no event handlers
+PASS text in the frame is in the app typeface and on the type scale: 20/28, 16/24 and 12/16
+PASS Refresh runs the recipe again and the numbers follow the data
+PASS a deal name with markup is shown as text: no script, image or handler in the dashboard or the frame
+PASS the history names who refreshed
+PASS a daily artifact that is due refreshes on open
+PASS a missing connector blocks refresh, names the app, and keeps the last dashboard
+PASS a teammate who is a Viewer gets the dashboard; their menu has no Refresh, Download or Delete, and there is no Share
+PASS an Editor can refresh and download, and still cannot re-share or delete
+PASS an artifact saved in a newer format is refused with a reason
+PASS in dark mode the card's frame takes the app's colours
+PASS on a phone the dashboard has no sideways scroll and its charts stack in 1 column
+PASS the list is cards that show each artifact, 1 button per card
+PASS Ask only makes no artifact
+artifact-pages: 20/20 passed, console errors 0

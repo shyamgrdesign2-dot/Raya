@@ -1,19 +1,37 @@
 // Shared helpers for the browser suites. BASE comes from tests/run.mjs (vite preview); default is the dev server.
 import fs from 'fs'
+import { PAGE_FLAGS } from '../src/app/flags.ts'
 const PPTR = process.env.PUPPETEER_CORE || '/Users/mothi.venkatesh/.npm/_npx/0f94ee7615faf582/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js'
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const { default: puppeteer } = await import(PPTR)
+export const ALL_FLAGS = ['shell', ...PAGE_FLAGS].join(',')
+export const TEST_UI = process.env.RAYA_TEST_UI === 'all' ? ALL_FLAGS : process.env.RAYA_TEST_UI
 export const BASE = process.env.BASE || 'http://localhost:5175/'
 export const K = 'raya_state_v1'
-export const ART = new URL('./.artifacts/', import.meta.url).pathname
+const artifacts = process.env.RAYA_TEST_ARTIFACTS || new URL('./.artifacts/', import.meta.url).pathname
+export const ART = artifacts.endsWith('/') ? artifacts : artifacts + '/'
 fs.mkdirSync(ART, { recursive: true })
 export const wt = ms => new Promise(r => setTimeout(r, ms))
 export const errs = []
+
+export const sel = {
+  dialog: '[role="dialog"], [role="alertdialog"], dialog[open]',
+  menu: '[role="menu"], [role="listbox"]',
+  toast: '[role="status"][data-sonner-toast], [data-sonner-toast], .toast',
+  pageHeader: 'main h1, [role="main"] h1',
+}
 // RenderDocument and the back/forward cache off (26 Oct 2026): Chrome 155 swaps the frame on every full page load, and puppeteer-core
 // 24 sometimes lost the swap ("Attempted to use detached Frame") at a random route in a random long suite. One frame per tab is stable.
 export const launch = () => puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-first-run', '--disable-features=RenderDocument,BackForwardCache'] })
 export async function page(b, w, h = 900) {
   const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 })
+  if (TEST_UI !== undefined) {
+    await p.evaluateOnNewDocument((origin, flags) => {
+      if (location.origin === origin && !new URLSearchParams(location.search).has('ui')) {
+        localStorage.setItem('raya_ui', flags)
+      }
+    }, new URL(BASE).origin, TEST_UI)
+  }
   // Light unless a suite asks for dark (10 Nov 2026): the app follows the system appearance, and a dark Mac must not change results.
   await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }])
   p.on('console', m => { if (m.type() === 'error') errs.push(w + ' ' + p.url() + ' ' + m.text()) })
@@ -55,8 +73,15 @@ export const clickText = (p, sel, re) => p.evaluate((sel, re) => { const el = [.
 export async function fresh(p, route = '/home') { await go(p, '/home', 100); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('raya_no_starters', '1') }); await go(p, route, 900) }
 // A new account through Start free with Google: stage 'new', Starter plan. Home opens on the onboarding (11 Nov 2026, pages/Build.jsx);
 // the suites that use this test what comes after it, so it is skipped here. tests/build.test.mjs covers the onboarding on Home.
-export async function newUser(p, { onboarding = false } = {}) { await fresh(p, '/signin'); await clickText(p, '.auth-button', 'Continue with Google'); await wt(1200)
-  if (!onboarding) { await p.evaluate(() => [...document.querySelectorAll('main button')].find(x => /^Skip for now$/.test(x.textContent))?.click()); await wt(500) } }
+export async function newUser(p, { onboarding = false } = {}) {
+  await fresh(p, '/signin')
+  await clickText(p, '.auth-button, .raya-entry-actions button', '^Continue with Google$')
+  await wt(1200)
+  if (!onboarding) {
+    await p.evaluate(() => [...document.querySelectorAll('main button')].find(button => /^(Skip for now|Decide later)$/.test(button.textContent.trim()))?.click())
+    await wt(500)
+  }
+}
 export function suite(name) {
   const res = []
   const ok = (n, c, info = '') => { res.push({ n, c: !!c, info }); console.log((c ? 'PASS ' : 'FAIL ') + n + (info && !c ? '  ' + info : '')) }

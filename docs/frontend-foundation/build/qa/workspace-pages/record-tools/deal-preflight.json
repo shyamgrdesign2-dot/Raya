@@ -1,0 +1,450 @@
+[
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 757,
+      "headerX": 757,
+      "totalX": 757,
+      "valueLeft": 673,
+      "left": 365,
+      "edge": 1020,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 104,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 104,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 594.703125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 158.875,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 270.9375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 424.046875,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 594.703125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 79,
+      "actualHeight": 87,
+      "width": 969,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 757,
+      "headerX": 757,
+      "totalX": 757,
+      "valueLeft": 673,
+      "left": 365,
+      "edge": 1020,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 104,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 104,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 594.703125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 158.875,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 270.9375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 424.046875,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 594.703125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 79,
+      "actualHeight": 87,
+      "width": 969,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 933,
+      "headerX": 933,
+      "totalX": 933,
+      "valueLeft": 849,
+      "left": 541,
+      "edge": 1363,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1416
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 1003
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 1015,
+          "right": 1225
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 1237,
+          "right": 1416
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1363,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 770.703125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 446.9375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 600.046875,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 770.703125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 1136,
+      "documentWidth": 1440
+    },
+    "pass": true
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 933,
+      "headerX": 933,
+      "totalX": 933,
+      "valueLeft": 849,
+      "left": 541,
+      "edge": 1363,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1416
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 1003
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 1015,
+          "right": 1225
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 1237,
+          "right": 1416
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1363,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 770.703125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 446.9375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 600.046875,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 770.703125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 1136,
+      "documentWidth": 1440
+    },
+    "pass": true
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 308,
+      "headerX": 308,
+      "totalX": 308,
+      "valueLeft": 224,
+      "left": 191,
+      "edge": 321,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 141,
+          "bottom": 173,
+          "x": 16,
+          "right": 374
+        },
+        {
+          "top": 186,
+          "bottom": 218,
+          "x": 16,
+          "right": 168
+        },
+        {
+          "top": 186,
+          "bottom": 218,
+          "x": 176,
+          "right": 272
+        },
+        {
+          "top": 181,
+          "bottom": 223,
+          "x": 280,
+          "right": 374
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 321,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabBounds": [],
+      "sidebar": null,
+      "actualHeight": 82,
+      "width": 358,
+      "documentWidth": 390
+    },
+    "pass": true
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 308,
+      "headerX": 308,
+      "totalX": 308,
+      "valueLeft": 224,
+      "left": 191,
+      "edge": 321,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 141,
+          "bottom": 173,
+          "x": 16,
+          "right": 374
+        },
+        {
+          "top": 186,
+          "bottom": 218,
+          "x": 16,
+          "right": 168
+        },
+        {
+          "top": 186,
+          "bottom": 218,
+          "x": 176,
+          "right": 272
+        },
+        {
+          "top": 181,
+          "bottom": 223,
+          "x": 280,
+          "right": 374
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 321,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabBounds": [],
+      "sidebar": null,
+      "actualHeight": 82,
+      "width": 358,
+      "documentWidth": 390
+    },
+    "pass": true
+  }
+]

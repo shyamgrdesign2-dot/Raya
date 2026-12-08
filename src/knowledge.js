@@ -69,6 +69,17 @@ export function kbCore(s, a) {
     case 'kbAdd': return { ...s, kb: { ...kb, docs: [...a.docs, ...kb.docs] }, autofill: { ...af, index: { ...af.index, ...Object.fromEntries(a.docs.filter(readableDoc).map(d => [d.id, true])) } } }
     case 'kbUpdate': return isMine(s, a.id) ? { ...s, kb: { ...kb, docs: kb.docs.map(d => d.id === a.id ? { ...d, ...a.patch } : d) } } : a.patch.category ? { ...s, kb: { ...kb, cats: { ...kb.cats, [a.id]: a.patch.category } } } : s
     case 'kbRemove': { const { [a.id]: _, ...index } = af.index; return { ...s, kb: { ...kb, docs: kb.docs.filter(d => d.id !== a.id) }, autofill: { ...af, index } } }
+    case 'kbRestore': {
+      const { doc, before, after, offset, indexed, indexValue } = a
+      if (kb.docs.some(item => item.id === doc.id)) return s
+      const docs = [...kb.docs]
+      const preceding = docs.findIndex(item => item.id === after)
+      const following = docs.findIndex(item => item.id === before)
+      docs.splice(following !== -1 ? following : preceding !== -1 ? preceding + 1 : Math.min(offset, docs.length), 0, doc)
+      const { [doc.id]: _, ...oldIndex } = af.index
+      const index = indexed ? { ...oldIndex, [doc.id]: indexValue } : oldIndex
+      return { ...s, kb: { ...kb, docs }, autofill: { ...af, index } }
+    }
     default: return s
   }
 }

@@ -1,0 +1,305 @@
+@layer components {
+  [data-record-choice-field] {
+    display: grid;
+    gap: var(--space-stack-xs);
+    min-inline-size: 0;
+  }
+
+  [data-record-label] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-inline-sm);
+    color: var(--foreground);
+    font-size: var(--type-ui-size);
+    font-weight: 600;
+  }
+
+  [data-record-count] {
+    color: var(--muted-foreground);
+    font-family: var(--raya-font-mono);
+    font-size: var(--type-meta-size);
+  }
+
+  [data-record-choice-frame] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-inline-xs);
+    min-inline-size: 0;
+    min-block-size: var(--button-md);
+    padding: var(--space-inline-xs);
+    border: var(--stroke-hairline) solid var(--border);
+    border-radius: var(--raya-radius-lg);
+    color: var(--foreground);
+    background: var(--card);
+  }
+
+  [data-record-choice-frame]:focus-within {
+    border-color: var(--ring);
+  }
+
+  [data-record-choice-field][data-invalid] [data-record-choice-frame] {
+    border-color: var(--destructive-solid);
+  }
+
+  [data-record-choice-field][data-invalid] [data-record-note] {
+    color: var(--destructive-soft-foreground);
+  }
+
+  [data-record-choice-frame]:has([data-record-choice-trigger]:disabled) {
+    color: var(--foreground-subtle);
+    background: var(--muted);
+    border-block-end-color: var(--border);
+  }
+
+  [data-record-choice-trigger] {
+    flex: 1 1 7rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-sm);
+    min-inline-size: 0;
+    min-block-size: var(--status-height);
+    padding-inline: var(--space-inline-xs);
+    border: 0;
+    border-radius: var(--raya-radius-md);
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: var(--type-ui-size);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  [data-record-choice-trigger] > span:not([data-record-choice-icon]) {
+    flex: 1;
+    overflow: hidden;
+    min-inline-size: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  [data-record-choice-trigger] > svg {
+    color: var(--muted-foreground);
+  }
+
+  [data-record-choice-trigger]:disabled { cursor: default; }
+
+  [data-record-placeholder],
+  [data-record-note] {
+    color: var(--muted-foreground);
+  }
+
+  [data-record-note] {
+    margin: 0;
+    font-size: var(--type-meta-size);
+  }
+
+  [data-record-chip] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 24px;
+    padding: 0 var(--space-inline-sm);
+  }
+
+  [data-record-chip]:has([data-record-chip-remove]) {
+    padding-inline-end: var(--space-inline-xs);
+  }
+
+  [data-record-chip][data-armed],
+  [data-record-chip]:has([aria-pressed="true"]) {
+    background: var(--brand-soft);
+    color: var(--brand-fg);
+  }
+
+  [data-record-chip][data-armed] {
+    outline: var(--ring-size) solid var(--ring);
+  }
+
+  [data-record-chip][data-chip-disabled] { opacity: .6; }
+
+  [data-record-chip-label] {
+    overflow: hidden;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  button[data-record-chip-label] { cursor: pointer; }
+
+  [data-record-chip-remove] {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--status-height);
+    block-size: var(--status-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--raya-radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  [data-record-chip-remove]:hover,
+  [data-record-chip-remove]:active {
+    background: color-mix(in oklch, currentColor 12%, transparent);
+  }
+
+  [data-record-choice-trigger]:focus-visible,
+  button[data-record-chip-label]:focus-visible,
+  [data-record-chip-remove]:focus-visible {
+    outline: var(--ring-size) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  .raya-popover[data-record-popover] {
+    inline-size: min(max(300px, var(--radix-popover-trigger-width, 0px)), calc(100dvw - 32px));
+    max-block-size: var(--radix-popover-content-available-height, 70dvh);
+    overflow: auto;
+    padding: var(--space-stack-xs);
+  }
+
+  [data-record-popover] [data-slot="command-input-wrapper"] {
+    min-block-size: var(--button-lg);
+    padding-inline: var(--space-inline-sm);
+    border-block-end: var(--stroke-hairline) solid var(--border);
+  }
+
+  [data-record-popover] [data-slot="command-input-wrapper"]:focus-within {
+    border-block-end-color: var(--ring);
+  }
+
+  [data-record-popover] [data-slot="command-input"] {
+    border: 0;
+    font-size: var(--type-ui-size);
+  }
+
+  [data-record-popover] [data-slot="command-input"]:focus {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  /* The list sits on the popover surface: no darker well inside it (Dec 2026 review, dark mode). */
+  [data-record-popover] :is([data-slot="command"], [data-slot="command-list"]) { background: transparent; }
+  [data-record-popover] [data-slot="command-list"] {
+    max-block-size: min(244px, 40dvh);
+    padding-block: var(--space-stack-xs);
+    overscroll-behavior: contain;
+  }
+
+  [data-record-choice][data-slot="command-item"] {
+    min-block-size: var(--button-md);
+    padding: var(--space-stack-xs) var(--space-inline-sm);
+    font-size: var(--type-ui-size);
+  }
+
+  [data-record-choice-icon] {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--status-height);
+    block-size: var(--status-height);
+    border-radius: var(--raya-radius-md);
+    color: var(--foreground);
+    background: var(--muted);
+  }
+
+  [data-record-choice-icon] svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+
+  [data-record-choice-copy] {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-record-choice-meta],
+  [data-record-command-status] {
+    color: var(--muted-foreground);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-line);
+  }
+
+  [data-record-choice-check] {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--icon-sm);
+    color: var(--brand-fg);
+  }
+
+  [data-record-popover] [data-record-choice-check] svg { color: inherit; }
+
+  [data-record-action][data-slot="command-item"] {
+    color: var(--action-fg);
+    border-block-start: var(--stroke-hairline) solid var(--border);
+  }
+
+  [data-record-action][data-selected="true"] { background: var(--action-hover); }
+  [data-record-action][data-slot="command-item"] svg { color: inherit; }
+
+  [data-record-command-status] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-sm);
+    margin: 0;
+    padding: var(--space-stack-sm);
+  }
+
+  [data-record-filter],
+  [data-record-filter-draft] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-inline-sm);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-record-filter-header] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-xs);
+    min-block-size: var(--button-md);
+    padding-inline: var(--space-inline-sm);
+    color: var(--heading);
+    font-size: var(--type-ui-size);
+    font-weight: 600;
+  }
+
+  [data-record-filter-value] {
+    display: grid;
+    gap: var(--space-stack-xs);
+    padding: var(--space-stack-sm);
+    font-size: var(--type-ui-size);
+  }
+
+  [data-record-filter-draft] {
+    padding: var(--space-stack-sm);
+    border-block-start: var(--stroke-hairline) solid var(--border);
+  }
+
+  [data-record-filter-footer] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-inline-sm);
+    padding: var(--space-stack-xs);
+    border-block-start: var(--stroke-hairline) solid var(--border);
+  }
+}
+
+/* HMS sort icon in the shared data table: lines when unsorted (quiet), up or down when sorted. */
+.data-table-header-cell [data-sort-icon] { flex: none; opacity: 0.45; }
+.data-table-header-cell:hover [data-sort-icon] { opacity: 0.8; }
+.data-table-header-cell [data-sort-icon="on"] { opacity: 1; color: var(--heading, var(--foreground)); }

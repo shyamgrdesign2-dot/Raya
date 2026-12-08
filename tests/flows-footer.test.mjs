@@ -4,7 +4,11 @@
 // Setup (#/get-started) is 1 page with a progress bar, an Up next card and 3 sections (no tabs).
 // Run against the dev server only: BASE=http://localhost:5175/ node tests/flows-footer.test.mjs
 import fs from 'fs'
-import { launch, page, go, wt, st, put, fresh, suite, ART, errs, K, loadSrc } from './lib.mjs'
+import { launch, page, go, wt, st, put, fresh, suite, ART, errs, K, loadSrc, TEST_UI } from './lib.mjs'
+const enabledUi = new Set(TEST_UI?.split(','))
+if (['shell', 'settings', 'onboarding', 'auth', 'deals'].every(flag => enabledUi.has(flag))) {
+  await import('./modules/account-shell-modern.mjs')
+}
 const { ok, done } = suite('flows-footer')
 const DIR = ART + 'flows/footer/'
 fs.mkdirSync(DIR, { recursive: true })

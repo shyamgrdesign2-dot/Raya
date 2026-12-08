@@ -3,7 +3,10 @@ import Icon from '../icons'
 import { memoryItems } from '../memory'
 import { BRIEF_TIMES } from '../data'
 import { useStore } from '../store'
-import { Logo, Modal, Toggle, Select, SettingsSection, Segmented } from '../components/ui'
+import { SettingsRow, SettingsSection, modernSettings } from '@/features/settings-wave/settings-controls'
+import { Switch } from '@/components/ui/switch'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Logo, Modal, Toggle as LegacyToggle, Select, Segmented } from '../components/ui'
 import { CHANNELS, REACH, channelOf, methodLabel, prefsOf, reachLabel } from '../account'
 import { maskedCount } from '../safety'
 import { SlackMention } from '../components/SlackMention'
@@ -15,6 +18,15 @@ import { deliveryLabel, fmtDay, rel } from '../time'
    #/preferences now redirects to #/settings/profile (App.jsx).
    The morning check-in time is the brief's own setting (User.raya.brief.time), not a copy: the brief card and this page edit 1 value.
    At that time Raya checks in with the morning brief, on the channel set in 'Where Raya reaches you first'. */
+
+function Toggle({ on, label, onChange }) {
+  return modernSettings ? <Switch checked={on} aria-label={label} onCheckedChange={onChange} /> : <LegacyToggle on={on} label={label} onChange={onChange} />
+}
+
+function NotificationSection({ id, title, children }) {
+  if (modernSettings) return <SettingsSection id={id} title={title}>{children}</SettingsSection>
+  return <section className="card set-card notif-sec" aria-labelledby={id}><h2 id={id} className="notif-h">{title}</h2>{children}</section>
+}
 
 const EVENTS = [['drafts', 'Drafts need approval', 'An agent wrote something for you'], ['runs', 'Runs finished', 'An agent finished a job run'], ['lowCredits', 'Low on credits', 'Your credits are running low']]
 
@@ -49,43 +61,41 @@ export function Notifications() {
       {slack && <SlackMention onClose={() => setSlack(false)} />}
       {/* 8 Nov 2026 (UX and 4px grid): 3 sections, 1 heading style, every row says what it does (was a hover title).
           Where Raya reaches you and Reach me were 2 sections about the same thing: 1 now, the channels first. */}
-      <section className="card set-card notif-sec" aria-labelledby="notif-reach-h">
-        <h2 id="notif-reach-h" className="notif-h">Where Raya reaches you</h2>
-        <ContactCard bare />
+      <NotificationSection id="notif-reach-h" title="Where Raya reaches you">
+        <div data-settings-channels={modernSettings || undefined}><ContactCard bare /></div>
         <Row label="Reach me first on" sub="Nudges and drafts go here first.">
           <Segmented label="Where Raya reaches you first" value={p.reach} onChange={v => save({ reach: v }, `Raya reaches you on ${reachLabel(v)}`)} opts={REACH.map(([v, l]) => ({ id: v, label: l }))} />
         </Row>
-        {unlinked.length > 0 && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span className="grow">{unlinked.map(ch => CHANNELS.find(c => c.id === ch).label).join(' and ')} {unlinked.length === 1 ? 'is' : 'are'} not linked</span></p>}
+        {unlinked.length > 0 && <p className="pref-warn row gap8 wrap" data-settings-notice={modernSettings || undefined}><Icon name="info" /><span className="grow">{unlinked.map(ch => CHANNELS.find(c => c.id === ch).label).join(' and ')} {unlinked.length === 1 ? 'is' : 'are'} not linked</span></p>}
         <Row label="Morning check-in" sub={`Your day in 1 message on ${reachLabel(p.reach)}. Next: ${deliveryLabel(time)}.`}>
           <Select className="input select set-pick" aria-label="Morning check-in time" value={time} onChange={e => setTime(e.target.value)}>{BRIEF_TIMES.map(t => <option key={t}>{t}</option>)}</Select>
         </Row>
         <Row label="@Raya in Slack" sub="Mention Raya in a thread. It reads the thread and starts.">
           <button className="btn" onClick={() => setSlack(true)}>Try it</button>
         </Row>
-      </section>
+      </NotificationSection>
 
-      <section className="card set-card notif-sec" aria-labelledby="notif-quiet-h">
-        <h2 id="notif-quiet-h" className="notif-h">Quiet hours</h2>
+      <NotificationSection id="notif-quiet-h" title="Quiet hours">
         <Row label="Quiet at night" sub={q.on && quietOk(q) ? `Nudges wait from ${q.from} to ${q.until}. Raya keeps working.` : 'Nudges wait. Raya keeps working.'}>
           <Toggle on={q.on} label="Quiet hours" onChange={() => setQuiet({ on: !q.on })} />
         </Row>
         {q.on && <Row label="Hours" sub={!quietOk(q) ? <span className="bad">Pick 2 different times.</span> : null}>
           <span className="row gap8"><input className="input set-pick" type="time" aria-label="Quiet from" value={q.from} onChange={e => setQuiet({ from: e.target.value })} /><span className="muted">to</span><input className="input set-pick" type="time" aria-label="Quiet until" value={q.until} onChange={e => setQuiet({ until: e.target.value })} /></span>
         </Row>}
-      </section>
+      </NotificationSection>
 
-      <section className="card set-card notif-sec" aria-labelledby="notif-when-h">
-        <h2 id="notif-when-h" className="notif-h">Message me when</h2>
+      <NotificationSection id="notif-when-h" title="Message me when">
         {EVENTS.map(([k, l, sub]) => (
           <Row key={k} label={l} sub={sub + '.'}><Toggle on={!!p.notify[k]} label={l} onChange={() => save({ notify: { ...p.notify, [k]: !p.notify[k] } }, `${l}: ${p.notify[k] ? 'off' : 'on'}`)} /></Row>
         ))}
-      </section>
+      </NotificationSection>
     </>
   )
 }
 
 // 1 settings row: label and 1 line on what it does, the control on the right (8 Nov 2026).
 function Row({ label, sub, children }) {
+  if (modernSettings) return <SettingsRow label={label} hint={sub} inline>{children}</SettingsRow>
   return <div className="set-line notif-row"><span className="grow min-width-0"><b>{label}</b>{sub && <small className="muted">{sub}</small>}</span>{children}</div>
 }
 
@@ -93,6 +103,16 @@ function Row({ label, sub, children }) {
 export function WritingStyle() {
   const { p, save } = useAutosave()
   const opts = [[true, 'In my tone', 'Your greetings, length and sign-off'], [false, 'Plain and neutral', 'Short and the same for all']]
+  if (modernSettings) return <SettingsSection id="set-draft-tone" title="Draft tone" why="Drafts wait for your approval.">
+    <RadioGroup data-settings-radios="" aria-label="Draft tone" value={String(p.ownTone)} onValueChange={value => {
+      const next = opts.find(([id]) => String(id) === value)
+      if (next) save({ ownTone: next[0] }, `Drafts now use: ${next[1].toLowerCase()}`)
+    }}>
+      {opts.map(([id, label, help]) => <label key={String(id)} htmlFor={`draft-tone-${id}`}>
+        <RadioGroupItem id={`draft-tone-${id}`} value={String(id)} /><span><b>{label}</b><small>{help}</small></span>
+      </label>)}
+    </RadioGroup>
+  </SettingsSection>
   return (
     <section className="card set-card">
       <div className="set-choices" role="radiogroup" aria-label="Writing style">
@@ -113,8 +133,8 @@ export function SignInCard() {
   const g = ['Google Workspace', 'Gmail', 'Google Calendar'].map(a => state.conn?.[a]).find(c => c?.status === 'connected')
     || (state.session?.via === 'google' ? { accountEmail: state.user.Email } : null)
   return (
-    <SettingsSection id="set-signin" title="Sign in" why={state.session ? `Signed in with ${methodLabel(state.session.via)}, ${rel(state.session.createdAt)}. Link more ways in.` : 'The ways you can sign in.'}>
-      <div>
+    <SettingsSection id="set-signin" title={modernSettings ? "Sign-in methods" : "Sign in"} why={state.session ? `Signed in with ${methodLabel(state.session.via)}, ${rel(state.session.createdAt)}. Link more ways in.` : 'The ways you can sign in.'}>
+      <div data-settings-signin={modernSettings || undefined}>
         {CHANNELS.map(c => { const l = channelOf(state, c.id); return (
           <div key={c.id} className="tr row gap12">
             <Logo name={c.logo} size={24} />
@@ -148,8 +168,8 @@ export function DataControls() {
       <SettingsSection id="set-rules" title="How Raya handles your data" why="What Raya does with what it reads, and what it never does."><DataRules /></SettingsSection>
       <SettingsSection id="set-download" title="Download my data" why="What Raya remembers about you, as 1 file. Things you told it to forget are left out."
         action={<button className="btn sm" onClick={download}><Icon name="download" />Download</button>} />
-      <SettingsSection id="set-memory" title="What Raya remembers" why="Fix or forget anything it learned from your email, calendar and chats."
-        action={<button className="btn sm" onClick={() => go('/settings/memory')}>Open</button>} />
+      {!modernSettings && <SettingsSection id="set-memory" title="What Raya remembers" why="Fix or forget anything it learned from your email, calendar and chats."
+        action={<button className="btn sm" onClick={() => go('/settings/memory')}>Open</button>} />}
       <SettingsSection id="set-logout" title="Log out" why="This browser only. Your data stays."
         action={<button className="btn sm" onClick={() => signOut()}><Icon name="logout" />Log out</button>} />
       <SettingsSection id="set-delete" tone="danger" title="Delete account" why="Removes your account and everything Raya remembers. This cannot be undone."

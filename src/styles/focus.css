@@ -34,9 +34,9 @@ html[data-input="mouse"] :is(button, a, [role=tab], [role=menuitem], [role=radio
    (--field-focus-ring) outside the 1px border and a 24px lift shadow, so the box read as a 2px grey frame. Design system: a field
    has 1 line, and only its colour changes. Rest --border-default, hover and focus --border-strong (--field-focus-border, never green, like every field). 1 soft lift
    (--shadow-1) so the ask box still sits above the page. 'html body' outranks controls.css, which loads later with page styles. */
-html body .composer, html body :is(.chat, .side-chat) .composer { border: var(--line-1) solid var(--border-default) !important; box-shadow: var(--shadow-1) !important }
-html body .composer:hover:not(:focus-within) { border-color: var(--border-strong) !important }
-html body .composer.composer:focus-within { border-color: var(--field-focus-border) !important; box-shadow: var(--shadow-1) !important; transition: none }
+html body .composer:not([data-raya-composer]), html body :is(.chat, .side-chat) .composer:not([data-raya-composer]) { border: var(--line-1) solid var(--border-default) !important; box-shadow: var(--shadow-1) !important }
+html body .composer:not([data-raya-composer]):hover:not(:focus-within) { border-color: var(--border-strong) !important }
+html body .composer.composer:not([data-raya-composer]):focus-within { border-color: var(--field-focus-border) !important; box-shadow: var(--shadow-1) !important; transition: none }
 html body .composer.drop { border-color: var(--primary-solid) !important }
 
 /* Keyboard focus on a field (Tab, not a click): the 1px edge alone is under 3:1, so WCAG 2.4.7 needs more. A 1px --field-focus-border
@@ -47,7 +47,7 @@ html[data-input="keyboard"] body :is(
   .crm-field-input:focus-visible,
   .select-button.input:focus-visible,
   :is(.set-input, .crm-search, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to,
-    .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):has(:focus-visible)
+    .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer:not([data-raya-composer]), .pill-picker):has(:focus-visible)
 ):not(.record-table td *) {
   box-shadow: var(--field-focus-ring) !important }
 

@@ -1,0 +1,84 @@
+@layer reset, vendor, legacy, theme, tokens, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./legacy.css";
+@import "../../tokens/primitives.css" layer(tokens);
+@import "../../tokens/semantic.css" layer(tokens);
+@import "../../tokens/font-fallbacks.css" layer(tokens);
+@import "../../tokens/typography.css" layer(tokens);
+@import "../../tokens/layout.css" layer(tokens);
+@import "../../tokens/motion.css" layer(tokens);
+@import "../../tokens/components.css" layer(tokens);
+@import "../../tokens/theme.css";
+@import "./foundations.css" layer(base);
+@import "../../components/ui/raya-primitives.css";
+@import "../../components/ui/raya-loader.css";
+@import "../../components/ui/shimmer-status.css";
+@import "../../components/ui/toast.css";
+@import "../../components/ui/tab-count.css";
+@import "../../components/ui/tab-line.css";
+@import "../../features/conversations/work-log.css";
+@import "../../components/patterns/page-masthead.css";
+@import "../../components/patterns/section-toolbar.css";
+@import "../../components/patterns/section-divider.css";
+@import "../../components/patterns/page-skeletons.css";
+@import "../../components/patterns/search-field.css";
+@import "../../components/patterns/field-states.css";
+@import "../../components/patterns/drawer.css";
+@import "../../components/patterns/ai-surface.css";
+@import "../../components/patterns/avatars.css";
+@import "../../components/patterns/record-table.css";
+@import "../../components/patterns/popover-panel.css";
+@import "../../components/patterns/filter-bar.css";
+@import "../../components/patterns/decision-card.css" layer(components);
+@import "./date-range-picker.css";
+@import "./card-shell.css" layer(components);
+@import "./command-palette.css" layer(components);
+@import "./state-gallery.css" layer(components);
+@import "./field-extras.css" layer(components);
+@import "./metrics.css" layer(components);
+@import "./record-controls.css" layer(components);
+@import "./page-frames.css" layer(components);
+@import "./shell.css" layer(components);
+/* Unlayered: the sidebar styles must win over the shadcn utility classes on the primitive. */
+@import "./sidebar.css";
+@import "./topbar.css" layer(components);
+@import "./keycaps.css" layer(components);
+@import "./workspace-drawers.css" layer(components);
+@import "./side-chat.css" layer(components);
+@import "./composer.css" layer(components);
+@import "../../features/workspace-overview/workspace-overview.css" layer(components);
+@import "../../features/workspace-overview/home.css" layer(components);
+@import "../../features/agents-pilot/agents-pilot.css" layer(components);
+@import "../../features/records-list/records-list.css" layer(components);
+@import "./email-discovery.css" layer(components);
+@import "../../features/records-board/records-board.css" layer(components);
+@import "../../features/record-entry/new-record-sheet.css" layer(components);
+@import "../../features/deals-pilot/deals-pilot.css" layer(components);
+@import "../../features/deal-record-pilot/deal-record-pilot.css" layer(components);
+@import "../../features/tasks/tasks.css" layer(components);
+@import "../../features/meetings/meetings.css" layer(components);
+@import "../../features/record-details/record-details.css" layer(components);
+@import "../../features/collections/collection-controls.css" layer(components);
+@import "../../features/connectors/connectors.css" layer(components);
+@import "../../features/artifacts/artifacts.css" layer(components);
+@import "../../features/knowledge/knowledge.css" layer(components);
+@import "../../features/automations/automations.css" layer(components);
+@import "../../features/threads/threads.css" layer(components);
+@import "../../features/activity/activity.css" layer(components);
+
+@import "../../features/focused-wave/focused-wave.css" layer(components);
+
+@import "../../features/settings-wave/settings.css" layer(components);
+
+@import "../../features/job-settings/job-settings.css" layer(components);
+
+@import "../../features/first-run-wave/first-run.css" layer(components);
+
+@import "../../features/conversations/conversation.css" layer(components);
+
+@import "tw-animate-css";
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../features";
+@source "../../components/ui";
+@source "../../components/patterns";
+@source "../../layouts";

@@ -8,7 +8,6 @@ import { USERS } from '../data'
 import { NEW_DAYS, SAMPLE_DOMAINS, SAMPLE_GROUPS, WARM_DAYS } from '../data/mailboxes'
 import { newId, userName } from '../model'
 import { sendCheck } from '../deliverability'
-import '../styles/mailboxes.css'
 
 /* Settings > Sending (Proposed, 15 Oct 2026, after the Rox tour: outbound at volume). Prototype only: no domain is checked, no
    mailbox exists and nothing is sent. Domains warm up before they send; each mailbox has a daily limit the user sets. Health shows

@@ -5,6 +5,15 @@
    and internal meetings are never recorded unless you turn it on. Demo data: src/data/meetings.js. */
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
+import { MeetingsPilot } from '../features/meetings'
+import { visibleMeetingOf, visibleMeetings } from '../features/meetings/meeting-read-model'
+import { workListPath } from '../features/tasks/work-list'
+import { Icon as RayaIcon } from '../components/icons'
+import { PageHeader } from '../components/patterns/page-frames'
+import { CardShell } from '../components/patterns/card-shell'
+import { Tabs as RayaTabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
+import { openApprovals } from '../components/ReviewTable'
+import { Switch } from '../components/ui/switch'
 import Icon from '../icons'
 import { Avatar, Tabs, Toggle, Segmented, SectionLabel } from '../components/ui'
 import { SuggestionCard, recordPath, updatesOf } from '../components/Suggestion'
@@ -12,8 +21,6 @@ import { crmOf, display, fieldOf, recordsOf } from '../crm'
 import { CONTACTS } from '../data'
 import { dayMonth, fmtClock, fmtDate, fmtShortDay, isToday, rel } from '../time'
 import { MEETINGS, RECORDER_LABEL, fmtT, isPast, meetUi, meetingOf, recorderOf, setMeetUi, useMeetUi } from '../data/meetings'
-import '../styles/crm.css'
-import '../styles/meetings.css'
 
 const them = m => m.attendees.filter(a => !a.us)
 const firstName = n => n.split(' ')[0]
@@ -21,14 +28,17 @@ const firstName = n => n.split(' ')[0]
 // A meeting suggestion in the store: seeded ones by id, mapped ones (queued with crmSuggest) by record, field and quote.
 const storeSugOf = (state, s) => crmOf(state).suggestions.find(x => s.seed ? x.id === s.seed : s.map && x.status !== 'replaced' && x.object === s.map.object && x.recordId === s.map.recordId && x.field === s.map.field && x.quote === s.quote) || null
 // Queue every mapped change from recorded meetings into Approvals once, as real pending suggestions. Nothing is written to a record.
-function useQueueSuggestions() {
+function useQueueSuggestions(meetings, modern) {
   const { state, dispatch } = useStore()
+  const scope = modern ? meetings.map(meeting => meeting.id).join(',') : 'legacy'
   useEffect(() => {
-    if (meetUi().queued) return
-    setMeetUi(x => ({ ...x, queued: true }))
-    MEETINGS.forEach(m => (m.suggestions || []).filter(s => s.map && !storeSugOf(state, s)).forEach(s => dispatch({ type: 'crmSuggest', ...s.map, value: s.value, quote: s.quote,
+    if (!modern) {
+      if (meetUi().queued) return
+      setMeetUi(x => ({ ...x, queued: true }))
+    }
+    meetings.forEach(m => (m.suggestions || []).filter(s => s.map && !storeSugOf(state, s)).forEach(s => dispatch({ type: 'crmSuggest', ...s.map, value: s.value, quote: s.quote,
       source: { kind: 'meeting', from: s.who, at: m.at, title: m.title }, why: s.why, origin: 'meeting' })))
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [modern, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 // Store suggestions are decided with crmApprove and crmSkip; the rest (no field yet) are decided here.
 function pendingCount(m, state, u) {
@@ -121,17 +131,34 @@ function MeetingList({ inHub }) {
 
 
 /* ---------- Header shared by both meeting views ---------- */
-function Head({ m }) {
+function MeetingDetailHeader({ meeting, clock, primary, deal }) {
+  const recorded = isPast(meeting) && meeting.transcript
+  const status = clock ? { label: clock, tone: 'info' } : recorded ? { label: 'Recorded', tone: 'success' } : undefined
+  const facts = [
+    { key: 'when', text: <time dateTime={meeting.at}>{isToday(meeting.at) ? 'Today' : fmtShortDay(meeting.at)} · {fmtClock(meeting.at)}</time> },
+    { key: 'length', text: `${meeting.mins} min` },
+    { key: 'company', text: meeting.accountId ? <a href={`#${recordPath('company', meeting.accountId)}`}>{meeting.company}</a> : meeting.company },
+    ...(deal ? [{ key: 'deal', text: <a href={`#${recordPath('deal', deal.Id)}`}>{deal.Name}</a> }] : []),
+  ]
+  return <>
+    <nav aria-label="Breadcrumb" data-meeting-breadcrumb="">
+      <a href="#/meetings"><RayaIcon name="left" size="sm" />Meetings</a>
+    </nav>
+    <PageHeader title={meeting.title} icon="meet" facts={facts} status={status} primary={primary} />
+  </>
+}
+
+function Head({ m, modern }) {
   const { go } = useStore()
   return (
     <>
-      <div className="page-hero row gap8">
+      {modern ? <MeetingDetailHeader meeting={m} /> : <div className="page-hero row gap8">
         <nav className="crm-breadcrumb" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="chev" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="chev" /><span aria-current="page">{m.title}</span></nav>
-      </div>
+      </div>}
       <div className="meeting-head">
-        <h1 className="record-page-title">{m.title}</h1>
+        {!modern && <><h1 className="record-page-title">{m.title}</h1>
         <p className="record-page-subtitle"><Icon name="calendar" />{isToday(m.at) ? 'Today' : fmtShortDay(m.at)}, {fmtClock(m.at)} · {m.mins} min
-          {m.accountId && <> · <button className="link-button" onClick={() => go(recordPath('company', m.accountId))}>{m.company}</button></>}</p>
+          {m.accountId && <> · <button className="link-button" onClick={() => go(recordPath('company', m.accountId))}>{m.company}</button></>}</p></>}
         <p className="meeting-who">{m.attendees.map(a => <span key={a.name} className="meeting-att"><Avatar name={a.name} />{a.name}<span className="crm-meta">{a.role}</span></span>)}</p>
       </div>
     </>
@@ -163,7 +190,18 @@ const Line = ({ x }) => <li className="preview-line"><span className="pv-text">{
 const untilLabel = at => { const m = Math.round((Date.parse(at) - Date.now()) / 60e3); return m <= 0 ? 'Now' : m < 60 ? `In ${m} min` : m < 24 * 60 ? `In ${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : null }
 const emailOf = name => CONTACTS.find(c => c.Name === name)?.Email || ''
 
-function Prep({ m }) {
+function MeetingPrepFocus({ prep, modern }) {
+  const body = <>
+    {prep.asks.length > 0 && <div className="meeting-prep-group"><h3 className="meeting-prep-group-heading"><Icon name="reply" />To answer <span className="meeting-prep-count">{prep.asks.length}</span></h3><ul className="meeting-prep-list">{prep.asks.map((item, index) => <Line key={index} x={item} />)}</ul></div>}
+    {prep.risks.length > 0 && <div className="meeting-prep-group"><h3 className="meeting-prep-group-heading"><Icon name="warn" />To handle <span className="meeting-prep-count">{prep.risks.length}</span></h3><ul className="meeting-prep-list">{prep.risks.map((item, index) => <Line key={index} x={item} />)}</ul></div>}
+  </>
+  if (modern) return <CardShell tone="ai" icon="spark" title="Before you join" titleElement="h2">{body}</CardShell>
+  return <section className="meeting-prep-card meeting-prep-key" aria-labelledby="pv-prep">
+    <h2 id="pv-prep" className="meeting-prep-heading">Before you join</h2>{body}
+  </section>
+}
+
+function Prep({ m, modern }) {
   const { state, go, dispatch, notify } = useStore()
   const u = useMeetUi()
   const rec = recorderOf(m, u) === 'will'
@@ -181,20 +219,20 @@ function Prep({ m }) {
     const to = them(m).map(a => emailOf(a.name)).filter(Boolean).join(', ')
     dispatch({ type: 'draftCreate', draft: { id: 'd_agenda_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: `Agenda: ${m.title}`, toAddress: to,
       body: `Hi ${them(m).map(a => firstName(a.name)).join(' and ')},\n\nFor our ${m.mins} minutes today:\n${p.agenda.map((a, i) => `${i + 1}. ${a}`).join('\n')}\n\n${firstName(ours[0]?.name || 'Ben')}`, source: { kind: 'meeting', title: m.title, at: m.at } } })
-    notify('Agenda draft is waiting in Approvals.', { label: 'Open', onClick: () => go('/for-review') })
+    notify('Agenda draft is waiting in Approvals.', { label: 'Open', onClick: modern ? openApprovals : () => go('/for-review') })
   }
   const noteTo = x => {
     dispatch({ type: 'draftCreate', draft: { id: 'd_note_' + m.id + '_' + Date.now().toString(36), status: 'pending', subject: `${m.company}: where the security review stands`, toAddress: emailOf(x.name),
       body: `Hi ${firstName(x.name)},\n\nWe meet your team today about the security review. A short update after, so you have what you need to sign off.\n\n${firstName(ours[0]?.name || 'Ben')}`, source: { kind: 'meeting', title: m.title, at: m.at } } })
-    notify(`Note to ${firstName(x.name)} is waiting in Approvals.`, { label: 'Open', onClick: () => go('/for-review') })
+    notify(`Note to ${firstName(x.name)} is waiting in Approvals.`, { label: 'Open', onClick: modern ? openApprovals : () => go('/for-review') })
   }
   return (
     <>
-      <div className="page-hero row gap8">
+      {modern ? <MeetingDetailHeader meeting={m} clock={until} deal={deal} primary={p ? { id: 'send-agenda', label: 'Send agenda', icon: 'send', variant: 'solid', onSelect: sendAgenda } : undefined} /> : <div className="page-hero row gap8">
         <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/accounts')}>Companies</button><Icon name="right" /><button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Meetings</button><Icon name="right" /><span aria-current="page">{m.title}</span></nav>
-      </div>
+      </div>}
       <div className="meeting-prep">
-        <header className="meeting-prep-head">
+        {!modern && <header className="meeting-prep-head">
           <div className="min-width-0 grow">
             <h1 className="meeting-prep-title">{m.title}</h1>
             <p className="meeting-prep-meta">
@@ -205,15 +243,11 @@ function Prep({ m }) {
             </p>
           </div>
           {p && <button className="btn primary" onClick={sendAgenda}><Icon name="send" />Send agenda</button>}
-        </header>
+        </header>}
         {!p ? <p className="crm-none">No brief for this meeting. Raya writes briefs for external meetings.</p> : (
           <div className="meeting-prep-cols">
             <div className="meeting-prep-main">
-              <section className="meeting-prep-card meeting-prep-key" aria-labelledby="pv-prep">
-                <h2 id="pv-prep" className="meeting-prep-heading">Before you join</h2>
-                {p.asks.length > 0 && <div className="meeting-prep-group"><h3 className="meeting-prep-group-heading"><Icon name="reply" />To answer <span className="meeting-prep-count">{p.asks.length}</span></h3><ul className="meeting-prep-list">{p.asks.map((x, i) => <Line key={i} x={x} />)}</ul></div>}
-                {p.risks.length > 0 && <div className="meeting-prep-group"><h3 className="meeting-prep-group-heading"><Icon name="warn" />To handle <span className="meeting-prep-count">{p.risks.length}</span></h3><ul className="meeting-prep-list">{p.risks.map((x, i) => <Line key={i} x={x} />)}</ul></div>}
-              </section>
+              <MeetingPrepFocus modern={modern} prep={p} />
               <section className="meeting-prep-card" aria-labelledby="meeting-prep-agenda">
                 <div className="meeting-prep-heading-row"><h2 id="meeting-prep-agenda" className="meeting-prep-heading">Agenda</h2><span className="crm-meta">{m.mins} min</span></div>
                 <ol className="meeting-prep-agenda">{p.agenda.map((a, i) => { const [what, mins] = a.split(/, (?=\d+ minutes?$)/); return <li key={a}><span className="meeting-prep-step">{i + 1}</span><span className="grow">{what}</span>{mins && <span className="meeting-prep-minutes">{mins.replace(' minutes', ' min')}</span>}</li> })}</ol>
@@ -233,7 +267,7 @@ function Prep({ m }) {
                 <ul className="meeting-prep-people">
                   {inRoom.map(x => { const [stance, waits] = x.stance.split(', waiting for your approval'); return (
                     <li key={x.name}><Avatar name={x.name} /><div className="min-width-0 grow"><b>{x.name}</b><span className="crm-meta">{x.role}</span>
-                      <span className="meeting-prep-tags"><span className="crm-field-pill">{stance}</span>{waits !== undefined && <button className="link-button meeting-prep-wait" onClick={() => go('/for-review')}>Change waiting for approval</button>}</span>
+                      <span className="meeting-prep-tags"><span className="crm-field-pill">{stance}</span>{waits !== undefined && <button className="link-button meeting-prep-wait" onClick={modern ? openApprovals : () => go('/for-review')}>Change waiting for approval</button>}</span>
                       <span className="meeting-prep-last">Last: {x.last} <Source src={x.src} /></span></div></li>) })}
                   {ours.map(a => <li key={a.name} className="pv-us"><Avatar name={a.name} /><div className="min-width-0 grow"><b>{a.name}</b><span className="crm-meta">{a.role}, your team</span></div></li>)}
                 </ul>
@@ -328,7 +362,7 @@ function LocalCard({ s, m, onJump }) {
   )
 }
 
-function Followup({ m }) {
+function Followup({ m, modern }) {
   const { notify, go, dispatch } = useStore()
   const u = useMeetUi()
   const d = u.drafts[m.id] || { body: m.followup.body, queued: false }
@@ -345,7 +379,7 @@ function Followup({ m }) {
         {edit ? <textarea className="meeting-textarea" value={text} onChange={e => setText(e.target.value)} aria-label="Follow-up email" rows={12} />
           : <pre className="meeting-body-text">{d.body}</pre>}
         <div className="row gap8 meeting-mail-foot">
-          {d.queued ? <><span className="meeting-done"><Icon name="check" />Waiting in Approvals</span><span className="grow" /><button className="btn ghost sm" onClick={() => go('/for-review')}>Open approvals</button></>
+          {d.queued ? <><span className="meeting-done"><Icon name="check" />Waiting in Approvals</span><span className="grow" /><button className="btn ghost sm" onClick={modern ? openApprovals : () => go('/for-review')}>Open approvals</button></>
             : edit ? <><span className="grow" /><button className="btn ghost sm" onClick={() => { setText(d.body); setEdit(false) }}>Cancel</button><button className="btn sm" onClick={() => { save({ body: text }); setEdit(false) }}>Save</button></>
             : <><span className="crm-meta grow">Nothing sends until you approve it in Approvals.</span><button className="btn sm" onClick={() => setEdit(true)}>Edit</button>
               {/* A real draft in state.drafts (store.jsx draftCreate), so it shows in Approvals with Send and Skip. */}
@@ -356,21 +390,38 @@ function Followup({ m }) {
   )
 }
 
-function Recap({ m }) {
-  const { state } = useStore()
-  const [tab, setTab] = useState('summary')
+const RECAP_TABS = [['summary', 'Summary', 'form'], ['transcript', 'Transcript', 'chat'], ['actions', 'Action items', 'task']]
+
+function Recap({ m, modern }) {
+  const { state, route, go } = useStore()
+  const [localTab, setLocalTab] = useState('summary')
+  const direct = RECAP_TABS.find(([id]) => id === route.query.tab)?.[0]
+  const tab = modern ? direct || 'summary' : localTab
   const [hi, setHi] = useState(null)
-  const jump = t => { setTab('transcript'); setHi(t) }
+  const setTab = value => {
+    if (modern) go(workListPath(route.path, route.query, { tab: value === 'summary' ? null : value }))
+    else setLocalTab(value)
+  }
+  const jump = stamp => { if (tab !== 'transcript') setTab('transcript'); setHi(stamp) }
   const seeded = useMemo(() => [...updatesOf(state, { status: 'pending' }), ...updatesOf(state, { status: 'done' })], [state])
-  const TABS = [['summary', 'Summary'], ['transcript', 'Transcript'], ['actions', 'Action items']]
+  const panel = <>
+    {tab === 'summary' && <ul className="meeting-summary">{m.summary.map(item => <li key={item.t}><span>{item.text}</span><Stamp t={item.t} onJump={jump} /></li>)}</ul>}
+    {tab === 'transcript' && <Transcript m={m} hi={hi} />}
+    {tab === 'actions' && <Actions m={m} />}
+  </>
   return (
     <div className="meeting-main">
-      <Tabs label="Meeting" value={tab} onChange={setTab} tabs={TABS.map(([id, label]) => ({ id, label, count: id === 'actions' ? m.actions.length : undefined }))} />
-      <div className="meeting-pane" role="tabpanel">
-        {tab === 'summary' && <ul className="meeting-summary">{m.summary.map(s => <li key={s.t}><span>{s.text}</span><Stamp t={s.t} onJump={jump} /></li>)}</ul>}
-        {tab === 'transcript' && <Transcript m={m} hi={hi} />}
-        {tab === 'actions' && <Actions m={m} />}
-      </div>
+      {modern ? <RayaTabs value={tab} onValueChange={setTab} activationMode="manual" data-meeting-recap="">
+        <TabsList variant="line" className="w-full justify-start p-0" aria-label="Meeting" data-workspace-tabs="">
+          {RECAP_TABS.map(([id, label, icon]) => <TabsTrigger key={id} className="flex-none" value={id}>
+            <RayaIcon name={icon} active={tab === id} size="sm" />{label}{id === 'actions' && <span data-work-list-count="">{m.actions.length}</span>}
+          </TabsTrigger>)}
+        </TabsList>
+        <TabsContent value={tab} className="meeting-pane">{panel}</TabsContent>
+      </RayaTabs> : <>
+        <Tabs label="Meeting" value={tab} onChange={setTab} tabs={RECAP_TABS.map(([id, label]) => ({ id, label, count: id === 'actions' ? m.actions.length : undefined }))} />
+        <div className="meeting-pane" role="tabpanel">{panel}</div>
+      </>}
       {!!m.suggestions?.length && <section className="record-page-sec" aria-labelledby="mt-sg">
         <h2 id="mt-sg" className="record-page-heading"><Icon name="spark" />What Raya suggests</h2>
         <p className="crm-meta meeting-suggestion-note">Changes I heard in this meeting. Nothing is written until you approve.</p>
@@ -380,7 +431,7 @@ function Recap({ m }) {
           return s.seed ? null : <LocalCard key={s.id} s={s} m={m} onJump={jump} />
         })}</div>
       </section>}
-      {m.followup && <Followup m={m} />}
+      {m.followup && <Followup m={m} modern={modern} />}
     </div>
   )
 }
@@ -389,15 +440,46 @@ function Unrecorded({ m }) {
   return <div className="meeting-main"><p className="crm-none">{m.external ? 'This meeting was not recorded.' : 'Internal meeting. Raya does not record or summarise internal meetings unless you turn it on.'}</p></div>
 }
 
-export function Meetings({ id, inHub }) {
-  const { go } = useStore()
-  useQueueSuggestions()
-  const m = id ? meetingOf(id) : null
-  if (!id) return <MeetingList inHub={inHub} />
-  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go('/accounts?tab=meetings')}>Back to Meetings</button></p></div>
+function CalendarDetail({ meeting }) {
+  const { state, dispatch } = useStore()
+  const past = isPast(meeting)
+  const recording = meeting.external && !state.recordSkip?.[meeting.id]
+  return <div className="meeting-page" data-meeting-detail="calendar">
+    <MeetingDetailHeader meeting={meeting} clock={past ? undefined : untilLabel(meeting.at)} />
+    <div className="meeting-prep" data-calendar-meeting-detail="">
+      <CardShell title="Participants" titleElement="h2" icon="people">
+        {meeting.attendees.length > 0 ? <ul className="meeting-prep-people">
+          {meeting.attendees.map(person => <li key={person.name}><Avatar name={person.name} /><div><b>{person.name}</b>{person.role && <span className="crm-meta">{person.role}</span>}</div></li>)}
+        </ul> : <p>No participant details are available.</p>}
+      </CardShell>
+      <CardShell title={past ? 'Recording' : 'Meeting settings'} titleElement="h2" icon="meet">
+        {past ? <p>No recording or transcript is available.</p> : <>
+          <p>No brief is available for this calendar meeting.</p>
+          {meeting.external && <label data-calendar-record-switch="">
+            <span>Record this meeting</span>
+            <Switch aria-label="Record this meeting" checked={recording} onCheckedChange={checked => dispatch({ type: 'set', key: 'recordSkip', value: { ...state.recordSkip, [meeting.id]: !checked } })} />
+          </label>}
+        </>}
+      </CardShell>
+    </div>
+  </div>
+}
+
+export function Meetings({ id, inHub, modern = false }) {
+  const { go, state } = useStore()
+  const ui = useMeetUi()
+  const meetings = modern ? visibleMeetings(state) : MEETINGS
+  useQueueSuggestions(meetings, modern)
+  const m = id ? (modern ? visibleMeetingOf(state, id, meetings) : meetingOf(id)) : null
+  const listUi = modern ? { ...ui, record: { ...ui.record, ...Object.fromEntries(meetings.filter(meeting => meeting.calendarOnly)
+    .map(meeting => [meeting.id, meeting.external && !state.recordSkip?.[meeting.id]])) } } : ui
+  if (!id) return modern ? <MeetingsPilot meetings={meetings} ui={listUi} pendingCount={meeting => pendingCount(meeting, state, ui)}
+    untilLabel={untilLabel} onApprovals={openApprovals} /> : <MeetingList inHub={inHub} />
+  if (!m) return <div className="crm-body meeting-body"><h1 className="record-page-title">Meeting not found</h1><p className="crm-none">This meeting is not here anymore. <button className="link-button" onClick={() => go(modern ? '/meetings' : '/accounts?tab=meetings')}>Back to Meetings</button></p></div>
+  if (m.calendarOnly) return <CalendarDetail meeting={m} />
   return (
-    <div className="meeting-page">
-      {!isPast(m) ? <Prep m={m} /> : <><Head m={m} />{m.transcript ? <Recap m={m} /> : <Unrecorded m={m} />}</>}
+    <div className="meeting-page" data-meeting-detail={modern || undefined}>
+      {!isPast(m) ? <Prep m={m} modern={modern} /> : <><Head m={m} modern={modern} />{m.transcript ? <Recap m={m} modern={modern} /> : <Unrecorded m={m} />}</>}
     </div>
   )
 }

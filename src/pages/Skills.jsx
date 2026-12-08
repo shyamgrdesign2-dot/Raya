@@ -14,8 +14,13 @@ import { recordsOf, titleOf, display } from '../crm'
 import { rel } from '../time'
 import { GROUPS, OUTPUTS, READS, ON, useSkills, allSkills, matchSkill, descOf, readMd, frontOf, applyChange, skillOf, runsOf, addSkill, saveSkill, removeSkill, addRun, slugOf, evidenceOf, accountName } from '../data/skills'
 import { buildResult } from '../skillRun'
-import '../styles/crm.css'
-import '../styles/skills.css'
+import { flags } from '../app/flags'
+import { Icon as RayaIcon } from '@/components/icons'
+import { CardShell } from '@/components/patterns/card-shell'
+import { FilterBar } from '@/components/patterns/filter-bar'
+import { RecordChip } from '@/components/patterns/record-controls'
+import { SectionToolbar, SegmentMenu } from '@/components/patterns/section-toolbar'
+import { Button } from '@/components/ui/button'
 
 const credits = n => `${n} ${n === 1 ? 'credit' : 'credits'}`
 const srcLine = e => `${e.kind === 'email' ? 'Email' : 'Meeting'} from ${e.from}${e.title ? ', ' + e.title : ''} · ${rel(e.at)}`
@@ -49,11 +54,12 @@ function NewSkillMenu({ onUpload, quiet }) {
 }
 
 // Upload: a SKILL.md is read for its name and description; a .zip is named after the file (the demo cannot unpack it).
-function UploadSkill({ onClose }) {
+function UploadSkill({ onClose, keyboardBrowse = false }) {
   const { go, notify } = useStore()
   const store = useSkills()
   const [file, setFile] = useState(null)
   const [over, setOver] = useState(false)
+  const fileInput = useRef(null)
   const take = async f => {
     if (!f) return
     const md = /\.md$/i.test(f.name) ? await f.text() : `---\nname: ${f.name.replace(/\.(zip|md)$/i, '')}\ndescription: \n---\n`
@@ -66,16 +72,23 @@ function UploadSkill({ onClose }) {
       reads: ['deals', 'emails', 'meetings'], output: 'doc', credits: 4, on: ['deal'], suggests: false, files: [], knowledge: [], md: file.md || `# ${file.title}\n\n## Steps\n${r.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}` })
     notify('Skill added. Raya can use it now.'); onClose(); go('/skills/' + id)
   }
+  const dropTarget = {
+    className: 'skill-drop' + (over ? ' over' : ''),
+    onDragOver: event => { event.preventDefault(); setOver(true) },
+    onDragLeave: () => setOver(false),
+    onDrop: event => { event.preventDefault(); setOver(false); take(event.dataTransfer.files[0]) },
+  }
+  const browse = <><Icon name="upload" /><b>Drop the file here</b><span>or <u>browse</u>. A .md file, or a .zip with a SKILL.md inside.</span></>
+  const chooser = <input ref={fileInput} type="file" accept=".md,.zip,text/markdown" hidden onChange={event => take(event.target.files[0])} />
+  const dropArea = keyboardBrowse ? <>
+    <button type="button" aria-label="Browse for a skill file" {...dropTarget} onClick={() => fileInput.current?.click()}>{browse}</button>
+    {chooser}
+  </> : <label {...dropTarget}>{browse}{chooser}</label>
   return (
     <Modal title="Upload a skill" label="Upload a skill" onClose={onClose} size="medium"
       foot={<><span className="grow" /><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!file} onClick={create}>Add skill</button></>}>
       <p className="skill-hint skill-up-lede">A skill file is a page of instructions, usually called SKILL.md. Got one from a teammate or another tool? Add it here.</p>
-      {!file ? (
-        <label className={'skill-drop' + (over ? ' over' : '')} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]) }}>
-          <Icon name="upload" /><b>Drop the file here</b><span>or <u>browse</u>. A .md file, or a .zip with a SKILL.md inside.</span>
-          <input type="file" accept=".md,.zip,text/markdown" hidden onChange={e => take(e.target.files[0])} />
-        </label>
-      ) : (
+      {!file ? dropArea : (
         <div className="skill-up-file">
           <Icon name="file" />
           <div className="grow min-width-0"><b>{file.title}</b><span>{file.description || (file.zip ? 'Raya reads the SKILL.md inside when it runs.' : 'This file has no description. Add one after, so Raya knows when to use it.')}</span></div>
@@ -86,7 +99,38 @@ function UploadSkill({ onClose }) {
   )
 }
 
-function Library({ query, embedded = false }) {
+/* Skills inside Agents (8 Dec 2026 pass): the shared card shell. Header: a group tile, the name as the card's link, where it comes
+   from; body: what it does; footer: how often it ran this week, then its 2 or 3 actions as tonal buttons (no ⋯ for so few). */
+const ENTRY_GROUP_ICON = { deals: 'deal', meetings: 'meet', accounts: 'company', writing: 'compose', prospecting: 'event' }
+const BY_OPTIONS = [['anyone', 'Anyone'], ['raya', 'Raya'], ['me', 'Me'], ['team', 'My team']]
+function SkillEntryCard({ s, used, store, notify, go }) {
+  const group = GROUPS.find(g => g.id === s.group)
+  const open = event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    go('/skills/' + s.id)
+  }
+  return <li data-skill-entry-card="">
+    <CardShell titleElement="h3" icon={ENTRY_GROUP_ICON[s.group] || 'bolt'}
+      title={<a href={'#/skills/' + s.id} onClick={open} data-skill-entry-link="">{s.name}</a>}
+      facts={[...(group ? [{ key: 'group', text: group.label }] : []), { key: 'by', text: s.builtIn ? 'From Raya' : `By ${madeBy(s)}` }]}
+      footerMeta={<span>{used ? `${used} ${used === 1 ? 'run' : 'runs'} this week` : 'No runs this week'}</span>}
+      secondaryAction={<>
+        <Button type="button" size="sm" variant="tonal" theme="neutral" aria-label={`Make a copy of ${s.name}`} onClick={() => copySkill(store, s, { notify, go })}>
+          <RayaIcon name="dup" size="sm" />Copy
+        </Button>
+        <Button type="button" size="icon-sm" variant="tonal" theme="neutral" aria-label={`Download ${s.name}`} title="Download" onClick={() => download(s)}>
+          <RayaIcon name="download" size="sm" />
+        </Button>
+        {isMine(s) && <Button type="button" size="icon-sm" variant="tonal" theme="error" aria-label={`Delete ${s.name}`} title="Delete"
+          onClick={() => { removeSkill(s.id); notify('Skill deleted.') }}><RayaIcon name="trash" size="sm" /></Button>}
+      </>}>
+      <p data-skill-entry-line="">{descOf(s)}</p>
+    </CardShell>
+  </li>
+}
+
+function Library({ query, embedded = false, entry }) {
   const { go, notify } = useStore()
   const store = useSkills()
   const [q, setQ] = useState(query.q || '')
@@ -103,23 +147,38 @@ function Library({ query, embedded = false }) {
       && (!t || (s.name + ' ' + descOf(s)).toLowerCase().includes(t)))
   }, [store, q, tab, topic, by])
   const filtered = topic !== 'all' || by !== 'anyone'
+  const search = <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" /></label>
+  const filter = <Menu align="right" width={240} items={[
+    { heading: 'Topic' }, { label: 'Any topic', check: topic === 'all', onClick: () => setTopic('all') }, ...GROUPS.map(g => ({ label: g.label, check: topic === g.id, onClick: () => setTopic(g.id) })),
+    '-', { heading: 'Made by' }, ...[['anyone', 'Anyone'], ['raya', 'Raya'], ['me', 'Me'], ['team', 'My team']].map(([k, l]) => ({ label: l, check: by === k, onClick: () => setBy(k) })),
+  ]} trigger={({ open, toggle }) => <button className={'icon-button skill-filter' + (filtered ? ' on' : '')} aria-label="Filter skills" title="Filter" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="filter" fill={filtered} /></button>} />
   return (
     <>
       {/* Inside Agents > Marketplace the tab already says Skills (8 Nov 2026, declutter): no repeated heading, New skill sits in the bar. */}
       {!embedded && <div className="page-hero row gap8"><h1 className="grow">Skills</h1><NewSkillMenu onUpload={() => setUpload(true)} /></div>}
       <div className="skill-lib">
         <p className="skill-lede">Skills are jobs Raya knows how to do, like prepping a call or reviewing a deal. Ask in chat and Raya picks the right one. You can also run one yourself.</p>
-        <div className="skill-lib-bar">
+        {entry ? <>
+          {/* Inbox frame: search left, topic and maker right, no count (the tab shows it). Picks show as chips in the filter bar. */}
+          <SectionToolbar search={{ label: 'Search skills', value: q, onChange: setQ }}>
+            <SegmentMenu label="Topic" value={topic} onChange={setTopic}
+              options={[{ value: 'all', label: 'Any topic' }, ...GROUPS.map(g => ({ value: g.id, label: g.label, icon: ENTRY_GROUP_ICON[g.id] }))]} />
+            <SegmentMenu label="Made by" value={by} onChange={setBy}
+              options={BY_OPTIONS.map(([k, l]) => ({ value: k, label: k === 'anyone' ? 'Made by anyone' : l }))} />
+          </SectionToolbar>
+          {filtered && <FilterBar label="Active skill filters" onClearAll={() => { setTopic('all'); setBy('anyone') }}>
+            {topic !== 'all' && <RecordChip tone="info" label={`Topic: ${GROUPS.find(g => g.id === topic)?.label}`} onRemove={() => setTopic('all')} />}
+            {by !== 'anyone' && <RecordChip tone="info" label={`Made by: ${BY_OPTIONS.find(([k]) => k === by)?.[1]}`} onRemove={() => setBy('anyone')} />}
+          </FilterBar>}
+          <span className="sr-only" aria-live="polite">{list.length} {list.length === 1 ? 'skill' : 'skills'}{filtered ? ' match' : ''}</span>
+        </> : <div className="skill-lib-bar">
           <span className="skill-count muted small">{list.length} {list.length === 1 ? 'skill' : 'skills'}{filtered ? ' match' : ''}</span>
-          <span className="grow" />
-          <Menu align="right" width={240} items={[
-            { heading: 'Topic' }, { label: 'Any topic', check: topic === 'all', onClick: () => setTopic('all') }, ...GROUPS.map(g => ({ label: g.label, check: topic === g.id, onClick: () => setTopic(g.id) })),
-            '-', { heading: 'Made by' }, ...[['anyone', 'Anyone'], ['raya', 'Raya'], ['me', 'Me'], ['team', 'My team']].map(([k, l]) => ({ label: l, check: by === k, onClick: () => setBy(k) })),
-          ]} trigger={({ open, toggle }) => <button className={'icon-button skill-filter' + (filtered ? ' on' : '')} aria-label="Filter skills" title="Filter" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="filter" fill={filtered} /></button>} />
-          <label className="crm-search"><Icon name="search" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills" aria-label="Search skills" /></label>
-          {/* Quiet here: New job is the page's 1 primary action. */}{embedded && <NewSkillMenu quiet onUpload={() => setUpload(true)} />}
-        </div>
-        {list.length ? <ul className="skill-cards">
+          <span className="grow" />{filter}{search}
+          {embedded && <NewSkillMenu quiet onUpload={() => setUpload(true)} />}
+        </div>}
+        {list.length && entry ? <ul data-skill-entry-grid="">
+          {list.map(s => <SkillEntryCard key={s.id} s={s} used={usedThisWeek(store, s.id)} store={store} notify={notify} go={go} />)}
+        </ul> : list.length ? <ul className="skill-cards">
           {list.map(s => { const n = usedThisWeek(store, s.id)
             return (
               <li key={s.id}><div className="skill-card" role="link" tabIndex={0} aria-label={s.name} onClick={() => go('/skills/' + s.id)} onKeyDown={e => e.key === 'Enter' && go('/skills/' + s.id)}>
@@ -135,10 +194,10 @@ function Library({ query, embedded = false }) {
             ) })}
         </ul> : tab === 'mine' && !q && !filtered ? (
           <div className="empty"><Icon name="lightbulb" /><h3>You have not made a skill yet</h3><p>Describe a job you repeat and Raya writes the skill. Or add a skill file someone shared.</p>
-            <div className="row gap8"><button className="btn" onClick={() => setUpload(true)}><Icon name="upload" />Upload a file</button><button className="btn primary" onClick={() => go('/skills/new')}><Icon name="spark" />Describe it</button></div></div>
+            {!entry && <div className="row gap8"><button className="btn" onClick={() => setUpload(true)}><Icon name="upload" />Upload a file</button><button className="btn primary" onClick={() => go('/skills/new')}><Icon name="spark" />Describe it</button></div>}</div>
         ) : <p className="crm-none">No skill matches. Try another word, or clear the filter.</p>}
       </div>
-      {upload && <UploadSkill onClose={() => setUpload(false)} />}
+      {(entry?.uploadOpen ?? upload) && <UploadSkill keyboardBrowse={Boolean(entry)} onClose={entry?.onUploadClose ?? (() => setUpload(false))} />}
     </>
   )
 }
@@ -452,7 +511,7 @@ function NewSkill() {
             <label className="sr-only" htmlFor="skill-ask">What should the skill do, and when?</label>
             <textarea id="skill-ask" rows={4} autoFocus value={ask} onChange={e => { setAsk(e.target.value); setShort(false) }} placeholder="Before a renewal call, list every seat count the customer mentioned…"
               aria-describedby="sk-ask-help" onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); draft() } }} />
-            <div className="skill-ask-foot">
+            <div className="skill-ask-foot" data-skill-draft-actions={flags.shell && flags.pages.agents ? "" : undefined}>
               <span id="sk-ask-help" className={'crm-meta' + (short ? ' skill-warn' : '')}>{short ? 'Say a bit more: what it does, and when to use it.' : 'I draft it. You check it before anything is saved.'}</span>
               <span className="grow" />
               <kbd className="skill-kbd" aria-hidden="true">⌘ Enter</kbd>
@@ -565,7 +624,7 @@ function NewSkill() {
 }
 
 /* Skills inside Agents (24 Oct 2026): the library without its own page header. */
-export const SkillsSection = () => <Library query={{}} embedded />
+export const SkillsSection = ({ entry } = {}) => <Library query={{}} embedded entry={entry} />
 
 export function Skills({ id, query = {} }) {
   if (id === 'new') return <NewSkill />

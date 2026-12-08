@@ -1,0 +1,21 @@
+PASS 9 Draft it writes the steps
+PASS 9 Open in editor shows the steps
+PASS 9 an unmatched description drafts plain steps
+PASS describe: copy rules (no em dash, OK)
+PASS describe: 0 console errors
+PASS 10 Pause all asks to confirm
+PASS 10 every running automation shows Paused under Pause all
+PASS 10 Resume all restores
+PASS pause-all: copy rules (no em dash, OK)
+PASS pause-all: 0 console errors
+PASS 390 /meetings: no horizontal scroll
+PASS 390 /meetings/m3: no horizontal scroll
+PASS 390 /meetings/m1: no horizontal scroll
+PASS 390 /skills: no horizontal scroll
+PASS 390 /skills/deal-review: no horizontal scroll
+PASS 390 /skills/new: no horizontal scroll
+PASS 390 /automations: no horizontal scroll
+PASS 390 /automations/a1: no horizontal scroll
+PASS 390 /automations/new: no horizontal scroll
+PASS 390 screens: 0 console errors
+flows-work: 20/20 passed, console errors 0

@@ -59,6 +59,8 @@ body, main { color: var(--text-default) }
 /* 10 Nov 2026: green-500 was tried for contrast (white on it is 4.87:1) and put back the same day at Mothi's ask ("put green 400 itself back"). White on green-400 is 3.2:1, under WCAG AA's 4.5:1; tests/a11y.test.mjs reports it. */
 .btn.primary { --btn-bg: var(--primary-solid); --btn-ink: var(--text-inverse); --btn-line: var(--green-500); --btn-bg-hover: var(--primary-solid); --btn-line-hover: var(--green-600); --btn-ink-hover: var(--text-inverse); --btn-bg-press: var(--green-500) }
 .btn:not(.primary):not(.secondary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--bg-surface); --btn-ink: var(--text-default); --btn-line: var(--border-default); --btn-bg-hover: var(--bg-subtle); --btn-line-hover: var(--border-hover); --btn-ink-hover: var(--text-default) }
+/* Modal and sheet footers (8 Dec 2026 drawer audit): the plain secondary action (Cancel) is tonal neutral, not outlined, next to the solid primary. */
+.modal-foot .btn:not(.primary):not(.secondary):not(.danger):not(.ghost):not(.tertiary):not(.link):not(.danger-text) { --btn-bg: var(--tonal-bg); --btn-line: transparent; --btn-bg-hover: color-mix(in oklab, var(--tonal-bg) 85%, var(--foreground)); --btn-line-hover: transparent }
 .btn.ghost, .btn.tertiary, .btn.link { --btn-ink: var(--text-secondary); --btn-bg-hover: var(--bg-subtle); --btn-ink-hover: var(--text-default) }
 .btn.danger { --btn-ink: var(--white); --btn-ink-hover: var(--white) }
 .icon-button { color: var(--text-muted) } .icon-button:hover { background: var(--bg-subtle); color: var(--text-default) }
@@ -157,8 +159,8 @@ html .stage-step.done i { background: var(--primary-bg); border-color: var(--pri
 /* Selected filter chips read like selected tabs: slate 100 fill, ink text, the normal edge. */
 html :is(.fchip.on, .fchip[aria-pressed="true"], .chip.on, button.chip[aria-pressed="true"]) { background: var(--bg-selected); border-color: var(--border-default); color: var(--text-default) }
 /* Composer: the 1 line colour at rest; the green focus edge when you type. */
-html .composer { border-color: var(--border-default) }
-html .composer:focus-within { border-color: var(--border-focus) }
+html .composer:not([data-raya-composer]) { border-color: var(--border-default) }
+html .composer:not([data-raya-composer]):focus-within { border-color: var(--border-focus) }
 
 /* Form controls keep a visible edge or track (non-text contrast): toggles off, radios and checkboxes use slate 300 by name. */
 html .set-radio { border-color: var(--border-hover) }
@@ -202,4 +204,12 @@ html .admin-banner.sandbox { background: var(--info-bg-subtle); color: var(--inf
   --text-muted: var(--gray-500);
   --text-muted-on-muted: var(--gray-600);
   --text-secondary: var(--gray-700);
+}
+
+/* Emphasis inside muted text (8 Dec 2026): the words a reader scans for (counts, dates, names) are medium weight in the body ink,
+   never bold, so they lift a step without shouting. Use <strong data-emph> in subtexts, descriptions and summaries. */
+[data-emph],
+:is([data-page-frame="meta"], .set-block-why, [data-slot="sheet-description"], .muted, [data-record-board-row-text]) :is(strong, b) {
+  color: var(--foreground);
+  font-weight: var(--type-ui-weight);
 }

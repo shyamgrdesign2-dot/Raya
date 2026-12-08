@@ -1,0 +1,49 @@
+/* Section divider: a tag at the left, then 1 hairline that starts at the tag and fades out to the right. */
+[data-section-divider] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  min-block-size: var(--button-md);
+}
+[data-section-divider]::after {
+  content: "";
+  flex: 1;
+  block-size: var(--stroke-1);
+  background: linear-gradient(to right, var(--section-tag-line), transparent);
+}
+[data-section-divider] [data-section-divider-label] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-block-size: var(--button-sm);
+  margin: 0;
+  padding-inline: var(--space-inline-sm);
+  border: var(--stroke-hairline) solid var(--section-tag-edge);
+  border-radius: var(--raya-radius-md);
+  background: var(--section-tag-bg);
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+  font-weight: 600;
+  white-space: nowrap;
+}
+[data-section-divider] [data-section-divider-label] > svg { color: var(--section-tag-ink); }
+[data-section-divider-count] {
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+}
+
+/* Dec 2026 review: the boxed tag (tint, stroke) read as a button and looked heavy in both themes. The label is now plain text:
+   heading ink, a muted icon and the neutral count chip, then the fading hairline. */
+[data-section-divider] [data-section-divider-label] {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--heading);
+  font-size: var(--type-ui-size);
+}
+[data-section-divider] [data-section-divider-label] > svg { color: var(--muted-foreground); }

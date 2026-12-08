@@ -1,0 +1,152 @@
+/* Approval card (OutboundRun.jsx ApprovalCard, shell): the card shell anatomy (data-raya-card zones) with 1 rule for the inside:
+   no inner outlines. Anything grouped inside a card sits in a tonal well (--card-well), never a second stroke. */
+
+[data-approval-card] { inline-size: 100%; }
+
+[data-approval-zone="head"] { align-items: center; }
+[data-approval-tile] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--card-tile);
+  color: var(--card-icon);
+}
+[data-approval-title] { display: grid; flex: 1; min-inline-size: 0; gap: var(--space-2xs); }
+[data-approval-title] h4 { margin: 0; color: var(--heading); font: var(--type-subheading-weight) var(--type-body-size) / var(--type-body-line) var(--raya-font-sans); }
+[data-approval-title] span { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-approval-pager] { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--muted-foreground); font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-mono); }
+
+[data-approval-zone="body"] { display: flex; flex-direction: column; gap: var(--space-stack-md); }
+
+/* Held: 1 banner at the top of the body, in the warning tone, instead of a row in the email and a line under the buttons. */
+[data-approval-held] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+}
+[data-approval-held] p { margin: 0; font-size: var(--type-meta-size); line-height: var(--type-meta-line); }
+[data-approval-held] b { color: inherit; }
+
+/* The email: a tonal well, the fields as a quiet grid, the body under them, Copy in its corner. */
+[data-approval-email] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card-well);
+}
+[data-approval-email] dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-stack-xs) var(--space-inline-lg);
+  margin: 0;
+  padding-inline-end: var(--button-md);
+}
+[data-approval-email] dt { color: var(--muted-foreground); font-size: var(--type-meta-size); line-height: var(--type-body-line); }
+[data-approval-email] dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-inline-sm); min-inline-size: 0; margin: 0; color: var(--heading); }
+[data-approval-flag] {
+  padding: 0 var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+  font-size: var(--type-micro-size);
+  line-height: var(--type-meta-line);
+}
+[data-approval-body] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-xs);
+  padding-block-start: var(--space-stack-sm);
+  border-block-start: var(--stroke-hairline) solid var(--card-well-rule);
+  color: var(--foreground);
+  line-height: var(--type-body-line);
+}
+[data-approval-copy] { position: absolute; inset-block-start: var(--space-stack-sm); inset-inline-end: var(--space-inline-sm); color: var(--muted-foreground); }
+
+[data-approval-need] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card-well);
+}
+[data-approval-need] span { flex: 1; min-inline-size: 0; }
+
+/* Why this email: folded to 1 row in a well; open, the suggestion is an AI callout. */
+[data-approval-why] { display: flex; flex-direction: column; gap: var(--space-stack-sm); }
+[data-approval-why] .reasoning {
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+}
+[data-approval-why] [data-reasoning-head] > svg { color: var(--muted-foreground); }
+[data-approval-why] [data-reasoning-head] .read-chip { background: var(--block-why-chip); }
+[data-approval-why] [data-reasoning-head] {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--heading);
+  text-align: start;
+  cursor: pointer;
+}
+[data-approval-why] [data-reasoning-next] {
+  margin: 0;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--block-why-chip);
+  color: var(--foreground);
+}
+[data-approval-why] [data-reasoning-next] b, [data-approval-why] [data-reasoning-next] > svg { color: var(--ai-chip-icon); }
+[data-approval-why] :is(.approval-card-row, .grounding-count) { border: 0; background: transparent; }
+
+/* Footer: Skip at the far left in warning ink, then the day's count, then Edit (tonal) and Approve (solid) on the right. */
+[data-approval-zone="foot"] { justify-content: flex-end; gap: var(--space-inline-sm); }
+[data-approval-meta] { flex: 1; min-inline-size: 0; color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-approval-meta] button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+[data-approval-meta] button.over { color: var(--warning-soft-foreground); }
+
+/* Folded, Raya's read is a quiet row (no wash); open, it takes the faint AI surface. */
+[data-approval-why] .reasoning[data-reasoning="folded"] { background: var(--ai-rest-bg); }
+[data-approval-why] .reasoning[data-reasoning="folded"]::before { content: none; }
+
+/* Dec 2026 review: a batch's emails in 1 horizontal strip. Each slide is about 80% wide so the next one peeks in; it snaps to the
+   start. The email in focus carries the primary edge; the others sit quieter until scrolled or clicked into place. */
+[data-approval-from] { margin: 0; color: var(--heading); font-size: var(--type-small-size); }
+[data-approval-strip] {
+  display: grid;
+  grid-auto-columns: 80%;
+  grid-auto-flow: column;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+}
+[data-approval-strip]::-webkit-scrollbar { display: none; }
+[data-approval-strip]:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-approval-strip] > [data-approval-slide] {
+  scroll-snap-align: start;
+  align-content: start;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 160ms ease, box-shadow 160ms ease;
+}
+[data-approval-strip] > [data-approval-slide][aria-current] {
+  cursor: default;
+  opacity: 1;
+  box-shadow: var(--approval-slide-ring);
+}
+@media (prefers-reduced-motion: reduce) { [data-approval-strip] > [data-approval-slide] { transition: none; } }

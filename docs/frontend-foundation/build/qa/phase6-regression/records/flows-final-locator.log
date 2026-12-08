@@ -1,0 +1,21 @@
+PASS Saved views, same-route state and record navigation 1440-light
+PASS Filters, cancel, reload, removal, amounts and summary 1440-light
+PASS Scoped approval, edit and history alias 1440-light
+PASS Create record and guarded discard 1440-light
+PASS Import review, commit, reload and Undo 1440-light
+PASS Saved views, same-route state and record navigation 1440-dark
+PASS Filters, cancel, reload, removal, amounts and summary 1440-dark
+PASS Scoped approval, edit and history alias 1440-dark
+PASS Create record and guarded discard 1440-dark
+PASS Import review, commit, reload and Undo 1440-dark
+PASS Saved views, same-route state and record navigation 390-light
+PASS Filters, cancel, reload, removal, amounts and summary 390-light
+PASS Scoped approval, edit and history alias 390-light
+PASS Create record and guarded discard 390-light
+PASS Import review, commit, reload and Undo 390-light
+PASS Saved views, same-route state and record navigation 390-dark
+PASS Filters, cancel, reload, removal, amounts and summary 390-dark
+PASS Scoped approval, edit and history alias 390-dark
+PASS Create record and guarded discard 390-dark
+PASS Import review, commit, reload and Undo 390-dark
+Record cutover: 20/20 cases passed, console errors 0

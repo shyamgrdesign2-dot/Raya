@@ -1,0 +1,38 @@
+PASS 1 roster loads with the Agents tab selected
+PASS 1 New job is the one primary action
+PASS 1 New job menu offers the 3 agent paths
+PASS 2 Jobs tab shows the kind filter with All, Outbound, Inbound and no Custom
+PASS 2 Jobs list holds agent jobs, Library jobs too, and no automations
+PASS 2 Automations lists automations and the step-built jobs moved in, not Library jobs
+PASS 2 the sidebar lights Automations on its page
+PASS 2 Jobs list has a trigger column
+PASS 2 search narrows to the job
+PASS 2 status filter reads Needs me, Running, Paused, Drafts, All, with All on for an admin
+PASS 2 Paused shows no running job
+PASS 2 Jobs list carries no library: templates live in the Marketplace
+PASS 3 an old step-job link opens the automation
+PASS 3 the sidebar lights Automations
+PASS 3 the automation has the editor tabs
+PASS 4 Monitor shows schedule, runs and last run
+PASS 4 Overview shows the prompt and latest output
+PASS 4 tabs read Overview, Runs, Settings
+PASS 4 an old Configure link opens Overview
+PASS 6 Resume starts the job
+PASS 6 Pause stops it again
+PASS 7 Run now runs the job and it stays on its page
+PASS 8 Runs tab loads with no error
+PASS 8 Library and Skills are separately reachable from Agents
+PASS 8 the old Job ideas link opens Automations with its templates
+PASS 8 Skills section lists skills (old route still opens it)
+PASS 8 Connectors section lists connections
+PASS 8 library opens a template with Add
+PASS 9 Loop in agents opens the team thread dialog from the chat
+PASS 9 new team thread form loads
+PASS 9 the old team threads list opens Threads
+PASS 10 the old builder link opens New automation with the words kept
+PASS 10 Open in editor makes the automation and opens it
+PASS 10 a dry-run draft publishes as v1 and goes live
+PASS 10 Run now runs it once with no error
+PASS 10 Delete on an Automations row asks first
+PASS 10 confirming removes the automation
+agents-happy: 37/37 passed, console errors 0

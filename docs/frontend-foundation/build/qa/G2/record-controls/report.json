@@ -1,0 +1,54 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "action": {
+      "foreground": "rgb(60, 59, 181)",
+      "expected": "rgb(60, 59, 181)"
+    },
+    "baseline": 8,
+    "shown": 1,
+    "errors": [],
+    "ownerViolations": [],
+    "filterViolations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "action": {
+      "foreground": "rgb(187, 195, 248)",
+      "expected": "rgb(187, 195, 248)"
+    },
+    "baseline": 8,
+    "shown": 1,
+    "errors": [],
+    "ownerViolations": [],
+    "filterViolations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "action": {
+      "foreground": "rgb(60, 59, 181)",
+      "expected": "rgb(60, 59, 181)"
+    },
+    "baseline": 8,
+    "shown": 1,
+    "errors": [],
+    "ownerViolations": [],
+    "filterViolations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "action": {
+      "foreground": "rgb(187, 195, 248)",
+      "expected": "rgb(187, 195, 248)"
+    },
+    "baseline": 8,
+    "shown": 1,
+    "errors": [],
+    "ownerViolations": [],
+    "filterViolations": []
+  }
+]

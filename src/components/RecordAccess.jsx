@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import '../styles/access.css'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Menu, Modal, Toggle, Select, Segmented } from './ui'

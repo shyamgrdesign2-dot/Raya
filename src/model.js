@@ -306,7 +306,7 @@ export const outboundRuns = state => (state?.runs || []).filter(r => r && r.kind
    Entries keep the old runLog shape: { id, at, output, sample, seeded }. */
 export const agentRunLog = (state, agentId) => (state?.runs || [])
   .filter(r => r && r.agentId === agentId && r.output && (r.kind === 'job' || r.bookedAt))
-  .map(r => ({ id: r.id, at: r.kind === 'job' ? r.startedAt : r.bookedAt, output: r.output, sample: r.sample, seeded: r.seeded }))
+  .map(r => ({ id: r.id, at: r.kind === 'job' ? r.startedAt : r.bookedAt, output: r.output, sample: r.sample, seeded: r.seeded, revertedAt: r.revertedAt }))
   .sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0)).slice(0, RUN_LOG_CAP)
 
 /* ---------- Browser storage ---------- */

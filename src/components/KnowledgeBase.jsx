@@ -5,7 +5,7 @@
    - Uploaded files, with Add file.
    - Ask: answers only from the items above, and names the item it used. Word matching, no model call.
    Notebook layout (sources list, chat, Studio tiles) is gone. */
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { appFor, holdsNeed } from '../connect'
@@ -13,6 +13,8 @@ import { roleOf } from '../admin'
 import { readableDoc, userDocs, docFromUpload } from '../knowledge'
 import { MAX_FILES, fmtSize, readUpload } from '../uploads'
 import { rel } from '../time'
+import { KnowledgeCollection } from '../features/knowledge'
+import { useUnsavedChanges } from '../lib/unsaved'
 
 // Your selling facts. hint says what to write; Raya reads them when it writes a draft or a record.
 const FACTS = [
@@ -40,17 +42,22 @@ const WEEK = 7 * 24 * 3600 * 1000
 const STALE_MS = 3 * 24 * 3600 * 1000
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 
-export default function KnowledgeBase() {
-  const { state, dispatch, notify, go } = useStore()
+export default function KnowledgeBase({ modern = false, section }) {
+  const { state, dispatch, getState, notify, go, openConnect, connectReq } = useStore()
   const facts = state.crmFacts || {}
   const docs = userDocs(state)
   const [editing, setEditing] = useState(null), [draft, setDraft] = useState('')
   const [question, setQuestion] = useState(''), [answers, setAnswers] = useState(null), [removing, setRemoving] = useState(null)
   const fileRef = useRef()
+  const connectionOpener = useRef(null)
+  const factOpener = useRef(null)
+  const editorFocusFrame = useRef(0)
 
   const saveFact = id => {
     dispatch({ type: 'set', key: 'crmFacts', value: { ...facts, [id]: draft.trim() } })
+    dispatch({ type: 'set', key: 'crmFactsAt', value: { ...(state.crmFactsAt || {}), [id]: new Date().toISOString() } })
     setEditing(null)
+    if (modern) restoreFactFocus()
     notify(draft.trim() ? 'Saved. Raya uses it from now on.' : 'Cleared.')
   }
   const addFiles = async files => {
@@ -81,6 +88,76 @@ export default function KnowledgeBase() {
   // Usage: each answer logs the fact it used, so the count shows real use. Only this page logs use so far.
   const usage = state.kbUsage || []
   const usedThisWeek = id => usage.filter(u => u.id === id && Date.now() - Date.parse(u.at) < WEEK).length
+  const tab = section === 'files' || section === 'sources' ? section : canSeeFacts ? 'facts' : 'files'
+
+  useEffect(() => {
+    if (!connectReq && connectionOpener.current) {
+      const opener = connectionOpener.current
+      connectionOpener.current = null
+      const frame = requestAnimationFrame(() => {
+        if (opener.isConnected) opener.focus()
+        else document.querySelector('[data-collection="knowledge"] [aria-selected="true"]')?.focus()
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [connectReq])
+
+  useEffect(() => () => cancelAnimationFrame(editorFocusFrame.current), [])
+
+  function restoreFactFocus() {
+    editorFocusFrame.current = requestAnimationFrame(() => {
+      const label = factOpener.current
+      document.querySelector(`[data-knowledge-facts] [aria-label="Edit ${label}"], [data-knowledge-facts] [aria-label="Add ${label}"]`)?.focus()
+    })
+  }
+
+  function closeEditor() {
+    setEditing(null)
+    restoreFactFocus()
+  }
+
+  useUnsavedChanges('knowledge-fact', modern && canSeeFacts && editing ? {
+    label: 'business fact',
+    scope: 'page',
+    dirty: () => draft !== (facts[editing] || ''),
+    discard: () => setEditing(null),
+    save: () => { saveFact(editing); return true },
+  } : null)
+
+  function confirmRemove(file) {
+    if (!file) return
+    const current = getState()
+    const index = current.autofill?.index || {}
+    const currentDocs = userDocs(current)
+    const at = currentDocs.findIndex(doc => doc.id === file.id)
+    if (at < 0) return
+    dispatch({ type: 'kbRemove', id: file.id })
+    setRemoving(null)
+    notify(`${file.name} removed`, { label: 'Undo', onClick: () => dispatch({
+      type: 'kbRestore', doc: currentDocs[at], offset: at, after: currentDocs[at - 1]?.id, before: currentDocs[at + 1]?.id,
+      indexed: Object.hasOwn(index, file.id), indexValue: index[file.id],
+    }) })
+  }
+
+  if (modern) {
+    const sources = [...sourceRows.map(source => ({ ...source, status: sourceState(source.on, syncOf(source.need), state.conn?.[appFor(state, source.need)]) })),
+      { label: 'Seamless', need: 'seamless', what: 'Contact data', status: { label: 'Coming soon' } }]
+    return <KnowledgeCollection
+      tab={tab} onTab={id => go('/knowledge?tab=' + id)}
+      facts={canSeeFacts ? FACTS.map(definition => ({ definition, value: facts[definition.id] || '', used: usedThisWeek(definition.id), updatedAt: state.crmFactsAt?.[definition.id] })) : null}
+      sources={sources} docs={docs} editing={editing} draft={draft} onDraft={setDraft}
+      onEdit={(id, value) => { factOpener.current = FACTS.find(fact => fact.id === id)?.label; setEditing(id); setDraft(value) }}
+      onSave={saveFact} onCancel={closeEditor} fileRef={fileRef} onUpload={addFiles}
+      removing={removing} onRemove={setRemoving} onConfirmRemove={confirmRemove}
+      question={question} onQuestion={value => { setQuestion(value); setAnswers(null) }}
+      answers={answers?.filter(answer => canSeeFacts || docs.some(doc => doc.id === answer.id)) ?? null} onSearch={() => { if (question.trim()) ask() }}
+      onConnect={(source, opener) => {
+        connectionOpener.current = opener
+        const app = source.status.reconnect ? appFor(state, source.need) : undefined
+        openConnect({ need: source.need, app, reason: source.what, mode: app ? 'reconnect' : undefined })
+      }}
+    />
+  }
 
   return (
     <>
@@ -169,4 +246,16 @@ function SourceRow({ label, what, on, sync, onConnect, soon }) {
     <span className={'kb-status ' + state[1]}>{state[0]}</span>
     {!on && !soon && <button className="btn sm" onClick={onConnect}>Connect</button>}
   </div>
+}
+
+
+function sourceState(on, sync, connection) {
+  const at = sync?.at ? Date.parse(sync.at) : 0
+  const lastSync = at ? `Synced ${rel(sync.at)}` : undefined
+  if (connection?.status === 'expired') return { label: 'Needs you', tone: 'warning', sync: lastSync, connect: true, reconnect: true }
+  if (connection?.status === 'admin') return { label: 'Waiting on admin', tone: 'warning' }
+  if (!on) return { label: 'Not connected', connect: true }
+  if (!at) return { label: 'Not synced yet', tone: 'warning' }
+  if (Date.now() - at > STALE_MS) return { label: 'Sync overdue', tone: 'warning', sync: lastSync }
+  return { label: 'Connected', tone: 'success', sync: lastSync }
 }

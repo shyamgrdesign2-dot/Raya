@@ -3,6 +3,10 @@ import Icon from '../icons'
 import { suggestions } from '../suggest'
 import { AGENT_GROUPS, BUILD_SUGGESTIONS, DEFAULT_TOOLS, ICP, NEEDS, OUTBOUND_RUN, ROLES, SEND_MODES, TEMPLATES, TOOL_CATALOG, groupOf } from '../data'
 import { useStore } from '../store'
+import { canAccessJob, visibleJobs } from '../features/agents-pilot/job-access'
+import { canAccessThreadChat } from '../features/threads/thread-access'
+import { AgentActivity } from '../features/activity/agent-activity'
+import { locationWith } from '../app/router/surfaces'
 import { SkillsSection } from './Skills'
 import { Avatar, BlastConfirm, Empty, Logo, Menu, Modal, MoreMenu, Tabs, Toggle, useDialogFocus, Segmented } from '../components/ui'
 import DataTable from '../components/DataTable'
@@ -25,6 +29,15 @@ import { roleOf } from '../admin'
 import { specV, specVersions } from '../record'
 import { ListCard, ListRow } from '../components/List'
 import { PageHead } from '../components/PageHead'
+import { Icon as RayaIcon } from '../components/icons'
+import { PageHeader } from '../components/patterns/page-frames'
+import { Button } from '../components/ui/button'
+import { SectionToolbar, SegmentMenu, SegmentedControl } from '../components/patterns/section-toolbar'
+import { SearchField } from '../components/patterns/search-field'
+import { Tabs as JobTabs, TabsContent as JobTabContent, TabsList as JobTabList, TabsTrigger as JobTab } from '../components/ui/tabs'
+import { JobRunHistory, JobRunSheet } from '../features/job-settings/job-settings'
+import { jobRunRevertPlan } from '../features/job-settings/run-model'
+import { fmtCredits, outOfCredits } from '../billing'
 
 
 // Hire: give a job to a teammate. Outbound goes to Outbound Prospector, inbound to Inbound Responder, a custom job to whoever fits it (teammates.js).
@@ -76,39 +89,42 @@ function DemoEntry() {
   )
 }
 
-export function Agents({ tab }) {
+export function Agents({ tab, embedded = false, renderTemplateSheet, skillEntry, modernActivity = false }) {
   const { state, route, go, runJob } = useStore()
   const [prompting, setPrompting] = useState(null)
   // No tab, or an unknown one, renders Team. Old #/agents/templates links go to Explore first (App.jsx).
   const alias = SECTION_OF_ROUTE[tab]
-  const t = alias ? 'marketplace' : TABS.some(x => x.id === tab) ? tab : 'team'
+  const t = tab === 'activity' && modernActivity ? 'runs' : alias ? 'marketplace' : TABS.some(x => x.id === tab) ? tab : 'team'
   const sec = alias || (MARKET.some(([k]) => k === route.query.sec) ? route.query.sec : 'jobs')
   const kind = JOB_KINDS.some(([k]) => k === route.query.kind) ? route.query.kind : 'all'
-  const agentJobs = state.agents
+  const agentJobs = embedded ? visibleJobs(state) : state.agents
   const list = kind === 'all' ? agentJobs : agentJobs.filter(a => a.kind === kind)
+  const jobFilters = useJobFilters(kind)
   return (
     <>
-      <PageHead title="Agents" hero>
+      {!embedded && <PageHead title="Agents" hero>
         <NewAgentMenu />
         {/* Team threads (Proposed): several teammates in 1 thread. The rest of the header's actions sit behind ⋯. */}
         <MoreMenu label="Agents: more actions" width={248} items={[
           { label: 'New team thread', icon: 'people', sub: 'Put a few agents on 1 goal', onClick: () => go('/team-thread/new') },
           ...(threadsOf(state).length ? [{ label: 'Threads', icon: 'reply', meta: threadsOf(state).length, onClick: () => go('/chats') }] : []),
         ]} />
-      </PageHead>
-      <Tabs tabs={TABS} value={t} onChange={id => go(id === 'team' ? '/agents' : '/agents/' + id)} className="page-tabs scroll-tabs" />
+      </PageHead>}
+      {!embedded && <Tabs tabs={TABS} value={t} onChange={id => go(id === 'team' ? '/agents' : '/agents/' + (id === 'runs' && modernActivity ? 'activity' : id))} className="page-tabs scroll-tabs" />}
       <div className="page-body">
         {t === 'team' ? <Team />
         : t === 'marketplace' ? <div className="stack16">
-          <Segmented className="jobs-kind" label="Library section" value={sec} onChange={k => go(marketPath(k))} opts={MARKET.map(([k, l]) => ({ id: k, label: l }))} />
-          {sec === 'jobs' ? <Explore />
-          : <SkillsSection />}
+          {!embedded && <Segmented className="jobs-kind" label="Library section" value={sec} onChange={k => go(marketPath(k))} opts={MARKET.map(([k, l]) => ({ id: k, label: l }))} />}
+          {sec === 'jobs' ? <Explore renderTemplateSheet={renderTemplateSheet} scoped={embedded} />
+          : <SkillsSection entry={skillEntry} />}
         </div>
-        : t === 'runs' ? <Runs />
+        : t === 'runs' ? modernActivity ? <AgentActivity /> : <Runs scoped={embedded} />
         : <div className="stack16">
-          <Segmented className="jobs-kind" label="Kind of job" value={kind} onChange={k => go(jobsPath(k))} opts={JOB_KINDS.map(([k, l]) => ({ id: k, label: l }))} />
+          {embedded ? <JobsToolbar kind={kind} filters={jobFilters} />
+            : <Segmented className="jobs-kind" label="Kind of job" value={kind} onChange={k => go(jobsPath(k))} opts={JOB_KINDS.map(([k, l]) => ({ id: k, label: l }))} />}
         {list.length ? (
-          kind === 'outbound' ? <div className="stack16"><DemoEntry /><AgentTable key={kind} list={list} /></div> : <AgentTable key={kind} list={list} />
+          kind === 'outbound' ? <div className="stack16"><DemoEntry /><AgentTable key={kind} list={list} pilot={embedded} filters={embedded ? jobFilters : undefined} /></div>
+            : <AgentTable key={kind} list={list} pilot={embedded} filters={embedded ? jobFilters : undefined} />
         ) : kind === 'all' ? (
           <Empty icon="agents" title="No jobs yet">
             <button className="btn secondary" onClick={() => go('/agents/marketplace')}>Open the library</button>
@@ -234,20 +250,38 @@ function outputOf(t, state) {
 // The detail panel's action: Add to Renewals Manager once it is on your team, else Add. Explore rows always read Add.
 const hireLabel = (state, t) => { const who = ownerOfRole(t.id); return who && isHired(state, who.id) ? `Add to ${nameOf(state, who)}` : 'Add' }
 
-function Explore() {
-  const { state, route, go, runJob, startTemplate, connectThen } = useStore()
+function Explore({ renderTemplateSheet, scoped }) {
+  const { state, route, go, navigation, runJob, startTemplate, connectThen } = useStore()
   const [q, setQ] = useState(route.query.q || '')
   useEffect(() => { if (route.query.q != null) setQ(route.query.q) }, [route.query.q])
   const job = AGENT_GROUPS.find(g => g.id === route.query.job) || null
   const open = TEMPLATES.find(x => x.id === route.query.a)
+  const openedHere = useRef(null)
+  const openAt = id => {
+    if (!renderTemplateSheet || !navigation) return go(exploreUrl(job?.id, id))
+    const changes = { a: id, q: q || null }
+    const next = locationWith(route.path, route.query, changes)
+    if (open) return navigation.replace(next)
+    openedHere.current = locationWith(route.path, route.query, { ...changes, a: null })
+    return go(next)
+  }
+  const closeDetail = (leave = false) => {
+    if (!renderTemplateSheet || !navigation) return go(exploreUrl(job?.id))
+    const base = locationWith(route.path, route.query, { a: null, q: q || null })
+    const pushed = openedHere.current === base
+    openedHere.current = null
+    if (pushed && !leave) return navigation.back(base)
+    return navigation.replace(base)
+  }
   const words = q.trim().toLowerCase()
   // A described job matches on any of its words of 4 letters or more, so 'find deals that stall' finds Dark Deals and Pipeline Risk.
   const terms = words.split(/\s+/).filter(w => w.length >= 4)
   const hit = x => !words || agentMatches(x, words) || (terms.length > 1 && terms.some(w => agentMatches(x, w)))
   const inGroup = g => TEMPLATES.filter(x => groupOf(x) === g && hit(x))
   const found = TEMPLATES.filter(x => hit(x) && (!job || groupOf(x) === job)).sort((x, y) => (ORDER.get(groupOf(x)?.id) ?? 99) - (ORDER.get(groupOf(y)?.id) ?? 99))
-  const recs = !words && !job ? recommended(state) : []
-  const sugs = !words && !job ? suggestions(state) : []
+  const jobState = scoped ? { ...state, agents: visibleJobs(state) } : state
+  const recs = !words && !job ? recommended(jobState) : []
+  const sugs = !words && !job ? suggestions(jobState) : []
   const label = job ? job.label : 'All jobs'
   const custom = () => go('/automations/new?p=' + encodeURIComponent(q.trim()))
   const act = t => t.kind === 'outbound' ? runJob('outbound') : missingNeeds(state, t.needs).length ? connectThen(t) : startTemplate(t)
@@ -256,7 +290,17 @@ function Explore() {
     <>
       {/* 1 search field (8 Nov 2026): describe or search on the left, the job scope inside it on the right. Right-aligned menu: on a
           phone the field ends the row, so a left-aligned menu would run off the screen. */}
-      <div className="explore-top">
+      {/* Inside Agents (8 Dec 2026 pass): the shared toolbar look. Describe or search on the left, the job goal on the right. */}
+      {scoped ? <div data-section-toolbar="" data-agents-library-toolbar="" role="search" aria-label="Describe a job, or search jobs">
+        <SearchField label="Describe a job, or search jobs" placeholder="Describe a job" icon="spark" value={q}
+          onChange={value => { setQ(value); if (!value && route.query.q != null) go(exploreUrl(job?.id)) }}
+          onKeyDown={e => { if (e.key === 'Enter' && words && !found.length) custom() }} />
+        <div data-section-facets="">
+          <SegmentMenu label="Job goal" value={job?.id || 'all'} onChange={id => go(exploreUrl(id === 'all' ? undefined : id))}
+            options={[{ value: 'all', label: 'All jobs', count: TEMPLATES.filter(hit).length },
+              ...AGENT_GROUPS.map(g => ({ value: g.id, label: g.label, count: inGroup(g).length }))]} />
+        </div>
+      </div> : <div className="explore-top">
         <div className="explore-search" role="search">
           <label className="explore-describe"><Icon name="spark" />
             <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && words && !found.length) custom() }} placeholder="Describe a job" aria-label="Describe a job, or search jobs" />
@@ -266,8 +310,8 @@ function Explore() {
             ...AGENT_GROUPS.map(g => ({ label: g.label, meta: inGroup(g).length, check: job === g, onClick: () => go(exploreUrl(g.id)) }))]}
             trigger={({ open: on, toggle }) => <button className="explore-scope" onClick={toggle} aria-haspopup="menu" aria-expanded={on} aria-label={'Job: ' + label}>{label}<Icon name="chev" /></button>} />
         </div>
-      </div>
-      {!words && !job && <Roster />}
+      </div>}
+      {!words && !job && <Roster state={jobState} />}
       {sugs.length > 0 && <section className="explore-group" aria-labelledby="explore-suggestion">
         <h2 id="explore-suggestion" className="explore-heading">From how you work</h2>
         <div className="explore-suggestions">{sugs.map(x => (
@@ -277,7 +321,7 @@ function Explore() {
       </section>}
       {recs.length > 0 && <section className="explore-group" aria-labelledby="explore-rec">
         <h2 id="explore-rec" className="explore-heading">Recommended for you</h2>
-        <div className="explore-recs">{recs.map(({ t, pillar }) => <RecCard key={t.id} t={t} pillar={pillar} current={open?.id === t.id} onOpen={() => go(exploreUrl(job?.id, t.id))} />)}</div>
+        <div className="explore-recs">{recs.map(({ t, pillar }) => <RecCard key={t.id} t={t} pillar={pillar} current={open?.id === t.id} onOpen={() => openAt(t.id)} />)}</div>
       </section>}
       {words && <p className="explore-heading" role="status">{found.length} {found.length === 1 ? 'job matches' : 'jobs match'}</p>}
       {/* Trimmed 10 Nov 2026 (screen audit: 208 controls here, the median screen has 14). With no search and no goal picked, the page
@@ -294,14 +338,14 @@ function Explore() {
             const who = ownerOfRole(t.id), whoName = who ? nameOf(state, who) : ''
             return (
               <div key={t.id} className="explore-row" role="listitem">
-                <button className={'explore-open' + (open?.id === t.id ? ' on' : '')} aria-current={open?.id === t.id ? 'true' : undefined} onClick={() => go(exploreUrl(job?.id, t.id))} title={t.desc} aria-label={`${t.title}: ${t.desc} Details.`}>
-                  {who ? <Face teammate={who} size={32} dot={false} words={isHired(state, who.id) ? `${whoName}, on your team` : `${whoName}, not on your team yet`} /> : <span className="home-setup-icon"><Icon name="spark" /></span>}
+                <button className={'explore-open' + (open?.id === t.id ? ' on' : '')} aria-current={open?.id === t.id ? 'true' : undefined} onClick={() => openAt(t.id)} title={t.desc} aria-label={`${t.title}: ${t.desc} Details.`}>
+                  {who ? <Face teammate={who} size={32} dot={false} words={isHired(jobState, who.id) ? `${whoName}, on your team` : `${whoName}, not on your team yet`} /> : <span className="home-setup-icon"><Icon name="spark" /></span>}
                   <span className="min-width-0 explore-text"><b className="truncate">{t.title}</b></span>
                 </button>
                 <button className="icon-button explore-action explore-add" onClick={() => act(t)} aria-label={`Add ${t.title}`} title="Add"><Icon name="plus" /></button>
                 <MoreMenu size="sm" label={`${t.title}: more actions`} width={210} items={[
                   ...(sampleOk(t) ? [{ label: 'Try on sample data', icon: 'play', onClick: () => runJob('template', { templateId: t.id }) }] : []),
-                  { label: 'Details', icon: 'info', onClick: () => go(exploreUrl(job?.id, t.id)) },
+                  { label: 'Details', icon: 'info', onClick: () => openAt(t.id) },
                 ]} />
               </div>
             )
@@ -313,7 +357,7 @@ function Explore() {
         <span className="grow min-width-0">{found.length ? 'Not quite it?' : `No match for “${q.trim()}”`}</span>
         <button className={'btn sm ' + (found.length ? '' : 'secondary')} onClick={custom}>Build a custom job</button>
       </div>}
-      {open && <TemplateModal t={open} onClose={() => go(exploreUrl(job?.id))} />}
+      {open && <TemplateModal t={open} jobState={jobState} onClose={closeDetail} renderTemplateSheet={renderTemplateSheet} />}
     </>
   )
 }
@@ -322,14 +366,14 @@ function Explore() {
    the teammate's face, the job, when, the result's headline and the credits it used. Credits come from the credit ledger (billing.js):
    a run with a 'run' entry for its job within a few seconds used RUN_COST; seeded and sample runs from before credits used none.
    Filter by teammate. A row opens the run in the teammate's chat (?run=<id> scrolls to it). */
-function Runs() {
+function Runs({ scoped }) {
   const { state, route, go } = useStore()
   const who = route.query.who || ''
   const ledger = (state.billing?.ledger || []).filter(e => e.reason === 'run')
   const credits = (a, r) => ledger.some(e => e.agentId === a.id && Math.abs(Date.parse(e.createdAt) - Date.parse(r.at)) < 5000) ? RUN_COST : 0
   // Hand-offs in team threads (Proposed) are runs too: who handed to whom, what, and the credits the teammate who started used.
-  const hofs = allHandoffs(state).map(({ h, t }) => ({ h, th: t, tid: h.to, by: h.from, r: { at: h.createdAt } }))
-  const all = [...state.agents.flatMap(a => agentRunLog(state, a.id).map(r => ({ r, a, tid: teammateIdFor(a) }))), ...hofs].sort((x, y) => Date.parse(y.r.at) - Date.parse(x.r.at))
+  const hofs = allHandoffs(state).filter(({ t }) => !scoped || canAccessThreadChat(t, state.user?.Id)).map(({ h, t }) => ({ h, th: t, tid: h.to, by: h.from, r: { at: h.createdAt } }))
+  const all = [...(scoped ? visibleJobs(state) : state.agents).flatMap(a => agentRunLog(state, a.id).map(r => ({ r, a, tid: teammateIdFor(a) }))), ...hofs].sort((x, y) => Date.parse(y.r.at) - Date.parse(x.r.at))
   const mates = [...new Set(all.flatMap(x => [x.tid, x.by]).filter(id => TEAMMATE[id]))].map(id => withAlias(state, TEAMMATE[id]))
   const rows = who ? all.filter(x => x.tid === who || x.by === who) : all
   const pick = id => go('/agents/runs' + (id ? '?who=' + id : ''))
@@ -381,8 +425,8 @@ function NeedLogos({ t }) {
 // A recommended card: the outcome line, who does it, and what it needs.
 /* Lead teammates and specialists (Proposed, 18 Oct 2026). Leads: Chief of Staff routes asks, Forecast Analyst turns the admin's write rules into the rules
    every teammate follows (Settings > Write rules). Specialists: the other 10. A card opens that teammate's chat. */
-function Roster() {
-  const { state, go } = useStore()
+function Roster({ state }) {
+  const { go } = useStore()
   const card = t0 => { const t = withAlias(state, t0), on = isHired(state, t.id); return { t, on } }
   return (
     <section className="explore-group roster" aria-labelledby="xp-leads">
@@ -443,7 +487,7 @@ function NeedRow({ need, reason }) {
 /* A job's detail as a side panel (Proposed, 15 Oct 2026): what it does in 4 steps, what it needs with Connect in place, when it runs,
    what it hands back, and 'Nothing sends or writes without your approval'. 1 blue primary: Hire Renewals Manager, Add to Renewals Manager, or Connect and hire when an
    app is missing. Try on sample data is the secondary. Outbound: Run it in chat (the 1-approval run), the 25s demo, Set up step by step. */
-function TemplateModal({ t, onClose }) {
+function TemplateModal({ t, jobState, onClose, renderTemplateSheet }) {
   const { state, go, connectReq, startTemplate, connectThen, runJob } = useStore()
   const missing = missingNeeds(state, t.needs), ready = !missing.length
   const sampleOk = templateOutput(t.id, state, { sample: true }).lines.length > 0
@@ -451,26 +495,20 @@ function TemplateModal({ t, onClose }) {
   const panel = useRef()
   // Escape and the backdrop close the ConnectSheet on top first, not this panel.
   const close = () => { if (!connectReq) onClose() }
-  useDialogFocus(panel, !connectReq)
-  useEffect(() => { if (!panel.current?.contains(document.activeElement)) panel.current?.focus(); const k = e => e.key === 'Escape' && close(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [connectReq])
-  const outbound = () => { onClose(); go('/agents/new/outbound?p=' + encodeURIComponent(OUTBOUND_RUN.prompt)) }
-  const trySample = () => { onClose(); runJob('template', { templateId: t.id }) }
-  const runChat = () => { onClose(); runJob('outbound') }
-  const who = withAlias(state, ownerOfRole(t.id)), hired = who && isHired(state, who.id)
-  const give = hireLabel(state, t)
+  useDialogFocus(panel, !renderTemplateSheet && !connectReq)
+  useEffect(() => { if (renderTemplateSheet) return; if (!panel.current?.contains(document.activeElement)) panel.current?.focus(); const k = e => e.key === 'Escape' && close(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [connectReq, renderTemplateSheet])
+  const outbound = () => { onClose(true); go('/agents/new/outbound?p=' + encodeURIComponent(OUTBOUND_RUN.prompt)) }
+  const trySample = () => { onClose(true); runJob('template', { templateId: t.id }) }
+  const runChat = () => { onClose(true); runJob('outbound') }
+  const who = withAlias(state, ownerOfRole(t.id)), hired = who && isHired(jobState, who.id)
+  const give = hireLabel(jobState, t)
   const foot = t.kind === 'outbound' ? <><button className="btn" onClick={outbound}>Set up step by step</button><DemoButton from="explore" /><button className="btn primary" onClick={runChat}>Run it in chat</button></>
     : <>{sampleOk && <button className="btn secondary" onClick={trySample}>Try on sample data</button>}
-        {ready ? <button className="btn primary" onClick={() => { onClose(); startTemplate(t) }}><Icon name="play" />{give}</button>
+        {ready ? <button className="btn primary" onClick={() => { onClose(true); startTemplate(t) }}><Icon name="play" />{give}</button>
           : <button className="btn primary" onClick={() => connectThen(t)}>Connect and {give[0].toLowerCase() + give.slice(1)}</button>}</>
-  return (
-    <div className="explore-scrim" onMouseDown={e => e.target === e.currentTarget && close()}>
-      <aside className="explore-panel" role="dialog" aria-modal="true" aria-label={t.title} tabIndex={-1} ref={panel}>
-        <div className="explore-panel-head">
-          {who && <Face teammate={who} size={48} dot={false} words={hired ? `${who.name}, on your team` : `${who.name}, not hired yet`} />}
-          <div className="grow min-width-0"><h3>{t.title}</h3><small className="muted">{who ? `${who.name}, ${who.role}` : groupOf(t)?.label}</small></div>
-          <button className="icon-button" aria-label="Close" onClick={close}><Icon name="x" /></button>
-        </div>
-        <div className="explore-panel-body">
+  const lead = who && <Face teammate={who} size={48} dot={false} words={hired ? `${who.name}, on your team` : `${who.name}, not hired yet`} />
+  const subtitle = who ? `${who.name}, ${who.role}` : groupOf(t)?.label
+  const body = <div className="explore-panel-body">
           <p className="muted">{t.desc}</p>
           <ol className="explore-steps mt16">{t.does.slice(0, 4).map((d, i) => <li key={d}><span>{i + 1}</span>{d}</li>)}</ol>
           <div className="need-list mt16">{t.needs.length ? t.needs.map(n => <NeedRow key={n} need={n} reason={reason(n)} />) : <p className="muted need-row">Starts right away.</p>}</div>
@@ -479,6 +517,16 @@ function TemplateModal({ t, onClose }) {
           <p className="row gap8 mt8" title="What you get"><Icon name="inbox" className="muted" />{t.kind === 'outbound' ? 'Emails to new leads, sent as 1 batch' : outputOf(t, state).replace(/ for your approval$/, '')}</p>
           <p className="explore-trust row gap8"><Icon name="lock" />Nothing sends or writes without your approval.</p>
         </div>
+  if (renderTemplateSheet) return renderTemplateSheet({ title: t.title, subtitle, lead, body, footer: foot, onClose: close, blocked: Boolean(connectReq) })
+  return (
+    <div className="explore-scrim" onMouseDown={e => e.target === e.currentTarget && close()}>
+      <aside className="explore-panel" role="dialog" aria-modal="true" aria-label={t.title} tabIndex={-1} ref={panel}>
+        <div className="explore-panel-head">
+          {lead}
+          <div className="grow min-width-0"><h3>{t.title}</h3><small className="muted">{subtitle}</small></div>
+          <button className="icon-button" aria-label="Close" onClick={close}><Icon name="x" /></button>
+        </div>
+        {body}
         <div className="explore-panel-foot">{foot}</div>
       </aside>
     </div>
@@ -502,10 +550,14 @@ const cnt = (a, k) => a.counts?.[k] || 0
 const runsOf = a => a.counts?.runs ?? a.counts?.sent ?? 0
 // The owner by User id: Ben for private agents, Taylor Reed for shared ones (seed).
 const ownerOf = a => userName(a.ownerId)
-const AGENT_COLS = state => [
+const AGENT_COLS = (state, pilot) => [
   { k: 'kind', label: 'Type', icon: 'spark', w: 110, sort: a => a.kind, cell: a => a.kind === 'custom' ? 'Library' : a.kind[0].toUpperCase() + a.kind.slice(1) },
   { k: 'trigger', label: 'Trigger', icon: 'clock', w: 200, sort: a => a.auto ? a.trigger : a.schedule || '', cell: a => a.auto ? <span className="truncate muted">{a.trigger}</span> : <span className="truncate muted">{a.kind === 'custom' ? a.schedule : `${cnt(a, 'meetings')} ${cnt(a, 'meetings') === 1 ? 'meeting' : 'meetings'} booked`}</span> },
-  { k: 'status', label: 'State', icon: 'toggleIc', w: 110, sort: a => a.auto ? a.st : jobStatus(state, a).words, csv: a => a.auto ? a.st : jobStatus(state, a).short, cell: a => { if (a.auto) return <StateDot state={a.state} words={a.st} />; const st = jobStatus(state, a); return <StateDot state={st.state} words={st.short} /> } },
+  { k: 'status', label: 'State', icon: 'toggleIc', w: pilot ? 166 : 110, sort: a => a.auto ? a.st : jobStatus(state, a).words, csv: a => a.auto ? a.st : jobStatus(state, a).short, cell: a => {
+    const st = a.auto ? { state: a.state, short: a.st } : jobStatus(state, a)
+    const dot = <StateDot state={st.state} words={st.short} />
+    return pilot ? <span className="row gap6 nowrap" title={a.auto ? a.st : st.words}><span aria-hidden="true">{dot}</span>{st.short}</span> : dot
+  } },
   { k: 'owner', label: 'Owner', icon: 'user', w: 150, sort: ownerOf, cell: a => <span className="row gap6"><Avatar name={ownerOf(a)} />{ownerOf(a)}</span> },
   { k: 'runs', label: 'Runs', icon: 'history', w: 90, num: true, sort: runsOf, cell: runsOf, foot: rs => 'Sum ' + rs.reduce((t, a) => t + runsOf(a), 0) },
   { k: 'meetings', label: 'Meetings', icon: 'meet', w: 100, num: true, sort: a => cnt(a, 'meetings'), cell: a => cnt(a, 'meetings'), foot: rs => 'Sum ' + rs.reduce((t, a) => t + cnt(a, 'meetings'), 0) },
@@ -513,14 +565,39 @@ const AGENT_COLS = state => [
 ]
 
 const STATUS = [['needs', 'Needs me'], ['running', 'Running'], ['paused', 'Paused'], ['drafts', 'Drafts'], ['all', 'All']]
-/* Jobs table from the reference Agents > Custom screenshot: search, Filter, Sort, My jobs / Shared / Active, checkboxes, On Home, State. */
-function AgentTable({ list }) {
-  const { state, go, dispatch, notify, setInviteOpen, track } = useStore()
+// The Jobs filters: search, My jobs or Shared, and status. They reset when the kind changes, as the keyed table did.
+// Status filter (design step 2, 24 Oct 2026). Needs me: approval, a missing connection, credits, or an automation draft. A member
+// starts on Needs me; managers and admins on All. Drafts: automation drafts, and a custom job that is not live and has never run.
+function useJobFilters(resetKey) {
+  const { state } = useStore()
+  const initial = roleOf(state) === 'member' ? 'needs' : 'all'
   const [q, setQ] = useState('')
   const [scope, setScope] = useState('me')
-  // Status filter (design step 2, 24 Oct 2026). Needs me: approval, a missing connection, credits, or an automation draft. A member
-  // starts on Needs me; managers and admins on All. Drafts: automation drafts, and a custom job that is not live and has never run.
-  const [status, setStatus] = useState(roleOf(state) === 'member' ? 'needs' : 'all')
+  const [status, setStatus] = useState(initial)
+  const [key, setKey] = useState(resetKey)
+  if (key !== resetKey) { setKey(resetKey); setQ(''); setScope('me'); setStatus(initial) }
+  return { q, setQ, scope, setScope, status, setStatus }
+}
+
+/* Jobs toolbar inside Agents (Dec 2026 pass, the Inbox frame): search on the left; kind, My jobs or Shared, and status on the right.
+   1 line, no row count (the tab already shows it). Kind keeps its own URL (?kind=). */
+function JobsToolbar({ kind, filters }) {
+  const { go } = useStore()
+  return <SectionToolbar search={{ label: 'Search jobs', value: filters.q, onChange: filters.setQ }}
+    segments={{ label: 'Status', value: filters.status, onChange: filters.setStatus,
+      options: STATUS.map(([k, l]) => ({ value: k, label: k === 'all' ? 'All statuses' : l })) }}>
+    <SegmentMenu label="Kind of job" value={kind} onChange={k => go(jobsPath(k))}
+      options={JOB_KINDS.map(([k, l]) => ({ value: k, label: k === 'all' ? 'All kinds' : l, icon: k === 'outbound' ? 'send' : k === 'inbound' ? 'mail' : undefined }))} />
+    <SegmentedControl label="Whose jobs" value={filters.scope} onChange={filters.setScope}
+      options={[{ value: 'me', label: 'My jobs' }, { value: 'shared', label: 'Shared' }]} />
+  </SectionToolbar>
+}
+
+/* Jobs table from the reference Agents > Custom screenshot: search, Filter, Sort, My jobs / Shared / Active, checkboxes, On Home, State. */
+function AgentTable({ list, pilot, filters }) {
+  const { state, go, dispatch, notify, setInviteOpen, track } = useStore()
+  const own = useJobFilters('')
+  const { q, setQ, scope, setScope, status, setStatus } = filters || own
   const stOf = a => a.auto ? (a.st === 'Needs you' ? 'needs' : a.st === 'Paused' ? 'paused' : 'running') : jobStatus(state, a).state === 'waiting' ? 'needs' : a.status !== 'running' ? 'paused' : 'running'
   const isDraft = a => a.auto ? !!a.draft : a.kind === 'custom' && a.status !== 'running' && !runsOf(a)
   const statusOk = a => status === 'all' || (status === 'drafts' ? isDraft(a) : stOf(a) === status)
@@ -530,13 +607,13 @@ function AgentTable({ list }) {
   rows = [...rows].sort((x, y) => (y.createdAt || '').localeCompare(x.createdAt || ''))
   return (
     <div className="stack16">
-      <div className="row gap8 wrap">
+      {!filters && <div className="row gap8 wrap">
         <div className="search row gap6"><Icon name="search" /><input placeholder="Search..." value={q} onChange={e => setQ(e.target.value)} aria-label="Search jobs" /></div>
         <button className={'fchip' + (scope === 'me' ? ' on' : '')} onClick={() => setScope('me')}>My jobs</button>
         <button className={'fchip' + (scope === 'shared' ? ' on' : '')} onClick={() => setScope('shared')}>Shared</button>
         <Segmented className="jobs-kind" label="Status" value={status} onChange={setStatus} opts={STATUS.map(([k, l]) => ({ id: k, label: l }))} />
         <span className="grow" />
-      </div>
+      </div>}
       {/* Shared jobs work for the whole team: the natural place to bring the team in (growth loop, Proposed). */}
       {scope === 'shared' && <p className="muted small row gap8 wrap">Shared agents work for your whole team.<button className="link-button" onClick={() => { track('invite_prompt_clicked', { from: 'shared_jobs' }); setInviteOpen(true) }}>Invite a teammate</button></p>}
       {askDel && <BlastConfirm title={`Delete ${n(askDel.rs.length, 'job')}?`} label={`Delete ${n(askDel.rs.length, 'job')}`} danger onClose={() => setAskDel(null)}
@@ -544,18 +621,21 @@ function AgentTable({ list }) {
         lines={[{ text: `Deletes ${n(askDel.rs.length, 'job')}`, sub: askDel.rs.slice(0, 3).map(jobName).join(' · ') + (askDel.rs.length > 3 ? ` and ${askDel.rs.length - 3} more` : '') },
           askDel.rs.some(a => a.status === 'running') && { text: `${askDel.rs.filter(a => a.status === 'running').length} running now stop at once`, tone: 'warn' },
           { text: 'Their schedules stop. Drafts already in Review stay there.', tone: 'skip' }, { text: 'This cannot be undone.', tone: 'warn' }]} />}
-      <DataTable id="agents" rows={rows} first={AGENT_FIRST} columns={AGENT_COLS(state)} defaultCols={['kind', 'trigger', 'status', 'owner', 'created']}
-        onRow={a => go(a.auto ? '/automations/' + a.id : jobPath(a))} picked={sel} onPicked={setSel} exportName="jobs" empty="No jobs match."
+      <DataTable id="agents" rows={rows} first={AGENT_FIRST} columns={AGENT_COLS(state, pilot)} defaultCols={pilot ? ['status', 'trigger', 'owner', 'runs', 'created'] : ['kind', 'trigger', 'status', 'owner', 'created']}
+        onRow={a => go(a.auto ? '/automations/' + a.id : jobPath(a))} picked={sel} onPicked={setSel} exportName="jobs" empty="No jobs match." noCount={pilot} actionsWidth={pilot ? 112 : undefined}
         bulk={(rs, done) => <>
           <button className="btn sm" onClick={() => { const jobs = rs.filter(a => !a.auto); jobs.forEach(a => dispatch({ type: 'agentUpdate', id: a.id, patch: { status: 'paused' } })); notify('Paused ' + jobs.length); done() }}><Icon name="pause" />Pause</button>
           <button className="btn sm" onClick={() => { const jobs = rs.filter(a => !a.auto); jobs.forEach(a => dispatch({ type: 'agentUpdate', id: a.id, patch: { status: 'running' } })); notify('Resumed ' + jobs.length); done() }}><Icon name="play" />Resume</button>
           <button className="btn sm" onClick={() => setAskDel({ rs: rs.filter(a => !a.auto), done })}><Icon name="trash" />Delete</button>
         </>}
-        actions={a => a.auto ? null : <Menu align="right" width={190} items={[
+        actions={a => { const menu = a.auto ? null : <Menu align="right" width={190} items={[
           { label: a.status === 'running' ? 'Pause' : 'Resume', icon: a.status === 'running' ? 'pause' : 'play', onClick: () => dispatch({ type: 'agentUpdate', id: a.id, patch: { status: a.status === 'running' ? 'paused' : 'running' } }) },
           { label: a.onHome ? 'Hide from Home' : 'Show on Home', icon: 'home', onClick: () => dispatch({ type: 'agentUpdate', id: a.id, patch: { onHome: !a.onHome } }) },
           { label: 'Delete', icon: 'trash', danger: true, onClick: () => setAskDel({ rs: [a], done: () => {} }) },
-        ]} trigger={({ toggle }) => <button className="icon-button sm" aria-label={jobName(a) + ' options'} onClick={toggle}><Icon name="dots" /></button>} />} />
+        ]} trigger={({ toggle }) => <button className="icon-button sm" aria-label={jobName(a) + ' options'} onClick={toggle}><Icon name="dots" /></button>} />
+          // In Agents the row's Open is a tonal button up front (the record-table rule); the rest stays in ⋯.
+          return pilot ? <span data-agents-row-actions=""><Button type="button" size="sm" variant="tonal" theme="neutral" aria-label={`Open ${a.auto ? a.name : jobName(a)}`}
+            onClick={() => go(a.auto ? '/automations/' + a.id : jobPath(a))}>Open</Button>{menu}</span> : menu }} />
     </div>
   )
 }
@@ -649,12 +729,21 @@ export function ThisRun({ run }) {
 // 'Today, 14:05:32': run history rows carry seconds, so 2 runs in 1 minute read apart.
 const stamp = iso => fmtWhen(iso) + ':' + String(new Date(iso).getSeconds()).padStart(2, '0')
 
-export function AgentDetail({ id }) {
-  const { state, route, dispatch, go, notify, agentPending, runAgent, openConnect } = useStore()
-  const a = state.agents.find(x => x.id === id)
+export function AgentDetail({ id, modern = false }) {
+  const { state, getState, route, dispatch, go, navigation, notify, agentPending, runAgent, openConnect } = useStore()
+  const runTrigger = useRef(null)
+  const runHeading = useRef(null)
+  const a = state.agents.find(x => x.id === id && (!modern || canAccessJob(x, state.user?.Id)))
   // ?tab=configure opens the builder (a new custom job lands there after Save).
   // ?tab=configure (old links) and ?tab=steps open the builder; ?tab=runs the runs.
-  const [tab, setTab] = useState(['configure', 'steps'].includes(route.query.tab) && a?.kind !== 'custom' ? 'steps' : route.query.tab === 'runs' ? 'runs' : 'overview')
+  const requested = ['configure', 'steps'].includes(route.query.tab) && a?.kind !== 'custom' ? 'steps'
+    : route.query.tab === 'runs' || (modern && route.query.tab === 'settings') ? route.query.tab : 'overview'
+  const [localTab, setLocalTab] = useState(requested)
+  const tab = modern ? requested : localTab
+  const setTab = next => modern ? go(locationWith(route.path, route.query, { tab: next === 'overview' ? null : next, run: null })) : setLocalTab(next)
+  if (!a && modern) return <section data-raya-job=""><PageHeader title="Job not available" icon="agent" />
+    <Button asChild variant="outline"><a href="#/agents/jobs"><RayaIcon name="left" size="sm" />Back to jobs</a></Button>
+  </section>
   if (!a) return <><PageHead back="/agents" title="Job not found" /><Empty title="This job was removed" /></>
   const who = teammateFor(a), st = jobStatus(state, a, agentPending)
   const isCustom = a.kind === 'custom'
@@ -672,16 +761,39 @@ export function AgentDetail({ id }) {
   const blockedWhy = need ? `Connect ${NEEDS[need].label} first` : null
   // Running or paused is not the send mode. Autopilot is earned per agent (Review), so the Monitor tab names both.
   const mode = SEND_MODES.find(m => m.id === a.sendMode)
-  const runNow = <button className="btn primary" disabled={pending || !!need} title={blockedWhy || undefined} onClick={() => runAgent(a.id)}>{pending ? <><span className="pulse" />Running</> : <><Icon name="play" />Run now</>}</button>
-  return (
-    <>
-      {/* agent-chat-top: on a phone the name and 'Settings' stack, as in the chat's top bar, and its buttons are 40px. */}
-      <PageHead className="agent-chat-top" back={jobPath(a)} title={<span className="row gap8 min-width-0"><Face teammate={who} size={32} state={st.state} words={`${jobName(a)}, ${st.words}`} /><span className="agent-chat-title"><span className="truncate">{jobName(a)}</span><span className="muted nowrap">{who.name} · Settings</span></span></span>}>
-        <button className="btn" onClick={() => { dispatch({ type: 'agentUpdate', id: a.id, patch: { status: running ? 'paused' : 'running' } }); notify(running ? `${jobName(a)} paused` : `${jobName(a)} resumed`) }}><Icon name={running ? 'pause' : 'toggleIc'} />{running ? 'Pause' : 'Resume'}</button>
-      </PageHead>
-      <Tabs tabs={tabs.map(t => ({ id: t, label: t[0].toUpperCase() + t.slice(1) }))} value={tab} onChange={setTab} className="page-tabs" />
-      <div className="page-body">
-        {need && <div className="draft-bar row gap8 wrap mb16"><Icon name="info" /><span className="grow">{who.name} needs {needWord(need)} for {jobName(a)}.</span>
+  const noCredits = outOfCredits(state)
+  const runNow = modern ? null : <button className="btn primary" disabled={pending || !!need} title={blockedWhy || undefined} onClick={() => runAgent(a.id)}>{pending ? <><span className="pulse" />Running</> : <><Icon name="play" />Run now</>}</button>
+  const toggle = () => {
+    dispatch({ type: 'agentUpdate', id: a.id, patch: { status: running ? 'paused' : 'running' } })
+    notify(running ? `${jobName(a)} paused` : `${jobName(a)} resumed`)
+  }
+  const run = modern && tab === 'runs' ? log.find(item => item.id === route.query.run) : null
+  const runRecord = run && state.runs.find(item => item.id === run.id)
+  const openRun = (runId, trigger) => {
+    runTrigger.current = trigger
+    go(locationWith(route.path, route.query, { tab: 'runs', run: runId }))
+  }
+  const closeRun = () => {
+    const href = locationWith(route.path, route.query, { run: null })
+    if (runTrigger.current?.isConnected) navigation.back(href)
+    else navigation.replace(href)
+  }
+  const revertRun = () => {
+    if (!jobRunRevertPlan(getState(), a.id, run.id).length) throw new Error('The pending drafts changed')
+    dispatch({ type: 'jobRunRevert', jobId: a.id, id: run.id })
+    notify('Run reverted. Pending drafts removed.')
+  }
+  const body = <>
+      {modern && need && <div data-job-connection="">
+        <span>{who.name} needs {needWord(need)} for this job.</span>
+        <Button variant="outline" type="button" onClick={() => openConnect({ need, reason: `${who.name} needs your ${needWord(need)} for ${jobName(a)}.` })}>Connect {NEEDS[need].label}</Button>
+      </div>}
+      {modern && isCustom && noCredits && <div data-job-connection="">
+        <span>This job needs {fmtCredits(RUN_COST)} credits to run.</span>
+        <Button variant="outline" asChild><a href="#/settings/billing">View credits</a></Button>
+      </div>}
+      <div className={modern ? undefined : 'page-body'} data-job-body={modern ? '' : undefined}>
+        {!modern && need && <div className="draft-bar row gap8 wrap mb16"><Icon name="info" /><span className="grow">{who.name} needs {needWord(need)} for {jobName(a)}.</span>
           <button className="btn" onClick={() => openConnect({ need, reason: `${who.name} needs your ${needWord(need)} for ${jobName(a)}.` })}>Connect {NEEDS[need].label}</button></div>}
         {tab === 'overview' && (isCustom ? (
           <div className="stack16">
@@ -709,7 +821,8 @@ export function AgentDetail({ id }) {
         ))}
         {tab === 'steps' && !isCustom && <div className="seq-wrap"><StepList steps={sequenceOf(state, a)?.steps || []} clean={a.clean || 0} sample={state.drafts.find(d => d.agentId === a.id)}
           onChange={steps => dispatch({ type: 'agentSteps', id: a.id, steps })} /></div>}
-        {tab === 'runs' && (isCustom ? <div className="stack16">
+        {tab === 'runs' && modern && <JobRunHistory runs={log} earlier={Math.max(0, earlier)} active={run?.id} onOpen={openRun} fallbackRef={runHeading} />}
+        {tab === 'runs' && (!modern || !isCustom) && (isCustom ? <div className="stack16">
           <div className="card"><h4 className="sub">Run history</h4>
               {log.map((r, i) => <div key={r.id || r.at + i} className="tr"><Icon name="checkCircle" className="ok" /><span className="grow min-width-0 truncate">{r.output?.headline}</span><span className="muted small nowrap">{stamp(r.at)}</span></div>)}
               {earlier > 0 && <div className="tr"><Icon name="history" className="muted" /><span className="grow muted">{earlier} earlier {earlier === 1 ? 'run' : 'runs'}</span></div>}
@@ -736,6 +849,34 @@ export function AgentDetail({ id }) {
             <SpecVersions a={a} />
         </div>)}
       </div>
-    </>
-  )
+  </>
+  if (!modern) return <>
+    <PageHead className="agent-chat-top" back={jobPath(a)} title={<span className="row gap8 min-width-0">
+      <Face teammate={who} size={32} state={st.state} words={`${jobName(a)}, ${st.words}`} />
+      <span className="agent-chat-title"><span className="truncate">{jobName(a)}</span><span className="muted nowrap">{who.name} · Settings</span></span>
+    </span>}>
+      <button className="btn" onClick={toggle}><Icon name={running ? 'pause' : 'toggleIc'} />{running ? 'Pause' : 'Resume'}</button>
+    </PageHead>
+    <Tabs tabs={tabs.map(t => ({ id: t, label: t[0].toUpperCase() + t.slice(1) }))} value={tab} onChange={setTab} className="page-tabs" />
+    {body}
+  </>
+
+  const tone = { waiting: 'warning', working: 'ai', active: 'success', done: 'success' }[st.state] || 'neutral'
+  const primary = isCustom ? {
+    id: 'run', label: pending ? 'Running' : 'Run now', icon: 'play', variant: 'solid', disabled: pending || Boolean(need) || noCredits,
+    onSelect: () => runAgent(a.id),
+  } : undefined
+  return <section data-raya-job="">
+    <Button variant="ghost" size="sm" data-job-back="" asChild><a href={`#${jobPath(a)}`}><RayaIcon name="left" size="sm" />Back to agent</a></Button>
+    <PageHeader title={jobName(a)} icon="agent" meta={who.name} status={{ label: st.short, tone }}
+      primary={primary} actions={[{ id: 'toggle', label: running ? 'Pause' : 'Resume', icon: running ? 'pause' : 'play', onSelect: toggle }]} />
+    <JobTabs value={tab} onValueChange={setTab}>
+      <JobTabList variant="line" data-workspace-tabs="" data-job-tabs="" aria-label="Job settings">
+        {tabs.map(t => <JobTab key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</JobTab>)}
+      </JobTabList>
+      <JobTabContent value={tab} key={tab}>{body}</JobTabContent>
+    </JobTabs>
+    {run && <JobRunSheet key={run.id} run={run} record={runRecord} state={state} job={a}
+      onClose={closeRun} onRevert={revertRun} returnFocus={runTrigger} fallbackRef={runHeading} />}
+  </section>
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "theme": "light",
+    "route": "/home",
+    "violations": []
+  },
+  {
+    "theme": "light",
+    "route": "/inbox",
+    "violations": []
+  },
+  {
+    "theme": "light",
+    "route": "/inbox?tab=updates",
+    "violations": []
+  },
+  {
+    "theme": "light",
+    "route": "/inbox?tab=decided",
+    "violations": []
+  },
+  {
+    "theme": "dark",
+    "route": "/home",
+    "violations": []
+  },
+  {
+    "theme": "dark",
+    "route": "/inbox",
+    "violations": []
+  },
+  {
+    "theme": "dark",
+    "route": "/inbox?tab=updates",
+    "violations": []
+  },
+  {
+    "theme": "dark",
+    "route": "/inbox?tab=decided",
+    "violations": []
+  }
+]

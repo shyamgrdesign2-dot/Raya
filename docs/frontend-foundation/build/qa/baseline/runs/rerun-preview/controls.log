@@ -1,0 +1,9 @@
+covered {"tables":23,"headers":99,"searches":46,"selects":237,"chips":16,"mores":169}
+PASS sortable headers sort both ways (99)
+PASS select all selects every row, clear empties
+PASS fields menu hides and shows a column
+PASS search narrows and clearing restores (46)
+PASS dropdowns open in view and show the pick (237)
+PASS filter chips mark the pick (16)
+PASS more menus open and close (169)
+controls: 7/7 passed, console errors 0

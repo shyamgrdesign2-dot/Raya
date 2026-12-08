@@ -1,0 +1,34 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "initialTop": 799,
+    "total": "$998,400,000",
+    "right": 949,
+    "left": 848.1875,
+    "viewportEdge": 1363,
+    "nameEdge": 541,
+    "operationLeft": 815.359375,
+    "addVisible": true,
+    "scrollTop": 3800,
+    "rendered": 30,
+    "average": "$6,400,000",
+    "footerNewAction": true
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "initialTop": 764.390625,
+    "total": "$998,400,000",
+    "right": 308,
+    "left": 207.1875,
+    "viewportEdge": 321,
+    "nameEdge": 191,
+    "operationLeft": 279.171875,
+    "addVisible": true,
+    "scrollTop": 3800,
+    "rendered": 28,
+    "average": "$6,400,000",
+    "footerNewAction": true
+  }
+]

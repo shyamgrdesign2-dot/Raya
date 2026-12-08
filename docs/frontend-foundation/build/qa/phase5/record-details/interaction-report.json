@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Company heading, related person peek, Escape focus and full-page history",
+    "pass": true
+  },
+  {
+    "name": "Person company key strip opens related peek and restores focus",
+    "pass": true
+  },
+  {
+    "name": "Email source deep link, sheet, keyboard close and opener focus",
+    "pass": true
+  },
+  {
+    "name": "Calendar link uses the right full brief",
+    "pass": true
+  },
+  {
+    "name": "Notes prompt on leaving, keep editing then save and leave",
+    "pass": true
+  },
+  {
+    "name": "Title update, field history and Cancel input keep existing value",
+    "pass": true
+  },
+  {
+    "name": "Lead conversion guards a dirty Escape, carries amount and supports Undo",
+    "pass": true
+  },
+  {
+    "name": "Draft saved once with both company and selected recipient audit entries",
+    "pass": true
+  },
+  {
+    "name": "Mobile later tabs are visible when active and detail rail opens",
+    "pass": true
+  },
+  {
+    "name": "Keyboard focus reveals later record tabs without scrolling the page vertically",
+    "pass": true
+  },
+  {
+    "name": "Small-screen sidebar menu opens Details above the record",
+    "pass": true
+  },
+  {
+    "name": "Trashed Company remains readable and its fields and uploads cannot write until Restore",
+    "pass": true
+  },
+  {
+    "name": "Private related deal stays out of Company counts, activity and record Tasks",
+    "pass": true
+  },
+  {
+    "name": "Record flags off preserve legacy page and invalid records recover",
+    "pass": true
+  },
+  {
+    "name": "Zero browser errors during workflows",
+    "pass": true
+  }
+]

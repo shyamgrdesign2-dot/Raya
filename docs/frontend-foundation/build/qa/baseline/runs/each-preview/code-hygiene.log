@@ -1,0 +1,8 @@
+PASS no inline CSS: style sets only --variables
+PASS every JS file is reachable from main.jsx
+PASS every export is imported somewhere
+PASS no unused imports
+PASS no unused locals
+PASS every styled class is used in the JS
+PASS text styles follow the type scale, by token
+code-hygiene: 7/7 passed, console errors 0

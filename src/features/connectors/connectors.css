@@ -1,0 +1,170 @@
+/* Connectors (Dec 2026 restructure). 1 filter bar, then sections that share the section divider and 1 card grid. Every card has the
+   same anatomy (CardShell): logo tile, name and 1 meta line; 2 lines of what it does; the status tag and 1 tonal action. The page
+   (#/connectors) and the Connectors drawer render the same pieces. */
+[data-connector-catalog] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+  min-inline-size: 0;
+}
+
+/* The filter bar sits on the catalog's own gap, not a margin of its own, and scrolls with the clusters (it has no pinned line). */
+[data-connector-toolbar] { position: static; padding-block: 0; }
+[data-connector-toolbar] [data-section-facets] { flex: 0 1 auto; }
+[data-connector-select] {
+  block-size: var(--button-md);
+  min-inline-size: 0;
+  max-inline-size: 14rem;
+  border-color: var(--tool-edge);
+  border-radius: var(--raya-radius-lg);
+  background: var(--tool-fill);
+  box-shadow: none;
+  color: var(--foreground);
+  font: var(--type-ui-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+}
+[data-connector-select]:hover { border-color: var(--tool-edge-hover); }
+[data-connector-select]:focus-visible { border-color: var(--ring); }
+
+/* Clusters: each top section is a board lane (records board, Deals): lane surface, squircle radius, hairline edge, washed by
+   meaning. The heading row sits inside: icon tile, label, count pill, then a muted line. Sub-sections (Team, Personal) are plain. */
+[data-connector-section] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  min-inline-size: 0;
+}
+[data-connector-level="h2"] {
+  --cluster-bg: var(--connector-cluster-bg);
+  --cluster-edge: var(--connector-cluster-edge);
+  --cluster-tile: var(--tonal-bg);
+  --cluster-ink: var(--muted-foreground);
+  padding: var(--space-card);
+  border: var(--stroke-1) solid var(--cluster-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  background: var(--cluster-bg);
+}
+[data-connector-tone="info"] { --cluster-bg: var(--connector-cluster-info-bg); --cluster-edge: var(--connector-cluster-info-edge); --cluster-tile: var(--info-soft); --cluster-ink: var(--info-soft-foreground); }
+[data-connector-tone="success"] { --cluster-bg: var(--connector-cluster-success-bg); --cluster-edge: var(--connector-cluster-success-edge); --cluster-tile: var(--success-soft); --cluster-ink: var(--success-soft-foreground); }
+[data-connector-tone="warning"] { --cluster-bg: var(--connector-cluster-warning-bg); --cluster-edge: var(--connector-cluster-warning-edge); --cluster-tile: var(--warning-soft); --cluster-ink: var(--warning-soft-foreground); }
+
+[data-connector-heading] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-stack-xs) var(--space-inline-sm);
+  min-inline-size: 0;
+}
+[data-connector-heading] :is(h2, h3) {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+  letter-spacing: var(--type-subheading-tracking);
+}
+[data-connector-heading] h3 { font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans); font-weight: 600; }
+[data-connector-heading-icon] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--cluster-tile);
+  color: var(--cluster-ink);
+}
+[data-connector-level="h3"] [data-connector-heading-icon] { inline-size: auto; block-size: auto; background: none; color: var(--muted-foreground); }
+[data-connector-count] {
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+}
+/* The muted line sits at the right of the heading row, and drops under it when the row is narrow. */
+[data-connector-section-description] {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  text-align: end;
+}
+[data-connector-level="h3"] [data-connector-section-description] { text-align: start; }
+[data-connector-level="h3"] { gap: var(--space-stack-sm); }
+[data-connector-scopes] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-lg);
+}
+
+[data-connector-grid] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-inline-md);
+}
+[data-connector-grid] > [role="listitem"] { display: flex; min-inline-size: 0; }
+
+/* The card */
+[data-connector-card] { display: flex; flex: 1; min-inline-size: 0; }
+[data-connector-card] > [data-raya-card] { flex: 1; min-inline-size: 0; background: var(--connector-card-bg); box-shadow: var(--glass-shadow); }
+[data-connector-card] [data-card-zone="header"] { align-items: center; }
+[data-connector-card] [data-card-tile] { background: var(--muted); overflow: hidden; }
+[data-connector-card] [data-card-title-line] { min-inline-size: 0; }
+[data-connector-card] [data-card-title] { min-inline-size: 0; overflow: hidden; }
+[data-connector-name] {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-connector-name]:hover { text-decoration: underline; text-underline-offset: var(--stroke-1); }
+[data-connector-name]:focus-visible { border-radius: var(--raya-radius-sm); outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-connector-card] [data-card-description] { display: block; min-inline-size: 0; }
+[data-connector-card] [data-header-facts] { display: block; max-inline-size: 100%; }
+[data-connector-meta] {
+  display: block;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-connector-card] [data-card-zone="body"] { flex: 1; padding-block: var(--space-stack-sm); }
+[data-connector-description] {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+[data-connector-card] [data-card-zone="footer"] {
+  flex-wrap: nowrap;
+  min-block-size: calc(var(--button-sm) + 2 * var(--space-stack-sm));
+  padding-block: var(--space-stack-sm);
+}
+[data-connector-card] [data-card-meta] { min-inline-size: 0; }
+[data-connector-card] [data-card-actions] { margin-inline-start: auto; }
+
+/* Needs attention: an amber edge around the whole card, on top of the warning tint the shell gives its header. */
+[data-connector-state="attention"] > [data-raya-card="warning"]::before { background: var(--warning-line); }
+
+[data-connector-empty] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+}

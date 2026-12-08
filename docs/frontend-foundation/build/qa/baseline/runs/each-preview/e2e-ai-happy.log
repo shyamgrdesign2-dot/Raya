@@ -1,0 +1,87 @@
+PASS 1 new user lands on Home, signed in, plan Starter
+NOTE 1 Home explains Raya with: "Raya sets up your CRM from where you are."
+PASS 1 clarity: the first screen says what Raya does
+PASS 1 clarity: the first screen says what to do first (composer focused, choices to pick)
+PASS 1 trust: a new account with 0 apps connected shows no meeting in the sidebar
+PASS 1 clarity: Home has no spelled-out counts or code words
+PASS 1 sign-in: 0 console errors in this step
+TIME 2 ask: first feedback: 449ms
+TIME 2 ask: full answer: 1127ms
+FAIL 2 responsiveness: a status shows within 300ms of Enter  first 449ms
+PASS 2 responsiveness: the answer arrives (within 8s)
+PASS 2 clarity: no CRM yet, the answer says why and offers a next action (Connect CRM, Try on sample deals)
+TIME 2 sample run: first feedback: 131ms
+TIME 2 sample run: full result: 2500ms
+PASS 2 responsiveness: the sample run shows a status within 300ms
+PASS 2 transparency: the run shows its steps and is labelled as sample data
+PASS 2 transparency: every flagged deal cites a source (email, meeting, CRM field)
+PASS 2 clarity: the result ends with a next action
+PASS 2 ask: 0 console errors in this step
+TIME 3 research ask: first feedback: 452ms
+TIME 3 research ask: draft ready: 4334ms
+FAIL 3 responsiveness: a status shows within 300ms of Enter  first 452ms
+PASS 3 responsiveness: the proposal arrives (within 12s)
+PASS 3 control: the email waits for you and nothing was saved or sent
+PASS 3 control: the proposal offers approve, edit and decline
+PASS 3 transparency: the proposal shows why (the signal and the contact it picked)
+PASS 3 control: Decline records the decision and offers Undo; Undo asks again
+PASS 3 propose: 0 console errors in this step
+TIME 4 open approvals drawer: 143ms
+PASS 4 responsiveness: the Approvals drawer opens within 300ms
+PASS 4 clarity: Home's Review quick action and the drawer agree on how many wait
+PASS 4 transparency: every waiting change shows the words it came from and who said them
+PASS 4 control: every waiting change offers Approve, Edit and Reject
+PASS 4 clarity: drawer text has digits for counts and no code words
+TIME 4 approve: first feedback: 188ms
+PASS 4 responsiveness: Approve shows feedback within 300ms
+PASS 4 control: the approve confirmation offers Undo
+PASS 4 approve: the drawer count drops by 1
+PASS 4 edit: the edited value is what gets saved
+PASS 4 skip: Reject leaves the record unchanged and says so
+PASS 4 counts: 3 decisions drop the drawer by 3
+FAIL 4 trust: the approved change shows on the record, with who made it and who approved it  {"close":"Close date\nJan 7, 2027\nRaya suggests","act":"Raya changed Close date from Dec 24, 2026 to Jan 7, 2027, approved by you"}
+PASS 4 trust: the field history names the source and the quote
+PASS 4 trust: the edited change shows on the record
+PASS 4 trust: the record says you edited Raya's value before approving
+PASS 4 trust: the skipped change is visible where the record lives
+PASS 4 trust: Activity lists all 3 decisions with the words behind them
+PASS 4 approvals: 0 console errors in this step
+TIME 5 prep ask: first feedback: 450ms
+TIME 5 prep ask: answer: 1121ms
+FAIL 5 responsiveness: a status shows within 300ms of Enter  450ms
+PASS 5 clarity: "Prep me for my next meeting" gives the brief or a link to it
+PASS 5 clarity: the meetings on Today are the meetings on the Meetings page
+TIME 5 open brief: 504ms
+FAIL 5 brief: opens within 300ms with what to answer, the agenda and the people  504ms #/meetings/m3
+PASS 5 transparency: brief lines cite their email or meeting
+PASS 5 clarity: the brief offers next actions (Send agenda, Draft a note)
+PASS 5 follow-up: the past meeting shows the follow-up draft and says nothing sends until approved
+PASS 5 transparency: each suggested change from the call quotes the speaker and links the moment
+PASS 5 follow-up: Send to Approvals queues 1 draft, sends nothing, feedback within 300ms
+PASS 5 meeting: 0 console errors in this step
+PASS 6 clarity: the job page counts agree (Runs N and the latest output)
+TIME 6 Run now: first feedback: 302ms
+TIME 6 Run now: output: 4246ms
+FAIL 6 responsiveness: Run now shows Running within 300ms  302ms
+PASS 6 responsiveness: the run finishes with its output on the page (within 15s)
+PASS 6 the run is listed in Runs with what it did
+TIME 6 automation dry run: first feedback: 189ms
+TIME 6 automation dry run: result: 1020ms
+PASS 6 transparency: the dry run shows each step, what it would do, and that nothing is written
+PASS 6 responsiveness: the dry run shows Running within 300ms
+NOTE 6 dry run reads "undefined credits this run"; balance 98 -> 98
+PASS 6 agent: 0 console errors in this step
+PASS 7 control: an approved change can be undone from the Activity log
+PASS 7 responsiveness: Undo responds within 300ms
+PASS 7 transparency: the undo confirmation names the field it put back
+FAIL 7 undo: the AI change is gone (Close date back to Nov 26, 2026 in the data and on the page)  2026-12-24 | Close date Dec 24, 2026 Raya suggests
+FAIL 7 trust: the record logs the undo  no activity line for the restore
+NOTE 7 undo took 1 click: Undo on the approved row in Activity
+PASS 7 control: undo takes at most 2 clicks
+PASS 7 undo: 0 console errors in this step
+PASS 8 robustness: no sideways scroll at 390 on any journey screen
+PASS 8 phone: 0 console errors in this step
+PASS robustness: no sideways scroll at 1440 on any journey screen
+PASS robustness: 0 console errors through the whole flow
+TIMES 2 ask: first feedback=449; 2 ask: full answer=1127; 2 sample run: first feedback=131; 2 sample run: full result=2500; 3 research ask: first feedback=452; 3 research ask: draft ready=4334; 4 open approvals drawer=143; 4 approve: first feedback=188; 5 prep ask: first feedback=450; 5 prep ask: answer=1121; 5 open brief=504; 6 Run now: first feedback=302; 6 Run now: output=4246; 6 automation dry run: first feedback=189; 6 automation dry run: result=1020
+e2e-ai-happy: 59/67 passed, console errors 0

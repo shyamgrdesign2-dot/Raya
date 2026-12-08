@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Search, status filter and trigger filter",
+    "pass": true
+  },
+  {
+    "name": "Pause all, status persistence, and resume all",
+    "pass": true
+  },
+  {
+    "name": "Legacy Signals templates alias, category state and native back focus",
+    "pass": true
+  },
+  {
+    "name": "New automation dialog preserves filter, guards unsaved copy and returns focus",
+    "pass": true
+  },
+  {
+    "name": "Prompt deep link drafts steps immediately, opens a real draft and renames inline",
+    "pass": true
+  },
+  {
+    "name": "Split creation menu restores focus and uses an existing template as a draft",
+    "pass": true
+  },
+  {
+    "name": "Signals route alias, filter, approval draft and Ask Raya",
+    "pass": true
+  },
+  {
+    "name": "A completed real run appears in recorded runs and credit totals",
+    "pass": true
+  },
+  {
+    "name": "Flags off retain legacy list and standalone signals",
+    "pass": true
+  },
+  {
+    "name": "Zero browser errors in automation workflows",
+    "pass": true
+  }
+]

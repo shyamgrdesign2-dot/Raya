@@ -71,17 +71,25 @@ function DealLink({ o }) {
     {acct && <button className="icon-button sm ask-button" aria-label={'Ask Raya about ' + acct} title={'Ask Raya what changed at ' + acct} onClick={() => go('/chat/' + send(`What changed at ${acct}?`))}><Icon name="spark" /></button>}</span>
 }
 
-export function Brief({ section }) {
+export function Brief({ section, embedded = false }) {
   const { state: s, dispatch } = useStore()
   const [delivery, setDelivery] = useState(false)
   const b = s.brief || {}, unread = briefUnread(s), c = counts(s)
   // Opening an unread brief marks it read and logs what it showed. A brief prepared while this page is open counts as read.
   // The hash check skips the 1 render left after a user-menu reset sends the user to Home, so a fresh brief stays unread.
-  useEffect(() => { if (b.issuedAt && unread && /^#?\/brief/.test(window.location.hash)) dispatch({ type: 'briefOpened', counts: c }) }, [b.issuedAt, unread])
+  useEffect(() => { if (b.issuedAt && unread && (embedded || /^#?\/brief/.test(window.location.hash))) dispatch({ type: 'briefOpened', counts: c }) }, [b.issuedAt, unread])
   useEffect(() => { if (section) document.getElementById('brief-' + section)?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [section])
   // State, not a sentence: when it was prepared sits on the Delivery button; the next one and the channels are its tooltip.
   const when = b.issuedAt ? fmtTime(b.issuedAt) : null
   const doc = useRef()
+  // Embedded (Inbox Updates side sheet, Dec 2026 review): the report alone. The sheet carries the title and the way to the full page.
+  if (embedded) return <div className="brief-col stack16" data-brief-embedded="">
+    {!b.issuedAt && <FirstBrief />}
+    <div className="brief-report" ref={doc}>
+      {b.issuedAt && <BriefSummary c={c} />}
+      {BRIEF_SECTIONS.map((sec, i) => <Section key={sec.key} sec={sec} i={i} n={c[COUNT_OF[sec.key]]} />)}
+    </div>
+  </div>
   return (
     <>
       <PageHead title="Morning brief" hero>

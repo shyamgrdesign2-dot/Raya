@@ -1,0 +1,15 @@
+PASS Simplicity: 1 primary button per view on 98 routes
+PASS Agency: every modal dialog has a way out
+PASS Familiarity: every button is at least 32px and none clips its label
+PASS Agency: every destructive write has an undo or a confirm
+PASS HIG accessibility: a toast under the pointer stays past its 5s timer
+PASS HIG accessibility: the toast closes once the pointer leaves
+PASS HIG undo: Cmd or Ctrl+Z runs the Undo on the toast
+PASS HIG menus: a disabled menu item has a dimmed style
+PASS HIG touch: icon buttons under 44px answer a tap 20px from centre on a phone (5 checked)
+PASS HIG modality: Escape on a modal with typing asks to discard, Discard closes it
+PASS HIG typography: type tokens are rem
+PASS Appearance: Dark repaints at once, survives a reload, and System goes back
+PASS Ask pill: the button is the mic (voice), not a face
+PASS Stop: Send is Stop while Raya works; Stop ends the wait and the late reply is dropped
+principles: 14/14 passed, console errors 0

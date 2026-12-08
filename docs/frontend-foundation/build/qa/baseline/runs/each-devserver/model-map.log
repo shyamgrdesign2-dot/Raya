@@ -1,0 +1,140 @@
+PASS model company: icon is its entity icon
+PASS model company: every relation points at a real object
+PASS model person: icon is its entity icon
+PASS model person: every relation points at a real object
+PASS model deal: icon is its entity icon
+PASS model deal: every relation points at a real object
+PASS model lead: icon is its entity icon
+PASS model lead: every relation points at a real object
+PASS model event: icon is its entity icon
+PASS model event: every relation points at a real object
+PASS model attendance: icon is its entity icon
+PASS model attendance: every relation points at a real object
+PASS model renewal: icon is its entity icon
+PASS model renewal: every relation points at a real object
+PASS find company: a sidebar row is lit on its list
+PASS find company: a Records tab named Companies
+PASS read company: list shows records
+PASS create company: a New company button
+PASS read company: its record page opens with its name
+PASS update company: a field edits on its page
+PASS delete company: its page can delete it
+PASS delete company: a trashed record is listed in Settings > Trash to restore
+PASS find company: search finds "Acme Corp" under Companies
+PASS module company: Import takes it
+PASS find company: Settings > Data model lists it
+PASS find person: a sidebar row is lit on its list
+PASS find person: a Records tab named People
+PASS read person: list shows records
+PASS create person: a New person button
+PASS read person: its record page opens with its name
+PASS update person: a field edits on its page
+PASS delete person: its page can delete it
+PASS delete person: a trashed record is listed in Settings > Trash to restore
+PASS find person: search finds "Ron Blankfield" under People
+PASS module person: Import takes it
+PASS find person: Settings > Data model lists it
+PASS find deal: a sidebar row is lit on its list
+FAIL find deal: a Records tab named Deals
+PASS read deal: list shows records
+PASS create deal: a New deal button
+PASS read deal: its record page opens with its name
+PASS update deal: a field edits on its page
+PASS delete deal: its page can delete it
+PASS delete deal: a trashed record is listed in Settings > Trash to restore
+PASS find deal: search finds "Acme Corp, Platform expansion" under Deals
+PASS module deal: Import takes it
+PASS find deal: Settings > Data model lists it
+PASS find lead: a sidebar row is lit on its list
+PASS find lead: a Records tab named Leads
+PASS read lead: list shows records
+PASS create lead: a New lead button
+PASS read lead: its record page opens with its name
+PASS update lead: a field edits on its page
+PASS delete lead: its page can delete it
+PASS delete lead: a trashed record is listed in Settings > Trash to restore
+FAIL find lead: search finds "Arjun Mehta" under Leads  Ask Raya | No matches for “Arjun Mehta”. /  / Ask Raya: Arjun Mehta / to move / Enter / to open / Esc / to close
+PASS module lead: Import takes it
+PASS find lead: Settings > Data model lists it
+PASS find event: a sidebar row is lit on its list
+PASS find event: a Records tab named Events
+FAIL read event: list shows records  0 rows
+PASS create event: a New event button
+FAIL read event: its record page opens with its name   → Events
+FAIL update event: a field edits on its page
+FAIL delete event: its page can delete it
+PASS delete event: a trashed record is listed in Settings > Trash to restore
+PASS find event: search finds "" under Events
+PASS module event: Import leaves out it
+PASS find event: Settings > Data model lists it
+PASS find attendance: a sidebar row is lit on its list
+PASS find attendance: a Records tab named Attendance
+PASS read attendance: list shows records
+PASS create attendance: a New attendance button
+PASS read attendance: its record page opens with its name
+PASS update attendance: a field edits on its page
+PASS delete attendance: its page can delete it
+FAIL delete attendance: a trashed record is listed in Settings > Trash to restore  Kai Lindqvist at SaaS Sales Week Austin
+Edit (att_ev-austin_0)
+PASS module attendance: Import leaves out it
+PASS find attendance: Settings > Data model lists it
+PASS find renewal: a sidebar row is lit on its list
+PASS find renewal: a Records tab named Renewals
+PASS read renewal: list shows records
+PASS create renewal: a New renewal button
+PASS read renewal: its record page opens with its name
+PASS update renewal: a field edits on its page
+PASS delete renewal: its page can delete it
+FAIL delete renewal: a trashed record is listed in Settings > Trash to restore  Brightline Health 2027
+Edit (rnw_01)
+PASS find renewal: search finds "Brightline Health 2027" under Renewals
+PASS module renewal: Import takes it
+PASS find renewal: Settings > Data model lists it
+PASS module company: an automation can start on it
+PASS module person: an automation can start on it
+PASS module deal: an automation can start on it
+PASS module lead: an automation can start on it
+PASS module event: an automation can start on it
+PASS module attendance: an automation can start on it
+PASS module renewal: an automation can start on it
+PASS relation renewal.company: the company lists its Renewals
+PASS relation attendance.person: the person lists their Attendance
+PASS relation attendance.event: the event People tab lists it
+PASS relation deal.SourceEventId: the event lists its sourced deals
+FAIL tags: a field in the data model on Company and Person (grid, filter, import, automations see it)  kept per record id in the Records store only
+PASS tags: create and read on the record page
+FAIL tags: rename a tag
+PASS tags: delete a tag
+FAIL tags: a Tags column on the People list
+FAIL notes: an object or relation in the data model (1 note on a company, person and deal)  kept per record id in the Records store; seed notes are hard-coded per company
+PASS notes: create from the record page, read in Activity and the Notes tab
+FAIL notes: edit a note
+FAIL notes: delete a note
+FAIL notes: a list of all notes to search or filter  no notes list anywhere
+PASS messages: the draft is listed in Approvals
+FAIL messages: the draft can be edited in Approvals
+PASS messages: the draft can be skipped in Approvals
+FAIL messages: the person page shows the draft it made  the Emails tab lists inbox mail only
+PASS trace person: a rename is logged with who and the old name
+PASS trace tags: adding a tag is logged
+PASS trace notes: a note is logged with its author
+PASS trace message: a draft made here is logged on the person
+PASS trace renewal (custom object): a field edit is logged
+PASS trace renewal made in Raya: a field edit is logged
+PASS trace event: an edit to the event is logged where the event lives
+PASS trace delete: Trash says who deleted your record, not only when
+PASS trace data model: renaming an object leaves a line with who and what
+PASS 0 console errors
+
+entity | trace | trace local | trace delete | schema log | icon | relations | related | sidebar | tab | search | settings | import | automation | model | create | list | page | update | delete | restore
+company |   |   | ✓ |   | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓
+person | ✓ |   |   |   | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓
+deal |   |   |   |   | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓
+lead |   |   |   |   | ✓ | ✓ |   | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓
+event | ✓ |   |   |   | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | – | ✓ |   | ✓ | ✗ | ✗ | ✗ | ✗ | ✓
+attendance |   |   |   |   | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✗
+renewal | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✗
+tags | ✓ |   |   |   |   |   |   |   |   |   |   |   |   | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |  
+notes | ✓ |   |   |   |   |   |   |   |   |   |   |   |   | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ |  
+message | ✓ |   |   |   |   |   |   |   |   |   |   |   |   |   | ✓ | ✓ | ✗ | ✗ | ✓ |  
+model-map: 108/125 passed, console errors 0

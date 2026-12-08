@@ -1,23 +1,41 @@
 // Core flows at 1440 and 375: sign-in (Google, Slack and Telegram link flows), safeNext, the landing prompt prefill, Ask Raya,
 // hire, approve, team thread hand-off, admin rules and pause, plans, Vault, connectors and settings.
-import { launch, page, go, wt, st, put, clickText, fresh, newUser, suite, ART } from './lib.mjs'
+import { launch, page, go, wt, st, put, clickText, fresh, newUser, suite, ART, TEST_UI } from './lib.mjs'
 const { ok, done } = suite('flows')
 const b = await launch()
+const activeFlags = new Set(TEST_UI?.split(','))
+const modernAuth = activeFlags.has('shell') && activeFlags.has('auth')
+const authAction = (p, label) => modernAuth ? p.evaluate(label => {
+  const button = [...document.querySelectorAll('.raya-entry button')].find(element =>
+    element.checkVisibility() && element.textContent.trim() === label)
+  button?.click()
+  return !!button
+}, label) : clickText(p, '.auth-button', '^' + label + '$')
+
 for (const w of [1440, 375]) {
   const p = await page(b, w, w < 500 ? 812 : 900)
   // 1. Start free with each method; next= deep links land there; an outside next lands on Home.
   const NEXTS = [null, '/agents/explore?a=renewals', 'https://evil.example/x']
   for (const m of ['Google', 'Slack', 'Telegram']) for (const nx of NEXTS) {
     if (w === 375 && nx === 'https://evil.example/x') continue
-    await fresh(p, '/signin' + (nx ? '?next=' + encodeURIComponent(nx) : ''))
-    const tab = await p.evaluate(() => document.querySelector('.auth-tabs [aria-selected="true"]')?.textContent)
-    await clickText(p, '.auth-button', 'Continue with ' + m); await wt(500)
-    if (m !== 'Google') await clickText(p, '.auth-button', 'Create my account')
+    const query = new URLSearchParams()
+    if (modernAuth) query.set('mode', 'start')
+    if (nx) query.set('next', nx)
+    await fresh(p, '/signin' + (query.size ? '?' + query : ''))
+    const tab = await p.evaluate(modern => document.querySelector(modern ? '.raya-entry-tabs [aria-selected="true"]' : '.auth-tabs [aria-selected="true"]')?.textContent, modernAuth)
+    await authAction(p, 'Continue with ' + m); await wt(500)
+    if (m !== 'Google') await authAction(p, 'Create my account')
     await wt(1200)
     const s = await st(p), hash = await p.evaluate(() => location.hash)
     const want = nx && nx.startsWith('/') ? '#' + nx : '#/home'
     let extra = true
-    if (nx === '/agents/explore?a=renewals') extra = await p.evaluate(() => document.querySelector('.explore-panel h3')?.textContent === 'Renewals Manager' && /^(Add|Connect and add)/.test(document.querySelector('.explore-panel-foot .btn.primary')?.textContent || ''))
+    if (nx === '/agents/explore?a=renewals') extra = await p.evaluate(() => {
+      const sheet = document.querySelector('[data-agents-template-sheet]')
+      if (sheet) return [...sheet.querySelectorAll('h2, h3')].some(title => title.textContent.trim() === 'Renewals Manager')
+        && [...sheet.querySelectorAll('[data-agents-template-footer] button')].some(button => /^(Add|Connect and add|Hire|Use)/.test(button.textContent.trim()))
+      return document.querySelector('.explore-panel h3')?.textContent === 'Renewals Manager'
+        && /^(Add|Connect and add)/.test(document.querySelector('.explore-panel-foot .btn.primary')?.textContent || '')
+    })
     ok(`${w} start free ${m} next=${nx || 'none'}`, tab === 'Start free' && hash === want && s.stage === 'new' && s.session?.via === m.toLowerCase() && s.billing.plan === 'starter' && s.billing.credits === 100 && s.admin.roles[s.user.Id] === 'admin' && extra, `hash=${hash}`)
   }
   // 2. Signed out deep link keeps the route; returning sign-in keeps the data.
@@ -25,14 +43,14 @@ for (const w of [1440, 375]) {
   await put(p, 's.session = null')
   await go(p, '/agents/explore?a=crm-hygiene', 1000)
   const h1 = await p.evaluate(() => location.hash)
-  await clickText(p, '.seg button', '^Sign in$'); await wt(200)
-  await clickText(p, '.auth-button', 'Continue with Slack'); await wt(400); await clickText(p, '.auth-button', 'Sign in to Raya'); await wt(1200)
+  await clickText(p, modernAuth ? '.raya-entry [role="tab"]' : '.seg button', '^Sign in$'); await wt(200)
+  await authAction(p, 'Continue with Slack'); await wt(400); await authAction(p, 'Sign in to Raya'); await wt(1200)
   const after = await st(p), h2 = await p.evaluate(() => location.hash)
   ok(`${w} signed-out deep link, sign-in keeps data`, h1.startsWith('#/signin?next=') && h2 === '#/agents/explore?a=crm-hygiene' && after.agents.length === before.agents.length && after.agents.length > 0, `${h1} -> ${h2}`)
   // 3. Invite joins as Member.
   await go(p, '/invite/RAYADEMO', 900)
-  await clickText(p, '.auth-button', 'Accept invite'); await wt(800)
-  await clickText(p, '.auth-button', 'Continue with Telegram'); await wt(400); await clickText(p, '.auth-button', 'Sign in to Raya'); await wt(1200)
+  await authAction(p, modernAuth ? 'Use another account' : 'Accept invite'); await wt(800)
+  await authAction(p, 'Continue with Telegram'); await wt(400); await authAction(p, 'Sign in to Raya'); await wt(1200)
   const iv = await st(p)
   ok(`${w} invite joins as Member`, iv.admin.roles[iv.user.Id] === 'member' && iv.invitedBy === 'Taylor Reed', JSON.stringify(iv.admin.roles))
   // 4. Landing prompt: the hash carries it, the app strips it, Home is prefilled once and nothing is sent.
@@ -40,7 +58,7 @@ for (const w of [1440, 375]) {
   await go(p, '/home', 100); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear() })
   await go(p, '/signin?next=/home&prompt=' + encodeURIComponent(PROMPT), 900)
   const stripped = !/prompt/.test(await p.evaluate(() => location.href))
-  await clickText(p, '.auth-button', 'Continue with Google'); await wt(1500)
+  await authAction(p, 'Continue with Google'); await wt(1500)
   const app = await p.evaluate(() => ({ hash: location.hash, val: document.querySelector('.home-hero textarea')?.value, chats: JSON.parse(localStorage.getItem('raya_state_v1')).chats.length }))
   ok(`${w} landing prompt prefills Home once, unsent`, stripped && app.hash === '#/home' && app.val === PROMPT && app.chats === 0, JSON.stringify(app))
   await p.reload({ waitUntil: 'networkidle0' }); await wt(700)

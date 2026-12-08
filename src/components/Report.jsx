@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import '../styles/reports.css'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Modal } from './ui'

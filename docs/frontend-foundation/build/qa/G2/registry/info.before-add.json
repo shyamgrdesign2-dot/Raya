@@ -1,0 +1,57 @@
+{
+  "project": {
+    "framework": "Vite",
+    "frameworkName": "vite",
+    "frameworkVersion": null,
+    "srcDirectory": true,
+    "rsc": false,
+    "typescript": true,
+    "tailwindVersion": "v4",
+    "tailwindConfig": null,
+    "tailwindCss": "src/app/styles/index.css",
+    "importAlias": "@"
+  },
+  "config": {
+    "style": "new-york",
+    "base": "radix",
+    "rsc": false,
+    "typescript": true,
+    "iconLibrary": "lucide",
+    "rtl": false,
+    "menuColor": null,
+    "menuAccent": null,
+    "aliases": {
+      "components": "@/components",
+      "utils": "@/lib/utils",
+      "ui": "@/components/ui",
+      "lib": "@/lib",
+      "hooks": "@/hooks"
+    },
+    "resolvedPaths": {
+      "cwd": "/private/tmp/raya-phase2-registry",
+      "tailwindConfig": null,
+      "tailwindCss": "/private/tmp/raya-phase2-registry/src/app/styles/index.css",
+      "utils": "/private/tmp/raya-phase2-registry/src/lib/utils",
+      "components": "/private/tmp/raya-phase2-registry/src/components",
+      "lib": "/private/tmp/raya-phase2-registry/src/lib",
+      "hooks": "/private/tmp/raya-phase2-registry/src/hooks",
+      "ui": "/private/tmp/raya-phase2-registry/src/components/ui"
+    },
+    "registries": {
+      "@shadcn": "https://ui.shadcn.com/r/styles/{style}/{name}.json"
+    }
+  },
+  "preset": {
+    "code": null,
+    "fallbacks": [],
+    "values": null
+  },
+  "components": [],
+  "links": {
+    "docs": "https://ui.shadcn.com/docs",
+    "components": "https://ui.shadcn.com/docs/components/radix/[component].md",
+    "ui": "https://ui.shadcn.com/code/apps/v4/registry/bases/radix/ui/[component].tsx",
+    "examples": "https://ui.shadcn.com/code/apps/v4/registry/bases/radix/examples/[component]-example.tsx",
+    "schema": "https://ui.shadcn.com/schema.json"
+  }
+}

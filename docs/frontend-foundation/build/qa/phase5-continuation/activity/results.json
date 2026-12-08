@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Default Agent Activity has no fabricated run rows",
+    "pass": true
+  },
+  {
+    "name": "Existing job action creates a real Activity result with its recorded charge",
+    "pass": true
+  },
+  {
+    "name": "Legacy Decisions link preserves the approved/rejected query",
+    "pass": true
+  },
+  {
+    "name": "Existing Inbox approval and rejection populate Decisions with real evidence",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 1440 light",
+    "pass": true
+  },
+  {
+    "name": "decisions 1440 light",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 1097 light",
+    "pass": true
+  },
+  {
+    "name": "decisions 1097 light",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 390 light",
+    "pass": true
+  },
+  {
+    "name": "decisions 390 light",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "decisions 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "decisions 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "agent-activity 390 dark",
+    "pass": true
+  },
+  {
+    "name": "decisions 390 dark",
+    "pass": true
+  },
+  {
+    "name": "Agent filter, title search, date range and result return focus",
+    "pass": true
+  },
+  {
+    "name": "Decisions source evidence, status, search, and linked record focus",
+    "pass": true
+  },
+  {
+    "name": "Approved CRM decision Undo and rejected CRM decision Bring back stay functional",
+    "pass": true
+  },
+  {
+    "name": "Flag off retains original Decisions and Agent run entries",
+    "pass": true
+  },
+  {
+    "name": "Private handoffs stay hidden and ledger gaps are distinct from known zero credits",
+    "pass": true
+  }
+]

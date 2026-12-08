@@ -1,0 +1,102 @@
+
+> raya-app@1.0.0 build
+> vite build --outDir ../dist --emptyOutDir
+
+vite v5.4.11 building for production...
+transforming...
+✓ 1949 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-phase6-current/work/src/pages/Build.jsx is dynamically imported by /private/tmp/raya-phase6-current/work/src/App.jsx but also statically imported by /private/tmp/raya-phase6-current/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-phase6-current/work/src/pages/Today.jsx is dynamically imported by /private/tmp/raya-phase6-current/work/src/App.jsx but also statically imported by /private/tmp/raya-phase6-current/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+../dist/index.html                                0.54 kB │ gzip:   0.32 kB
+../dist/assets/Signals-CxPrTR8n.css               2.16 kB │ gzip:   0.65 kB
+../dist/assets/Artifacts-BYnKUdX3.css             4.30 kB │ gzip:   0.99 kB
+../dist/assets/Automations-CBoDIVMj.css           4.62 kB │ gzip:   1.20 kB
+../dist/assets/Crm-Bz_XANxq.css                  10.98 kB │ gzip:   2.32 kB
+../dist/assets/studio-BwL65Wkh.css               11.57 kB │ gzip:   2.10 kB
+../dist/assets/AutomationMap-BbfVfr83.css        16.73 kB │ gzip:   2.86 kB
+../dist/assets/Events-D9Acaj2H.css               18.50 kB │ gzip:   3.60 kB
+../dist/assets/index-DB5Shryk.css               983.05 kB │ gzip: 148.39 kB
+../dist/assets/textarea-20twwG5O.js               0.22 kB │ gzip:   0.17 kB
+../dist/assets/use-mobile-yGd0Lt3C.js             0.33 kB │ gzip:   0.24 kB
+../dist/assets/custom-records-C0Y4HWOb.js         0.63 kB │ gzip:   0.37 kB
+../dist/assets/label-Bu2PxTmm.js                  0.70 kB │ gzip:   0.46 kB
+../dist/assets/table-CL5YejY8.js                  1.38 kB │ gzip:   0.51 kB
+../dist/assets/record-peek-ChmDxGpJ.js            1.46 kB │ gzip:   0.78 kB
+../dist/assets/AccountsHub-B1zjxyq_.js            1.96 kB │ gzip:   1.02 kB
+../dist/assets/toggle-group-CopZABCl.js           1.97 kB │ gzip:   0.87 kB
+../dist/assets/signalPlays-_Y_cAaTt.js            2.18 kB │ gzip:   0.79 kB
+../dist/assets/with-selector-COI_q8HE.js          2.18 kB │ gzip:   0.95 kB
+../dist/assets/work-list-DqknMM8J.js              2.48 kB │ gzip:   1.21 kB
+../dist/assets/collapsible-t0ofuDmO.js            2.51 kB │ gzip:   1.07 kB
+../dist/assets/records-list-UNhhfkb5.js           2.64 kB │ gzip:   1.38 kB
+../dist/assets/activity-filters-CIApDdei.js       2.78 kB │ gzip:   1.38 kB
+../dist/assets/PipelineReview-BapvyCKK.js         2.80 kB │ gzip:   1.07 kB
+../dist/assets/index-GvfBlSq0.js                  2.85 kB │ gzip:   1.10 kB
+../dist/assets/workspace-drawers-2wcp_QMq.js      4.30 kB │ gzip:   1.68 kB
+../dist/assets/Guide-CeBv_PSV.js                  4.36 kB │ gzip:   1.66 kB
+../dist/assets/switch-BpJ0Mhmb.js                 4.54 kB │ gzip:   1.91 kB
+../dist/assets/checkbox-J5DqMDvu.js               4.67 kB │ gzip:   1.98 kB
+../dist/assets/Cycle-BvQgYSMg.js                  5.26 kB │ gzip:   1.79 kB
+../dist/assets/agent-activity-FcrAzxmV.js         5.69 kB │ gzip:   2.42 kB
+../dist/assets/popover-6H_1tVd0.js                5.84 kB │ gzip:   2.23 kB
+../dist/assets/field-extras-qpIdhRCp.js           6.35 kB │ gzip:   2.72 kB
+../dist/assets/decision-activity-w29xn9NZ.js      7.44 kB │ gzip:   3.10 kB
+../dist/assets/Autofill-CSumJu9b.js               8.18 kB │ gzip:   3.20 kB
+../dist/assets/Customers-VLmxawyv.js              8.59 kB │ gzip:   3.53 kB
+../dist/assets/Demo-D5tZgx9m.js                   8.64 kB │ gzip:   3.72 kB
+../dist/assets/index-B6xIFVW9.js                  8.70 kB │ gzip:   3.52 kB
+../dist/assets/TeamThread-DggLVxyq.js             9.45 kB │ gzip:   3.60 kB
+../dist/assets/deals-pilot-CCZZTmaD.js            9.69 kB │ gzip:   3.87 kB
+../dist/assets/Signals-CRyiLHY6.js                9.77 kB │ gzip:   3.86 kB
+../dist/assets/Welcome-F04xxxbN.js               10.15 kB │ gzip:   3.86 kB
+../dist/assets/index-D4wMy6oa.js                 10.25 kB │ gzip:   4.21 kB
+../dist/assets/Files-D9ocxsC0.js                 10.40 kB │ gzip:   3.56 kB
+../dist/assets/record-controls-Bu9uyvo2.js       11.05 kB │ gzip:   3.81 kB
+../dist/assets/studio-But9DV1D.js                11.16 kB │ gzip:   3.66 kB
+../dist/assets/Tokens-BafOGDEX.js                11.37 kB │ gzip:   3.84 kB
+../dist/assets/Chats-BiDPXGUe.js                 13.23 kB │ gzip:   5.11 kB
+../dist/assets/command-BkDFq_FW.js               13.60 kB │ gzip:   5.18 kB
+../dist/assets/deal-record-pilot-DBlPWWX3.js     14.20 kB │ gzip:   5.43 kB
+../dist/assets/deal-overlays-Dq_K-EOt.js         14.32 kB │ gzip:   5.36 kB
+../dist/assets/index-H4A1jt9R.js                 15.28 kB │ gzip:   5.82 kB
+../dist/assets/d3-interpolate-DcMLAfRu.js        15.48 kB │ gzip:   6.27 kB
+../dist/assets/command-palette-BaJ44BVN.js       15.67 kB │ gzip:   6.17 kB
+../dist/assets/app-shell-Dk3EvbJ1.js             15.72 kB │ gzip:   5.31 kB
+../dist/assets/Plays-Buq_4QoE.js                 18.59 kB │ gzip:   5.69 kB
+../dist/assets/Preferences-Dzak7wP8.js           20.25 kB │ gzip:   7.25 kB
+../dist/assets/Brief-CfCZu_s4.js                 21.73 kB │ gzip:   7.07 kB
+../dist/assets/SignalPlays-gOk8MX3s.js           25.25 kB │ gzip:   8.27 kB
+../dist/assets/Review-C2VVT_uC.js                27.38 kB │ gzip:   8.83 kB
+../dist/assets/Vault-Eo2ws_B7.js                 35.84 kB │ gzip:  11.46 kB
+../dist/assets/Meetings-LPrO89-O.js              36.26 kB │ gzip:  10.14 kB
+../dist/assets/Skills-CR8SLwCF.js                36.39 kB │ gzip:  11.39 kB
+../dist/assets/AgentChat-DNt9RXyT.js             37.10 kB │ gzip:  12.61 kB
+../dist/assets/Outbound-BTJa3QtY.js              38.45 kB │ gzip:  13.02 kB
+../dist/assets/Events-7HRsn8Fo.js                43.95 kB │ gzip:  13.93 kB
+../dist/assets/Import-BaiLCEOo.js                46.02 kB │ gzip:  15.94 kB
+../dist/assets/Agents-CLj11rhk.js                52.29 kB │ gzip:  16.51 kB
+../dist/assets/core.esm-BWbHZ0Py.js              54.39 kB │ gzip:  18.07 kB
+../dist/assets/Journeys-CyC-zsqe.js              65.12 kB │ gzip:  19.41 kB
+../dist/assets/Artifacts-DZ_ajvVz.js             70.20 kB │ gzip:  21.43 kB
+../dist/assets/hash-router-EXcPt3V0.js           83.07 kB │ gzip:  29.66 kB
+../dist/assets/date-range-picker-DSTAjFpD.js     87.08 kB │ gzip:  25.69 kB
+../dist/assets/design-system-R-7fuA65.js         88.34 kB │ gzip:  25.11 kB
+../dist/assets/Automations-DDVGYdPg.js           98.22 kB │ gzip:  30.73 kB
+../dist/assets/Settings-BBnfbXNF.js             126.66 kB │ gzip:  36.59 kB
+../dist/assets/AutomationMap-D_33S6ZJ.js        176.31 kB │ gzip:  56.19 kB
+../dist/assets/Crm-Cd_mdUQW.js                  183.76 kB │ gzip:  55.65 kB
+../dist/assets/foundations-kIYV8L8p.js          244.11 kB │ gzip:  60.87 kB
+../dist/assets/CartesianChart-DK9tZNiX.js       342.33 kB │ gzip:  99.14 kB
+../dist/assets/index-BWIajKJN.js              2,051.56 kB │ gzip: 641.32 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.60s

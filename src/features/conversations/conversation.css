@@ -1,0 +1,976 @@
+[data-conversation-page] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+[data-conversation-chrome] {
+  flex: none;
+  padding: var(--space-stack-xs) var(--space-page-x) 0;
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+}
+
+[data-conversation-chrome] [data-page-frame="header"] {
+  min-block-size: 3.375rem;
+  padding-inline: 0;
+  background: transparent;
+}
+
+[data-conversation-chrome] [data-page-frame="title-tile"] {
+  background: var(--ai-bg-subtle);
+  color: var(--ai-fg);
+}
+
+[data-conversation-back] {
+  margin-inline-start: calc(-1 * var(--space-inline-xs));
+}
+
+[data-conversation-page] > [data-conversation-layout] {
+  flex: 1;
+  min-block-size: 0;
+  background: var(--workspace-canvas, var(--background));
+}
+[data-conversation-page] [data-conversation-thread] {
+  overscroll-behavior: contain;
+  min-block-size: 0;
+}
+
+[data-conversation-page] .thread-col {
+  inline-size: 100%;
+  max-inline-size: var(--width-read);
+}
+
+[data-conversation-page] [data-conversation-empty] {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-stack-lg);
+  min-inline-size: 0;
+  padding: var(--space-section) var(--space-page-x);
+  text-align: center;
+}
+
+[data-conversation-empty] h2 {
+  color: var(--heading);
+  font: var(--type-title-weight) var(--type-title-size) / var(--type-title-line) var(--raya-font-sans);
+}
+
+[data-conversation-empty] p { color: var(--muted-foreground); }
+
+[data-conversation-empty] ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  padding: 0;
+  list-style: none;
+}
+
+/* Starters and follow-ups start or continue a chat, so they are AI actions: a soft agent wash with a gradient hairline edge.
+   The --card layer under the wash keeps the edge gradient from showing through a translucent (dark theme) wash. */
+[data-conversation-starter],
+[data-thread-suggestion],
+[data-raya-shell] [data-thread-answer] .follow .starter {
+  border: 1px solid transparent;
+  border-radius: var(--raya-radius-full);
+  background:
+    var(--ai-chip-bg) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--ai-chip-edge) border-box;
+  color: var(--ai-chip-ink);
+}
+
+:is([data-conversation-starter], [data-thread-suggestion], [data-raya-shell] [data-thread-answer] .follow .starter):hover {
+  background:
+    var(--ai-chip-bg-hover) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--ai-chip-edge) border-box;
+  box-shadow: var(--shadow-ai-chip);
+}
+
+[data-conversation-starter] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: 32px;
+  padding-inline: var(--space-2-5) var(--space-3-5);
+  font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--duration-fast, 120ms) var(--ease-standard, ease), box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-conversation-starter]:hover { transform: translateY(-1px); }
+[data-conversation-starter]:active { transform: translateY(0); }
+
+[data-conversation-starter]:focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+[data-conversation-starter] > svg,
+[data-raya-shell] [data-thread-answer] .follow .starter .icon-glyph { color: var(--ai-chip-icon); }
+
+/* The empty state leads with Raya herself, idle and alive, instead of a spark tile. */
+[data-conversation-mark] {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+[data-conversation-page] [data-conversation-footer] {
+  flex: none;
+  inline-size: min(100%, 46rem);
+  margin-inline: auto;
+  padding: var(--space-stack-md) var(--space-page-x, 1rem);
+}
+
+[data-conversation-footer] p {
+  margin-block-start: var(--space-stack-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-conversation-page] [data-conversation-options] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  padding-block-end: var(--space-stack-xs);
+}
+
+[data-agent-conversation-header] {
+  min-inline-size: 0;
+  block-size: auto;
+  min-block-size: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-page-x);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+}
+
+[data-agent-conversation-identity],
+[data-agent-conversation-actions],
+[data-agent-conversation-title] {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+}
+
+[data-agent-conversation-actions] { margin-inline-start: auto; }
+
+[data-agent-conversation-title] h1 {
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+}
+
+[data-agent-conversation-identity] p {
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-agent-conversation] .act-more { background: transparent; }
+
+@media (width < 40rem) {
+  [data-agent-conversation-header] { padding-inline: var(--space-inline-md); }
+  [data-agent-conversation-actions] { inline-size: 100%; justify-content: end; margin-inline: 0; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------------
+   Chat thread (8 Dec 2026 chat review). Calm, crisp, intentional: a slim frosted bar, a centred reading column, the character
+   avatar on Raya's replies, prose instead of tinted bubbles, a neutral user bubble, tonal follow-ups and quiet reply actions.
+   Scoped to the shell; the legacy thread keeps styles/agent-state.css and styles/replybar.css.
+   --------------------------------------------------------------------------------------------------------------------------- */
+
+[data-raya-shell] [data-conversation-page] { position: relative; }
+
+[data-conversation-bar] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-sticky, 20);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  block-size: var(--conversation-bar-h);
+  padding-inline: var(--space-inline-md) var(--space-inline-lg);
+  background: var(--conversation-bar-fill);
+  box-shadow: var(--shadow-thread-bar);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+/* Back: a round tonal button, no stroke, neutral ink (thread redesign, 8 Dec 2026). */
+[data-conversation-bar] [data-conversation-back] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  margin-inline-end: var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  transition: background var(--duration-fast, 120ms) var(--ease-standard, ease), color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-conversation-bar] [data-conversation-back]:hover { background: var(--tonal-bg-hover); color: var(--heading); }
+
+[data-conversation-bar] [data-conversation-back]:focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+/* The thread's own avatar: its answering character, beside the title. */
+[data-conversation-avatar] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+[data-conversation-title] {
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--heading);
+  font: var(--type-heading-weight) var(--type-heading-size) / var(--type-heading-line) var(--raya-font-sans);
+  letter-spacing: var(--type-heading-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-conversation-bar-spacer] { flex: 1; }
+
+/* Quick actions: the same round tonal 32px button as Back, neutral ink, a tooltip for the name. */
+[data-conversation-quick-actions] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-xs);
+}
+
+[data-conversation-quick] {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background var(--duration-fast, 120ms) var(--ease-standard, ease), color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-conversation-quick]:hover { background: var(--tonal-bg-hover); color: var(--heading); }
+[data-conversation-quick]:disabled { opacity: .5; cursor: default; }
+
+[data-conversation-quick]:focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+/* Status: a small tag after the heading. Semantic tones (success when done, warning when it needs you), neutral otherwise;
+   never the violet AI colour. */
+[data-thread-status] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: 22px;
+  padding-inline: var(--space-inline-sm) var(--space-2-5);
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  white-space: nowrap;
+}
+
+[data-thread-status] > i {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--raya-radius-full);
+  background: var(--foreground-subtle);
+}
+
+[data-thread-status="done"] { background: var(--success-soft); color: var(--success-soft-foreground); }
+[data-thread-status="done"] > i { background: var(--success-solid); }
+[data-thread-status="needs"] { background: var(--warning-soft); color: var(--warning-soft-foreground); }
+[data-thread-status="needs"] > i { background: var(--warning-solid); }
+:is([data-thread-status="thinking"], [data-thread-status="scaffolding"], [data-thread-status="working"]) { color: var(--foreground); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-thread-status="thinking"], [data-thread-status="scaffolding"], [data-thread-status="working"]) > i {
+    animation: thread-pulse 1.1s var(--ease-standard, ease-in-out) infinite;
+  }
+}
+
+/* The thread scrolls under the bar; a loop bar, when there is one, sits just below it. */
+[data-raya-shell] [data-conversation-page] [data-conversation-thread] {
+  padding-block-start: var(--conversation-bar-h);
+  scroll-padding-block-start: var(--conversation-bar-h);
+}
+
+[data-raya-shell] [data-conversation-page] [data-conversation-layout] > .loop-bar {
+  margin-block-start: calc(var(--conversation-bar-h) + var(--space-stack-sm));
+}
+
+[data-raya-shell] [data-conversation-layout]:has(> .loop-bar) > [data-conversation-thread] { padding-block-start: 0; }
+[data-raya-shell] [data-conversation-page] [data-conversation-empty] { padding-block-start: calc(var(--conversation-bar-h) + var(--space-section)); }
+
+/* Reading column. */
+[data-raya-shell] [data-conversation-page] .thread-col {
+  max-inline-size: var(--thread-col-max);
+  gap: var(--thread-gap);
+  padding-block: var(--space-stack-xl) var(--space-12);
+}
+
+/* User message: right aligned, neutral tonal fill, a soft tail at the bottom right. */
+[data-raya-shell] .thread-col > .bubble,
+[data-raya-shell] .thread-col > .bubble-wrap .bubble {
+  max-inline-size: min(80%, 34rem);
+  padding: var(--space-2-5) var(--space-3-5);
+  border-radius: var(--thread-bubble-radius) var(--thread-bubble-radius) var(--thread-bubble-tail) var(--thread-bubble-radius);
+  background: var(--thread-bubble-fill);
+  color: var(--heading);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+/* Raya's reply: avatar column, then prose. */
+[data-raya-shell] [data-thread-answer] {
+  display: grid;
+  grid-template-columns: var(--thread-avatar) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2-5) var(--space-inline-md);
+  inline-size: 100%;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+/* Answer head (thread redesign, 8 Dec 2026): 1 compact line. Character, name, "on this" and Switch when a teammate's job ran it,
+   then the run's step disclosure after a hairline divider. The name lines up with the answer body below. */
+[data-answer-head] {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs) var(--space-1-5);
+  min-inline-size: 0;
+  min-block-size: var(--thread-avatar);
+}
+
+[data-answer-avatar] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--thread-avatar);
+  block-size: var(--thread-avatar);
+  margin-inline-end: calc(var(--space-inline-md) - var(--space-1-5));
+}
+
+[data-answer-who] {
+  color: var(--heading);
+  font: var(--type-heading-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-answer-on] {
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+}
+
+/* Switch: a small tonal pill in neutral ink. */
+[data-answer-switch],
+[data-answer-head] .run-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 24px;
+  margin-inline-start: var(--space-2xs);
+  padding: 0 var(--space-1-5) 0 var(--space-inline-sm);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  cursor: pointer;
+  transition: background var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-answer-switch] > svg { color: var(--muted-foreground); }
+[data-answer-switch][aria-expanded="true"] > svg { transform: rotate(180deg); }
+
+[data-answer-switch]:hover,
+[data-answer-switch][aria-expanded="true"],
+[data-answer-head] .run-stop:hover { background: var(--tonal-bg-hover); color: var(--heading); }
+
+[data-answer-run] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+}
+
+[data-answer-run]:empty { display: none; }
+
+[data-answer-run]::before {
+  content: "";
+  inline-size: var(--stroke-hairline);
+  block-size: 14px;
+  margin-inline: var(--space-1-5) var(--space-2xs);
+  background: var(--border);
+}
+
+/* The run's step disclosure: quiet text, a tonal fill on hover, the chevron turns when open. */
+[data-answer-head] .tool-call-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  block-size: 24px;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 var(--space-1-5);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  cursor: pointer;
+  transition: background var(--duration-fast, 120ms) var(--ease-standard, ease), color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-answer-head] .tool-call-head:hover,
+[data-answer-head] .tool-call-head[aria-expanded="true"] { background: var(--tonal-bg); color: var(--heading); }
+[data-answer-head] .tool-call-head[aria-expanded="true"] [data-run-chev] { transform: rotate(180deg); }
+[data-answer-head] .tool-call-head[data-run-disclosure="failed"] { color: var(--destructive-soft-foreground); }
+
+[data-answer-head] :is(.tool-call-head, [data-answer-switch], .run-stop):focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+[data-answer-head] .run-stop { padding-inline: var(--space-inline-sm); }
+[data-answer-head] .run-stop .icon-glyph { --icon-size: 14px; }
+
+[data-answer-note] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-answer-note] > i {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--raya-radius-full);
+  background: var(--foreground-subtle);
+}
+
+[data-answer-note="needs"] { color: var(--warning-soft-foreground); }
+[data-answer-note="needs"] > i { background: var(--warning-solid); }
+
+[data-answer-body] {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-stack-md);
+  min-inline-size: 0;
+}
+
+[data-raya-shell] .run-answer [data-answer-body] { align-items: stretch; }
+
+/* Prose, not bubbles. */
+[data-raya-shell] [data-thread-answer] .agent-state-bubbles {
+  gap: var(--space-stack-sm);
+  max-inline-size: 100%;
+}
+
+[data-raya-shell] [data-thread-answer] .agent-state-bubble {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+/* Thinking: shimmering label in the agent colours, then the steps so far. */
+[data-thinking-label] {
+  background: var(--thread-shimmer);
+  background-clip: text;
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  color: transparent;
+  font: var(--type-heading-weight) var(--type-body-size) / var(--type-body-line) var(--raya-font-sans);
+}
+
+[data-thinking-steps] {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-thinking-steps] li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-thinking-steps] li > svg { color: var(--agent-1); }
+
+[data-thinking-steps] li > i {
+  display: grid;
+  place-items: center;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+[data-thinking-steps] li > i::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--raya-radius-full);
+  background: var(--agent-2);
+}
+
+[data-thinking-steps] [data-step-state="active"] { color: var(--heading); }
+
+[data-thread-pending] [data-answer-who] { color: var(--muted-foreground); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-thinking-label] { animation: thread-shimmer 1.6s var(--ease-linear, linear) infinite; }
+  [data-thinking-steps] li { animation: thread-step-in var(--duration-moderate, 240ms) var(--ease-enter, ease-out) both; }
+  [data-thinking-steps] li > i::before { animation: thread-pulse 1.1s var(--ease-in-out, ease-in-out) infinite; }
+}
+
+@keyframes thread-shimmer { to { background-position: -150% 0; } }
+@keyframes thread-step-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes thread-pulse { 50% { opacity: 0.35; transform: scale(0.7); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-thinking-label] { background: none; color: var(--agent-ink); }
+}
+
+/* Suggested follow-ups: compact tonal pills, no outline, a small bulk icon tile. */
+[data-thread-suggestions] {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1-5);
+  max-inline-size: 100%;
+}
+
+[data-thread-suggestion] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  max-inline-size: 100%;
+  min-block-size: 32px;
+  padding: var(--space-2xs, 2px) var(--space-3-5) var(--space-2xs, 2px) var(--space-2xs, 2px);
+  font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--duration-fast, 120ms) var(--ease-standard, ease), box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease), background var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+/* Follow-ups continue the chat, so they take the AI chip (fill and edge above, 8 Dec 2026 design review). */
+[data-thread-suggestion]:hover { transform: translateY(-1px); }
+
+[data-thread-suggestion]:active { transform: translateY(0); }
+
+[data-thread-suggestion]:focus-visible,
+[data-thread-suggestions-more]:focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+[data-suggestion-label] { min-inline-size: 0; }
+
+[data-suggestion-label] small {
+  margin-inline-start: var(--space-1-5);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-thread-suggestions-more] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) var(--space-2-5);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  cursor: pointer;
+}
+
+[data-thread-suggestions-more]:hover { background: var(--thread-action-hover); color: var(--heading); }
+
+/* Insight follow-ups ("Suggested next") take the same AI chip. */
+[data-raya-shell] [data-thread-answer] .follow .starter {
+  block-size: auto;
+  min-block-size: 32px;
+  padding: var(--space-1-5) var(--space-3-5);
+  transition: transform var(--duration-fast, 120ms) var(--ease-standard, ease), box-shadow var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-raya-shell] [data-thread-answer] .follow .starter:hover { transform: translateY(-1px); }
+
+/* Reply actions: 32px targets, 16px icons, muted ink, a tint on hover, bulk when pressed. Quiet until you hover the reply. */
+[data-raya-shell] [data-thread-answer] .reply-bar {
+  gap: var(--space-2xs);
+  margin: calc(-1 * var(--space-1-5)) 0 0 calc(-1 * var(--space-1-5));
+  opacity: 0.5;
+  transition: opacity var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-raya-shell] [data-thread-answer]:hover .reply-bar,
+[data-raya-shell] [data-thread-answer] .reply-bar:focus-within,
+[data-raya-shell] [data-thread-answer] .reply-bar.last { opacity: 1; }
+
+[data-raya-shell] [data-thread-answer] .reply-bar-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  border-radius: var(--raya-radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background var(--duration-fast, 120ms) var(--ease-standard, ease), color var(--duration-fast, 120ms) var(--ease-standard, ease);
+}
+
+[data-raya-shell] [data-thread-answer] .reply-bar-button:hover:not(:disabled) {
+  background: var(--thread-action-hover);
+  color: var(--heading);
+}
+
+[data-raya-shell] [data-thread-answer] .reply-bar-button:focus-visible {
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: calc(-1 * var(--ring-size, 2px));
+}
+
+[data-raya-shell] [data-thread-answer] .reply-bar-button:is(.on, [aria-pressed="true"]) { color: var(--heading); }
+[data-raya-shell] [data-thread-answer] .reply-bar-button:disabled { opacity: 0.4; cursor: default; }
+
+[data-raya-shell] [data-thread-answer] .reply-bar-when {
+  margin-inline-start: var(--space-1-5);
+  color: var(--foreground-subtle);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+@media (hover: none) {
+  [data-raya-shell] [data-thread-answer] .reply-bar { opacity: 1; }
+}
+
+/* Run outputs in the thread (thread redesign, 8 Dec 2026). Every .out-card in a reply shares 1 clean surface: the card fill, a hairline
+   edge, a 12px radius and no shadow, in place of the legacy tinted box. Links read as text and underline on hover. */
+[data-raya-shell] [data-thread-answer] .run-out { gap: var(--space-stack-md); }
+
+[data-raya-shell] [data-thread-answer] .out-card {
+  inline-size: 100%;
+  padding: var(--space-inline-lg);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+[data-raya-shell] [data-thread-answer] .out-card .link-button {
+  min-block-size: 0;
+  color: var(--heading);
+  text-decoration: none;
+}
+
+[data-raya-shell] [data-thread-answer] .out-card .link-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+[data-raya-shell] [data-thread-answer] .out-card .out-actions {
+  margin-block-start: var(--space-stack-lg);
+  padding-block-start: var(--space-stack-md);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+}
+
+[data-raya-shell] [data-thread-answer] .out-card .draft-bar { margin-block-end: var(--space-stack-md); border-radius: var(--raya-radius-lg); }
+
+/* Step rows, when opened from the head: the same quiet surface as the cards. */
+[data-raya-shell] [data-thread-answer] .tool-call-rows {
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+
+/* Deals likely to slip (Outputs.jsx RisksCard): a head, then 1 row group per deal. */
+[data-out-card-head] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-inline-size: 0;
+}
+
+[data-out-card-tile] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--raya-radius-lg);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+}
+
+[data-out-card-title] {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+  letter-spacing: var(--type-subheading-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-out-card-meta] {
+  flex: none;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-out-card-empty] {
+  margin: var(--space-stack-md) 0 0;
+  color: var(--muted-foreground);
+}
+
+[data-risk-list] {
+  display: grid;
+  margin: var(--space-stack-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-risk-deal] {
+  display: grid;
+  gap: var(--space-stack-sm);
+  padding-block: var(--space-stack-lg);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+}
+
+[data-risk-deal]:last-child { padding-block-end: 0; }
+
+[data-risk-deal-head] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+}
+
+[data-risk-deal-name] {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+button[data-risk-deal-name] { cursor: pointer; }
+button[data-risk-deal-name]:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+button[data-risk-deal-name]:focus-visible {
+  border-radius: var(--raya-radius-sm);
+  outline: var(--ring-size, 2px) solid var(--ring);
+  outline-offset: var(--ring-offset, 2px);
+}
+
+[data-risk-deal-amount] {
+  flex: none;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-risk-item] {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1-5);
+}
+
+[data-risk-item] + [data-risk-item] { margin-block-start: var(--space-stack-sm); }
+
+/* The risk itself: a danger tag, not a red sentence. */
+[data-risk-tag] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  max-inline-size: 100%;
+  min-block-size: 22px;
+  padding: var(--space-2xs) var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-risk-why] {
+  margin: 0;
+  color: var(--foreground);
+  font: var(--type-body-weight) var(--type-body-size) / var(--type-body-line) var(--raya-font-sans);
+}
+
+/* Evidence: quiet source lines, neutral icons. */
+[data-risk-evidence] {
+  display: grid;
+  gap: var(--space-inline-xs);
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-risk-evidence] li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  font-weight: var(--type-small-weight);
+}
+
+[data-risk-evidence] li > svg {
+  margin-block-start: 1px;
+  color: var(--foreground-subtle);
+}
+
+[data-out-card="risks"] [data-out-card-actions] { margin-block-start: var(--space-stack-lg); }
+
+@media (width < 40rem) {
+  [data-raya-shell] [data-thread-answer] { column-gap: var(--space-inline-sm); }
+  [data-conversation-bar] { padding-inline: var(--space-inline-sm); }
+}
+
+/* Thirteenth review (8 Dec 2026): the thread bar's buttons are square, not round. Back is a chevron (the accordion arrow) on a
+   neutral tonal square; the quick actions (Repeat, New conversation) are primary tonal squares, since they are the bar's main
+   actions. */
+[data-conversation-bar] [data-conversation-back],
+[data-conversation-quick] { border-radius: var(--raya-radius-md); }
+[data-conversation-quick] { background: var(--primary-tonal-bg); color: var(--primary-tonal-ink); }
+[data-conversation-quick]:hover { background: var(--primary-tonal-bg-hover); color: var(--primary-tonal-ink); }
+
+/* Thirteenth review (8 Dec 2026): follow-ups are the Home suggestion chip, in a wrapping row. AI ink on label and icon, no tile. */
+[data-thread-suggestions] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-sm);
+}
+[data-thread-suggestion] {
+  gap: var(--space-1-5);
+  min-block-size: var(--space-8);
+  padding: 0 var(--space-inline-lg) 0 var(--space-inline-md);
+  color: var(--ai-chip-label);
+}
+[data-thread-suggestion] > svg { flex: none; color: var(--ai-chip-icon); }
+
+/* Thirteenth review (8 Dec 2026): when the head is only the character (data-answer-layout="inline", Shell.jsx Answer), the reply
+   starts beside it on the same line, the way the agent speaks. The first line is centred on the character. A head with more in it
+   (a teammate's name, the run's steps) keeps its own row. */
+[data-thread-answer][data-answer-layout="inline"] > [data-answer-head] { grid-row: 1; grid-column: 1; }
+[data-thread-answer][data-answer-layout="inline"] > [data-answer-body] {
+  grid-row: 1;
+  padding-block-start: calc((var(--thread-avatar) - var(--thread-reply-line)) / 2);
+}
+/* Tighter: character to text, text to chips, chips to the action row. */
+[data-raya-shell] [data-thread-answer] { column-gap: var(--space-inline-sm); }
+[data-raya-shell] [data-thread-answer] [data-answer-body] { gap: var(--space-stack-sm); }
+[data-raya-shell] [data-thread-answer] .agent-state-bubble {
+  font-size: var(--thread-reply-size);
+  line-height: var(--thread-reply-line);
+}
+[data-thread-answer][data-answer-layout="inline"] [data-answer-avatar] { margin-inline-end: 0; }
+
+/* Light parity (thirteenth review, 8 Dec 2026): the chat sits on the same soft colour field as Home, so the frosted bar, the
+   composer glass and the AI chips have colour behind them, as they do in dark. Chips carry a glass lift at rest. */
+[data-raya-shell]:not([data-theme="dark"]) [data-conversation-page] [data-conversation-layout] {
+  background:
+    radial-gradient(60% 45% at 12% 8%, var(--home-field-1), transparent 70%),
+    radial-gradient(55% 40% at 88% 12%, var(--home-field-2), transparent 70%),
+    radial-gradient(50% 40% at 70% 85%, var(--home-field-3), transparent 70%),
+    var(--ambient-canvas);
+}
+:is([data-conversation-starter], [data-thread-suggestion]) { box-shadow: var(--ai-chip-lift); }
+
+/* Thread bar head (thirteenth review): a plain chevron back (tonal only on hover), a short hairline divider, then the character
+   at 28px so it matches the title's weight. */
+[data-conversation-bar] [data-conversation-back] { margin-inline-end: 0; background: transparent; color: var(--muted-foreground); }
+[data-conversation-bar] [data-conversation-back]:hover { background: var(--tonal-bg); color: var(--heading); }
+
+/* Fourteenth review: 1 head for every conversation (thread bar, agent chat). Back is a plain chevron square; the divider is taller
+   and fades out at both ends; the chevron's ink has the same space on each side of the divider (the square's inner space plus
+   the divider's margin equals the gap after it). */
+:is([data-conversation-bar], [data-agent-conversation-identity]) [data-conversation-back] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  margin: 0;
+  border-radius: var(--raya-radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+:is([data-conversation-bar], [data-agent-conversation-identity]) [data-conversation-back]:hover { background: var(--tonal-bg); color: var(--heading); }
+/* Fifteenth review: the divider runs the full height of the bar, edge to edge, with only a short fade at each end. */
+[data-conversation-divider] {
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--stroke-hairline);
+  block-size: auto;
+  margin-inline: 0 var(--space-1-5);
+  background: linear-gradient(transparent, var(--conversation-divider-ink) 12% 88%, transparent);
+}
+.message .agent-chat-top:has([data-conversation-divider]) { padding-block: 0; }
+[data-agent-conversation-identity]:has([data-conversation-divider]) { align-self: stretch; }
+[data-conversation-bar] [data-conversation-avatar] { inline-size: auto; min-inline-size: var(--space-section); block-size: var(--space-section); }
+
+/* Fourteenth review: the agent chat head shares the thread head (back, divider, avatar). Its quick actions are the same primary
+   tonal squares, and a pressed one (details open) takes the stronger tonal fill. What waits on you is a warning tag. */
+[data-agent-conversation-identity] { flex-wrap: nowrap; }
+[data-agent-conversation-actions] [data-conversation-quick] { border-radius: var(--raya-radius-md); }
+[data-agent-conversation-actions] [data-conversation-quick][aria-pressed="true"] { background: var(--primary-tonal-bg-hover); }
+[data-agent-waiting] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--button-sm, 28px);
+  padding: 0 var(--space-inline-md);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+  font: var(--type-heading-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  cursor: pointer;
+}
+[data-agent-waiting]:hover { background: color-mix(in oklab, var(--warning-soft-foreground) 18%, var(--warning-soft)); }
+[data-agent-waiting]:focus-visible { outline: var(--ring-size, 2px) solid var(--ring); outline-offset: var(--ring-offset, 2px); }

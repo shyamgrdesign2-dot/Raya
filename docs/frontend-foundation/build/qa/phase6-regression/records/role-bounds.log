@@ -1,0 +1,58 @@
+Before light [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 384.09375,
+    right: 416.09375,
+    accessible: false
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 384.09375,
+    right: 416.09375,
+    accessible: false
+  }
+]
+After light [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 325,
+    right: 357,
+    accessible: true
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 325,
+    right: 357,
+    accessible: true
+  }
+]
+PASS keyboard Remove on light
+Before dark [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 384.09375,
+    right: 416.09375,
+    accessible: false
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 384.09375,
+    right: 416.09375,
+    accessible: false
+  }
+]
+After dark [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 325,
+    right: 357,
+    accessible: true
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 325,
+    right: 357,
+    accessible: true
+  }
+]
+PASS keyboard Remove on dark

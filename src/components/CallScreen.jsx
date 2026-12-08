@@ -3,7 +3,6 @@ import Icon from '../icons'
 import { useStore } from '../store'
 import { Modal } from './ui'
 import { callScript } from '../callScript'
-import '../styles/call.css'
 
 /* Live call screen (Proposed, 18 Oct 2026, after Rox's dialer, 1O76ZwInJCc @ 12.33s to 17.88s). Opens from a Call step on a sequence's
    Overview (the queue is its people) or from Call on 1 person. Left: the person, 'Your number is assigned at call time', Call, then

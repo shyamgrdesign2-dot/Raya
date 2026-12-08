@@ -1,0 +1,40 @@
+PASS 5 seeded automations load
+PASS a1: a WorkflowDef with schemaVersion 2 and tasks
+PASS a1: every taskReferenceName is unique
+PASS a1: every task type is a Conductor OSS type
+PASS a1: rules route: no SWITCH reads a model's output
+PASS a1: every email send waits on a HUMAN approval first
+PASS a2: a WorkflowDef with schemaVersion 2 and tasks
+PASS a2: every taskReferenceName is unique
+PASS a2: every task type is a Conductor OSS type
+PASS a2: rules route: no SWITCH reads a model's output
+PASS a2: every email send waits on a HUMAN approval first
+PASS a3: a WorkflowDef with schemaVersion 2 and tasks
+PASS a3: every taskReferenceName is unique
+PASS a3: every task type is a Conductor OSS type
+PASS a3: rules route: no SWITCH reads a model's output
+PASS a3: every email send waits on a HUMAN approval first
+PASS a4: a WorkflowDef with schemaVersion 2 and tasks
+PASS a4: every taskReferenceName is unique
+PASS a4: every task type is a Conductor OSS type
+PASS a4: rules route: no SWITCH reads a model's output
+PASS a4: every email send waits on a HUMAN approval first
+PASS a5: a WorkflowDef with schemaVersion 2 and tasks
+PASS a5: every taskReferenceName is unique
+PASS a5: every task type is a Conductor OSS type
+PASS a5: rules route: no SWITCH reads a model's output
+PASS a5: every email send waits on a HUMAN approval first
+PASS a5: 3 branch SWITCHes (wait until, split, A/B)
+PASS a5: goal checked at the start
+PASS a5: goal checked again on both paths after Wait until
+PASS a5: the Slack step calls the Slack MCP server
+PASS agent: 1 DO_WHILE loop with a turn limit
+PASS agent: the move SWITCH reads the checked move, not the model
+PASS agent: a move off the list stops the agent
+PASS agent: moves that write wait on a HUMAN approval
+PASS agent: every taskReferenceName is unique
+PASS agent: every task type is a Conductor OSS type
+PASS agent: rules route: no SWITCH reads a model's output
+PASS agent: every email send waits on a HUMAN approval first
+JSON written to /Users/shyamsundar/Documents/work-tp/raya-app/tests/.artifacts/conductor/
+conductor-export: 38/38 passed, console errors 0

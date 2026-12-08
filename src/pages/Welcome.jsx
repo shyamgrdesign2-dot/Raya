@@ -15,7 +15,6 @@ import Face from '../components/Face'
 import { Toggle } from '../components/ui'
 import { ROLES, TEMPLATES } from '../data'
 import { TEAMMATE, teammateIdFor } from '../teammates'
-import '../styles/welcome.css'
 
 const SIZES = ['Just me', '2 to 10', '11 to 50', '51 to 200', '201 to 500', '500+']
 const INDUSTRIES = ['Software and SaaS', 'Payments and fintech', 'Ecommerce and D2C', 'Agencies and services', 'Manufacturing', 'Healthcare', 'Education', 'Other']

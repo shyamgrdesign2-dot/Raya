@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { TRUST, USERS, SHARED_OWNER_ID } from '../data'
 import { useStore } from '../store'
 import { Logo, Segmented } from '../components/ui'
 import { Logo as RayaMark } from '../components/Shell'
+import { Icon as RayaIcon } from '../components/icons'
+import { Button } from '../components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
+import { EntryFrame } from '../features/first-run-wave'
+import { accountEventProps, workspaceLabel } from '../features/first-run-wave/model'
 import { CHANNELS, DEMO_INVITE, INVITE_USES, SIGNIN_METHODS, channelLabel, linkLeft, mmss, safeNext } from '../account'
 
 /* Entry (Proposed, PLG 16 Oct 2026). #/signin has 2 tabs: Start free (a new account, no invite needed) and Sign in (returning).
@@ -18,9 +23,9 @@ function inviteOf(state, code) {
   if (mine) {
     if (mine.revokedAt) return { ok: false, why: `This link was turned off. Ask ${state.user.Name} for a new one.` }
     if ((mine.uses || 0) >= (mine.maxUses || INVITE_USES)) return { ok: false, why: 'This link has been used up. Ask for a new one.' }
-    return { ok: true, code: c, inviter: state.user.Name }
+    return { ok: true, code: c, inviter: state.user.Name, workspace: mine.workspace || workspaceLabel(state) }
   }
-  if (c === DEMO_INVITE) return { ok: true, code: c, inviter: USERS.find(u => u.Id === SHARED_OWNER_ID).Name, demo: true }
+  if (c === DEMO_INVITE) return { ok: true, code: c, inviter: USERS.find(u => u.Id === SHARED_OWNER_ID).Name, workspace: 'Acme', demo: true }
   return { ok: false, why: 'Ask your teammate for a new link.' }
 }
 
@@ -36,7 +41,11 @@ function AuthShell({ children }) {
   )
 }
 
-export function InviteLanding({ code }) {
+export function InviteLanding({ code, modern }) {
+  return modern ? <ModernInviteLanding code={code} /> : <LegacyInviteLanding code={code} />
+}
+
+function LegacyInviteLanding({ code }) {
   const { state, dispatch, go } = useStore()
   const inv = inviteOf(state, code)
   const accept = () => { if (state.session) dispatch({ type: 'signOut' }); go('/signin?invite=' + inv.code) }
@@ -63,7 +72,11 @@ export function InviteLanding({ code }) {
 
 const MODES = [{ id: 'start', label: 'Start free' }, { id: 'signin', label: 'Sign in' }]
 
-export function SignIn({ invite, mode, next: rawNext }) {
+export function SignIn({ modern, ...props }) {
+  return modern ? <ModernSignIn {...props} /> : <LegacySignIn {...props} />
+}
+
+function LegacySignIn({ invite, mode, next: rawNext }) {
   const { state, dispatch, reset, go, notify, signIn, track } = useStore()
   const inv = invite ? inviteOf(state, invite) : null
   const next = safeNext(rawNext)
@@ -145,4 +158,136 @@ function LinkSent({ login, inviter }) {
       </div>
     </AuthShell>
   )
+}
+
+function EntryHeading({ title, description }) {
+  return <div className="raya-entry-heading">
+    <h1>{title}</h1>
+    {description && <p>{description}</p>}
+  </div>
+}
+
+function useEntryMethods({ mode, next, joining, inv }) {
+  const { state, dispatch, signIn, track } = useStore()
+  const visited = useRef(new Set())
+  const fresh = !joining && mode === 'start'
+  useEffect(() => {
+    const view = joining ? 'invite' : mode
+    if (visited.current.has(view)) return
+    visited.current.add(view)
+    track('signin_viewed', { ...accountEventProps(state), mode: view, has_next: !!next, invite: joining })
+  }, [joining, mode, next, state, track])
+
+  return method => {
+    if (fresh || joining) track('signup_started', {
+      ...accountEventProps(state), method, next: next || undefined, invite: joining || undefined,
+    })
+    if (method === 'google') return signIn('google', {
+      fresh, next, invite: joining ? inv.code : null, inviter: inv?.inviter, workspace: inv?.workspace,
+    })
+    dispatch({ type: 'loginStart', via: method, invite: joining ? inv.code : null, mode: fresh ? 'start' : 'signin', next })
+  }
+}
+
+function EntryMethods({ onPick }) {
+  return <div className="raya-entry-actions">
+    {SIGNIN_METHODS.map((method, index) => <Button
+      key={method.id} type="button" variant={index === 0 ? 'solid' : 'outline'} size="lg" onClick={() => onPick(method.id)}>
+      <span className="raya-entry-logo"><Logo name={method.logo} size={16} /></span>Continue with {method.label}
+    </Button>)}
+  </div>
+}
+
+function ModernInviteLanding({ code }) {
+  const { state, signIn, go } = useStore()
+  const inv = inviteOf(state, code)
+  if (!inv.ok) return <EntryFrame>
+    <EntryHeading title="This invite does not work" description={inv.why} />
+    <div className="raya-entry-actions">
+      <Button type="button" size="lg" onClick={() => go(state.session ? '/home' : '/signin?mode=start')}>{state.session ? 'Back to Raya' : 'Start free'}</Button>
+    </div>
+  </EntryFrame>
+  if (!state.session || state.login) return <ModernSignIn mode="signin" invite={code} />
+  const firstName = state.user.Name?.split(' ')[0] || 'this account'
+  return <EntryFrame>
+    <EntryHeading title={inv.inviter + ' invited you'} description={`Join ${inv.workspace} on Raya as a member.`} />
+    <p className="raya-entry-note">You’re signed in as {state.user.Name} ({workspaceLabel(state)}).</p>
+    <div className="raya-entry-actions">
+      <Button type="button" size="lg" onClick={() => signIn(state.session.via || 'google', {
+        invite: inv.code, inviter: inv.inviter, workspace: inv.workspace, useCurrentAccount: true,
+      })}>Join as {firstName}</Button>
+      <Button type="button" size="lg" variant="outline" onClick={() => go('/signin?mode=signin&invite=' + encodeURIComponent(inv.code))}>Use another account</Button>
+    </div>
+  </EntryFrame>
+}
+
+function ModernSignIn({ invite, mode, next: rawNext }) {
+  const { state } = useStore()
+  const inv = invite ? inviteOf(state, invite) : null
+  const next = safeNext(rawNext)
+  const joining = !!inv?.ok
+  const savedAccount = !!(state.returnTo || state.session ||
+    state.analytics?.some(event => ['signup_completed', 'signed_in', 'signed_out'].includes(event.name)))
+  const startMode = MODES.some(item => item.id === mode) ? mode : savedAccount ? 'signin' : 'start'
+  const [tab, setTab] = useState(startMode)
+  useEffect(() => { setTab(startMode) }, [startMode])
+  const pick = useEntryMethods({ mode: tab, next, joining, inv })
+  if (state.login) return <ModernLinkSent login={state.login} inv={joining ? inv : null} />
+  if (joining) return <EntryFrame>
+    <EntryHeading title={inv.inviter + ' invited you'} description={`Join ${inv.workspace} on Raya as a member.`} />
+    <EntryMethods onPick={pick} />
+  </EntryFrame>
+
+  return <EntryFrame>
+    <Tabs value={tab} onValueChange={setTab} className="raya-entry-tabs">
+      <TabsList variant="line" className="w-full" aria-label="Start free or sign in">
+        {MODES.map(item => <TabsTrigger value={item.id} key={item.id}>{item.label}</TabsTrigger>)}
+      </TabsList>
+      <TabsContent value="start">
+        <EntryHeading title="Start free" description="Hire AI agents for pipeline, renewals and the CRM." />
+        <EntryMethods onPick={pick} />
+        {savedAccount && <p className="raya-entry-note">This browser has your account. Sign in to get it back.</p>}
+      </TabsContent>
+      <TabsContent value="signin">
+        <EntryHeading title="Welcome back" description="Use the way you signed up." />
+        <EntryMethods onPick={pick} />
+      </TabsContent>
+    </Tabs>
+    {inv && !inv.ok && <p className="raya-entry-note" role="status">{inv.why}</p>}
+  </EntryFrame>
+}
+
+function ModernLinkSent({ login, inv }) {
+  const { dispatch, signIn } = useStore()
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => tick(value => value + 1), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const left = linkLeft(login)
+  const channel = channelLabel(login.via)
+  const fresh = login.mode === 'start' && !login.invite
+  const confirm = () => signIn(login.via, {
+    fresh, invite: login.invite, inviter: inv?.inviter, workspace: inv?.workspace, next: login.next,
+  })
+  const cancel = () => dispatch({ type: 'loginCancel' })
+  const resend = () => dispatch({ type: 'loginStart', via: login.via, invite: login.invite, mode: login.mode, next: login.next })
+  return <EntryFrame>
+    {left > 0 ? <>
+      <EntryHeading title={'Check ' + channel} description="Your preview link works once, for 10 minutes." />
+      <div className="raya-entry-preview">
+        <span className="raya-entry-preview-title"><Logo name={CHANNELS.find(item => item.id === login.via)?.logo} size={20} />Preview sign-in link</span>
+        <p>Use the link below to continue in this preview.</p>
+        <Button type="button" onClick={confirm}>{fresh ? 'Create my account' : 'Sign in to Raya'}</Button>
+      </div>
+      <p className="raya-entry-note" role="timer"><RayaIcon name="clock" size="sm" />Expires in {mmss(left)}</p>
+      <div className="raya-entry-actions"><Button type="button" variant="ghost" onClick={cancel}>Use another way</Button></div>
+    </> : <>
+      <EntryHeading title="This link expired" description={`Links last 10 minutes. Get a new one in ${channel}.`} />
+      <div className="raya-entry-actions">
+        <Button type="button" onClick={resend}>Send new link</Button>
+        <Button type="button" variant="outline" onClick={cancel}>Use another way</Button>
+      </div>
+    </>}
+  </EntryFrame>
 }

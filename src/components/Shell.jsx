@@ -9,15 +9,18 @@ import { DEFAULT_JOBS, JOBS, NAV, NEEDS, ROLES } from '../data'
 import { nextMeeting } from '../calendar'
 import { useStore } from '../store'
 import { Menu, Meter, Modal } from './ui'
+import { SegmentedControl } from './patterns/section-toolbar'
+import { Badge } from './ui/badge'
 import Face, { FaceStack } from './Face'
 import { TEAMMATE, routedMate, teamOf, teamPath } from '../teammates'
 import { RunCard, SuccessStrip } from './Outputs'
+import { RunHeadSlot, ShellReply } from './run-head-slot'
 import { BookedChips, DocAnswer, SlotsCard, TriageCard, UserLine } from './Assist'
 import { JourneyProposal } from './JourneySequence'
 import { SegmentProposal } from './SegmentCard'
 import { DemoButton, OutboundRunLive } from './OutboundRun'
 import { current, firstWin } from '../metrics'
-import { crmReq, runStatus } from '../jobs'
+import { JOB_CHIP, crmReq, runStatus } from '../jobs'
 import { appFor, has, holdsNeed } from '../connect'
 import { searchHint, searchKeys } from './GlobalSearch'
 import { Help, WhatsNew, markNewsSeen, newsUnseen } from './RailPanels'
@@ -35,11 +38,17 @@ import { RecentChats } from './RecentChats'
 import { LoopMark, LoopChanges } from './Loop'
 import { fmtSize } from '../uploads'
 import { guideOf } from '../guide'
+import { flags } from '../app/flags'
+import { checklistIsDismissed, onboardingGuideOf } from '../features/first-run-wave/model'
 import { ReplyBar } from './ReplyBar'
+import { Icon as RayaIcon, iconNames } from '@/components/icons'
+import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
+import { threadCast, threadCharacter } from '@/features/conversations/thread-character'
 import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
 import { Ring } from './Ring'
-import '../styles/artifact.css'
-import { THEMES, getTheme, setTheme } from '../theme'
+import { THEMES, setTheme } from '../theme'
+import { useBrowserTheme } from '../features/settings-wave/use-browser-theme'
+import { OptionChip } from './OutputCard'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
    them. Signal plays became a sequence's Start when tab. */
@@ -59,47 +68,73 @@ export function Logo() {
    (Settings, Plans and billing, Support, Report a problem), then the 'Prototype only' items, then Log out. Confirms are portalled to body so the rail's hover and stacking do not touch them. */
 // onNews and onHelp (22 Oct 2026): What's new and Help moved from the sidebar foot into this menu (Mothi). Without them (top bar on phones),
 // Help goes to Support and What's new is left out.
-export function UserMenu({ align = 'left up', onNews, onHelp, unseen }) {
+const THEME_ICON = { system: 'monitor', light: 'sun', dark: 'moon' }
+export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, compact = false }) {
   const { state, go, dispatch, notify, reset, signOut } = useStore()
   const [confirm, setConfirm] = useState(null)
+  const [panel, setPanel] = useState(null)
+  const [compactNewsUnseen, setCompactNewsUnseen] = useState(newsUnseen)
   // Appearance in Ben's menu (10 Nov 2026, Mothi): the same choice as Settings, Account, Appearance, 1 click away.
-  const [theme, setThemeV] = useState(getTheme)
-  const pickTheme = (id, label) => { setTheme(id); setThemeV(id); notify(id === 'system' ? 'Raya follows your computer' : `${label} mode is on`) }
-  const g = guideOf(state)
+  const theme = useBrowserTheme()
+  const pickTheme = (id, label) => { setTheme(id); notify(id === 'system' ? 'Raya follows your computer' : `${label} mode is on`) }
+  const workspaceMenu = compact && flags.shell
+  const shellMenu = flags.shell // 8 Dec 2026: the profile menu changes apply wherever the shell renders it
+  const modernSetup = workspaceMenu && flags.pages.onboarding
+  const g = modernSetup ? onboardingGuideOf(state) : guideOf(state)
+  const hiddenSetup = modernSetup ? checklistIsDismissed(state) : state.gettingStartedHidden
+  const openNews = workspaceMenu ? () => {
+    markNewsSeen()
+    setCompactNewsUnseen(false)
+    setPanel('news')
+  } : onNews
+  const hasNews = workspaceMenu ? compactNewsUnseen && (state.stage !== 'new' || !!state.firstApprovalAt) : unseen
+  const restoreSetup = () => {
+    dispatch({ type: 'set', key: 'gettingStartedHidden', value: false })
+    if (modernSetup && state.stage === 'new') {
+      dispatch({ type: 'set', key: 'firstRun', value: { ...state.firstRun, checklistRestoredAt: new Date().toISOString() } })
+    }
+    go('/home')
+  }
   const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
   return (
     <>
       {/* Grouped (22 Oct 2026, Mothi: "too clumsy"): who you are on top, then account, then help, then prototype tools, then Log out.
          1 line per row; extra detail sits on the right as meta, never as a 2nd line. Support lives inside Help. */}
       <Menu align={align} width={260} items={[
-        { label: state.user.Name, sub: state.user.Email, lead: <span className="avatar user-menu-avatar">{state.user.Name[0]}</span>, onClick: () => go('/settings/profile') },
+        { label: state.user.Name, sub: state.user.Email, lead: <span className={'avatar user-menu-avatar' + (shellMenu ? ' user-avatar' : '')}>{shellMenu ? userInitials(state.user.Name) : state.user.Name[0]}</span>, className: workspaceMenu ? 'raya-profile-identity' : undefined, onClick: () => go('/settings/profile') },
         '-',
         // Setup (Mothi, 22 Oct 2026: moved from the sidebar foot into this menu). Gone when every step is done.
-        ...(g.done < g.total ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
-        { label: 'Settings', icon: 'gear', onClick: () => go('/settings') },
-        { label: 'Plans and billing', icon: 'wallet', meta: `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
+        ...(g.done < g.total && (!modernSetup || !hiddenSetup) ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: shellMenu ? <Badge variant="neutral">{g.done} of {g.total}</Badge> : `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
+        // 8 Dec 2026 (user): Settings has its own top-bar button, so the shell menu does not repeat it.
+        ...(shellMenu ? [] : [{ label: 'Settings', icon: 'gear', onClick: () => go('/settings') }]),
+        { label: 'Plans and billing', icon: 'wallet', meta: shellMenu ? <Badge variant="neutral">{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? 'credit' : 'credits'}</Badge> : `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
         '-',
-        { heading: 'Appearance' },
-        ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) })),
+        // 8 Dec 2026 (user): in the shell, Appearance is 1 segmented switch with icons, not 3 radio rows.
+        ...(shellMenu ? [{ custom: <div className="user-menu-theme"><span className="user-menu-theme-label">Appearance</span>
+          <SegmentedControl label="Appearance" value={theme} options={THEMES.map(([id, label]) => ({ value: id, label, icon: THEME_ICON[id] }))}
+            onChange={id => pickTheme(id, THEMES.find(t => t[0] === id)?.[1])} /></div> }]
+          : [{ heading: 'Appearance' }, ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) }))]),
         '-',
-        ...(onNews ? [{ label: "What's new", icon: 'news', meta: unseen ? 'New' : undefined, onClick: onNews }] : []),
+        ...(openNews ? [{ label: "What's new", icon: 'news', meta: hasNews ? (shellMenu ? <Badge variant="success">New</Badge> : 'New') : undefined, onClick: openNews }] : []),
         { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
-        { label: 'Help', icon: 'help', onClick: onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
+        { label: 'Help', icon: 'help', onClick: workspaceMenu ? () => setPanel('help') : onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
         { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
-        ...(state.gettingStartedHidden ? [{ label: 'Show getting started', icon: 'checklist', onClick: () => { dispatch({ type: 'set', key: 'gettingStartedHidden', value: false }); go('/home') } }] : []),
+        ...(hiddenSetup && (!modernSetup || g.done < g.total) ? [{ label: 'Show getting started', icon: 'checklist', onClick: restoreSetup }] : []),
         '-',
         { heading: 'Prototype only' },
         { label: 'Start as new user', icon: 'refresh', onClick: () => setConfirm('fresh') },
         { label: 'Switch to repeat user', icon: 'history', onClick: () => { reset('repeat'); go('/home'); notify('Repeat user loaded') } },
         '-',
         { label: 'Log out', icon: 'logout', danger: true, onClick: () => signOut() },
-]} trigger={({ toggle, open }) => (
-        <button className="user-button" onClick={toggle} aria-label={`${state.user.Name}, profile menu${unseen ? ', new updates' : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{state.user.Name[0]}{unseen && <i className="rail-new" aria-hidden="true" />}</span><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></button>
+].map(it => shellMenu && it && it.icon ? { ...it, icon: undefined, lead: <RayaIcon name={it.icon} size="sm" /> } : it)} trigger={({ toggle, open }) => (
+        <button className="user-button" data-topbar-profile={compact ? '' : undefined} onClick={toggle} aria-label={`${state.user.Name}, profile menu${hasNews ? ', new updates' : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{userInitials(state.user.Name)}{hasNews && !compact && <i className="rail-new" aria-hidden="true" />}</span>{!compact && <><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></>}</button>
       )} />
       {confirm === 'fresh' && createPortal(
         <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>
           <p>This clears agents, chats, drafts and connections in this browser. The activation log is kept.</p>
         </Modal>, document.body)}
+      {panel === 'news' && <WhatsNew onClose={() => setPanel(null)} />}
+      {panel === 'help' && <Help onClose={() => setPanel(null)} onSearch={onSearch} />}
     </>
   )
 }
@@ -288,6 +323,12 @@ export function Thread({ chat }) {
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [chat.messages.length, chat.pending])
   // Chief of Staff routes it (Proposed, 18 Oct 2026): 1 chip above the first reply that ran a teammate's job.
   const routed = chat.messages.find(m => routedMate(m))
+  // Multi-agent threads (thirteenth review): every reply wears the face of the agent that wrote it. The name shows at a hand-off,
+  // the first reply from an agent other than the one before it.
+  const replies = chat.messages.filter(m => m.role === 'assistant' && m.kind !== 'loopMark'), { byId } = threadCast(chat, routedMate)
+  const handOff = m => { const i = replies.indexOf(m), agent = byId[m.id], prev = i > 0 ? byId[replies[i - 1].id] : null
+    if (prev && agent && agent.id !== prev.id) return { id: agent.id, name: agent.label }
+    return !prev && routedMate(m) ? routedMate(m) : null }
   // The last Raya reply always shows its actions; earlier ones show them on hover.
   const lastAi = [...chat.messages].reverse().find(m => m.role !== 'user' && m.kind !== 'loopMark')
   // Topic chips (23 Oct 2026, after Claude Duet): the first Raya message after each ask carries what the group is about, with its state.
@@ -295,26 +336,30 @@ export function Thread({ chat }) {
     const t = prev.text || chat.title; return t.length > 48 ? t.slice(0, 46) + '…' : t }
   // The topic chip follows the run: working until it ends (finished, failed or stopped; jobs.js runStatus).
   const runState = m => { if (!m.result?.steps?.length) return 'done'; const x = runStatus(m).state; return x === 'running' ? 'working' : x === 'failed' ? 'needs' : 'done' }
+  // Shell thread (8 Dec 2026 chat review): the thread's character answers, with its avatar on the first reply after each ask instead of
+  // the echoed topic chip. A run's state now reads in its step disclosure in the same head (thread redesign, 8 Dec 2026).
+  const modern = flags.shell, who = modern ? threadCharacter(chat) : null
   return (
     <div className="thread-col">
-      {chat.messages.map(m => m.role === 'user' ? <UserLine key={m.id} m={m} /> : <Frag key={m.id}>{routed === m && <RouteChip chat={chat} mate={routedMate(m)} />}{m.kind === 'loopMark' ? <LoopMark m={m} /> : m.kind === 'run' ? (
-        <div key={m.id} className="answer run-answer">
-          {topicOf(m) && <TopicChip label={topicOf(m)} state={runState(m)} />}
+      {chat.messages.map(m => m.role === 'user' ? <UserLine key={m.id} m={m} /> : <Frag key={m.id}>{!modern && routed === m && <RouteChip chat={chat} mate={routedMate(m)} />}{m.kind === 'loopMark' ? <LoopMark m={m} /> : m.kind === 'run' ? (
+        // Thread redesign (8 Dec 2026): the run's 'Ran 3 steps' sits in the answer head, so the head carries no separate state note.
+        <Answer key={m.id} className="answer run-answer" modern={modern} who={who} head={!!topicOf(m)} route={modern ? handOff(m) : routed === m ? routedMate(m) : null} face={byId[m.id]} chat={chat} run>
+          {!modern && topicOf(m) && <TopicChip label={topicOf(m)} state={runState(m)} />}
           <RunCard chat={chat} m={m} />
           {win && winMsg === m.id && <SuccessStrip ev={win} />}
           <ReplyBar chat={chat} m={m} last={m === lastAi} extra={m.result?.title} />
-        </div>
+        </Answer>
       ) : m.kind === 'outbound' ? (
-        <div key={m.id} className="answer run-answer">
+        <Answer key={m.id} className="answer run-answer" modern={modern} who={who} head={!!topicOf(m)} route={modern ? handOff(m) : routed === m ? routedMate(m) : null} face={byId[m.id]} chat={chat} run>
           <OutboundRunLive chat={chat} m={m} />
           {win && winMsg === m.id && <SuccessStrip ev={win} />}
           <ReplyBar chat={chat} m={m} last={m === lastAi} />
-        </div>
+        </Answer>
       ) : (
-        <div key={m.id} className="answer">
+        <Answer key={m.id} className="answer" modern={modern} who={who} head={!!topicOf(m)} route={modern ? handOff(m) : routed === m ? routedMate(m) : null} face={byId[m.id]} chat={chat}>
           {/* Elapsed time (Proposed, 18 Oct 2026, after Rox's "Thought for 36s", UMiPGZ15ALg @ 0:56). Home replies land after a fixed 1100 ms
              (store.jsx), so this is the prototype's pace, not a model's time. */}
-          {topicOf(m) && <TopicChip label={topicOf(m)} state="done" />}
+          {!modern && topicOf(m) && <TopicChip label={topicOf(m)} state="done" />}
           {/* Short bubbles that land 1 after another (Claude Duet). Lines join as the last bubble. */}
           {m.text ? <Bubbles text={m.text} fresh={isFresh(m)}>{m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}</Bubbles>
             : m.lines?.length > 0 && <ul className="checks">{m.lines.map(l => <li key={l}><Icon name="right" />{l}</li>)}</ul>}
@@ -350,7 +395,7 @@ export function Thread({ chat }) {
           {m.link && <button className="btn sm" onClick={() => go(m.link.to)}>{m.link.label}<Icon name="right" /></button>}
           <ReplyBar chat={chat} m={m} last={m === lastAi} />
           {m === lastAi && <QuickReplies chat={chat} m={m} />}
-        </div>
+        </Answer>
       )}</Frag>)}
       {/* Thinking, then the scaffold of the answer (Claude Duet): replaces the 1 grey dot. */}
       {chat.pending && <PendingReply chat={chat} />}
@@ -360,6 +405,44 @@ export function Thread({ chat }) {
 }
 
 const Frag = ({ children }) => <>{children}</>
+
+/* 1 Raya reply. Legacy: the plain .answer column. Shell: the character avatar and its quiet label lead the first reply after each ask,
+   then the reply reads as prose in a column aligned under the label (conversation.css).
+   Thread redesign (8 Dec 2026): the head is 1 compact line. Character and name (the teammate's, when its job ran it, with "is on this"
+   and Switch),
+   and the run's step disclosure (RunCard portals it into data-answer-run), in place of a separate route chip and step row. */
+function Answer({ modern, who, head, note, route, face, chat, run, className, children }) {
+  const [slot, setSlot] = useState(null)
+  if (!modern) return <div className={className}>{children}</div>
+  const showHead = head || !!route
+  const inline = showHead && !route && !note && !run
+  return (
+    <div className={className} data-thread-answer="" data-answer-layout={inline ? 'inline' : undefined}>
+      {showHead && <div data-answer-head="">
+        {/* Thirteenth review: the character alone leads a reply (animated, so it blinks at rest); a name shows only when another
+            teammate took the ask, so a hand-off still reads. */}
+        <span data-answer-avatar=""><WorkspaceCharacter id={(route || face || who).id} size={30} animated /></span>
+        {route && <span data-answer-who="">{route.name}</span>}
+        {route && <RouteSwitch chat={chat} mate={route} />}
+        {note && <span data-answer-note={note.state}><i aria-hidden="true" />{note.label}</span>}
+        {run && <span data-answer-run="" ref={setSlot} aria-live="polite" />}
+      </div>}
+      <div data-answer-body=""><ShellReply.Provider value><RunHeadSlot.Provider value={showHead && run ? slot : null}>{children}</RunHeadSlot.Provider></ShellReply.Provider></div>
+    </div>
+  )
+}
+
+/* Shell: "on this" and a small tonal Switch in the answer head. Switch hands the same ask to another teammate on your team. */
+function RouteSwitch({ chat, mate }) {
+  const { state, go, teammateAsk } = useStore()
+  const ask = chat.messages.find(m => m.role === 'user')?.text || ''
+  const others = teamOf(state).map(x => x.t).filter(t => t.id !== mate.id)
+  return <>
+    <span data-answer-on="">is on this</span>
+    {others.length > 0 && <Menu align="left" width={220} items={others.map(t => ({ label: t.name, lead: <Face teammate={t} size={20} dot={false} />, sub: t.role, onClick: () => { teammateAsk(t.id, ask); go(teamPath(t.id)) } }))}
+      trigger={({ toggle, open }) => <button type="button" data-answer-switch="" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={`Switch from ${mate.name} to another teammate`}>Switch<RayaIcon name="chev" size="xs" /></button>} />}
+  </>
+}
 
 /* 'Chief of Staff sent this to Outbound Prospector': both faces, and Switch to hand the same ask to another teammate on your team (their chat). */
 function RouteChip({ chat, mate }) {
@@ -382,7 +465,9 @@ function RouteChip({ chat, mate }) {
 function PickReply({ chat, m }) {
   const { dispatch, runJob } = useStore()
   const pick = id => { dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { pickedId: id } }); runJob(m.jobId, { whatId: id }, { chatId: chat.id, say: accountName(id) }) }
-  return <div className="chat-chips">{(m.whatIds || []).map(id => <button key={id} className={'btn' + (m.pickedId === id ? ' primary' : '')} onClick={() => pick(id)}><span className="favicon">{accountName(id)[0]}</span>{accountName(id)}</button>)}</div>
+  // 8 Dec 2026 review: option chips (OutputCard.jsx OptionChip): tonal, logo or tinted initials, a green hairline and arrow on hover.
+  return <div className="chat-chips" data-option-chips="" role="group" aria-label="Pick a company">{(m.whatIds || []).map(id =>
+    <OptionChip key={id} name={accountName(id)} selected={m.pickedId === id} onClick={() => pick(id)} />)}</div>
 }
 
 /* No job matched: the jobs Raya can run, in the user's role order. A company job asks for its company:
@@ -395,9 +480,32 @@ function JobsReply({ chat }) {
     if (j.input) return state.stage === 'new' ? go('/home?job=' + j.id) : send(j.title, chat.id, { job: j.id })
     runJob(j.id, j.id === 'pipeline_risk' ? { source: crm ? 'crm' : 'sample' } : {}, { chatId: chat.id, say: j.title })
   }
-  return <div className="chat-chips">{order.map(id => JOBS.find(j => j.id === id)).filter(Boolean).map(j => (
+  const jobs = order.map(id => JOBS.find(j => j.id === id)).filter(Boolean)
+  if (flags.shell) return <SuggestionList jobs={jobs} crm={crm} onRun={run} />
+  return <div className="chat-chips">{jobs.map(j => (
     <button key={j.id} className="btn" onClick={() => run(j)}><Icon name={j.icon} />{j.title}{j.id === 'pipeline_risk' && !crm && <span className="faint">· sample deals</span>}</button>
   ))}</div>
+}
+
+/* Suggested follow-ups in the shell: the Home suggestion chip (AI wash, gradient hairline), wrapping in a row so a full set fits in
+   about 2 lines (thirteenth review, 8 Dec 2026). Label and bulk icon both take the AI ink; no icon tile. 6 show; the rest wait
+   behind Show more. */
+const SUGGESTIONS_SHOWN = 6
+const iconOk = name => iconNames.includes(name) ? name : 'spark'
+function SuggestionList({ jobs, crm, onRun }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? jobs : jobs.slice(0, SUGGESTIONS_SHOWN), hidden = jobs.length - shown.length
+  return (
+    <div data-thread-suggestions="" role="group" aria-label="Suggested next">
+      {shown.map(j => <button key={j.id} type="button" data-thread-suggestion="" title={j.title} onClick={() => onRun(j)}>
+        <RayaIcon name={iconOk(j.icon)} size="sm" variant="bulk" />
+        <span data-suggestion-label="">{JOB_CHIP[j.id] || j.title}{j.id === 'pipeline_risk' && !crm && <small>Sample deals</small>}</span>
+      </button>)}
+      {hidden > 0 && <button type="button" data-thread-suggestions-more="" onClick={() => setAll(true)}>
+        <RayaIcon name="down" size="xs" />Show {hidden} more
+      </button>}
+    </div>
+  )
 }
 
 /* A job needs an app the user has not connected. Once it is connected, the button runs the job instead.
@@ -430,4 +538,11 @@ function ConnectReply({ chat, m }) {
       {m.alt && <button className="btn" onClick={() => runJob(m.alt.jobId, m.alt.input, { chatId: chat.id, say: m.alt.label })}>{m.alt.label}</button>}
     </div>
   )
+}
+
+// Two initials for the profile (fifth review): first and last name, or the first 2 letters of a single name.
+function userInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return '?'
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase()
 }

@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "dark 390 shows two calendars",
+    "dark 390 viewport bounds",
+    "blocked day disabled",
+    "short phone keeps Apply visible with local calendar scrolling",
+    "Activate 2026",
+    "dark 390 has zero browser errors []"
+  ]
+}

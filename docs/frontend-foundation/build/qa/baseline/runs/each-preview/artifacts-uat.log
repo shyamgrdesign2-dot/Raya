@@ -1,0 +1,31 @@
+PASS J1 New artifact offers 12 things and each one makes an artifact
+PASS J1 every card shows its own page, its type and who can open it
+PASS J1 every page artifact points at a real chat whose last reply carries it
+PASS J1 the type filter lists the types present and narrows the cards
+PASS J1 a card opens from the keyboard
+PASS J2 the page has 1 title, its access level, and 1 menu with every action; no lineage card or preview tabs on the page
+PASS J2 the dashboard's deal count and total match the Deals page
+PASS J2 after a deal closes the page keeps its old numbers until Refresh, then follows
+PASS J2 a second Refresh says nothing changed
+PASS J2 the refresh rule, in Details, saves and says when it runs
+PASS J2 Download gives 1 HTML file: a still page of the dashboard with its bars, styles and a viewport tag, and no script
+PASS J3 the share dialog takes focus, and Escape on its menu closes the menu, not the dialog
+PASS J3 Copy link copies this artifact's address and says who it opens for
+PASS J3 Done closes the dialog with no discard question, and the header shows the new level
+PASS J3 the teammate opens the copied link as a Viewer: sees the page, cannot refresh or share, and sees only that card
+PASS J3 made an Editor, the teammate can refresh and still cannot share
+PASS J3 the editor's refresh is in the history under their name, and sharing is unchanged
+PASS J3 once access is taken away the same link is refused, with the reason and nothing else
+PASS J4 publishing the morning brief puts it in Artifacts, shared with the org
+PASS J4 the brief artifact opens and links to the brief; it has no page tools because it is not a page
+PASS J4 after delete, the chat that made it says the page was deleted, with no dead button
+PASS J4 the deleted artifact's link says it was deleted or the link is wrong
+PASS J4 with its chat deleted, the artifact still opens, keeps the prompt, and offers no Open chat
+PASS J4 everything survives a reload
+PASS J4 a wrong link gets the missing message, not a crash
+PASS J5 asking for the same page twice makes 2 separate artifacts
+PASS J5 in dark mode the card previews are dark too
+PASS J5 a new user sees the Artifacts page and its empty state
+PASS J5 with no CRM connected, Raya does not make an empty page or claim it read an app it cannot reach
+PASS J5 instead it says what it needs and offers to connect
+artifacts-uat: 30/30 passed, console errors 0

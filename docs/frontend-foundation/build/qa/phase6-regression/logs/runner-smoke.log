@@ -1,0 +1,156 @@
+vite v5.4.11 building for production...
+transforming...
+✓ 1936 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-cutover-qa/work/src/pages/Build.jsx is dynamically imported by /private/tmp/raya-cutover-qa/work/src/App.jsx but also statically imported by /private/tmp/raya-cutover-qa/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-cutover-qa/work/src/pages/Today.jsx is dynamically imported by /private/tmp/raya-cutover-qa/work/src/App.jsx but also statically imported by /private/tmp/raya-cutover-qa/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                0.54 kB │ gzip:   0.32 kB
+dist/assets/Signals-CxPrTR8n.css               2.16 kB │ gzip:   0.65 kB
+dist/assets/Artifacts-BYnKUdX3.css             4.30 kB │ gzip:   0.99 kB
+dist/assets/Automations-CBoDIVMj.css           4.62 kB │ gzip:   1.20 kB
+dist/assets/Crm-Bz_XANxq.css                  10.98 kB │ gzip:   2.32 kB
+dist/assets/AutomationMap-BbfVfr83.css        16.73 kB │ gzip:   2.86 kB
+dist/assets/Events-D9Acaj2H.css               18.50 kB │ gzip:   3.60 kB
+dist/assets/index-C8SVS1MI.css               944.40 kB │ gzip: 141.34 kB
+dist/assets/textarea-BGC3CE0-.js               0.22 kB │ gzip:   0.17 kB
+dist/assets/use-mobile-CZJGQv7_.js             0.33 kB │ gzip:   0.24 kB
+dist/assets/custom-records-DQ-MWOia.js         0.54 kB │ gzip:   0.33 kB
+dist/assets/table-Bz5rBSsL.js                  1.38 kB │ gzip:   0.51 kB
+dist/assets/record-peek-Idwo6atv.js            1.46 kB │ gzip:   0.78 kB
+dist/assets/AccountsHub-D7KepsRc.js            1.87 kB │ gzip:   0.97 kB
+dist/assets/signalPlays-DdBVuzj1.js            2.18 kB │ gzip:   0.79 kB
+dist/assets/with-selector-o6xRGP2Z.js          2.18 kB │ gzip:   0.95 kB
+dist/assets/work-list-MflYQR3w.js              2.48 kB │ gzip:   1.21 kB
+dist/assets/collapsible-BqqzAd2E.js            2.51 kB │ gzip:   1.07 kB
+dist/assets/records-list-JGLzQG2B.js           2.64 kB │ gzip:   1.38 kB
+dist/assets/activity-filters-B_Yx2CzP.js       2.78 kB │ gzip:   1.38 kB
+dist/assets/PipelineReview-CMCm3EFL.js         2.80 kB │ gzip:   1.07 kB
+dist/assets/workspace-drawers-DGWQcyP-.js      4.30 kB │ gzip:   1.68 kB
+dist/assets/Guide-aA1QCzoE.js                  4.36 kB │ gzip:   1.66 kB
+dist/assets/switch-2CUTvKHg.js                 4.54 kB │ gzip:   1.90 kB
+dist/assets/checkbox-BoErieK4.js               4.67 kB │ gzip:   1.98 kB
+dist/assets/Cycle-BxJRfWut.js                  5.26 kB │ gzip:   1.79 kB
+dist/assets/agent-activity-BD2CCEmg.js         5.69 kB │ gzip:   2.42 kB
+dist/assets/popover-CoGz0HMF.js                5.84 kB │ gzip:   2.23 kB
+dist/assets/field-extras-B1r72Ukr.js           6.95 kB │ gzip:   2.92 kB
+dist/assets/decision-activity-B8wP9-0T.js      7.38 kB │ gzip:   3.08 kB
+dist/assets/Autofill-Gbc_dSRy.js               8.18 kB │ gzip:   3.20 kB
+dist/assets/Customers-Bh1cuRIn.js              8.59 kB │ gzip:   3.53 kB
+dist/assets/Demo-DJc11mqk.js                   8.64 kB │ gzip:   3.72 kB
+dist/assets/index-gcoUpCnK.js                  8.70 kB │ gzip:   3.52 kB
+dist/assets/TeamThread-BBPxJqjr.js             9.45 kB │ gzip:   3.60 kB
+dist/assets/deals-pilot-V5EoIVVc.js            9.60 kB │ gzip:   3.84 kB
+dist/assets/Signals-ChxEkD6c.js                9.77 kB │ gzip:   3.86 kB
+dist/assets/Welcome-DqKUcw_I.js               10.15 kB │ gzip:   3.86 kB
+dist/assets/index-D8BBdQWg.js                 10.25 kB │ gzip:   4.22 kB
+dist/assets/Files-CjT8flcR.js                 10.40 kB │ gzip:   3.56 kB
+dist/assets/record-controls-BC4zlLFE.js       11.05 kB │ gzip:   3.80 kB
+dist/assets/Tokens-GK8_iU3C.js                11.37 kB │ gzip:   3.83 kB
+dist/assets/Chats-G85YpSno.js                 13.23 kB │ gzip:   5.11 kB
+dist/assets/command-CODKw7Gx.js               13.60 kB │ gzip:   5.18 kB
+dist/assets/deal-record-pilot-B18_v1uL.js     14.20 kB │ gzip:   5.43 kB
+dist/assets/deal-overlays-bqt8KQ_o.js         14.31 kB │ gzip:   5.36 kB
+dist/assets/index-DLibSQFy.js                 14.61 kB │ gzip:   5.54 kB
+dist/assets/app-shell-Dt-ZmII5.js             15.01 kB │ gzip:   5.00 kB
+dist/assets/d3-interpolate-DcMLAfRu.js        15.48 kB │ gzip:   6.27 kB
+dist/assets/command-palette-DCN_aPRx.js       15.67 kB │ gzip:   6.17 kB
+dist/assets/Plays-TzFVBkRH.js                 18.59 kB │ gzip:   5.69 kB
+dist/assets/Preferences-DCfFyV6l.js           20.25 kB │ gzip:   7.25 kB
+dist/assets/Brief-CfdTLnly.js                 21.73 kB │ gzip:   7.07 kB
+dist/assets/SignalPlays-R9zgwnjy.js           25.25 kB │ gzip:   8.27 kB
+dist/assets/Review-BrP2WD2O.js                27.38 kB │ gzip:   8.83 kB
+dist/assets/Vault-DDHo_HWl.js                 35.84 kB │ gzip:  11.46 kB
+dist/assets/Meetings-DXbDd9z6.js              36.26 kB │ gzip:  10.14 kB
+dist/assets/Skills-CCJuVMyX.js                36.39 kB │ gzip:  11.39 kB
+dist/assets/AgentChat-C51oUm9X.js             37.10 kB │ gzip:  12.61 kB
+dist/assets/Outbound-CkKdbYqi.js              38.45 kB │ gzip:  13.02 kB
+dist/assets/Events-CmyJG16y.js                43.86 kB │ gzip:  13.90 kB
+dist/assets/Import-jfRDM9ni.js                46.02 kB │ gzip:  15.94 kB
+dist/assets/Agents-CTP9qXyZ.js                52.29 kB │ gzip:  16.51 kB
+dist/assets/core.esm-C2wKe-c5.js              54.36 kB │ gzip:  18.06 kB
+dist/assets/Journeys-BUYXOw56.js              65.12 kB │ gzip:  19.41 kB
+dist/assets/Artifacts-CPSmQzXn.js             70.16 kB │ gzip:  21.42 kB
+dist/assets/hash-router-BRwjxUBY.js           83.07 kB │ gzip:  29.66 kB
+dist/assets/date-range-picker-CmTBH51i.js     87.08 kB │ gzip:  25.69 kB
+dist/assets/design-system-Cxxmibko.js         88.31 kB │ gzip:  25.09 kB
+dist/assets/Automations-DHWSgfad.js           98.12 kB │ gzip:  30.70 kB
+dist/assets/Settings-DqgyGaGk.js             126.66 kB │ gzip:  36.60 kB
+dist/assets/AutomationMap-1KR9XLVX.js        176.25 kB │ gzip:  56.15 kB
+dist/assets/Crm-ClMnVSIh.js                  183.74 kB │ gzip:  55.64 kB
+dist/assets/foundations-Br8Va2Ld.js          244.11 kB │ gzip:  60.87 kB
+dist/assets/CartesianChart-Bb0c9-W5.js       342.33 kB │ gzip:  99.13 kB
+dist/assets/index-DcEURb6-.js              2,023.66 kB │ gzip: 631.64 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 17.93s
+
+=== migrate ===
+PASS seed is 7 on a fresh blob (pending run)
+PASS seed 5 pending close date moves to Northstar Bio, Pilot
+PASS seed_refreshed logged once (pending)
+PASS seed is 7 on a fresh blob (approved run)
+PASS seed 5 approved item stays on Acme as decided
+PASS seed_refreshed logged once (approved)
+PASS seed 7 fills lead source, keeps the user's
+PASS null-size account and null amount: pages render
+migrate: 8/8 passed, console errors 0
+
+=== tiers ===
+PASS 1440 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 1440 10 specialists, leads not among them
+PASS 1440 roster sits above the job library
+PASS 1440 Find an agent opens the Library
+PASS 1440 specialist grid: 3 columns
+PASS 1440 Forecast Analyst's card links to the admin write rules
+PASS 1440 Team tab: Forecast Analyst (lead) first
+PASS sidebar has no Team section
+PASS 1440 routed ask shows "Outbound Prospector is on this"
+PASS 1440 Switch hands the ask to Forecast Analyst's chat
+PASS 1440 unrouted ask: no chip
+PASS 390 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 390 10 specialists, leads not among them
+PASS 390 roster sits above the job library
+PASS 390 Find an agent opens the Library
+PASS 390 specialist grid: 1 columns
+PASS 390 Forecast Analyst's card links to the admin write rules
+PASS 390 Team tab: Forecast Analyst (lead) first
+PASS 390 routed ask shows "Outbound Prospector is on this"
+PASS 390 Switch hands the ask to Forecast Analyst's chat
+PASS 390 unrouted ask: no chip
+tiers: 21/21 passed, console errors 0
+
+=== focus-rings ===
+PASS 1 focus ring per field: no double rings (98 routes, 3 tables)
+PASS no ring hidden under its own field (box in a box)
+PASS every table editor shows a ring
+focus-rings: 3/3 passed, console errors 0
+
+=== tabs-jump ===
+ok   1280 Agents -> Agents: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Library: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Jobs: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Activity: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Accounts -> Companies: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   1280 Accounts -> People: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   1280 Accounts -> Meetings: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   390 Agents -> Agents: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Library: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Jobs: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Activity: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Accounts -> Companies: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+ok   390 Accounts -> People: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+ok   390 Accounts -> Meetings: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+PASS no tab switch moved the layout
+
+PASS migrate
+PASS tiers
+PASS focus-rings
+PASS tabs-jump

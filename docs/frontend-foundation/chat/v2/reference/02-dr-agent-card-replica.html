@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctor Agent card replica</title>
+<!-- Static replica of the Doctor Agent card shells, rebuilt from source values
+     (CardShell.jsx, CardShell.module.scss, FooterCTA.jsx, SidebarLink.jsx,
+     ChatBubble.jsx, ipd-doctor-agent-v2 AgentCardShell.jsx + doctorAgent.css).
+     Reference only: clinical content and TatvaPractice colours are NOT Raya's. -->
+<style>
+  :root {
+    --tp-blue-50: #EEEEFF; --tp-blue-200: #B5B4F2; --tp-blue-500: #4B4AD5; --tp-blue-600: #3C3BB5;
+    --tp-slate-50: #F8FAFC; --tp-slate-100: #F1F1F5; --tp-slate-200: #E2E2EA; --tp-slate-400: #A2A2A8;
+    --tp-slate-500: #64748B; --tp-slate-600: #475569; --tp-slate-700: #334155; --tp-slate-800: #1E293B;
+    --tp-error-50: #FFF1F2; --tp-error-200: #FECDD3; --tp-error-600: #C8102E;
+    --tp-success-200: #A7F3D0; --tp-success-600: #047857;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #F4F4F8; font-family: Inter, -apple-system, system-ui, sans-serif; color: var(--tp-slate-800); }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .lede { font-size: 12px; color: var(--tp-slate-500); margin: 0 0 20px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 400px); gap: 28px; align-items: start; }
+  .col-h { font-size: 11px; font-weight: 600; color: var(--tp-slate-500); margin: 0 0 10px; letter-spacing: .2px; }
+  .panel { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.06); display: flex; flex-direction: column; gap: 14px; }
+  svg { display: block; }
+
+  /* ---------- Copilot / combined-demo CardShell ---------- */
+  .card {
+    width: 100%; overflow: hidden; border-radius: 14px; background: #fff;
+    border: 1px solid transparent;
+    background-image: linear-gradient(#fff, #fff),
+      linear-gradient(180deg, rgba(75,74,213,.18) 0%, rgba(75,74,213,.04) 25%, rgba(23,23,37,.02) 50%, rgba(75,74,213,.04) 75%, rgba(75,74,213,.18) 100%);
+    background-origin: border-box; background-clip: padding-box, border-box;
+  }
+  .hd { display: flex; gap: 7px; padding: 11px 12px; align-items: flex-start;
+        background: linear-gradient(180deg, rgba(75,74,213,.05) 0%, #fff 100%);
+        border-bottom: 1px solid var(--tp-slate-50); }
+  .hd.center { align-items: center; }
+  .ic { width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; background: var(--tp-blue-50); color: var(--tp-blue-500); display: flex; align-items: center; justify-content: center; }
+  .tg { display: flex; flex-direction: column; min-width: 0; }
+  .tt { font-size: 14px; font-weight: 600; line-height: 1.4; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dt { font-size: 12px; color: var(--tp-slate-400); line-height: 1.4; margin-top: 1px; }
+  .cp { color: var(--tp-blue-500); flex-shrink: 0; margin-top: 3px; }
+  .sp { flex: 1; }
+  .bd { border-radius: 4px; padding: 3px 6px; font-size: 12px; font-weight: 600; line-height: 1.2; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl { width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; background: var(--tp-slate-100); color: var(--tp-slate-600); display: flex; align-items: center; justify-content: center; }
+  .body { padding: 10px 12px; font-size: 14px; }
+  .actions { padding: 2px 12px 10px; display: flex; gap: 4px; white-space: nowrap; overflow-x: auto; }
+  .foot { padding: 8px 12px; border-top: .5px solid var(--tp-slate-50); background: linear-gradient(180deg, #fff 0%, rgba(75,74,213,.04) 100%); }
+  .sl { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--tp-blue-500); }
+  .cta { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500; background: #fff; border: 1px solid; flex: 1; }
+  .cta.ok { border-color: var(--tp-success-200); color: var(--tp-success-600); }
+  .cta.no { border-color: var(--tp-error-200); color: var(--tp-error-600); }
+  .ctag { display: flex; gap: 24px; }
+  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 14px; border-radius: 999px; font-size: 14px;
+          background: linear-gradient(135deg, rgba(213,101,234,.08), rgba(103,58,172,.08) 50%, rgba(26,25,148,.08)); border: 1px solid rgba(103,58,172,.15); }
+  .pill span { background: linear-gradient(91deg, #D565EA 3%, #673AAC 67%, #1A1994 130%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .tbl { border: 1px solid var(--tp-slate-100); border-radius: 8px; overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 1.2fr 1fr 1fr; padding: 6px 8px; font-size: 14px; }
+  .tr.h { background: var(--tp-slate-100); font-size: 12px; font-weight: 500; color: var(--tp-slate-500); padding: 4px 8px; }
+  .tr:nth-child(odd):not(.h) { background: var(--tp-slate-50); }
+  .flag { color: var(--tp-error-600); font-weight: 500; }
+  .muted { color: var(--tp-slate-400); }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--tp-slate-400); margin: 0 0 3px; }
+  .quote { background: var(--tp-slate-50); border-radius: 8px; padding: 8px; margin-bottom: 10px; font-style: italic; color: var(--tp-slate-700); }
+
+  /* response pattern */
+  .msg { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; line-height: 18px; color: var(--tp-slate-700); }
+  .msg svg { flex-shrink: 0; margin-top: 1px; }
+  .under { margin-left: 30px; width: calc(100% - 30px); }
+  .fb { display: flex; align-items: center; gap: 8px; margin-top: 2px; color: var(--tp-slate-400); font-size: 12px; }
+  .fb .div { width: 1px; height: 12px; background: linear-gradient(180deg, transparent, rgba(148,163,184,.25), transparent); }
+  .src { display: inline-flex; gap: 3px; align-items: center; padding: 2px 5px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+
+  /* ---------- IPD liquid-glass AgentCardShell ---------- */
+  .glass { position: relative; border-radius: 10px; border: 1px solid transparent; overflow: hidden;
+    background: linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(180deg, rgba(75,74,213,.22) 0%, rgba(75,74,213,.05) 25%, rgba(23,23,37,.03) 50%, rgba(75,74,213,.05) 75%, rgba(75,74,213,.22) 100%) border-box;
+    box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .glass::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(130% 70% at 0% 0%, rgba(255,255,255,.55), transparent 55%), linear-gradient(180deg, rgba(75,74,213,.06), transparent 34%); }
+  .glass > * { position: relative; z-index: 1; }
+  .ghd { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
+  .gic { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(213,101,234,.16) 0%, rgba(103,58,172,.13) 50%, rgba(26,25,148,.11) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65); }
+  .gtt { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+  .gst { font-size: 10.5px; color: #98A2B3; display: flex; gap: 6px; align-items: center; }
+  .gbd { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: #FEF3C7; color: #B45309; }
+  .gbody { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .banner { display: flex; gap: 8px; align-items: center; padding: 7px 9px; border-radius: 10px; background: #FEF3C7; color: #B45309; font-size: 12px; font-weight: 500; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .chip { border-radius: 8px; border: 1px solid #EEEEF3; background: rgba(255,255,255,.7); padding: 5px 8px; display: flex; flex-direction: column; }
+  .chip i { font-style: normal; font-size: 9.5px; color: #98A2B3; }
+  .chip b { font-size: 12px; }
+  .chip b.w { color: #D97706; }
+  .gfoot { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  .gbtn { height: 30px; border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+  .gbtn.tonal { background: #F2F4F7; color: #344054; }
+  .gbtn.solid { background: #4B4AD5; color: #fff; }
+  .note { font-size: 11px; color: var(--tp-slate-500); line-height: 1.45; margin: 0; }
+  .note b { color: var(--tp-error-600); }
+</style>
+</head>
+<body>
+<h1>Doctor Agent card shells, rebuilt from source</h1>
+<p class="lede">Replica for chat v2 reference. Values copied from code; TatvaPractice colours shown as-is, not Raya's.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D565EA"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#673AAC"/></linearGradient>
+    <linearGradient id="aig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D565EA"/><stop offset=".5" stop-color="#673AAC"/><stop offset="1" stop-color="#1A1994"/></linearGradient>
+    <symbol id="i-spark" viewBox="0 0 375 375"><path fill="url(#spark)" d="M290.387 195.649C240.198 200.476 200.481 240.165 195.649 290.32L187.497 375L179.351 290.326C174.521 240.179 134.803 200.478 84.6131 195.642L0 187.503L84.6199 179.358C134.807 174.53 174.519 134.834 179.351 84.6805L187.503 0L195.649 84.6737C200.479 134.821 240.197 174.522 290.387 179.358L375 187.497L290.387 195.649Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="cols">
+  <!-- Column A: response pattern + data card with sidebar-link footer -->
+  <div>
+    <p class="col-h">A. Response pattern + data card (copilot CardShell)</p>
+    <div class="panel">
+      <div>
+        <div class="msg"><svg width="22" height="22"><use href="#i-spark"/></svg><span>Two values are out of range since the last panel.</span></div>
+        <div class="under" style="margin-top:6px">
+          <div class="card">
+            <div class="hd">
+              <div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/></svg></div>
+              <div class="tg"><span class="tt">Lab Results</span><span class="dt">12 Nov 2026</span></div>
+              <span class="cp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+              <span class="sp"></span>
+              <span class="bd" style="background:#FEE2E2;color:#DC2626">2 flagged</span>
+              <span class="cl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></span>
+            </div>
+            <div class="body">
+              <div class="tbl">
+                <div class="tr h"><span>Parameter</span><span>Value</span><span>Ref Range</span></div>
+                <div class="tr"><span style="font-weight:500">HbA1c</span><span class="flag">&#9650; 8.2 %</span><span class="muted">4.0-5.6</span></div>
+                <div class="tr"><span style="font-weight:500">LDL</span><span class="flag">&#9650; 142 mg/dL</span><span class="muted">&lt;100</span></div>
+              </div>
+            </div>
+            <div class="foot"><span class="sl">View full lab report (+6 normal) <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <span class="pill"><span>Compare with last visit</span></span>
+          </div>
+          <div class="fb">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 11v9H4v-9h3zm0 0l4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9h3zm0 0l4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7"/></svg>
+            <span class="div"></span>
+            <span class="src">Source</span>
+          </div>
+        </div>
+      </div>
+      <p class="note">Agent line sits outside the card with the 22px spark. Card is indented 30px (22 icon + 6 gap + 2 optical) and reveals 150ms after the text finishes: 400ms, opacity 0 to 1, translateY 8px to 0, scale 0.98 to 1. Pills and the feedback/source row share the same 30px indent.</p>
+    </div>
+  </div>
+
+  <!-- Column B: action card with two bordered CTAs + collapsed card -->
+  <div>
+    <p class="col-h">B. Action card, 2-CTA footer, and a collapsed card</p>
+    <div class="panel">
+      <div class="card">
+        <div class="hd center">
+          <div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+          <div class="tg"><span class="tt">Send follow-up reminder</span></div>
+          <span class="sp"></span>
+          <span class="bd" style="background:#FEF3C7;color:#92400E">Action</span>
+          <span class="cl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></span>
+        </div>
+        <div class="body">
+          <div class="quote"><p class="lbl" style="font-style:normal">Message preview</p>"Your follow-up is due this week. Reply to book a slot."</div>
+          <p class="lbl">Recipients (14)</p>
+          <div style="color:var(--tp-slate-700)">&bull; Neha Gupta<br>&bull; Vikram Singh<br>&bull; Priya Rao</div>
+          <div class="muted" style="font-size:12px">+ 11 more</div>
+        </div>
+        <div class="foot"><div class="ctag"><span class="cta ok">Confirm &amp; Send</span><span class="cta no">Cancel</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="hd">
+          <div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="tg"><span class="tt">Last Visit</span><span class="dt">28 Oct 2026</span></div>
+          <span class="sp"></span>
+          <span class="cl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span>
+        </div>
+      </div>
+      <p class="note">Two bordered CTAs split the width (flex 1 each) with a 24px gap; a single CTA is left-aligned, min 200px. Collapsed: header only, so body, actions and footer all hide. Chevron is a 22px slate-100 tile, never a bare glyph.</p>
+    </div>
+  </div>
+
+  <!-- Column C: IPD liquid-glass shell -->
+  <div>
+    <p class="col-h">C. IPD liquid-glass shell (AgentCardShell)</p>
+    <div class="panel">
+      <div class="glass">
+        <div class="ghd">
+          <span class="gic"><svg width="16" height="16" viewBox="0 0 24 24" fill="url(#aig)"><path opacity=".45" d="M12 21s-7.5-4.6-9.5-9.3C1 7.9 3.6 4 7.4 4c2 0 3.6 1.1 4.6 2.6C13 5.1 14.6 4 16.6 4 20.4 4 23 7.9 21.5 11.7 19.5 16.4 12 21 12 21z"/><path d="M3 12h4l2-3 3 6 2-3h7" stroke="url(#aig)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div style="min-width:0"><div class="gtt">Latest vitals</div><div class="gst"><span>03:15 AM today</span><span class="gbd">Warning</span></div></div>
+          <span class="sp"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
+        </div>
+        <div class="gbody">
+          <div class="banner"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l10 18H2L12 2zm-1 7v5h2V9h-2zm0 7v2h2v-2h-2z"/></svg>HR above 120 for the last two readings</div>
+          <div class="grid3">
+            <div class="chip"><i>BP</i><b>142/88</b></div>
+            <div class="chip"><i>HR</i><b class="w">132</b></div>
+            <div class="chip"><i>SpO2</i><b class="w">93%</b></div>
+            <div class="chip"><i>Temp</i><b>37.2</b></div>
+            <div class="chip"><i>RR</i><b>22</b></div>
+            <div class="chip"><i>Pain</i><b>3/10</b></div>
+          </div>
+          <div class="gfoot"><span class="gbtn tonal">Copy all</span><span class="gbtn solid">Fill in CPOE</span></div>
+        </div>
+      </div>
+      <p class="note">Glass: 1px gradient stroke (border-box layer), radius 10, top-left radial sheen in a ::before. Icon chip is a 28px AI-tinted tile with the bulk glyph painted in the AI gradient. Count tag rides the subtitle line, never its own line. <b>Code drift:</b> the shipped footer uses a solid primary for the second CTA, which the brief forbids.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

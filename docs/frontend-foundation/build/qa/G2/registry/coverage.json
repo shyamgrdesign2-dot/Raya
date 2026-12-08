@@ -1,0 +1,1774 @@
+[
+  {
+    "name": "accordion",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/accordion.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/accordion.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "alert",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/alert.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/alert.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "alert-dialog",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/alert-dialog.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/alert-dialog.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "aspect-ratio",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/aspect-ratio.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/aspect-ratio.tsx"
+    ],
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "radix-ui"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "attachment",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/attachment.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/attachment.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "avatar",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/avatar.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/avatar.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "badge",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/badge.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/badge.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "breadcrumb",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/breadcrumb.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/breadcrumb.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "bubble",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/bubble.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/bubble.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "button",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/button.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/button.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "button-group",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/button-group.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/button-group.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button",
+      "separator"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/separator",
+      "class-variance-authority",
+      "cn",
+      "radix-ui"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "calendar",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/calendar.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/calendar.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "react-day-picker@latest",
+      "date-fns"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "cn",
+      "lucide-react",
+      "react",
+      "react-day-picker"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "card",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/card.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/card.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "carousel",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/carousel.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/carousel.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "embla-carousel-react"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "cn",
+      "embla-carousel-react",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "chart",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/chart.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/chart.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "recharts@3.8.0",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "card"
+    ],
+    "imports": [
+      "cn",
+      "react",
+      "recharts"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "checkbox",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/checkbox.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/checkbox.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "code-block",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/code-block.json"
+  },
+  {
+    "name": "collapsible",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/collapsible.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/collapsible.tsx"
+    ],
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "radix-ui"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "combobox",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/combobox.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/combobox.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "@base-ui/react"
+    ],
+    "registryDependencies": [
+      "button",
+      "input-group"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/input-group",
+      "@base-ui/react",
+      "cn",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": true
+  },
+  {
+    "name": "command",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/command.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/command.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "cmdk"
+    ],
+    "registryDependencies": [
+      "dialog"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/dialog",
+      "cmdk",
+      "cn",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "context-menu",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/context-menu.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/context-menu.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "data-table",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/data-table.json"
+  },
+  {
+    "name": "date-picker",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/date-picker.json"
+  },
+  {
+    "name": "dialog",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/dialog.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/dialog.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "direction",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/direction.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/direction.tsx"
+    ],
+    "dependencies": [],
+    "registryDependencies": [],
+    "imports": [
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "drawer",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/drawer.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/drawer.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "vaul"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react",
+      "vaul"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "dropdown-menu",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/dropdown-menu.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/dropdown-menu.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "empty",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/empty.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/empty.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "field",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/field.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/field.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "label",
+      "separator"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/label",
+      "@/registry/new-york-v4/ui/separator",
+      "class-variance-authority",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "hover-card",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/hover-card.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/hover-card.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "input",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/input.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/input.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "input-group",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/input-group.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/input-group.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button",
+      "input",
+      "textarea"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/input",
+      "@/registry/new-york-v4/ui/textarea",
+      "class-variance-authority",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "input-otp",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/input-otp.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/input-otp.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "input-otp"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "input-otp",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "item",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/item.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/item.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "separator"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/separator",
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "kbd",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/kbd.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/kbd.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "label",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/label.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/label.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "marker",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/marker.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/marker.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "menubar",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/menubar.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/menubar.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "message",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/message.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/message.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "message-scroller",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/message-scroller.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/message-scroller.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "@shadcn/react"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "@shadcn/react/message-scroller",
+      "cn",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "native-select",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/native-select.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/native-select.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "navigation-menu",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/navigation-menu.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/navigation-menu.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "pagination",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/pagination.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/pagination.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "cn",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "popover",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/popover.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/popover.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "progress",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/progress.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/progress.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "questionnaire",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/questionnaire.json"
+  },
+  {
+    "name": "radio-group",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/radio-group.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/radio-group.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "resizable",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/resizable.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/resizable.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "react-resizable-panels@^4"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "react-resizable-panels"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "scroll-area",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/scroll-area.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/scroll-area.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "select",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/select.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/select.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "separator",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/separator.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/separator.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "sheet",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/sheet.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/sheet.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "sidebar",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/sidebar.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/sidebar.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui",
+      "class-variance-authority",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "button",
+      "separator",
+      "sheet",
+      "tooltip",
+      "input",
+      "use-mobile",
+      "skeleton"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/hooks/use-mobile",
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/input",
+      "@/registry/new-york-v4/ui/separator",
+      "@/registry/new-york-v4/ui/sheet",
+      "@/registry/new-york-v4/ui/skeleton",
+      "@/registry/new-york-v4/ui/tooltip",
+      "class-variance-authority",
+      "cn",
+      "lucide-react",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "skeleton",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/skeleton.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/skeleton.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "slider",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/slider.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/slider.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "spinner",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/spinner.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/spinner.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "lucide-react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "switch",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/switch.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/switch.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "table",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/table.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/table.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "tabs",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/tabs.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/tabs.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "textarea",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/textarea.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/textarea.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "toast",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/toast.json"
+  },
+  {
+    "name": "toggle",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/toggle.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/toggle.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "toggle-group",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/toggle-group.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/toggle-group.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "toggle"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/toggle",
+      "class-variance-authority",
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "tooltip",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/tooltip.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/tooltip.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "cn",
+      "radix-ui",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "trace",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/trace.json"
+  },
+  {
+    "name": "typography",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/typography.json"
+  },
+  {
+    "name": "sonner",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/sonner.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/sonner.tsx"
+    ],
+    "dependencies": [
+      "sonner",
+      "next-themes"
+    ],
+    "registryDependencies": [],
+    "imports": [
+      "lucide-react",
+      "next-themes",
+      "sonner"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "sidebar-07",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/sidebar-07.json",
+    "type": "registry:block",
+    "files": [
+      "registry/new-york-v4/blocks/sidebar-07/page.tsx",
+      "registry/new-york-v4/blocks/sidebar-07/components/app-sidebar.tsx",
+      "registry/new-york-v4/blocks/sidebar-07/components/nav-main.tsx",
+      "registry/new-york-v4/blocks/sidebar-07/components/nav-projects.tsx",
+      "registry/new-york-v4/blocks/sidebar-07/components/nav-user.tsx",
+      "registry/new-york-v4/blocks/sidebar-07/components/team-switcher.tsx"
+    ],
+    "dependencies": [],
+    "registryDependencies": [
+      "sidebar",
+      "breadcrumb",
+      "separator",
+      "collapsible",
+      "dropdown-menu",
+      "avatar"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/blocks/sidebar-07/components/app-sidebar",
+      "@/registry/new-york-v4/blocks/sidebar-07/components/nav-main",
+      "@/registry/new-york-v4/blocks/sidebar-07/components/nav-projects",
+      "@/registry/new-york-v4/blocks/sidebar-07/components/nav-user",
+      "@/registry/new-york-v4/blocks/sidebar-07/components/team-switcher",
+      "@/registry/new-york-v4/ui/avatar",
+      "@/registry/new-york-v4/ui/breadcrumb",
+      "@/registry/new-york-v4/ui/collapsible",
+      "@/registry/new-york-v4/ui/dropdown-menu",
+      "@/registry/new-york-v4/ui/separator",
+      "@/registry/new-york-v4/ui/sidebar",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "dashboard-01",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/dashboard-01.json",
+    "type": "registry:block",
+    "files": [
+      "registry/new-york-v4/blocks/dashboard-01/page.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/data.json",
+      "registry/new-york-v4/blocks/dashboard-01/components/app-sidebar.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/chart-area-interactive.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/data-table.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/nav-documents.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/nav-main.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/nav-secondary.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/nav-user.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/section-cards.tsx",
+      "registry/new-york-v4/blocks/dashboard-01/components/site-header.tsx"
+    ],
+    "dependencies": [
+      "@dnd-kit/core",
+      "@dnd-kit/modifiers",
+      "@dnd-kit/sortable",
+      "@dnd-kit/utilities",
+      "@tabler/icons-react",
+      "@tanstack/react-table",
+      "zod"
+    ],
+    "registryDependencies": [
+      "sidebar",
+      "breadcrumb",
+      "separator",
+      "label",
+      "chart",
+      "card",
+      "select",
+      "tabs",
+      "table",
+      "toggle-group",
+      "badge",
+      "button",
+      "checkbox",
+      "dropdown-menu",
+      "drawer",
+      "input",
+      "avatar",
+      "sheet",
+      "sonner"
+    ],
+    "imports": [
+      "./data.json",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/app-sidebar",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/chart-area-interactive",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/data-table",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/nav-documents",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/nav-main",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/nav-secondary",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/nav-user",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/section-cards",
+      "@/registry/new-york-v4/blocks/dashboard-01/components/site-header",
+      "@/registry/new-york-v4/hooks/use-mobile",
+      "@/registry/new-york-v4/ui/avatar",
+      "@/registry/new-york-v4/ui/badge",
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/card",
+      "@/registry/new-york-v4/ui/chart",
+      "@/registry/new-york-v4/ui/checkbox",
+      "@/registry/new-york-v4/ui/drawer",
+      "@/registry/new-york-v4/ui/dropdown-menu",
+      "@/registry/new-york-v4/ui/input",
+      "@/registry/new-york-v4/ui/label",
+      "@/registry/new-york-v4/ui/select",
+      "@/registry/new-york-v4/ui/separator",
+      "@/registry/new-york-v4/ui/sidebar",
+      "@/registry/new-york-v4/ui/table",
+      "@/registry/new-york-v4/ui/tabs",
+      "@/registry/new-york-v4/ui/toggle-group",
+      "@dnd-kit/core",
+      "@dnd-kit/modifiers",
+      "@dnd-kit/sortable",
+      "@dnd-kit/utilities",
+      "@tabler/icons-react",
+      "@tanstack/react-table",
+      "react",
+      "recharts",
+      "sonner",
+      "zod"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "login-02",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/login-02.json",
+    "type": "registry:block",
+    "files": [
+      "registry/new-york-v4/blocks/login-02/page.tsx",
+      "registry/new-york-v4/blocks/login-02/components/login-form.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button",
+      "input",
+      "label",
+      "field"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/blocks/login-02/components/login-form",
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/field",
+      "@/registry/new-york-v4/ui/input",
+      "cn",
+      "lucide-react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "signup-05",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/signup-05.json",
+    "type": "registry:block",
+    "files": [
+      "registry/new-york-v4/blocks/signup-05/page.tsx",
+      "registry/new-york-v4/blocks/signup-05/components/signup-form.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button",
+      "input",
+      "label"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/blocks/signup-05/components/signup-form",
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/field",
+      "@/registry/new-york-v4/ui/input",
+      "cn",
+      "lucide-react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "form",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/form.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/new-york-v4/ui/form.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "radix-ui",
+      "@hookform/resolvers",
+      "zod",
+      "react-hook-form"
+    ],
+    "registryDependencies": [
+      "button",
+      "label"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/label",
+      "cn",
+      "radix-ui",
+      "react",
+      "react-hook-form"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "typeset",
+    "style": "new-york-v4",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/typeset.json"
+  },
+  {
+    "name": "data-table-demo",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/data-table-demo.json",
+    "type": "registry:example",
+    "files": [
+      "registry/new-york-v4/examples/data-table-demo.tsx"
+    ],
+    "dependencies": [],
+    "registryDependencies": [
+      "data-table"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/checkbox",
+      "@/registry/new-york-v4/ui/dropdown-menu",
+      "@/registry/new-york-v4/ui/input",
+      "@/registry/new-york-v4/ui/table",
+      "@tanstack/react-table",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "date-picker-demo",
+    "style": "new-york-v4",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/new-york-v4/date-picker-demo.json",
+    "type": "registry:example",
+    "files": [
+      "registry/new-york-v4/examples/date-picker-demo.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "date-fns"
+    ],
+    "registryDependencies": [
+      "button",
+      "calendar",
+      "popover"
+    ],
+    "imports": [
+      "@/registry/new-york-v4/ui/button",
+      "@/registry/new-york-v4/ui/calendar",
+      "@/registry/new-york-v4/ui/popover",
+      "cn",
+      "date-fns",
+      "lucide-react",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "code-block",
+    "style": "radix-nova",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/code-block.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/radix-nova/ui/code-block.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "button",
+      "use-highlighted-code"
+    ],
+    "imports": [
+      "@/app/(create)/components/icon-placeholder",
+      "@/registry/radix-nova/ui/button",
+      "class-variance-authority",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "combobox",
+    "style": "radix-nova",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/combobox.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/radix-nova/ui/combobox.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "@base-ui/react"
+    ],
+    "registryDependencies": [
+      "button",
+      "input-group"
+    ],
+    "imports": [
+      "@/app/(create)/components/icon-placeholder",
+      "@/registry/radix-nova/ui/button",
+      "@/registry/radix-nova/ui/input-group",
+      "@base-ui/react",
+      "cn",
+      "react"
+    ],
+    "baseUI": true
+  },
+  {
+    "name": "data-table",
+    "style": "radix-nova",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/data-table.json"
+  },
+  {
+    "name": "date-picker",
+    "style": "radix-nova",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/date-picker.json"
+  },
+  {
+    "name": "questionnaire",
+    "style": "radix-nova",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/questionnaire.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/radix-nova/ui/questionnaire.tsx"
+    ],
+    "dependencies": [
+      "cn",
+      "@shadcn/react"
+    ],
+    "registryDependencies": [
+      "button"
+    ],
+    "imports": [
+      "@/app/(create)/components/icon-placeholder",
+      "@/registry/radix-nova/ui/button",
+      "@shadcn/react/questionnaire",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "toast",
+    "style": "radix-nova",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/toast.json"
+  },
+  {
+    "name": "trace",
+    "style": "radix-nova",
+    "status": 200,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/trace.json",
+    "type": "registry:ui",
+    "files": [
+      "registry/radix-nova/ui/trace.tsx"
+    ],
+    "dependencies": [
+      "cn"
+    ],
+    "registryDependencies": [
+      "collapsible"
+    ],
+    "imports": [
+      "@/app/(create)/components/icon-placeholder",
+      "@/registry/radix-nova/ui/collapsible",
+      "cn",
+      "react"
+    ],
+    "baseUI": false
+  },
+  {
+    "name": "typography",
+    "style": "radix-nova",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/typography.json"
+  },
+  {
+    "name": "typeset",
+    "style": "radix-nova",
+    "status": 404,
+    "url": "https://ui.shadcn.com/r/styles/radix-nova/typeset.json"
+  }
+]

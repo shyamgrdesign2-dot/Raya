@@ -1,3 +1,4 @@
+@layer legacy {
 /* Automation map (10 Nov 2026): React Flow, themed with the app's tokens. Read-only; a click selects a step. */
 .au-map { height: 100%; min-height: var(--s-120); border: 1px solid var(--gray-200); border-radius: var(--radius-12); background: var(--bg-subtle); overflow: hidden;
   --xy-edge-stroke-default: var(--gray-400); --xy-edge-label-background-color-default: var(--bg-surface); --xy-edge-label-color-default: var(--text-muted);
@@ -51,3 +52,4 @@
 .au-map a[href*="reactflow"] { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted) }
 /* The canvas library's credit link: a 24px target (WCAG 2.2 target size; it was 14px tall). */
 .au-map a[target="_blank"] { display: inline-block; min-height: var(--s-6); line-height: var(--lh-h2) }
+}

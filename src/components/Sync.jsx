@@ -13,7 +13,6 @@ import { Logo, Meter } from './ui'
 import { activeRun, countOf, nowLine, runsOf, syncPct, syncing } from '../sync'
 import { has } from '../connect'
 import { PATHS, setupOf } from '../setup'
-import '../styles/setup.css'
 
 export function SyncDriver() {
   const { state, dispatch, notify } = useStore()

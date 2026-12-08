@@ -1,0 +1,189 @@
+[data-knowledge-search-zone] {
+  padding: var(--space-stack-lg) var(--space-page-x) 0;
+}
+
+[data-knowledge-search-zone] [data-collection-toolbar] {
+  margin-block-end: 0;
+}
+
+[data-knowledge-generated] .files-slide {
+  background: var(--surface-sunken);
+  color: var(--foreground);
+}
+
+[data-knowledge-generated] .files-slide small { color: var(--success-soft-foreground); }
+[data-knowledge-generated] .files-slide :is(span, .files-slide-count) { color: var(--muted-foreground); }
+
+/* Knowledge cards (8 Dec 2026 review: "these knowledge base cards are way generic"). The Agents card family: a squircle with a faint
+   wash in the card's kind tone, a tinted kind tile, the title with its status, the kind and freshness under it, an excerpt well,
+   count tags, then a footer with usage and 1 tonal action. Page-scoped tokens for every new value. */
+[data-collection="knowledge"] {
+  --knowledge-glow-shape: 90% 60%;
+  --knowledge-glow-strength: 12%;
+  --knowledge-tile-strength: 16%;
+  --knowledge-excerpt-lines: 3;
+  --knowledge-tag-h: 1.375rem;
+  --knowledge-rule: calc(var(--stroke-1) * 2);
+}
+
+[data-knowledge-search-zone] {
+  padding: var(--space-stack-lg) var(--space-page-x) 0;
+}
+
+[data-knowledge-toolbar] { margin: 0; }
+
+[data-knowledge-grid] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+  gap: var(--space-inline-lg);
+}
+
+[data-knowledge-card] { --knowledge-tone: var(--muted-foreground); min-inline-size: 0; }
+[data-knowledge-card][data-tone="primary"] { --knowledge-tone: var(--primary-solid); }
+[data-knowledge-card][data-tone="info"] { --knowledge-tone: var(--info-solid); }
+[data-knowledge-card][data-tone="warning"] { --knowledge-tone: var(--warning-solid); }
+[data-knowledge-card][data-tone="teal"] { --knowledge-tone: var(--chart-4); }
+
+[data-knowledge-card] [data-raya-card] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  block-size: 100%;
+  border-radius: var(--raya-radius-2xl);
+  background:
+    radial-gradient(var(--knowledge-glow-shape) at 50% 0%, color-mix(in oklab, var(--knowledge-tone) var(--knowledge-glow-strength), transparent), transparent 72%),
+    var(--card);
+}
+[data-knowledge-card][data-compact] [data-raya-card] { grid-template-rows: 1fr auto; }
+[data-knowledge-card] [data-raya-card] [data-card-zone="header"] {
+  border-block-end-color: transparent;
+  border-radius: var(--raya-radius-2xl) var(--raya-radius-2xl) 0 0;
+}
+[data-knowledge-card] [data-raya-card] [data-card-zone="header"]::before { content: none; }
+[data-knowledge-card] [data-card-tile] {
+  color: var(--knowledge-tone);
+  background: color-mix(in oklab, var(--knowledge-tone) var(--knowledge-tile-strength), transparent);
+}
+[data-knowledge-card] [data-card-title-line] { min-inline-size: 0; }
+[data-knowledge-card] [data-card-title] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-knowledge-card] [data-header-facts] { max-inline-size: 100%; }
+[data-knowledge-card] [data-card-zone="body"] { display: grid; align-content: start; gap: var(--space-stack-sm); padding-block-start: 0; }
+[data-knowledge-card] [data-raya-card] [data-card-zone="footer"] {
+  flex-wrap: nowrap;
+  padding-block: var(--space-stack-sm);
+  border-block-start-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+[data-knowledge-card] [data-card-meta] { flex-basis: auto; min-inline-size: 0; overflow: hidden; }
+[data-knowledge-card] [data-card-meta] time {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-knowledge-card] textarea { resize: vertical; }
+
+/* The excerpt: the saved words in a quiet well with a rule in the card's tone. Empty, a dashed well that reads as a prompt. */
+[data-knowledge-excerpt] {
+  margin: 0;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-inline-start: var(--knowledge-rule) solid color-mix(in oklab, var(--knowledge-tone) 60%, transparent);
+  border-radius: var(--raya-radius-sm) var(--raya-radius-md) var(--raya-radius-md) var(--raya-radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+}
+[data-knowledge-excerpt] p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--knowledge-excerpt-lines);
+  line-clamp: var(--knowledge-excerpt-lines);
+}
+[data-knowledge-excerpt]:not([data-filled]) {
+  border: var(--stroke-1) dashed var(--border);
+  border-radius: var(--raya-radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+[data-knowledge-tags] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-knowledge-tags] li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--knowledge-tag-h);
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+  white-space: nowrap;
+}
+
+[data-knowledge-usage] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-knowledge-usage] svg { flex: none; }
+[data-knowledge-usage][data-active] svg { color: var(--knowledge-tone); }
+
+[data-knowledge-results] h3 {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size) / var(--type-subheading-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+
+[data-knowledge-no-results] {
+  margin: var(--space-stack-md) 0 0;
+  color: var(--muted-foreground);
+}
+
+[data-knowledge-results] {
+  display: grid;
+  gap: var(--space-stack-sm);
+  max-inline-size: 44rem;
+  padding-block: var(--space-stack-lg) 0;
+}
+
+[data-knowledge-results] h2 {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-knowledge-results] article {
+  padding: var(--space-card);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+
+[data-knowledge-results] h3 { display: flex; align-items: center; gap: var(--space-inline-sm); }
+[data-knowledge-results] h3 svg { flex: none; color: var(--muted-foreground); }
+[data-knowledge-results] p {
+  margin: var(--space-stack-sm) 0 0;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 38rem) {
+  [data-knowledge-card] [data-raya-card] [data-card-zone="footer"] { flex-wrap: wrap; }
+}

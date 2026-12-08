@@ -11,7 +11,6 @@ import { useStore } from '../store'
 import { TEAMMATE, withAlias } from '../teammates'
 import { customerHealth, usageSource, RENEWAL_WINDOW } from '../health'
 import { fmtDate } from '../time'
-import '../styles/health.css'
 
 const BAND_CLASS = { healthy: 'running', watch: 'paused', risk: 'risk' }
 const renewText = c => c.renewIn == null ? 'No renewal date' : c.renewIn < 0 ? `Renewed ${fmtDate(c.renewalDate)}` : `Renews ${fmtDate(c.renewalDate)}, in ${c.renewIn} ${c.renewIn === 1 ? 'day' : 'days'}`

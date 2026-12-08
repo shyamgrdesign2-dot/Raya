@@ -1,5 +1,4 @@
 import { Avatar } from './ui'
-import '../styles/list.css'
 
 /* List card (design system, 10 Nov 2026, first used by Home after Attio's home). 1 bordered card of rows, 40px each, 1px lines between.
    A row: a lead (dot, checkbox or avatar), a title that opens, quiet meta, a trailing value. 1 row may open in place to show detail.

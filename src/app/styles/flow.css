@@ -1,0 +1,37 @@
+@import "@xyflow/react/dist/style.css" layer(vendor);
+
+@layer legacy {
+  /* The canvas controls keep their vendor fill and separators over the base button reset. */
+  .react-flow__controls-button {
+    background: revert-layer;
+    border-bottom: revert-layer;
+  }
+}
+
+@layer components {
+  [data-raya-shell] .au-map .au-map-controls {
+    border: var(--stroke-hairline) solid var(--border);
+    border-radius: var(--raya-radius-md);
+    background: var(--card);
+  }
+
+  [data-raya-shell] .au-map .au-map-controls .react-flow__controls-button {
+    border-radius: 0;
+    border-block-end: var(--stroke-hairline) solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  [data-raya-shell] .au-map .au-map-controls .react-flow__controls-button:last-child {
+    border-block-end: 0;
+  }
+
+  [data-raya-shell] .au-map .au-map-controls .react-flow__controls-button:enabled:hover {
+    background: var(--muted);
+  }
+
+  [data-raya-shell] .au-map .au-map-controls .react-flow__controls-button:focus-visible {
+    outline: var(--stroke-1) solid var(--ring);
+    outline-offset: calc(-1 * var(--stroke-1));
+  }
+}

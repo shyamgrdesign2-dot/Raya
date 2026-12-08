@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { Empty, Logo, Menu, Modal, Toggle, Select, Meter, SettingsSection, Segmented } from '../components/ui'
+import { SettingsSection, modernSettings } from '@/features/settings-wave/settings-controls'
+import { Empty, Logo, Menu, Modal, Toggle, Select, Meter, Segmented } from '../components/ui'
 import DataTable from '../components/DataTable'
 import { TEAMMATE } from '../teammates'
 import { AccessTrace, RecordPrivacy } from '../components/RecordAccess'
@@ -9,7 +10,6 @@ import { fmtDay, rel } from '../time'
 import { peerOf } from '../connect'
 import { QUALIFY } from '../data/qualify'
 import { MODES, MODE_HELP, autoReady, modeOf, trackOf } from '../qualify'
-import '../styles/qualify.css'
 import {
   APPROVERS, DEMO_ORG, NEEDS_TEXT, RAYA_STAGES, ROLES, ROLE_LABEL, SF_OBJECTS, adminNames, adminOf, apiUsed, envOf, fieldLabel,
   inSandbox, isAdmin, objectLabel, paused, realRole, roleOf, roster, sfOn, undoable, userName,
@@ -19,17 +19,6 @@ import {
    Write rules, Kill switch, Audit log. Admins only; everyone else sees a quiet note. Also here: the app-wide banners, the role picker
    (Settings > Team members), the prototype role switch and the read-only Salesforce view for members. State: state.admin (admin.js). */
 
-export const ADMIN_NAV = [
-  ['org', 'connectors', 'Org connection', 'Salesforce, sandbox or production, API use'],
-  ['access', 'lock', 'Access', 'What Raya can read and write, who sees which records'],
-  // Proposed 18 Oct 2026, Rox SECfT2o7ixY 0:59 (Access provenance): components/RecordAccess.jsx.
-  ['trace', 'search', 'Access trace', 'Why can this person see this?'],
-  ['mapping', 'tune', 'Field mapping', 'Stages, owners, record types, required fields'],
-  ['rules', 'checklist', 'Write rules', 'Who approves each write'],
-  ['pause', 'pause', 'Kill switch', 'Pause all writes to Salesforce'],
-  ['audit', 'history', 'Audit log', 'Every write Raya made'],
-]
-export const ADMIN_IDS = ADMIN_NAV.map(x => x[0])
 const TRUST = 'Raya reads only what you allow. Every write needs approval and is logged.'
 const val = v => v == null || v === '' ? 'empty' : String(v)
 const tmName = id => TEAMMATE[id]?.name || 'You'
@@ -371,7 +360,7 @@ export function TeamRoles() {
   const A = adminOf(state), admin = isAdmin(state), admins = Object.values(A.roles).filter(r => r === 'admin').length
   const set = (u, role) => { if (A.roles[u.Id] === 'admin' && role !== 'admin' && admins <= 1) return notify('Add another admin first. A workspace needs 1.'); dispatch({ type: 'admRole', userId: u.Id, role }); notify(`${u.Name} is now ${ROLE_LABEL[role]}`) }
   return (
-    <SettingsSection id="set-members" title="Members" why={admin ? 'Change a role from its menu. A workspace keeps at least 1 admin.' : 'Only admins change roles.'}>
+    <SettingsSection id="set-members" title={modernSettings ? "Roles and access" : "Members"} why={admin ? 'Change a role from its menu. A workspace keeps at least 1 admin.' : 'Only admins change roles.'}>
       {roster(state).map(u => { const r = A.roles[u.Id] || 'member', me = u.Id === state.user.Id; return (
         <div key={u.Id} className="tr row gap12 wrap">
           <span className="avatar">{u.Name[0]}</span>
@@ -380,7 +369,7 @@ export function TeamRoles() {
             : <span className="status">{ROLE_LABEL[r]}</span>}
         </div>
       ) })}
-      <dl className="key-value key-value-box">{ROLES.map(x => <Fragment key={x.id}><dt>{x.label}</dt><dd>{x.desc}</dd></Fragment>)}</dl>
+      <dl className="key-value key-value-box" data-settings-role-guide={modernSettings || undefined}>{ROLES.map(x => <Fragment key={x.id}><dt>{x.label}</dt><dd>{x.desc}</dd></Fragment>)}</dl>
     </SettingsSection>
   )
 }

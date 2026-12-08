@@ -1,0 +1,117 @@
+/* Section masthead (PageHeader variant="section"): the landing page of every sidebar section opens with 1 compact band.
+   Its own plain surface, a clear step off the page and the tab strip (no gradient, no pattern) and a hairline under it, so the page's
+   identity reads apart from the top bar above and the content below. It pins to the top of the scrolling page; a tab strip right
+   after it pins under it, so the section's switcher stays in reach. Everything else scrolls. Unlayered, so it wins over the
+   page-level header padding that each feature sets. */
+
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  align-items: center;
+  padding-block: var(--space-stack-md);
+  border-block-end: var(--stroke-hairline) solid var(--masthead-rule);
+  background: var(--masthead-glass);
+  box-shadow: var(--masthead-sheen);
+  -webkit-backdrop-filter: var(--masthead-blur);
+  backdrop-filter: var(--masthead-blur);
+}
+
+/* Seventeenth review: the band never scrolls away. A page root inside the flex scroller used to shrink to the viewport, so its
+   sticky band ran out of room halfway down a long page. The root keeps its content height. */
+[data-raya-shell] #main > :has([data-page-masthead], [data-page-frame-variant="section"]) { flex-shrink: 0; }
+
+[data-raya-shell] [data-page-frame-variant="section"]:not([data-page-masthead] *) { padding-inline: var(--space-page-x); }
+[data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="identity"] { align-items: center; }
+
+[data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title-tile"] {
+  --frame-tile-fill: var(--masthead-tile-bg);
+  --frame-tile-ink: var(--masthead-tile-ink);
+}
+
+/* The tab strip right after the masthead is part of it: the same shade, no gap, only the masthead's hairline between them.
+   It pins under the masthead. */
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) + :is([data-workspace-tabs], .tabs-line, [role="tablist"]),
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) ~ div > :is([data-workspace-tabs], [role="tablist"]):first-child,
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) ~ div > [data-work-list-nav]:first-child {
+  position: sticky;
+  /* Pinned a hairline into the band, so no sub-pixel seam lets content show between them; the strip draws the divider itself. */
+  inset-block-start: calc(var(--page-masthead-h, 0px) - var(--stroke-hairline));
+  z-index: var(--z-sticky);
+  margin-block-start: calc(var(--stroke-hairline) * -1);
+  border-block-start: 0;
+  background: var(--masthead-glass);
+  box-shadow: var(--tabs-drop, var(--masthead-drop));
+  -webkit-backdrop-filter: var(--masthead-blur);
+  backdrop-filter: var(--masthead-blur);
+}
+
+/* Dec 2026 review: keep a line between every pinned band (masthead, tabs, the pinned filter toolbar) so each reads as its own
+   section, but make it a soft hairline whose left and right ends fade out over the shared glass background, not a hard rule. */
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"], [data-workspace-tabs]) {
+  border-image: var(--masthead-rule-fade) 1;
+}
+
+/* A page that wraps the header with its own actions ([data-page-masthead], Agents): the wrapper is the band, the header inside
+   is plain. */
+[data-raya-shell] [data-page-masthead] { display: flex; align-items: center; min-block-size: 0; }
+[data-raya-shell] [data-page-masthead] [data-page-frame-variant="section"] { padding: 0; border: 0; background: none; }
+[data-raya-shell] [data-work-list-nav] > [data-workspace-tabs] { border-block-start: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Dec 2026 review: the section masthead breathes at the top of the page (a larger title and tile) and condenses once the page
+   scrolls ([data-condensed], set by PageHeader), handing the height back to the content. Scrolling back to the top expands it.
+   The tabs pinned under it follow, since the band's height is re-measured as it changes. */
+[data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) {
+  padding-block: var(--space-stack-lg);
+  transition: padding-block var(--duration-moderate) var(--ease-standard);
+}
+[data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title"] {
+  font-size: var(--type-title-lg-size);
+  line-height: var(--type-title-lg-line);
+  transition: font-size var(--duration-moderate) var(--ease-standard), line-height var(--duration-moderate) var(--ease-standard);
+}
+[data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title-tile"] {
+  inline-size: var(--button-lg);
+  block-size: var(--button-lg);
+  transition: inline-size var(--duration-moderate) var(--ease-standard), block-size var(--duration-moderate) var(--ease-standard);
+}
+[data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title-tile"] > svg {
+  inline-size: var(--masthead-icon-lg);
+  block-size: var(--masthead-icon-lg);
+}
+
+[data-raya-shell] :is([data-page-masthead]:has([data-condensed]), [data-page-frame-variant="section"][data-condensed]:not([data-page-masthead] *)) {
+  padding-block: var(--space-stack-sm);
+}
+[data-raya-shell] [data-page-frame-variant="section"][data-condensed] [data-page-frame="title"] {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+}
+[data-raya-shell] [data-page-frame-variant="section"][data-condensed] [data-page-frame="title-tile"] {
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+}
+[data-raya-shell] [data-page-frame-variant="section"][data-condensed] [data-page-frame="title-tile"] > svg {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]),
+  [data-raya-shell] [data-page-frame-variant="section"] :is([data-page-frame="title"], [data-page-frame="title-tile"]) { transition: none; }
+}
+
+/* Fifteenth review (8 Dec 2026): the record count beside the page title is a count tag (the same pill as tab counts), not loose
+   muted digits. */
+[data-page-frame="title-line"] > [data-page-frame="count"] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: calc(var(--space-stack-md) + var(--space-2-5, 10px));
+  block-size: calc(var(--space-stack-md) + var(--space-2-5, 10px));
+  padding: 0 var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: var(--tab-count-bg);
+  color: var(--tab-count-ink);
+  font: 600 var(--type-meta-size) / 1 var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+}

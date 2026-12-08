@@ -1,20 +1,22 @@
 import { Build } from './Build'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
+import { FallibleNote } from '../components/ui/fallible-note'
 import { APPS, CONNECTOR_GROUPS, CONSENT, FALLIBLE, OUTBOUND_RUN, TRUST, connectorGroup, groupApps } from '../data'
 import { COVERED_BY, INVITE_PROMPT, useStore } from '../store'
-import { Composer, Logo, Menu, Modal, MoreMenu, Select, useFootSpace } from '../components/ui'
+import { Composer, Logo, Menu, Modal, MoreMenu, Select, money, useFootSpace } from '../components/ui'
 import { ActionCard, CardGrid } from '../components/Cards'
 import { chatActions } from '../components/RecentChats'
 import { NameModal } from '../components/RecordViews'
 import { mentionList } from '../mentions'
+import { routedMate, teamPath } from '../teammates'
 import { AppDrawer, STATUS } from '../components/ConnectSheet'
 import { CHANNELS, CHANNEL_LINK, channelOf, prefsOf } from '../account'
-import { has, holdsNeed, needsOf } from '../connect'
+import { briefUnread, has, holdsNeed, needsOf } from '../connect'
 import { Thread } from '../components/Shell'
 import { PageHead } from '../components/PageHead'
-import { LoopBar, LoopButton } from '../components/Loop'
-import { AgentBadge } from '../components/AgentState'
+import { LoopBar, LoopButton, LoopSheet, canRepeat } from '../components/Loop'
+import { AgentBadge, ThreadStatus } from '../components/AgentState'
 import { LogoDot } from '../components/Face'
 import { GettingStarted, JobGrid } from '../components/Onboarding'
 import { ConnectFirst, SyncPanel } from '../components/Sync'
@@ -24,18 +26,28 @@ import { meetingRows } from '../calendar'
 import { updatesOf } from '../components/Suggestion'
 import { openApprovals } from '../components/ReviewTable'
 import { isArchived, lastAt } from '../chatLife'
-import { accountIn, chatRunning, jobFor, jobsIn } from '../jobs'
+import { JOB_CHIP, accountIn, chatRunning, jobFor, jobsIn } from '../jobs'
 // Salesforce is the admin's (Proposed): members and managers see 'Connected by your admin' and a read-only Manage.
 import { SalesforceReadOnly, byAdmin } from './Admin'
 // Team threads (Proposed): a multi-step goal on Home goes to a thread of teammates (handoff.js). Today shows who hands to whom.
 import { isTeamGoal } from '../handoff'
-import '../styles/connections.css'
 import { YourDay } from './Today'
+import { flags } from '../app/flags'
+import { FirstRunCard, GettingStartedSummary } from '../features/first-run-wave'
+import { PageHeader, StateBanner } from '../components/patterns/page-frames'
+import { ConnectorCatalog } from '../features/connectors/connector-catalog'
+import { ConversationBar, ConversationStart } from '../features/conversations/conversation'
+import { canAccessThreadChat } from '../features/threads/thread-access'
+import { threadCast } from '../features/conversations/thread-character'
+import { WorkspaceCharacter } from '../features/agent-characters/workspace-character'
+import { HomeAmbient } from '@/features/workspace-overview/home-ambient'
+import { Icon as RayaIcon } from '../components/icons'
+import { waitingByTeammate, workItems } from '../context'
+import { pipelineInsight } from '../reason'
 
 
 // Short chip labels for the jobs. The full titles stay on the job cards and in chat.
 // Short chip labels (VQA 15 Oct 2026): 4 fit 1 row on a laptop and a clean 2 x 2 on a phone. The chip still sends the job's full text.
-const JOB_CHIP = { brief_email: 'Research a company', lookalike: 'Find lookalikes', signals: 'Buying signals', pipeline_risk: 'Deals at risk', outbound: 'Find and book leads' }
 // What a starter chip sends as the user's message. The outbound run starts from its demo prompt, the others from their title.
 const starterText = j => j.id === 'outbound' ? OUTBOUND_RUN.prompt : j.title
 
@@ -89,43 +101,137 @@ function HomeCards({ start }) {
 
 /* Home's 2 quick actions on a normal day (10 Nov 2026, after Attio's "Prep for next meeting" and "Recap last call"): the next meeting's
    brief, and the changes waiting for approval. When either has nothing to act on, a suggestion from homeChips takes its place. */
-function dayChips(state, go) {
+function dayChips(state, go, size = 2) {
   const cal = holdsNeed(state, 'calendar')
   const next = meetingRows(state).filter(m => isToday(m.at) && (cal || m.kind === 'booking') && Date.parse(m.at) + m.min * 60e3 > Date.now()).sort((a, b) => a.at.localeCompare(b.at))[0]
   const waiting = updatesOf(state).length + (state.drafts || []).filter(d => d.status === 'pending').length
   const own = [next && { key: 'prep', label: 'Prep for next meeting', icon: 'meet', text: 'Open the brief for ' + next.title, go: () => go('/meetings/' + next.id) },
     waiting > 0 && { key: 'review', label: `Review ${waiting} ${waiting === 1 ? 'change' : 'changes'}`, icon: 'spark', text: 'Open what waits for your approval', go: openApprovals }].filter(Boolean)
-  return [...own, ...homeChips(state)].slice(0, 2)
+  return [...own, ...homeChips(state)].slice(0, size)
+}
+
+/* Home suggestions (8 Dec 2026 designer review, v6). A regular day: up to 4 actions made from what is waiting (the next meeting, the
+   changes to review, the most overdue task, the deals at risk). A new workspace: the 4 starter jobs. Each card is a tonal icon, the
+   action as its title and 1 plain sentence that says why it is here. An arrow shows on hover and focus. */
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
+// A task's short name for a card title: the words before "about", "on", "for" or "re" ("Call Lena about the review" is "Call Lena").
+const shortTask = t => (t.split(/\s+(?:about|on|for|re|regarding)\s+/i)[0] || t).split(/\s+/).slice(0, 5).join(' ')
+function homeSuggestions(state, go, start, fresh) {
+  const starters = homeChips(state).map(c => ({ key: c.key, icon: c.icon, label: c.label, line: CARD_LINE[c.key] || c.text, source: { icon: 'spark', label: 'Starter' }, verb: 'Run', run: () => start(c.text, c.job ? { job: c.job } : undefined) }))
+  if (fresh) return starters.slice(0, 4)
+  const cal = holdsNeed(state, 'calendar')
+  const next = meetingRows(state).filter(m => isToday(m.at) && (cal || m.kind === 'booking') && Date.parse(m.at) + m.min * 60e3 > Date.now()).sort((a, b) => a.at.localeCompare(b.at))[0]
+  const late = workItems(state).filter(x => x.task && x.late)[0]
+  const pipe = pipelineInsight(state), risky = pipe.groups[0]
+  const time = at => new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(at))
+  /* Ninth review (8 Dec 2026): copy fits the card. Title: 1 line, about 22 characters, beside the icon. Line: at most 2 lines,
+     about 70 characters, why it is here and what you get. Source: where it came from, 1 short line. */
+  /* Eleventh review (8 Dec 2026): Home has 2 jobs, kept apart so nothing shows twice.
+     Above (these cards) is what Raya can do for you now: each card starts work in a chat or opens a prepared brief.
+     Below (Your day) is what waits on you: approvals and today's list. Approvals are never a card here, they live in Needs you.
+     A card is chosen per source, at most 1 each, in this order:
+       Calendar: the next meeting today that has not ended. Opens its brief.
+       Tasks: overdue tasks. Raya drafts the follow-ups for you to review.
+       Pipeline: deals the forecast read flags at risk. Raya explains why and what to do.
+       Email: once email is connected, Raya sorts what needs a reply today.
+     Empty slots take the starter jobs (homeChips). Source sits at the foot of the card as a small tag with its icon. */
+  const lateAll = workItems(state).filter(x => x.task && x.late)
+  const own = [
+    next && { key: 'prep', icon: 'meet', label: `Prep for your ${time(next.at)}`, line: `${next.title.replace(/\s+prep$/i, '')}. Get the brief and talking points.`, source: { icon: 'calendar', label: 'Calendar' }, verb: 'Open', run: () => go('/meetings/' + next.id) },
+    late && { key: 'late', icon: 'compose', label: lateAll.length > 1 ? `Draft ${plural(lateAll.length, 'follow-up')}` : `Follow up: ${shortTask(late.title).split(/\s+/).slice(0, 3).join(' ')}`, line: lateAll.length > 1 ? `${plural(lateAll.length, 'task')} are overdue. Raya drafts each one for you to check.` : `${late.task.deal.Name.split(',')[0]} is overdue. Raya drafts it for you to check.`, source: { icon: 'task', label: 'Tasks' }, verb: 'Run', run: () => start(lateAll.length > 1 ? 'Draft follow-ups for everything overdue' : `Draft a follow-up for this overdue task: ${late.title} (${late.task.deal.Name})`) },
+    risky?.n > 0 && { key: 'risk', icon: 'pipeline', label: `Save ${plural(risky.n, 'deal')} at risk`, line: `${money(risky.amount)} could slip this quarter. See why, and what to do.`, source: { icon: 'pipeline', label: 'Pipeline' }, verb: 'Run', run: () => start(jobFor('pipeline_risk')?.title || 'Which deals are at risk and why?', { job: 'pipeline_risk' }) },
+    has(state, 'email') && { key: 'triage', icon: 'inbox', label: 'Triage your inbox', line: 'Raya sorts what needs a reply today and drafts the easy ones.', source: { icon: 'mail', label: 'Email' }, verb: 'Run', run: () => start(TRIAGE) },
+  ].filter(Boolean)
+  const seen = new Set(own.map(c => c.key))
+  return [...own, ...starters.filter(c => !seen.has(c.key) && !(c.key === 'pipeline_risk' && seen.has('risk')))].slice(0, 4)
+}
+
+// The hover light follows the pointer inside a suggestion card (home.css reads --mx and --my).
+const glow = e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }
+function HomeSuggestions({ items }) {
+  if (!items.length) return null
+  return <ul className="home-suggest" aria-label="Suggested actions">
+    {items.map((c, i) => <li key={c.key} style={{ '--i': i }}><button type="button" className="home-suggest-card" data-home-suggestion="" onClick={c.run}
+      aria-label={`${c.verb}: ${c.label}. ${c.line}`} title={c.line} onPointerMove={glow}>
+      <RayaIcon name={c.icon} size="sm" variant="bulk" />
+      <span className="home-suggest-name">{c.label}</span>
+    </button></li>)}
+  </ul>
 }
 
 // The last chat, 1 quiet line above the ask box (Attio's "Recent chat"). Opens it.
 function RecentChatLine() {
   const { state, go } = useStore()
-  const c = (state.chats || []).filter(x => !isArchived(x)).sort((a, b) => (lastAt(b) || '').localeCompare(lastAt(a) || ''))[0]
+  const scopedThreads = flags.shell && flags.pages.threads
+  const c = (state.chats || []).filter(x => !isArchived(x) && (!scopedThreads || canAccessThreadChat(x, state.user?.Id)))
+    .sort((a, b) => (lastAt(b) || '').localeCompare(lastAt(a) || ''))[0]
   if (!c) return null
   return <button className="home-recent link-button" onClick={() => go('/chat/' + c.id)}><Icon name="history" /><span className="home-recent-kind">Recent chat</span><span className="truncate">{c.title}</span></button>
 }
 
-function ChatHero({ children, examples, day }) {
-  const { state, send, go, command, startThread } = useStore()
+/* Eleventh review (8 Dec 2026): the last chat is a strip tucked behind the top of the ask box (same corner radius, its lower
+   edge hidden under the box), so it reads as part of the box. Click it to continue; the cross hides it until another chat is newer. */
+const CONTINUE_KEY = 'raya_continue_hidden'
+function RecentChatTag() {
+  const { state, go } = useStore()
+  const scopedThreads = flags.shell && flags.pages.threads
+  const c = (state.chats || []).filter(x => !isArchived(x) && (!scopedThreads || canAccessThreadChat(x, state.user?.Id)))
+    .sort((a, b) => (lastAt(b) || '').localeCompare(lastAt(a) || ''))[0]
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(CONTINUE_KEY) || '' } catch { return '' } })
+  if (!c || hidden === c.id) return null
+  const hide = () => { setHidden(c.id); try { localStorage.setItem(CONTINUE_KEY, c.id) } catch {} }
+  return <div className="home-continue" role="group" aria-label="Recent chat">
+    <button type="button" className="home-continue-go" onClick={() => go('/chat/' + c.id)} title={'Continue: ' + c.title}>
+      <RayaIcon name="history" size="xs" /><span className="home-continue-kind">Pick up where you left off:</span><span className="home-continue-title">{c.title}</span><RayaIcon name="right" size="xs" />
+    </button>
+    <button type="button" className="home-continue-close" aria-label="Hide recent chat" onClick={hide}><RayaIcon name="x" size="xs" /></button>
+  </div>
+}
+
+
+/* Educative tips for the empty box (tenth review): each teaches 1 thing you can do, from your own day where it can. They rotate
+   every 4 seconds while the box is empty (Composer, TIP_MS); reduced motion keeps the first. */
+function askTips(state) {
+  const deal = (state.opps || []).find(o => !o.IsClosed)
+  const company = deal?.Name?.split(/[,:]/)[0]?.trim()
+  /* Eleventh review: in a person's voice, not "Try:". The / and @ show as keys (Composer highlights them). */
+  return [
+    'Ask me anything about your deals and customers',
+    company ? `What should I know before the ${company} call?` : 'What should I know before my next call?',
+    'Type / to see what I can run for you',
+    'Type @ to bring in an agent, a person or a company',
+    'Which deals could slip this quarter, and why?',
+    'Draft follow-ups for everything that is overdue',
+  ]
+}
+
+function ChatHero({ children, examples, day, overview = false }) {
+  const { state, send, go, command, startThread, teammateAsk } = useStore()
   const [text, setText] = useState('')
   // The website's hero prompt (main.jsx keeps it in sessionStorage): prefill the composer once, never send it. Removed after use.
   const [heroPrompt] = useState(() => { try { return sessionStorage.getItem('raya_hero_prompt') || '' } catch { return '' } })
   useEffect(() => { if (heroPrompt) try { sessionStorage.removeItem('raya_hero_prompt') } catch {} }, [heroPrompt])
   // A multi-step goal ('save the Brightline renewal', 'prep me for the Acme negotiation', 'fill next week's pipeline') starts a team thread.
   // An upsell brief names a customer ('... with Brightline Health'), which the Brightline playbook would catch: it stays a chat job.
-  const start = (t, forced, o = {}) => !forced && o.mode !== 'ask' && !o.files?.length && isTeamGoal(t) && !jobsIn(t).includes('upsell_brief') ? go('/team-thread/' + startThread(t, { from: 'home' })) : go('/chat/' + send(t, undefined, forced, o))
+  const teammates = mentionList(state).filter(item => item.kind === 'teammate')
+  const start = (t, forced, o = {}) => {
+    const picked = o.teammateId && teammates.find(item => item.id === o.teammateId)
+    if (picked) { teammateAsk(picked.id, t); return go(teamPath(picked.id)) }
+    return !forced && o.mode !== 'ask' && !o.files?.length && isTeamGoal(t) && !jobsIn(t).includes('upsell_brief') ? go('/team-thread/' + startThread(t, { from: 'home' })) : go('/chat/' + send(t, undefined, forced, o))
+  }
   const name = (state.user.Name || '').split(' ')[0]
   return (
     <div className="hero home-hero">
       {/* Simplified 10 Nov 2026 (Attio's home, at Mothi's ask): the greeting alone. A new workspace keeps the line that says what Raya does. */}
-      <h1>{greeting()}{name ? `, ${name}` : ''}.</h1>
+      {!overview && <h1>{greeting()}{name ? `, ${name}` : ''}.</h1>}
       {examples !== false && !day && <p className="home-what">Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.</p>}
-      <div className="home-compose">{day && <RecentChatLine />}<Composer big autoFocus initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder="Ask Raya" mentions={mentionList(state)} />
-        <p className="home-fall">{FALLIBLE}</p></div>
+      <div className="home-compose">{day && !overview && <RecentChatLine />}{day && overview && <RecentChatTag />}<Composer big autoFocus={!overview || Boolean(heroPrompt)} initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder={overview ? askTips(state) : 'Ask Raya'} mentions={mentionList(state)} teammates={teammates} />
+        {!overview && <p className="home-fall">{FALLIBLE}</p>}
+</div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
+        : overview ? <HomeSuggestions items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
-        : <div className="starters home-chips">{(day ? dayChips(state, go) : homeChips(state)).map(c => <button key={c.key} className="starter" title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}><Icon name={c.icon} /><span className="truncate">{c.label}</span></button>)}</div>}
+        : <div className="starters home-chips" aria-label={overview ? 'Suggestions' : undefined}>{(day ? dayChips(state, go, overview ? 4 : 2) : homeChips(state)).map(c => <button key={c.key} className="starter" data-home-suggestion={overview ? '' : undefined} title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}><Icon name={c.icon} /><span className="truncate">{c.label}</span></button>)}</div>}
       {children}
     </div>
   )
@@ -144,7 +250,54 @@ export function Home() {
   const [asked] = useState(() => { try { return !!sessionStorage.getItem('raya_hero_prompt') } catch { return false } })
   /* A new workspace starts by saying how it runs (11 Nov 2026, Mothi: "Yes, on Home", after first.new and the call with Suraj Sharma):
      the onboarding (pages/Build.jsx) is Home until it is built or skipped. Then Home is the page below, as before. */
-  if (state.stage === 'new' && !state.build?.closed && !job && !asked) return <Build home />
+  const modernOnboarding = flags.shell && flags.pages.onboarding
+  if (!modernOnboarding && state.stage === 'new' && !state.build?.closed && !job && !asked) return <Build home />
+  const overview = flags.shell && (flags.pages.home || modernOnboarding)
+  const day = !first && !syncing(state) && state.stage !== 'new'
+  const examples = !modernOnboarding && !first && !syncing(state) && state.stage === 'new'
+  const composer = <ChatHero examples={examples} day={day} overview={overview}>
+    {syncing(state) && (modernOnboarding || !first) ? <SyncPanel />
+      : !modernOnboarding && first ? <ConnectFirst /> : !modernOnboarding && state.stage === 'new' ? <GettingStarted /> : null}
+  </ChatHero>
+  const nextVisitBrief = modernOnboarding && state.stage === 'new' && state.visits?.prev &&
+    !isToday(state.visits.prev) && briefUnread(state)
+  const content = <div className="content home-stack">
+    {job && <JobGrid only={job} focus={job} />}
+    {nextVisitBrief && <StateBanner title="Your morning brief is ready" icon="calendar"
+      action={{ id: 'brief', label: 'Open brief', href: '#/brief' }} />}
+    <InviteLine />{day && <YourDay overview={overview} />}
+  </div>
+  if (overview) {
+    const name = state.user.Name?.trim().split(/\s+/)[0]
+    const waiting = updatesOf(state).length + waitingByTeammate(state).reduce((k, r) => k + r.count, 0)
+    const due = workItems(state).length
+    const summary = !day ? 'I am Raya. I keep your deals current from email and meetings, and nothing changes until you approve.'
+      // Emphasis (8 Dec 2026): the counts read in medium weight and the body ink, the rest stays muted. Never bold.
+      : waiting || due ? <>{waiting ? <><strong data-emph="">{waiting} {waiting === 1 ? 'thing waits' : 'things wait'}</strong> for your review</> : null}
+        {waiting && due ? ' and ' : null}{due ? <><strong data-emph="">{due} {due === 1 ? 'is' : 'are'} due today</strong></> : null}.</>
+      : 'You are all caught up. What should we move forward?'
+    return <div data-workspace-overview="home" data-home-state={!day ? 'new' : waiting || due ? 'busy' : 'clear'}>
+      <div data-overview-part="canvas">
+        <HomeAmbient />
+        <div data-overview-part="home-content">
+          <div data-overview-part="home-start">
+            <span data-home-mascot="" aria-hidden="true"><WorkspaceCharacter size={72} hero state="idle" /></span>
+            <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} meta={summary} />
+            {modernOnboarding && <><FirstRunCard /><GettingStartedSummary /></>}
+            {composer}
+          </div>
+          {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles
+              with a small elastic bounce, in the gap between the suggestions and the Your day label. */}
+          {day && <span data-home-day-cue="" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path pathLength="100" d="M4.8 9.6 10.7 15.5Q12 16.7 13.3 15.5L19.2 9.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+          {day && <div data-home-divider="" role="separator"><span data-home-divider-tag="">Your day</span></div>}
+          {content}
+        </div>
+        {/* The bottom fade: sticks to the bottom of the view so lower cards fade out, and lands in its own space at the end. */}
+        {/* Twelfth review: the safety note lives in the fade, tiny, so it stays in view while you scroll. */}
+        <div data-home-fade="">{day && <FallibleNote className="home-fade-note" />}</div>
+      </div>
+    </div>
+  }
   return (
     <div className="scroll grok">
       {/* While a sync runs, its progress takes the spot under the composer, where the sample cards would be (the reference's layout). */}
@@ -153,9 +306,9 @@ export function Home() {
           A new workspace still sees its connect step and the Getting started pill; #/home?job=<id> still shows that job's card. */}
       {/* 9 Nov 2026 (docs/ia-home-2026-11-09.md): Home is the 1 daily page. Once there is a day to show (not a brand-new account,
           not mid-sync), the day sits under the ask box and the example cards give way to the small chips. */}
-      <ChatHero examples={!first && !syncing(state) && state.stage === 'new'} day={!first && !syncing(state) && state.stage !== 'new'}>{first ? <ConnectFirst /> : syncing(state) ? <SyncPanel /> : state.stage === 'new' ? <GettingStarted /> : null}</ChatHero>
+      {composer}
       {/* The invite line stays: 1 quiet line after a new account's first approval, until dismissed (growth loop). */}
-      <div className="content home-stack">{job && <JobGrid only={job} focus={job} />}<InviteLine />{!first && !syncing(state) && state.stage !== 'new' && <YourDay />}</div>
+      {content}
     </div>
   )
 }
@@ -184,12 +337,56 @@ function ChatFoot({ children }) { const foot = useRef(); useFootSpace(foot); ret
 
 export function Chat({ id }) {
   const store = useStore(), { state, send, command, dispatch } = store
-  const chat = state.chats.find(c => c.id === id)
+  const modern = flags.shell && flags.pages.chat
+  const scopedThreads = flags.shell && (flags.pages.threads || modern)
+  const chat = state.chats.find(c => c.id === id && (!scopedThreads || canAccessThreadChat(c, state.user?.Id)))
   const [renaming, setRenaming] = useState(false)
+  const [repeating, setRepeating] = useState(false)
   // Lifecycle (chatLife.js): a chat on screen is read, including replies that land while it is open.
   const lastId = chat?.messages?.[chat.messages.length - 1]?.id
   useEffect(() => { if (chat) dispatch({ type: 'chatPatch', id: chat.id, patch: { lastReadAt: new Date().toISOString() } }) }, [chat?.id, lastId])
-  // A link to a chat that is gone (deleted, or from another browser) says so, then offers a new one. It never looks like a blank chat.
+  if (modern) {
+    const { go } = store
+    const back = flags.pages.threads ? '/threads' : '/chats'
+    const onSend = (text, options) => {
+      const chatId = send(text, chat?.id, undefined, options)
+      if (!chat && chatId) go('/chat/' + chatId)
+    }
+    const onCommand = commandText => command(commandText, chat ? { chatId: chat.id } : { onChat: chatId => go('/chat/' + chatId) })
+    const menuActions = chat ? chatActions(chat, { ...store, onRename: () => setRenaming(true) }).flatMap((action, index, all) => {
+      if (action === '-') return []
+      // Pin uses the sidebar's thumbtack (thirteenth review): linear to pin, bulk once pinned.
+      const icon = { vault: 'archive', unread: 'mail', pin: chat.pinned ? 'pinned' : 'thumbtack' }[action.icon] || action.icon
+      return [{ id: action.key, label: action.label, icon, onSelect: action.onClick, separate: all[index - 1] === '-' }]
+    }) : []
+    // Thread bar (8 Dec 2026 chat review): the status is a small dot in the bar; Repeat moved from a floating button into the ⋯ menu.
+    const status = !chat ? null : chat.archivedAt ? <span data-thread-status="archived">Archived</span> : <ThreadStatus chat={chat} />
+    // Thread redesign (8 Dec 2026): once a thread starts it carries its answering character beside the title.
+    // A teammate's job that ran the thread answers as that teammate (Shell.jsx Answer), so the bar shows the same face.
+    // Thirteenth review: the bar shows the thread's cast. The agent that answered last leads; the others stack behind it.
+    const cast = chat ? threadCast(chat, routedMate) : null
+    const character = cast ? { ...cast.active, state: chat.pending ? 'thinking' : 'idle' } : null
+    const repeat = canRepeat(chat) ? [{ id: 'repeat', label: 'Repeat on a schedule', icon: 'loop', onSelect: () => setRepeating(true) }] : []
+    return <section data-conversation-page="">
+      <ConversationBar title={chat?.title || 'Ask Raya'} back={back} status={status} character={character} cast={cast?.cast}
+        more={chat ? [{ id: 'new', label: 'New conversation', icon: 'chatAdd', onSelect: () => go('/chat') }, ...repeat, ...menuActions] : []} />
+      {repeating && chat && <LoopSheet chat={chat} onClose={() => setRepeating(false)} />}
+      {renaming && chat && <NameModal title="Rename chat" initial={chat.title} action="Rename"
+        onDone={title => dispatch({ type: 'chatPatch', id: chat.id, patch: { title } })} onClose={() => setRenaming(false)} />}
+      <div className="chat grok" data-conversation-layout="">
+        {chat ? <>
+          <LoopBar chat={chat} />
+          <div className="thread" data-conversation-thread="" role="log" aria-label="Conversation" aria-live="polite"><Thread chat={chat} /></div>
+        </> : <ConversationStart unavailable={Boolean(id)} onPrompt={onSend} />}
+        <div data-conversation-footer="">
+          <Composer onSend={onSend} onCommand={onCommand} placeholder="Ask Raya" disabled={chat?.pending}
+            running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} />
+          <FallibleNote />
+        </div>
+      </div>
+    </section>
+  }
+  // A link to a chat that is gone opens the composer with an explanation.
   if (!chat) return <div className="scroll grok grok-new">{id && <p className="chat-gone" role="status"><Icon name="info" />That chat is gone: it was deleted, or it lives in another browser. Start a new one below.</p>}<ChatHero /><div className="grok-foot"><Icon name="lock" />{TRUST}</div></div>
   // The chat's ⋮ in its header: the same actions as its row in Recents (RecentChats.jsx chatActions).
   const actions = chatActions(chat, { ...store, onRename: () => setRenaming(true) })
@@ -200,7 +397,7 @@ export function Chat({ id }) {
       <div className="chat grok">
         <LoopBar chat={chat} />
         <div className="thread"><Thread chat={chat} /></div>
-        <ChatFoot><Composer onSend={(t, o) => send(t, chat.id, undefined, o)} onCommand={t => command(t, { chatId: chat.id })} placeholder="Ask Raya" disabled={chat.pending} running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} /><p className="fallible">{FALLIBLE}</p></ChatFoot>
+        <ChatFoot><Composer onSend={(t, o) => send(t, chat.id, undefined, o)} onCommand={t => command(t, { chatId: chat.id })} placeholder="Ask Raya" disabled={chat.pending} running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} /><FallibleNote className="fallible" /></ChatFoot>
       </div>
     </>
   )
@@ -233,28 +430,41 @@ const GOALS = [
 const PERSONAL = ['email', 'calendar', 'calls', 'social', 'x', 'reddit']
 const isPersonal = name => needsOf(name).some(n => PERSONAL.includes(n))
 const RECOMMEND = ['email', 'crm', 'calls', 'prospects', 'signals', 'chat']
-export function Connectors({ embedded }) {
-  const { state, route, openConnect } = useStore()
+export function Connectors({ embedded, modern = false }) {
+  const { state, route, go, openConnect, connectReq } = useStore()
   const [managing, setManaging] = useState(null)
   const [detail, setDetail] = useState(null)
   const [q, setQ] = useState('')
   const [view, setView] = useState('home') // home | connected | <group id>
+  const [status, setStatus] = useState('all') // shell: all | connected | attention | available
   const [flash, setFlash] = useState(null)
+  const catalogOpener = useRef(null)
   const conn = state.conn || {}
   const connected = APPS.filter(a => conn[a.name])
   const connect = (name, mode) => openConnect({ need: needsOf(name)[0], app: name, reason: APPS.find(a => a.name === name)?.desc, mode })
   const covered = new Set(Object.keys(conn).flatMap(n => COVERED_BY[n] || []))
   const groupOf = name => CONNECTOR_GROUPS.find(g => groupApps(g).includes(name))
   const app = n => APPS.find(a => a.name === n)
-  const cat = route.query.cat
+  const cat = embedded ? undefined : route.query.cat
   useEffect(() => {
-    if (!cat) return
+    if (!cat || modern) return
     const g = connectorGroup(cat)
     setQ(''); setView(cat === 'connected' ? 'connected' : g ? g.id : 'home')
+    setStatus(cat === 'connected' ? 'connected' : cat === 'attention' ? 'attention' : 'all')
     setFlash(cat === 'connected' ? 'cx-connected' : g ? 'cx-' + g.id : null)
     const t = setTimeout(() => setFlash(null), 1600)
     return () => clearTimeout(t)
-  }, [cat])
+  }, [cat, modern])
+  useEffect(() => {
+    if (!modern || detail || managing || connectReq || !catalogOpener.current) return
+    const opener = catalogOpener.current
+    catalogOpener.current = null
+    const frame = requestAnimationFrame(() => {
+      if (opener.isConnected) opener.focus()
+      else document.querySelector('[data-collection="connectors"] [aria-selected="true"]')?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [modern, detail, managing, connectReq])
   const ql = q.trim().toLowerCase()
   const hits = a => !ql || [a.name, a.line, a.desc || '', groupOf(a.name)?.label || ''].some(x => x.toLowerCase().includes(ql))
   const needing = connected.filter(a => ['expired', 'admin'].includes(conn[a.name].status))
@@ -275,6 +485,41 @@ export function Connectors({ embedded }) {
       </div>))}
   </section>
   const results = ql ? APPS.filter(hits) : fGroup ? groupApps(fGroup).map(app).filter(Boolean) : []
+  const dialogs = <>
+    {detail && <AppDetail a={app(detail)} c={conn[detail]} covered={covered.has(detail)} group={groupOf(detail)} onClose={() => setDetail(null)}
+      onConnect={() => { setDetail(null); connect(detail) }} onManage={() => { setDetail(null); setManaging(detail) }} />}
+    {managing && (byAdmin(state, managing) ? <SalesforceReadOnly onClose={() => setManaging(null)} /> : <AppDrawer name={managing} onClose={() => setManaging(null)} />)}
+  </>
+  /* Shell (Dec 2026): the page (#/connectors) and the embedded catalog both render ConnectorCatalog: 1 filter bar, then clusters
+     (Needs attention, Recommended for you, Connected with Team and Personal, 1 per app group). On the page the status and category
+     live in the URL (?status=, ?cat=; ?cat=connected and ?cat=attention still land on that status). Embedded keeps them local. */
+  if (modern || embedded || flags.shell) {
+    const urlStatus = ['connected', 'attention', 'available'].includes(route.query.status) ? route.query.status : ['connected', 'attention'].includes(cat) ? cat : 'all'
+    const urlCategory = connectorGroup(cat)?.id || ''
+    const nav = (nextStatus, nextCategory) => {
+      const qs = new URLSearchParams()
+      if (nextCategory) qs.set('cat', nextCategory)
+      if (nextStatus && nextStatus !== 'all') qs.set('status', nextStatus)
+      go('/connectors' + (qs.toString() ? '?' + qs : ''))
+    }
+    const goal = GOALS.some(g => g.id === view) ? view : ''
+    return <>
+      <ConnectorCatalog embedded={embedded}
+        apps={APPS} categories={CONNECTOR_GROUPS.map(group => ({ ...group, apps: groupApps(group).map(app).filter(Boolean) }))}
+        connections={conn} included={covered} recommended={recs}
+        view={embedded ? status : urlStatus} category={embedded ? goal : urlCategory}
+        onView={next => embedded ? setStatus(next) : nav(next, urlCategory)}
+        onCategory={next => embedded ? setView(next || 'home') : nav(urlStatus, next)}
+        categoryLabel={embedded ? 'Goal' : 'Category'} categoryAll={embedded ? 'All goals' : 'All categories'}
+        categoryOptions={embedded ? GOALS.filter(g => CONNECTOR_GROUPS.some(x => x.id === g.id)) : CONNECTOR_GROUPS}
+        groupOf={groupOf} isPersonal={isPersonal} managedByAdmin={name => byAdmin(state, name)}
+        onOpen={(name, opener) => { catalogOpener.current = opener; setDetail(name) }}
+        onManage={(name, opener) => { catalogOpener.current = opener; setManaging(name) }}
+        onReconnect={(name, opener) => { catalogOpener.current = opener; connect(name, 'reconnect') }}
+      />
+      {dialogs}
+    </>
+  }
   return (
     <>
       {!embedded && <PageHead title="Connectors" hero />}
@@ -319,9 +564,7 @@ export function Connectors({ embedded }) {
           </>}
         </div>
       </div>
-      {detail && <AppDetail a={app(detail)} c={conn[detail]} covered={covered.has(detail)} group={groupOf(detail)} onClose={() => setDetail(null)}
-        onConnect={() => { setDetail(null); connect(detail) }} onManage={() => { setDetail(null); setManaging(detail) }} />}
-      {managing && (byAdmin(state, managing) ? <SalesforceReadOnly onClose={() => setManaging(null)} /> : <AppDrawer name={managing} onClose={() => setManaging(null)} />)}
+      {dialogs}
     </>
   )
 }

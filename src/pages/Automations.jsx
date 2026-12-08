@@ -16,16 +16,25 @@ import DataTable from '../components/DataTable'
 import SectionTabs from '../components/SectionTabs'
 // A row's state as a design-system chip tone: needs you (amber), running (green), paused (plain).
 const CHIP_OF = { attention: 'warn', live: 'new', paused: '' }
-import { AutoStart } from '../components/AutoStart'
+const HEADER_TONE_OF = { attention: 'warning', live: 'success', paused: 'neutral' }
+import { AutoStart, TEMPLATE_GROUPS, templateGroupOf } from '../components/AutoStart'
+import { Signals } from './Signals'
+import { AutomationFrame, AutomationPauseNotice, AutomationTable, AutomationTemplates, AutomationMenu, SectionLink } from '@/features/automations/catalog'
+import { NewAutomationDialog } from '@/features/automations/new-automation'
+import { locationWith } from '@/app/router/surfaces'
+import { Icon as RayaIcon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { ConfirmDialog, PageHeader, StateBanner } from '@/components/patterns/page-frames'
+import { Tabs as StyledTabs } from 'radix-ui'
+import { Select as StyledSelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { OBJECTS, customObjectsList, display, fieldOf, fieldsAllOf, getPath, recordsOf, titleOf } from '../crm'
 import { CONTACTS, USERS } from '../data'
 import { rel, fmtDate, daysUntil } from '../time'
 import {
-  TRIGGERS, STEPS, STEP_ORDER, JOURNEY_ORDER, OPS, RUNS_PER_MONTH, creditsPerRun, triggerSummary,
+  TEMPLATES, TRIGGERS, STEPS, STEP_ORDER, JOURNEY_ORDER, OPS, RUNS_PER_MONTH, creditsPerRun, triggerSummary,
   useAutos, patch, setPausedAll, addAuto, removeAuto, addRun, updateRun, liveDef, defKey, draftFromText,
 } from '../data/automations'
-import '../styles/crm.css'
-import '../styles/automations.css'
 import '../styles/automation-map.css'
 import { appendStep, findStep, flatten, isBranching, newPath, newPaths, removeStep, updateStep, walk, ENTRY } from '../data/journey'
 import { EVENTS, EVENT_SOURCES, GOALS, GOAL_SOURCES, EXITS, EXIT_SOURCES, SPLIT_OPS, choosePath, leaves, ruleText } from '../data/journeyFacts'
@@ -41,9 +50,12 @@ const STATUS = { live: 'Live', paused: 'Paused', draft: 'Draft' }
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 
-export function Automations({ id, query }) {
+export function Automations({ id, query, modern, navigation, section }) {
+  if (modern && (!id || ['new', 'signals', 'templates'].includes(id))) {
+    return <AutomationModule id={id} query={query ?? {}} navigation={navigation} />
+  }
   if (id === 'new') return <NewAutomation query={query || {}} />
-  if (id) return <Editor id={id} />
+  if (id) return <Editor id={id} modern={modern} query={query} navigation={navigation} section={section} />
   return <AutomationList />
 }
 
@@ -103,7 +115,7 @@ function AutomationList() {
             {rows.map(({ a, state: st }) => {
               const def = a.draft || liveDef(a), trig = TRIGGERS[def.trigger.kind]; return (
               <ActionCard key={a.id} icon={trig?.icon || 'bolt'} eyebrow={`${trig?.label || 'Trigger'} · ${a.lastRunAt ? 'Ran ' + rel(a.lastRunAt) : 'Never run'}`} title={a.name} onOpen={() => go('/automations/' + a.id)} body={triggerSummary(def.trigger)}
-                meta={<span className={'chip ' + CHIP_OF[st.id]}>{st.label}</span>}
+                status={{ label: st.label, tone: HEADER_TONE_OF[st.id] }} meta={<span className={'chip ' + CHIP_OF[st.id]}>{st.label}</span>}
                 action={<>{act(a, st)}<MoreMenu size="sm" label={a.name + ' options'} items={[{ label: 'Delete', icon: 'trash', danger: true, onClick: () => setDel(a) }]} /></>} />) })}
           </CardGrid>
         </section>}
@@ -122,6 +134,172 @@ function AutomationList() {
               { text: `${plural(waiting, 'change')} in Approvals stay there`, sub: 'Nothing waiting is lost or sent.' }]} />)}
     </div>
   )
+}
+
+const modulePath = { list: '/automations', templates: '/automations/templates', signals: '/automations/signals' }
+const templateOptions = [{ id: 'all', label: 'All' }, ...TEMPLATE_GROUPS]
+const templateDescriptions = {
+  createdeal: 'When an external meeting is booked for a company with no open deal, review a proposed deal.',
+  renewal: 'Collect the latest account context and get a suggested next step and check-in draft.',
+  signaljourney: 'Use a funding signal to draft an email, then wait for a reply or a booked meeting.',
+}
+const templateEntries = TEMPLATES.map(template => {
+  const group = templateGroupOf(template)
+  return { ...template, why: templateDescriptions[template.key] ?? template.why, group, groupLabel: templateOptions.find(option => option.id === group).label }
+})
+const rowStates = {
+  attention: { id: 'attention', label: 'Needs you', rank: 0 },
+  live: { id: 'live', label: 'Running', rank: 1 },
+  paused: { id: 'paused', label: 'Paused', rank: 2 },
+}
+
+function trackedRunTotals(autos, runs, state) {
+  const threshold = Date.now() - 30 * 24 * 60 * 60 * 1000
+  return Object.fromEntries(autos.map(auto => {
+    const recorded = (runs[auto.id] || []).filter(run => !run.seeded && Date.parse(run.at) >= threshold)
+    let credits = 0
+    for (const run of recorded) {
+      if (run.status === 'running') continue
+      const definition = auto.versions.find(version => version.v === run.v)?.def
+      const matchedInput = run.input && recordsOf(run.input, auto.object).some(record => record.Id === run.recordId)
+      if (!matchedInput || !run.auto || !definition || run.record?.rule?.def !== hashOf(definition)) {
+        credits = null
+        break
+      }
+      const saved = runView(state, auto, run)
+      credits += saved.sim.credits
+    }
+    return [auto.id, { count: recorded.length, credits }]
+  }))
+}
+
+function AutomationModule({ id, query, navigation }) {
+  const { go, notify, state } = useStore()
+  const { autos, pausedAll, runs } = useAutos()
+  const [confirm, setConfirm] = useState(null)
+  const newAnchor = useRef(null), alternateAnchor = useRef(null), menuAnchor = useRef(null), returnFocus = useRef(null)
+  const newEntry = useRef(null)
+  const isNew = id === 'new'
+  const implicit = query.templates ? 'templates' : query.tab
+  const section = id === 'templates' || id === 'signals' ? id : isNew ? (modulePath[query.from] ? query.from : 'list')
+    : modulePath[implicit] ? implicit : 'list'
+  const currentPath = isNew ? modulePath[section] : locationWith(navigation.route.path, query, {})
+  const search = isNew ? newEntry.current?.search || '' : query.q || ''
+  const filter = isNew ? newEntry.current?.filter ?? {} : query
+  const group = templateOptions.some(option => option.id === (filter.group || filter.templates)) ? filter.group || filter.templates : 'all'
+  const statusId = Object.hasOwn(rowStates, filter.status || '') ? filter.status : 'all'
+  const triggerId = Object.hasOwn(TRIGGERS, filter.trigger || '') ? filter.trigger : 'all'
+  const live = autos.filter(auto => auto.status === 'live').length
+  const draftCount = autos.filter(auto => auto.status === 'draft').length
+  const waiting = autos.reduce((sum, auto) => sum + (auto.waiting || 0), 0)
+  const facts = [
+    { key: 'running', text: `${pausedAll ? 0 : live} running` },
+    { key: 'drafts', text: plural(draftCount, 'draft') },
+    { key: 'waiting', text: `${plural(waiting, 'change')} to review` },
+  ]
+  const allRows = autos.map(automation => ({ automation,
+    state: automation.status === 'draft' ? rowStates.attention : automation.status === 'paused' || pausedAll ? rowStates.paused
+      : automation.waiting > 0 ? rowStates.attention : rowStates.live,
+  })).sort((a, b) => a.state.rank - b.state.rank || a.automation.name.localeCompare(b.automation.name))
+  const matched = allRows.filter(({ automation, state: status }) => {
+    const trigger = (automation.draft || liveDef(automation))?.trigger
+    const queryText = search.trim().toLowerCase()
+    return (statusId === 'all' || status.id === statusId) && (triggerId === 'all' || trigger?.kind === triggerId)
+      && (!queryText || [automation.name, userName(automation.runAs), TRIGGERS[trigger?.kind]?.label, trigger && triggerSummary(trigger)]
+        .some(value => value?.toLowerCase().includes(queryText)))
+  })
+  const metrics = useMemo(() => trackedRunTotals(autos, runs, state), [autos, runs, state])
+  const update = patch => {
+    const path = navigation.route.path
+    const existingTab = path === modulePath.list && section !== 'list' ? section : null
+    navigation.replace(locationWith(path, query, {
+      tab: existingTab, templates: null, ...(section === 'templates' && group !== 'all' ? { group } : {}), ...patch,
+    }))
+  }
+  const navigate = path => go(path)
+  const closeNew = () => {
+    const origin = newEntry.current
+    if (origin) navigation.back(origin.path)
+    else navigation.replace(modulePath[section])
+  }
+  useEffect(() => {
+    if (isNew || !newEntry.current) return
+    const { anchor } = newEntry.current
+    newEntry.current = null
+    requestAnimationFrame(() => { if (anchor?.isConnected) anchor.focus({ preventScroll: true }) })
+  }, [isNew])
+  const openNew = event => {
+    const focused = event?.currentTarget
+    newEntry.current = { path: currentPath, anchor: focused instanceof HTMLButtonElement ? focused : alternateAnchor.current || newAnchor.current, search, filter }
+    go(locationWith('/automations/new', {}, { from: section === 'list' ? null : section }))
+  }
+  const create = (plan, fromNew = false) => {
+    const destination = '/automations/' + addAuto(plan)
+    if (fromNew) navigation.replace(destination)
+    else go(destination)
+  }
+  const startBlank = (fromNew = false) => create({ name: 'Untitled automation', object: 'deal', def: { trigger: { kind: 'manual' }, steps: [] } }, fromNew)
+  const resume = auto => {
+    if (pausedAll) return
+    patch(auto.id, () => ({ status: 'live' }))
+    notify(`${auto.name} resumed.`)
+  }
+  const openConfirm = (type, automation) => {
+    returnFocus.current = document.activeElement
+    setConfirm({ type, automation })
+  }
+  const dismissConfirm = () => {
+    setConfirm(null)
+    requestAnimationFrame(() => {
+      const anchor = returnFocus.current
+      if (anchor?.isConnected && anchor instanceof HTMLElement) anchor.focus({ preventScroll: true })
+      else (menuAnchor.current || newAnchor.current)?.focus({ preventScroll: true })
+    })
+  }
+  const destructive = confirm?.type === 'delete' || (confirm?.type === 'pause' && !pausedAll)
+  const confirmTitle = confirm?.type === 'delete' ? `Delete ${confirm.automation.name}?` : pausedAll ? 'Resume all automations?' : 'Pause all automations?'
+  const confirmAction = confirm?.type === 'delete' ? 'Delete automation' : pausedAll ? 'Resume all' : 'Pause all'
+  const confirmDescription = confirm?.type === 'delete' ? 'Drafts already in Inbox stay there. Deleting removes the automation permanently.'
+    : pausedAll ? `${plural(live, 'live automation')} will resume at the next scheduled time.`
+      : `${plural(live, 'live automation')} will pause. Changes already waiting for review stay in Inbox.`
+  function applyConfirm() {
+    if (confirm.type === 'delete') {
+      removeAuto(confirm.automation.id)
+      notify(`Deleted ${confirm.automation.name}.`)
+    } else {
+      setPausedAll(!pausedAll)
+      notify(pausedAll ? 'Automations resumed.' : 'All automations paused.')
+    }
+  }
+  return <AutomationFrame section={section} counts={{ list: autos.length, templates: templateEntries.length }} facts={facts}
+    newAnchor={newAnchor} alternateAnchor={alternateAnchor} menuAnchor={menuAnchor}
+    canPause={autos.length > 0 && !pausedAll} onPause={() => openConfirm('pause')} onNew={openNew} onBlank={() => startBlank()}
+    onTemplates={() => go(modulePath.templates)} onSection={next => go(modulePath[next])}>
+    <StyledTabs.Content value="list" data-auto-content="">
+      {pausedAll && <AutomationPauseNotice onResume={() => openConfirm('pause')} />}
+      <AutomationTable rows={matched} statuses={allRows} statusId={statusId} triggerId={triggerId}
+        setStatus={next => update({ status: next === 'all' ? null : next })}
+        setTrigger={next => update({ trigger: next === 'all' ? null : next })}
+        search={search} setSearch={value => update({ q: value || null })}
+        reset={() => update({ q: null, status: null, trigger: null })}
+        path={currentPath} allPaused={pausedAll} owners={userName} metrics={metrics}
+        onResume={resume} onNavigate={navigate} onDelete={auto => openConfirm('delete', auto)} />
+    </StyledTabs.Content>
+    <StyledTabs.Content value="templates" data-auto-content="">
+      {pausedAll && <AutomationPauseNotice onResume={() => openConfirm('pause')} />}
+      <AutomationTemplates templates={templateEntries} options={templateOptions} group={group} setGroup={next => update({ group: next === 'all' ? null : next })}
+        onUse={template => create({ name: template.name, object: template.object, def: template.def() })}
+        inUse={name => autos.find(auto => auto.name === name)} path={currentPath} search={search} setSearch={value => update({ q: value || null })} />
+    </StyledTabs.Content>
+    <StyledTabs.Content value="signals" data-auto-content="">
+      <Signals modern query={filter} onFilter={update} />
+    </StyledTabs.Content>
+    {isNew && <NewAutomationDialog key={query.p || 'new-automation'} prompt={query.p} ideas={IDEAS.flatMap(group => group.items)}
+      onClose={closeNew} onCreate={plan => create(plan, true)} onBlank={() => startBlank(true)} />}
+    {confirm && <ConfirmDialog open title={confirmTitle} description={confirmDescription} onOpenChange={open => { if (!open) dismissConfirm() }}
+      tone={destructive ? 'error' : 'warning'} icon={confirm.type === 'delete' ? 'trash' : pausedAll ? 'play' : 'pause'}
+      primary={{ label: confirmAction, onSelect: applyConfirm, ...(destructive ? { variant: 'destructive' } : {}) }} />}
+  </AutomationFrame>
 }
 
 function StatusPill({ a, pausedAll }) {
@@ -315,17 +493,39 @@ function simulate(state, a, def, r) {
 }
 
 /* ---------- Editor ---------- */
-const TABS = [{ id: 'steps', label: 'Steps' }, { id: 'test', label: 'Test' }, { id: 'runs', label: 'Runs' }, { id: 'guard', label: 'Settings' }, { id: 'versions', label: 'Versions' }]
-function Editor({ id }) {
+const TABS = [{ id: 'steps', label: 'Steps', icon: 'flow' }, { id: 'test', label: 'Test', icon: 'play' }, { id: 'runs', label: 'Runs', icon: 'history' },
+  { id: 'guard', label: 'Settings', icon: 'settings' }, { id: 'versions', label: 'Versions', icon: 'record' }]
+function Editor({ id, modern, query = {}, navigation, section }) {
   const { state, go, notify } = useStore()
   const { autos, pausedAll, runs } = useAutos()
   const a = autos.find(x => x.id === id)
-  const [tab, setTab] = useState('steps')
+  const [legacyTab, setLegacyTab] = useState('steps')
+  const wanted = query.tab || (section === 'settings' ? 'guard' : section)
+  const tab = modern ? (TABS.some(item => item.id === wanted) ? wanted : 'steps') : legacyTab
+  const tabPath = value => locationWith('/automations/' + id, query, { tab: value === 'steps' ? null : value })
+  const setTab = next => { if (modern) navigation.go(tabPath(next)); else setLegacyTab(next) }
   const [view, setView] = useState(a?.draft ? 'draft' : a?.liveV)
   const [sel, setSel] = useState('trigger')
   const [confirm, setConfirm] = useState(null)
   const [runNow, setRunNow] = useState(false)
   const [rename, setRename] = useState(null)
+  const focusingName = useRef(null), editorTabs = useRef(null)
+  const renaming = useRef(false)
+  function revealEditorTab(strip, link) {
+    if (!strip || !link) return
+    const outer = strip.getBoundingClientRect()
+    const inner = link.getBoundingClientRect()
+    if (inner.right > outer.right) strip.scrollLeft += inner.right - outer.right
+    if (inner.left < outer.left) strip.scrollLeft += inner.left - outer.left
+  }
+  useEffect(() => {
+    const strip = editorTabs.current
+    revealEditorTab(strip, strip?.querySelector('[aria-current="page"]'))
+  }, [tab])
+  if (!a && modern) return <section data-automation-editor="" data-auto-missing="">
+    <PageHeader title="Automation not found" />
+    <Button asChild variant="outline"><SectionLink href={modulePath.list}><RayaIcon name="left" size="sm" />Back to Automations</SectionLink></Button>
+  </section>
   if (!a) return <><div className="page-hero"><h1>Automation not found</h1></div><div className="automation-body"><button className="btn" onClick={() => go('/automations')}>Back to Automations</button></div></>
 
   const editing = view === 'draft' && !!a.draft
@@ -342,9 +542,75 @@ function Editor({ id }) {
   const perMonth = RUNS_PER_MONTH[def.trigger.kind] || 10, perRun = creditsPerRun(def)
   const canRun = a.status === 'live' && !pausedAll
   const togglePause = () => { patch(a.id, x => ({ status: x.status === 'paused' ? 'live' : 'paused' })); notify(a.status === 'paused' ? 'Resumed.' : 'Paused. Nothing runs until you resume.') }
+  const runCount = (runs[a.id]?.length || 0) + seedRuns(a).length
+  const statusLabel = a.status === 'draft' ? 'Draft' : a.status === 'paused' || pausedAll ? 'Paused' : 'Live'
+  const statusTone = statusLabel === 'Draft' ? 'info' : statusLabel === 'Live' ? 'success' : 'neutral'
+  const changeVersion = value => setView(value === 'draft' ? 'draft' : Number(value))
+  const pointMenus = [
+    ...(a.liveV && a.draft ? [{ label: 'Run live version now', icon: 'play', disabled: modern && !canRun, onSelect: () => setRunNow(true) }] : []),
+    ...(a.liveV ? [{ label: a.status === 'paused' ? 'Resume' : 'Pause', icon: a.status === 'paused' ? 'play' : 'pause', onSelect: togglePause }] : []),
+    { label: 'Rename', icon: 'edit', onSelect: () => setRename(a.name) },
+    { label: 'Settings', icon: 'settings', onSelect: () => setTab('guard') },
+    ...(a.draft && a.liveV ? [{ label: 'Discard draft', icon: 'undo', onSelect: () => { patch(a.id, () => ({ draft: null, testedKey: null })); setView(a.liveV) } }] : []),
+    '-', { label: 'Delete automation', icon: 'trash', onSelect: () => setConfirm('delete') },
+  ]
+  const primary = a.draft
+    ? { text: tested ? `Publish v${nextV}` : 'Test draft', icon: tested ? 'check' : 'play', run: () => tested ? setConfirm('publish') : setTab('test') }
+    : a.liveV ? { text: 'Run now', icon: 'play', disabled: !canRun, run: () => setRunNow(true) } : null
+  const renameDone = shouldSave => {
+    if (renaming.current) return
+    renaming.current = true
+    if (shouldSave && rename?.trim() && rename.trim() !== a.name) patch(a.id, () => ({ name: rename.trim() }))
+    setRename(null)
+    requestAnimationFrame(() => focusingName.current?.focus({ preventScroll: true }))
+  }
+  const readOnlyCopy = a.draft ? 'Open the draft to edit the steps.' : 'Edits go to a new draft. The live version keeps running.'
   return (
-    <div className="automation automation-editor">
-      <div className="page-hero row gap8">
+    <div className="automation automation-editor" data-automation-editor={modern ? '' : undefined}>
+      {modern ? <>
+        <div data-auto-editor-header="">
+          <nav aria-label="Breadcrumb"><Button asChild variant="ghost" size="sm"><SectionLink href={modulePath.list}><RayaIcon name="left" size="sm" />Automations</SectionLink></Button></nav>
+          <div data-auto-editor-heading="">
+            <PageHeader title={rename == null ? <span data-auto-editor-title="">{a.name}<Button ref={focusingName} type="button" variant="ghost" size="icon-sm" aria-label="Edit automation name"
+              onClick={() => { renaming.current = false; setRename(a.name) }}><RayaIcon name="edit" size="sm" /></Button></span>
+              : <span data-auto-editor-title=""><span className="sr-only">{a.name}</span><Input aria-label="Automation name" value={rename} autoFocus
+                onFocus={event => event.currentTarget.select()} onChange={event => setRename(event.target.value)}
+                onBlur={() => renameDone(true)} onKeyDown={event => {
+                  if (event.key === 'Escape' || event.key === 'Enter') {
+                    event.preventDefault()
+                    renameDone(event.key === 'Enter')
+                  }
+                }} /></span>}
+              facts={[{ key: 'trigger', text: triggerSummary(def.trigger) }, { key: 'owner', text: userName(a.runAs) }]}
+              status={{ label: statusLabel, tone: statusTone }} icon={TRIGGERS[def.trigger.kind]?.icon || 'flow'} />
+            <div data-auto-actions="">
+              <StyledSelect value={String(view)} onValueChange={changeVersion}>
+                <SelectTrigger aria-label="Version"><SelectValue /></SelectTrigger>
+                <SelectContent>{a.draft && <SelectItem value="draft">Draft · v{nextV}</SelectItem>}
+                  {[...a.versions].reverse().map(version => <SelectItem key={version.v} value={String(version.v)}>v{version.v}{version.v === a.liveV ? ' · live' : ''}</SelectItem>)}
+                </SelectContent>
+              </StyledSelect>
+              {primary && <Button type="button" onClick={primary.run} disabled={primary.disabled} title={primary.disabled && pausedAll ? 'All automations are paused' : undefined}>
+                <RayaIcon name={primary.icon} size="sm" />{primary.text}
+              </Button>}
+              <AutomationMenu label="Automation actions" items={pointMenus.map(item => item.label === 'Rename' ? {
+                ...item, onSelect: () => { renaming.current = false; setRename(a.name) },
+              } : item)} />
+            </div>
+          </div>
+        </div>
+        <div data-auto-editor-tabs="">
+          <nav ref={editorTabs} data-workspace-tabs="" aria-label="Automation workspace sections" onFocusCapture={event => {
+            if (event.target instanceof HTMLAnchorElement) revealEditorTab(event.currentTarget, event.target)
+          }}>
+            {TABS.map(item => <SectionLink key={item.id} href={tabPath(item.id)} aria-current={tab === item.id ? 'page' : undefined}>
+              <RayaIcon name={item.icon} size="sm" variant={tab === item.id ? 'bulk' : 'linear'} />{item.label}
+              {item.id === 'runs' && <span data-auto-count="">{runCount}</span>}
+            </SectionLink>)}
+          </nav>
+          <span data-auto-cost="" title="Estimated credits per run">About {perRun} cr per run</span>
+        </div>
+      </> : <><div className="page-hero row gap8">
         <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/automations')}>Automations</button><Icon name="right" /><h1 className="automation-breadcrumb-h1" aria-current="page">{a.name}</h1></nav>
         <StatusPill a={a} pausedAll={pausedAll} />
         <Select aria-label="Version" value={String(view)} onChange={e => setView(e.target.value === 'draft' ? 'draft' : Number(e.target.value))}>
@@ -370,15 +636,19 @@ function Editor({ id }) {
         <span className="grow" />
         {/* Cost first (10 Nov 2026): the trigger is already the first card below, and the line cut off the cost at 1440. */}
         <span className="automation-dim automation-summary" title={`About ${perRun} credits a run. ${triggerSummary(def.trigger)}.`}>About {perRun} credits a run. {triggerSummary(def.trigger)}.</span>
-      </div>
-      {!editing && tab === 'steps' && (
+      </div></>}
+      {modern && !editing && tab === 'steps' && <div data-auto-editor-notice="">
+        <StateBanner tone="view-only" icon="lock" title={`Version ${view} is read-only`} description={readOnlyCopy}
+          action={{ id: 'open-draft', label: a.draft ? 'Open draft' : 'Edit as draft', variant: 'outline', onSelect: () => a.draft ? setView('draft') : startDraft(def) }} />
+      </div>}
+      {!modern && !editing && tab === 'steps' && (
         <div className="automation-banner read-only" role="status"><Icon name="lock" /><span className="grow">{`v${view}`} is read-only{view === a.liveV ? ' because it is live' : ''}. {a.draft ? 'Edit the draft instead.' : 'Edits go to a new draft. This version keeps running.'}</span>
           {a.draft ? <button className="btn" onClick={() => setView('draft')}>Open draft</button> : <button className="btn" onClick={() => startDraft(def)}>Edit as draft</button>}</div>)}
       {tab === 'steps' && <StepsTab a={a} def={def} editing={editing} sel={sel} setSel={setSel} setDraft={setDraft} />}
       {tab !== 'steps' && <div className="automation-tabbody">
         {tab === 'test' && <TestTab a={a} def={def} editing={editing} state={state} />}
         {tab === 'runs' && <RunsTab a={a} state={state} />}
-        {tab === 'guard' && <GuardTab a={a} perMonth={perMonth} perRun={perRun} pausedAll={pausedAll} onPause={togglePause} onRename={() => setRename(a.name)} onDelete={() => setConfirm('delete')} />}
+        {tab === 'guard' && <GuardTab a={a} perMonth={perMonth} perRun={perRun} pausedAll={pausedAll} onPause={togglePause} onRename={() => { renaming.current = false; setRename(a.name) }} onDelete={() => setConfirm('delete')} />}
         {tab === 'versions' && <VersionsTab a={a} nextV={nextV} onView={v => { setView(v); setTab('steps') }} onRestore={v => startDraft(a.versions.find(x => x.v === v).def)} />}
       </div>}
 
@@ -392,7 +662,7 @@ function Editor({ id }) {
       {confirm === 'delete' && <BlastConfirm title="Delete automation" label="Delete" danger onClose={() => setConfirm(null)} onConfirm={() => { removeAuto(a.id); go('/automations'); notify('Automation deleted.') }}
         lines={[{ text: `${a.name} stops and is removed`, tone: 'warn' }, { text: `${plural(a.waiting, 'change')} in Approvals stay there` }]} />}
       {runNow && <RunNow a={a} state={state} onClose={() => setRunNow(false)} />}
-      {rename != null && <Modal title="Rename automation" onClose={() => setRename(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setRename(null)}>Cancel</button><button className="btn primary" disabled={!rename.trim()} onClick={() => { patch(a.id, () => ({ name: rename.trim() })); setRename(null) }}>Save</button></>}>
+      {!modern && rename != null && <Modal title="Rename automation" onClose={() => setRename(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setRename(null)}>Cancel</button><button className="btn primary" disabled={!rename.trim()} onClick={() => { patch(a.id, () => ({ name: rename.trim() })); setRename(null) }}>Save</button></>}>
         <label className="automation-label" htmlFor="au-rn">Name</label><input id="au-rn" className="input automation-input" value={rename} onChange={e => setRename(e.target.value)} autoFocus />
       </Modal>}
     </div>
@@ -846,7 +1116,7 @@ function GuardTab({ a, perMonth, perRun, pausedAll, onPause, onRename, onDelete 
           <Field label="Most credits a month" hint={`Expected about ${perMonth * perRun} at today’s steps.`}><Text label="Most credits a month" type="number" min="0" value={g.maxCredits} onChange={v => set({ maxCredits: Math.max(0, Number(v) || 0) })} /></Field>
         </div>
       </Sec>
-      <Sec title="Fields it may change" why={`${g.fields.length} of ${fields.length} allowed. A step that writes any other field is blocked.`}>
+      <Sec title="Fields it may change" why={<><strong data-emph="">{g.fields.length} of {fields.length} allowed</strong>. A step that writes any other field is blocked.</>}>
         <ul className="automation-fields">
           {fields.map(f => { const on = g.fields.includes(f.key); return (
             <li key={f.key}><label className="automation-check"><input type="checkbox" checked={on} onChange={() => set({ fields: on ? g.fields.filter(k => k !== f.key) : [...g.fields, f.key] })} />{f.label}</label>

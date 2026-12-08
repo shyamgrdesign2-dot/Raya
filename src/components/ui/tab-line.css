@@ -1,0 +1,34 @@
+/* Line tabs, every tab set in the shell (page tabs, record tabs, collections, Inbox, Agents, Tasks). Thirteenth review: the baseline
+   is a touch stronger, and the selected tab's text and icon take the selected ink, over a 3px underline with rounded ends.
+   Tokens: --tab-line-* (components.css). Unlayered, so it wins over the per-feature tab styles. */
+:where([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) {
+  border-block-end-color: var(--tab-line-rule);
+}
+
+:where([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([role="tab"], a) {
+  position: relative;
+  border-block-end-color: transparent;
+}
+
+:where([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([aria-selected="true"], [aria-current="page"], [data-state="active"]) {
+  border-block-end-color: transparent;
+  color: var(--tab-line-on);
+}
+
+:where([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([aria-selected="true"], [aria-current="page"], [data-state="active"]) svg {
+  color: var(--tab-line-on);
+}
+
+:where([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([aria-selected="true"], [aria-current="page"], [data-state="active"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--stroke-hairline) * -1);
+  display: block;
+  block-size: var(--tab-line-bar);
+  border-radius: var(--tab-line-bar) var(--tab-line-bar) 0 0;
+  background: var(--tab-line-on);
+}
+
+/* Older per-feature underlines give way to the shared bar. */
+:where([data-raya-shell], .raya-overlay-theme) [data-workspace-tabs] > [role="tab"][data-state="active"]::before { content: none; }

@@ -1,0 +1,224 @@
+[data-work-list="meetings"] [data-work-list-body] { gap: var(--space-stack-lg); }
+
+[data-work-list="meetings"] [data-page-frame="banner"][data-frame-tone="ai"] {
+  --alert-fill: linear-gradient(155deg, color-mix(in oklab, var(--card) 55%, transparent), var(--card) 92%), var(--ai-gradient-fill);
+  border: var(--stroke-1) solid var(--border);
+}
+
+[data-meeting-next] [data-card-zone="body"] { padding-block: var(--space-stack-sm); }
+[data-meeting-next] [data-card-meta] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-sm) var(--space-inline-lg);
+}
+
+[data-meeting-prep-preview] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-stack-sm) var(--space-inline-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-meeting-prep-preview] > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-inline-sm);
+  padding-block: var(--space-stack-xs);
+  color: var(--muted-foreground);
+}
+
+[data-meeting-prep-preview] strong {
+  display: block;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+[data-meeting-prep-tile], [data-meeting-policy-tile] {
+  display: inline-grid;
+  inline-size: var(--button-xs);
+  block-size: var(--button-xs);
+  place-items: center;
+  border-radius: var(--raya-radius-lg);
+  background: var(--ai-bg-subtle);
+  color: var(--ai-fg);
+}
+
+[data-meeting-prep-kind="risk"] [data-meeting-prep-tile] {
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+}
+
+[data-meeting-attendees] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  max-inline-size: 100%;
+}
+
+[data-meeting-attendees] [data-slot="avatar-fallback"] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-meeting-recording] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-meeting-recording] > span {
+  display: inline-grid;
+  inline-size: var(--button-xs);
+  block-size: var(--button-xs);
+  flex: none;
+  place-items: center;
+  border-radius: var(--raya-radius-md);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+[data-meeting-recording="recorded"] > span,
+[data-meeting-recording="will"] > span {
+  background: var(--success-soft);
+  color: var(--success-soft-foreground);
+}
+
+[data-meeting-people-column] { width: 19%; }
+[data-meeting-record-column] { width: 23%; }
+
+[data-meeting-row-title] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-stack-xs) var(--space-inline-sm);
+}
+
+[data-meeting-row-meta], [data-work-list="meetings"] time > span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-meeting-row-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+  margin-block-start: var(--space-stack-xs);
+}
+
+[data-meeting-policy] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-meeting-policy-tile] {
+  flex: none;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+[data-meeting-policy] a {
+  color: var(--action-fg);
+  text-underline-offset: 3px;
+}
+
+@container work-list (max-width: 40rem) {
+  [data-meeting-prep-preview] { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-meeting-detail] {
+  container: meeting-detail / inline-size;
+  min-inline-size: 0;
+  background: var(--workspace-canvas, var(--background));
+}
+
+[data-meeting-detail] [data-page-frame="header"] {
+  align-items: center;
+  padding: var(--space-stack-sm) var(--space-page-x) var(--space-stack-lg);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+
+[data-meeting-breadcrumb] { padding: var(--space-stack-md) var(--space-page-x) 0; }
+[data-meeting-breadcrumb] a {
+  display: inline-flex;
+  min-block-size: var(--button-sm);
+  align-items: center;
+  gap: var(--space-inline-xs);
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+[data-meeting-breadcrumb] a:hover { color: var(--foreground); }
+[data-meeting-detail] [data-header-facts] :is(a, time) { color: inherit; }
+[data-meeting-detail] [data-header-facts] a { text-underline-offset: 3px; }
+[data-meeting-detail] :is(.meeting-prep, .meeting-main, .meeting-head) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--space-page-top) var(--space-page-x) var(--space-page-bottom);
+}
+
+[data-meeting-detail] .meeting-head { padding-block-end: 0; }
+[data-meeting-detail] .meeting-who { margin-block: 0; }
+[data-meeting-detail] .meeting-prep-cols {
+  grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  gap: var(--space-inline-lg);
+}
+
+[data-meeting-detail] :is(.meeting-prep-main, .meeting-prep-side) { gap: var(--space-stack-lg); }
+[data-meeting-detail] :is(.meeting-prep-card, .meeting-pane, .meeting-mail) {
+  min-inline-size: 0;
+  padding: var(--space-card);
+  border: var(--stroke-1) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+  box-shadow: none;
+}
+
+[data-meeting-detail] .meeting-prep-key {
+  background: var(--card);
+  box-shadow: none;
+}
+
+[data-meeting-detail] [data-workspace-tabs] { padding-inline: 0; background: transparent; }
+[data-meeting-detail] .meeting-prep-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-inline-sm); }
+[data-meeting-detail] .meeting-prep-facts dd { overflow-wrap: anywhere; }
+[data-meeting-detail] .meeting-summary { margin: 0; }
+[data-meeting-detail] .meeting-mail-foot { flex-wrap: wrap; }
+
+@container meeting-detail (max-width: 51rem) {
+  [data-meeting-detail] .meeting-prep-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-calendar-meeting-detail] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-stack-lg);
+}
+
+[data-calendar-meeting-detail] p { margin: 0; color: var(--muted-foreground); }
+[data-calendar-record-switch] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-sm);
+  padding-block-start: var(--space-stack-md);
+}
+
+@container meeting-detail (max-width: 40rem) {
+  [data-calendar-meeting-detail] { grid-template-columns: minmax(0, 1fr); }
+}

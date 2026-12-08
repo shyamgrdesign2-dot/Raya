@@ -1,3 +1,4 @@
+import { SettingsRow, SettingsSection, modernSettings } from '@/features/settings-wave/settings-controls'
 import { useEffect, useId, useState } from 'react'
 import Icon from '../icons'
 import { CREDIT_PACKS, EXTRA_USER, PLANS, PRICE_TBD, RUN_COST, TOPUP_THRESHOLDS, planById, planCredits, priceNote, priceText, USAGE, packPriceText } from '../data'
@@ -88,7 +89,7 @@ export function Plans({ query }) {
               <div className="plan-cta">{isCur || lower ? <button className="btn" disabled>{isCur ? 'Current plan' : 'Included'}</button>
                 : p.id === 'enterprise' ? <button className="btn" onClick={() => setTalk(true)}>Talk to us</button>
                 : <button className={'btn' + (p.popular ? ' primary' : '')} onClick={() => setSheet(p.id)}>Upgrade to {p.name}</button>}</div>{/* 1 primary: the popular plan (8 Nov 2026). */}
-              <ul className="checks plan-list">{p.benefits.map(x => <li key={x}><Icon name="check" /><span className="grow">{x}</span>{FEATURE_INFO[x] && <InfoHint label={x} text={FEATURE_INFO[x]} />}</li>)}</ul>
+              <ul className="checks plan-list">{p.benefits.map(x => <li key={x}><Icon name="check" /><span className="grow">{x}</span>{!modernSettings && FEATURE_INFO[x] && <InfoHint label={x} text={FEATURE_INFO[x]} />}</li>)}</ul>
             </section>
           )
         })}
@@ -167,14 +168,41 @@ function TalkToUs({ from, onClose }) {
 
 /* ---------- Billing ---------- */
 const KIND = { upgrade: 'Plan upgrade', topup: 'Credits added', auto_topup: 'Auto top-up' }
-export function Billing({ query }) {
+export function Billing({ query, openAdd, onAddClose }) {
   const { state, go, dispatch, notify } = useStore()
   useFrom('billing', query)
   const b = billingOf(state), p = planOf(state)
   const [adding, setAdding] = useState(query.add === '1')
+  useEffect(() => { if (modernSettings && query.add === '1') setAdding(true) }, [query.add])
+  const closeAdding = () => { setAdding(false); onAddClose?.() }
   const auto = b.autoTopUp
   const setAuto = patch => { dispatch({ type: 'autoTopUpSet', patch }); notify(patch.on === false ? 'Auto top-up off' : 'Auto top-up saved') }
   const here = encodeURIComponent('/settings/billing')
+  if (modernSettings) return <>
+    {query.from === 'out_of_credits' && b.credits < RUN_COST && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span>Out of credits. Add credits to resume.</span></p>}
+    <dl data-settings-stats="">
+      <div><dt>Credits left</dt><dd>{fmtCredits(b.credits)}</dd></div>
+      <div><dt>Used this month</dt><dd>{fmtCredits(usageOf(state).total)}</dd></div>
+      <div><dt>Current plan</dt><dd>{p.name}</dd></div>
+    </dl>
+    <SettingsSection id="set-billing-preferences" title="Billing preferences">
+      <SettingsRow label="Your plan" hint={b.subscription ? `${b.subscription.seats} ${b.subscription.seats === 1 ? 'seat' : 'seats'}, billed ${b.subscription.period}.` : p.who} inline>
+        <button className="btn" onClick={() => go(`/settings/plans?from=billing&back=${here}`)}>Change plan</button>
+      </SettingsRow>
+      <SettingsRow label="Auto top-up" hint="Add credits when your balance falls below a limit." inline>
+        <Toggle on={auto.on} label="Auto top-up" onChange={() => setAuto({ on: !auto.on })} />
+      </SettingsRow>
+      {auto.on && <>
+        <SettingsRow label="When credits fall below" htmlFor="settings-top-up-threshold" inline>
+          <Select id="settings-top-up-threshold" className="input select" aria-label="Credit balance limit" value={auto.threshold} onChange={e => setAuto({ threshold: Number(e.target.value) })}>{TOPUP_THRESHOLDS.map(t => <option key={t} value={t}>{fmtCredits(t)}</option>)}</Select>
+        </SettingsRow>
+        <SettingsRow label="Credits to add" htmlFor="settings-top-up-amount" inline>
+          <Select id="settings-top-up-amount" className="input select" aria-label="Credits to add" value={auto.amount} onChange={e => setAuto({ amount: Number(e.target.value) })}>{CREDIT_PACKS.map(t => <option key={t} value={t}>{fmtCredits(t)} credits, {packPriceText(t)}</option>)}</Select>
+        </SettingsRow>
+      </>}
+    </SettingsSection>
+    {(openAdd || adding) && <TopUp from={query.from} onClose={closeAdding} />}
+  </>
   return (
     <div className="stack16">
       {query.from === 'out_of_credits' && b.credits < RUN_COST && <p className="pref-warn row gap8 wrap"><Icon name="info" /><span className="grow">Out of credits. Add credits to resume.</span></p>}

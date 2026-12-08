@@ -1,0 +1,510 @@
+/*
+ * Workspace sidebar.
+ *
+ * Expanded: compact 36px rows, a 28px icon chip, inline label and count.
+ * Collapsed: a 64px icon rail with 40px targets, tooltips on hover and a corner badge.
+ * Selected: a soft brand tint with the bulk icon in brand green, no side bar, no solid block.
+ * Imported unlayered so these rules win over the shadcn utility classes on the primitive.
+ */
+
+[data-raya-shell] {
+  --workspace-sidebar-width: 15rem;
+}
+
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) {
+  --nav-row: 36px;
+  --nav-chip: 28px;
+  --nav-rail-target: 40px;
+  --nav-rail-chip: 36px;
+  --nav-toggle: 32px;
+  --nav-gap: calc(var(--space-inline-xs) / 2);
+  --nav-fade: var(--space-stack-xl);
+  --nav-selected-bg: var(--brand-soft);
+  --nav-selected-ink: var(--brand-fg);
+  /* Seventh review: a selected tile that reads at a glance (a firmer brand tint, no outline) and a tall marker. */
+  --nav-selected-tile: color-mix(in oklab, var(--brand) 13%, var(--sidebar));
+  --nav-selected-marker: var(--brand);
+}
+
+/* Frame */
+[data-raya-shell] [data-slot="sidebar-container"] {
+  inset-block: var(--topbar-h) 0;
+  height: auto;
+  border-inline-end: var(--stroke-hairline) solid var(--sidebar-border);
+}
+[data-raya-shell] [data-sidebar="sidebar"],
+[data-mobile="true"][data-sidebar="sidebar"] { background: var(--card); }
+[data-below-topbar][data-mobile="true"][data-sidebar="sidebar"] {
+  inset-block: var(--topbar-h) 0;
+  height: auto;
+}
+
+/* Header: one small toggle, no band, no divider */
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="header"] {
+  flex: none;
+  gap: var(--nav-gap);
+  padding: var(--space-stack-sm) var(--space-inline-sm) 0;
+  border: 0;
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar-toggle] {
+  align-self: flex-end;
+  justify-content: center;
+  inline-size: var(--nav-toggle);
+  block-size: var(--nav-toggle);
+  padding: 0;
+  border-radius: var(--raya-radius-lg);
+  color: var(--muted-foreground);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar-toggle]:hover {
+  color: var(--heading);
+  background: var(--sidebar-accent);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar-toggle] > [data-rail-label] { display: none; }
+
+/* Scroll area: hidden scrollbar, soft fades only while rows sit beyond an edge */
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="content"] {
+  gap: 0;
+  padding: var(--space-stack-xs) var(--space-inline-sm) var(--space-stack-md);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="content"]::-webkit-scrollbar { display: none; }
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="content"][data-fade-start] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--nav-fade));
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="content"][data-fade-end] {
+  mask-image: linear-gradient(to top, transparent, black var(--nav-fade));
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="content"][data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--nav-fade), black calc(100% - var(--nav-fade)), transparent);
+}
+
+/* Groups: spacing, not rules */
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="group"] { padding: 0; }
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="group"] + [data-sidebar="group"] {
+  margin-block-start: var(--space-stack-md);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="group-label"] {
+  height: auto;
+  margin: 0;
+  padding: 0 var(--space-inline-sm) var(--space-stack-xs);
+  color: var(--muted-foreground);
+  font-size: var(--type-kbd-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-kbd-line);
+  letter-spacing: 0.02em;
+  opacity: 1;
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu"] { gap: var(--nav-gap); }
+
+/* Rows */
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"]:not([data-sidebar-toggle]) {
+  position: relative;
+  gap: var(--space-inline-sm);
+  block-size: var(--nav-row);
+  padding: 0 var(--space-inline-sm) 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-lg);
+  color: var(--sidebar-foreground);
+  background: transparent;
+  font-family: var(--raya-font-sans);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-meta-weight);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-tracking);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"]:not([data-sidebar-toggle]):hover,
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"][data-state="open"] {
+  color: var(--heading);
+  background: var(--sidebar-accent);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"][data-active="true"] {
+  color: var(--nav-selected-ink);
+  background: var(--nav-selected-bg);
+  font-weight: var(--type-subheading-weight);
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"][data-active="true"]:hover {
+  color: var(--nav-selected-ink);
+  background: color-mix(in oklab, var(--nav-selected-bg) 88%, var(--nav-selected-ink));
+}
+:is([data-raya-sidebar], [data-mobile="true"][data-sidebar="sidebar"]) [data-sidebar="menu-button"]:focus-visible {
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: calc(var(--stroke-1) * -1);
+}
+
+/* Icon chip: bare linear glyph at rest, bulk brand glyph when selected */
+[data-nav-icon] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--nav-chip);
+  block-size: var(--nav-chip);
+  border-radius: var(--raya-radius-lg);
+  color: var(--muted-foreground);
+  background: transparent;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+[data-sidebar="menu-button"]:is(:hover, :focus-visible, [data-state="open"]) > [data-nav-icon] { color: var(--heading); }
+[data-sidebar="menu-button"][data-active="true"] > [data-nav-icon] { color: var(--nav-selected-ink); }
+
+[data-sidebar="menu-button"] > [data-rail-label] {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inbox count: an inline pill at the row end */
+[data-raya-nav-count] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: var(--space-inline-lg);
+  block-size: var(--space-stack-lg);
+  padding: 0 var(--space-inline-xs);
+  margin-inline-start: auto;
+  border-radius: var(--raya-radius-full);
+  color: var(--brand-fg);
+  background: var(--brand-soft);
+  font-family: var(--raya-font-sans);
+  font-size: var(--type-kbd-size);
+  font-weight: var(--type-subheading-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+[data-sidebar="menu-button"][data-active="true"] > [data-raya-nav-count] {
+  color: var(--sidebar-primary-foreground);
+  background: var(--sidebar-primary);
+}
+
+[data-nav-more] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+
+[data-settings-navigation] [data-nav-attention] {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  inset-block-start: 50%;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: var(--raya-radius-full);
+  background: var(--warning-solid);
+  translate: 0 -50%;
+}
+
+/* Collapsed rail */
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="header"] {
+  align-items: center;
+  padding: var(--space-stack-sm) var(--space-inline-md) 0;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar-toggle] {
+  align-self: center;
+  inline-size: var(--nav-rail-target);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar-toggle] > svg { transform: scaleX(-1); }
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="content"] {
+  padding: var(--space-stack-xs) var(--space-inline-md) var(--space-stack-md);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="group-label"] { display: none; }
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="group"] + [data-sidebar="group"] {
+  position: relative;
+  margin-block-start: var(--space-stack-sm);
+  padding-block-start: var(--space-stack-sm);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="group"] + [data-sidebar="group"]::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--space-inline-md);
+  block-size: var(--stroke-hairline);
+  background: var(--sidebar-border);
+  content: '';
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-sidebar-toggle]) {
+  justify-content: center;
+  inline-size: var(--nav-rail-target);
+  block-size: var(--nav-rail-target);
+  padding: 0;
+  overflow: visible;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-sidebar-toggle]):is(:hover, [data-active="true"], [data-state="open"]) {
+  background: transparent;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-nav-icon] {
+  inline-size: var(--nav-rail-chip);
+  block-size: var(--nav-rail-chip);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-active="true"]):is(:hover, [data-state="open"]) > [data-nav-icon] {
+  background: var(--sidebar-accent);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"] > [data-nav-icon] {
+  background: var(--nav-selected-bg);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]:hover > [data-nav-icon] {
+  background: color-mix(in oklab, var(--nav-selected-bg) 88%, var(--nav-selected-ink));
+}
+[data-collapsible="icon"] [data-raya-sidebar] :is([data-rail-label], [data-nav-more]) { display: none; }
+[data-collapsible="icon"] [data-raya-sidebar] [data-raya-nav-count] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(var(--space-inline-xs) * -0.5);
+  min-inline-size: calc(var(--space-inline-md) + 2px);
+  block-size: calc(var(--space-stack-md) + 2px);
+  padding: 0 calc(var(--space-inline-xs) * 0.75);
+  color: var(--sidebar-primary-foreground);
+  background: var(--sidebar-primary);
+  outline: 2px solid var(--card);
+  font-size: calc(var(--type-kbd-size) - 1px);
+}
+[data-settings-navigation][data-collapsible="icon"] [data-nav-attention],
+[data-collapsible="icon"] [data-settings-navigation] [data-nav-attention] {
+  inset-inline-end: 0.25rem;
+  inset-block-start: 0.375rem;
+  translate: none;
+}
+
+/* Tablet: the expanded panel floats over the page; the rail keeps its place */
+@media (48rem <= width < 64rem) {
+  [data-raya-shell][data-tablet-peek] [data-slot="sidebar-gap"] { width: var(--sidebar-width-icon); }
+}
+
+/* Phone: the menu trigger row above the page */
+[data-mobile-navigation] {
+  display: flex;
+  flex: none;
+  padding-inline: var(--space-inline-sm);
+  border-block-end: var(--stroke-hairline) solid var(--sidebar-border);
+  background: var(--card);
+}
+
+/* Fourth review (8 Dec 2026): a hairline divider under the collapse control, open and collapsed. */
+[data-raya-sidebar] [data-sidebar="header"][data-sidebar-controls] {
+  position: relative;
+  padding-block-end: var(--space-stack-sm);
+}
+[data-raya-sidebar] [data-sidebar="header"][data-sidebar-controls]::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--space-inline-md);
+  block-size: var(--stroke-hairline);
+  background: var(--sidebar-border);
+  content: '';
+}
+
+/* Collapsed selected state: the whole target becomes a soft selected tile with a short brand marker on the rail edge, and the
+   bulk icon; hover is a quieter tile of the same shape. */
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-sidebar-toggle]) {
+  position: relative;
+  border-radius: var(--raya-radius-lg);
+  corner-shape: squircle;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-sidebar-toggle]):is(:hover, [data-state="open"]):not([data-active="true"]) {
+  background: var(--sidebar-accent);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]:not([data-sidebar-toggle]) {
+  background: var(--nav-selected-bg);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"] > [data-nav-icon],
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-active="true"]):is(:hover, [data-state="open"]) > [data-nav-icon] {
+  background: transparent;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]::before {
+  position: absolute;
+  inset-block: 30%;
+  inset-inline-start: calc(var(--space-inline-md) * -1);
+  inline-size: 3px;
+  border-radius: 0 var(--raya-radius-full) var(--raya-radius-full) 0;
+  background: var(--nav-selected-ink);
+  content: '';
+}
+
+/* Counts as a right sticky badge (after the HMS reference Badge sticky="right"): stuck to the right edge of the rail, the
+   corners on that edge squared. Collapsed, it sits on the rail edge beside its icon instead of covering the icon. */
+[data-collapsible="icon"] [data-raya-sidebar] [data-raya-nav-count] {
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--space-inline-md) * -1);
+  min-inline-size: calc(var(--space-inline-md) + 4px);
+  block-size: calc(var(--space-stack-md) + 4px);
+  padding-inline: calc(var(--space-inline-xs) * 0.75) calc(var(--space-inline-xs) * 0.5);
+  border-radius: var(--raya-radius-full) 0 0 var(--raya-radius-full);
+  outline: 0;
+  translate: 0 -50%;
+}
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"] > [data-raya-nav-count] {
+  margin-inline-end: calc(var(--space-inline-sm) * -1 - 1px);
+  border-radius: var(--raya-radius-full) 0 0 var(--raya-radius-full);
+}
+
+/* Seventh review (8 Dec 2026): the selected item is emphasised as a whole. The tile takes a firmer brand tint (no ring, user
+   direction), the icon is bulk in brand ink, and the marker on the rail edge runs most of the tile height (not a short tick). */
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]:not([data-sidebar-toggle]),
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--nav-selected-tile);
+  box-shadow: none;
+  font-weight: 600;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]::before {
+  inset-block: 14%;
+  inline-size: 4px;
+  background: var(--nav-selected-marker);
+}
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"][data-active="true"] { position: relative; overflow: visible; }
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"][data-active="true"]::before {
+  position: absolute;
+  inset-block: 18%;
+  inset-inline-start: calc(var(--space-inline-sm) * -1);
+  inline-size: 4px;
+  border-radius: 0 var(--raya-radius-full) var(--raya-radius-full) 0;
+  background: var(--nav-selected-marker);
+  content: '';
+}
+
+/* Eighth review (8 Dec 2026): a roomier, more premium rail. Bigger targets and icons, more air between items, softer tile
+   corners, and the marker is a short pill centred on the tile (not a tall line). */
+[data-raya-shell] [data-raya-sidebar] {
+  --nav-rail-target: 44px;
+  --nav-rail-chip: 40px;
+  --nav-icon-size: 22px;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu"] { gap: var(--space-1-5); }
+[data-collapsible="icon"] [data-raya-sidebar] [data-nav-icon] > svg { inline-size: var(--nav-icon-size); block-size: var(--nav-icon-size); }
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"]:not([data-sidebar-toggle]) { border-radius: var(--raya-radius-xl); }
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]::before {
+  inset-block: 32%;
+  border-radius: var(--raya-radius-full);
+}
+
+/* Ninth review (8 Dec 2026): collapsed, the count sat half outside the rail and was cut off by the panel edge. It now overlaps
+   the icon tile's top-right corner as a full pill, ringed in the rail colour so it reads as lifted off the tile. Neutral ink:
+   a count is information, not brand and not AI. */
+[data-collapsible="icon"] [data-raya-sidebar] [data-raya-nav-count] {
+  inset-block-start: calc(var(--space-2xs) * -1);
+  inset-inline-end: calc(var(--space-2xs) * -1);
+  min-inline-size: var(--space-stack-md);
+  block-size: var(--space-stack-md);
+  padding-inline: var(--space-2xs);
+  border-radius: var(--raya-radius-full);
+  color: var(--background);
+  background: var(--foreground);
+  outline: 2px solid var(--sidebar);
+  font-size: var(--type-nano-size);
+  translate: none;
+}
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"] > [data-raya-nav-count] {
+  margin-inline-end: 0;
+  border-radius: var(--raya-radius-full);
+  color: var(--foreground);
+  background: var(--tonal-bg);
+}
+
+/* Twelfth review (8 Dec 2026): the count floats on the icon itself, not the tile: its centre sits on the icon's top-right
+   corner, so it half covers the icon. Round (a circle for 1 digit, a short pill for more). */
+[data-collapsible="icon"] [data-raya-sidebar] [data-raya-nav-count] {
+  --nav-count-size: var(--space-stack-md);
+  --nav-icon-inset: calc((var(--nav-rail-chip, 2.5rem) - var(--nav-icon-size, 1.375rem)) / 2);
+  inset-block-start: calc(var(--nav-icon-inset) - var(--nav-count-size) / 2);
+  inset-inline-end: calc(var(--nav-icon-inset) - var(--nav-count-size) / 2);
+  min-inline-size: var(--nav-count-size);
+  block-size: var(--nav-count-size);
+  border-radius: var(--raya-radius-full);
+}
+
+/* Twelfth review (8 Dec 2026): the shell is 1 inverted L. The top bar and the rail share 1 surface with no line between them, and
+   the page sits inside as a panel whose top-left corner curves where the L turns. */
+[data-raya-shell] [data-workspace-body] { background: var(--card); }
+[data-raya-shell] [data-slot="sidebar-container"] { border-inline-end: 0; }
+[data-raya-shell] [data-slot="sidebar-inset"] {
+  border-block-start: var(--stroke-hairline) solid var(--sidebar-border);
+  border-inline-start: var(--stroke-hairline) solid var(--sidebar-border);
+  border-start-start-radius: var(--raya-radius-xl);
+}
+[data-raya-shell] [data-raya-sidebar] [data-sidebar="header"][data-sidebar-controls]::after { content: none; }
+
+/* Hover peek: the full sidebar floats over the page (the page keeps its place) with a soft shadow; pinned, it pushes the page. */
+[data-raya-shell][data-sidebar-peek] [data-slot="sidebar-gap"] { width: var(--sidebar-width-icon); }
+[data-raya-shell][data-sidebar-peek] [data-slot="sidebar-container"] {
+  z-index: var(--z-sidebar);
+  border-end-end-radius: var(--raya-radius-xl);
+  box-shadow: var(--shadow-lg);
+  clip-path: inset(0 -48px -48px 0);
+}
+
+/* The pin: a quiet text button at the foot of the open sidebar; the rail itself starts with Home, no empty band above it. */
+[data-raya-shell] [data-sidebar-pin-row] { padding: var(--space-1-5) var(--space-inline-sm) var(--space-inline-sm); }
+[data-raya-shell] [data-sidebar-pin] {
+  justify-content: flex-start;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  animation: sidebar-pin-in var(--duration-fast, 160ms) var(--ease-standard, ease) both;
+}
+[data-raya-shell] [data-sidebar-pin]:hover,
+[data-raya-shell] [data-sidebar-pin][aria-pressed="true"] { color: var(--foreground); }
+@keyframes sidebar-pin-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-raya-shell] [data-sidebar-pin] { animation: none; } }
+
+/* Twelfth review (8 Dec 2026): the selected marker runs the full height of the item's tile (collapsed and open), so the bar and the
+   tile read as 1 shape. Supersedes the short centred pill of the eighth review. */
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"]::before,
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"][data-active="true"]::before {
+  inset-block: 0;
+  inline-size: 3px;
+  border-radius: 0 var(--raya-radius-full) var(--raya-radius-full) 0;
+}
+
+/* Thirteenth review (8 Dec 2026): the pin row sits on the floor of the sidebar behind a faint dotted line, its icon on the same
+   column as the nav icons. Off: linear thumbtack, muted. Pinned: bulk thumbtack in the primary colour; on hover the label turns to
+   Unpin. The double-click shortcut shows as a micro hint on hover. */
+[data-raya-shell] [data-sidebar-pin-row] {
+  margin-block-start: auto;
+  border-block-start: 1px dotted color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+[data-raya-shell] [data-sidebar-pin] { padding-inline-start: var(--space-inline-sm); }
+[data-raya-shell] [data-sidebar-pin][aria-pressed="true"] > svg { color: var(--primary-tonal-ink); }
+[data-raya-shell] [data-sidebar-pin] [data-pin-label="hover"],
+[data-raya-shell] [data-sidebar-pin]:hover [data-pin-label="rest"] { display: none; }
+[data-raya-shell] [data-sidebar-pin]:hover [data-pin-label="hover"] { display: inline; }
+[data-raya-shell] [data-pin-hint] {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  font-size: var(--type-micro-size);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity var(--duration-fast, 160ms) var(--ease-standard, ease);
+}
+[data-raya-shell] [data-sidebar-pin]:is(:hover, :focus-visible) [data-pin-hint] { opacity: .7; }
+
+/* Dec 2026 review: the count was black at rest and in both themes, and brand green would vanish on the selected green tile. It is
+   now 1 solid indigo notification chip in every state; only its ring changes, matching the surface behind it so it reads as cut
+   out of the rail or the selected tile. */
+[data-raya-sidebar] [data-raya-nav-count],
+[data-raya-sidebar]:not([data-collapsible="icon"] *) [data-sidebar="menu-button"] > [data-raya-nav-count],
+[data-sidebar="menu-button"][data-active="true"] > [data-raya-nav-count] {
+  color: var(--nav-count-fg);
+  background: var(--nav-count-bg);
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-raya-nav-count] { outline: 2px solid var(--sidebar); }
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar="menu-button"][data-active="true"] > [data-raya-nav-count] {
+  outline-color: var(--nav-selected-tile);
+}
+
+/* Fifteenth review (8 Dec 2026): the rail no longer peeks open on its own, so the pin is always on the rail's floor. Collapsed it
+   is an icon-only tile on the nav icon column; its title says "Pin sidebar". */
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar-pin] {
+  justify-content: center;
+  inline-size: var(--button-md);
+  padding-inline: 0;
+  margin-inline: auto;
+}
+[data-collapsible="icon"] [data-raya-sidebar] [data-sidebar-pin] > :not(svg) { display: none; }

@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark accelerator</title>
+<meta name="description" content="Raya loader workshop, direction A: the four-point spark morphs through a gather, accelerate, collapse and bloom story loop.">
+<style>
+/* Fonts: Manrope and Geist Mono, self-hosted in the app (USER-RULES 29). This prototype uses them when installed and never falls back to serif. */
+:root {
+  --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Light tokens, from docs/frontend-foundation/color/palette.css v4 */
+:root, .theme-light {
+  color-scheme: light;
+  --background: #FAFAFB; --background-subtle: #F1F1F5; --foreground: #454551; --heading: #171725;
+  --card: #FFFFFF; --muted-foreground: #545460; --foreground-subtle: #717179;
+  --border: #E2E2EA; --border-strong: #D0D5DD;
+  --primary: #097028; --primary-foreground: #FFFFFF; --primary-hover: #075B22;
+  --ai-fg: #823182; --ai-solid: #A62D98; --ai-bg-subtle: #FDEFFD; --ai-border: #EDC5ED;
+  --ai-1: #C0407C; --ai-2: #A62D98; --ai-3: #562972;
+  --ai-gradient: linear-gradient(118deg, #C0407C 0%, #A62D98 46%, #562972 100%);
+  --ai-gradient-text: linear-gradient(100deg, #952F74 0%, #7B3182 46%, #491E74 100%);
+  --state-needs-you: #B45309; --state-failed: #E11D48; --state-done: #059669;
+  --success-soft: #ECFDF5; --success-soft-foreground: #047857; --success-line: #A7F3D0;
+  --warning-soft: #FFFBEB; --warning-soft-foreground: #92400E; --warning-line: #FDE68A;
+  --destructive-soft: #FFF1F2; --destructive-soft-foreground: #C8102E; --destructive-line: #FECDD3;
+  --glint: rgb(255 255 255 / 0.85);
+  --control: #FFFFFF; --control-active: #171725; --control-active-fg: #FAFAFB;
+}
+.theme-dark {
+  color-scheme: dark;
+  --background: #0A0A0A; --background-subtle: #121212; --foreground: #E5E5E5; --heading: #FAFAFA;
+  --card: #171717; --muted-foreground: #B7B7B7; --foreground-subtle: #868686;
+  --border: rgb(255 255 255 / 0.10); --border-strong: rgb(255 255 255 / 0.15);
+  --primary: #0D762F; --primary-foreground: #FAFAFA; --primary-hover: #166634;
+  --ai-fg: #EEB7E8; --ai-solid: #EE89CF; --ai-bg-subtle: #371E37; --ai-border: #663A67;
+  --ai-1: #F78DBD; --ai-2: #EE89CF; --ai-3: #BA9DD7;
+  --ai-gradient: linear-gradient(118deg, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+  --ai-gradient-text: linear-gradient(100deg, #FEB0D1 0%, #EEAFE4 46%, #CEBAF5 100%);
+  --state-needs-you: #F3AA36; --state-failed: #F77D84; --state-done: #60D8A7;
+  --success-soft: #0E2E21; --success-soft-foreground: #89E4BB; --success-line: #18573F;
+  --warning-soft: #35220C; --warning-soft-foreground: #F7C56D; --warning-line: #664111;
+  --destructive-soft: #3F191C; --destructive-soft-foreground: #FCABAF; --destructive-line: #773035;
+  --glint: rgb(255 255 255 / 0.9);
+  --control: #171717; --control-active: #FAFAFA; --control-active-fg: #0A0A0A;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0A0A0A; --background-subtle: #121212; --foreground: #E5E5E5; --heading: #FAFAFA;
+    --card: #171717; --muted-foreground: #B7B7B7; --foreground-subtle: #868686;
+    --border: rgb(255 255 255 / 0.10); --border-strong: rgb(255 255 255 / 0.15);
+    --control: #171717; --control-active: #FAFAFA; --control-active-fg: #0A0A0A;
+    --ai-fg: #EEB7E8; --ai-1: #F78DBD; --ai-2: #EE89CF; --ai-3: #BA9DD7;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0A0A0A; --background-subtle: #121212; --foreground: #E5E5E5; --heading: #FAFAFA;
+  --card: #171717; --muted-foreground: #B7B7B7; --foreground-subtle: #868686;
+  --border: rgb(255 255 255 / 0.10); --border-strong: rgb(255 255 255 / 0.15);
+  --control: #171717; --control-active: #FAFAFA; --control-active-fg: #0A0A0A;
+  --ai-fg: #EEB7E8; --ai-1: #F78DBD; --ai-2: #EE89CF; --ai-3: #BA9DD7;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--background); color: var(--foreground);
+  font: 500 14px/1.45 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 1240px; margin: 0 auto; padding: 20px 24px 64px; }
+h1, h2, h3 { color: var(--heading); margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 22px; font-weight: 700; }
+h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--foreground-subtle); }
+.eyebrow { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ai-fg); }
+.lede { color: var(--muted-foreground); margin: 4px 0 0; max-width: 760px; }
+
+/* Controls */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 10px 0; margin: 12px 0 14px; background: var(--background); border-bottom: 1px solid var(--border); }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 9px; background: var(--control); }
+.seg button, .tbtn { font: 600 12.5px/1 var(--font-sans); color: var(--foreground); background: transparent; border: 0; border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--control-active); color: var(--control-active-fg); }
+.seg button:focus-visible, .tbtn:focus-visible, .switch:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--ai-solid); outline-offset: 1px; }
+.tbtn { border: 1px solid var(--border); background: var(--control); padding: 7px 11px; border-radius: 9px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--font-sans); color: var(--foreground); background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 8px; }
+.switch .track { width: 30px; height: 18px; border-radius: 9px; background: var(--border-strong); position: relative; transition: background 150ms; }
+.switch .track::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 150ms var(--ease-enter); box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.switch[aria-checked="true"] .track { background: var(--ai-solid); }
+.switch[aria-checked="true"] .track::after { transform: translateX(12px); }
+.scrub { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--font-mono); color: var(--muted-foreground); }
+.scrub input { width: 160px; accent-color: var(--ai-solid); }
+.scrub output { min-width: 150px; }
+.lbl { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--foreground-subtle); }
+
+/* Panels */
+.section { margin-top: 22px; }
+.section > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.section > header p { margin: 0; min-width: 0; color: var(--foreground-subtle); font-size: 12.5px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
+.theme-dark.panel { border-color: #262626; }
+.panel-tag { font: 600 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--foreground-subtle); margin-bottom: 12px; }
+
+/* Size ladder */
+.ladder { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ladder figure { margin: 0; display: grid; justify-items: center; gap: 8px; }
+.ladder figcaption { font: 500 11px/1 var(--font-mono); color: var(--foreground-subtle); white-space: nowrap; }
+
+/* Loader host */
+.rl { display: inline-block; flex: none; line-height: 0; vertical-align: middle; color: inherit; }
+.rl svg { display: block; overflow: visible; }
+.rl stop { transition: stop-color 220ms ease; }
+.rl { --mk-1: var(--ai-1); --mk-2: var(--ai-2); --mk-3: var(--ai-3); --mk-tail: var(--ai-2); --mk-hi: rgb(255 255 255 / .92); --mk-glint: var(--glint); }
+.rl.is-waiting { --mk-1: var(--state-needs-you); --mk-2: var(--state-needs-you); --mk-3: var(--state-needs-you); --mk-tail: var(--state-needs-you); }
+.rl.is-error { --mk-1: var(--state-failed); --mk-2: var(--state-failed); --mk-3: var(--state-failed); --mk-tail: var(--state-failed); }
+.rl.on-fill, .rl.on-fill.is-waiting, .rl.on-fill.is-error { --mk-1: currentColor; --mk-2: currentColor; --mk-3: currentColor; --mk-tail: currentColor; --mk-hi: transparent; --mk-glint: color-mix(in srgb, var(--primary) 55%, transparent); }
+@media (forced-colors: active) { .rl stop { stop-color: CanvasText !important; } .rl .glint { display: none; } }
+
+/* Context specimens */
+.ctx { display: grid; gap: 14px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px 0 6px; border-radius: 999px; font: 600 12px/1 var(--font-sans);
+  background: var(--ai-bg-subtle); color: var(--ai-fg); border: 1px solid var(--ai-border); transition: background 200ms, color 200ms, border-color 200ms; }
+.chip.done { background: var(--success-soft); color: var(--success-soft-foreground); border-color: var(--success-line); }
+.chip.waiting { background: var(--warning-soft); color: var(--warning-soft-foreground); border-color: var(--warning-line); }
+.chip.error { background: var(--destructive-soft); color: var(--destructive-soft-foreground); border-color: var(--destructive-line); }
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 10px; border-radius: 8px; border: 1px solid transparent; font: 600 13px/1 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-ai { background: var(--ai-bg-subtle); color: var(--ai-fg); border-color: var(--ai-border); }
+.btn[aria-busy="true"] { cursor: progress; }
+.swap { animation: rl-swap 150ms var(--ease-enter) both; }
+@keyframes rl-swap { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+.turn { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; }
+.turn-head { display: flex; align-items: center; gap: 8px; min-height: 24px; min-width: 0; }
+.turn-head b { color: var(--heading); font-weight: 700; font-size: 13px; }
+.turn-label { color: var(--muted-foreground); font-size: 13px; font-weight: 500; display: inline-flex; align-items: baseline; white-space: nowrap; min-width: 0; overflow: hidden; }
+.turn-label > [data-l] { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.turn-head b { white-space: nowrap; }
+.turn-label.waiting { color: var(--warning-soft-foreground); }
+.turn-label.error { color: var(--destructive-soft-foreground); }
+.turn-body { margin: 6px 0 0 32px; min-height: 38px; color: var(--foreground); font-size: 13px; opacity: 0; transform: translateY(3px); transition: opacity 150ms ease, transform 150ms var(--ease-enter); }
+.turn-body.show { opacity: 1; transform: none; }
+
+/* Three dots: opacity plus a 1px lift, 1.1s (half the heartbeat), 140ms stagger, never to 0 */
+.dots { display: inline-flex; gap: 2px; margin-left: 3px; align-self: center; translate: 0 2px; }
+.dots i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .25; animation: rl-dot 1100ms cubic-bezier(.45,0,.55,1) infinite; }
+.dots i:nth-child(2) { animation-delay: 140ms; } .dots i:nth-child(3) { animation-delay: 280ms; }
+@keyframes rl-dot { 0%, 64%, 100% { opacity: .25; transform: none; } 28% { opacity: 1; transform: translateY(-1px); } }
+
+/* Sweep: transient loading labels only. Transform-only band; base text alone meets 4.5:1 */
+.sweep { position: relative; display: inline-block; white-space: nowrap; }
+.sweep-win { position: absolute; top: -2px; bottom: -2px; left: 0; width: 34px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  transform: translateX(-34px); animation: rl-sweep-win 2200ms linear infinite; }
+.sweep-copy { position: absolute; top: 2px; left: 0; white-space: nowrap; color: var(--ai-fg); background: var(--ai-gradient-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  transform: translateX(34px); animation: rl-sweep-copy 2200ms linear infinite; }
+@keyframes rl-sweep-win { 0% { transform: translateX(-34px); } 41%, 100% { transform: translateX(calc(var(--w) * 1px)); } }
+@keyframes rl-sweep-copy { 0% { transform: translateX(34px); } 41%, 100% { transform: translateX(calc(var(--w) * -1px)); } }
+
+.first { position: relative; height: 172px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.first .stage, .first .content { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; transition: opacity 150ms ease; }
+.first .stage.out { opacity: 0; visibility: hidden; transition: opacity 100ms ease, visibility 0s linear 100ms; }
+.first .content { opacity: 0; place-content: stretch; justify-items: stretch; padding: 16px; gap: 6px; align-content: start; }
+.first .content.show { opacity: 1; }
+.mono-label { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ai-fg); display: inline-flex; align-items: center; }
+.mono-label.waiting { color: var(--warning-soft-foreground); } .mono-label.error { color: var(--destructive-soft-foreground); }
+.content .ct-head { display: flex; align-items: center; gap: 8px; }
+.content .ct-head b { color: var(--heading); font-size: 14px; }
+.content .ct-meta { font: 500 11px/1 var(--font-mono); color: var(--foreground-subtle); margin-left: auto; }
+.content ul { margin: 4px 0 0; padding-left: 18px; color: var(--foreground); font-size: 13px; display: grid; gap: 3px; }
+
+/* Storyboard */
+.board { overflow-x: auto; }
+.beats { display: grid; grid-template-columns: repeat(13, minmax(74px, 1fr)); gap: 6px; min-width: 1000px; }
+.beat-band { grid-row: 1; height: 22px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; font: 600 10.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ai-fg); background: var(--ai-bg-subtle); white-space: nowrap; overflow: hidden; }
+.frame { grid-row: 2; display: grid; justify-items: center; gap: 6px; padding: 8px 0 4px; }
+.frame span { font: 500 10.5px/1 var(--font-mono); color: var(--foreground-subtle); }
+.micro-board { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.micro-board .frame { padding: 0; }
+.states { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+.states figure { margin: 0; display: grid; justify-items: center; gap: 8px; }
+.states figcaption { font: 500 11px/1.3 var(--font-mono); color: var(--foreground-subtle); text-align: center; }
+.sub { margin: 14px 0 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Reduced motion (toggle mirrors the OS setting on load) */
+.rm .dots i { animation: none; opacity: .6; transform: none; }
+.rm .sweep-win { display: none; }
+.rm .swap { animation-duration: 1ms; }
+@media (max-width: 600px) { .page { padding: 12px 16px 48px; } .scrub input { width: 120px; } .scrub output { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="eyebrow">Raya loader workshop · Direction A</div>
+  <h1>Spark accelerator</h1>
+  <p class="lede">The spark itself is the loader. Each 2.2s loop tells one story: the mark gathers (the small spark becomes a comet, the big spark compresses), the comet launches and accelerates round the core, the orbit collapses into it, and the spark blooms and gives the small spark back. Micro sizes play a 2 beat squeeze and bloom with a glint.</p>
+
+  <div class="bar" role="toolbar" aria-label="Loader controls">
+    <button class="tbtn" id="play" aria-pressed="true">Pause</button>
+    <div class="seg" aria-label="Speed"><button data-speed="1" aria-pressed="true">1x</button><button data-speed="0.25" aria-pressed="false">0.25x</button></div>
+    <button class="switch" id="rm" role="switch" aria-checked="false"><span class="track"></span>Reduced motion</button>
+    <div class="seg" aria-label="State">
+      <button data-mode="working" aria-pressed="true">Working</button>
+      <button data-mode="done" aria-pressed="false">Done</button>
+      <button data-mode="waiting" aria-pressed="false">Waiting on you</button>
+      <button data-mode="error" aria-pressed="false">Error</button>
+    </div>
+    <button class="tbtn" id="replay">Replay</button>
+    <label class="scrub"><span class="lbl">Phase</span><input id="scrub" type="range" min="0" max="2199" step="1" value="0" aria-label="Loop phase in ms"><output id="readout">0 ms</output></label>
+  </div>
+
+  <section class="section">
+    <header><h2>Sizes</h2><p>Micro 12 to 16 (squeeze and bloom), medium 24 to 32 (full story, light tail), large 64 to 96 (full story, shed sparks, bloom burst)</p></header>
+    <div class="pair">
+      <div class="panel theme-light"><div class="panel-tag">Light</div><div class="ladder" data-ladder></div></div>
+      <div class="panel theme-dark"><div class="panel-tag">Dark</div><div class="ladder" data-ladder></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <header><h2>In context</h2><p>Tag chip 12px, buttons 16px, chat turn header 24px with dots, long job header with sweep, first load 64px</p></header>
+    <div class="pair">
+      <div class="panel theme-light" data-ctx></div>
+      <div class="panel theme-dark" data-ctx></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <header><h2>Storyboard, medium and large</h2><p>One 2.2s loop, frozen at 13 points. Same function as the live loader.</p></header>
+    <div class="panel theme-light board"><div class="beats" data-board="64"></div></div>
+    <div class="panel theme-dark board" style="margin-top:10px"><div class="beats" data-board="64"></div></div>
+  </section>
+
+  <section class="section">
+    <header><h2>Micro loop and states</h2><p>Micro at 1.1s (half the heartbeat), shown enlarged to 40px. End states and reduced motion stills.</p></header>
+    <div class="pair">
+      <div class="panel theme-light" data-states></div>
+      <div class="panel theme-dark" data-states></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- Timing ---------- */
+const LOOP = 2200;   // heartbeat, medium and large
+const MLOOP = 1100;  // micro, half the heartbeat so every loader on screen meets
+
+/* ---------- Math helpers ---------- */
+const D2R = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // symmetric in-out
+const eo = t => 1 - Math.pow(1 - t, 3);                                      // out
+const ei = (t, p = 2) => Math.pow(t, p);                                       // in
+const back = (t, s = 1.70158) => { const c = s + 1; return 1 + c * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+/* ---------- Shapes: 8 anchors (4 tips, 4 valleys), one cubic per segment, so every form morphs into every other ---------- */
+const SPARK = { rt: 1, rv: .5, ht: .3, hv: .16 };                 // matches the brand glyph's big spark
+const DIAM  = { rt: .84, rv: .84 * .7071, ht: .13, hv: .22 };       // diamond, straight sides, softened tips (a square at 45deg)
+const circ = r => ({ rt: r, rv: r, ht: r * .2652, hv: r * .2652 }); // 8 arc circle
+const sc = (s, k) => ({ rt: s.rt * k, rv: s.rv * k, ht: s.ht * k, hv: s.hv * k });
+const ls = (a, b, t) => ({ rt: lerp(a.rt, b.rt, t), rv: lerp(a.rv, b.rv, t), ht: lerp(a.ht, b.ht, t), hv: lerp(a.hv, b.hv, t) });
+const f = n => (Math.round(n * 1000) / 1000);
+function shapeD(s, cx, cy, rot) {
+  const P = [], O = [], I = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (-90 + i * 45 + rot) * D2R, r = i % 2 ? s.rv : s.rt, h = i % 2 ? s.hv : s.ht;
+    const c = Math.cos(a), n = Math.sin(a);
+    const px = cx + r * c, py = cy + r * n;
+    P.push([px, py]); O.push([px - n * h, py + c * h]); I.push([px + n * h, py - c * h]);
+  }
+  let d = 'M' + f(P[0][0]) + ' ' + f(P[0][1]);
+  for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; d += 'C' + f(O[i][0]) + ' ' + f(O[i][1]) + ' ' + f(I[j][0]) + ' ' + f(I[j][1]) + ' ' + f(P[j][0]) + ' ' + f(P[j][1]); }
+  return d + 'Z';
+}
+
+/* ---------- Geometry in a 24 unit box ---------- */
+const BC = 11.5, BR = 6.6, SR = 2.9, ORB = 8.6, HEAD = 1.45, HOME = 45;
+const B_SPARK = sc(SPARK, BR), B_DIAM = sc(DIAM, BR), B_CORE = circ(.56 * BR);
+const S_SPARK = sc(SPARK, SR), S_HEAD = circ(HEAD);
+const MB = 10.4, M_SPARK = sc(SPARK, MB), M_DIAM = sc(DIAM, MB);
+const polar = (deg, r) => ({ x: BC + r * Math.cos(deg * D2R), y: BC + r * Math.sin(deg * D2R) });
+
+/* ---------- Beats (ms within the 2.2s loop) ----------
+   Gather    0 to 300     small spark folds into a comet head and draws back 10deg; big spark softens to a diamond
+   Launch    300 to 1280  comet leaves the slot and accelerates (angle ~ u^2); the diamond core spins up 70deg
+   Collapse  1280 to 1700 at top speed the orbit spirals into the core; the core compresses to a circle
+   Bloom     1700 to 1950 the core blooms back into the spark with overshoot; at large 4 sparks fly off the tips
+   Return    1760 to 2020 the small spark is thrown back out to its slot
+   Rest      2020 to 2200 the mark holds still */
+const T_GATHER = 300, T_COLLAPSE_END = 1700, T_BLOOM_END = 1950, T_EMERGE = 1760, T_EMERGE_END = 2020;
+const ORBIT_U_COLLAPSE = .70; // collapse starts 70% through the 1.4s orbit (1280ms)
+
+function cometPolar(ph) {
+  if (ph < T_GATHER) { const u = eio(ph / T_GATHER); return { ang: HOME - 10 * u, rad: ORB, r: HEAD, op: 1 }; }
+  const u = clamp((ph - T_GATHER) / (T_COLLAPSE_END - T_GATHER));
+  const ang = 35 + 560 * u * u;
+  const k = u < ORBIT_U_COLLAPSE ? 0 : (u - ORBIT_U_COLLAPSE) / (1 - ORBIT_U_COLLAPSE);
+  const rad = ORB * (1 - ei(k, 2.2));
+  return { ang, rad, r: HEAD * (1 - .4 * k), op: clamp(rad / 1.4) };
+}
+function headAt(ph) { const c = cometPolar(Math.max(T_GATHER, ph)); const p = polar(c.ang, c.rad); return { x: p.x, y: p.y, r: c.r, op: c.op }; }
+
+function tailFrom(fn, t, lag, N) {
+  const h0 = fn(t); if (!h0) return null;
+  const pts = [];
+  for (let i = 0; i <= N; i++) { const h = fn(t - lag * i / N); if (!h) break; pts.push({ x: h.x, y: h.y, w: h0.r * .82 * Math.pow(1 - i / N, .85) }); }
+  let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  if (len < .3 || pts.length < 3) return null;
+  const L = [], R = []; let nx = 0, ny = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, dl = Math.hypot(dx, dy);
+    if (dl > 1e-5) { nx = -dy / dl; ny = dx / dl; }
+    L.push([pts[i].x + nx * pts[i].w, pts[i].y + ny * pts[i].w]); R.push([pts[i].x - nx * pts[i].w, pts[i].y - ny * pts[i].w]);
+  }
+  let d = 'M' + f(L[0][0]) + ' ' + f(L[0][1]);
+  for (let i = 1; i < L.length; i++) d += 'L' + f(L[i][0]) + ' ' + f(L[i][1]);
+  for (let i = R.length - 1; i >= 0; i--) d += 'L' + f(R[i][0]) + ' ' + f(R[i][1]);
+  return { d: d + 'Z', x: h0.x, y: h0.y, r: len + .6, op: h0.op };
+}
+
+const staticPose = () => ({ grp: { k: 1, op: 1 }, b: { x: BC, y: BC, rot: 0, s: B_SPARK }, sp: { ...polar(HOME, ORB), s: S_SPARK, op: 1 } });
+const MOTES = [.40, .56, .69];
+
+function poseWork(ph, tier) {
+  const P = staticPose();
+  // Big spark
+  if (ph < T_GATHER) { P.b.s = ls(B_SPARK, B_DIAM, eio(ph / T_GATHER)); }
+  else if (ph < 1450) { const u = (ph - T_GATHER) / 1150; P.b.s = sc(DIAM, BR * lerp(1, .94, eio(u))); P.b.rot = 70 * u * u; }
+  else if (ph < T_COLLAPSE_END) { const u = (ph - 1450) / 250; P.b.s = ls(sc(DIAM, BR * .94), B_CORE, ei(u, 2)); P.b.rot = 70 + 20 * u; }
+  else if (ph < T_BLOOM_END) { const u = (ph - T_COLLAPSE_END) / (T_BLOOM_END - T_COLLAPSE_END); P.b.s = ls(B_CORE, B_SPARK, back(u, 2.2)); }
+  // Small spark, which is also the comet
+  if (ph < T_GATHER) { const u = eio(ph / T_GATHER); P.sp = { ...polar(HOME - 10 * u, ORB), s: ls(S_SPARK, S_HEAD, u), op: 1 }; }
+  else if (ph < T_COLLAPSE_END) {
+    const h = headAt(ph); P.sp = { x: h.x, y: h.y, s: circ(h.r), op: h.op };
+    P.tail = tailFrom(headAt, ph, tier === 'large' ? 140 : 110, tier === 'large' ? 20 : 12);
+  }
+  else if (ph < T_EMERGE) { P.sp.op = 0; }
+  else if (ph < T_EMERGE_END) { const u = (ph - T_EMERGE) / (T_EMERGE_END - T_EMERGE); P.sp = { ...polar(HOME, lerp(4.2, ORB, eo(u))), s: ls(circ(.6), S_SPARK, back(u, 1.8)), op: clamp(u / .1) }; }
+  if (tier === 'large') {
+    P.motes = burst(ph - T_COLLAPSE_END);
+    for (const uk of MOTES) {
+      const phk = T_GATHER + (T_COLLAPSE_END - T_GATHER) * uk, age = ph - phk;
+      if (age >= 0 && age < 420) {
+        const h = headAt(phk), a = age / 420, dx = h.x - BC, dy = h.y - BC, dl = Math.hypot(dx, dy) || 1, inward = .5 + 1.3 * eo(a);
+        P.motes.push({ x: h.x - dx / dl * inward, y: h.y - dy / dl * inward, k: .9 * Math.sin(Math.PI * Math.min(1, a * 1.1)), rot: 45 + 90 * a, op: Math.sin(Math.PI * a) });
+      }
+    }
+  }
+  return P;
+}
+/* Bloom burst (large only): 4 sparks thrown off the tips, 300ms */
+function burst(age) {
+  if (age < 0 || age >= 300) return [];
+  const a = age / 300, out = lerp(5.4, 10, eo(a));
+  return [0, 90, 180, 270].map(deg => ({ ...polar(deg, out), k: .8 * Math.pow(1 - a, 1.2) * clamp(a / .15), rot: 45, op: Math.pow(1 - a, 1.3) }));
+}
+
+function poseMicro(ph) {
+  const P = { grp: { k: 1, op: 1 }, b: { x: 12, y: 12, rot: 0, s: M_SPARK }, micro: true };
+  if (ph < 450) { const u = eio(ph / 450); P.b.s = ls(M_SPARK, M_DIAM, u); P.b.rot = 45 * u; }
+  else if (ph < 750) { const u = (ph - 450) / 300; P.b.s = ls(M_DIAM, M_SPARK, back(u, 2)); P.b.rot = 45 + 45 * eo(u); }
+  if (ph >= 470 && ph < 870) { const u = (ph - 470) / 400; P.glint = { x: lerp(-13, 13, eio(u)) }; }
+  if (P.b.rot >= 90) P.b.rot -= 90;
+  return P;
+}
+
+/* ---------- Global clock, mode, phase lock ---------- */
+const qs = new URLSearchParams(location.search);
+let T = 0, playing = true, speed = +(qs.get('speed') || 1);
+let base = { now: performance.now(), T: 0 };
+function rebase() { base = { now: performance.now(), T }; }
+let mode = 'working', modeT = 0;
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let rm = qs.has('rm') ? qs.get('rm') === '1' : mq.matches;
+
+function poseFor(inst) {
+  const tier = inst.tier;
+  if (inst.fixed) return inst.fixed();
+  const dt = T - modeT;
+  if (rm) return poseReduced(inst, dt);
+  if (mode === 'working') {
+    const P = tier === 'micro' ? poseMicro(T % MLOOP) : poseWork(T % LOOP, tier);
+    const a = clamp((T - inst.arriveT) / (tier === 'large' ? 300 : 200));
+    if (a < 1) { const e = 1 - Math.pow(1 - a, 4); P.grp.k *= lerp(.9, 1, e); P.grp.op *= a; }
+    return P;
+  }
+  if (tier === 'micro') return poseMicroEnd(dt);
+  if (mode === 'done') return poseDone(dt, tier);
+  return poseHold(dt, tier, mode);
+}
+
+/* Done: fast-forward the land beat. Comet absorbed within 180ms, bloom by 420ms, settle 0.96 to 1 by 580ms. */
+function poseDone(dt, tier) {
+  const p0 = modeT % LOOP;
+  if (p0 >= T_COLLAPSE_END) { // already landed in this loop: finish it, then settle
+    const ph = p0 + dt;
+    if (ph < LOOP) return poseWork(ph, tier);
+    const P = staticPose(), t = ph - LOOP; if (t < 160) P.grp.k = 1 - .04 * Math.sin(Math.PI * t / 160); return P;
+  }
+  const P0 = poseWork(p0, tier), c0 = cometPolar(p0), rot0 = P0.b.rot;
+  const doneHead = t => {
+    if (t < 0) return p0 + t >= T_GATHER ? headAt(p0 + t) : { ...polar(c0.ang, c0.rad), r: c0.r, op: 1 };
+    const u = clamp(t / 180), e = u * u, p = polar(c0.ang + 160 * e, c0.rad * (1 - e));
+    return { x: p.x, y: p.y, r: lerp(c0.r, .9, e), op: 1 - ss(.7, 1, u) };
+  };
+  const P = staticPose();
+  if (dt < 180) {
+    const u = dt / 180, e = u * u, h = doneHead(dt);
+    P.b.s = ls(P0.b.s, B_CORE, e); P.b.rot = lerp(rot0, 90, e);
+    P.sp = { x: h.x, y: h.y, s: ls(P0.sp.s, circ(h.r), Math.max(e, p0 >= T_GATHER ? 1 : 0)), op: h.op };
+    if (p0 >= T_GATHER || dt > 40) P.tail = tailFrom(doneHead, dt, tier === 'large' ? 110 : 90, tier === 'large' ? 16 : 10);
+    return P;
+  }
+  if (dt < 420) {
+    const u = (dt - 180) / 240; P.b.s = ls(B_CORE, B_SPARK, back(u, 1.6));
+    const u2 = clamp((dt - 220) / 200);
+    P.sp = { ...polar(HOME, lerp(4.2, ORB, eo(u2))), s: ls(circ(.6), S_SPARK, back(u2, 1.6)), op: clamp(u2 / .1) };
+    if (tier === 'large') P.motes = burst(dt - 180);
+    return P;
+  }
+  if (tier === 'large') P.motes = burst(dt - 180);
+  if (dt < 580) P.grp.k = 1 - .04 * Math.sin(Math.PI * (dt - 420) / 160);
+  return P;
+}
+
+/* Waiting on you: comet glides to its slot and stays a round dot (the task is paused, not landed). Error: comet fades where it is, the big spark holds alone. */
+function poseHold(dt, tier, m) {
+  const p0 = modeT % LOOP, P0 = poseWork(p0, tier), u = eo(clamp(dt / (m === 'waiting' ? 280 : 220)));
+  const P = staticPose();
+  P.b.s = ls(P0.b.s, B_SPARK, u);
+  const rot0 = P0.b.rot; P.b.rot = lerp(rot0, rot0 < 45 ? 0 : 90, u);
+  if (P0.tail && u < 1) { P.tail = { ...P0.tail, op: P0.tail.op * Math.pow(1 - u, 2) }; }
+  if (m === 'waiting') {
+    let a0 = HOME, r0 = 1.5, op0 = 0, s0 = circ(.6);
+    if (P0.sp && P0.sp.op > 0) { const dx = P0.sp.x - BC, dy = P0.sp.y - BC; r0 = Math.hypot(dx, dy); a0 = r0 > .5 ? Math.atan2(dy, dx) / D2R : HOME; op0 = P0.sp.op; s0 = P0.sp.s; }
+    const target = HOME + 360 * Math.round((a0 - HOME) / 360);
+    P.sp = { ...polar(lerp(a0, target, u), lerp(r0, ORB, u)), s: ls(s0, circ(HEAD * 1.08), u), op: lerp(op0, 1, u) };
+  } else {
+    P.sp = P0.sp ? { ...P0.sp, op: (P0.sp.op || 0) * (1 - u) } : null;
+  }
+  return P;
+}
+
+function poseMicroEnd(dt) {
+  const p0 = modeT % MLOOP, P0 = poseMicro(p0), u = eo(clamp(dt / 200));
+  const P = { grp: { k: 1, op: 1 }, b: { x: 12, y: 12, rot: lerp(P0.b.rot, P0.b.rot < 45 ? 0 : 90, u), s: ls(P0.b.s, M_SPARK, u) }, micro: true };
+  if (mode === 'done') {
+    if (dt >= 200 && dt < 360) P.grp.k = 1 - .04 * Math.sin(Math.PI * (dt - 200) / 160);
+    if (dt >= 120 && dt < 480) P.glint = { x: lerp(-13, 13, eio((dt - 120) / 360)) };
+  }
+  return P;
+}
+
+/* Reduced motion: no travel, rotation or morph. Opacity only, on the 2.2s heartbeat. */
+function poseReduced(inst, dt) {
+  const breathe = .5 + .5 * Math.cos(2 * Math.PI * (T % LOOP) / LOOP);
+  if (inst.tier === 'micro') {
+    const P = { grp: { k: 1, op: 1 }, b: { x: 12, y: 12, rot: 0, s: M_SPARK }, micro: true };
+    if (mode === 'working') P.grp.op = .55 + .45 * breathe;
+    if (mode === 'done') P.grp.op = lerp(.6, 1, clamp(dt / 150));
+    return P;
+  }
+  const P = staticPose();
+  if (mode === 'working') P.sp.op = .4 + .6 * breathe;
+  if (mode === 'done') P.grp.op = lerp(.6, 1, clamp(dt / 150));
+  if (mode === 'waiting') P.sp.s = circ(HEAD * 1.08);
+  if (mode === 'error') P.sp = null;
+  return P;
+}
+
+/* ---------- Loader instances ---------- */
+let uid = 0;
+const live = [];
+function makeLoader(host) {
+  const size = +host.dataset.size;
+  const tier = host.dataset.tier || (size <= 16 ? 'micro' : size < 48 ? 'medium' : 'large');
+  const n = ++uid;
+  host.style.width = host.style.height = size + 'px';
+  host.setAttribute('aria-hidden', 'true');
+  const large = tier === 'large', micro = tier === 'micro';
+  host.innerHTML =
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" focusable="false">
+      <defs>
+        <linearGradient id="rlg${n}" gradientUnits="userSpaceOnUse" x1="3.17" y1="7.31" x2="20.83" y2="16.69">
+          <stop offset="0" style="stop-color:var(--mk-1)"/><stop offset=".46" style="stop-color:var(--mk-2)"/><stop offset="1" style="stop-color:var(--mk-3)"/>
+        </linearGradient>
+        ${micro ? `<clipPath id="rlc${n}"><use href="#rlb${n}"/></clipPath>` :
+        `<radialGradient id="rlt${n}" gradientUnits="userSpaceOnUse" cx="12" cy="12" r="4">
+          <stop offset="0" style="stop-color:var(--mk-tail)" stop-opacity=".9"/><stop offset=".55" style="stop-color:var(--mk-tail)" stop-opacity=".45"/><stop offset="1" style="stop-color:var(--mk-tail)" stop-opacity="0"/>
+        </radialGradient>`}
+      </defs>
+      <g class="grp">
+        ${micro ? '' : `<path class="tail" fill="url(#rlt${n})"/>`}
+        ${large ? `<path class="mote" fill="url(#rlg${n})"/>`.repeat(4) : ''}
+        <path id="rlb${n}" class="b" fill="url(#rlg${n})"/>
+        ${micro ? '' : `<path class="s" fill="url(#rlg${n})"/>`}
+        ${micro ? `<g clip-path="url(#rlc${n})"><rect class="glint" x="-1.7" y="-20" width="3.4" height="40" fill="var(--mk-glint)" opacity="0"/></g>` : ''}
+      </g>
+    </svg>`;
+  const q = s => host.querySelector(s);
+  const inst = { host, size, tier, grp: q('.grp'), b: q('.b'), s: q('.s'), tail: q('.tail'), tg: q('radialGradient'), motes: [...host.querySelectorAll('.mote')], glint: q('.glint'), arriveT: 0, visible: true };
+  return inst;
+}
+
+function render(inst, P) {
+  const g = inst.grp;
+  g.setAttribute('transform', P.grp.k === 1 ? '' : `translate(12 12) scale(${f(P.grp.k)}) translate(-12 -12)`);
+  g.setAttribute('opacity', f(P.grp.op));
+  inst.b.setAttribute('d', shapeD(P.b.s, P.b.x, P.b.y, P.b.rot));
+  if (inst.s) {
+    if (P.sp && P.sp.op > .002) { inst.s.setAttribute('d', shapeD(P.sp.s, P.sp.x, P.sp.y, 0)); inst.s.setAttribute('opacity', f(P.sp.op)); }
+    else inst.s.setAttribute('d', '');
+  }
+  if (inst.tail) {
+    if (P.tail) { inst.tail.setAttribute('d', P.tail.d); inst.tail.setAttribute('opacity', f(P.tail.op)); inst.tg.setAttribute('cx', f(P.tail.x)); inst.tg.setAttribute('cy', f(P.tail.y)); inst.tg.setAttribute('r', f(P.tail.r)); }
+    else inst.tail.setAttribute('d', '');
+  }
+  inst.motes.forEach((m, i) => {
+    const M = P.motes && P.motes[i];
+    if (M && M.op > .01) { m.setAttribute('d', shapeD(sc(SPARK, M.k), M.x, M.y, M.rot)); m.setAttribute('opacity', f(M.op)); }
+    else m.setAttribute('d', '');
+  });
+  if (inst.glint) {
+    if (P.glint) { inst.glint.setAttribute('transform', `translate(${f(P.glint.x + 12)} 12) rotate(25)`); inst.glint.setAttribute('opacity', '1'); }
+    else inst.glint.setAttribute('opacity', '0');
+  }
+}
+
+/* ---------- Build specimens ---------- */
+document.querySelectorAll('[data-ladder]').forEach(el => {
+  el.innerHTML = [12, 16, 24, 32, 64, 96].map(s => `<figure><span class="rl" data-size="${s}"></span><figcaption>${s}px ${s <= 16 ? 'micro' : s < 48 ? 'medium' : 'large'}</figcaption></figure>`).join('');
+});
+
+const CTX = `
+  <div class="ctx">
+    <div class="panel-tag" data-tagname></div>
+    <div class="row">
+      <span class="chip" data-chip><span class="rl" data-size="12"></span><span data-l>Working</span></span>
+      <button class="btn btn-primary" data-btn1 aria-busy="true"><span class="rl on-fill" data-size="16"></span><span data-l>Applying</span></button>
+      <button class="btn btn-ai" data-btn2 aria-busy="true"><span class="rl" data-size="16"></span><span data-l>Drafting</span></button>
+    </div>
+    <div class="turn" data-turn1>
+      <div class="turn-head"><span class="rl" data-size="24"></span><b>Raya</b><span class="turn-label" role="status"><span data-l>Reading the Northstar deal</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+      <div class="turn-body" data-body>Northstar is in procurement review. 2 of 3 stakeholders replied this week; the security questionnaire is the open blocker.</div>
+    </div>
+    <div class="turn" data-turn2>
+      <div class="turn-head"><span class="rl" data-size="24"></span><b>Outreach teammate</b><span class="turn-label" role="status"><span class="sweep" data-sweep><span class="sweep-base" data-l>Drafting 3 emails</span><span class="sweep-win" aria-hidden="true"><span class="sweep-copy">Drafting 3 emails</span></span></span></span></div>
+    </div>
+    <div class="first" data-first>
+      <div class="stage"><span class="rl" data-size="64"></span><span class="mono-label" role="status"><span data-l>Researching Northstar</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+      <div class="content">
+        <div class="ct-head"><span class="rl" data-size="16" data-static></span><b>Northstar Logistics</b><span class="ct-meta">21 emails · 6 calls</span></div>
+        <ul><li>3 buying signals this month, the strongest from the VP of Operations</li><li>Procurement review starts 12 Jan; security questionnaire is open</li><li>Suggested next step: send the SOC 2 pack to Priya</li></ul>
+      </div>
+    </div>
+  </div>`;
+document.querySelectorAll('[data-ctx]').forEach(el => { el.innerHTML = CTX; el.querySelector('[data-tagname]').textContent = el.classList.contains('theme-dark') ? 'Dark' : 'Light'; });
+
+const FRAMES = [0, 150, 300, 600, 900, 1150, 1350, 1520, 1640, 1720, 1800, 1900, 2080];
+const BANDS = [['Gather', 1, 3], ['Launch, accelerate', 3, 7], ['Collapse', 7, 9], ['Bloom, return', 9, 13], ['Rest', 13, 14]];
+document.querySelectorAll('[data-board]').forEach(el => {
+  el.innerHTML = BANDS.map(([n, a, b]) => `<div class="beat-band" style="grid-column:${a}/${b}">${n}</div>`).join('') +
+    FRAMES.map(ph => `<div class="frame"><span class="rl" data-size="64" data-phase="${ph}"></span><span>${ph} ms</span></div>`).join('');
+});
+
+const MFRAMES = [0, 225, 450, 560, 680, 900];
+document.querySelectorAll('[data-states]').forEach(el => {
+  el.innerHTML = `<div class="panel-tag">${el.classList.contains('theme-dark') ? 'Dark' : 'Light'}: micro loop, 1.1s</div>
+    <div class="micro-board">${MFRAMES.map(ph => `<div class="frame"><span class="rl" data-size="40" data-tier="micro" data-phase="${ph}"></span><span>${ph} ms</span></div>`).join('')}
+      <div class="frame"><span class="rl" data-size="16" data-tier="micro" data-phase="560"></span><span>16px</span></div></div>
+    <div class="panel-tag sub">End states and reduced motion</div>
+    <div class="states">
+      <figure><span class="rl" data-size="64" data-end="done"></span><figcaption>Done<br>lands, settles</figcaption></figure>
+      <figure><span class="rl" data-size="64" data-end="waiting"></span><figcaption>Waiting on you<br>dot parked, amber</figcaption></figure>
+      <figure><span class="rl" data-size="64" data-end="error"></span><figcaption>Error<br>comet gone, red</figcaption></figure>
+      <figure><span class="rl" data-size="64" data-end="rm"></span><figcaption>Reduced motion<br>small spark breathes</figcaption></figure>
+      <figure><span class="rl" data-size="16" data-end="waiting"></span><figcaption>16px<br>waiting</figcaption></figure>
+      <figure><span class="rl" data-size="16" data-end="error"></span><figcaption>16px<br>error</figcaption></figure>
+    </div>`;
+});
+
+document.querySelectorAll('.rl').forEach(host => {
+  const inst = makeLoader(host);
+  if (host.dataset.phase != null) { const ph = +host.dataset.phase; inst.fixed = () => inst.tier === 'micro' ? poseMicro(ph) : poseWork(ph, inst.tier); render(inst, inst.fixed()); return; }
+  if (host.dataset.end) {
+    const e = host.dataset.end;
+    if (e === 'waiting' || e === 'error') host.classList.add('is-' + e);
+    const P = inst.tier === 'micro' ? { grp: { k: 1, op: 1 }, b: { x: 12, y: 12, rot: 0, s: M_SPARK }, micro: true } : staticPose();
+    if (e === 'waiting' && P.sp) P.sp.s = circ(HEAD * 1.08);
+    if (e === 'error') P.sp = null;
+    if (e === 'rm' && P.sp) P.sp.op = .55;
+    render(inst, P); return;
+  }
+  if (host.hasAttribute('data-static')) { render(inst, staticPose()); return; }
+  live.push(inst);
+});
+
+/* Pause loops that are off screen */
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { const i = live.find(x => x.host === e.target); if (i) i.visible = e.isIntersecting; }));
+  live.forEach(i => io.observe(i.host));
+}
+
+/* Sweep needs the label width */
+document.querySelectorAll('[data-sweep]').forEach(s => s.style.setProperty('--w', Math.ceil(s.querySelector('.sweep-base').getBoundingClientRect().width)));
+
+/* ---------- Context copy per stage ---------- */
+const COPY = {
+  working: { chip: ['Working', ''], b1: 'Applying', b2: 'Drafting', t1: 'Reading the Northstar deal', t2: 'Drafting 3 emails', first: 'Researching Northstar' },
+  landed:  { chip: ['Done', 'done'], b1: 'Applied', b2: 'Drafted', t1: 'Read the Northstar deal in 4s', t2: 'Drafted 3 emails in 12s', first: 'Researching Northstar' },
+  waiting: { chip: ['Needs you', 'waiting'], b1: 'Approve change', b2: 'Review drafts', t1: 'Waiting on you: approve 1 CRM change', t2: '3 drafts ready for your review', first: 'Needs your input: pick a segment' },
+  error:   { chip: ['Failed', 'error'], b1: 'Retry', b2: 'Retry', t1: 'Couldn’t read the Northstar deal', t2: 'Stopped at email 2 of 3', first: 'Couldn’t reach the CRM' },
+};
+let uiStage = null, firstStage = null;
+function setText(el, txt) { if (el.textContent !== txt) { el.textContent = txt; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); } }
+function applyUI(stage, firstContent) {
+  if (stage === uiStage && firstContent === firstStage) return;
+  const c = COPY[stage];
+  document.querySelectorAll('[data-ctx]').forEach(p => {
+    const chip = p.querySelector('[data-chip]'); chip.className = 'chip ' + c.chip[1]; setText(chip.querySelector('[data-l]'), c.chip[0]);
+    const working = stage === 'working';
+    ['[data-btn1]', '[data-btn2]'].forEach((s, i) => { const b = p.querySelector(s); b.setAttribute('aria-busy', String(working)); setText(b.querySelector('[data-l]'), i ? c.b2 : c.b1); });
+    const t1 = p.querySelector('[data-turn1] .turn-label'); t1.className = 'turn-label ' + (stage === 'waiting' || stage === 'error' ? stage : '');
+    setText(t1.querySelector('[data-l]'), c.t1); t1.querySelector('.dots').style.display = working ? '' : 'none';
+    p.querySelector('[data-body]').classList.toggle('show', stage === 'landed');
+    const t2 = p.querySelector('[data-turn2] .turn-label'); t2.className = 'turn-label ' + (stage === 'waiting' || stage === 'error' ? stage : '');
+    const sw = p.querySelector('[data-sweep]'); setText(sw.querySelector('.sweep-base'), c.t2); sw.querySelector('.sweep-win').style.display = working ? '' : 'none';
+    const fl = p.querySelector('[data-first] .mono-label'); fl.className = 'mono-label ' + (stage === 'waiting' || stage === 'error' ? stage : '');
+    setText(fl.querySelector('[data-l]'), c.first); fl.querySelector('.dots').style.display = working ? '' : 'none';
+    p.querySelector('[data-first] .stage').classList.toggle('out', !!firstContent);
+    p.querySelector('[data-first] .content').classList.toggle('show', !!firstContent);
+  });
+  uiStage = stage; firstStage = firstContent;
+}
+
+/* ---------- Controls ---------- */
+const $ = s => document.querySelector(s);
+const BEATS = [[0, 'Gather'], [300, 'Launch'], [1280, 'Collapse'], [1700, 'Bloom'], [1760, 'Return'], [2020, 'Rest']];
+function beatName(ph) { let n = ''; for (const [a, b] of BEATS) if (ph >= a) n = b; return n; }
+function syncCss() { document.getAnimations().forEach(a => { a.playbackRate = speed; if (playing) a.play(); else a.pause(); }); }
+function setMode(m) {
+  mode = m; modeT = T;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  live.forEach(i => { i.host.classList.toggle('is-waiting', m === 'waiting'); i.host.classList.toggle('is-error', m === 'error'); if (m === 'working') i.arriveT = T; });
+}
+function setRM(v) { rm = v; document.body.classList.toggle('rm', rm); $('#rm').setAttribute('aria-checked', String(rm)); }
+$('#play').addEventListener('click', () => { rebase(); playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; $('#play').setAttribute('aria-pressed', String(playing)); syncCss(); });
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { rebase(); speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); syncCss(); }));
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+$('#rm').addEventListener('click', () => setRM(!rm));
+$('#replay').addEventListener('click', () => { setMode('working'); if (!playing) $('#play').click(); });
+$('#scrub').addEventListener('input', e => {
+  if (mode !== 'working') setMode('working');
+  live.forEach(i => i.arriveT = -1e6);
+  if (playing) $('#play').click();
+  T = Math.floor(T / LOOP) * LOOP + (+e.target.value); rebase();
+});
+mq.addEventListener && mq.addEventListener('change', e => setRM(e.matches));
+
+/* URL params for review captures: ?state=done|waiting|error&rm=1&speed=0.25&phase=1200 */
+setRM(rm);
+if (qs.get('phase') != null) { T = +qs.get('phase'); base.T = T; playing = false; $('#play').textContent = 'Play'; live.forEach(i => i.arriveT = -1e6); }
+if (qs.get('state')) setMode(qs.get('state'));
+if (speed !== 1) document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.speed === speed)));
+
+/* ---------- Frame loop: one clock drives every loader, so they are phase locked ---------- */
+function tick() {
+  for (const inst of live) if (inst.visible) render(inst, poseFor(inst));
+  const dt = T - modeT;
+  let stage = mode === 'working' ? 'working' : mode;
+  if (mode === 'done') stage = (rm || dt >= 420 || modeT % LOOP >= T_COLLAPSE_END) ? 'landed' : 'working';
+  applyUI(stage, mode === 'done' && (rm ? dt >= 300 : dt >= 900));
+  const ph = Math.floor(T % LOOP);
+  $('#readout').textContent = mode === 'working' && !rm ? `${ph} ms · ${beatName(ph)}` : (rm ? 'Reduced motion' : mode === 'waiting' ? 'Waiting on you' : mode === 'done' ? 'Done' : 'Error');
+  if (mode === 'working') $('#scrub').value = ph;
+}
+/* T follows the wall clock (rebased on pause and speed changes), so a slow or throttled frame never drifts the phase */
+function step() {
+  const now = performance.now();
+  if (playing) T = base.T + (now - base.now) * speed; else rebase();
+  tick();
+}
+function frame() { step(); requestAnimationFrame(frame); }
+setInterval(() => { if (performance.now() - base.now > 0) step(); }, 40); // fallback when rAF is throttled (background tabs, headless capture)
+syncCss();
+rebase();
+tick();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

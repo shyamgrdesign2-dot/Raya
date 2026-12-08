@@ -1,3 +1,4 @@
+@layer legacy {
 /* Signals (pages/Signals.jsx). 9 Nov 2026 redesign, after the Meetings tab: a filter bar, groups under the shared SectionLabel,
    1 bordered list per group with 1px dividers, and sources as rows in the same list. Tokens only; colours live here, not in theme.css. */
 .signals-bar { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--ds-margin) 0; flex: none; overflow-x: auto }
@@ -28,3 +29,4 @@
 }
 /* The filter keeps its labels on 1 line; on a phone the bar scrolls sideways instead of wrapping words. */
 .signals-bar .seg { flex: none } .signals-bar .seg button { white-space: nowrap; flex: none }
+}

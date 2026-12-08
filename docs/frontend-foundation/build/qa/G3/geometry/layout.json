@@ -1,0 +1,898 @@
+[
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/ds",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/settings/profile",
+    "issues": [],
+    "errors": []
+  }
+]

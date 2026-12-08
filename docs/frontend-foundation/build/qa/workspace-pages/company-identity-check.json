@@ -1,0 +1,92 @@
+[
+  {
+    "object": "company",
+    "width": 1440,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 1136
+    },
+    "companyFallbackTints": [
+      "rgb(231, 252, 237)",
+      "rgb(236, 253, 245)",
+      "rgb(241, 241, 245)",
+      "rgb(255, 251, 235)",
+      "rgb(248, 240, 255)",
+      "rgb(238, 238, 255)"
+    ],
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 1440,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 1136
+    },
+    "companyFallbackTints": [
+      "rgb(20, 44, 26)",
+      "rgb(14, 46, 33)",
+      "rgb(38, 38, 38)",
+      "rgb(53, 34, 12)",
+      "rgb(46, 46, 46)",
+      "rgb(47, 30, 58)",
+      "rgb(32, 35, 68)"
+    ],
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 358
+    },
+    "companyFallbackTints": [
+      "rgb(231, 252, 237)",
+      "rgb(236, 253, 245)",
+      "rgb(241, 241, 245)",
+      "rgb(255, 251, 235)",
+      "rgb(248, 240, 255)",
+      "rgb(238, 238, 255)"
+    ],
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 358
+    },
+    "companyFallbackTints": [
+      "rgb(20, 44, 26)",
+      "rgb(14, 46, 33)",
+      "rgb(38, 38, 38)",
+      "rgb(53, 34, 12)",
+      "rgb(46, 46, 46)",
+      "rgb(47, 30, 58)",
+      "rgb(32, 35, 68)"
+    ],
+    "pass": true
+  }
+]

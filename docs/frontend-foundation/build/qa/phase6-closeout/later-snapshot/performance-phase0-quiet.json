@@ -1,0 +1,294 @@
+{
+  "cpuRate": 4,
+  "width": 1440,
+  "height": 900,
+  "samples": 3,
+  "bundles": [
+    {
+      "name": "index-DhMLB4B7.js",
+      "raw": 1486836,
+      "gzip": 484230,
+      "entry": true
+    },
+    {
+      "name": "Artifacts-Bb8Sk3Ub.js",
+      "raw": 401583,
+      "gzip": 115726,
+      "entry": false
+    },
+    {
+      "name": "AutomationMap-B43Adq_O.js",
+      "raw": 176089,
+      "gzip": 56076,
+      "entry": false
+    },
+    {
+      "name": "Settings-DprUyc0C.js",
+      "raw": 110854,
+      "gzip": 32545,
+      "entry": false
+    },
+    {
+      "name": "Crm-ZOSpDqkK.js",
+      "raw": 80402,
+      "gzip": 25908,
+      "entry": false
+    },
+    {
+      "name": "Automations-BdcYtDp8.js",
+      "raw": 73143,
+      "gzip": 22964,
+      "entry": false
+    },
+    {
+      "name": "Journeys-C0cdefL8.js",
+      "raw": 56695,
+      "gzip": 16714,
+      "entry": false
+    },
+    {
+      "name": "Agents-D4f98eYd.js",
+      "raw": 44851,
+      "gzip": 13795,
+      "entry": false
+    },
+    {
+      "name": "Import-CtAC5Twj.js",
+      "raw": 38613,
+      "gzip": 13157,
+      "entry": false
+    },
+    {
+      "name": "Outbound-D5Pmpmx2.js",
+      "raw": 38472,
+      "gzip": 13008,
+      "entry": false
+    },
+    {
+      "name": "AgentChat-wp2OPUBx.js",
+      "raw": 35300,
+      "gzip": 12039,
+      "entry": false
+    },
+    {
+      "name": "Events-Bw7bNRMs.js",
+      "raw": 37902,
+      "gzip": 11553,
+      "entry": false
+    },
+    {
+      "name": "Skills-5oAzeBvU.js",
+      "raw": 35804,
+      "gzip": 11136,
+      "entry": false
+    },
+    {
+      "name": "SignalPlays-BUPW7LHW.js",
+      "raw": 25247,
+      "gzip": 8264,
+      "entry": false
+    },
+    {
+      "name": "Vault-1rf2b-IP.js",
+      "raw": 23989,
+      "gzip": 7844,
+      "entry": false
+    },
+    {
+      "name": "d3-interpolate-Tl6cgMmt.js",
+      "raw": 17722,
+      "gzip": 7150,
+      "entry": false
+    },
+    {
+      "name": "Brief-BcSu3Y40.js",
+      "raw": 21752,
+      "gzip": 7065,
+      "entry": false
+    },
+    {
+      "name": "Review-CUYI4AxU.js",
+      "raw": 21655,
+      "gzip": 7054,
+      "entry": false
+    },
+    {
+      "name": "Meetings-DaNd1SzD.js",
+      "raw": 25356,
+      "gzip": 6898,
+      "entry": false
+    },
+    {
+      "name": "Plays-bEvGVPTF.js",
+      "raw": 18588,
+      "gzip": 5686,
+      "entry": false
+    },
+    {
+      "name": "Preferences-D2z6sIWt.js",
+      "raw": 13128,
+      "gzip": 4678,
+      "entry": false
+    },
+    {
+      "name": "Welcome-DMJ8Evu9.js",
+      "raw": 10149,
+      "gzip": 3862,
+      "entry": false
+    },
+    {
+      "name": "Tokens-Bsh1GLXp.js",
+      "raw": 11372,
+      "gzip": 3833,
+      "entry": false
+    },
+    {
+      "name": "Demo-5R7iI0Ht.js",
+      "raw": 8642,
+      "gzip": 3712,
+      "entry": false
+    },
+    {
+      "name": "Files-BCYTlNvH.js",
+      "raw": 10402,
+      "gzip": 3555,
+      "entry": false
+    },
+    {
+      "name": "Customers-DRcN0qNn.js",
+      "raw": 8600,
+      "gzip": 3529,
+      "entry": false
+    },
+    {
+      "name": "TeamThread-DKrgJHWB.js",
+      "raw": 9254,
+      "gzip": 3525,
+      "entry": false
+    },
+    {
+      "name": "Autofill-DcWRGfKm.js",
+      "raw": 8182,
+      "gzip": 3199,
+      "entry": false
+    },
+    {
+      "name": "Signals-CeQ-aj3z.js",
+      "raw": 6248,
+      "gzip": 2771,
+      "entry": false
+    },
+    {
+      "name": "Cycle-DqlKEjCn.js",
+      "raw": 5274,
+      "gzip": 1796,
+      "entry": false
+    },
+    {
+      "name": "Guide-CZ0wJKtv.js",
+      "raw": 4294,
+      "gzip": 1625,
+      "entry": false
+    },
+    {
+      "name": "Chats-CO2FhwpS.js",
+      "raw": 3598,
+      "gzip": 1497,
+      "entry": false
+    },
+    {
+      "name": "PipelineReview-BYGKW5q_.js",
+      "raw": 2795,
+      "gzip": 1073,
+      "entry": false
+    },
+    {
+      "name": "signalPlays-Bo8LjzQy.js",
+      "raw": 2178,
+      "gzip": 791,
+      "entry": false
+    },
+    {
+      "name": "AccountsHub-BcYcH8z6.js",
+      "raw": 802,
+      "gzip": 470,
+      "entry": false
+    }
+  ],
+  "home": {
+    "modern": [],
+    "legacy": [
+      {
+        "firstContentfulPaint": 704,
+        "lcp": 704,
+        "storage": 46614,
+        "resources": [
+          "/assets/index-DhMLB4B7.js"
+        ],
+        "actualTheme": null,
+        "styles": {
+          "shell": null,
+          "topbar": null,
+          "sidebar": null,
+          "main": {
+            "background": "rgb(255, 255, 255)",
+            "image": "none",
+            "color": "rgb(13, 16, 20)",
+            "primary": "",
+            "ai": ""
+          },
+          "ask": null
+        },
+        "jsGzip": 484230
+      },
+      {
+        "firstContentfulPaint": 604,
+        "lcp": 604,
+        "storage": 46614,
+        "resources": [
+          "/assets/index-DhMLB4B7.js"
+        ],
+        "actualTheme": null,
+        "styles": {
+          "shell": null,
+          "topbar": null,
+          "sidebar": null,
+          "main": {
+            "background": "rgb(255, 255, 255)",
+            "image": "none",
+            "color": "rgb(13, 16, 20)",
+            "primary": "",
+            "ai": ""
+          },
+          "ask": null
+        },
+        "jsGzip": 484230
+      },
+      {
+        "firstContentfulPaint": 856,
+        "lcp": 856,
+        "storage": 46614,
+        "resources": [
+          "/assets/index-DhMLB4B7.js"
+        ],
+        "actualTheme": null,
+        "styles": {
+          "shell": null,
+          "topbar": null,
+          "sidebar": null,
+          "main": {
+            "background": "rgb(255, 255, 255)",
+            "image": "none",
+            "color": "rgb(13, 16, 20)",
+            "primary": "",
+            "ai": ""
+          },
+          "ask": null
+        },
+        "jsGzip": 484230
+      }
+    ]
+  },
+  "operations": {},
+  "errors": []
+}

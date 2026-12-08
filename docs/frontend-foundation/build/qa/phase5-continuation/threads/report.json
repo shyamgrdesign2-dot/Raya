@@ -1,0 +1,833 @@
+{
+  "results": [
+    {
+      "name": "Active counts visible conversations and puts pinned rows first",
+      "passed": true
+    },
+    {
+      "name": "Legacy route and query canonicalize without losing search",
+      "passed": true
+    },
+    {
+      "name": "Search replaces history and J/K, Enter, Back restore the opening row",
+      "passed": true
+    },
+    {
+      "name": "Period opens a row menu and Escape restores the menu trigger",
+      "passed": true
+    },
+    {
+      "name": "Rename cancels cleanly with Escape and saves with Enter",
+      "passed": true
+    },
+    {
+      "name": "Archive and Undo preserve the conversation and return a usable focus target",
+      "passed": true
+    },
+    {
+      "name": "Restore and Delete with Undo retain lifecycle behavior",
+      "passed": true
+    },
+    {
+      "name": "Team thread detail and long-standing aliases still open",
+      "passed": true
+    },
+    {
+      "name": "Private titles stay out of direct chats, team routes, Home, and Ask history",
+      "passed": true
+    },
+    {
+      "name": "Flag-off Threads stays on its existing route and presentation",
+      "passed": true
+    }
+  ],
+  "layouts": [
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 1097,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "truncated-title",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 92,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 68,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 56,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 1097,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "active",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "truncated-title",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "menu",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 76,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "loops",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 92,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "archived",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "rowHeight": 68,
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "no-results",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "6",
+        "1",
+        "1"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "state": "empty",
+      "titles": [
+        "Threads"
+      ],
+      "counts": [
+        "0",
+        "0",
+        "0"
+      ],
+      "tabsFill": true,
+      "selectedStroke": "1px",
+      "overflow": 0,
+      "wrappedStatuses": 0,
+      "brokenImages": 0,
+      "menuFits": true,
+      "violations": []
+    }
+  ],
+  "errs": []
+}

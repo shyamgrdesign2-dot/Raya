@@ -1,0 +1,16 @@
+PASS the sidebar has Artifacts and the page starts empty
+PASS New scorecard makes a private scorecard owned by you
+PASS its numbers come from the deals in state: open count and total
+PASS Only you: the owner gets in, nobody else
+PASS Named people: the owner and the named person get in, others do not
+PASS Everyone in your org: every teammate gets in, someone outside the org does not
+PASS no access says why and shows no title, owner or number
+PASS the list shows only what you can open
+PASS a teammate sees an org artifact in their list, can copy its link, and cannot change who it is shared with or delete it
+PASS Share is laid out like Drive: add people, People with access (owner first), General access, Copy link and Done
+PASS adding a person applies at once: they are a Viewer and the level is Named people
+PASS a role change saves
+PASS General access can be the whole org, with a role, and never public
+PASS Remove access takes the person off
+PASS Delete removes it and Undo brings it back
+artifacts: 15/15 passed, console errors 0

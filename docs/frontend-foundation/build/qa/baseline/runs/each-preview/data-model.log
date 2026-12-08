@@ -1,0 +1,31 @@
+PASS 1 /crm/renewal opens the Renewals tab of Companies
+PASS 1 Renewals lists its 3 records with the company linked
+PASS 1 Companies shows only its own tabs, Renewals among them
+PASS 1 Events shows its own tabs: Events and Attendance
+PASS 1 a renewal opens its record page with properties
+PASS 1 a new object shows in the sidebar after Companies, lit on its page
+PASS 1 the new object opens an empty list with New
+PASS 2 /crm/events opens the Events list with the 3 planned events
+PASS 2 the sidebar lights Events on /crm/events
+PASS 2 a field added to Event shows on the Events page
+PASS 2 its select lists the options by name
+PASS 3 Attendance reads the Austin booth leads (Met for the meeting)
+PASS 3 no raw id shows where a person would be
+PASS 4 a deal shows Sourced by event
+PASS 4 Results show Sourced apart from Influenced
+PASS 4 a company page lists the renewals that point at it
+PASS 5a an event trashed in Records leaves the Events page
+PASS 5a restored from the trash, it is back
+PASS 5b a hand-made Attendance row shows on the People tab, marked By hand
+PASS 5b the People tab counts it
+PASS 5c Raya suggests Sourced by event = Austin for Quarry Labs, Starter
+PASS 5c the deal page shows the suggestion with its reason
+PASS 5c a reload does not suggest it twice
+PASS 5d search finds a renewal by name, under Renewals
+PASS 5d Import offers Renewals and Partners, not Events or Attendance
+PASS 5d an automation can start when a renewal or event changes
+PASS 5e a renamed object keeps its address and shows its new name
+PASS 5e a deleted object leaves the data model and the sidebar
+PASS 5e delete is blocked while a field points at the object, and names it
+PASS 0 console errors
+data-model: 30/30 passed, console errors 0

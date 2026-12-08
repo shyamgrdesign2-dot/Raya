@@ -1,0 +1,411 @@
+HTTP 404 GET http://127.0.0.1:4231/favicon.ico (page 1440 http://127.0.0.1:4231/, nav false)
+PASS 1440 light: 25 unique expression captures, 3 flat role shapes, compact eyes at least 1.7 × 2.2, black/white contrast and reduced motion
+PASS 390 light: 25 unique expression captures, 3 flat role shapes, compact eyes at least 1.7 × 2.2, black/white contrast and reduced motion
+PASS 1440 dark: 25 unique expression captures, 3 flat role shapes, compact eyes at least 1.7 × 2.2, black/white contrast and reduced motion
+PASS 390 dark: 25 unique expression captures, 3 flat role shapes, compact eyes at least 1.7 × 2.2, black/white contrast and reduced motion
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "expressions": 25,
+    "findings": {
+      "roster": [
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(179, 160, 247)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(154, 200, 245)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "flower",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(249, 192, 119)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "clover",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(131, 216, 188)",
+          "depth": "none",
+          "backdrop": "none"
+        }
+      ],
+      "colors": [
+        [
+          [
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(0, 0, 0)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)"
+          ]
+        ],
+        [
+          [
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)"
+          ]
+        ]
+      ],
+      "activeAnimations": 0,
+      "overflow": false
+    }
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "expressions": 25,
+    "findings": {
+      "roster": [
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(179, 160, 247)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(154, 200, 245)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "flower",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(249, 192, 119)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "clover",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(131, 216, 188)",
+          "depth": "none",
+          "backdrop": "none"
+        }
+      ],
+      "colors": [
+        [
+          [
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(0, 0, 0)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)"
+          ]
+        ],
+        [
+          [
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)"
+          ]
+        ]
+      ],
+      "activeAnimations": 0,
+      "overflow": false
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "expressions": 25,
+    "findings": {
+      "roster": [
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(179, 160, 247)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(154, 200, 245)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "flower",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(249, 192, 119)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "clover",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(131, 216, 188)",
+          "depth": "none",
+          "backdrop": "none"
+        }
+      ],
+      "colors": [
+        [
+          [
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(0, 0, 0)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)"
+          ]
+        ],
+        [
+          [
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)"
+          ]
+        ]
+      ],
+      "activeAnimations": 0,
+      "overflow": false
+    }
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "expressions": 25,
+    "findings": {
+      "roster": [
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(179, 160, 247)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "hexagon",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(154, 200, 245)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "flower",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(249, 192, 119)",
+          "depth": "none",
+          "backdrop": "none"
+        },
+        {
+          "shape": "clover",
+          "eyes": [
+            [
+              1.96875,
+              2.46875
+            ],
+            [
+              1.96875,
+              2.46875
+            ]
+          ],
+          "fill": "rgb(131, 216, 188)",
+          "depth": "none",
+          "backdrop": "none"
+        }
+      ],
+      "colors": [
+        [
+          [
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(0, 0, 0)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)"
+          ]
+        ],
+        [
+          [
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(27, 23, 48)"
+          ]
+        ]
+      ],
+      "activeAnimations": 0,
+      "overflow": false
+    }
+  }
+]

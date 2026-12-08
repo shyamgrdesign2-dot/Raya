@@ -1,0 +1,100 @@
+direct closing view {
+  hash: '#/pipeline?view=v_30&layout=board',
+  focus: '<body>\n' +
+    '    <div id="root"><a class="skip-link" href="#main">Skip to main content</a><div id="route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div><div data-raya-shell="" data-ui="v2" data-theme="light" data-density="default" data-motion="full"><div data-slot="sidebar-wrapper" class="group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar" style="--si',
+  search: '',
+  table: false,
+  board: false,
+  rows: 0,
+  cards: 3,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'false' ],
+    [ 'Open deals', 'false' ],
+    [ 'Closing in 30 days', 'true' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}
+peek before {
+  hash: '#/pipeline?layout=table&q=Acme',
+  focus: '<td role="gridcell" data-cell="0-0" tabindex="0" aria-selected="true" class="record-table-primary on type-text"><span class="record-table-title"><span data-record-name-stack=""><a href="#/crm/deals/006RAYA00000001YDA" tabindex="-1" title="Acme Corp, Platform expansion">Acme Corp, Platform expansion</a></span></span></td>',
+  search: 'Acme',
+  table: true,
+  board: false,
+  rows: 1,
+  cards: 0,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'true' ],
+    [ 'Open deals', 'false' ],
+    [ 'Closing in 30 days', 'false' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}
+peek open {
+  hash: '#/pipeline?layout=table&q=Acme&peek=deal%3A006RAYA00000001YDA',
+  focus: '<button type="button" data-slot="sheet-close" class="raya-overlay-close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" focusable="false" class="shrink-0" data-icon="close-square" data-variant="bold" aria-hidden="true"><path d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81v8.37C2 19.83 4.17 22 7.81 22h8.37c3.64 0 5.81-2.17 5.81-5.81V7.81C22 4.17 19.83 2 16.19 2',
+  search: 'Acme',
+  table: true,
+  board: false,
+  rows: 1,
+  cards: 0,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'true' ],
+    [ 'Open deals', 'false' ],
+    [ 'Closing in 30 days', 'false' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}
+peek closed {
+  hash: '#/pipeline?layout=table&q=Acme',
+  focus: '<body>\n' +
+    '    <div id="root"><a class="skip-link" href="#main">Skip to main content</a><div id="route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div><div data-raya-shell="" data-ui="v2" data-theme="light" data-density="default" data-motion="full"><div data-slot="sidebar-wrapper" class="group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar" style="--si',
+  search: 'Acme',
+  table: true,
+  board: false,
+  rows: 1,
+  cards: 0,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'true' ],
+    [ 'Open deals', 'false' ],
+    [ 'Closing in 30 days', 'false' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}
+open view same path {
+  hash: '#/pipeline?view=v_open&q=Acme&layout=board',
+  focus: '<body>\n' +
+    '    <div id="root"><a class="skip-link" href="#main">Skip to main content</a><div id="route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div><div data-raya-shell="" data-ui="v2" data-theme="light" data-density="default" data-motion="full"><div data-slot="sidebar-wrapper" class="group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar" style="--si',
+  search: 'Acme',
+  table: false,
+  board: false,
+  rows: 0,
+  cards: 1,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'false' ],
+    [ 'Open deals', 'true' ],
+    [ 'Closing in 30 days', 'false' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}
+all view same path {
+  hash: '#/pipeline?layout=table',
+  focus: '<body>\n' +
+    '    <div id="root"><a class="skip-link" href="#main">Skip to main content</a><div id="route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div><div data-raya-shell="" data-ui="v2" data-theme="light" data-density="default" data-motion="full"><div data-slot="sidebar-wrapper" class="group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar" style="--si',
+  search: 'Acme',
+  table: false,
+  board: false,
+  rows: 0,
+  cards: 1,
+  title: 'Deals',
+  views: [
+    [ 'All deals', 'false' ],
+    [ 'Open deals', 'true' ],
+    [ 'Closing in 30 days', 'false' ],
+    [ 'Renewals in 120 days', 'false' ]
+  ]
+}

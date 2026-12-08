@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "1440-light",
+    "distinctFrames": 35,
+    "maxStep": 0.23000335743973993,
+    "reversalMaxStep": 0.1500167885965462,
+    "orbitDisplacement": 148.6592643905513
+  },
+  {
+    "mode": "1440-dark",
+    "distinctFrames": 35,
+    "maxStep": 0.23000335743973993,
+    "reversalMaxStep": 0.1500167885965462,
+    "orbitDisplacement": 149.75173525352727
+  },
+  {
+    "mode": "390-light",
+    "distinctFrames": 35,
+    "maxStep": 0.23000335743973993,
+    "reversalMaxStep": 0.1500167885965462,
+    "orbitDisplacement": 124.79614469466627
+  },
+  {
+    "mode": "390-dark",
+    "distinctFrames": 35,
+    "maxStep": 0.23001099442619524,
+    "reversalMaxStep": 0.14000701987446504,
+    "orbitDisplacement": 124.79590659415832
+  }
+]

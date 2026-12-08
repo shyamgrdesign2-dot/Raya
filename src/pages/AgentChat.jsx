@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
-import { FALLIBLE, NEEDS, TRUST } from '../data'
+import { NEEDS, TRUST } from '../data'
+import { FallibleNote } from '../components/ui/fallible-note'
 import { agentRunLog, outboundRuns, recipientOf } from '../model'
 import { AGENT_REPLY_MS, AGENT_RUN_MS, useStore } from '../store'
 import { Choices, Composer, Empty, Menu, Modal, MoreMenu, Toggle, useFootSpace } from '../components/ui'
@@ -12,6 +13,12 @@ import { ApprovalCard, approveNote, batchConnect, cardNeeds } from '../component
 import { draftMailbox } from '../components/Sending'
 import { sendCheck } from '../deliverability'
 import { PageHead } from '../components/PageHead'
+import { canAccessJob, visibleJobs } from '../features/agents-pilot/job-access'
+import { flags } from '../app/flags'
+import { HeaderStatusTag } from '../components/patterns/card-shell'
+import { Icon as RayaIcon } from '../components/icons'
+import { Button } from '../components/ui/button'
+import { ConversationHeader } from '../features/conversations/conversation'
 import { ThisRun } from './Agents'
 import { nextWords, settingsPath } from '../agentChat'
 import { SOURCE_WORDS, canDo, firstTask, meetOf, nameOptions, readyLine, sourceOf } from '../meet'
@@ -46,9 +53,12 @@ const TEAM_CHIPS = (jobs, waiting) => [['What did you find?', 'search'], jobs.so
   ['Add a rule', 'notes'], jobs.some(a => a.status === 'running') ? ['Pause', 'pause'] : ['Resume', 'toggleIc']].filter(Boolean)
 
 // Old #/agents/a/<id> links (the per-agent thread) open the job's teammate, focused on that job. replace: Back skips the old link.
+const modernConversation = flags.shell && flags.pages.chat
+const canOpenJob = (job, userId) => !modernConversation || canAccessJob(job, userId)
+
 export function AgentChat({ id }) {
   const { state } = useStore()
-  const a = state.agents.find(x => x.id === id)
+  const a = state.agents.find(x => x.id === id && canOpenJob(x, state.user.Id))
   useEffect(() => { if (a) window.location.replace('#' + teamPath(teammateIdFor(a)) + '?job=' + a.id) }, [a?.id])
   if (!a) return <><PageHead back="/agents" title="Job not found" /><Empty title="This job was removed" body="Its agent keeps their other jobs." /></>
   return null
@@ -56,11 +66,11 @@ export function AgentChat({ id }) {
 
 export function TeammateChat({ id, focus }) {
   const { state, go } = useStore()
-  const t = withAlias(state, TEAMMATE[id]), jobs = t ? jobsOf(state, id) : []
+  const t = withAlias(state, TEAMMATE[id]), jobs = t ? jobsOf(state, id).filter(job => canOpenJob(job, state.user.Id)) : []
   if (!t) return <><PageHead back="/agents" title="Agent not found" /><Empty title="No agent by that name" /></>
   if (!jobs.length) return (
     <>
-      <PageHead back="/agents" title={t.name} />
+      {modernConversation ? <ConversationHeader title={t.name} icon="agent" back="/agents" backLabel="All agents" /> : <PageHead back="/agents" title={t.name} />}
       <div className="page-body">
         <div className="empty"><Face teammate={t} size={64} dot={false} /><h3>{t.name} is not on your team yet</h3><p className="muted">{t.persona}</p>
           <div className="row gap8 center mt16">{rolesOf(id).length > 0 ? <button className="btn primary" onClick={() => go('/agents/explore?q=' + t.name)}>See {t.name}'s jobs</button> : <span className="muted">No jobs for {t.name} yet.</span>}</div>
@@ -182,6 +192,8 @@ function Thread({ t, jobs, focus }) {
     '-',
     { label: 'Remove agent', sub: multi ? `${t.name} stops all ${jobs.length} jobs` : jobName(jobs[0]), icon: 'trash', danger: true, onClick: () => setDeleting(true) },
   ]
+  const statusLabel = { waiting: 'Needs you', working: 'Working', done: 'Done', active: 'Active', paused: 'Paused' }[face]
+  const statusTone = { waiting: 'warning', working: 'ai', done: 'success', active: 'success', paused: 'neutral' }[face]
   const words = face === 'waiting' ? statuses.find(x => x.state === 'waiting').words : multi && face === 'paused' ? 'all jobs paused' : statuses.find(x => x.state === face)?.words
   /* Messenger layout (redesigned 15 Oct 2026, after Mothi's reference): the thread and, on demand, a side panel on the right (what
      the teammate is on, its routines, its settings). The jobs moved from header pills to the panel's Routines list, so the header is
@@ -196,15 +208,37 @@ function Thread({ t, jobs, focus }) {
     rows.push(x.el)
   }
   return (
-    <div className={'message' + (panel ? ' with-panel' : '')}>
+    <div className={'message' + (panel ? ' with-panel' : '')} data-agent-conversation={modernConversation ? '' : undefined}>
       <div className="message-main">
-        <PageHead className="agent-chat-top" back="/agents" title={<span className="row gap8 min-width-0 agent-chat-title"><Face teammate={t} size={28} state={face} words={words} /><b className="truncate agent-chat-name" title={t.role}>{t.name}</b></span>}>
+        {modernConversation ? <header className="topbar agent-chat-top" data-agent-conversation-header="">
+          <div data-agent-conversation-identity="">
+            {/* Fourteenth review: the same head as a thread. Chevron back, a faded divider, then the agent. */}
+            <a href="#/agents" aria-label="All agents" title="All agents" data-conversation-back=""><RayaIcon name="prev" size="md" /></a>
+            <span data-conversation-divider="" aria-hidden="true" />
+            <Face teammate={t} size={32} state={face} words={words} />
+            <div>
+              <div data-agent-conversation-title=""><h1>{t.name}</h1><HeaderStatusTag label={statusLabel} tone={statusTone} /></div>
+              <p>{t.role}</p>
+            </div>
+          </div>
+          <div data-agent-conversation-actions="">
+            {/* Fourteenth review: what waits reads as a warning tag you can click; settings and details are the bar's tonal squares
+                (the thread bar's quick actions), bulk when on. */}
+            {waitingAny ? <button type="button" data-agent-waiting="" onClick={toApproval} title="Go to what waits for your approval">
+              <RayaIcon name="hourglass" size="xs" variant="bulk" />{waitingCount || 1} waiting</button> : runBtn}
+            <button type="button" data-conversation-quick="" aria-label="Job settings" title="Job settings"
+              onClick={() => go(settingsPath(jobs.find(job => job.id === focus) || jobs[0]))}><RayaIcon name="gear" size="sm" variant="bulk" /></button>
+            <button type="button" data-conversation-quick="" aria-label={panel ? 'Close agent details' : 'Open agent details'} title="Agent details"
+              aria-pressed={Boolean(panel)} onClick={() => setPanel(value => value ? null : 'overview')}><RayaIcon name="sidebar" size="sm" variant="bulk" /></button>
+            <MoreMenu items={more} width={260} size="sm" label={t.name + ': more actions'} />
+          </div>
+        </header> : <PageHead className="agent-chat-top" back="/agents" title={<span className="row gap8 min-width-0 agent-chat-title"><Face teammate={t} size={28} state={face} words={words} /><b className="truncate agent-chat-name" title={t.role}>{t.name}</b></span>}>
           {/* Settings is 1 click from the chat, on every screen, so a fix never needs the menu (24 Oct 2026). */}
           {jobs.length > 0 && <button className="btn" onClick={() => go(settingsPath(jobs.find(x => x.id === focus) || jobs[0]))}><Icon name="gear" />Settings</button>}
           {runBtn}
           <button className={'icon-button' + (panel ? ' on' : '')} aria-label={panel ? 'Close side panel' : `Show ${t.name}'s jobs and settings`} aria-pressed={!!panel} title="Jobs and settings" onClick={() => setPanel(p => p ? null : 'overview')}><Icon name="screen" /></button>
           <MoreMenu items={more} width={260} label={t.name + ': more actions'} />
-        </PageHead>
+        </PageHead>}
         <div className="chat grok">
           <div className="thread">
             <div className="thread-col agent-chat-thread" role="log" aria-live="polite">
@@ -218,7 +252,7 @@ function Thread({ t, jobs, focus }) {
           <div className="chat-foot agent-chat-foot" ref={foot}>
             {chips && <div className="starters agent-chat-chips">{chips.map(c => <button key={c[0]} className="starter" onClick={e => chip(e, c)}>{c[1] && <Icon name={c[1]} />}{c[0]}</button>)}</div>}
             <Composer onSend={ask} onCommand={line => command(line, { teammateId: t.id })} placeholder={'Message ' + t.name} disabled={typing} mentions={mentionList(state)} inputRef={input} />
-            <p className="fallible">{FALLIBLE}</p>
+            <FallibleNote className="fallible" />
           </div>
         </div>
       </div>
@@ -332,7 +366,7 @@ const stamp = at => { const iso = new Date(at).toISOString(); return isToday(iso
 export function NewChat() {
   const { state, go, agentPending } = useStore()
   const [q, setQ] = useState('')
-  const mine = teamOf(state, agentPending).map(x => x.t), ids = new Set(mine.map(t => t.id))
+  const mine = teamOf(modernConversation ? { ...state, agents: visibleJobs(state) } : state, agentPending).map(x => x.t), ids = new Set(mine.map(t => t.id))
   const all = [...mine, ...TEAM.filter(t => !ids.has(t.id))]
   const hit = t => !q.trim() || (t.name + ' ' + t.role + ' ' + t.job).toLowerCase().includes(q.trim().toLowerCase())
   return (

@@ -1,0 +1,23 @@
+route coverage {"configs":[[1440,900,"repeat"]],"routes":50}
+covered {"tables":4,"headers":23,"searches":6,"selects":7,"chips":6,"mores":4}
+PASS sortable headers sort both ways (23)
+PASS select all selects every row, clear empties
+PASS fields menu hides and shows a column
+PASS search narrows and clearing restores (6)
+FAIL dropdowns open in view and show the pick (7)  1440 repeat /settings/profile threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/team threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/sending threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/writing threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/access threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/rules threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/audit threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/billing threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/privacy threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /settings/trace threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /sequences/seq_0000000000RAYASEED00000002 threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /setup threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /today?tab=tasks threw TimeoutError: Navigation timeout of 20000 ms exceeded
+1440 repeat /activity threw TimeoutError: Navigation timeout of 20000 ms exceeded
+PASS filter chips mark the pick (6)
+PASS more menus open and close (4)
+controls: 6/7 passed, console errors 0

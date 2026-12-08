@@ -1,0 +1,182 @@
+[
+  {
+    "key": "light-1097",
+    "checks": [
+      "Compact single heading, adjacent solid green segments, visible 1px seam and aligned full-width tabs",
+      "ArrowDown opens the three-action menu, and Escape returns focus to its chevron",
+      "N opens the chevron menu, and Inbound job opens the existing inbound wizard",
+      "Enter on New job opens the existing outbound wizard directly",
+      "N remains ordinary text in the Jobs search field",
+      "The Library choice retains its route",
+      "Skills keeps a single solid New skill action and its N shortcut",
+      "Run an outbound job in chat reaches the existing demo conversation"
+    ],
+    "errors": [],
+    "console": [],
+    "geometry": {
+      "titles": [
+        "Agents"
+      ],
+      "gaps": [
+        0,
+        0,
+        0
+      ],
+      "tabWidth": [
+        841,
+        841,
+        841
+      ],
+      "headerGap": 0,
+      "background": [
+        "rgb(9, 112, 40)",
+        "rgb(9, 112, 40)"
+      ],
+      "text": "rgb(255, 255, 255)",
+      "weight": 600,
+      "divider": [
+        "1px",
+        "0.45",
+        "rgb(255, 255, 255)"
+      ],
+      "href": "#/agents/new",
+      "shortcut": "N",
+      "pageWidth": 1097
+    }
+  },
+  {
+    "key": "dark-1097",
+    "checks": [
+      "Compact single heading, adjacent solid green segments, visible 1px seam and aligned full-width tabs",
+      "ArrowDown opens the three-action menu, and Escape returns focus to its chevron",
+      "N opens the chevron menu, and Inbound job opens the existing inbound wizard",
+      "Enter on New job opens the existing outbound wizard directly",
+      "N remains ordinary text in the Jobs search field",
+      "The Library choice retains its route",
+      "Skills keeps a single solid New skill action and its N shortcut",
+      "Run an outbound job in chat reaches the existing demo conversation"
+    ],
+    "errors": [],
+    "console": [],
+    "geometry": {
+      "titles": [
+        "Agents"
+      ],
+      "gaps": [
+        0,
+        0,
+        0
+      ],
+      "tabWidth": [
+        841,
+        841,
+        841
+      ],
+      "headerGap": 0,
+      "background": [
+        "rgb(13, 118, 47)",
+        "rgb(13, 118, 47)"
+      ],
+      "text": "rgb(250, 250, 250)",
+      "weight": 600,
+      "divider": [
+        "1px",
+        "0.45",
+        "rgb(250, 250, 250)"
+      ],
+      "href": "#/agents/new",
+      "shortcut": "N",
+      "pageWidth": 1097
+    }
+  },
+  {
+    "key": "light-390",
+    "checks": [
+      "Compact single heading, adjacent solid green segments, visible 1px seam and aligned full-width tabs",
+      "ArrowDown opens the three-action menu, and Escape returns focus to its chevron",
+      "N opens the chevron menu, and Inbound job opens the existing inbound wizard",
+      "Enter on New job opens the existing outbound wizard directly",
+      "N remains ordinary text in the Jobs search field",
+      "The Library choice retains its route",
+      "Skills keeps a single solid New skill action and its N shortcut",
+      "Run an outbound job in chat reaches the existing demo conversation"
+    ],
+    "errors": [],
+    "console": [],
+    "geometry": {
+      "titles": [
+        "Agents"
+      ],
+      "gaps": [
+        0,
+        0,
+        0
+      ],
+      "tabWidth": [
+        390,
+        390,
+        390
+      ],
+      "headerGap": 0,
+      "background": [
+        "rgb(9, 112, 40)",
+        "rgb(9, 112, 40)"
+      ],
+      "text": "rgb(255, 255, 255)",
+      "weight": 600,
+      "divider": [
+        "1px",
+        "0.45",
+        "rgb(255, 255, 255)"
+      ],
+      "href": "#/agents/new",
+      "shortcut": "N",
+      "pageWidth": 390
+    }
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      "Compact single heading, adjacent solid green segments, visible 1px seam and aligned full-width tabs",
+      "ArrowDown opens the three-action menu, and Escape returns focus to its chevron",
+      "N opens the chevron menu, and Inbound job opens the existing inbound wizard",
+      "Enter on New job opens the existing outbound wizard directly",
+      "N remains ordinary text in the Jobs search field",
+      "The Library choice retains its route",
+      "Skills keeps a single solid New skill action and its N shortcut",
+      "Run an outbound job in chat reaches the existing demo conversation"
+    ],
+    "errors": [],
+    "console": [],
+    "geometry": {
+      "titles": [
+        "Agents"
+      ],
+      "gaps": [
+        0,
+        0,
+        0
+      ],
+      "tabWidth": [
+        390,
+        390,
+        390
+      ],
+      "headerGap": 0,
+      "background": [
+        "rgb(13, 118, 47)",
+        "rgb(13, 118, 47)"
+      ],
+      "text": "rgb(250, 250, 250)",
+      "weight": 600,
+      "divider": [
+        "1px",
+        "0.45",
+        "rgb(250, 250, 250)"
+      ],
+      "href": "#/agents/new",
+      "shortcut": "N",
+      "pageWidth": 390
+    }
+  }
+]

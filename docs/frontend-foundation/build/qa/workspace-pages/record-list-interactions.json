@@ -1,0 +1,226 @@
+[
+  {
+    "object": "deal",
+    "width": 1440,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 1440,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "person",
+    "width": 1440,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "lead",
+    "width": 1440,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "deal",
+    "width": 1440,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 1440,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "person",
+    "width": 1440,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "lead",
+    "width": 1440,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 1136
+    },
+    "pass": true
+  },
+  {
+    "object": "deal",
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "person",
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "lead",
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "color": {
+      "canvas": "oklab(0.979279 -0.0019451 -0.00963297)",
+      "chrome": "rgb(255, 255, 255)",
+      "row": "rgb(255, 255, 255)",
+      "table": "rgb(255, 255, 255)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "deal",
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "company",
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "person",
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 358
+    },
+    "pass": true
+  },
+  {
+    "object": "lead",
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "color": {
+      "canvas": "rgb(10, 10, 10)",
+      "chrome": "rgb(23, 23, 23)",
+      "row": "rgb(23, 23, 23)",
+      "table": "rgb(23, 23, 23)",
+      "width": 358
+    },
+    "pass": true
+  }
+]

@@ -11,7 +11,6 @@ import { LIMITS, RUNS_PER_ACCOUNT } from '../journey'
 import { useStore } from '../store'
 import { creditsOf, fmtCredits } from '../billing'
 import { RUN_COST } from '../data'
-import '../styles/qualify.css'
 
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 

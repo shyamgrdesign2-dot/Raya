@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Icon from '../icons'
 
 import { useStore } from '../store'
-import { Empty, Logo, Modal, Select, SettingsSection } from '../components/ui'
+import { Empty, Logo, Modal, Select } from '../components/ui'
+import { SettingsSection, modernSettings } from '@/features/settings-wave/settings-controls'
+import { Icon as RayaIcon } from '@/components/icons'
+import { ConfirmDialog } from '@/components/patterns/page-frames'
+import { HeaderStatusTag } from '@/components/patterns/card-shell'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Files } from './Files'
 import KnowledgeBase from '../components/KnowledgeBase'
 import KnowledgeDocs from '../components/KnowledgeDocs'
@@ -33,15 +40,15 @@ const KB_TABS = [
   { id: 'docs', label: 'Docs', lead: 'Raya answers from these docs and cites the page: in chat, RFPs and sequences.' },
   { id: 'made', label: 'Made by Raya', lead: 'Decks, pages, docs and sheets to share or use in chat. Emails live in Review and on each company.' },
 ]
-export function Vault({ query = {} }) {
+export function Vault({ query = {}, modern = false }) {
   const { go } = useStore()
   const tab = KB_TABS.find(t => t.id === query.tab) || (query.f ? KB_TABS[1] : KB_TABS[0])
   // Docs is a notebook now (22 Oct 2026, after NotebookLM): Sources, Chat, Studio. Made by Raya keeps its page, 1 link back.
-  if (tab.id === 'docs') return <KnowledgeBase />
+  if (tab.id === 'docs') return <KnowledgeBase modern={modern} section={query.tab} />
   return (
     <>
       <div className="page-hero row gap8"><nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/knowledge')}>Knowledge base</button><Icon name="right" /><h1 aria-current="page">Made by Raya</h1></nav></div>
-      <div className="page-body knowledge-base-body">
+      <div className="page-body knowledge-base-body" data-knowledge-generated={modern || undefined}>
         {tab.id === 'made' ? <Files query={query} embedded /> : tab.id === 'docs' ? <KnowledgeDocs /> : <Memory />}
       </div>
     </>
@@ -61,18 +68,20 @@ export function Memory() {
   const t = q.trim().toLowerCase()
   const list = bySrc.filter(x => x.tab === kind && (!t || x.text.toLowerCase().includes(t)))
   return (
-    <div className="stack16">
+    <div className={modernSettings ? undefined : "stack16"} data-settings-memory={modernSettings || undefined}>
       <SettingsSection id="set-mem" title="What Raya remembers" why="Learned from your email, calendar, CRM and chats. Confirm what is right, fix or forget the rest.">
-        <div className="knowledge-base-tools">
+        <div className="knowledge-base-tools" data-settings-memory-tools={modernSettings || undefined}>
           <Select prefix="Show" aria-label="Show" value={kind} onChange={e => setKind(e.target.value)}>
             {VAULT_TABS.map(([id, label]) => <option key={id} value={id}>{`${label} (${bySrc.filter(x => x.tab === id).length})`}</option>)}
           </Select>
           {srcs.length > 1 && <Select prefix="From" aria-label="From" value={from} onChange={e => setFrom(e.target.value)}>
             <option value="all">All apps</option>{srcs.map(x => <option key={x} value={x}>{sourceName(state, x)}</option>)}
           </Select>}
-          <label className="search knowledge-base-search"><Icon name="search" /><input value={q} placeholder="Search memory" aria-label="Search memory" onChange={e => setQ(e.target.value)} /></label>
+          {modernSettings ? <label data-settings-search="">
+            <RayaIcon name="search" size="sm" /><Input type="search" value={q} placeholder="Search memory" aria-label="Search memory" onChange={e => setQ(e.target.value)} />
+          </label> : <label className="search knowledge-base-search"><Icon name="search" /><input value={q} placeholder="Search memory" aria-label="Search memory" onChange={e => setQ(e.target.value)} /></label>}
         </div>
-        <div className="vault-list mt12">
+        <div className="vault-list mt12" data-settings-memory-list={modernSettings || undefined}>
           {list.length ? list.map(x => <MemoryRow key={x.key} item={x} />)
             : t ? <Empty icon="search" title="No match" />
             : <Empty icon="bookOpen" title="Nothing here yet" />}
@@ -98,8 +107,59 @@ function MemoryRow({ item }) {
     setBuf(null); notify('Saved your correction')
   }
   const [sure, setSure] = useState(false)
+  const overflow = useRef(null)
+  const [menu, setMenu] = useState(false)
   // Raya stops using the memory and drops its text. The email, call or CRM record it came from stays where it is.
-  const forget = () => { set({ forgottenAt: now(), text: null, corrected: false }); setSure(false); notify('Forgotten. Raya stops using it. The original record stays in its tool.') }
+  const forget = () => {
+    set({ forgottenAt: now(), text: null, corrected: false })
+    setSure(false)
+    notify('Forgotten. Raya stops using it. The original record stays in its tool.', modernSettings ? {
+      label: 'Undo', onClick: () => set({ forgottenAt: null, text: item.corrected ? item.text : null, corrected: item.corrected }),
+    } : undefined)
+  }
+  if (modernSettings && buf == null) return <article data-settings-memory-row="" onKeyDown={event => {
+    if (event.key === '.' && event.target === overflow.current) {
+      event.preventDefault()
+      setMenu(true)
+    }
+  }}>
+    <div>
+      <p>{item.text}</p>
+      <div data-settings-memory-meta="">
+        <span><SourceMark state={state} src={item.source} size={16} />{chipOf(state, item)}</span>
+        <HeaderStatusTag label={item.status === 'confirmed' ? 'Confirmed' : 'Not confirmed'} tone={item.status === 'confirmed' ? 'success' : undefined} />
+        {item.masked && <span><RayaIcon name="lock" size="sm" />{maskedLine(item.masked)}</span>}
+        {item.at && <time dateTime={item.at}>{dayMonth(item.at)}</time>}
+      </div>
+    </div>
+    <DropdownMenu open={menu} onOpenChange={setMenu}>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" ref={overflow} variant="ghost" size="icon-sm" aria-label={`Memory actions for ${item.text}`}>
+          <RayaIcon name="more" size="sm" variant="bold" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {item.status !== 'confirmed' && <DropdownMenuItem onSelect={() => {
+          set({ status: 'confirmed' })
+          notify('Confirmed', { label: 'Undo', onClick: () => set({ status: item.status }) })
+        }}><RayaIcon name="checkCircle" variant="bulk" size="sm" />Confirm</DropdownMenuItem>}
+        {!item.mine && !item.corrected && item.source !== 'you' && <DropdownMenuItem onSelect={() => {
+          const was = item.status
+          set({ mine: true, status: 'confirmed' })
+          notify('Marked as yours', { label: 'Undo', onClick: () => set({ mine: false, status: was }) })
+        }}><RayaIcon name="user" variant="bulk" size="sm" />This is mine</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={() => pref ? go('/settings/profile') : setBuf(item.text)}>
+          <RayaIcon name="edit" variant="bulk" size="sm" />{pref ? 'Change in profile' : 'Edit'}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => setSure(true)}>
+          <RayaIcon name="trash" variant="bulk" size="sm" />Forget
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+    <ConfirmDialog title="Forget this memory?" description="Raya stops using it. The original record stays in its source."
+      tone="error" open={sure} onOpenChange={setSure} primary={{ label: 'Forget', onSelect: forget, variant: 'destructive' }} returnFocusRef={overflow} />
+  </article>
   return (
     <div className="vault-row">
       {buf != null ? <div className="stack16">

@@ -29,7 +29,7 @@ async function pick(label, option) {
   return opened && picked
 }
 const text = (scope = 'body') => p.evaluate(s => [...document.querySelectorAll(s)].map(x => x.innerText).join('\n'), scope)
-const toast = () => p.evaluate(() => document.querySelector('.toast.show')?.textContent || '')
+const toast = () => p.evaluate(() => document.querySelector('[data-sonner-toast], .toast.show')?.textContent || '')
 const typeInto = async (selector, value) => { await p.click(selector, { clickCount: 3 }); await p.keyboard.type(value) }
 // Copy rules on every screen: no em dash, never "OK", never the word agent.
 async function copyRules(name) {
@@ -112,8 +112,12 @@ const flowErrs = name => ok(`${name}: 0 console errors`, errs.length === errMark
   const sum = await text('main')
   ok('4 import: progress then summary', prog && /Imported\./.test(sum) && new RegExp(`${counts.New} new, ${counts.Updated} updated`).test(sum), sum.slice(0, 200))
   await shot(F, 6, 'summary')
-  const log = await p.evaluate(() => JSON.parse(localStorage.getItem('raya.imports.v1')))
-  const run = log[0], s2 = await st(p)
+  const s2 = await st(p)
+  const run = await p.evaluate(owner => {
+    const key = document.querySelector('[data-import-footer]') ? `raya.imports.v1:${owner}` : 'raya.imports.v1'
+    return JSON.parse(localStorage.getItem(key) || '[]').find(entry => entry.object === 'deal')
+  }, s2.user.Id)
+  if (!run) throw new Error('The completed Deal import is missing from the import history')
   const applied = run.updated.every(u => { const o = s2.opps.find(x => x.Id === u.id); return o && String(o[u.field]) === String(u.to) && s2.crm.history.some(h => h.recordId === u.id && h.field === u.field && h.by === 'import' && String(h.to) === String(u.to)) })
   ok('4 import: updated deals carry imported values, history actor import', run.updated.length > 0 && applied, JSON.stringify(run.updated))
   const made = run.created.filter(c => s2.opps.some(o => o.Id === c.id && o.Name === c.values.Name && Number(o.Amount) === Number(c.values.Amount)))
@@ -126,7 +130,7 @@ const flowErrs = name => ok(`${name}: 0 console errors`, errs.length === errMark
   await click('^Dry run'); await wt(500)
   const again = { t: await text('main') }
   const c2 = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.import-count')].map(c => [c.querySelector('.import-count-label').textContent, Number(c.querySelector('.import-count-count').textContent)])))
-  const btnOff = await p.evaluate(() => { const b = [...document.querySelectorAll('.import-foot .btn.primary')].pop(); return b?.disabled && b.textContent })
+  const btnOff = await p.evaluate(() => { const b = [...document.querySelectorAll('.import-foot :is(.btn.primary, .raya-button--solid)')].pop(); return b?.disabled && b.textContent })
   ok('4 re-run: same file changes nothing', c2.New === 0 && c2.Updated === 0 && btnOff === 'Nothing to import' && /You imported this file/.test(again.t), JSON.stringify(c2) + ' ' + btnOff)
   await shot(F, 7, 'rerun')
   // Undo from Recent imports.

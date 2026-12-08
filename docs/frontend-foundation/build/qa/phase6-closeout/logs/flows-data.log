@@ -1,0 +1,54 @@
+PASS 1 /dashboards lands on Home
+PASS 1 /dashboards/pipeline lands on Home
+PASS 1 /reports lands on Home
+PASS 1 sidebar has no Dashboards row
+PASS 1 dashboards redirect: 0 console errors
+PASS 2 baseline is the median of won past deals
+PASS 2 with Raya waits for 3 closes
+PASS 2 slowest stage needs 3 past deals
+PASS 2 Limon is behind pace in Proposal
+PASS 2 days to close by lead source includes Event
+PASS 2 deals table shows lead source, days open and days in stage
+PASS 2 a deal won in Raya counts toward With Raya
+PASS 2 sales cycle: 0 console errors
+PASS import source: copy rules (no em dash, no OK, no agent)
+PASS 4 sample loads
+PASS 4 map: every column has confidence and a reason
+PASS 4 map: matched columns show a % confidence
+PASS import map: copy rules (no em dash, no OK, no agent)
+FAIL 4 map: change 1 mapping
+FAIL 4 map: changed row says so  Region
+North America, Europe, North America
+Skip column
+Not mapped
+
+No field matches 'Region'. It will be skipped.
+PASS 4 dry run: new, updated, unchanged, failing counts
+PASS 4 dry run: duplicates section and Nothing is written yet
+PASS 4 dry run: state unchanged
+PASS import dry run: copy rules (no em dash, no OK, no agent)
+FAIL 4 import: progress then summary  Import deals
+Deals
+Import into
+Companies
+People
+Deals
+Leads
+Renewals
+Source
+Map
+Dry run
+4
+Import
+Imported. 4 new, 2 updated, 3 unchanged, 3 failed.
+Changed in history as Imported
+2
+Acme Corp, Platform
+file:///private/tmp/raya-phase6-closeout/work/tests/flows-data.test.mjs:116
+  const run = log[0], s2 = await st(p)
+                 ^
+
+TypeError: Cannot read properties of null (reading '0')
+    at file:///private/tmp/raya-phase6-closeout/work/tests/flows-data.test.mjs:116:18
+
+Node.js v26.4.0

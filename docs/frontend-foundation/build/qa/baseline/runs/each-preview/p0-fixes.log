@@ -1,0 +1,17 @@
+PASS 1 a deal made with New deal is in the deal list
+PASS 1 search finds the new deal
+PASS 1 an old stored deal moves to the deal list once, same id
+PASS 1 Convert puts the deal in the deal list with its contact role
+PASS 2 Approve on a move to Closed Lost opens the gate, nothing written yet
+PASS 2 Move saves the reason, moves the deal and applies the suggestion
+PASS 3 status Met set in the grid counts as a meeting in Results
+PASS 4 a trashed attendance row leaves Results
+PASS 3 the People tab shows the grid's status
+PASS 5 a deleted grid-made event stays deleted after a reload
+PASS 5 #/crm/events/<id> opens the event's own page
+PASS 6 new booth leads become Leads with source Event and the event linked
+PASS 6 each of those booth leads links to its Lead
+PASS 6 the Lead says where it came from
+PASS 6 Convert carries the event to the deal (Sourced by event)
+PASS 0 console errors
+p0-fixes: 16/16 passed, console errors 0

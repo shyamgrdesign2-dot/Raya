@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
+import { flags } from '../app/flags'
+import { canAccessThreadChat } from '../features/threads/thread-access'
 import { CUSTOMERS } from '../data'
 import { JOURNEY_IDS, isOpen, journeyById, runsAt, stageOf } from '../journey'
 import { Choices, Composer, Empty, MoreMenu, useFootSpace, useMedia } from '../components/ui'
@@ -29,7 +31,8 @@ function playSub(s, p) {
 
 export function TeamThreads({ isNew }) {
   const { state, go, startThread, setInviteOpen, track } = useStore()
-  const list = threadsOf(state)
+  const scopedThreads = flags.shell && flags.pages.threads
+  const list = threadsOf(state).filter(thread => !scopedThreads || canAccessThreadChat(thread, state.user?.Id))
   const start = (goal, from) => go('/team-thread/' + startThread(goal, { from }))
   const starters = (
     <div className="team-thread-start stack16">
@@ -71,7 +74,9 @@ export function TeamThread({ id }) {
   const { state, go, dispatch, notify, answerThread, resumeThread } = useStore()
   const phone = useMedia('(max-width: 640px)')
   const end = useRef(), foot = useRef()
-  const t = threadById(state, id)
+  const scopedThreads = flags.shell && flags.pages.threads
+  const entry = threadById(state, id)
+  const t = !scopedThreads || canAccessThreadChat(entry, state.user?.Id) ? entry : null
   const count = t?.messages.length || 0
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [count, t?.status])
   useFootSpace(foot)

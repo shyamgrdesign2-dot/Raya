@@ -1,0 +1,59 @@
+PASS Read: the description answers 3 of 4 questions, each with the words it was read from; "none of these" answers the last
+PASS Propose: a subscription and a free trial give Subscriptions, Trials and 2 deal fields
+PASS Propose: every item has what it is, why it is here and something to do, and the why quotes the person
+PASS Propose: a failed payment chase is write, wait, write, wait, then a call, and it brings the list it needs
+PASS Propose: events are already in Raya, a sales team is pointed to routing, and nothing is added for either
+PASS Honest: no plan names are made up. Plan is a text field
+PASS Honest: a description that answers nothing gives no proposal and leaves all 4 questions to ask
+PASS A picked answer wins over what was read, and the same answers give the same proposal
+PASS Research: a work email gives the domain; a personal address or a bad one gives none; an unknown site gives no result
+PASS Research: every fact names its page, the result is marked a sample, and a phrase can be traced to its page
+PASS Research: the facts answer 3 of 4 questions, and "sales teams" as the customer is not read as who sells
+PASS Suggest: a subscription with a free trial ticks 3 of 5, each tied to 1 of the 3 problems. Nothing to go on ticks nothing
+PASS Seats: an admin gets 4 questions, an account manager 2, an SDR 2, each in its own words
+PASS Account manager: jobs to build, pages to open, and the shared list shown as needing an admin
+PASS SDR: 3 follow-up jobs to build; the Trials list needs an admin
+PASS Ingest: an Email column makes the rows people; Plan and MRR are new fields; MRR is read as currency
+PASS Ingest: a sheet with no Email, Amount, Stage or Website is its own list; types come from the values
+PASS Ingest: a sheet with no rows is refused
+PASS Research: before asking anything, Raya shows what it found for the sign-up email, each fact with its page, marked a sample
+PASS Start: 1 line and 1 prompt box. No second ask box, no mode menu, nothing else
+PASS Understanding: 1 card shows your business as Raya sees it, row by row: the answer, the words it came from, what it adds, and what is not known yet
+PASS Steps: Raya shows its plan, with the step it is on
+PASS Question: only the 1 left is asked, as a card whose options say what each one does
+PASS Nudges: none while a question is open, so there is 1 way to answer on screen
+PASS Generative: a fact is changed in place from its own menu, and the plan follows
+PASS Chat: a reply Raya cannot read is said so, the question stays, nothing is picked
+PASS Suggested: the card opens with 3 ticked, and says why
+PASS Keys: letters tick and untick options on the card
+PASS Answer: it joins the thread as your message, and Raya says what it adds
+PASS Proposal: the setup as a list to untick from, then 1 card with Build it and Not now. Nothing added yet
+PASS Generative: unticking a change takes it out of the build, and the card says so
+PASS Building: the plan runs its last step, 1 thing at a time, with a count
+PASS Built: all 5 are made
+PASS Built: the card says Built with Undo, each line says Added, and the lists are in the sidebar
+PASS Nudges: after the build they are the next moves
+PASS Data: Raya asks for the rows in the box
+PASS Data: pasted rows are read in the chat, and their changes wait on the same card
+PASS The new list opens as a grid with its fields
+PASS The job is in Automations as a draft
+PASS Not now adds nothing, and can be taken back
+PASS Undo on the built card takes the whole build back: lists, fields and the job
+PASS Ways in: the box takes typing, the mic and files, and says so
+PASS Files: a text doc is read like something you said, and each row names the file it came from
+PASS Files: an image and a PDF are kept by name, and Raya says it cannot read them
+PASS Files: nothing is taken from a file Raya could not read
+PASS Files: a dropped sheet is read as a sheet, and its rows and new field join the setup
+PASS SDR: the start speaks to an SDR
+PASS SDR: the 1 question left is in SDR words
+PASS SDR: the card offers 3 jobs, 1 of them suggested from "events", and says the Trials list needs an admin
+PASS SDR: Build it adds the 3 jobs and no list
+PASS Account manager: the start speaks to an account manager
+PASS Home, new workspace: the first thing on Home is what Raya found about your company, with Skip for now
+PASS Home, new workspace: after Yes, each row of the business card still names its page, and only 1 question is left
+PASS Home, new workspace: the last question comes with 3 suggestions ticked
+PASS Home, new workspace: it builds in place, then a nudge offers Go to Home
+PASS Home, new workspace: after that, Home is Home, and stays so
+PASS Home, new workspace: Skip for now goes straight to Home
+PASS The old setup wizard is gone: its link opens the chat onboarding
+build: 58/58 passed, console errors 0

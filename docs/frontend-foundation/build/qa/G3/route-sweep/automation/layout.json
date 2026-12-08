@@ -1,0 +1,114 @@
+[
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1180,
+    "height": 820,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1180,
+    "height": 820,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/automations",
+    "issues": [],
+    "errors": []
+  }
+]

@@ -1,0 +1,536 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Studio entry, stage and layout",
+    "ok": true,
+    "result": {
+      "controls": 29,
+      "actor": {
+        "id": "raya",
+        "state": "idle",
+        "shape": "hexagon",
+        "color": "#b3a0f7",
+        "eyesColor": "#1b1730",
+        "accessoryColor": "",
+        "body": "0px none none",
+        "animation": "on",
+        "accessories": [
+          [
+            "pin",
+            "star",
+            ""
+          ]
+        ]
+      },
+      "geometry": {
+        "stage": {
+          "top": 253,
+          "bottom": 747,
+          "left": 281,
+          "right": 972.453125
+        },
+        "motion": {
+          "top": 747,
+          "bottom": 852,
+          "left": 281,
+          "right": 1415
+        },
+        "wardrobe": {
+          "top": 253,
+          "bottom": 747,
+          "left": 972.453125,
+          "right": 1415
+        },
+        "activeTab": {
+          "top": 104,
+          "bottom": 144,
+          "left": 639.359375,
+          "right": 723.390625
+        },
+        "tabRail": {
+          "top": 104,
+          "bottom": 145,
+          "left": 256,
+          "right": 1440
+        },
+        "motionRows": 1
+      }
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "No beveled, glossy or blurred styling on the main face",
+    "ok": true,
+    "result": [
+      {
+        "pseudo": null,
+        "content": "normal",
+        "display": "block",
+        "fill": "none",
+        "blur": "none"
+      },
+      {
+        "pseudo": "::before",
+        "content": "none",
+        "display": "inline",
+        "fill": "none",
+        "blur": "none"
+      },
+      {
+        "pseudo": "::after",
+        "content": "none",
+        "display": "inline",
+        "fill": "none",
+        "blur": "none"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Studio has no axe A/AA result",
+    "ok": true,
+    "result": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Idle shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "idle",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Thinking shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "thinking",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Wink shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "wink",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Wide eyes shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "wide",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Alert shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "alert",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Notification shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "notification",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Exclaim shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "exclaim",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Writing shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "writing",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Sleeping shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "sleeping",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Egg shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "egg",
+      "shape": "egg",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Hexagon shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "hexagon",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Play shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "play",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Orbit shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "orbit",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Burst shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "burst",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Comet shows its own frozen pose",
+    "ok": true,
+    "result": {
+      "id": "raya",
+      "state": "comet",
+      "shape": "hexagon",
+      "color": "#b3a0f7",
+      "eyesColor": "#1b1730",
+      "accessoryColor": "",
+      "body": "0px none none",
+      "animation": "on",
+      "accessories": [
+        [
+          "pin",
+          "star",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "15 sampled poses are distinct",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Play and Pause respond to preference and remain controllable",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "25 individually selectable eye expressions keep the same motion",
+    "ok": true,
+    "result": [
+      "Neutral",
+      "Attentive",
+      "Focused",
+      "Surprised",
+      "Excited",
+      "Happy",
+      "Laughing",
+      "Angry",
+      "Sad",
+      "Worried",
+      "Scared",
+      "Suspicious",
+      "Confused",
+      "Curious",
+      "Proud",
+      "Smug",
+      "Shy",
+      "Unimpressed",
+      "Sleepy",
+      "Pleading",
+      "Determined",
+      "Tired",
+      "Cross-eyed",
+      "Content",
+      "Dreamy"
+    ]
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Body, eye and accessory colors update independently from picker and hex",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Six independent wardrobe controls, save and restore",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Agent picker produces distinct identities",
+    "ok": false,
+    "error": "Waiting for selector `[role=listbox]` failed"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Global agent window on /home",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Global agent window on /pipeline?layout=table",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Global agent window on /settings",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "Global agent window on /threads",
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "check": "No browser exceptions",
+    "ok": true
+  }
+]

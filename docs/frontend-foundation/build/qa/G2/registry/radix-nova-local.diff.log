@@ -1,0 +1,961 @@
+- Resolving items.
+┌ shadcn add ./registry-receipt/reviewed-radix-items/code-block.json, ./registry-receipt/reviewed-radix-items/questionnaire.json, ./registry-receipt/reviewed-radix-items/trace.json (dry run)
+│
+├ src/components/ui/questionnaire.tsx (create)
+│ ┌──────────────────────────────────────────────
+│ │ +import * as React from "react"
+│ │ +import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
+│ │ +import { cn } from "cn"
+│ │ +
+│ │ +import { buttonVariants, type Button } from "@/components/ui/button"
+│ │ +import { CheckIcon } from "lucide-react"
+│ │ +
+│ │ +function Questionnaire({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Root
+│ │ +      data-slot="questionnaire"
+│ │ +      className={cn("flex w-full min-w-0 flex-col gap-4", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireProgress({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Progress>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Progress
+│ │ +      data-slot="questionnaire-progress"
+│ │ +      className={cn(
+│ │ +        "min-h-[1lh] w-fit min-w-[14ch] text-xs font-medium text-muted-foreground tabular-nums",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireItem({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Item>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Item
+│ │ +      data-slot="questionnaire-item"
+│ │ +      className={cn(
+│ │ +        "flex min-w-0 flex-col gap-4 border-0 p-0 outline-none",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireTitle({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Title>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Title
+│ │ +      data-slot="questionnaire-title"
+│ │ +      className={cn(
+│ │ +        "text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireDescription({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Description>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Description
+│ │ +      data-slot="questionnaire-description"
+│ │ +      className={cn("text-sm text-pretty text-muted-foreground", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireChoices({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Choices>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Choices
+│ │ +      data-slot="questionnaire-choices"
+│ │ +      className={cn(
+│ │ +        "group/questionnaire-choices grid min-w-0 gap-2",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireChoice({
+│ │ +  children,
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Choice>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Choice
+│ │ +      data-slot="questionnaire-choice"
+│ │ +      className={cn(
+│ │ +        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted",
+│ │ +        "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      <QuestionnairePrimitive.ChoiceInput
+│ │ +        data-slot="questionnaire-choice-input"
+│ │ +        className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+│ │ +      />
+│ │ +      <span
+│ │ +        aria-hidden="true"
+│ │ +        data-slot="questionnaire-choice-indicator"
+│ │ +        className="pointer-events-none relative flex size-4 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-[4px] border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[type=radio]/questionnaire-choice:rounded-full group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary"
+│ │ +      >
+│ │ +        <span
+│ │ +          data-slot="questionnaire-choice-indicator-dot"
+│ │ +          className="hidden size-2 rounded-full bg-primary-foreground group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
+│ │ +        />
+│ │ +        <CheckIcon data-slot="questionnaire-choice-indicator-check" className="hidden size-3.5 group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block" />
+│ │ +      </span>
+│ │ +      <QuestionnairePrimitive.ChoiceLabel
+│ │ +        data-slot="questionnaire-choice-label"
+│ │ +        className="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug"
+│ │ +      >
+│ │ +        {children}
+│ │ +      </QuestionnairePrimitive.ChoiceLabel>
+│ │ +      <QuestionnairePrimitive.ChoiceShortcut
+│ │ +        data-slot="questionnaire-choice-shortcut"
+│ │ +        className="pointer-events-none ms-auto hidden size-5 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-md border border-input bg-background font-mono text-[0.625rem] leading-none font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex"
+│ │ +      />
+│ │ +    </QuestionnairePrimitive.Choice>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireChoiceDescription({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"span">) {
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="questionnaire-choice-description"
+│ │ +      className={cn("text-muted-foreground", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireInput({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Input>) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="questionnaire-input-wrapper"
+│ │ +      className="group/questionnaire-input relative w-full min-w-0"
+│ │ +    >
+│ │ +      <QuestionnairePrimitive.Input
+│ │ +        data-slot="questionnaire-input"
+│ │ +        className={cn(
+│ │ +          "h-8 min-h-11 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 sm:min-h-0 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+│ │ +          "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",
+│ │ +          className
+│ │ +        )}
+│ │ +        {...props}
+│ │ +      />
+│ │ +    </div>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireError({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Error>) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Error
+│ │ +      data-slot="questionnaire-error"
+│ │ +      className={cn("mt-2 text-sm text-destructive", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireActions({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="questionnaire-actions"
+│ │ +      className={cn(
+│ │ +        "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-8",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnairePrevious({
+│ │ +  children,
+│ │ +  className,
+│ │ +  size = "default",
+│ │ +  variant = "outline",
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
+│ │ +  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Previous
+│ │ +      data-slot="questionnaire-previous"
+│ │ +      data-size={size}
+│ │ +      data-variant={variant}
+│ │ +      className={cn(
+│ │ +        buttonVariants({ size, variant }),
+│ │ +        "col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      {children ?? "Previous"}
+│ │ +    </QuestionnairePrimitive.Previous>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireSkip({
+│ │ +  children,
+│ │ +  className,
+│ │ +  size = "default",
+│ │ +  variant = "outline",
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
+│ │ +  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Skip
+│ │ +      data-slot="questionnaire-skip"
+│ │ +      data-size={size}
+│ │ +      data-variant={variant}
+│ │ +      className={cn(
+│ │ +        buttonVariants({ size, variant }),
+│ │ +        "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      {children ?? "Skip"}
+│ │ +    </QuestionnairePrimitive.Skip>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireNext({
+│ │ +  children,
+│ │ +  className,
+│ │ +  size = "default",
+│ │ +  variant = "default",
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
+│ │ +  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Next
+│ │ +      data-slot="questionnaire-next"
+│ │ +      data-size={size}
+│ │ +      data-variant={variant}
+│ │ +      className={cn(
+│ │ +        buttonVariants({ size, variant }),
+│ │ +        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      {children ?? "Next"}
+│ │ +    </QuestionnairePrimitive.Next>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function QuestionnaireSubmit({
+│ │ +  children,
+│ │ +  className,
+│ │ +  size = "default",
+│ │ +  variant = "default",
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
+│ │ +  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
+│ │ +  return (
+│ │ +    <QuestionnairePrimitive.Submit
+│ │ +      data-slot="questionnaire-submit"
+│ │ +      data-size={size}
+│ │ +      data-variant={variant}
+│ │ +      className={cn(
+│ │ +        buttonVariants({ size, variant }),
+│ │ +        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      {children ?? "Submit"}
+│ │ +    </QuestionnairePrimitive.Submit>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +export {
+│ │ +  Questionnaire,
+│ │ +  QuestionnaireActions,
+│ │ +  QuestionnaireChoice,
+│ │ +  QuestionnaireChoiceDescription,
+│ │ +  QuestionnaireChoices,
+│ │ +  QuestionnaireDescription,
+│ │ +  QuestionnaireError,
+│ │ +  QuestionnaireInput,
+│ │ +  QuestionnaireItem,
+│ │ +  QuestionnaireNext,
+│ │ +  QuestionnairePrevious,
+│ │ +  QuestionnaireProgress,
+│ │ +  QuestionnaireSkip,
+│ │ +  QuestionnaireSubmit,
+│ │ +  QuestionnaireTitle,
+│ │ +}
+│ │ +
+│ └──────────────────────────────────────────────
+│
+├ src/components/ui/trace.tsx (create)
+│ ┌──────────────────────────────────────────────
+│ │ +import * as React from "react"
+│ │ +import { cn } from "cn"
+│ │ +
+│ │ +import {
+│ │ +  Collapsible,
+│ │ +  CollapsibleContent,
+│ │ +  CollapsibleTrigger,
+│ │ +} from "@/components/ui/collapsible"
+│ │ +import { ChevronRightIcon } from "lucide-react"
+│ │ +
+│ │ +function Trace({ className, ...props }: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="trace"
+│ │ +      className={cn(
+│ │ +        "flex w-full min-w-0 flex-col gap-2 *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceLine({
+│ │ +  className,
+│ │ +  status,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"span"> & {
+│ │ +  status?: "running" | "error" | "pending"
+│ │ +}) {
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="trace-line"
+│ │ +      data-status={status}
+│ │ +      className={cn(
+│ │ +        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceIcon({ className, ...props }: React.ComponentProps<"span">) {
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="trace-icon"
+│ │ +      aria-hidden="true"
+│ │ +      className={cn(
+│ │ +        "flex size-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ml-1",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="trace-title"
+│ │ +      className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceDescription({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"span">) {
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="trace-description"
+│ │ +      className={cn(
+│ │ +        "shrink-0 text-muted-foreground/70 tabular-nums",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceCollapsible({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: Omit<React.ComponentProps<typeof Collapsible>, "asChild" | "open"> &
+│ │ +  (
+│ │ +    | { open?: undefined }
+│ │ +    | {
+│ │ +        open: boolean
+│ │ +        onOpenChange: NonNullable<
+│ │ +          React.ComponentProps<typeof Collapsible>["onOpenChange"]
+│ │ +        >
+│ │ +      }
+│ │ +  )) {
+│ │ +  return (
+│ │ +    <Collapsible
+│ │ +      data-slot="trace-collapsible"
+│ │ +      className={cn("flex w-full min-w-0 flex-col", className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceCollapsibleTrigger({
+│ │ +  className,
+│ │ +  children,
+│ │ +  ...props
+│ │ +}: Omit<React.ComponentProps<typeof CollapsibleTrigger>, "asChild">) {
+│ │ +  return (
+│ │ +    <CollapsibleTrigger
+│ │ +      data-slot="trace-collapsible-trigger"
+│ │ +      className={cn(
+│ │ +        "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-md text-left text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 has-[[data-status=error]]:text-destructive",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      {children}
+│ │ +      <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
+│ │ +        <ChevronRightIcon
+│ │ +        />
+│ │ +      </TraceIcon>
+│ │ +    </CollapsibleTrigger>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function TraceCollapsibleContent({
+│ │ +  className,
+│ │ +  children,
+│ │ +  ...props
+│ │ +}: Omit<React.ComponentProps<typeof CollapsibleContent>, "asChild">) {
+│ │ +  return (
+│ │ +    <CollapsibleContent
+│ │ +      data-slot="trace-collapsible-content"
+│ │ +      className="min-w-0 overflow-hidden duration-200 [--radix-accordion-content-height:var(--radix-collapsible-content-height)] data-open:animate-accordion-down data-closed:animate-accordion-up"
+│ │ +      {...props}
+│ │ +    >
+│ │ +      <div
+│ │ +        data-slot="trace-collapsible-content-inner"
+│ │ +        className={cn(
+│ │ +          "mt-2 mb-1 ml-[calc(--spacing(2)-1px)] min-w-0 border-l pr-1 pl-4 leading-relaxed wrap-break-word text-muted-foreground",
+│ │ +          className
+│ │ +        )}
+│ │ +      >
+│ │ +        {children}
+│ │ +      </div>
+│ │ +    </CollapsibleContent>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +export {
+│ │ +  Trace,
+│ │ +  TraceLine,
+│ │ +  TraceIcon,
+│ │ +  TraceTitle,
+│ │ +  TraceDescription,
+│ │ +  TraceCollapsible,
+│ │ +  TraceCollapsibleTrigger,
+│ │ +  TraceCollapsibleContent,
+│ │ +}
+│ │ +
+│ └──────────────────────────────────────────────
+│
+├ src/hooks/use-highlighted-code.ts (create)
+│ ┌──────────────────────────────────────────────
+│ │ +import * as React from "react"
+│ │ +
+│ │ +import { loadHighlighter } from "@/lib/highlighter"
+│ │ +
+│ │ +export function useHighlightedCode(value: string, language: string) {
+│ │ +  // A trailing newline would render as an extra empty line.
+│ │ +  const code = value.endsWith("\n") ? value.slice(0, -1) : value
+│ │ +  const [loaded, setLoaded] = React.useState<{
+│ │ +    language: string
+│ │ +    highlighter: Awaited<ReturnType<typeof loadHighlighter>>
+│ │ +  } | null>(null)
+│ │ +  const highlighter = loaded?.language === language ? loaded.highlighter : null
+│ │ +
+│ │ +  React.useEffect(() => {
+│ │ +    let cancelled = false
+│ │ +
+│ │ +    loadHighlighter(language)
+│ │ +      .then((next) => {
+│ │ +        if (!cancelled) {
+│ │ +          setLoaded({ language, highlighter: next })
+│ │ +        }
+│ │ +      })
+│ │ +      .catch(() => {})
+│ │ +
+│ │ +    return () => {
+│ │ +      cancelled = true
+│ │ +    }
+│ │ +  }, [language])
+│ │ +
+│ │ +  // The complete lines, highlighted. While the code streams, only the new
+│ │ +  // lines are tokenized, starting from the grammar state of the last one.
+│ │ +  const [done, setDone] = React.useState<{
+│ │ +    highlighter: typeof highlighter
+│ │ +    text: string
+│ │ +    lines: React.ReactNode[]
+│ │ +    state?: Parameters<NonNullable<typeof highlighter>["highlight"]>[1]
+│ │ +  }>({ highlighter: null, text: "", lines: [] })
+│ │ +
+│ │ +  let next = done
+│ │ +
+│ │ +  if (next.highlighter !== highlighter || !code.startsWith(next.text)) {
+│ │ +    next = { highlighter, text: "", lines: [] }
+│ │ +  }
+│ │ +
+│ │ +  const end = code.lastIndexOf("\n") + 1
+│ │ +
+│ │ +  if (highlighter && end > next.text.length) {
+│ │ +    const result = highlighter.highlight(
+│ │ +      code.slice(next.text.length, end - 1),
+│ │ +      next.state
+│ │ +    )
+│ │ +
+│ │ +    next = {
+│ │ +      highlighter,
+│ │ +      text: code.slice(0, end),
+│ │ +      lines: [...next.lines, ...result.lines],
+│ │ +      state: result.state,
+│ │ +    }
+│ │ +  }
+│ │ +
+│ │ +  if (next !== done) {
+│ │ +    setDone(next)
+│ │ +  }
+│ │ +
+│ │ +  // The last line is still being written, so it is tokenized on every render.
+│ │ +  const tail = code.slice(end)
+│ │ +
+│ │ +  return React.useMemo(() => {
+│ │ +    if (!highlighter) {
+│ │ +      return code.split("\n")
+│ │ +    }
+│ │ +
+│ │ +    return [...next.lines, highlighter.highlight(tail, next.state).lines[0]]
+│ │ +  }, [code, highlighter, next, tail])
+│ │ +}
+│ │ +
+│ └──────────────────────────────────────────────
+│
+├ src/lib/highlighter.tsx (create)
+│ ┌──────────────────────────────────────────────
+│ │ +import * as React from "react"
+│ │ +import {
+│ │ +  createHighlighterCore,
+│ │ +  type GrammarState,
+│ │ +  type HighlighterCore,
+│ │ +} from "shiki/core"
+│ │ +import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
+│ │ +
+│ │ +// Add the languages you need. Each one loads the first time it is used.
+│ │ +const languages = {
+│ │ +  bash: () => import("shiki/langs/shellscript.mjs"),
+│ │ +  css: () => import("shiki/langs/css.mjs"),
+│ │ +  diff: () => import("shiki/langs/diff.mjs"),
+│ │ +  html: () => import("shiki/langs/html.mjs"),
+│ │ +  javascript: () => import("shiki/langs/javascript.mjs"),
+│ │ +  json: () => import("shiki/langs/json.mjs"),
+│ │ +  jsx: () => import("shiki/langs/jsx.mjs"),
+│ │ +  markdown: () => import("shiki/langs/markdown.mjs"),
+│ │ +  python: () => import("shiki/langs/python.mjs"),
+│ │ +  sql: () => import("shiki/langs/sql.mjs"),
+│ │ +  tsx: () => import("shiki/langs/tsx.mjs"),
+│ │ +  typescript: () => import("shiki/langs/typescript.mjs"),
+│ │ +  yaml: () => import("shiki/langs/yaml.mjs"),
+│ │ +}
+│ │ +
+│ │ +const aliases: Record<string, keyof typeof languages> = {
+│ │ +  js: "javascript",
+│ │ +  md: "markdown",
+│ │ +  py: "python",
+│ │ +  sh: "bash",
+│ │ +  shell: "bash",
+│ │ +  shellscript: "bash",
+│ │ +  ts: "typescript",
+│ │ +  yml: "yaml",
+│ │ +  zsh: "bash",
+│ │ +}
+│ │ +
+│ │ +let highlighter: Promise<HighlighterCore> | undefined
+│ │ +
+│ │ +function getHighlighter() {
+│ │ +  highlighter ??= createHighlighterCore({
+│ │ +    themes: [
+│ │ +      import("shiki/themes/github-light.mjs"),
+│ │ +      import("shiki/themes/github-dark.mjs"),
+│ │ +    ],
+│ │ +    langs: [],
+│ │ +    engine: createJavaScriptRegexEngine({ forgiving: true }),
+│ │ +  })
+│ │ +
+│ │ +  return highlighter
+│ │ +}
+│ │ +
+│ │ +function getLanguage(language: string) {
+│ │ +  const name = language.toLowerCase()
+│ │ +
+│ │ +  if (name === "ansi") {
+│ │ +    return name
+│ │ +  }
+│ │ +
+│ │ +  if (name in languages) {
+│ │ +    return name as keyof typeof languages
+│ │ +  }
+│ │ +
+│ │ +  return aliases[name] ?? null
+│ │ +}
+│ │ +
+│ │ +// Loads a language and returns a highlighter for it, or null for a language
+│ │ +// that is not listed.
+│ │ +export async function loadHighlighter(language: string) {
+│ │ +  const lang = getLanguage(language)
+│ │ +
+│ │ +  if (!lang) {
+│ │ +    return null
+│ │ +  }
+│ │ +
+│ │ +  const shiki = await getHighlighter()
+│ │ +
+│ │ +  if (lang !== "ansi" && !shiki.getLoadedLanguages().includes(lang)) {
+│ │ +    await shiki.loadLanguage(languages[lang])
+│ │ +  }
+│ │ +
+│ │ +  return {
+│ │ +    // Returns one React node per line, and the grammar state after the last
+│ │ +    // line. Pass that state back to continue where the code left off.
+│ │ +    highlight(code: string, state?: GrammarState) {
+│ │ +      const tokenize = (text: string) =>
+│ │ +        shiki.codeToTokens(text, {
+│ │ +          lang,
+│ │ +          themes: { light: "github-light", dark: "github-dark" },
+│ │ +          defaultColor: false,
+│ │ +          grammarState: state,
+│ │ +        }).tokens
+│ │ +
+│ │ +      // ANSI has no grammar state, so each line is tokenized on its own and
+│ │ +      // gets the same colors whether it arrives in one piece or streams.
+│ │ +      const tokens =
+│ │ +        lang === "ansi"
+│ │ +          ? code.split("\n").flatMap((line) => tokenize(line))
+│ │ +          : tokenize(code)
+│ │ +
+│ │ +      return {
+│ │ +        lines: tokens.map((line) =>
+│ │ +          line.map((token, index) => (
+│ │ +            <span
+│ │ +              key={index}
+│ │ +              style={token.htmlStyle as React.CSSProperties}
+│ │ +              className="text-(--shiki-light) dark:text-(--shiki-dark)"
+│ │ +            >
+│ │ +              {token.content}
+│ │ +            </span>
+│ │ +          ))
+│ │ +        ),
+│ │ +        state: shiki.getLastGrammarState(tokens),
+│ │ +      }
+│ │ +    },
+│ │ +  }
+│ │ +}
+│ │ +
+│ │ +// Returns one React node per line, or null for a language that is not listed.
+│ │ +export async function highlightCode(code: string, language: string) {
+│ │ +  const highlighter = await loadHighlighter(language)
+│ │ +
+│ │ +  return highlighter ? highlighter.highlight(code).lines : null
+│ │ +}
+│ │ +
+│ └──────────────────────────────────────────────
+│
+├ src/components/ui/code-block.tsx (create)
+│ ┌──────────────────────────────────────────────
+│ │ +"use client"
+│ │ +
+│ │ +import * as React from "react"
+│ │ +import { cva, type VariantProps } from "class-variance-authority"
+│ │ +import { cn } from "cn"
+│ │ +
+│ │ +import { Button } from "@/components/ui/button"
+│ │ +import { CheckIcon, CopyIcon } from "lucide-react"
+│ │ +
+│ │ +const codeBlockVariants = cva(
+│ │ +  "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs",
+│ │ +  {
+│ │ +    variants: {
+│ │ +      variant: {
+│ │ +        default:
+│ │ +          "border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring dark:bg-input/30",
+│ │ +        destructive:
+│ │ +          "border border-destructive/30 text-destructive dark:border-destructive/40",
+│ │ +      },
+│ │ +    },
+│ │ +    defaultVariants: {
+│ │ +      variant: "default",
+│ │ +    },
+│ │ +  }
+│ │ +)
+│ │ +
+│ │ +function CodeBlock({
+│ │ +  className,
+│ │ +  variant = "default",
+│ │ +  size = "default",
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"div"> &
+│ │ +  VariantProps<typeof codeBlockVariants> & { size?: "default" | "sm" }) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="code-block"
+│ │ +      data-variant={variant}
+│ │ +      data-size={size}
+│ │ +      className={cn(codeBlockVariants({ variant }), className)}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="code-block-header"
+│ │ +      className={cn(
+│ │ +        "flex min-w-0 shrink-0 items-center gap-2 px-3 pt-3 text-muted-foreground group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:pt-2.5 group-data-[variant=destructive]/code-block:text-destructive *:has-[>[data-slot=code-block-title]]:min-w-0",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockTitle({ className, ...props }: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="code-block-title"
+│ │ +      className={cn(
+│ │ +        "min-w-0 truncate font-sans text-sm font-medium text-foreground group-data-[size=sm]/code-block:text-xs group-data-[variant=destructive]/code-block:text-destructive [&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:align-middle [&_svg:not([class*='size-'])]:size-3.5 *:[svg]:me-1.5",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockActions({
+│ │ +  className,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="code-block-actions"
+│ │ +      className={cn(
+│ │ +        "-my-1 ms-auto -me-1.5 flex shrink-0 items-center gap-1 [[data-slot=code-block]>&]:absolute [[data-slot=code-block]>&]:end-2 [[data-slot=code-block]>&]:top-2 [[data-slot=code-block]>&]:z-10 [[data-slot=code-block]>&]:m-0 [[data-slot=code-block]>&]:opacity-0 [[data-slot=code-block]>&]:transition-opacity [[data-slot=code-block]>&]:group-focus-within/code-block:opacity-100 [[data-slot=code-block]>&]:group-hover/code-block:opacity-100 group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:end-1.5 group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:top-1.5 [[data-slot=code-block]>&]:pointer-coarse:opacity-100 [[data-slot=code-block]>&]:*:[button]:bg-background [[data-slot=code-block]>&]:*:[button]:ring-1 [[data-slot=code-block]>&]:*:[button]:ring-foreground/10",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockCopyButton({
+│ │ +  value,
+│ │ +  variant = "ghost",
+│ │ +  size = "icon-xs",
+│ │ +  className,
+│ │ +  onClick,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<typeof Button> & { value: string }) {
+│ │ +  const [copied, setCopied] = React.useState(false)
+│ │ +
+│ │ +  React.useEffect(() => {
+│ │ +    if (!copied) {
+│ │ +      return
+│ │ +    }
+│ │ +
+│ │ +    const timeout = setTimeout(() => setCopied(false), 2000)
+│ │ +    return () => clearTimeout(timeout)
+│ │ +  }, [copied])
+│ │ +
+│ │ +  return (
+│ │ +    <>
+│ │ +      <Button
+│ │ +        data-slot="code-block-copy-button"
+│ │ +        data-copied={copied || undefined}
+│ │ +        variant={variant}
+│ │ +        size={size}
+│ │ +        aria-label={copied ? "Copied" : "Copy"}
+│ │ +        className={cn(className)}
+│ │ +        onClick={(event) => {
+│ │ +          onClick?.(event)
+│ │ +          navigator.clipboard
+│ │ +            .writeText(value)
+│ │ +            .then(() => setCopied(true))
+│ │ +            .catch(() => {})
+│ │ +        }}
+│ │ +        {...props}
+│ │ +      >
+│ │ +        {copied ? (
+│ │ +          <CheckIcon
+│ │ +          />
+│ │ +        ) : (
+│ │ +          <CopyIcon
+│ │ +          />
+│ │ +        )}
+│ │ +      </Button>
+│ │ +      <span aria-live="polite" className="sr-only">
+│ │ +        {copied ? "Copied" : ""}
+│ │ +      </span>
+│ │ +    </>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockContent({
+│ │ +  className,
+│ │ +  children,
+│ │ +  style,
+│ │ +  wrap = false,
+│ │ +  lineNumbers = false,
+│ │ +  startLine = 1,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"pre"> & {
+│ │ +  wrap?: boolean
+│ │ +  lineNumbers?: boolean
+│ │ +  startLine?: number
+│ │ +}) {
+│ │ +  return (
+│ │ +    <pre
+│ │ +      data-slot="code-block-content"
+│ │ +      data-wrap={wrap || undefined}
+│ │ +      data-numbered={lineNumbers || undefined}
+│ │ +      dir="ltr"
+│ │ +      tabIndex={0}
+│ │ +      style={{ counterReset: `line ${startLine - 1}`, ...style }}
+│ │ +      className={cn(
+│ │ +        "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto px-3 py-3 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      <code
+│ │ +        data-slot="code-block-code"
+│ │ +        className="grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
+│ │ +      >
+│ │ +        {lineNumbers && typeof children === "string"
+│ │ +          ? children
+│ │ +              .replace(/\n$/, "")
+│ │ +              .split("\n")
+│ │ +              .map((line, index) => (
+│ │ +                <CodeBlockLine key={index}>{line}</CodeBlockLine>
+│ │ +              ))
+│ │ +          : children}
+│ │ +      </code>
+│ │ +    </pre>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +const codeBlockLineVariants = cva(
+│ │ +  "relative -mx-3 block min-h-lh px-3 group-data-[size=sm]/code-block:-mx-2.5 group-data-[size=sm]/code-block:px-2.5 before:min-w-6 before:text-end before:text-muted-foreground after:absolute after:start-1 after:top-0 after:text-muted-foreground after:select-none in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:gap-x-3 in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']",
+│ │ +  {
+│ │ +    variants: {
+│ │ +      variant: {
+│ │ +        default: "",
+│ │ +        added: "bg-muted after:content-['+']",
+│ │ +        removed: "bg-destructive/10 after:text-destructive after:content-['−']",
+│ │ +        highlighted: "bg-muted",
+│ │ +      },
+│ │ +    },
+│ │ +    defaultVariants: {
+│ │ +      variant: "default",
+│ │ +    },
+│ │ +  }
+│ │ +)
+│ │ +
+│ │ +function CodeBlockLine({
+│ │ +  className,
+│ │ +  variant = "default",
+│ │ +  children,
+│ │ +  ...props
+│ │ +}: React.ComponentProps<"span"> & VariantProps<typeof codeBlockLineVariants>) {
+│ │ +  // An empty line holds a newline so copying a selection keeps blank lines.
+│ │ +  const empty =
+│ │ +    children === undefined ||
+│ │ +    children === null ||
+│ │ +    children === "" ||
+│ │ +    (Array.isArray(children) && children.length === 0)
+│ │ +
+│ │ +  return (
+│ │ +    <span
+│ │ +      data-slot="code-block-line"
+│ │ +      data-variant={variant}
+│ │ +      className={cn(codeBlockLineVariants({ variant }), className)}
+│ │ +      {...props}
+│ │ +    >
+│ │ +      <span data-slot="code-block-line-content" className="min-w-0">
+│ │ +        {empty ? "\n" : children}
+│ │ +      </span>
+│ │ +    </span>
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +function CodeBlockFooter({ className, ...props }: React.ComponentProps<"div">) {
+│ │ +  return (
+│ │ +    <div
+│ │ +      data-slot="code-block-footer"
+│ │ +      className={cn(
+│ │ +        "flex min-w-0 shrink-0 items-center gap-2 px-3 pb-3 text-muted-foreground group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:pb-2.5",
+│ │ +        className
+│ │ +      )}
+│ │ +      {...props}
+│ │ +    />
+│ │ +  )
+│ │ +}
+│ │ +
+│ │ +export {
+│ │ +  CodeBlock,
+│ │ +  CodeBlockHeader,
+│ │ +  CodeBlockTitle,
+│ │ +  CodeBlockActions,
+│ │ +  CodeBlockCopyButton,
+│ │ +  CodeBlockContent,
+│ │ +  CodeBlockLine,
+│ │ +  CodeBlockFooter,
+│ │ +}
+│ │ +
+│ └──────────────────────────────────────────────
+│
+└ Run without --dry-run to apply.

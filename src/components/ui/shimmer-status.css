@@ -1,0 +1,38 @@
+/* ShimmerStatus (shimmer-status.tsx). Tokens only: --thread-shimmer for the word, --agent-ink for the dots. */
+[data-shimmer-status] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  font: var(--type-heading-weight) var(--type-body-size) / var(--type-body-line) var(--raya-font-sans);
+}
+
+[data-shimmer-status-text] {
+  background: var(--thread-shimmer);
+  background-clip: text;
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  color: transparent;
+}
+
+[data-shimmer-status-dots] { display: inline-flex; gap: var(--space-2xs); }
+
+[data-shimmer-status-dots] > i {
+  inline-size: var(--space-inline-xs);
+  block-size: var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--agent-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-shimmer-status-text] { animation: shimmer-status-sweep 1.6s var(--ease-linear, linear) infinite; }
+  [data-shimmer-status-dots] > i { animation: shimmer-status-dot 1.2s var(--ease-in-out, ease-in-out) infinite; }
+  [data-shimmer-status-dots] > i:nth-child(2) { animation-delay: .16s; }
+  [data-shimmer-status-dots] > i:nth-child(3) { animation-delay: .32s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-shimmer-status-text] { background: none; color: var(--agent-ink); }
+}
+
+@keyframes shimmer-status-sweep { to { background-position: -150% 0; } }
+@keyframes shimmer-status-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }

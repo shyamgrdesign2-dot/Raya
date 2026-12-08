@@ -8,7 +8,6 @@ import Icon from '../icons'
 import { Modal, MoreMenu, Select, Segmented } from './ui'
 import { EVERY, TIMES, loopWords, perMonth, untilWords, whenWords } from '../loop'
 import { allSkills, matchSkill, skillsNow } from '../data/skills'
-import '../styles/loop.css'
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 // The request to repeat: the last line the user typed. A line that only answered 'Which company?' joins the request it answered.
@@ -26,17 +25,19 @@ const OFTEN = { hour: 'Hourly', day: 'Daily', weekday: 'Weekdays', week: 'Monday
 // Credits per run: the skill the prompt would run, else 2 (a plain answer).
 const creditsFor = prompt => matchSkill(allSkills(skillsNow()), prompt)?.sk.credits || 2
 
+// Can this chat be repeated on a schedule? Not while a loop is on or paused, and only once it has a prompt to repeat.
+export const canRepeat = chat => !!chat && !(chat.loop && chat.loop.status !== 'done') && !!lastPrompt(chat)
+
 export function LoopButton({ chat }) {
   const [open, setOpen] = useState(false)
-  if (chat.loop && chat.loop.status !== 'done') return null
-  if (!lastPrompt(chat)) return null
+  if (!canRepeat(chat)) return null
   return <>
     <button className="btn sm" onClick={() => setOpen(true)} title="Run this chat again on a schedule"><Icon name="loop" />Repeat</button>
     {open && <LoopSheet chat={chat} onClose={() => setOpen(false)} />}
   </>
 }
 
-function LoopSheet({ chat, onClose }) {
+export function LoopSheet({ chat, onClose }) {
   const { setLoop, notify } = useStore()
   const l = chat.loop && chat.loop.status !== 'done' ? chat.loop : null
   const [prompt, setPrompt] = useState(l?.prompt || lastPrompt(chat))

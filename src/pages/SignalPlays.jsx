@@ -8,7 +8,6 @@ import { WEB_PAGES, USAGE_METRICS, CRM_STAGES } from '../data/signalPlays'
 import { STEP_ICON, STEP_KEYS, STEP_LABEL, TRIGGERS, creditFor, lineFor, ownerName, runPlay, signalsFor, triggerLine, withSignal } from '../signalPlays'
 import { newId } from '../model'
 import { fmtAgo, now } from '../time'
-import '../styles/signal-plays.css'
 import { JOURNEY_IDS } from '../journey'
 
 /* Signal plays (Proposed, 18 Oct 2026). Capability reference: a competitor's signal-triggered Plays, briefed by the main session;

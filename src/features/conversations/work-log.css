@@ -1,0 +1,118 @@
+/* Work log (work-log.jsx): the steps of a run on 1 rail, each step's reasoning and tool calls nested under it.
+   Quiet on purpose: muted text, a hairline rail, the only colour is the step that is working (agent ink) or done (success). */
+
+[data-work-log-block] { display: flex; flex-direction: column; inline-size: 100%; }
+
+/* The live dot in the toggle while the run works. */
+[data-work-log-pulse] {
+  inline-size: var(--space-1-5);
+  block-size: var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  background: var(--agent-ink);
+}
+
+[data-work-log-toggle] [data-shimmer-status] { font: inherit; }
+[data-work-log-toggle][data-run-disclosure="you"] { color: var(--warning-soft-foreground); }
+[data-work-log-toggle][data-run-disclosure="stopped"] { color: var(--muted-foreground); }
+
+[data-work-log] {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-stack-md);
+  padding: var(--space-stack-sm) 0 0;
+  list-style: none;
+}
+
+[data-work-log-step] {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--work-log-marker) minmax(0, 1fr);
+  column-gap: var(--space-inline-sm);
+  padding-block-end: var(--space-stack-md);
+}
+
+/* The rail: from under this marker to the next one. The last step has none. */
+[data-work-log-step]:not(:last-child)::before {
+  position: absolute;
+  inset-block: calc(var(--work-log-marker) + var(--space-2xs)) var(--space-2xs);
+  inset-inline-start: calc(var(--work-log-marker) / 2);
+  inline-size: var(--stroke-hairline);
+  background: var(--border);
+  content: "";
+}
+
+[data-work-log-step]:last-child { padding-block-end: 0; }
+
+[data-work-log-marker] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--work-log-marker);
+  block-size: var(--work-log-marker);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+}
+
+[data-work-log-marker] > i {
+  inline-size: var(--space-2-5);
+  block-size: var(--space-2-5);
+  border: var(--work-log-ring) solid var(--border-strong);
+  border-radius: var(--raya-radius-full);
+}
+
+[data-work-log-step="done"] [data-work-log-marker] { background: var(--success-soft); color: var(--success-soft-foreground); }
+[data-work-log-step="run"] [data-work-log-marker] > i { border-color: var(--agent-ink); background: var(--agent-ink); }
+[data-work-log-step="you"] [data-work-log-marker] > i { border-color: var(--warning-soft-foreground); background: var(--warning-soft); }
+[data-work-log-step="failed"] [data-work-log-marker] { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+[data-work-log-step="stopped"] [data-work-log-marker] { background: var(--tonal-bg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-work-log-pulse],
+  [data-work-log-step="run"] [data-work-log-marker] > i { animation: work-log-pulse 1.4s var(--ease-in-out) infinite; }
+}
+
+@keyframes work-log-pulse { 50% { opacity: 0.35; } }
+
+[data-work-log-main] { display: flex; flex-direction: column; gap: var(--space-stack-xs); min-inline-size: 0; }
+
+[data-work-log-line] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-inline-sm);
+  min-block-size: var(--work-log-marker);
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-body-weight, 400) var(--type-body-size) / var(--work-log-marker) var(--raya-font-sans);
+}
+
+[data-work-log-step="wait"] [data-work-log-line],
+[data-work-log-step="skipped"] [data-work-log-line] { color: var(--muted-foreground); }
+[data-work-log-meta] { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+
+[data-work-log-items] { display: flex; flex-direction: column; gap: var(--space-stack-xs); }
+
+[data-work-log-note] {
+  margin: 0;
+  color: var(--muted-foreground);
+  font: var(--type-body-weight, 400) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+
+/* A tool call: a small tonal row, so calls read as actions next to the reasoning lines. */
+[data-work-log-tool] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-1-5) var(--space-inline-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--tonal-bg);
+  font: var(--type-body-weight, 400) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-work-log-tool-icon] { display: grid; flex: none; place-items: center; color: var(--muted-foreground); line-height: 0; }
+[data-work-log-tool-name] { flex: none; color: var(--heading); font-weight: var(--type-heading-weight); }
+[data-work-log-tool-detail] { overflow: hidden; flex: 1 1 auto; min-inline-size: 0; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+[data-work-log-tool-state] { flex: none; margin-inline-start: auto; color: var(--muted-foreground); }
+[data-work-log-tool="done"] [data-work-log-tool-state] { color: var(--success-soft-foreground); }
+[data-work-log-tool="run"] [data-work-log-tool-state] { color: var(--agent-ink); }

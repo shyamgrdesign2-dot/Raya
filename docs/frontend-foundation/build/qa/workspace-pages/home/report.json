@@ -1,0 +1,350 @@
+[
+  {
+    "key": "light-1440",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 1112,
+        "headingCount": 1,
+        "columns": 2,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          292,
+          292,
+          292
+        ],
+        "startGap": 12,
+        "clear": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(250, 250, 251)"
+      },
+      {
+        "name": "Dock reflows the work grid at unchanged viewport",
+        "width": 736,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          280,
+          280,
+          280
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": {
+          "x": 1040,
+          "mainRight": 1040,
+          "position": "static"
+        },
+        "bg": "rgb(250, 250, 251)"
+      },
+      {
+        "name": "Closing Ask Raya restores both work columns"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Adding a real task, marking it done and Undo all persist"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "light-1097",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 793,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          280,
+          280,
+          280
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(250, 250, 251)"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "light-390",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 358,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          16,
+          16,
+          16
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(250, 250, 251)"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Adding a real task, marking it done and Undo all persist"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-1440",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 1112,
+        "headingCount": 1,
+        "columns": 2,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          292,
+          292,
+          292
+        ],
+        "startGap": 12,
+        "clear": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(10, 10, 10)"
+      },
+      {
+        "name": "Dock reflows the work grid at unchanged viewport",
+        "width": 736,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          280,
+          280,
+          280
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": {
+          "x": 1040,
+          "mainRight": 1040,
+          "position": "static"
+        },
+        "bg": "rgb(10, 10, 10)"
+      },
+      {
+        "name": "Closing Ask Raya restores both work columns"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Adding a real task, marking it done and Undo all persist"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-1097",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 793,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          280,
+          280,
+          280
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(10, 10, 10)"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      {
+        "name": "Aligned start and ordered work grid",
+        "width": 358,
+        "headingCount": 1,
+        "columns": 1,
+        "headings": [
+          "yd-wait",
+          "yd-tasks",
+          "yd-pipeline"
+        ],
+        "x": [
+          16,
+          16,
+          16
+        ],
+        "startGap": 12,
+        "clear": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "overflow": 0,
+        "panel": null,
+        "bg": "rgb(10, 10, 10)"
+      },
+      {
+        "name": "Composer offers and dismisses slash commands"
+      },
+      {
+        "name": "Needs you opens live Inbox"
+      },
+      {
+        "name": "Today opens Meetings and Tasks"
+      },
+      {
+        "name": "Adding a real task, marking it done and Undo all persist"
+      },
+      {
+        "name": "Home composer sends a live question to chat"
+      }
+    ],
+    "console": [],
+    "exceptions": []
+  }
+]

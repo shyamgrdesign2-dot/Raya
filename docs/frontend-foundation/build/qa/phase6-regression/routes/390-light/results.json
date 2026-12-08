@@ -1,0 +1,6029 @@
+[
+  {
+    "id": "home",
+    "route": "/home",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Good morning, Ben"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/home",
+      "title": "Home · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "inbox",
+    "route": "/inbox",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Inbox"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/inbox",
+      "title": "Inbox · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "inbox-decided",
+    "route": "/inbox/decided",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Inbox"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/inbox/decided",
+      "title": "Decided · Inbox · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "deals-table",
+    "route": "/pipeline?layout=table",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/pipeline?layout=table",
+      "title": "Deals · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "deals-board",
+    "route": "/pipeline?layout=board",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/pipeline?layout=board",
+      "title": "Deals · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "deal-detail",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp, Platform expansion"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/deals/006RAYA00000001YDA",
+      "title": "Acme Corp, Platform expansion: deal record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "companies",
+    "route": "/accounts?layout=table",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Companies"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "company-detail",
+    "route": "/crm/companies/001RAYA00000001YDA",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/companies/001RAYA00000001YDA",
+      "title": "Acme Corp: company record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "people",
+    "route": "/accounts?tab=people&layout=table",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "People"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?tab=people&layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "leads",
+    "route": "/accounts?tab=leads&layout=table",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Leads"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?tab=leads&layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "renewals",
+    "route": "/accounts?tab=renewal&layout=table",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Renewals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?tab=renewal&layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "renewal-detail",
+    "route": "/crm/renewal/rnw_01",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Brightline Health 2027"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/renewal/rnw_01",
+      "title": "Brightline Health 2027: renewal record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "events",
+    "route": "/events",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Events"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events",
+      "title": "Events · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "event-detail",
+    "route": "/events/ev-chicago",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "RevOps Summit Chicago"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events/ev-chicago",
+      "title": "RevOps Summit Chicago · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "event-attendance",
+    "route": "/events?tab=attendance",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Events"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events?tab=attendance&layout=table",
+      "title": "Events · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "tasks",
+    "route": "/tasks?view=overdue",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Tasks"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/tasks?view=overdue",
+      "title": "Tasks · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "meetings",
+    "route": "/meetings",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Meetings"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/meetings",
+      "title": "Meetings · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "meeting-detail",
+    "route": "/meetings/m1",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/meetings/m1",
+      "title": "Northstar pilot check-in · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "agents",
+    "route": "/agents",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents",
+      "title": "Agents · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "agent-jobs",
+    "route": "/agents/jobs",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/jobs",
+      "title": "Agents: Jobs · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "agent-activity",
+    "route": "/agents/activity",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/activity",
+      "title": "Agents: Activity · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "agent-library",
+    "route": "/agents/marketplace",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/marketplace",
+      "title": "Agents: Library · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "job-settings",
+    "route": "/agents/a/agt_0000000000RAYASEED00000007/settings",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Weekly Forecast"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/a/agt_0000000000RAYASEED00000007/settings",
+      "title": "Weekly Forecast settings · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "automations",
+    "route": "/automations",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Automations"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations",
+      "title": "Automations · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "automation-templates",
+    "route": "/automations/templates",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Automations"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations/templates",
+      "title": "Templates · Automations · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "automation-signals",
+    "route": "/automations/signals",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Automations"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations/signals",
+      "title": "Signals · Automations · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "automation-new",
+    "route": "/automations/new",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Automations"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations/new",
+      "title": "New automation · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "automation-editor",
+    "route": "/automations/a1",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations/a1",
+      "title": "Follow-up draft after external meetings · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "threads",
+    "route": "/threads",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Threads"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/threads",
+      "title": "Threads · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "thread-loops",
+    "route": "/threads/loops",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Threads"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/threads/loops",
+      "title": "Loops · Threads · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "thread-archived",
+    "route": "/threads/archived",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Threads"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/threads/archived",
+      "title": "Archived · Threads · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "chat",
+    "route": "/chat",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Ask Raya"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/chat",
+      "title": "New chat · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "chat-detail",
+    "route": "/chat/cutover-qa-conversation",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review the Acme renewal"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/chat/cutover-qa-conversation",
+      "title": "Review the Acme renewal · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "agent-conversation",
+    "route": "/team/arjun",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Forecast Analyst"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team/arjun",
+      "title": "Forecast Analyst · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "connectors",
+    "route": "/connectors",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Connectors"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/connectors",
+      "title": "Connectors · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "knowledge",
+    "route": "/knowledge",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/knowledge",
+      "title": "Knowledge base · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "artifacts",
+    "route": "/artifacts",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Artifacts"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/artifacts",
+      "title": "Artifacts · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "settings",
+    "route": "/settings",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Settings"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings",
+      "title": "Settings · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "settings-profile",
+    "route": "/settings/profile",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Profile"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/profile",
+      "title": "Settings: Profile · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "settings-notifications",
+    "route": "/settings/notifications",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Notifications"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/notifications",
+      "title": "Settings: Notifications · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "settings-data-model",
+    "route": "/settings/data-model",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Data model"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/data-model",
+      "title": "Settings: Data model · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "settings-credits",
+    "route": "/settings/billing",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Credits and usage"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/billing",
+      "title": "Settings: Credits and usage · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "setup",
+    "route": "/get-started",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Set up Raya"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/get-started",
+      "title": "Raya set up · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "build",
+    "route": "/build",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Build your CRM"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/build",
+      "title": "Build your CRM · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "import",
+    "route": "/import?object=deal",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Import deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/import?object=deal",
+      "title": "Import · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "journey",
+    "route": "/journeys/jny_0000000000RAYASEED00000001",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "journey-run",
+    "route": "/journeys/r/jrn_0000000000RAYASEED00000001",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/r/jrn_0000000000RAYASEED00000001",
+      "title": "Acme Corp journey · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/brief",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Morning brief"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/brief",
+      "title": "Morning brief · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/review",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/review",
+      "title": "Review · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/review?tab=saved",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/review?tab=saved",
+      "title": "Review: Saved · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/review?tab=approved",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/review?tab=approved",
+      "title": "Review: Approved · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/review?tab=skipped",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/review?tab=skipped",
+      "title": "Review: Skipped · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/review?tab=team",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/review?tab=team",
+      "title": "Review: Team · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/explore",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/explore",
+      "title": "Agents: Library: agents · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/runs",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/activity",
+      "title": "Agents: Activity · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/new/outbound",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New outbound job for Outbound Prospector"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/new/outbound",
+      "title": "New outbound job · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/new/outbound?kind=inbound",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New inbound job for Inbound Responder"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/new/outbound?kind=inbound",
+      "title": "New inbound job · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/explore?a=renewals",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/explore?a=renewals",
+      "title": "Agents: Library: agents · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/explore?a=outbound",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/explore?a=outbound",
+      "title": "Agents: Library: agents · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/agents/explore?a=crm-hygiene",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/explore?a=crm-hygiene",
+      "title": "Agents: Library: agents · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/team/new",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New message"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team/new",
+      "title": "New message · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/team/isha",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Renewals Manager"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team/isha",
+      "title": "Renewals Manager · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/team/sachin",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Outbound Prospector"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team/sachin",
+      "title": "Outbound Prospector · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/team/vad",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Chief of Staff"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team/vad",
+      "title": "Chief of Staff · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/chats",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Threads"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/threads",
+      "title": "Threads · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/team-thread/new",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New team thread"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/team-thread/new",
+      "title": "New team thread · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/accounts",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Companies"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/accounts/001RAYA00000001YDA",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/companies/001RAYA00000001YDA",
+      "title": "Acme Corp: company record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/contacts",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "People"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?tab=people&layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/jobs",
+      "title": "Agents: Jobs · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000001",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001?tab=rhythm",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/opportunities",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/pipeline?layout=table",
+      "title": "Deals · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/opportunities?o=006RAYA00000001YDA",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp, Platform expansion"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/deals/006RAYA00000001YDA",
+      "title": "Acme Corp, Platform expansion: deal record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/opportunities/006RAYA00000001YDA",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp, Platform expansion"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/deals/006RAYA00000001YDA",
+      "title": "Acme Corp, Platform expansion: deal record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/new",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/jobs",
+      "title": "Agents: Jobs · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000001?tab=tuning",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001?tab=writing",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000001?tab=people",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001?tab=people",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000001?tab=settings",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001?tab=settings",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/memory",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Memory"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/memory",
+      "title": "Settings: Memory · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/knowledge?tab=made",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Made by Raya"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/knowledge?tab=made",
+      "title": "Knowledge base: Made by Raya · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000001?tab=trigger",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New logo"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_0000000000RAYASEED00000001?tab=settings",
+      "title": "New logo · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/signin",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Profile"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/profile?tab=security",
+      "title": "Settings: Profile · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/team",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Members"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/team",
+      "title": "Settings: Invite your team · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/connectors",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Connectors"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/connectors",
+      "title": "Connectors · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/sending",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Sending"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/sending",
+      "title": "Settings: Sending · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/writing",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Writing style"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/writing",
+      "title": "Settings: Writing style · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/org",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Salesforce org"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/org",
+      "title": "Settings: Org connection · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/access",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Access"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/access",
+      "title": "Settings: Access · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/mapping",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Field mapping"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/mapping",
+      "title": "Settings: Field mapping · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/rules",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Write rules"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/rules",
+      "title": "Settings: Write rules · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/pause",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Pause writes"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/pause",
+      "title": "Settings: Kill switch · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/audit",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Audit log"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/audit",
+      "title": "Settings: Audit log · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/plans",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Plan"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/plans",
+      "title": "Settings: Plan · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/usage",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Credits and usage"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/billing?",
+      "title": "Settings: Credits and usage · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/privacy",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Data and privacy"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/privacy",
+      "title": "Settings: Data and privacy · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/support",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Support"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/support",
+      "title": "Settings: Support · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/trace",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Access trace"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/trace",
+      "title": "Settings: Access trace · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/sync",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "CRM sync"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/sync",
+      "title": "Settings: CRM sync · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/sequences/seq_0000000000RAYASEED00000002",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New CRO welcome"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/journeys/jny_01M99Y3P9D0DR6DDS32KBW1588?tab=rhythm",
+      "title": "New CRO welcome · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/customers",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Companies"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/customers",
+      "title": "Customers · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/setup",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Build your CRM"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/setup",
+      "title": "Set up your CRM · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/today",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Good morning, Ben"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/home",
+      "title": "Home · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/today?tab=tasks",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Tasks"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/tasks",
+      "title": "Tasks · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/for-review",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Good morning, Ben"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/home?inbox=needs",
+      "title": "Home · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/activity",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Inbox"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/inbox/decided",
+      "title": "Decided · Inbox · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/activity?f=approved",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Inbox"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/inbox/decided?f=approved",
+      "title": "Decided · Inbox · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/crm/companies",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Companies"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/crm/people",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "People"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/accounts?tab=people&layout=table",
+      "title": "Companies · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/crm/deals",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/pipeline?layout=table",
+      "title": "Deals · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/crm/deals/006RAYA00000001YDA?tab=emails",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme Corp, Platform expansion"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/crm/deals/006RAYA00000001YDA?tab=emails",
+      "title": "Acme Corp, Platform expansion: deal record · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/meetings/m3",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/meetings/m3",
+      "title": "Acme security review prep · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/skills",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Agents"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/agents/skills",
+      "title": "Agents: Library: skills · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/skills/deal-review",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Deal review"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/skills/deal-review",
+      "title": "Deal review · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/skills/new",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "New skill"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/skills/new",
+      "title": "New skill · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/import",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Import deals"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/import",
+      "title": "Import · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/events/ev-chicago?tab=invites",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "RevOps Summit Chicago"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events/ev-chicago?tab=invites",
+      "title": "RevOps Summit Chicago · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/events/ev-chicago?tab=draft",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "RevOps Summit Chicago"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events/ev-chicago?tab=draft",
+      "title": "RevOps Summit Chicago · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/events/ev-austin",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "SaaS Sales Week Austin"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/events/ev-austin",
+      "title": "SaaS Sales Week Austin · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/signals",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Automations"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/automations/signals",
+      "title": "Signals · Automations · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/data-model?object=deal",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Data model"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/data-model?object=deal",
+      "title": "Settings: Data model · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/capture",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Mail and calendar"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/capture",
+      "title": "Settings: Mail and calendar · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/developers",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Developer tools"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/developers",
+      "title": "Settings · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  },
+  {
+    "id": "",
+    "route": "/settings/trash",
+    "width": 390,
+    "theme": "light",
+    "issues": [],
+    "layout": {
+      "headings": [
+        "Trash and duplicates"
+      ],
+      "inlineOverflow": [],
+      "active": 0,
+      "pageOverflow": 0,
+      "persistenceWarning": false
+    },
+    "a11y": [],
+    "reached": {
+      "route": "/settings/trash",
+      "title": "Settings: Trash and duplicates · Raya",
+      "flags": [
+        "shell",
+        "home",
+        "inbox",
+        "agents",
+        "deals",
+        "companies",
+        "people",
+        "leads",
+        "events",
+        "tasks",
+        "meetings",
+        "records",
+        "activity",
+        "automations",
+        "threads",
+        "knowledge",
+        "artifacts",
+        "connectors",
+        "settings",
+        "chat",
+        "onboarding",
+        "auth",
+        "import",
+        "journeys",
+        "job-settings",
+        "custom-records"
+      ]
+    }
+  }
+]

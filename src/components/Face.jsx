@@ -1,4 +1,6 @@
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { flags } from '@/app/flags'
+import { WorkspaceCharacter, workspaceCharacterState } from '@/features/agent-characters/workspace-character'
 import { STATE_WORDS, faceLabel } from '../teammates'
 import { Logo } from './ui'
 
@@ -139,10 +141,30 @@ const GRAVATAR = {
 }
 const gravatarUrl = (id, size) => GRAVATAR[id] && `https://gravatar.com/avatar/${GRAVATAR[id]}?d=${GRAVATAR_STYLE}&s=${Math.min(512, size * 2)}`
 
-export default function Face({ teammate: t, size = 32, state = 'resting', dot = true, words, title = true, className = '' }) {
+export default function Face(props) {
+  if (!props.teammate) return null
+  return flags.shell && flags.pages.agents ? <CharacterFace {...props} /> : <LegacyFace {...props} />
+}
+
+function CharacterFace({ teammate, size = 32, state = 'resting', dot = true, words, title = true, className = '' }) {
+  const stateKey = state === 'active' ? 'resting' : state
+  const label = faceLabel(teammate, words ?? (dot ? STATE_WORDS[stateKey] : null))
+  const dimension = FACE_SIZES.includes(size) ? size : 32
+  return (
+    <span className={`face face-size-${dimension}${className ? ' ' + className : ''}`} role="img" aria-label={label}
+      title={title ? label : undefined}>
+      <WorkspaceCharacter id={teammate.id} state={workspaceCharacterState(stateKey)} size={dimension} />
+      {dot && <i className={'face-dot ' + dotOf(stateKey)} aria-hidden="true" />}
+    </span>
+  )
+}
+
+function LegacyFace({ teammate: t, size = 32, state = 'resting', dot = true, words, title = true, className = '' }) {
   const raw = useId(), cid = 'fc' + raw.replace(/[^a-zA-Z0-9]/g, '')
   const s = state === 'active' ? 'resting' : state
-  const src = t && FACE_MODE === 'gravatar' ? gravatarUrl(t.id, size) : null
+  const candidate = t && FACE_MODE === 'gravatar' ? gravatarUrl(t.id, size) : null
+  const [failedSource, setFailedSource] = useState(null)
+  const src = candidate === failedSource ? null : candidate
   const markup = useMemo(() => t && !src ? faceMarkup(t, s, cid) : '', [t?.id, s, cid, src])
   if (!t) return null
   const label = faceLabel(t, words ?? (dot ? STATE_WORDS[s] : null))
@@ -150,7 +172,7 @@ export default function Face({ teammate: t, size = 32, state = 'resting', dot = 
     <span className={'face face-size-' + (FACE_SIZES.includes(size) ? size : 32) + (s === 'paused' ? ' is-paused' : '') + (className ? ' ' + className : '')} role="img" aria-label={label} title={title ? label : undefined}
 >
       <span className={'face-tile teammate-tint-' + t.id}>
-        {src ? <img src={src} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" />
+        {src ? <img src={src} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedSource(src)} />
           : <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: markup }} />}
       </span>
       {dot && <i className={'face-dot ' + dotOf(s)} aria-hidden="true" />}

@@ -1,0 +1,11 @@
+PASS Search, status filter and trigger filter
+PASS Pause all, status persistence, and resume all
+PASS Legacy Signals templates alias, category state and native back focus
+PASS New automation dialog preserves filter, guards unsaved copy and returns focus
+PASS Prompt deep link drafts steps immediately, opens a real draft and renames inline
+PASS Split creation menu restores focus and uses an existing template as a draft
+PASS Signals route alias, filter, approval draft and Ask Raya
+PASS A completed real run appears in recorded runs and credit totals
+PASS Flags off retain legacy list and standalone signals
+PASS Zero browser errors in automation workflows
+10/10 checks passed

@@ -1,0 +1,15 @@
+PASS Walked 26 states at 2 widths
+PASS Spacing: every padding, margin and gap is on the 4px grid
+PASS Type: every text is on the scale
+PASS Icons: 16, 20 or 24px
+PASS Controls: 32px tall or more, 12px radius
+PASS Contrast: every text 3:1 or more
+PASS Lines: at most 3 divider lines
+PASS No inline styles
+PASS Rhythm: the thread is spaced by its gap and nothing else
+PASS Alignment: 1 left edge for Raya, 1 right edge for you, the box and nudges inside the column
+PASS Fit: nothing wider than the screen
+PASS Targets: every control is 32px or more, and every text link has a 38px tap area
+PASS Focus: Tab shows a ring on every stop
+PASS The suite can fail: 6 rules each catch a fault put in on purpose
+build-system: 14/14 passed, console errors 0

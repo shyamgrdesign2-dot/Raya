@@ -1,0 +1,5 @@
+PASS conflict line shows on the suggestion
+PASS Keep mine and Approve over my edit offered
+PASS Keep mine skips the suggestion, your value stays
+PASS Approve over my edit applies the suggestion
+flows-tether: 4/4 passed, console errors 0

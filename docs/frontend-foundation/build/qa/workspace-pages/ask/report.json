@@ -1,0 +1,128 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "geometry": {
+      "width": 400,
+      "right": 1440,
+      "left": 1040,
+      "position": "static",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(118deg in oklch, rgb(185, 65, 127) 0%, rgb(127, 60, 186) 46%, rgb(67, 127, 215) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 1440,
+      "toolsContained": true
+    },
+    "thread": "What needs my attention today?",
+    "pass": true
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "geometry": {
+      "width": 400,
+      "right": 1440,
+      "left": 1040,
+      "position": "static",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(23, 23, 23), rgb(23, 23, 23)), linear-gradient(118deg in oklch, rgb(245, 136, 187) 0%, rgb(187, 159, 219) 46%, rgb(142, 176, 226) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 1440,
+      "toolsContained": true
+    },
+    "thread": "Which deals are at risk?",
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "geometry": {
+      "width": 400,
+      "right": 1097,
+      "left": 697,
+      "position": "fixed",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(118deg in oklch, rgb(185, 65, 127) 0%, rgb(127, 60, 186) 46%, rgb(67, 127, 215) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 1097,
+      "toolsContained": true
+    },
+    "thread": "Which deals are at risk?",
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "geometry": {
+      "width": 400,
+      "right": 1097,
+      "left": 697,
+      "position": "fixed",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(23, 23, 23), rgb(23, 23, 23)), linear-gradient(118deg in oklch, rgb(245, 136, 187) 0%, rgb(187, 159, 219) 46%, rgb(142, 176, 226) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 1097,
+      "toolsContained": true
+    },
+    "thread": "Prep me for my next",
+    "pass": true
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "geometry": {
+      "width": 390,
+      "right": 390,
+      "left": 0,
+      "position": "fixed",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(118deg in oklch, rgb(185, 65, 127) 0%, rgb(127, 60, 186) 46%, rgb(67, 127, 215) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 390,
+      "toolsContained": true
+    },
+    "thread": "Prep me for my next",
+    "pass": true
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "geometry": {
+      "width": 390,
+      "right": 390,
+      "left": 0,
+      "position": "fixed",
+      "height": 802,
+      "footerBottom": 838,
+      "mark": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+      "headerFill": "none",
+      "composerFill": "linear-gradient(rgb(23, 23, 23), rgb(23, 23, 23)), linear-gradient(118deg in oklch, rgb(245, 136, 187) 0%, rgb(187, 159, 219) 46%, rgb(142, 176, 226) 100%)",
+      "starters": 3,
+      "contained": true,
+      "docsWidth": 390,
+      "toolsContained": true
+    },
+    "thread": "What needs my attention today?",
+    "pass": true
+  }
+]

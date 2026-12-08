@@ -7,7 +7,7 @@
    Loaded lazily, so React Flow downloads only when the canvas opens. Hidden under 640px. Docs: docs/automations-ux-2026-11-10.md. */
 import { useMemo } from 'react'
 import { ReactFlow, Background, Controls, Handle, Position, MarkerType } from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import '../app/styles/flow.css'
 import Icon from '../icons'
 import { Logo } from './ui'
 import { actionOf } from '../data/journeyApps'

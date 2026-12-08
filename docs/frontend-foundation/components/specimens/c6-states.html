@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-motion="full" data-spec="c6">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raya states specimen</title>
+<style>
+/* ============================================================
+   C6 loading, progress, empty and error. Specimen.
+   Colour values: Jamun palette (docs/frontend-foundation/color/PALETTE.md).
+   Every colour lives in ONE block per mode below. Swap values here only.
+   ============================================================ */
+:root, :root[data-theme="light"] {
+  --canvas: #FAF4F1;            /* surface-sunken */
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --foreground: #3B312C;
+  --muted: #FAF4F1;
+  --muted-foreground: #685B54;
+  --secondary: #F2EBE6;
+  --secondary-foreground: #524640;
+  --accent: #F2EBE6;
+  --border: #E3DAD5;
+  --border-strong: #D1C7C1;
+  --control-line: #82746C;
+  --foreground-subtle: #82746C;
+  --skeleton: #F2EBE6;
+  --skeleton-strong: #E3DAD5;
+  --tile: #F2EBE6;
+  --primary: #097028;
+  --primary-hover: #075B22;
+  --primary-foreground: #FFFFFF;
+  --ring: #097028;
+  --brand-soft: #E7FCED; --brand-soft-hover: #D6F8E0; --brand-soft-press: #C3F3D1; --brand-fg: #097028;
+  --success-solid: #097028; --success-soft: #E7FCED; --success-soft-foreground: #097028; --success-line: #A3F1B0;
+  --warning-solid: #BB732B; --warning-soft: #FCF6E3; --warning-soft-foreground: #8F5436; --warning-line: #E3D99B;
+  --info-solid: #467AB6; --info-soft: #EEF7FF; --info-soft-foreground: #39628A; --info-line: #BFE1FF;
+  --destructive: #A13439; --destructive-solid: #A13439; --destructive-soft: #FFF3EF; --destructive-soft-foreground: #A13439; --destructive-line: #ECCBB6;
+  --state-paused: #82746C;
+  --ai-fg: #903778; --ai-solid: #903778; --ai-bg-subtle: #FFF1F8; --ai-bg-subtle-hover: #FFE4F1; --ai-border: #E7CAD1; --ai-ring: #903778;
+  --ai-g1: #903778; --ai-g2: #C55771;
+  --ai-gradient: linear-gradient(135deg, #903778 0%, #C55771 100%);
+  --surface-inverse: #3B312C; --surface-inverse-foreground: #FAF4F1;
+  --shadow-xs: 0 1px 2px 0 rgb(40 32 27 / .05);
+  --shadow-sm: 0 1px 3px 0 rgb(40 32 27 / .07), 0 1px 2px -1px rgb(40 32 27 / .05);
+  --shadow-md: 0 6px 16px -4px rgb(40 32 27 / .08), 0 2px 4px -2px rgb(40 32 27 / .05);
+  --hover-veil: rgb(59 49 44 / .05); --press-veil: rgb(59 49 44 / .09); --hatch: rgb(255 255 255 / .32);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --canvas: #160F0B;
+  --background: #1B1410;
+  --card: #211A16;
+  --popover: #27201C;
+  --foreground: #F0EAE6;
+  --muted: #211A16;
+  --muted-foreground: #C1B9B4;
+  --secondary: #2E2722;
+  --secondary-foreground: #DBD4D0;
+  --accent: #2E2722;
+  --border: #38302C;
+  --border-strong: #473F3A;
+  --control-line: #A99D96;
+  --foreground-subtle: #A99D96;
+  --skeleton: #2E2722;
+  --skeleton-strong: #38302C;
+  --tile: #2E2722;
+  --primary: #0D762F;
+  --primary-hover: #458450;
+  --primary-foreground: #F0EAE6;
+  --ring: #7BCA93;
+  --brand-soft: #142C1A; --brand-soft-hover: #183620; --brand-soft-press: #1D4027; --brand-fg: #95E3A8;
+  --success-solid: #7BCA93; --success-soft: #142C1A; --success-soft-foreground: #95E3A8; --success-line: #2C4F31;
+  --warning-solid: #CA9E19; --warning-soft: #31230E; --warning-soft-foreground: #F1CB8C; --warning-line: #564A2B;
+  --info-solid: #81B0DA; --info-soft: #132839; --info-soft-foreground: #A6CEE3; --info-line: #2C4B65;
+  --destructive: #A33C3A; --destructive-solid: #DC8A62; --destructive-soft: #3B1C15; --destructive-soft-foreground: #E7B9B2; --destructive-line: #673A35;
+  --state-paused: #A99D96;
+  --ai-fg: #D7B6C9; --ai-solid: #EF88D0; --ai-bg-subtle: #341D2B; --ai-bg-subtle-hover: #402435; --ai-border: #633653; --ai-ring: #EF88D0;
+  --ai-g1: #EF88D0; --ai-g2: #E5819C;
+  --ai-gradient: linear-gradient(135deg, #EF88D0 0%, #E5819C 100%);
+  --surface-inverse: #F0EAE6; --surface-inverse-foreground: #1B1410;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .3);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / .32), 0 0 0 1px rgb(255 255 255 / .02);
+  --shadow-md: 0 8px 20px -6px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .04);
+  --hover-veil: rgb(240 234 230 / .06); --press-veil: rgb(240 234 230 / .1); --hatch: rgb(22 15 11 / .34);
+  color-scheme: dark;
+}
+@supports (background: linear-gradient(in oklch, red, blue)) {
+  :root, :root[data-theme="light"] { --ai-gradient: linear-gradient(135deg in oklch, #903778 0%, #C55771 100%) }
+  :root[data-theme="dark"] { --ai-gradient: linear-gradient(135deg in oklch, #EF88D0 0%, #E5819C 100%) }
+}
+
+/* Motion, space, radius, type: not colours, never swapped per mode. */
+:root {
+  --d-fast: 100ms; --d-base: 150ms; --d-mod: 200ms; --d-slow: 300ms;
+  --d-exit-fast: 100ms; --d-loop: 1200ms; --d-pulse: 1600ms; --d-spin: 800ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-breath: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-spring: linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --shift: 4px; --scale-in: .6; --press: .98; --press-icon: .94;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-motion="reduce"] { --shift: 0px; --scale-in: 1; --press: 1; --press-icon: 1 }
+
+* { box-sizing: border-box }
+html { background: var(--canvas) }
+body { margin: 0; background: var(--canvas); color: var(--foreground); font: 400 14px/20px var(--font-sans); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+button { font: inherit; color: inherit; letter-spacing: inherit }
+.mono, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: -0.01em }
+p { margin: 0 }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* ---------- Icons (Iconsax, drawn inline: 24 grid, 1.5px stroke, round joins) ---------- */
+.ic { width: var(--is, 16px); height: var(--is, 16px); display: inline-block; flex: none; vertical-align: middle }
+.ic svg { width: 100%; height: 100%; display: block; overflow: visible }
+.ic svg * { fill: none; stroke: currentColor; stroke-width: var(--isw, 1.5px); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+.ic[data-v="bulk"] svg .b { fill: currentColor; fill-opacity: .32; stroke: none }
+.ic[data-v="bold"] svg .b { fill: currentColor; stroke: none }
+.ic[data-v="bold"] svg :not(.b) { stroke: var(--ic-on, var(--card)); stroke-width: 1px }
+.tp { --is: 12px } .tp.play { --is: 13px }
+.i12 { --is: 12px } .i14 { --is: 14px } .i16 { --is: 16px } .i20 { --is: 20px } .i24 { --is: 24px }
+
+/* ---------- Page chrome ---------- */
+.top { position: sticky; top: 0; z-index: 20; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 40px; background: var(--canvas); border-bottom: 1px solid var(--border) }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; letter-spacing: -0.01em }
+.brand small { font-weight: 500; font-size: 12px; color: var(--muted-foreground) }
+.grow { flex: 1 }
+.seg { display: inline-flex; padding: 2px; border-radius: var(--r-lg); background: var(--secondary); gap: 2px }
+.seg button { height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs) }
+.seg-label { font-size: 12px; font-weight: 500; color: var(--muted-foreground); margin-right: 4px }
+main { max-width: 1360px; margin: 0 auto; padding: 32px 40px 120px }
+.sec { margin-top: 64px }
+.sec:first-child { margin-top: 0 }
+.sec-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px }
+.sec-h h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em }
+.sec-h .idx { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+.sec-sub { color: var(--muted-foreground); font-size: 13px; line-height: 20px; max-width: 760px; margin-bottom: 16px }
+.sub-h { font-size: 13px; line-height: 20px; font-weight: 600; margin: 24px 0 8px; letter-spacing: -0.003em }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)) }
+.grid.g2 { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)) }
+.grid.g3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) }
+.cell { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.cell-l { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground) }
+.cell-l .tok { margin-left: auto; font: 400 12px/16px var(--font-mono); color: var(--foreground-subtle) }
+.stage { display: flex; align-items: center; gap: 12px; min-height: 48px; flex-wrap: wrap }
+.stage.center { justify-content: center }
+.row { display: flex; align-items: center; gap: 8px }
+.wrap { flex-wrap: wrap }
+.muted { color: var(--muted-foreground) }
+.meta { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground) }
+.demo-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0 }
+
+/* ---------- Buttons (shared primitive, owned by the controls cluster; used here as specced there) ---------- */
+.btn { position: relative; isolation: isolate; height: 32px; padding: 0 12px; border-radius: var(--r-lg); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: -0.003em; white-space: nowrap; cursor: pointer; background: transparent; color: var(--foreground); transition: transform var(--d-fast) var(--ease-standard) }
+.btn::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--hover-veil); opacity: 0; transition: opacity var(--d-fast) var(--ease-standard); z-index: -1; pointer-events: none }
+@media (hover: hover) { .btn:hover::before { opacity: 1 } }
+.btn:active { transform: scale(var(--press)) }
+.btn:active::before { background: var(--press-veil); opacity: 1 }
+.btn.sm { height: 28px; padding: 0 10px; gap: 6px }
+.btn.tonal { background: var(--brand-soft); color: var(--brand-fg); font-weight: 600 }
+.btn.tonal::before { background: var(--brand-soft-hover) }
+.btn.tonal:active::before { background: var(--brand-soft-press) }
+.btn.tonal .kbd { background: color-mix(in oklch, var(--brand-fg) 10%, transparent); border-color: color-mix(in oklch, var(--brand-fg) 28%, transparent); color: var(--brand-fg) }
+.btn.outline { background: var(--card); border-color: var(--border-strong); box-shadow: var(--shadow-xs) }
+.btn.ghost { color: var(--secondary-foreground) }
+@media (hover: hover) { .btn.ghost:hover { color: var(--foreground) } }
+.btn.primary { background: var(--primary); color: var(--primary-foreground) }
+.btn.primary::before { background: var(--primary-hover) }
+.btn.link { height: auto; padding: 0; border: 0; color: var(--foreground); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px }
+.btn.link::before { display: none }
+.btn[aria-disabled="true"] { color: var(--foreground-subtle); cursor: not-allowed }
+.btn[aria-disabled="true"]::before { opacity: 0 !important }
+.btn[aria-disabled="true"]:active { transform: none }
+.btn[aria-busy="true"] { cursor: progress }
+.iconbtn { width: 28px; height: 28px; padding: 0; border-radius: var(--r-lg); color: var(--muted-foreground) }
+.iconbtn:active { transform: scale(var(--press-icon)) }
+.iconbtn.lg { width: 32px; height: 32px }
+.kbd { font: 500 11px/16px var(--font-mono); min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-sm); border: 1px solid var(--border); color: var(--muted-foreground); display: inline-grid; place-items: center; background: var(--card) }
+
+/* Morph slot: icons, spinner, check and x stacked in one 16px cell. Only opacity and transform move. */
+.slot { display: inline-grid; width: var(--slot, 16px); height: var(--slot, 16px); flex: none; place-items: center }
+.slot > * { grid-area: 1 / 1; opacity: 0; transform: scale(var(--scale-in)) rotate(var(--rot, 0deg)); transition: opacity var(--d-exit-fast) var(--ease-exit), transform var(--d-exit-fast) var(--ease-exit); display: grid; place-items: center }
+.slot > .on { opacity: 1; transform: none; transition: opacity var(--d-base) var(--ease-enter), transform var(--d-mod) var(--ease-spring) }
+.slot.turn > * { --rot: -90deg }
+:root[data-motion="reduce"] .slot > * { transform: none !important; transition-duration: var(--d-fast) }
+
+/* ---------- Spinner (plain I/O a person started) ---------- */
+.spin { display: block; animation: spin var(--d-spin) linear infinite; color: currentColor }
+.spin circle { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; stroke-width: var(--ssw, 1.5px) }
+.spin .trk { opacity: .22 }
+.spin .arc { stroke-linecap: round }
+@keyframes spin { to { transform: rotate(360deg) } }
+:root[data-motion="reduce"] .spin { animation: none; transform: rotate(-45deg) }
+
+/* ---------- Tally: Raya's working mark (agent work only) ---------- */
+.tally { --sw: .125em; position: relative; display: inline-block; width: 1em; height: 1em; flex: none; font-size: 16px; color: var(--ai-solid) }
+.tally.t12 { font-size: 12px } .tally.t14 { font-size: 14px } .tally.t16 { font-size: 16px } .tally.t20 { font-size: 20px; --sw: .12em }
+.tally.t24 { font-size: 24px; --sw: .115em } .tally.t32 { font-size: 32px; --sw: .11em } .tally.t48 { font-size: 48px; --sw: .1em }
+.tally .ly { position: absolute; inset: 0; transition: opacity var(--d-base) var(--ease-standard) }
+.tally .d { opacity: 0; color: var(--success-solid) }
+.tally .st { position: absolute; top: .125em; height: .75em; width: var(--sw); border-radius: 99px; background: currentColor; transform-origin: 50% 0; transform: scaleY(0); transition: transform var(--d-base) var(--ease-enter), opacity var(--d-base) var(--ease-standard) }
+.tally .st:nth-child(1) { left: calc(.0625em + (.125em - var(--sw)) / 2) }
+.tally .st:nth-child(2) { left: calc(.3125em + (.125em - var(--sw)) / 2) }
+.tally .st:nth-child(3) { left: calc(.5625em + (.125em - var(--sw)) / 2) }
+.tally .st:nth-child(4) { left: calc(.8125em + (.125em - var(--sw)) / 2) }
+.tally .st.on { transform: scaleY(1) }
+.tally .sl { position: absolute; left: -.03em; top: calc(.8em - var(--sw) / 2); width: var(--sll, 1.19em); height: var(--sw); border-radius: 99px; background: currentColor; transform-origin: 0 50%; transform: rotate(var(--sla, -28deg)) scaleX(0); transition: transform var(--d-base) var(--ease-standard) }
+.tally[data-n="1"] { --sll: .64em; --sla: -61.4deg } .tally[data-n="2"] { --sll: .79em; --sla: -45.3deg } .tally[data-n="3"] { --sll: .98em; --sla: -34.8deg }
+.tally.closed .sl { transform: rotate(var(--sla, -28deg)) scaleX(1) }
+.tally.closed .d { opacity: 1; transition-delay: 50ms }
+.tally.closed .w { opacity: 0; transition-delay: 50ms }
+.tally[data-state="working"] .st.slot { animation: breath var(--d-loop) var(--ease-breath) infinite }
+.tally[data-state="needs"] .w { color: var(--warning-solid) }
+.tally[data-state="failed"] .w { color: var(--destructive-solid) }
+.tally[data-state="stopped"] .w { color: var(--state-paused) }
+.tally[data-state="queued"] .w { color: var(--border-strong) }
+.tally[data-state="queued"] .w .st { transform: scaleY(1) }
+.tally:is([data-state="needs"], [data-state="failed"]) .st.slot { transform: scaleY(1) }
+.tally[data-state="stopped"] .st.slot { transform: scaleY(1); opacity: .35 }
+.tally[data-mode="wave"][data-state="working"] .w .st { animation: wave var(--d-loop) linear infinite }
+.tally[data-mode="wave"] .w .st:nth-child(2) { animation-delay: 100ms } .tally[data-mode="wave"] .w .st:nth-child(3) { animation-delay: 200ms } .tally[data-mode="wave"] .w .st:nth-child(4) { animation-delay: 300ms }
+.tally.cur .w, .tally.cur .d { color: currentColor }
+@keyframes breath { 0%, 100% { transform: scaleY(.5); opacity: .35 } 50% { transform: scaleY(1); opacity: .9 } }
+@keyframes wave {
+  0% { transform: translateY(0) scaleY(0); animation-timing-function: var(--ease-enter) }
+  12.5% { transform: translateY(0) scaleY(1) }
+  58.3% { transform: translateY(0) scaleY(1); animation-timing-function: var(--ease-exit) }
+  70.8% { transform: translateY(.75em) scaleY(0) }
+  100% { transform: translateY(.75em) scaleY(0) }
+}
+:root[data-motion="reduce"] .tally[data-mode="wave"][data-state="working"] .w .st { animation: wave-r var(--d-loop) step-end infinite; transform: scaleY(1); opacity: .35 }
+:root[data-motion="reduce"] .tally[data-mode="wave"] .w .st:nth-child(2) { animation-delay: 300ms } :root[data-motion="reduce"] .tally[data-mode="wave"] .w .st:nth-child(3) { animation-delay: 600ms } :root[data-motion="reduce"] .tally[data-mode="wave"] .w .st:nth-child(4) { animation-delay: 900ms }
+:root[data-motion="reduce"] .tally[data-state="working"] .st.slot { animation: none; transform: scaleY(1); opacity: .45 }
+:root[data-motion="reduce"] .tally .st, :root[data-motion="reduce"] .tally .sl { transition: opacity var(--d-fast) linear }
+@keyframes wave-r { 0% { opacity: 1 } 25% { opacity: .35 } }
+
+
+/* ---------- Progress bar ---------- */
+.pb { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100% }
+.pb-head { display: flex; align-items: center; gap: 8px; min-height: 20px }
+.pb-title { font-size: 13px; line-height: 20px; font-weight: 500; flex: 1; min-width: 0; display: grid; overflow: hidden }
+.pb-count { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground); white-space: nowrap }
+.pb-count b { color: var(--foreground); font-weight: 500 }
+.pb-track { position: relative; height: var(--pbh, 6px); border-radius: 99px; background: var(--skeleton); overflow: hidden; isolation: isolate }
+.pb-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--pbc, var(--foreground)); transform: translateX(calc((var(--v, 0) - 1) * 100%)); transition: transform var(--d-slow) var(--ease-standard) }
+.pb-fill.paused { background-image: repeating-linear-gradient(-45deg, transparent 0 3px, var(--hatch) 3px 5px) }
+.pb[data-tone="ai"] { --pbc: var(--ai-solid) }
+.pb[data-tone="done"] { --pbc: var(--success-solid) }
+.pb[data-tone="paused"] { --pbc: var(--state-paused) }
+.pb[data-tone="failed"] { --pbc: var(--destructive-solid) }
+.pb[data-tone="needs"] { --pbc: var(--warning-solid) }
+.pb-foot { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); min-height: 16px }
+.pb-foot .ic { --is: 12px }
+.pb[data-tone="done"] .pb-foot { color: var(--success-soft-foreground) }
+.pb[data-tone="failed"] .pb-foot { color: var(--destructive-soft-foreground) }
+.pb[data-tone="needs"] .pb-foot { color: var(--warning-soft-foreground) }
+.pb.s4 { --pbh: 4px }
+.pb-seg { display: flex; gap: 2px; height: 6px }
+.pb-seg i { display: block; height: 100%; border-radius: 99px; transform-origin: 0 50% }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-weight: 500 }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend .sw { width: 8px; height: 8px; border-radius: 2px }
+
+/* Roll text: old line out up, new line in from below, same box. */
+.roll { display: grid; overflow: hidden; min-width: 0 }
+.roll > span { grid-area: 1 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform var(--d-base) var(--ease-enter), opacity var(--d-base) var(--ease-enter) }
+.roll > span.out { transform: translateY(calc(var(--shift) * -1.5)); opacity: 0; transition: transform var(--d-exit-fast) var(--ease-exit), opacity var(--d-exit-fast) var(--ease-exit) }
+.roll > span.in { transform: translateY(calc(var(--shift) * 1.5)); opacity: 0 }
+
+/* ---------- Progress ring (transform only: two rotating halves plus round caps) ---------- */
+.ring { --size: 24px; --w: 2.5px; --c: var(--foreground); --t: var(--skeleton-strong); position: relative; display: inline-grid; place-items: center; width: var(--size); height: var(--size); flex: none }
+.ring-arc { position: absolute; inset: 0; border-radius: 50%; background: var(--t); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - .5px), #000 calc(100% - var(--w))); mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - .5px), #000 calc(100% - var(--w))) }
+.ring-h { position: absolute; inset: 0 }
+.ring-h.r { clip-path: inset(0 0 0 50%) } .ring-h.l { clip-path: inset(0 50% 0 0) }
+.ring-f { position: absolute; inset: 0; border-radius: 50%; background: var(--c) }
+.ring-h.r .ring-f { clip-path: inset(0 50% 0 0); transform: rotate(var(--a1, 0deg)) }
+.ring-h.l .ring-f { clip-path: inset(0 0 0 50%); transform: rotate(var(--a2, 0deg)) }
+.ring-cap { position: absolute; inset: 0 }
+.ring-cap::before { content: ""; position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); height: var(--w); border-radius: 50%; background: var(--c) }
+.ring-cap.e { transform: rotate(var(--a3, 0deg)) }
+.ring.zero .ring-cap, .ring.zero .ring-f { opacity: 0 }
+.ring.anim .ring-f, .ring.anim .ring-cap.e { transition: transform var(--d-slow) var(--ease-standard) }
+.ring-in { position: relative; font: 500 12px/1 var(--font-mono); color: var(--foreground); display: grid; place-items: center }
+.ring[data-tone="done"] { --c: var(--success-solid) }
+.ring[data-tone="ai"] { --c: var(--ai-solid) }
+.ring[data-tone="failed"] { --c: var(--destructive-solid) }
+.ring[data-tone="paused"] { --c: var(--state-paused) }
+.ring[data-tone="needs"] { --c: var(--warning-solid) }
+.ring .ring-glyph { position: absolute; inset: 0; display: grid; place-items: center }
+/* Countdown: drains from full, counter clockwise, linear. A timer, not a transition. */
+.ring.cd .ring-h.l .ring-f { animation: cd-l var(--cd, 5s) linear forwards }
+.ring.cd .ring-h.r .ring-f { animation: cd-r var(--cd, 5s) linear forwards }
+.ring.cd .ring-cap.e { animation: cd-e var(--cd, 5s) linear forwards }
+.ring.cd.hold .ring-f, .ring.cd.hold .ring-cap.e { animation-play-state: paused }
+:root[data-motion="reduce"] .ring.cd .ring-f { animation-timing-function: steps(4, end) }
+:root[data-motion="reduce"] .ring.cd .ring-cap.e { animation-timing-function: steps(8, end) }
+.btn.pressed { transform: scale(var(--press)) }
+@keyframes cd-l { 0% { transform: rotate(180deg) } 50%, 100% { transform: rotate(0deg) } }
+@keyframes cd-r { 0%, 50% { transform: rotate(180deg) } 100% { transform: rotate(0deg) } }
+@keyframes cd-e { from { transform: rotate(360deg) } to { transform: rotate(0deg) } }
+
+/* ---------- Chips and tags ---------- */
+.chip { height: 22px; padding: 0 8px 0 6px; border-radius: 99px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--muted); color: var(--muted-foreground); box-shadow: inset 0 0 0 1px var(--border); white-space: nowrap; flex: none }
+.chip .ic { --is: 12px }
+.chip.ai { background: var(--ai-bg-subtle); color: var(--ai-fg); box-shadow: inset 0 0 0 1px var(--ai-border) }
+.chip.ok { background: var(--success-soft); color: var(--success-soft-foreground); box-shadow: inset 0 0 0 1px var(--success-line) }
+.chip.warn { background: var(--warning-soft); color: var(--warning-soft-foreground); box-shadow: inset 0 0 0 1px var(--warning-line) }
+.chip.err { background: var(--destructive-soft); color: var(--destructive-soft-foreground); box-shadow: inset 0 0 0 1px var(--destructive-line) }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin: 0 1px }
+.chip-sw { display: inline-grid; place-items: center }
+.chip-sw > * { grid-area: 1 / 1 }
+.tag { height: 20px; padding: 0 6px; border-radius: var(--r-md); display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--ai-bg-subtle); color: var(--ai-fg); white-space: nowrap; flex: none }
+.tag .ic { --is: 12px }
+.card { container-type: inline-size }
+@container (max-width: 440px) { .tag .tag-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } .tag { padding: 0 4px } }
+.tag.neutral { background: var(--secondary); color: var(--secondary-foreground) }
+.fchip { height: 28px; padding: 0 4px 0 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong) }
+.fchip .x { width: 20px; height: 20px; border: 0; border-radius: 99px; background: transparent; display: grid; place-items: center; color: var(--muted-foreground); cursor: pointer; padding: 0 }
+.fchip .x:hover { background: var(--accent) }
+
+/* ---------- Card shell (Raya card grammar) ---------- */
+.card { position: relative; border-radius: var(--r-xl); background: var(--card); border: 1px solid var(--border); min-width: 0 }
+.card.ai { border-color: transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(180deg, color-mix(in oklch, var(--ai-g1) 46%, var(--border)) 0%, var(--border) 34%, var(--border) 66%, color-mix(in oklch, var(--ai-g2) 40%, var(--border)) 100%) border-box }
+/* Zones are segregated by tone, not heavy rules: an AI header band (never deeper than the header) and a quiet footer band. */
+.card.ai > .ch { background: linear-gradient(180deg, color-mix(in oklch, var(--ai-bg-subtle) 85%, var(--card)), var(--card)); border-radius: 11px 11px 0 0 }
+.card > .cf { background: color-mix(in oklch, var(--secondary) 38%, var(--card)); border-radius: 0 0 11px 11px }
+.card::before, .card::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--d-base) var(--ease-standard) }
+.card::before { padding: 1px; background: var(--ai-gradient); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+.card::after { border: 1px solid var(--st-line, transparent); box-shadow: 0 0 0 3px var(--st-halo, transparent) }
+.card[data-tone="working"]::before { opacity: 1 }
+.card[data-tone="needs"]::after { --st-line: var(--warning-solid); --st-halo: var(--warning-soft); opacity: 1 }
+.card[data-tone="failed"]::after { --st-line: var(--destructive-solid); --st-halo: var(--destructive-soft); opacity: 1 }
+.ch { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 12px }
+.ch-tile { width: 28px; height: 28px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--tile); color: var(--secondary-foreground); flex: none; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--border) 60%, transparent) }
+.ch-title { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.ch-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none }
+.ch-tools .chip { margin-right: 6px }
+.collapse .ic { transition: transform var(--d-base) var(--ease-standard) }
+.collapse[aria-expanded="false"] .ic { transform: rotate(180deg) }
+:root[data-motion="reduce"] .collapse .ic { transition: none }
+.cb { padding: 12px 16px; border-top: 1px solid var(--border) }
+.cb.tight { padding: 8px 16px 12px }
+.card.is-collapsed .cb { display: none }
+.card.expanding .cb { animation: fade-up var(--d-base) var(--ease-enter) both }
+.card.collapsing .cb { animation: fade-out var(--d-exit-fast) var(--ease-exit) forwards }
+/* One running loop per card: while a running step is visible, the footer Tally holds still. Collapsed, the loop moves to the footer. */
+.card:has(.cb .sw[data-s="running"]):not(.is-collapsed) .cf .tally .st.slot, .tally.still .st.slot { animation: none; transform: scaleY(1); opacity: .28 }
+/* Undo countdown lives in the footer's left zone: fact, ring, seconds. */
+.cdw { display: inline-flex; align-items: center; gap: 6px; opacity: 0; transform: translateX(calc(var(--shift) * -1)); transition: opacity var(--d-exit-fast) var(--ease-exit), transform var(--d-exit-fast) var(--ease-exit); pointer-events: none }
+.cdw.on { opacity: 1; transform: none; transition: opacity var(--d-base) var(--ease-enter), transform var(--d-base) var(--ease-enter) }
+.cdw .mono { font-size: 12px; color: var(--muted-foreground); min-width: 2ch }
+.cf-meta .fact { color: var(--foreground); font-weight: 600 }
+.cf { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px 0 16px; border-top: 1px solid var(--border) }
+.cf-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); min-width: 0; flex: 1 }
+.cf-meta .roll > span { line-height: 16px }
+.cf-cta { display: flex; gap: 4px; flex: none }
+.cta-sw { display: grid }
+.cta-sw > .row { grid-area: 1 / 1; justify-content: flex-end; transition: opacity var(--d-base) var(--ease-enter), transform var(--d-base) var(--ease-enter) }
+.cta-sw > .row:not(.on) { opacity: 0; transform: translateY(var(--shift)); pointer-events: none; visibility: hidden; transition: opacity var(--d-exit-fast) var(--ease-exit), transform var(--d-exit-fast) var(--ease-exit), visibility 0s linear var(--d-exit-fast) }
+.agent-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px }
+.avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--secondary-foreground); font-size: 11px; font-weight: 600; flex: none }
+.agent-name { font-size: 13px; font-weight: 600 }
+.agent-say { font-size: 14px; line-height: 22px; margin: 0 0 12px; max-width: 600px }
+
+/* Body blocks: field diff rows */
+.diff { display: grid; grid-template-columns: 112px 1fr; gap: 0 12px; font-size: 13px; line-height: 20px }
+.diff > div { padding: 6px 0; border-bottom: 1px solid var(--border) }
+.diff > div:nth-last-child(-n+2) { border-bottom: 0 }
+.diff .k { color: var(--muted-foreground) }
+.diff .v { display: flex; gap: 8px; align-items: center; min-width: 0 }
+.diff { isolation: isolate }
+.diff s { color: var(--muted-foreground); text-decoration-color: var(--control-line); transition: opacity var(--d-base) var(--ease-standard) }
+.diff.applied s { opacity: .55 }
+.diff .nv { position: relative }
+.diff .nv::after { content: ""; position: absolute; inset: -2px -6px; border-radius: var(--r-md); background: var(--success-soft); z-index: -1; opacity: 0 }
+.diff.applied .nv::after { animation: flash 1200ms var(--ease-standard) }
+.quote { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--ai-border); font-size: 12px; line-height: 18px; color: var(--muted-foreground) }
+.quote q { color: var(--foreground) }
+
+/* ---------- Step list (AI work timeline block) ---------- */
+.steps { display: flex; flex-direction: column }
+.sw { position: relative }
+.step { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 32px }
+.conn { position: absolute; left: 7.25px; top: 26px; bottom: -6px; width: 1.5px; border-radius: 1px; background: var(--border); overflow: hidden }
+.conn::after { content: ""; position: absolute; inset: 0; background: var(--success-line); transform: scaleY(0); transform-origin: 50% 0; transition: transform var(--d-mod) var(--ease-standard) }
+.sw[data-s="done"] > .conn::after { transform: scaleY(1) }
+.sw:last-child > .conn { display: none }
+.node { position: relative; width: 16px; height: 16px; display: grid; place-items: center }
+.node > i { grid-area: 1 / 1; position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(var(--scale-in)); transition: opacity var(--d-exit-fast) var(--ease-exit), transform var(--d-exit-fast) var(--ease-exit) }
+.sw[data-s="pending"] .g-pending, .sw[data-s="running"] .g-running, .sw[data-s="done"] .g-done, .sw[data-s="failed"] .g-failed, .sw[data-s="skipped"] .g-skipped, .sw[data-s="waiting"] .g-waiting, .sw[data-s="stopped"] .g-stopped, .sw[data-s="paused"] .g-paused { opacity: 1; transform: none; transition: opacity var(--d-base) var(--ease-enter), transform var(--d-mod) var(--ease-spring); transition-delay: 50ms }
+.g-pending::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--control-line) }
+.node > i.g-running { inset: 1px; border-radius: 50%; background: var(--ai-bg-subtle); box-shadow: inset 0 0 0 1px var(--ai-solid) }
+.g-running::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ai-solid); animation: core var(--d-loop) var(--ease-breath) infinite }
+@keyframes core { 0%, 100% { transform: scale(.55); opacity: .5 } 50% { transform: scale(1); opacity: 1 } }
+:root[data-motion="reduce"] .g-running::before { animation: none; transform: none; opacity: 1 }
+.g-done { color: var(--success-solid) }
+.g-failed { background: var(--destructive-soft); color: var(--destructive-solid); border-radius: 50% }
+.g-waiting { background: var(--warning-soft); color: var(--warning-soft-foreground); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--warning-line) }
+.g-skipped { color: var(--foreground-subtle) }
+.node > i.g-failed, .node > i.g-waiting { inset: 1px }
+.node > i.g-stopped, .node > i.g-paused { inset: 1px; border-radius: 50%; background: var(--secondary) }
+.g-stopped::before { content: ""; width: 6px; height: 6px; border-radius: 1.5px; background: var(--state-paused) }
+.g-paused::before { content: ""; width: 6px; height: 7px; background: linear-gradient(90deg, var(--state-paused) 0 2px, transparent 2px 4px, var(--state-paused) 4px 6px) }
+.s-label { font-size: 13px; line-height: 20px; color: var(--muted-foreground); min-width: 0 }
+.sw[data-s="running"] .s-label, .sw[data-s="waiting"] .s-label, .sw[data-s="failed"] .s-label { color: var(--foreground); font-weight: 500 }
+.s-meta { font: 400 12px/16px var(--font-mono); color: var(--muted-foreground); white-space: nowrap; display: flex; align-items: center; gap: 6px }
+.s-note { grid-column: 2 / 4; font-size: 12px; line-height: 16px; color: var(--destructive-soft-foreground); padding: 0 0 6px; display: flex; gap: 8px; align-items: center }
+.s-note.warn { color: var(--warning-soft-foreground) }
+.sub-steps { margin: 0 0 4px 28px; display: flex; flex-direction: column; gap: 0 }
+.sub { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 12px; line-height: 16px; color: var(--muted-foreground) }
+.tool { width: 16px; height: 16px; border-radius: var(--r-sm); background: var(--secondary); color: var(--secondary-foreground); font: 600 10px/16px var(--font-mono); text-align: center; flex: none }
+.sub .s-meta { margin-left: auto }
+
+/* ---------- Skeletons ---------- */
+.skel { animation: pulse var(--d-pulse) var(--ease-breath) infinite }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+:root[data-motion="reduce"] .skel { animation: none; opacity: .75 }
+.bar { display: block; height: 8px; max-width: 100%; border-radius: var(--r-sm); background: var(--skeleton) }
+.bar.t { height: 10px } .bar.h { height: 14px } .bar.k { height: 20px; border-radius: var(--r-md) } .bar.strong { background: var(--skeleton-strong) }
+.bar.c { border-radius: 50% } .bar.tile { border-radius: var(--r-lg) }
+.sk-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed }
+.sk-table th:nth-child(1) { width: 50% } .sk-table th:nth-child(2) { width: 28% }
+.sk-table th { text-align: left; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border) }
+.sk-table td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border) }
+.sk-table tr:last-child td { border-bottom: 0 }
+.swap { display: grid }
+.swap > * { grid-area: 1 / 1; transition: opacity var(--d-base) var(--ease-standard) }
+.swap > .hide { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity var(--d-exit-fast) var(--ease-exit), visibility 0s linear var(--d-exit-fast) }
+
+/* ---------- Empty states ---------- */
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 480px; animation: fade-up var(--d-base) var(--ease-enter) both }
+.e-tile { width: 40px; height: 40px; border-radius: var(--r-xl); display: grid; place-items: center; background: var(--tile); color: var(--muted-foreground); margin-bottom: 16px; --is: 20px }
+.e-tile.err { background: var(--destructive-soft); color: var(--destructive-soft-foreground) }
+.e-title { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em }
+.e-line { font-size: 13px; line-height: 20px; color: var(--muted-foreground); margin-top: 4px; max-width: 400px }
+.e-acts { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center }
+.e-id { font: 400 12px/16px var(--font-mono); color: var(--foreground-subtle); margin-top: 12px }
+.em-col { display: flex; flex-direction: column; min-width: 0 } .em-col > .panel { flex: 1 }
+.panel { background: var(--background); border: 1px solid var(--border); border-radius: var(--r-xl); min-height: 248px; padding: 32px 24px; position: relative; overflow: hidden }
+@keyframes fade-up { from { opacity: 0; transform: translateY(var(--shift)) } }
+.mini-empty { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); padding: 12px 0 }
+.menu { width: 240px; border-radius: var(--r-xl); background: var(--popover); border: 1px solid var(--border); box-shadow: var(--shadow-md); padding: 4px }
+.menu input { width: 100%; height: 32px; border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 0 8px; font: inherit; font-size: 13px; color: var(--foreground); outline: none }
+.menu .none { padding: 16px 8px 12px; font-size: 13px; color: var(--muted-foreground) }
+
+/* ---------- Banners ---------- */
+.banner { --b-bg: var(--muted); --b-line: var(--border); --b-fg: var(--foreground); --b-ic: var(--muted-foreground); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 6px 6px 14px; border-radius: var(--r-xl); background: var(--b-bg); box-shadow: inset 0 0 0 1px var(--b-line); color: var(--b-fg); font-size: 13px; line-height: 20px; animation: fade-down var(--d-mod) var(--ease-enter) both }
+.banner > .ic { color: var(--b-ic) }
+.banner .b-text { flex: 1; min-width: 0 }
+.banner .b-text b { font-weight: 600 }
+.banner .b-acts { display: flex; gap: 4px; flex: none; align-items: center }
+.banner.err { --b-bg: var(--destructive-soft); --b-line: var(--destructive-line); --b-ic: var(--destructive-soft-foreground) }
+.banner.warn { --b-bg: var(--warning-soft); --b-line: var(--warning-line); --b-ic: var(--warning-soft-foreground) }
+.banner.info { --b-bg: var(--info-soft); --b-line: var(--info-line); --b-ic: var(--info-soft-foreground) }
+.banner.ok { --b-bg: var(--success-soft); --b-line: var(--success-line); --b-ic: var(--success-soft-foreground) }
+.banner .btn.outline { background: var(--card) }
+.banner.leaving { animation: fade-out var(--d-exit-fast) var(--ease-exit) forwards }
+.nudge, .banner.nudge, .empty.nudge { animation: nudge var(--d-mod) var(--ease-standard) }
+:root[data-motion="reduce"] .nudge { animation: none !important }
+@keyframes fade-down { from { opacity: 0; transform: translateY(calc(var(--shift) * -1)) } }
+@keyframes fade-out { to { opacity: 0 } }
+@keyframes nudge { 0%, 100% { transform: none } 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+.flash { animation: flash 1200ms var(--ease-standard) }
+@keyframes flash { 0%, 30% { opacity: 1 } 100% { opacity: 0 } }
+
+/* ---------- Partial data ---------- */
+.kpi { padding: 14px 16px; border-radius: var(--r-xl); border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.kpi-l { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); display: flex; align-items: center; gap: 6px }
+.kpi-v { font: 500 24px/32px var(--font-mono); letter-spacing: -0.02em }
+.kpi-v.stale { color: var(--muted-foreground) }
+.stale-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--warning-soft-foreground) }
+.stale-chip .ic { --is: 12px }
+.notsynced { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-md); border: 1px dashed var(--border-strong); font-size: 12px; color: var(--muted-foreground); font-weight: 500 }
+.list-row { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1px solid var(--border); font-size: 13px }
+.list-row:last-child { border-bottom: 0 }
+.logo { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 10px; font-weight: 600; background: var(--secondary); color: var(--secondary-foreground); flex: none }
+
+/* ---------- Scene ---------- */
+.app { border: 1px solid var(--border); border-radius: var(--r-2xl); background: var(--background); overflow: hidden; box-shadow: var(--shadow-md) }
+.app-top { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--border) }
+.crumb { font-size: 13px; color: var(--muted-foreground) } .crumb b { color: var(--foreground); font-weight: 600 }
+.app-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px) }
+.thread { padding: 24px 32px 32px; min-width: 0 }
+.bubble { margin: 0 0 20px auto; width: fit-content; max-width: 420px; padding: 8px 12px; border-radius: var(--r-xl); background: var(--secondary); color: var(--foreground); font-size: 14px; line-height: 20px }
+.pane { border-left: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--background) }
+.pane-h { display: flex; align-items: center; gap: 8px }
+.pane-h h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em }
+.count { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+.vtabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-lg); background: var(--secondary) }
+.vtabs button { height: 24px; padding: 0 8px; border: 0; background: transparent; border-radius: var(--r-md); font-size: 12px; font-weight: 500; color: var(--muted-foreground); cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.vtabs button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs) }
+.vtabs .mono { font-size: 11px }
+.tbl-wrap { border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; background: var(--card) }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed }
+.tbl th { text-align: left; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--card) }
+.tbl td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tbl tr:last-child td { border-bottom: 0 }
+.tbl .r { text-align: right }
+.tbl td.num { font-family: var(--font-mono); font-size: 12.5px }
+.tbl tr.chg td { position: relative }
+.tbl tr.chg td:first-child::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--ai-solid); animation: flash 1200ms var(--ease-standard) forwards }
+.slip { color: var(--warning-soft-foreground) }
+.legend-note { font-size: 12px; line-height: 16px; color: var(--muted-foreground) }
+
+@media (max-width: 1100px) { .app-body { grid-template-columns: 1fr } .pane { border-left: 0; border-top: 1px solid var(--border) } }
+@media (max-width: 760px) { main { padding: 24px 16px 96px } .top { padding: 0 16px; gap: 8px } .brand small, .seg-label { display: none } .thread { padding: 20px 16px } .grid.g2, .grid.g3 { grid-template-columns: minmax(0, 1fr) } .cf { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px } .cf-cta { margin-left: auto } }
+</style>
+<!-- Unification pass (README "Component grammar"): shared palette v4 tokens and grammar, loaded last so they win -->
+<link rel="stylesheet" href="shared/palette-v4.css">
+<link rel="stylesheet" href="shared/raya-system.css">
+<script src="shared/raya-system.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Loading, progress, empty and error <small>C6 specimen</small></div>
+  <span class="grow"></span>
+  <span class="seg-label">Theme</span>
+  <div class="seg" role="group" aria-label="Theme"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+  <span class="seg-label">Motion</span>
+  <div class="seg" role="group" aria-label="Motion"><button data-motion-set="full">Full</button><button data-motion-set="reduce">Reduced</button></div>
+</header>
+
+<main>
+<!-- ============================== SCENE ============================== -->
+<section class="sec" id="scene">
+  <div class="sec-h"><span class="idx">00</span><h2>Scene: a pipeline review run</h2></div>
+  <p class="sec-sub">Everything below in use at once. Sachin works through 6 steps, pauses for your approval, and the deals table loads, enriches and flags partial data. Press Pause, Approve, Stop, or switch the view to Lost to see the filtered empty state.</p>
+  <div class="app">
+    <div class="app-top">
+      <span class="crumb">Pipeline / <b>Thursday forecast</b></span>
+      <span class="grow"></span>
+      <label class="row meta" style="gap:6px;cursor:pointer"><input type="checkbox" id="failNext" style="accent-color:var(--primary)"> Fail at HubSpot</label>
+      <button class="btn sm ghost" id="replay"><i class="ic" data-ic="refresh"></i>Replay</button>
+    </div>
+    <div class="app-body">
+      <div class="thread">
+        <div class="bubble">Review my pipeline before Thursday's forecast call.</div>
+        <div class="agent-line"><span class="avatar">S</span><span class="agent-name">Sachin</span><span class="meta">Pipeline analyst</span></div>
+        <p class="agent-say">I'll check your 7 open deals against this week's email and calls, then ask before I change anything in HubSpot.</p>
+        <article class="card ai" id="run" data-tone="working" aria-labelledby="run-title">
+          <div class="ch">
+            <span class="ch-tile"><i class="ic" data-ic="status-up"></i></span>
+            <div class="card-identity"><div class="card-title-line"><span class="ch-title" id="run-title">Pipeline review</span><span class="chip ai" id="run-chip"></span></div><p>Weekly forecast</p></div>
+            <div class="ch-tools">
+              <button class="btn iconbtn" aria-label="More actions"><i class="ic" data-ic="more"></i></button>
+              <button class="btn iconbtn collapse" aria-label="Collapse steps" aria-expanded="true" data-collapse><i class="ic" data-ic="arrow-up-2"></i></button>
+            </div>
+          </div>
+          <div class="cb tight"><div class="steps" id="run-steps" role="list" aria-label="Steps"></div></div>
+          <div class="cf">
+            <div class="cf-meta"><span class="footer-provenance"><i class="ic" data-ic="magic-star"></i>Sachin</span><span id="run-meta"></span></div>
+            <div class="cf-cta cta-sw" id="run-cta"></div>
+          </div>
+        </article>
+        <p class="sr" aria-live="polite" id="run-live"></p>
+      </div>
+      <aside class="pane" aria-label="Open deals">
+        <div class="pane-h"><h3>Open deals</h3><span class="count">7</span><span class="grow"></span>
+          <div class="vtabs" role="group" aria-label="View"><button aria-pressed="true" data-view="all">All <span class="mono">7</span></button><button aria-pressed="false" data-view="slipped">Slipped <span class="mono">3</span></button><button aria-pressed="false" data-view="lost">Lost <span class="mono">0</span></button></div>
+        </div>
+        <div id="scene-banner"></div>
+        <div class="pb s4" id="enrich" data-tone="ai" role="progressbar" aria-label="Enriching contacts" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+          <div class="pb-head"><span class="tally t12 still" data-tally="12,count"></span><span class="pb-title roll" id="enrich-title"><span>Enriching 24 contacts</span></span><span class="pb-count" id="enrich-count"><b>0</b> of 24</span>
+            <button class="btn iconbtn" id="enrich-pp" aria-label="Pause enrichment"><span class="slot turn"><i class="ic tp on" data-ic="pause" data-v="bold"></i><i class="ic tp play" data-ic="play" data-v="bold"></i></span></button>
+          </div>
+          <div class="pb-track"><div class="pb-fill" style="--v:0"></div></div>
+        </div>
+        <div class="tbl-wrap" aria-busy="true" id="deal-wrap">
+          <table class="tbl">
+            <colgroup><col style="width:36%"><col style="width:22%"><col style="width:24%"><col style="width:18%"></colgroup>
+            <thead><tr><th>Deal</th><th>Stage</th><th class="r">Amount</th><th class="r">Close</th></tr></thead>
+            <tbody id="deal-body"></tbody>
+          </table>
+        </div>
+        <p class="legend-note" id="deal-note">Amounts from HubSpot. Close dates checked against email.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 01 WORKING MARK vs SPINNER ============================== -->
+<section class="sec" id="marks">
+  <div class="sec-h"><span class="idx">01</span><h2>Spinner and the working mark</h2></div>
+  <p class="sec-sub">Two loaders, two meanings. The neutral spinner is for plain I/O you started yourself (save, sync, upload). The spark is Raya's working mark (unification pass, USER-RULES 34): a comet orbits it at 20px and up, one glint sweeps it under 20px, and it settles with a small pulse when the work lands. Bars never mean working.</p>
+  <div class="sub-h">Sizes, 12 to 48</div>
+  <div class="grid" id="size-strip"></div>
+  <div class="sub-h">Working mark states</div>
+  <div class="grid" id="tally-states"></div>
+  <div class="sub-h">Live</div>
+  <div class="grid g3">
+    <div class="cell"><div class="cell-l">Construction, 48px <span class="tok">--d-base, --d-loop</span></div>
+      <div class="stage center" style="min-height:96px"><span class="tally t48" id="t-big" data-tally="48,count,0"></span></div>
+      <div class="demo-bar"><button class="btn sm outline" data-tb="stroke">Commit stroke</button><button class="btn sm outline" data-tb="close">Close</button><button class="btn sm ghost" data-tb="needs">Needs you</button><button class="btn sm ghost" data-tb="failed">Fail</button><button class="btn sm ghost" data-tb="stopped">Stop</button><button class="btn sm ghost" data-tb="reset">Reset</button></div>
+    </div>
+    <div class="cell"><div class="cell-l">Spinner in a control, plain I/O <span class="tok">spinner after 300ms</span></div>
+      <div class="stage">
+        <button class="btn outline" id="sync-ok"><span class="slot"><i class="ic on" data-ic="refresh"></i><span class="m"></span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i><i class="ic" data-ic="close-circle" style="color:var(--destructive-solid)"></i></span><span class="roll"><span>Sync now</span></span></button>
+        <button class="btn outline" id="sync-fail"><span class="slot"><i class="ic on" data-ic="refresh"></i><span class="m"></span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i><i class="ic" data-ic="close-circle" style="color:var(--destructive-solid)"></i></span><span class="roll"><span>Sync, fails</span></span></button>
+        <button class="btn outline" id="sync-fast"><span class="slot"><i class="ic on" data-ic="tick-circle"></i></span>Save, 120ms</button>
+      </div>
+      <p class="meta" id="sync-note">Under 300ms nothing changes. Over 1s the label says what it is doing.</p>
+    </div>
+    <div class="cell"><div class="cell-l">Working mark in a control, agent work <span class="tok">spark glint</span></div>
+      <div class="stage">
+        <button class="btn outline" id="draft-btn"><span class="slot" style="color:var(--ai-fg)"><i class="ic on" data-ic="magic-star"></i><span class="m"><span class="tally t14" data-tally="14,wave"></span></span></span><span class="roll"><span>Draft follow-up</span></span></button>
+        <button class="btn primary" id="run-btn"><span class="slot"><i class="ic on" data-ic="play"></i><span class="m"><span class="tally t14 cur" data-tally="14,wave"></span></span></span><span class="roll"><span>Run play</span></span></button>
+      </div>
+      <p class="meta">The mark takes currentColor on a filled button: no berry on a primary, no green on green.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 02 PROGRESS BAR ============================== -->
+<section class="sec" id="bars">
+  <div class="sec-h"><span class="idx">02</span><h2>Progress bar</h2></div>
+  <p class="sec-sub">Only when the count is known, always with words and a mono count. The fill moves by translateX, so its leading edge stays round. Paused is hatched and grey, never just slower.</p>
+  <div class="grid g3" id="bar-states"></div>
+  <div class="sub-h">Live: import 400 rows</div>
+  <div class="grid g2">
+    <div class="cell">
+      <div class="pb" id="imp" data-tone="run" role="progressbar" aria-label="Import" aria-valuemin="0" aria-valuemax="400" aria-valuenow="0">
+        <div class="pb-head"><span class="slot" id="imp-ic"><i class="ic on" data-ic="document-upload"></i><span class="m"></span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i><i class="ic" data-ic="danger" style="color:var(--destructive-solid)"></i><i class="ic tp" data-ic="pause" data-v="bold" style="color:var(--state-paused)"></i><i class="ic tp" data-ic="stop" data-v="bold" style="color:var(--state-paused)"></i></span>
+          <span class="pb-title roll" id="imp-title"><span>Ready to import deals.csv</span></span><span class="pb-count" id="imp-count"><b>0</b> of 400</span>
+          <button class="btn iconbtn" id="imp-pp" aria-label="Start import" aria-keyshortcuts="Space"><span class="slot turn"><i class="ic tp" data-ic="pause" data-v="bold"></i><i class="ic tp play on" data-ic="play" data-v="bold"></i></span></button>
+          <button class="btn iconbtn" id="imp-stop" aria-label="Stop import"><i class="ic tp" data-ic="stop" data-v="bold"></i></button>
+        </div>
+        <div class="pb-track"><div class="pb-fill" style="--v:0"></div></div>
+        <div class="pb-foot" id="imp-foot">400 rows, 6 columns mapped</div>
+      </div>
+      <div class="demo-bar"><label class="row meta" style="gap:6px"><input type="checkbox" id="imp-failchk" style="accent-color:var(--primary)"> Fail at row 212</label><button class="btn sm ghost" id="imp-reset">Reset</button></div>
+    </div>
+    <div class="cell">
+      <div class="cell-l">Segmented result, after an import <span class="tok">done / failed / skipped</span></div>
+      <div class="pb"><div class="pb-head"><span class="ic i16" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></span><span class="pb-title">Imported 384 of 400 rows</span><span class="pb-count">0:41</span></div>
+        <div class="pb-seg" aria-hidden="true"><i style="flex:384;background:var(--success-solid)"></i><i style="flex:11;background:var(--destructive-solid)"></i><i style="flex:5;background:var(--state-paused);opacity:.6"></i></div>
+        <div class="legend"><span><i class="sw" style="background:var(--success-solid)"></i>Imported <b class="mono">384</b></span><span><i class="sw" style="background:var(--destructive-solid)"></i>Failed <b class="mono">11</b></span><span><i class="sw" style="background:var(--state-paused);opacity:.6"></i>Skipped, duplicates <b class="mono">5</b></span><span class="grow"></span><button class="btn link">Download 11 failed rows</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 PROGRESS RING ============================== -->
+<section class="sec" id="rings">
+  <div class="sec-h"><span class="idx">03</span><h2>Progress ring</h2></div>
+  <p class="sec-sub">Small, determinate and always paired with words. Built from two rotating halves and two round caps, so it animates with transform only. The Undo countdown is a ring, not a spinner, and it holds while you hover.</p>
+  <div class="grid" id="ring-states"></div>
+  <div class="sub-h">Live</div>
+  <div class="grid g2">
+    <div>
+      <p class="agent-say" style="font-size:13px;line-height:20px;margin-bottom:8px;color:var(--muted-foreground)">Maya Reeves wrote on Dec 3 that procurement needs until Jan 7. I prepared 2 changes to Northstar Bio.</p>
+      <article class="card ai" id="chg" aria-labelledby="chg-t">
+        <div class="ch"><span class="ch-tile"><i class="ic" data-ic="dollar-circle"></i></span><span class="card-identity"><span class="ch-title" id="chg-t">Northstar Bio</span><p>Deal / Pilot</p></span>
+          <div class="ch-tools"><span class="chip ai" id="chg-chip"><span class="dot"></span>Needs you</span><button class="btn iconbtn" aria-label="More actions"><i class="ic" data-ic="more"></i></button></div></div>
+        <div class="cb"><div class="changes-scroll" id="chg-diff" role="region" aria-label="Scroll field changes" tabindex="0"><table class="changes-table" aria-label="Proposed field changes">
+          <thead><tr><th scope="col">Field</th><th scope="col">Current</th><th scope="col">Proposed</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Close date</th><td class="old">Dec 24, 2026</td><td class="nv">Jan 7, 2027</td><td>Email</td></tr>
+            <tr><th scope="row">Stage</th><td class="old">Evaluation</td><td class="nv">Negotiation</td><td>Email</td></tr>
+          </tbody></table></div><p class="quote"><q>Procurement needs until 7 Jan.</q> Maya Reeves, email, Dec 3</p></div>
+        <div class="cf"><span class="footer-provenance"><i class="ic" data-ic="magic-star"></i>Sachin / Email</span><div class="cf-meta"><span class="slot" id="chg-ic"><i class="ic on" data-ic="magic-star" style="color:var(--ai-fg)"></i><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i></span><span class="roll" id="chg-meta"><span>Waiting for your decision</span></span><span class="cdw" id="chg-cd" aria-hidden="true"><span class="ring cd" id="chg-ring" style="--size:14px;--w:2px;--c:var(--muted-foreground);--cd:8s"><span class="ring-arc"><span class="ring-h r"><span class="ring-f"></span></span><span class="ring-h l"><span class="ring-f"></span></span><span class="ring-cap s"></span><span class="ring-cap e"></span></span></span></span></div>
+          <div class="cf-cta cta-sw" id="chg-cta">
+            <div class="row on" data-k="ask"><button class="btn sm ghost rs-reject" id="chg-reject">Reject</button><button class="btn sm tonal" id="chg-apply" aria-keyshortcuts="A">Apply <span class="cta-tag">2</span> <span class="kbd">A</span></button></div>
+            <div class="row" data-k="undo"><button class="btn sm ghost" id="chg-undo" aria-keyshortcuts="Meta+Z Escape"><i class="ic" data-ic="undo"></i>Undo <span class="cta-tag" id="chg-sec">8s</span> <span class="kbd">⌘</span><span class="kbd" style="margin-left:-6px">Z</span></button><button class="btn sm outline">Open record<i class="ic" data-ic="arrow-right"></i></button></div>
+            <div class="row" data-k="done"><button class="btn sm outline">Open record<i class="ic" data-ic="arrow-right"></i></button></div>
+          </div>
+        </div>
+        <p class="sr" aria-live="polite" id="chg-live"></p>
+      </article>
+      <p class="meta" style="margin-top:8px">Press A or Apply. Hover or focus the footer and the 8s countdown holds, ring and seconds together. Esc or Cmd Z undoes while it runs.</p>
+    </div>
+    <div class="cell">
+      <div class="cell-l">Setup ring and upload ring</div>
+      <div class="stage" style="gap:24px">
+        <div class="row" style="gap:12px"><span class="ring anim" id="setup-ring" style="--size:32px;--w:3px" data-ring="0.43"><span class="ring-arc"><span class="ring-h r"><span class="ring-f"></span></span><span class="ring-h l"><span class="ring-f"></span></span><span class="ring-cap s"></span><span class="ring-cap e"></span></span><span class="ring-in" id="setup-n">3</span></span>
+          <div><div style="font-size:13px;font-weight:600">Set up Raya</div><div class="meta"><span class="mono" id="setup-of">3 of 7</span> done</div></div></div>
+        <button class="btn sm outline" id="setup-step">Finish a step</button>
+      </div>
+      <div class="stage" style="gap:12px">
+        <span class="ring anim zero" id="up-ring" style="--size:20px;--w:2px" data-ring="0"><span class="ring-arc"><span class="ring-h r"><span class="ring-f"></span></span><span class="ring-h l"><span class="ring-f"></span></span><span class="ring-cap s"></span><span class="ring-cap e"></span></span><span class="ring-glyph"><span class="slot" id="up-glyph" style="--slot:12px"><i class="ic i12" data-ic="tick" style="color:var(--success-solid);--isw:2px"></i><i class="ic i12" data-ic="close" style="color:var(--destructive-solid);--isw:2px"></i></span></span></span>
+        <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:500">Q4 pricing.pdf</div><div class="meta roll" id="up-meta"><span>2.4 MB</span></div></div>
+        <button class="btn sm outline" id="up-go">Upload</button><button class="btn sm ghost" id="up-fail">Upload, fails</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 STEP LIST ============================== -->
+<section class="sec" id="steps">
+  <div class="sec-h"><span class="idx">04</span><h2>Step list for AI work</h2></div>
+  <p class="sec-sub">The timeline body block inside the card shell. One loop at a time (the running node). Each state has its own glyph and a word, and the connector fills green as steps land.</p>
+  <div class="grid g2">
+    <div class="cell"><div class="cell-l">Every step state</div>
+      <div class="steps" id="all-steps"></div>
+    </div>
+    <div class="cell"><div class="cell-l">Card states: header chip, stroke, footer</div>
+      <div class="grid" style="grid-template-columns:1fr;gap:8px" id="card-states"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 05 SKELETONS ============================== -->
+<section class="sec" id="skel">
+  <div class="sec-h"><span class="idx">05</span><h2>Skeletons per archetype</h2></div>
+  <p class="sec-sub">Real chrome, placeholder data. All bars pulse together (one opacity loop on the region), never shimmer, never in the AI hue. Shown only after 300ms and kept for at least 400ms. Click Load to see the crossfade into content.</p>
+  <div class="demo-bar" style="margin:0 0 12px"><button class="btn sm outline" id="sk-load"><span class="roll"><span>Load content</span></span></button></div>
+  <div class="grid g3" id="skel-grid"></div>
+</section>
+
+<!-- ============================== 06 EMPTY STATES ============================== -->
+<section class="sec" id="empty">
+  <div class="sec-h"><span class="idx">06</span><h2>Empty states</h2></div>
+  <p class="sec-sub">Top left, 48px below the last band, never centred in a void, never an illustration. A tile that names the object, a fact as the title, one line, at most one filled action. Each action here works.</p>
+  <div class="grid g3" id="empty-grid"></div>
+  <div class="sub-h">Inside smaller containers</div>
+  <div class="grid g3" id="empty-small"></div>
+</section>
+
+<!-- ============================== 07 BANNERS AND RETRY ============================== -->
+<section class="sec" id="banners">
+  <div class="sec-h"><span class="idx">07</span><h2>Error banners and retry</h2></div>
+  <p class="sec-sub">Banners say what stopped and what still works. Retry is a button that morphs in place: spinner after 300ms, a check and an exit on success, a small nudge and an updated count on a repeat failure.</p>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:880px" id="banner-list"></div>
+  <div class="sub-h">Live retry</div>
+  <div style="max-width:880px" id="retry-host"></div>
+  <div class="demo-bar"><button class="btn sm ghost" id="retry-reset">Reset</button></div>
+</section>
+
+<!-- ============================== 08 PARTIAL DATA ============================== -->
+<section class="sec" id="partial">
+  <div class="sec-h"><span class="idx">08</span><h2>Partial data</h2></div>
+  <p class="sec-sub">Show what loaded, say exactly what did not and since when, and give one way to fix it. Stale values dim and carry their time; missing values say "Not synced", never a blank or a zero.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))" id="kpis"></div>
+  <div class="grid g2" style="margin-top:12px" id="partial-cards"></div>
+</section>
+</main>
+
+<script>
+/* ============================================================
+   Icons. Iconsax names are the keys. .b marks the shape that fills in bulk and bold.
+   ============================================================ */
+const P = {
+  'tick-circle': '<circle class="b" cx="12" cy="12" r="10"/><path d="M7.75 12l2.83 2.83 5.67-5.66"/>',
+  'tick': '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+  'close-circle': '<circle class="b" cx="12" cy="12" r="10"/><path d="M9.17 14.83l5.66-5.66M14.83 14.83L9.17 9.17"/>',
+  'close': '<path d="M7 7l10 10M17 7L7 17"/>',
+  'refresh': '<path d="M22 12c0 5.52-4.48 10-10 10s-8.89-5.56-8.89-5.56m0 0h4.52m-4.52 0v5M2 12C2 6.48 6.44 2 12 2c6.67 0 10 5.56 10 5.56m0 0v-5m0 5h-4.44"/>',
+  'pause': '<path class="b" d="M10.65 19.11V4.89c0-1.35-.57-1.89-2.01-1.89H5.01C3.57 3 3 3.54 3 4.89v14.22C3 20.46 3.57 21 5.01 21h3.63c1.44 0 2.01-.54 2.01-1.89zM21 19.11V4.89C21 3.54 20.43 3 18.99 3h-3.63c-1.43 0-2.01.54-2.01 1.89v14.22c0 1.35.57 1.89 2.01 1.89h3.63c1.44 0 2.01-.54 2.01-1.89z" transform="translate(2.4 2.4) scale(.8)"/>',
+  'play': '<path class="b" d="M4 12V8.44c0-4.42 3.13-6.23 6.96-4.02l3.09 1.78 3.09 1.78c3.83 2.21 3.83 5.83 0 8.04l-3.09 1.78-3.09 1.78C7.13 21.79 4 19.98 4 15.56V12z" transform="translate(3 2.4) scale(.8)"/>',
+  'stop': '<rect class="b" x="5" y="5" width="14" height="14" rx="4"/>',
+  'danger': '<path class="b" d="M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12v-.01z"/><path d="M12 9v5M11.995 17h.009"/>',
+  'info-circle': '<circle class="b" cx="12" cy="12" r="10"/><path d="M12 8v5M11.995 16h.009"/>',
+  'lock': '<path d="M6 10V8c0-3.31 1-6 6-6s6 2.69 6 6v2"/><path class="b" d="M17 22H7c-4 0-5-1-5-5v-2c0-4 1-5 5-5h10c4 0 5 1 5 5v2c0 4-1 5-5 5z"/><path d="M15.996 16h.01M11.995 16h.01M7.995 16h.008"/>',
+  'cloud-cross': '<path class="b" d="M15 19h2.2c2.6 0 4.3-1.8 4.3-4.1 0-2.2-1.6-3.9-3.7-4.1C17.5 7.3 15 5 12 5 9.4 5 7.4 6.6 6.8 9 4.4 9.2 2.5 11.2 2.5 13.8 2.5 16.6 4.6 19 7.4 19"/><path d="M9 15l3.5 3.5M12.5 15L9 18.5"/>',
+  'search-normal': '<circle class="b" cx="11.5" cy="11.5" r="9.5"/><path d="M22 22l-2-2"/>',
+  'filter': '<path class="b" d="M5.4 2.1h13.2c1.1 0 2 .9 2 2v2.2c0 .8-.5 1.8-1 2.3l-4.3 3.8c-.6.5-1 1.5-1 2.3v4.3c0 .6-.4 1.4-.9 1.7L12 21.6c-1.3.8-3.1-.1-3.1-1.7v-5.3c0-.7-.4-1.6-.8-2.1L4.3 8.5c-.5-.5-.9-1.4-.9-2V4.2c0-1.2.9-2.1 2-2.1z"/>',
+  'direct-inbox': '<path d="M12 2v7l2-2M12 9l-2-2"/><path d="M2 13h4.41c.38 0 .72.21.89.55l1.17 2.34A2 2 0 0 0 10.26 17h3.49c.76 0 1.45-.43 1.79-1.11l1.17-2.34a1 1 0 0 1 .89-.55H22"/><path class="b" d="M7 5.13C3.46 5.65 2 7.73 2 12v3c0 5 2 7 7 7h6c5 0 7-2 7-7v-3c0-4.27-1.46-6.35-5-6.87"/>',
+  'dollar-circle': '<circle class="b" cx="12" cy="12" r="10"/><path d="M8.67 14.33c0 1.29.99 2.33 2.22 2.33h2.51c1.07 0 1.94-.91 1.94-2.03 0-1.22-.53-1.65-1.32-1.93l-4.03-1.4c-.79-.28-1.32-.71-1.32-1.93 0-1.12.87-2.03 1.94-2.03h2.51c1.23 0 2.22 1.04 2.22 2.33M12 6v12"/>',
+  'more': '<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
+  'arrow-up-2': '<path d="M19.92 15.05L13.4 8.53c-.77-.77-2.03-.77-2.8 0l-6.52 6.52"/>',
+  'minus': '<path d="M7 12h10"/>',
+  'clock': '<circle class="b" cx="12" cy="12" r="10"/><path d="M15.71 15.18l-3.1-1.85c-.54-.32-.98-1.09-.98-1.72v-4.1"/>',
+  'user': '<circle class="b" cx="12" cy="8" r="4.2"/><path d="M19.5 21c0-3.6-3.36-6.3-7.5-6.3S4.5 17.4 4.5 21"/>',
+  'magic-star': '<path class="b" d="M10.5 3l1.7 4.6 4.6 1.7-4.6 1.7-1.7 4.6-1.7-4.6L4.2 9.3l4.6-1.7z"/><path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  'status-up': '<path class="b" d="M9 22h6c5 0 7-2 7-7V9c0-5-2-7-7-7H9C4 2 2 4 2 9v6c0 5 2 7 7 7z"/><path d="M6.88 18.15v-2.07M12 18.15v-4.14M17.12 18.15v-6.22M17.12 5.85l-.46.54a18.88 18.88 0 0 1-9.78 6.04M14.19 5.85h2.93v2.92"/>',
+  'document-upload': '<path d="M9 17v-6l-2 2M9 11l2 2"/><path class="b" d="M22 10v5c0 5-2 7-7 7H9c-5 0-7-2-7-7V9c0-5 2-7 7-7h5"/><path d="M22 10h-4c-3 0-4-1-4-4V2l8 8z"/>',
+  'sms': '<path class="b" d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5z"/><path d="M17 9l-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9"/>',
+  'profile-2user': '<path class="b" d="M9.16 10.87c-.1-.01-.22-.01-.33 0a4.42 4.42 0 0 1-4.27-4.43C4.56 3.99 6.54 2 9 2a4.435 4.435 0 0 1 .16 8.87z"/><path d="M16.41 4c1.94 0 3.5 1.57 3.5 3.5 0 1.89-1.5 3.43-3.37 3.5M4.16 14.56c-2.42 1.62-2.42 4.26 0 5.87 2.75 1.84 7.26 1.84 10.01 0 2.42-1.62 2.42-4.26 0-5.87-2.74-1.83-7.25-1.83-10.01 0zM18.34 20c.72-.15 1.4-.44 1.96-.87 1.56-1.17 1.56-3.1 0-4.27-.55-.42-1.22-.7-1.93-.86"/>',
+  'link': '<path d="M13.06 10.94a5.74 5.74 0 0 1 0 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13"/><path d="M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.35 6.14-2.34 8.49 0 2.35 2.34 2.34 6.14 0 8.49"/>',
+  'chart': '<path d="M2 22h20"/><path class="b" d="M9.75 4v18h4.5V4c0-1.1-.45-2-1.8-2h-.9c-1.35 0-1.8.9-1.8 2zM3 10v12h4V10c0-1.1-.4-2-1.6-2h-.8C3.4 8 3 8.9 3 10zM17 15v7h4v-7c0-1.1-.4-2-1.6-2h-.8c-1.2 0-1.6.9-1.6 2z"/>',
+  'calendar': '<path d="M8 2v3M16 2v3M3.5 9.09h17"/><path class="b" d="M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/><path d="M15.695 13.7h.009M15.695 16.7h.009M11.995 13.7h.009M11.995 16.7h.009M8.294 13.7h.01M8.294 16.7h.01"/>'
+}
+function svg(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>' }
+function hydrate(root = document) { root.querySelectorAll('[data-ic]:not([data-done])').forEach(el => { el.innerHTML = svg(el.dataset.ic); el.dataset.done = 1 }) }
+const ic = (name, v = '', cls = '', style = '') => `<i class="ic ${cls}" data-ic="${name}"${v ? ` data-v="${v}"` : ''}${style ? ` style="${style}"` : ''}></i>`
+const reduced = () => document.documentElement.dataset.motion === 'reduce'
+const wait = ms => new Promise(r => setTimeout(r, ms))
+
+/* ---------- Spinner ---------- */
+const SPIN_W = { 12: 1.5, 14: 1.75, 16: 1.75, 20: 2, 24: 2.25, 32: 2.75, 48: 3 }
+function spinner(size = 16, cls = '') {
+  return `<svg class="spin ${cls}" style="width:${size}px;height:${size}px;--ssw:${SPIN_W[size] || 1.5}px" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9.5"/><circle class="arc" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="25 100"/></svg>`
+}
+
+/* ---------- Tally ---------- */
+function tallyHTML(size, mode = 'wave', n = 0, state = 'working') {
+  const ly = c => `<span class="ly ${c}">${'<i class="st"></i>'.repeat(4)}<i class="sl"></i></span>`
+  return `<span class="tally t${size}" data-mode="${mode}" data-state="${state}" data-n="${n}" aria-hidden="true">${ly('w')}${ly('d')}</span>`
+}
+function phase(el) { const d = -(performance.now() % 1200) + 'ms'; el.querySelectorAll('.st').forEach((s, i) => { if (el.dataset.mode === 'wave') s.style.animationDelay = `calc(${d} + ${i * (reduced() ? 300 : 100)}ms)`; else s.style.animationDelay = d }) }
+function tallySet(t, { state, n, mode, closed } = {}) {
+  if (mode != null && mode !== t.dataset.mode) {
+    // Leaving the wave: freeze each stroke at its live value so the next transition starts there, no jump.
+    if (t.dataset.mode === 'wave') t.querySelectorAll('.w .st').forEach(s => { const tr = getComputedStyle(s).transform; s.style.transition = 'none'; s.style.transform = tr })
+    t.dataset.mode = mode; void t.offsetWidth
+    t.querySelectorAll('.w .st').forEach(s => { s.style.transition = ''; s.style.transform = '' })
+  }
+  if (state) t.dataset.state = state
+  if (n != null) t.dataset.n = n
+  const cnt = +t.dataset.n
+  t.querySelectorAll('.ly').forEach(ly => ly.querySelectorAll('.st').forEach((s, i) => {
+    s.classList.toggle('on', i < cnt)
+    s.classList.toggle('slot', t.dataset.mode === 'count' && i === cnt && !closed && cnt < 4)
+  }))
+  if (closed != null) t.classList.toggle('closed', closed)
+  phase(t)
+}
+function mountTallies(root = document) {
+  root.querySelectorAll('[data-tally]').forEach(el => {
+    const [size, mode = 'wave', n = 0, state = 'working'] = el.dataset.tally.split(',')
+    const tpl = document.createElement('template'); tpl.innerHTML = tallyHTML(size, mode, n, state)
+    const t = tpl.content.firstElementChild
+    ;['cur', 'still'].forEach(c => el.classList.contains(c) && t.classList.add(c))
+    if (el.id) t.id = el.id
+    el.replaceWith(t)
+  })
+  root.querySelectorAll('.tally').forEach(t => tallySet(t))
+}
+
+/* ---------- Ring ---------- */
+function ringHTML(size, w, v, tone = '', inner = '') {
+  return `<span class="ring anim${v <= 0 ? ' zero' : ''}" data-tone="${tone}" style="--size:${size}px;--w:${w}px" data-ring="${v}"><span class="ring-arc"><span class="ring-h r"><span class="ring-f"></span></span><span class="ring-h l"><span class="ring-f"></span></span><span class="ring-cap s"></span><span class="ring-cap e"></span></span>${inner}</span>`
+}
+function ringSet(r, v, animate = true) {
+  const prev = +(r.dataset.cur ?? 0); v = Math.max(0, Math.min(1, v)); r.dataset.cur = v
+  const fr = r.querySelector('.ring-h.r .ring-f'), fl = r.querySelector('.ring-h.l .ring-f'), cap = r.querySelector('.ring-cap.e')
+  const T = reduced() || !animate ? 0 : 300
+  // Split the 300ms between the halves in proportion to the arc each covers, so the sweep never jumps a half.
+  const a = Math.min(prev, .5), b = Math.min(v, .5), c = Math.max(prev - .5, 0), d = Math.max(v - .5, 0)
+  const total = Math.abs(v - prev) || 1, t1 = T * Math.abs(b - a) / total, t2 = T * Math.abs(d - c) / total
+  const up = v >= prev
+  fr.style.transitionDuration = t1 + 'ms'; fl.style.transitionDuration = t2 + 'ms'; cap.style.transitionDuration = T + 'ms'
+  fr.style.transitionDelay = up ? '0ms' : t2 + 'ms'; fl.style.transitionDelay = up ? t1 + 'ms' : '0ms'
+  fr.style.transitionTimingFunction = fl.style.transitionTimingFunction = 'linear'
+  r.style.setProperty('--a1', b * 360 + 'deg'); r.style.setProperty('--a2', d * 360 + 'deg'); r.style.setProperty('--a3', v * 360 + 'deg')
+  if (v > 0) r.classList.remove('zero'); else setTimeout(() => { if (+r.dataset.cur === 0) r.classList.add('zero') }, T)
+}
+
+/* ---------- Roll text and slot morph ---------- */
+function roll(host, text) {
+  if (!host) return
+  const cur = [...host.children].find(s => !s.classList.contains('out'))
+  if (cur && cur.textContent === text) return
+  if (reduced()) { host.innerHTML = `<span>${text}</span>`; return }
+  if (cur) { cur.classList.add('out'); setTimeout(() => cur.remove(), 120) }
+  const n = document.createElement('span'); n.className = 'in'; n.textContent = text; host.appendChild(n)
+  requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('in')))
+}
+function slotTo(slot, idx) { [...slot.children].forEach((c, i) => c.classList.toggle('on', i === idx)) }
+
+/* ============================================================
+   Theme and motion toggles (?theme=light|dark, ?motion=reduce)
+   ============================================================ */
+const qs = new URLSearchParams(location.search)
+function setTheme(t) { document.documentElement.dataset.theme = t; document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === t)) }
+function setMotion(m) { document.documentElement.dataset.motion = m; document.querySelectorAll('[data-motion-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motionSet === m)); document.querySelectorAll('.tally').forEach(phase) }
+setTheme(qs.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+setMotion(qs.get('motion') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full'))
+document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setTheme(b.dataset.themeSet))
+document.querySelectorAll('[data-motion-set]').forEach(b => b.onclick = () => setMotion(b.dataset.motionSet))
+
+/* ============================================================
+   01 Sizes and states
+   ============================================================ */
+const sizes = [12, 14, 16, 20, 24, 32, 48]
+document.getElementById('size-strip').innerHTML = `
+  <div class="cell" style="grid-column:1/-1"><div class="cell-l">Spinner (neutral, currentColor) <span class="tok">stroke 1.5 to 3px, track 22%, 800ms linear</span></div>
+    <div class="stage" style="gap:28px">${sizes.map(s => `<div class="row" style="flex-direction:column;gap:8px">${spinner(s)}<span class="meta mono">${s}</span></div>`).join('')}</div></div>
+  <div class="cell" style="grid-column:1/-1"><div class="cell-l">Spark, working (glint) <span class="tok">stroke .125em to .1em, 1200ms</span></div>
+    <div class="stage" style="gap:28px">${sizes.map(s => `<div class="row" style="flex-direction:column;gap:8px">${tallyHTML(s, 'wave')}<span class="meta mono">${s}</span></div>`).join('')}</div></div>
+  <div class="cell" style="grid-column:1/-1"><div class="cell-l">Spark, working (comet) <span class="tok">phase locked</span></div>
+    <div class="stage" style="gap:28px">${sizes.map(s => `<div class="row" style="flex-direction:column;gap:8px">${tallyHTML(s, 'count', 3)}<span class="meta mono">${s}</span></div>`).join('')}</div></div>`
+const TSTATES = [
+  ['Queued', 'queued', 'count', 0, false, 'Waiting to start'],
+  ['Working, unknown amount', 'working', 'wave', 0, false, 'Drafting 3 emails'],
+  ['Working, counting', 'working', 'count', 2, false, 'Step 3 of 4'],
+  ['Needs you', 'needs', 'count', 2, false, 'Needs you: approve 3'],
+  ['Failed', 'failed', 'count', 1, false, 'Gmail did not answer'],
+  ['Stopped', 'stopped', 'count', 2, false, 'Stopped at 0:12'],
+  ['Done', 'working', 'count', 4, true, '4 steps in 4.3s'],
+  ['Done, quick reply', 'working', 'count', 1, true, 'Answered in 1.4s'],
+]
+document.getElementById('tally-states').innerHTML = TSTATES.map(([l, st, m, n, cl, copy]) =>
+  `<div class="cell"><div class="cell-l">${l}</div><div class="stage" style="min-height:40px">${tallyHTML(24, m, n, st).replace('class="tally', 'data-closed="' + (cl ? 1 : 0) + '" class="tally')}<span style="font-size:13px">${copy}</span></div></div>`).join('')
+
+/* ============================================================
+   04 Step list states (static) and card states
+   ============================================================ */
+const NODE = `<span class="node" aria-hidden="true"><i class="g-pending"></i><i class="g-running"></i><i class="g-done">${ic('tick', '', 'i14', '--isw:2px')}</i><i class="g-failed">${ic('close', '', '', '--is:10px;--isw:2px')}</i><i class="g-skipped">${ic('minus', '', 'i14', '--isw:2px')}</i><i class="g-waiting">${ic('user', '', '', '--is:10px;--isw:1.75px')}</i><i class="g-stopped"></i><i class="g-paused"></i></span>`
+function stepHTML(s, label, meta = '', extra = '') {
+  return `<div class="sw" data-s="${s}" role="listitem"><span class="conn"></span><div class="step">${NODE}<span class="s-label roll"><span>${label}</span></span><span class="s-meta">${meta}</span></div>${extra}</div>`
+}
+document.getElementById('all-steps').innerHTML =
+  stepHTML('done', 'Read 7 open deals', '7 deals') +
+  stepHTML('done', 'Checked email and calls', '42', `<div class="sub-steps"><div class="sub"><span class="tool">G</span>Gmail<span class="s-meta">38 threads ${ic('tick', '', 'i12', 'color:var(--success-solid);--isw:2px')}</span></div><div class="sub"><span class="tool">C</span>Calendar<span class="s-meta">4 calls ${ic('tick', '', 'i12', 'color:var(--success-solid);--isw:2px')}</span></div></div>`) +
+  stepHTML('running', 'Comparing close dates with buyer replies', '0:04') +
+  stepHTML('waiting', 'Waiting on you: approve 3 date changes', '', `<div class="s-note warn" style="padding-left:28px">3 deals slipped past their close date</div>`) +
+  stepHTML('failed', 'Updating HubSpot', '', `<div class="s-note" style="padding-left:28px">HubSpot did not answer in 30s. Nothing was changed.<button class="btn sm outline" style="margin-left:auto">Retry HubSpot</button></div>`) +
+  stepHTML('paused', 'Paused before writing the brief', 'paused') +
+  stepHTML('stopped', 'Stopped at 0:12', '') +
+  stepHTML('skipped', 'Notify the deal owners', 'skipped') +
+  stepHTML('pending', 'Write the forecast brief', '')
+
+const CARDSTATES = [
+  ['working', 'Working', `<span class="chip ai"><span class="dot"></span>Working</span>`, `${tallyHTML(12, 'count', 2)}<span>Step 3 of 6</span><span class="mono">0:12</span>`, `<button class="btn sm ghost">${ic('stop', 'bold', 'tp')}Stop</button><button class="btn sm outline">${ic('pause', 'bold', 'tp')}Pause</button>`],
+  ['needs', 'Needs you', `<span class="chip warn">${ic('user')}Needs you</span>`, `${ic('user', '', 'i12', 'color:var(--warning-soft-foreground)')}<span>3 date changes to approve</span>`, `<button class="btn sm ghost">Not now</button><button class="btn sm tonal">Approve 3 <span class="kbd">A</span></button>`],
+  ['paused', 'Paused', `<span class="chip">${ic('pause', 'bold')}Paused</span>`, `${ic('pause', 'bold', 'tp', 'color:var(--state-paused)')}<span>Paused at step 5 of 6</span><span class="mono">0:31</span>`, `<button class="btn sm ghost">${ic('stop', 'bold', 'tp')}Stop</button><button class="btn sm tonal">${ic('play', 'bold', 'tp play')}Resume</button>`],
+  ['failed', 'Failed', `<span class="chip err">${ic('close-circle', 'bold', '', '--ic-on:var(--destructive-soft)')}Failed</span>`, `${ic('close-circle', '', 'i12', 'color:var(--destructive-soft-foreground)')}<span>HubSpot did not answer. 4 of 6 done</span>`, `<button class="btn sm ghost">Skip step</button><button class="btn sm outline">${ic('refresh')}Retry HubSpot</button>`],
+  ['done', 'Done', `<span class="chip ok">${ic('tick-circle', 'bold', '', '--ic-on:var(--success-soft)')}Done</span>`, `${tallyHTML(12, 'count', 4).replace('data-n="4"', 'data-n="4" data-closed="1"')}<span>6 steps in 0:41</span>`, `<button class="btn sm outline">Open brief</button>`],
+  ['stopped', 'Stopped', `<span class="chip">${ic('stop', 'bold')}Stopped</span>`, `${ic('stop', 'bold', 'tp', 'color:var(--state-paused)')}<span>Stopped at 0:12. Nothing was changed.</span>`, `<button class="btn sm outline">${ic('refresh')}Restart</button>`],
+]
+document.getElementById('card-states').innerHTML = CARDSTATES.map(([tone, t, chip, meta, cta]) =>
+  `<article class="card ai" data-tone="${tone === 'working' || tone === 'needs' || tone === 'failed' ? tone : ''}"><div class="ch"><span class="ch-tile">${ic('status-up')}</span><div class="card-identity"><div class="card-title-line"><span class="ch-title">Pipeline review</span>${chip}</div><p>Weekly forecast</p></div><div class="ch-tools"><button class="btn iconbtn" aria-label="More actions">${ic('more')}</button></div></div><div class="cf"><div class="cf-meta"><span class="footer-provenance">${ic('magic-star')}Sachin</span>${meta}</div><div class="cf-cta">${cta}</div></div></article>`).join('')
+
+/* ============================================================
+   02 Bar states and 03 ring states (static)
+   ============================================================ */
+const BARS = [
+  ['Running, plain I/O', 'run', .3, 'Exporting 1,240 deals', '<b>372</b> of 1,240', 'About 20s left'],
+  ['Running, agent work', 'ai', .55, 'Enriching 24 contacts', '<b>13</b> of 24', 'Sachin is on it'],
+  ['Paused', 'paused', .53, 'Paused at 212 of 400', '<b>212</b> of 400', ic('pause', 'bold', 'tp') + 'Resume to continue'],
+  ['Needs you', 'needs', .7, 'Waiting on you', '<b>28</b> of 40', ic('user') + '3 emails need approval'],
+  ['Failed', 'failed', .53, 'Stopped at row 212', '<b>212</b> of 400', ic('danger') + 'Row 212 has no close date'],
+  ['Done', 'done', 1, 'Exported 1,240 deals', '<b>1,240</b>', ic('tick-circle', 'bulk') + 'deals.csv is ready'],
+]
+document.getElementById('bar-states').innerHTML = BARS.map(([l, tone, v, title, count, foot]) =>
+  `<div class="cell"><div class="cell-l">${l}</div><div class="pb" data-tone="${tone}" role="progressbar" aria-label="${title}" aria-valuenow="${Math.round(v * 100)}"><div class="pb-head"><span class="pb-title">${title}</span><span class="pb-count">${count}</span></div><div class="pb-track"><div class="pb-fill${tone === 'paused' ? ' paused' : ''}" style="--v:${v}"></div></div><div class="pb-foot">${foot}</div></div></div>`).join('')
+const RINGS = [
+  ['Empty, 0 of 7', 16, 2, 0, '', '', '0 of 7'],
+  ['Setup, 3 of 7', 24, 2.5, 3 / 7, '', '', '3 of 7'],
+  ['Agent job, 60%', 24, 2.5, .6, 'ai', '', '12 of 20'],
+  ['Paused', 24, 2.5, .45, 'paused', `<span class="ring-glyph">${ic('pause', 'bold', '', '--is:10px;color:var(--state-paused)')}</span>`, 'Paused'],
+  ['Failed', 24, 2.5, .7, 'failed', `<span class="ring-glyph">${ic('close', '', '', '--is:10px;--isw:2px;color:var(--destructive-solid)')}</span>`, 'Upload failed'],
+  ['Done', 24, 2.5, 1, 'done', `<span class="ring-glyph">${ic('tick', '', '', '--is:12px;--isw:2px;color:var(--success-solid)')}</span>`, 'Uploaded'],
+  ['With count, 32', 32, 3, 5 / 7, '', '<span class="ring-in">5</span>', '5 of 7'],
+  ['Hero, 48', 48, 4, 5 / 7, 'done', '<span class="ring-in" style="font-size:13px">5/7</span>', 'Set up Raya'],
+]
+const undoStatic = `<div class="cell"><div class="cell-l">Undo countdown, 3s left <span class="tok">14px, 8s linear</span></div><div class="stage" style="min-height:48px;gap:6px;font-size:12px">${ic('tick-circle', 'bulk', 'i16', 'color:var(--success-solid)')}<span style="font-weight:600">Applied 2 fields</span>${ringHTML(14, 2, 3 / 8, '', '').replace('style="', 'style="--c:var(--muted-foreground);')}<span class="mono muted">3s</span></div></div>`
+document.getElementById('ring-states').innerHTML = RINGS.map(([l, s, w, v, tone, inner, words]) =>
+  `<div class="cell"><div class="cell-l">${l}</div><div class="stage" style="min-height:48px">${ringHTML(s, w, v, tone, inner)}<span style="font-size:13px">${words}</span></div></div>`).join('') + undoStatic
+
+/* ============================================================
+   05 Skeletons
+   ============================================================ */
+const W = ['62%', '48%', '70%', '55%', '66%', '44%']
+const skTable = `<div class="swap"><div class="skel" aria-hidden="true"><table class="sk-table"><thead><tr><th>Deal</th><th>Stage</th><th style="text-align:right">Amount</th></tr></thead><tbody>${W.map((w, i) => `<tr><td><span class="bar t" style="width:${w}"></span></td><td><span class="bar" style="width:${['56px', '72px', '64px'][i % 3]};height:18px;border-radius:99px"></span></td><td><span class="bar t" style="width:56px;margin-left:auto"></span></td></tr>`).join('')}</tbody></table></div>
+  <div class="hide"><table class="sk-table"><thead><tr><th>Deal</th><th>Stage</th><th style="text-align:right">Amount</th></tr></thead><tbody>${[['Northstar Bio, Pilot', 'Evaluation', '180,000'], ['Helix Data, Enterprise', 'Discovery', '260,000'], ['Acme Corp, Platform', 'Negotiation', '420,000'], ['Quarry Labs, Starter', 'Discovery', '45,000'], ['Limon Industries', 'Proposal', '1,200,000'], ['Brightline Health', 'Proposal', '640,000']].map(r => `<tr><td>${r[0]}</td><td><span class="chip">${r[1]}</span></td><td class="mono" style="text-align:right;font-size:12.5px">$${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`
+const skRecord = `<div class="swap"><div class="skel" aria-hidden="true" style="display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px"><span class="bar tile" style="width:40px;height:40px"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="bar h strong" style="width:58%"></span><span class="bar" style="width:36%"></span></div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0">${['Amount', 'Stage', 'Close date'].map(k => `<div style="display:flex;flex-direction:column;gap:6px"><span class="meta">${k}</span><span class="bar t" style="width:70%"></span></div>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><span class="bar" style="width:92%"></span><span class="bar" style="width:84%"></span><span class="bar" style="width:40%"></span></div></div>
+  <div class="hide" style="display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px"><span class="logo" style="width:40px;height:40px;border-radius:8px;font-size:14px">N</span><div><div style="font-size:16px;font-weight:600;letter-spacing:-0.015em">Northstar Bio, Pilot</div><div class="meta">Owned by Ben · Updated 2h ago</div></div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0">${[['Amount', '$180,000'], ['Stage', 'Evaluation'], ['Close date', 'Jan 7, 2027']].map(([k, v]) => `<div><div class="meta">${k}</div><div class="${k === 'Amount' ? 'mono' : ''}" style="font-size:13px;margin-top:2px">${v}</div></div>`).join('')}</div>
+  <p style="font-size:13px;line-height:20px">Procurement needs until Jan 7. Pilot review on Dec 5 moved the deal into negotiation.</p></div></div>`
+const skCards = `<div class="swap"><div class="skel" aria-hidden="true" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[0, 1].map(() => `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="bar tile" style="width:28px;height:28px"></span><span class="bar t" style="width:60%"></span></div><span class="bar" style="width:90%"></span><span class="bar" style="width:66%"></span><span class="bar" style="width:40%;margin-top:4px"></span></div>`).join('')}</div>
+  <div class="hide" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['chart', 'Pipeline health', 'Dashboard · Only you'], ['sms', 'Follow-up drafts', 'Email · Team']].map(([i, t, m]) => `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="ch-tile">${ic(i)}</span><span style="font-size:13px;font-weight:600">${t}</span></div><span class="meta">${m}</span><span class="meta mono">2h ago</span></div>`).join('')}</div></div>`
+const skBoard = `<div class="swap"><div style="background:var(--muted);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--border)"><div class="row" style="padding:2px 4px"><span class="chip">Discovery</span><span class="meta mono">2</span><span class="grow"></span><span class="meta mono">$305,000</span></div><div class="skel" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px">${[0, 1].map(() => `<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px"><span class="bar t strong" style="width:70%"></span><div class="row"><span class="bar" style="width:30%"></span><span class="grow"></span><span class="bar" style="width:28%"></span></div><div class="row"><span class="bar" style="width:36%"></span><span class="grow"></span><span class="bar" style="width:22%"></span></div></div>`).join('')}</div></div>
+  <div class="hide" style="background:var(--muted);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--border)"><div class="row" style="padding:2px 4px"><span class="chip">Discovery</span><span class="meta mono">2</span><span class="grow"></span><span class="meta mono">$305,000</span></div>${[['Helix Data, Enterprise', '$260,000', 'Mar 16'], ['Quarry Labs, Starter', '$45,000', 'Feb 8']].map(([t, a, d]) => `<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px"><div style="font-weight:600">${t}</div><div class="row meta" style="margin-top:6px"><span>Amount</span><span class="grow"></span><span class="mono" style="color:var(--foreground)">${a}</span></div><div class="row meta" style="margin-top:2px"><span>Close</span><span class="grow"></span><span style="color:var(--foreground)">${d}</span></div></div>`).join('')}</div></div>`
+const skChat = `<div class="swap"><div class="skel" aria-hidden="true" style="display:flex;flex-direction:column;gap:12px"><span class="bar" style="width:52%;height:32px;border-radius:12px;margin-left:auto"></span><div style="display:flex;flex-direction:column;gap:8px"><span class="bar" style="width:94%"></span><span class="bar" style="width:88%"></span><span class="bar" style="width:52%"></span></div><div style="border:1px solid var(--border);border-radius:12px;overflow:hidden"><div class="row" style="padding:10px 12px"><span class="bar tile" style="width:28px;height:28px"></span><span class="bar t" style="width:40%"></span></div><div style="border-top:1px solid var(--border);padding:10px 12px;display:flex;flex-direction:column;gap:8px"><span class="bar" style="width:80%"></span><span class="bar" style="width:60%"></span></div></div></div>
+  <div class="hide" style="display:flex;flex-direction:column;gap:12px"><div class="bubble" style="margin:0 0 0 auto;font-size:13px">Prep me for Northstar.</div><p style="font-size:13px;line-height:20px">Maya asked for an extension to Jan 7. The pilot review moved the deal into negotiation. I drafted a reply.</p><article class="card ai"><div class="ch"><span class="ch-tile">${ic('sms')}</span><span class="ch-title" style="font-size:13px">Reply to Maya Reeves</span><span class="tag">${ic('magic-star')}<span class="tag-t">Draft</span></span></div></article></div></div>`
+const skKpi = `<div class="swap"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['Open pipeline', 'Weighted'].map(k => `<div class="kpi"><span class="kpi-l">${k}</span><span class="skel" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px;padding-top:6px"><span class="bar k" style="width:64%"></span><span class="bar" style="width:40%"></span></span></div>`).join('')}</div>
+  <div class="hide" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['Open pipeline', '$9.1M', '7 open deals'], ['Weighted', '$2.2M', 'by stage odds']].map(([k, v, m]) => `<div class="kpi"><span class="kpi-l">${k}</span><span class="kpi-v">${v}</span><span class="meta">${m}</span></div>`).join('')}</div></div>`
+const skSettings = `<div class="swap"><div style="display:flex;flex-direction:column">${['Workspace name', 'Time zone', 'Fiscal year starts'].map(k => `<div class="row" style="height:52px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500;flex:1">${k}</span><span class="skel" aria-hidden="true" style="width:45%"><span class="bar" style="height:32px;border-radius:8px"></span></span></div>`).join('')}</div>
+  <div class="hide" style="display:flex;flex-direction:column">${[['Workspace name', 'Northwind Sales'], ['Time zone', 'Asia/Kolkata'], ['Fiscal year starts', 'April']].map(([k, v]) => `<div class="row" style="height:52px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500;flex:1">${k}</span><span style="width:45%;height:32px;border:1px solid var(--border-strong);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px">${v}</span></div>`).join('')}</div></div>`
+const skInline = `<div style="display:flex;flex-direction:column;gap:12px"><div><div class="meta" style="margin-bottom:6px">Owner</div><div class="swap"><div style="height:32px;border:1px solid var(--border-strong);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;color:var(--muted-foreground)">${spinner(14)}Loading owners</div><div class="hide" style="height:32px;border:1px solid var(--border-strong);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px"><span class="avatar" style="width:18px;height:18px;font-size:10px">B</span>Ben Ortiz</div></div></div>
+  <p class="meta">Inside a field the layout is unknown, so a 14px spinner sits where the value will be. The label never changes width.</p></div>`
+const SK = [['Table, list archetype', '6 rows at row height, fixed widths per column', skTable], ['Record header', 'title known from the opener, key strip real', skRecord], ['Collection, card grid', 'card at real size', skCards], ['Board column', 'stage name and total are real', skBoard], ['Chat history', 'turn and card frames', skChat], ['Dashboard KPIs', 'label real, value bar mono width', skKpi], ['Settings rows', 'labels real, controls placeholder', skSettings], ['Inline field', 'layout unknown, spinner', skInline]]
+document.getElementById('skel-grid').style.alignItems = 'start'
+document.getElementById('skel-grid').innerHTML = SK.map(([t, tok, h]) => `<div class="cell" aria-busy="true"><div class="cell-l">${t}<span class="tok">${tok}</span></div>${h}</div>`).join('')
+let skLoaded = false
+document.getElementById('sk-load').onclick = e => {
+  skLoaded = !skLoaded
+  document.querySelectorAll('#skel-grid .swap').forEach(s => { s.children[0].classList.toggle('hide', skLoaded); s.children[1].classList.toggle('hide', !skLoaded) })
+  document.querySelectorAll('#skel-grid .cell').forEach(c => c.setAttribute('aria-busy', !skLoaded))
+  roll(e.currentTarget.querySelector('.roll'), skLoaded ? 'Show skeletons' : 'Load content')
+}
+
+/* ============================================================
+   06 Empty states
+   ============================================================ */
+const EMPTY = [
+  ['First run', 'fr', `<div class="empty"><span class="e-tile">${ic('dollar-circle')}</span><div class="e-title">No deals yet</div><p class="e-line">Connect your CRM and Raya brings in every open deal with its history.</p><div class="e-acts"><button class="btn primary" data-act="connect"><span class="slot"><i class="ic on" data-ic="link"></i><span class="m"></span><i class="ic" data-ic="tick-circle" data-v="bulk"></i></span><span class="roll"><span>Connect CRM</span></span></button><button class="btn ghost">Import a CSV</button></div></div>`],
+  ['Cleared', 'cl', `<div class="empty"><span class="e-tile">${ic('direct-inbox')}</span><div class="e-title">Nothing waiting on you</div><p class="e-line"><span class="mono">13</span> decisions handled today. New ones land here.</p><div class="e-acts"><button class="btn link">See what was handled</button></div></div>`],
+  ['Filtered, no results', 'fi', ''],
+  ['Error, not empty', 'er', ''],
+  ['Permission', 'pe', ''],
+  ['Offline', 'of', ''],
+]
+const emptyGrid = document.getElementById('empty-grid')
+emptyGrid.innerHTML = EMPTY.map(([l, k, h]) => `<div class="em-col"><div class="cell-l" style="margin-bottom:8px">${l}</div><div class="panel" id="em-${k}">${h}</div></div>`).join('')
+function renderFiltered(on = true) {
+  const el = document.getElementById('em-fi')
+  el.innerHTML = on ? `<div class="row" style="margin:-16px 0 20px;gap:6px"><span class="fchip">Stage: Lost<button class="x" aria-label="Remove Stage filter">${ic('close', '', 'i12')}</button></span><span class="fchip">Owner: Ben<button class="x" aria-label="Remove Owner filter">${ic('close', '', 'i12')}</button></span></div>
+    <div class="empty"><span class="e-tile">${ic('filter')}</span><div class="e-title">No deals match 2 filters</div><p class="e-line">Ben has no lost deals this quarter.</p><div class="e-acts"><button class="btn outline" data-act="clear">Clear filters</button><span class="meta row" style="gap:4px">or <span class="kbd">Esc</span></span></div></div>`
+    : `<div class="row" style="margin:-16px 0 12px;gap:6px"><span class="meta">No filters</span><span class="grow"></span><button class="btn sm ghost" data-act="refilter">Filter again</button></div><div style="animation:fade-up var(--d-base) var(--ease-enter) both">${['Northstar Bio, Pilot', 'Helix Data, Enterprise', 'Acme Corp, Platform', 'Quarry Labs, Starter'].map(t => `<div class="list-row"><span class="logo">${t[0]}</span>${t}</div>`).join('')}</div>`
+  hydrate(el)
+}
+function renderError(state = 'idle', tries = 1) {
+  const el = document.getElementById('em-er')
+  if (state === 'ok') { el.innerHTML = `<div style="animation:fade-up var(--d-base) var(--ease-enter) both">${['Northstar Bio, Pilot', 'Helix Data, Enterprise', 'Acme Corp, Platform', 'Quarry Labs, Starter'].map(t => `<div class="list-row"><span class="logo">${t[0]}</span>${t}</div>`).join('')}</div>`; return }
+  el.innerHTML = `<div class="empty"><span class="e-tile err">${ic('danger')}</span><div class="e-title">Deals did not load</div><p class="e-line">${tries > 1 ? 'Still not loading. Your other pages still work.' : 'The rest of Raya still works. Nothing was lost.'}</p><div class="e-acts"><button class="btn outline" data-act="retry"><span class="slot"><i class="ic on" data-ic="refresh"></i><span class="m">${spinner(16)}</span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i></span><span class="roll"><span>Try again</span></span></button><button class="btn ghost">Copy error ID</button></div><p class="e-id">Error ID 7F3A-${20 + tries}${tries > 1 ? ' · attempt ' + tries : ''}</p></div>`
+  hydrate(el)
+}
+function renderPerm(state = 'idle') {
+  const el = document.getElementById('em-pe')
+  el.innerHTML = `<div class="empty"><span class="e-tile">${ic('lock')}</span><div class="e-title">Only admins can see billing</div><p class="e-line">Priya Natarajan manages billing for Northwind Sales.</p><div class="e-acts"><button class="btn outline" data-act="request" ${state === 'sent' ? 'aria-disabled="true" title="Priya was asked today"' : ''}><span class="slot"><i class="ic ${state === 'sent' ? '' : 'on'}" data-ic="user"></i><span class="m">${spinner(16)}</span><i class="ic ${state === 'sent' ? 'on' : ''}" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i></span><span class="roll"><span>${state === 'sent' ? 'Request sent' : 'Request access'}</span></span></button></div>${state === 'sent' ? '<p class="e-id" style="font-family:var(--font-sans)">You will get an email when Priya decides.</p>' : ''}</div>`
+  hydrate(el)
+}
+function renderOffline(on = true) {
+  const el = document.getElementById('em-of')
+  el.innerHTML = on ? `<div class="empty"><span class="e-tile">${ic('cloud-cross')}</span><div class="e-title">You are offline</div><p class="e-line">Deals you opened today still show. Changes save here and sync when you reconnect.</p><div class="e-acts"><span class="chip"><span class="dot" style="color:var(--state-paused)"></span>Offline · <span class="mono">3</span> changes waiting</span><button class="btn sm ghost" data-act="online">Simulate reconnect</button></div></div>`
+    : `<div class="banner ok">${ic('tick-circle', 'bulk')}<span class="b-text">Back online. <span class="mono">3</span> changes synced.</span></div><div style="margin-top:12px;animation:fade-up var(--d-base) var(--ease-enter) both">${['Northstar Bio, Pilot', 'Helix Data, Enterprise', 'Acme Corp, Platform'].map(t => `<div class="list-row"><span class="logo">${t[0]}</span>${t}</div>`).join('')}</div>`
+  hydrate(el)
+}
+renderFiltered(); renderError(); renderPerm(); renderOffline()
+let errTries = 1
+async function morphRun(btn, label, ms, ok, okLabel, failLabel) {
+  const s = btn.querySelector('.slot'), r = btn.querySelector('.roll'); btn.setAttribute('aria-busy', 'true')
+  const m = s.querySelector('.m'); if (m && !m.innerHTML) m.innerHTML = spinner(16)
+  let shown = false
+  const t1 = setTimeout(() => { shown = true; slotTo(s, 1) }, 300)
+  const t2 = setTimeout(() => roll(r, label), 1000)
+  await wait(ms); clearTimeout(t1); clearTimeout(t2)
+  btn.removeAttribute('aria-busy')
+  if (ok) { slotTo(s, 2); if (okLabel) roll(r, okLabel) } else { slotTo(s, s.children.length > 3 ? 3 : 0); if (failLabel) roll(r, failLabel) }
+  return ok
+}
+emptyGrid.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act], .x'); if (!b) return
+  const act = b.dataset.act || 'clear'
+  if (act === 'clear') renderFiltered(false)
+  if (act === 'refilter') renderFiltered(true)
+  if (act === 'retry') {
+    const ok = errTries >= 2
+    await morphRun(b, 'Retrying', 1100, ok, 'Loaded')
+    if (ok) { await wait(450); renderError('ok'); errTries = 1; setTimeout(() => renderError(), 4000) }
+    else { errTries++; const p = document.getElementById('em-er'); renderError('idle', errTries); p.querySelector('.empty').classList.add('nudge') }
+  }
+  if (act === 'request' && b.getAttribute('aria-disabled') !== 'true') { await morphRun(b, 'Sending', 900, true, 'Request sent'); await wait(300); renderPerm('sent'); setTimeout(() => renderPerm(), 5000) }
+  if (act === 'online') { renderOffline(false); setTimeout(() => renderOffline(true), 4500) }
+  if (act === 'connect') { await morphRun(b, 'Opening HubSpot', 1200, true, 'Connected') ; setTimeout(() => { const el = document.getElementById('em-fr'); el.innerHTML = EMPTY[0][2]; hydrate(el) }, 2200) }
+})
+document.getElementById('empty-small').innerHTML = `
+  <div class="cell"><div class="cell-l">In a card body <span class="tok">16px icon, one line</span></div>
+    <article class="card"><div class="ch"><span class="ch-tile">${ic('calendar')}</span><span class="ch-title">Meetings today</span></div><div class="cb"><div class="mini-empty">${ic('calendar')}No meetings today.<button class="btn link" style="margin-left:auto">Open calendar</button></div></div></article></div>
+  <div class="cell"><div class="cell-l">In a table body <span class="tok">header stays</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deal</th><th>Stage</th><th class="r">Amount</th></tr></thead><tbody><tr><td colspan="3" style="height:auto;padding:20px 12px;white-space:normal"><div class="row" style="gap:10px;align-items:flex-start">${ic('search-normal', '', 'i16', 'color:var(--muted-foreground);margin-top:2px')}<div><div style="font-weight:600;font-size:13px">No deals match "northstr"</div><div class="meta" style="margin-top:2px">Check the spelling or <button class="btn link" style="font-size:12px">search all records</button></div></div></div></td></tr></tbody></table></div></div>
+  <div class="cell"><div class="cell-l">In a menu <span class="tok">no icon</span></div>
+    <div class="menu"><input value="zz" aria-label="Search owners"><div class="none">No owners match "zz".</div><button class="btn sm ghost" style="width:100%;justify-content:flex-start">Clear search</button></div></div>`
+hydrate(document.getElementById('empty-small'))
+
+/* ============================================================
+   07 Banners
+   ============================================================ */
+document.getElementById('banner-list').innerHTML = `
+  <div class="banner err">${ic('danger')}<span class="b-text"><b>Deals did not load.</b> The rest of Raya still works. <span class="mono muted" style="font-size:12px">7F3A-21</span></span><span class="b-acts"><button class="btn sm outline">${ic('refresh')}Try again</button><button class="btn iconbtn" aria-label="Dismiss">${ic('close')}</button></span></div>
+  <div class="banner warn">${ic('clock')}<span class="b-text"><b>HubSpot stopped syncing at 09:42.</b> Deals show data from before then.</span><span class="b-acts"><button class="btn sm outline">${ic('link')}Reconnect</button><button class="btn iconbtn" aria-label="Dismiss">${ic('close')}</button></span></div>
+  <div class="banner">${ic('cloud-cross')}<span class="b-text"><b>You are offline.</b> Changes save here and sync when you reconnect.</span><span class="b-acts"><span class="chip"><span class="mono">3</span> waiting</span></span></div>
+  <div class="banner info">${ic('info-circle')}<span class="b-text"><b>Sample data.</b> These deals are examples until you connect a CRM.</span><span class="b-acts"><button class="btn sm outline">Connect CRM</button></span></div>
+  <div class="banner">${ic('lock')}<span class="b-text"><b>View only.</b> Ask Priya Natarajan to edit this pipeline.</span><span class="b-acts"><button class="btn sm ghost">Request edit</button></span></div>
+  <div class="banner ok">${ic('tick-circle', 'bulk')}<span class="b-text">Back online. <span class="mono">3</span> changes synced.</span></div>`
+let rTries = 1
+function renderRetry() {
+  const h = document.getElementById('retry-host')
+  h.innerHTML = `<div class="banner err" id="rb">${ic('danger')}<span class="b-text"><span class="roll" id="rb-t" style="display:grid"><span><b>Forecast did not load.</b> Your deals and inbox still work.</span></span></span><span class="mono muted" style="font-size:12px" id="rb-id">7F3A-21</span><span class="b-acts"><button class="btn sm outline" id="rb-go"><span class="slot"><i class="ic on" data-ic="refresh"></i><span class="m">${spinner(16)}</span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i><i class="ic" data-ic="close-circle" style="color:var(--destructive-solid)"></i></span><span class="roll"><span>Try again</span></span></button><button class="btn iconbtn" aria-label="Dismiss" id="rb-x">${ic('close')}</button></span></div>`
+  hydrate(h)
+  document.getElementById('rb-x').onclick = () => { const b = document.getElementById('rb'); b.classList.add('leaving'); setTimeout(() => b.remove(), 110) }
+  document.getElementById('rb-go').onclick = async e => {
+    const btn = e.currentTarget; if (btn.getAttribute('aria-busy')) return
+    const ok = rTries >= 2
+    await morphRun(btn, 'Retrying', 1200, ok, 'Loaded', 'Try again')
+    const b = document.getElementById('rb')
+    if (ok) { b.className = 'banner ok'; roll(document.getElementById('rb-t'), 'Forecast loaded.'); document.getElementById('rb-id').textContent = ''; await wait(1200); b.classList.add('leaving'); await wait(110); b.remove() }
+    else { rTries++; b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); roll(document.getElementById('rb-t'), 'Still not loading. Your deals and inbox still work.'); document.getElementById('rb-id').textContent = '7F3A-22 · attempt 2'; await wait(900); slotTo(btn.querySelector('.slot'), 0) }
+  }
+}
+renderRetry()
+document.getElementById('retry-reset').onclick = () => { rTries = 1; renderRetry() }
+
+/* ============================================================
+   08 Partial data
+   ============================================================ */
+document.getElementById('kpis').innerHTML = `
+  <div class="kpi"><span class="kpi-l">Open pipeline</span><span class="kpi-v">$9.1M</span><span class="meta">7 open deals</span></div>
+  <div class="kpi"><span class="kpi-l">Weighted</span><span class="kpi-v stale">$2.2M</span><span class="stale-chip">${ic('clock')}As of <span class="mono">09:42</span></span></div>
+  <div class="kpi"><span class="kpi-l">Reply rate</span><span class="kpi-v">19%</span><span class="meta">9 of 48</span></div>
+  <div class="kpi"><span class="kpi-l">Meetings booked</span><span class="kpi-v" style="font-size:16px;line-height:32px;color:var(--muted-foreground);font-family:var(--font-sans);font-weight:500">Not synced</span><span class="meta"><button class="btn link" style="font-size:12px">Connect calendar</button></span></div>`
+document.getElementById('partial-cards').innerHTML = `
+  <article class="card" data-tone=""><div class="ch"><span class="ch-tile">${ic('profile-2user')}</span><span class="ch-title">Accounts at risk</span><div class="ch-tools"><span class="chip warn">${ic('clock')}Partial</span><button class="btn iconbtn" aria-label="More actions">${ic('more')}</button></div></div>
+    <div class="cb tight">${[['A', 'Acme Corp', '$420,000'], ['L', 'Limon Industries', '$1,200,000'], ['B', 'Brightline Health', '$640,000']].map(([l, n, a]) => `<div class="list-row"><span class="logo">${l}</span><span style="flex:1">${n}</span><span class="mono" style="font-size:12.5px">${a}</span></div>`).join('')}<div class="list-row"><span class="logo" style="background:transparent;box-shadow:inset 0 0 0 1px var(--border-strong);color:var(--muted-foreground)">${ic('minus', '', 'i12')}</span><span class="muted" style="flex:1">2 accounts did not load</span><span class="notsynced">Not synced</span></div></div>
+    <div class="cf"><div class="cf-meta">${ic('clock', '', 'i12', 'color:var(--warning-soft-foreground)')}<span>Showing 3 of 5. HubSpot stopped at <span class="mono">09:42</span></span></div><div class="cf-cta"><button class="btn sm outline">${ic('link')}Reconnect</button></div></div></article>
+  <article class="card ai" data-tone=""><div class="ch"><span class="ch-tile">${ic('status-up')}</span><div class="card-identity"><div class="card-title-line"><span class="ch-title">Forecast brief</span><span class="chip warn">${ic('danger')}Partial</span></div><p>Weekly forecast</p></div></div>
+    <div class="cb"><p style="font-size:13px;line-height:20px">Commit is <span class="mono">$420K</span> across 1 deal. Best case adds <span class="mono">$1.8M</span>.</p><div class="banner warn" style="margin-top:12px;min-height:40px;animation:none">${ic('danger', '', 'i14')}<span class="b-text" style="font-size:12px;line-height:16px">Calls since Monday were not read. Gong did not answer, so 2 deal risks may be missing.</span></div></div>
+    <div class="cf"><div class="cf-meta"><span class="footer-provenance">${ic('magic-star')}Sachin / 4 of 5 sources</span></div><div class="cf-cta"><button class="btn sm ghost">Use as is</button><button class="btn sm tonal">${ic('refresh')}Retry Gong</button></div></div></article>`
+
+/* ============================================================
+   01 Live demos
+   ============================================================ */
+document.querySelectorAll('[data-closed="1"]').forEach(t => setTimeout(() => tallySet(t, { closed: true }), 10))
+let bigN = 0
+document.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => {
+  const t = document.querySelector('#marks .tally.t48'), k = b.dataset.tb
+  if (k === 'reset') { bigN = 0; tallySet(t, { state: 'working', n: 0, closed: false }); return }
+  if (k === 'stroke' && bigN < 4) { bigN++; tallySet(t, { state: 'working', n: bigN, closed: false }) }
+  if (k === 'close') tallySet(t, { state: 'working', n: Math.max(bigN, 1), closed: true })
+  if (['needs', 'failed', 'stopped'].includes(k)) tallySet(t, { state: k, closed: false })
+})
+async function plainAction(btn, ok, ms) {
+  if (btn.getAttribute('aria-busy')) return
+  const s = btn.querySelector('.slot'), r = btn.querySelector('.roll'), m = s.querySelector('.m')
+  if (!m.innerHTML) m.innerHTML = spinner(16)
+  const base = r.textContent
+  await morphRun(btn, 'Syncing deals', ms, ok, 'Synced', 'Sync failed')
+  document.getElementById('sync-note').textContent = ok ? 'Synced 1,240 deals.' : 'Gmail did not answer. Try again in a minute.'
+  await wait(1400); slotTo(s, 0); roll(r, base)
+}
+document.getElementById('sync-ok').onclick = e => plainAction(e.currentTarget, true, 1600)
+document.getElementById('sync-fail').onclick = e => plainAction(e.currentTarget, false, 1300)
+document.getElementById('sync-fast').onclick = e => { const b = e.currentTarget; b.querySelector('.ic').style.color = 'var(--success-solid)'; b.querySelector('.ic').dataset.v = 'bulk'; setTimeout(() => { b.querySelector('.ic').style.color = ''; delete b.querySelector('.ic').dataset.v }, 900) }
+async function agentAction(btn, label, doneLabel) {
+  if (btn.getAttribute('aria-busy')) return
+  const s = btn.querySelector('.slot'), r = btn.querySelector('.roll'), t = s.querySelector('.tally'), base = r.textContent
+  btn.setAttribute('aria-busy', 'true')
+  await wait(300); tallySet(t, { mode: 'wave', state: 'working', n: 0, closed: false }); slotTo(s, 1)
+  setTimeout(() => roll(r, label), 700)
+  await wait(2200)
+  tallySet(t, { mode: 'count', n: 4 }); await wait(100); tallySet(t, { closed: true, n: 4 }); roll(r, doneLabel)
+  btn.removeAttribute('aria-busy')
+  await wait(1200); slotTo(s, 0); roll(r, base); await wait(200); tallySet(t, { mode: 'wave', closed: false, n: 0 })
+}
+document.getElementById('draft-btn').onclick = e => agentAction(e.currentTarget, 'Drafting', 'Draft ready')
+document.getElementById('run-btn').onclick = e => agentAction(e.currentTarget, 'Running play', 'Ran on 12 deals')
+
+/* ============================================================
+   02 Import demo with play and pause morph
+   ============================================================ */
+const imp = { v: 0, state: 'idle', timer: null }
+const impEl = document.getElementById('imp'), impPP = document.getElementById('imp-pp'), impIc = document.getElementById('imp-ic')
+function impRender() {
+  const fill = impEl.querySelector('.pb-fill'), n = Math.round(imp.v * 400)
+  fill.style.setProperty('--v', imp.v); fill.classList.toggle('paused', imp.state === 'paused')
+  impEl.setAttribute('aria-valuenow', n)
+  impEl.dataset.tone = { run: 'run', paused: 'paused', failed: 'failed', done: 'done', idle: 'run', stopped: 'paused' }[imp.state]
+  document.getElementById('imp-count').innerHTML = `<b>${n}</b> of 400`
+  const T = { idle: 'Ready to import deals.csv', run: 'Importing deals.csv', paused: `Paused at ${n} of 400`, failed: `Stopped at row ${n}`, done: 'Imported 400 rows', stopped: `Stopped at ${n} of 400` }
+  roll(document.getElementById('imp-title'), T[imp.state])
+  const F = { idle: '400 rows, 6 columns mapped', run: `About ${Math.max(1, Math.round((1 - imp.v) * 8))}s left`, paused: 'Nothing is lost. Resume to continue.', failed: 'Row 212 has no close date. Rows before it are saved.', done: 'All 400 deals are in Raya.', stopped: `${n} rows were imported and kept.` }
+  document.getElementById('imp-foot').textContent = F[imp.state]
+  slotTo(impPP.querySelector('.slot'), imp.state === 'run' ? 0 : 1)
+  impPP.setAttribute('aria-label', imp.state === 'run' ? 'Pause import' : imp.state === 'paused' ? 'Resume import' : 'Start import')
+  impPP.setAttribute('aria-disabled', ['done', 'failed', 'stopped'].includes(imp.state))
+  document.getElementById('imp-stop').setAttribute('aria-disabled', !['run', 'paused'].includes(imp.state))
+  const icIdx = { idle: 0, run: 0, paused: 4, failed: 3, done: 2, stopped: 5 }[imp.state]
+  const m = impIc.querySelector('.m'); if (!m.innerHTML) m.innerHTML = spinner(16)
+  slotTo(impIc, icIdx)
+}
+function impTick() {
+  if (imp.state !== 'run') return
+  imp.v = Math.min(1, imp.v + .04)
+  if (document.getElementById('imp-failchk').checked && imp.v >= .53) { imp.v = .53; imp.state = 'failed' }
+  if (imp.v >= 1) imp.state = 'done'
+  impRender(); if (imp.state === 'run') imp.timer = setTimeout(impTick, 320)
+}
+impPP.onclick = () => { if (impPP.getAttribute('aria-disabled') === 'true') return; if (imp.state === 'run') { imp.state = 'paused'; clearTimeout(imp.timer); impRender() } else { imp.state = 'run'; impRender(); imp.timer = setTimeout(impTick, 320) } }
+document.getElementById('imp-stop').onclick = e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') return; clearTimeout(imp.timer); imp.state = 'stopped'; impRender() }
+document.getElementById('imp-reset').onclick = () => { clearTimeout(imp.timer); imp.v = 0; imp.state = 'idle'; impRender() }
+impEl.addEventListener('keydown', e => { if (e.key === ' ' && e.target === impEl) { e.preventDefault(); impPP.click() } })
+
+/* ============================================================
+   03 Change card with undo countdown, setup ring, upload ring
+   ============================================================ */
+let cdTimer = null, cdHold = false
+const CD_MS = 8000
+const chg = document.getElementById('chg'), chgRing = document.getElementById('chg-ring'), chgCd = document.getElementById('chg-cd'), chgSec = document.getElementById('chg-sec')
+const chgSay = t => { document.getElementById('chg-live').textContent = t }
+const clockNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+function chgMode(k) { document.querySelectorAll('#chg-cta > .row').forEach(r => r.classList.toggle('on', r.dataset.k === k)); chgCd.classList.toggle('on', k === 'undo') }
+function cdAnim() { return chgRing.querySelector('.ring-cap.e').getAnimations()[0] }
+function cdTick() {
+  const a = cdAnim(); if (!a) return
+  const left = Math.max(0, Math.ceil((CD_MS - (a.currentTime || 0)) / 1000))
+  chgSec.textContent = left + 's'
+  document.getElementById('chg-undo').setAttribute('aria-label', `Undo, ${left} seconds left`)
+  if (a.playState === 'finished' || left <= 0) cdEnd()
+}
+function cdEnd() { clearInterval(cdTimer); chgMode('done'); roll(document.getElementById('chg-meta'), 'Applied 2 fields at ' + clockNow()) }
+function chgApply(kbd) {
+  const b = document.getElementById('chg-apply'); b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 120)
+  chgMode('undo'); slotTo(document.getElementById('chg-ic'), 1); roll(document.getElementById('chg-meta'), 'Applied 2 fields')
+  document.getElementById('chg-meta').classList.add('fact')
+  const d = document.getElementById('chg-diff'); d.classList.remove('applied'); void d.offsetWidth; d.classList.add('applied')
+  document.getElementById('chg-chip').className = 'chip ok'; document.getElementById('chg-chip').innerHTML = ic('tick-circle', 'bold', '', '--ic-on:var(--success-soft)') + 'Applied'; hydrate(chg)
+  chgRing.classList.remove('cd'); void chgRing.offsetWidth; chgRing.classList.add('cd'); chgSec.textContent = '8s'
+  // Keyboard users land on Undo (their focus holds the clock, by design). A mouse click lets focus fall away so the clock runs once the pointer leaves.
+  if (kbd && chg.contains(document.activeElement)) document.getElementById('chg-undo').focus(); else if (!kbd) b.blur()
+  clearInterval(cdTimer); cdTimer = setInterval(cdTick, 100)
+  chgSay('Applied 2 fields. Undo for 8 seconds.')
+}
+function chgReset(msg) {
+  const hadFocus = chg.contains(document.activeElement)
+  clearInterval(cdTimer); chgMode('ask'); slotTo(document.getElementById('chg-ic'), 0); roll(document.getElementById('chg-meta'), msg || 'Waiting for your decision')
+  document.getElementById('chg-meta').classList.remove('fact'); document.getElementById('chg-diff').classList.remove('applied')
+  document.getElementById('chg-chip').className = 'chip ai'; document.getElementById('chg-chip').innerHTML = '<span class="dot"></span>Needs you'
+  if (hadFocus) document.getElementById('chg-apply').focus()
+  if (msg) chgSay(msg)
+}
+document.getElementById('chg-apply').onclick = e => chgApply(e.detail === 0)
+document.getElementById('chg-reject').onclick = () => { roll(document.getElementById('chg-meta'), 'Rejected. Nothing changed.'); chgSay('Rejected. Nothing changed.'); setTimeout(() => chgReset(), 1800) }
+document.getElementById('chg-undo').onclick = () => chgReset('Undone. Nothing changed.')
+const cf = chg.querySelector('.cf')
+const hold = on => { cdHold = on; chgRing.classList.toggle('hold', on) }
+cf.addEventListener('mouseenter', () => hold(true)); cf.addEventListener('mouseleave', () => hold(cf.contains(document.activeElement)))
+cf.addEventListener('focusin', () => hold(true)); cf.addEventListener('focusout', e => { if (!cf.contains(e.relatedTarget) && !cf.matches(':hover')) hold(false) })
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input')) return
+  if (e.key.toLowerCase() === 'a' && !e.metaKey && !e.ctrlKey && document.querySelector('#chg-cta [data-k="ask"]').classList.contains('on') && chg.matches(':hover, :focus-within')) chgApply(true)
+  if ((e.key === 'Escape' || (e.key === 'z' && (e.metaKey || e.ctrlKey))) && document.querySelector('#chg-cta [data-k="undo"]').classList.contains('on')) { e.preventDefault(); chgReset('Undone. Nothing changed.') }
+})
+let setupN = 3
+const setupRing = document.getElementById('setup-ring'); ringSet(setupRing, 3 / 7, false)
+document.getElementById('setup-step').onclick = () => {
+  setupN = setupN >= 7 ? 0 : setupN + 1
+  ringSet(setupRing, setupN / 7); setupRing.dataset.tone = setupN === 7 ? 'done' : ''
+  document.getElementById('setup-n').textContent = setupN; document.getElementById('setup-of').textContent = `${setupN} of 7`
+}
+async function upload(fail) {
+  const r = document.getElementById('up-ring'), g = document.getElementById('up-glyph'), m = document.getElementById('up-meta')
+  r.dataset.tone = ''; slotTo(g, -1); ringSet(r, 0, false); roll(m, 'Uploading, 0%')
+  for (const v of [.18, .41, .63, .82, 1]) { await wait(380); if (fail && v > .7) { r.dataset.tone = 'failed'; slotTo(g, 1); roll(m, 'Upload failed at 63%. Try again.'); return } ringSet(r, v); roll(m, v < 1 ? `Uploading, ${Math.round(v * 100)}%` : 'Uploading, 100%') }
+  await wait(320); r.dataset.tone = 'done'; slotTo(g, 0); roll(m, '2.4 MB · Uploaded')
+}
+document.getElementById('up-go').onclick = () => upload(false)
+document.getElementById('up-fail').onclick = () => upload(true)
+
+/* ============================================================
+   00 SCENE: the run
+   ============================================================ */
+const STEPS = [
+  { now: 'Reading 7 open deals', past: 'Read 7 open deals', meta: '7 deals' },
+  { now: 'Checking email and calls since Monday', past: 'Checked email and calls', meta: '42 threads' },
+  { now: 'Comparing close dates with buyer replies', past: 'Compared close dates', meta: '3 slipped' },
+  { now: 'Waiting on you: approve 3 date changes', past: 'You approved 3 date changes', meta: '3 approved', ask: true },
+  { now: 'Updating 3 deals in HubSpot', past: 'Updated 3 deals in HubSpot', meta: '3 fields', tool: 'HubSpot' },
+  { now: 'Writing the forecast brief', past: 'Wrote the forecast brief', meta: '1 page' },
+]
+const run = { i: 0, state: 'working', t0: 0, elapsed: 0, timer: null, clock: null }
+const runEl = document.getElementById('run'), stepsEl = document.getElementById('run-steps')
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+function runBuild() { stepsEl.innerHTML = STEPS.map(s => stepHTML('pending', s.now, '')).join(''); hydrate(stepsEl) }
+function setStep(i, s, label, meta) {
+  const w = stepsEl.children[i]; if (!w) return
+  w.dataset.s = s; if (label) roll(w.querySelector('.s-label'), label)
+  const m = w.querySelector('.s-meta'); if (meta != null) { m.style.opacity = 0; m.textContent = meta; requestAnimationFrame(() => { m.style.transition = 'opacity 150ms var(--ease-enter)'; m.style.opacity = 1 }) }
+  const note = w.querySelector('.s-note'); if (note) note.remove()
+}
+function live(t) { document.getElementById('run-live').textContent = t }
+function runChrome(keepCta) {
+  const st = run.state
+  runEl.dataset.tone = st === 'working' ? 'working' : st === 'needs' ? 'needs' : st === 'failed' ? 'failed' : ''
+  const chip = document.getElementById('run-chip')
+  const CH = {
+    working: ['chip ai', '<span class="dot"></span>Working'], needs: ['chip warn', ic('user') + 'Needs you'],
+    paused: ['chip', ic('pause', 'bold') + 'Paused'], failed: ['chip err', ic('close-circle', 'bold', '', '--ic-on:var(--destructive-soft)') + 'Failed'],
+    done: ['chip ok', ic('tick-circle', 'bold', '', '--ic-on:var(--success-soft)') + 'Done'], stopped: ['chip', ic('stop', 'bold') + 'Stopped'] }
+  chip.className = CH[st][0]; chip.innerHTML = CH[st][1]; hydrate(chip)
+  const done = STEPS.filter((_, k) => stepsEl.children[k].dataset.s === 'done').length
+  const meta = document.getElementById('run-meta')
+  const M = {
+    working: `${tallyHTML(12, 'count', Math.min(done, 3))}<span class="roll"><span>Step ${run.i + 1} of 6</span></span><span class="mono" id="run-clock">${fmt(run.elapsed)}</span>`,
+    needs: `${ic('user', '', 'i12', 'color:var(--warning-soft-foreground)')}<span>3 date changes need you</span><span class="mono">${fmt(run.elapsed)}</span>`,
+    paused: `${ic('pause', 'bold', 'tp', 'color:var(--state-paused)')}<span>Paused at step ${run.i + 1} of 6</span><span class="mono">${fmt(run.elapsed)}</span>`,
+    failed: `${ic('close-circle', '', 'i12', 'color:var(--destructive-soft-foreground)')}<span>HubSpot did not answer. ${done} of 6 done</span>`,
+    done: `${tallyHTML(12, 'count', 4)}<span>6 steps in ${fmt(run.elapsed)}</span>`,
+    stopped: `${ic('stop', 'bold', 'tp', 'color:var(--state-paused)')}<span>Stopped at ${fmt(run.elapsed)}. Nothing was changed after that.</span>` }
+  meta.innerHTML = M[st]; hydrate(meta); mountTallies(meta)
+  if (st === 'done') { const t = meta.querySelector('.tally'); setTimeout(() => tallySet(t, { closed: true }), 30) }
+  const C = {
+    working: `<button class="btn sm ghost" data-r="stop" aria-keyshortcuts="Escape">${ic('stop', 'bold', 'tp')}Stop</button><button class="btn sm outline" data-r="pause" aria-keyshortcuts="Space"><span class="slot turn"><i class="ic tp on" data-ic="pause" data-v="bold"></i><i class="ic tp play" data-ic="play" data-v="bold"></i></span><span class="roll"><span>Pause</span></span></button>`,
+    paused: `<button class="btn sm ghost" data-r="stop" aria-keyshortcuts="Escape">${ic('stop', 'bold', 'tp')}Stop</button><button class="btn sm tonal" data-r="resume" aria-keyshortcuts="Space"><span class="slot turn"><i class="ic tp" data-ic="pause" data-v="bold"></i><i class="ic tp play on" data-ic="play" data-v="bold"></i></span><span class="roll"><span>Resume</span></span></button>`,
+    needs: `<button class="btn sm ghost" data-r="stop">Not now</button><button class="btn sm tonal" data-r="approve" aria-keyshortcuts="A">Approve 3 <span class="kbd">A</span></button>`,
+    failed: `<button class="btn sm ghost" data-r="skip">Skip step</button><button class="btn sm outline" data-r="retry"><span class="slot"><i class="ic on" data-ic="refresh"></i><span class="m">${spinner(16)}</span></span>Retry HubSpot</button>`,
+    done: `<button class="btn sm outline" data-r="open">Open brief</button>`,
+    stopped: `<button class="btn sm outline" data-r="again">${ic('refresh')}Restart</button>` }
+  const cta = document.getElementById('run-cta')
+  // Re-render the CTAs only when the state changes, so hover and keyboard focus survive each step landing.
+  if (keepCta || run.ctaKey === st) return
+  run.ctaKey = st
+  const hadFocus = cta.contains(document.activeElement)
+  cta.innerHTML = `<div class="row on">${C[st]}</div>`; hydrate(cta)
+  if (hadFocus) cta.querySelector('button')?.focus()
+}
+function scheduleNext(ms = 1500) { clearTimeout(run.timer); run.timer = setTimeout(advance, ms) }
+function advance() {
+  if (run.state !== 'working') return
+  const s = STEPS[run.i]
+  if (s.tool && document.getElementById('failNext').checked && !run.retried) {
+    run.state = 'failed'; setStep(run.i, 'failed', s.now)
+    const w = stepsEl.children[run.i]; w.insertAdjacentHTML('beforeend', `<div class="s-note" style="padding-left:28px">HubSpot did not answer in 30s. Nothing was changed.</div>`)
+    stopClock(); runChrome(); live('HubSpot did not answer. 4 of 6 steps done.'); return
+  }
+  setStep(run.i, 'done', s.past, s.meta); live(s.past)
+  if (run.i === 2) markSlipped()
+  run.i++
+  if (run.i >= STEPS.length) { run.state = 'done'; stopClock(); runChrome(); live('Pipeline review done. 6 steps.'); return }
+  const n = STEPS[run.i]
+  if (n.ask) { run.state = 'needs'; setStep(run.i, 'waiting', n.now); runChrome(); live('Needs you: approve 3 date changes'); return }
+  setStep(run.i, 'running', n.now); runChrome(); scheduleNext(n.tool ? 1700 : 1500)
+}
+function startClock() { stopClock(); run.t0 = performance.now() - run.elapsed; run.clock = setInterval(() => { run.elapsed = performance.now() - run.t0; const c = document.getElementById('run-clock'); if (c) c.textContent = fmt(run.elapsed) }, 250) }
+function stopClock() { clearInterval(run.clock); if (run.t0) run.elapsed = performance.now() - run.t0 }
+function runStart() {
+  clearTimeout(run.timer); Object.assign(run, { i: 0, state: 'working', elapsed: 0, retried: false, ctaKey: null })
+  runBuild(); setStep(0, 'running', STEPS[0].now); runChrome(); startClock(); scheduleNext(1400); live('Reading 7 open deals')
+}
+document.getElementById('run-cta').addEventListener('click', async e => {
+  const b = e.target.closest('[data-r]'); if (!b) return
+  const k = b.dataset.r
+  if (k === 'pause') { slotTo(b.querySelector('.slot'), 1); roll(b.querySelector('.roll'), 'Resume'); b.dataset.r = 'resume'; b.className = 'btn sm tonal'; b.setAttribute('aria-label', 'Resume'); clearTimeout(run.timer); stopClock(); run.state = 'paused'; setStep(run.i, 'paused'); runChrome(true); live('Paused') }
+  else if (k === 'resume') { slotTo(b.querySelector('.slot'), 0); roll(b.querySelector('.roll'), 'Pause'); b.dataset.r = 'pause'; b.className = 'btn sm outline'; b.setAttribute('aria-label', 'Pause'); run.state = 'working'; setStep(run.i, 'running'); runChrome(true); startClock(); scheduleNext(1200); live('Resumed') }
+  else if (k === 'stop') { clearTimeout(run.timer); stopClock(); run.state = 'stopped'; for (let k2 = run.i; k2 < STEPS.length; k2++) setStep(k2, k2 === run.i ? 'stopped' : 'skipped'); runChrome(); live('Stopped. Nothing was changed after that.') }
+  else if (k === 'approve') { setStep(run.i, 'done', STEPS[run.i].past, STEPS[run.i].meta); run.i++; run.state = 'working'; setStep(run.i, 'running', STEPS[run.i].now); runChrome(); startClock(); scheduleNext(1700); live('Approved. Updating HubSpot.') }
+  else if (k === 'retry') { slotTo(b.querySelector('.slot'), 1); b.setAttribute('aria-busy', 'true'); await wait(900); run.retried = true; run.state = 'working'; setStep(run.i, 'running', STEPS[run.i].now); runChrome(); startClock(); scheduleNext(900) }
+  else if (k === 'skip') { setStep(run.i, 'skipped', 'Skipped: update HubSpot', 'skipped'); run.i++; run.state = 'working'; setStep(run.i, 'running', STEPS[run.i].now); runChrome(); startClock(); scheduleNext(1400) }
+  else if (k === 'again') runStart()
+})
+runEl.querySelector('[data-collapse]').onclick = async e => {
+  const btn = e.currentTarget, c = !runEl.classList.contains('is-collapsed')
+  btn.setAttribute('aria-expanded', !c); btn.setAttribute('aria-label', c ? 'Show steps' : 'Collapse steps')
+  if (c) { runEl.classList.add('collapsing'); await wait(reduced() ? 0 : 100); runEl.classList.remove('collapsing'); runEl.classList.add('is-collapsed') }
+  else { runEl.classList.remove('is-collapsed'); runEl.classList.add('expanding'); await wait(200); runEl.classList.remove('expanding') }
+}
+runEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ['working', 'paused', 'needs'].includes(run.state)) runEl.querySelector('[data-r="stop"]')?.click()
+  if (e.key.toLowerCase() === 'a' && run.state === 'needs') runEl.querySelector('[data-r="approve"]')?.click()
+})
+
+/* Deals table: skeleton, then rows; enrichment progress; partial banner; filtered empty view. */
+const DEALS = [
+  ['Northstar Bio, Pilot', 'Evaluation', '180,000', 'Jan 7', 1], ['Acme Corp, Platform', 'Negotiation', '420,000', 'Dec 24', 0],
+  ['Limon Industries, New logo', 'Proposal', '1,200,000', 'Jan 9', 1], ['Helix Data, Enterprise', 'Discovery', '260,000', 'Mar 16', 0],
+  ['Brightline Health, Renewal', 'Proposal', '640,000', 'Dec 26', 1], ['Quarry Labs, Starter', 'Discovery', null, 'Feb 8', 0], ['Vantage Freight, Lead', 'Lead', '6,400,000', 'May 25', 0]]
+let view = 'all', loaded = false, slippedShown = false
+function dealRows() {
+  const body = document.getElementById('deal-body'), wrap = document.getElementById('deal-wrap')
+  if (!loaded) { body.innerHTML = DEALS.map((_, i) => `<tr class="skel" aria-hidden="true"><td><span class="bar t" style="width:${['72%', '58%', '80%', '64%', '76%', '52%', '68%'][i]}"></span></td><td><span class="bar" style="width:${['64px', '78px', '58px'][i % 3]};height:18px;border-radius:99px"></span></td><td><span class="bar t" style="width:56px;margin-left:auto"></span></td><td><span class="bar t" style="width:40px;margin-left:auto"></span></td></tr>`).join(''); return }
+  wrap.setAttribute('aria-busy', 'false')
+  const rows = DEALS.filter(d => view === 'all' || (view === 'slipped' && d[4]) || (view === 'lost' && false))
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="4" style="height:auto;padding:24px 16px;white-space:normal"><div class="empty" style="max-width:none"><span class="e-tile" style="width:32px;height:32px;margin-bottom:12px;--is:16px;border-radius:8px">${ic('filter')}</span><div class="e-title" style="font-size:14px;line-height:20px">No lost deals this quarter</div><p class="e-line">Lost deals from the last 90 days show here.</p><div class="e-acts" style="margin-top:12px"><button class="btn sm outline" data-view-go="all">Show all 7</button></div></div></td></tr>`
+    hydrate(body); body.querySelector('[data-view-go]').onclick = () => setView('all'); return
+  }
+  body.innerHTML = rows.map(([n, s, a, c, sl]) => `<tr class="${sl && slippedShown && !rowsFlashed ? 'chg' : ''}"><td>${n}</td><td><span class="chip">${s}</span></td><td class="r num">${a ? '$' + a : '<span class="notsynced">Not synced</span>'}</td><td class="r num ${sl && slippedShown ? 'slip' : ''}">${c}</td></tr>`).join('')
+  body.style.animation = 'none'; void body.offsetWidth; body.style.animation = 'fade-up 150ms var(--ease-enter) both'
+}
+let rowsFlashed = false
+function markSlipped() { slippedShown = true; rowsFlashed = false; dealRows(); rowsFlashed = true }
+function setView(v) { view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); dealRows() }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view))
+let enr = { n: 0, state: 'working', timer: null }
+const enrEl = document.getElementById('enrich'), enrPP = document.getElementById('enrich-pp')
+function enrRender() {
+  enrEl.querySelector('.pb-fill').style.setProperty('--v', enr.n / 24); enrEl.setAttribute('aria-valuenow', enr.n)
+  enrEl.querySelector('.pb-fill').classList.toggle('paused', enr.state === 'paused')
+  enrEl.dataset.tone = enr.state === 'paused' ? 'paused' : enr.n >= 24 ? 'done' : 'ai'
+  document.getElementById('enrich-count').innerHTML = `<b>${enr.n}</b> of 24`
+  const t = enrEl.querySelector('.tally')
+  // Known count: each stroke is 6 contacts landed. The bar is the moving indicator, so the mark holds still.
+  if (enr.n < 24) tallySet(t, { mode: 'count', state: enr.state === 'paused' ? 'stopped' : 'working', n: Math.min(3, Math.floor(enr.n / 6)) })
+  slotTo(enrPP.querySelector('.slot'), enr.state === 'paused' ? 1 : 0)
+  enrPP.setAttribute('aria-label', enr.state === 'paused' ? 'Resume enrichment' : 'Pause enrichment')
+}
+function enrTick() {
+  if (enr.state !== 'working') return
+  enr.n = Math.min(24, enr.n + 1); enrRender()
+  if (enr.n >= 24) { const t = enrEl.querySelector('.tally'); tallySet(t, { mode: 'count', n: 4 }); setTimeout(() => tallySet(t, { closed: true }), 100); roll(document.getElementById('enrich-title'), 'Enriched 24 contacts'); enrPP.setAttribute('aria-disabled', 'true'); return }
+  enr.timer = setTimeout(enrTick, 280)
+}
+enrPP.onclick = () => { if (enr.n >= 24) return; if (enr.state === 'working') { enr.state = 'paused'; clearTimeout(enr.timer); roll(document.getElementById('enrich-title'), `Paused at ${enr.n} of 24`) } else { enr.state = 'working'; roll(document.getElementById('enrich-title'), 'Enriching 24 contacts'); enr.timer = setTimeout(enrTick, 200) } enrRender() }
+function sceneBanner() {
+  const h = document.getElementById('scene-banner')
+  h.innerHTML = `<div class="banner warn">${ic('clock')}<span class="b-text"><b>HubSpot last synced at <span class="mono">09:42</span>.</b> 1 amount is missing.</span><span class="b-acts"><button class="btn sm outline" id="sb-re"><span class="slot"><i class="ic on" data-ic="link"></i><span class="m">${spinner(16)}</span><i class="ic" data-ic="tick-circle" data-v="bulk" style="color:var(--success-solid)"></i></span><span class="roll"><span>Reconnect</span></span></button><button class="btn iconbtn" aria-label="Dismiss" id="sb-x">${ic('close')}</button></span></div>`
+  hydrate(h)
+  document.getElementById('sb-x').onclick = () => { const b = h.firstElementChild; b.classList.add('leaving'); setTimeout(() => h.innerHTML = '', 110) }
+  document.getElementById('sb-re').onclick = async e => { await morphRun(e.currentTarget, 'Reconnecting', 1200, true, 'Synced'); DEALS[5][2] = '45,000'; dealRows(); const b = h.firstElementChild; b.className = 'banner ok'; await wait(1400); b.classList.add('leaving'); setTimeout(() => h.innerHTML = '', 110) }
+}
+function sceneStart() {
+  loaded = false; slippedShown = false; rowsFlashed = false; view = 'all'; DEALS[5][2] = null; setView('all')
+  document.getElementById('deal-wrap').setAttribute('aria-busy', 'true')
+  sceneBanner()
+  clearTimeout(enr.timer); enr = { n: 0, state: 'working', timer: null }; enrPP.removeAttribute('aria-disabled')
+  const t = enrEl.querySelector('.tally'); tallySet(t, { mode: 'count', state: 'working', n: 0, closed: false }); roll(document.getElementById('enrich-title'), 'Enriching 24 contacts'); enrRender()
+  setTimeout(() => { loaded = true; dealRows() }, 900)
+  enr.timer = setTimeout(enrTick, 1100)
+  runStart()
+}
+document.getElementById('replay').onclick = sceneStart
+
+/* ---------- Boot ---------- */
+hydrate(); mountTallies()
+document.querySelectorAll('[data-closed="1"]').forEach(t => setTimeout(() => tallySet(t, { closed: true }), 10))
+document.querySelectorAll('#ring-states .ring').forEach(r => ringSet(r, +r.dataset.ring, false))
+impRender()
+sceneStart()
+</script>
+</body>
+</html>

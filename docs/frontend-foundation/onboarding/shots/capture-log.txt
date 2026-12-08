@@ -1,0 +1,889 @@
+shot 01-signin-start-1440 #/signin
+click /^Continue with Google$/ true
+shot 02-welcome-q1-1440 #/home
+click /^1?Sales leader/ false
+click /HubSpot or Salesforce/ false
+click /^Continue$/ false
+click /51 to 200/ false
+shot 03-welcome-q5-industry-1440 #/home
+click /Software and SaaS/ false
+click /Outbound/ false
+click /^Confirm$/ false
+click /^Skip$/ false
+click /Never miss a follow-up/ false
+click /^Confirm$/ false
+click /Slack/ false
+shot 04-welcome-proposal-1440 #/home
+PROPOSAL Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Build your CRM
+Admin
+Account manager
+SDR
+Skip for now
+
+Raya's plan · step 2 of 5
+
+Look up raya.ai
+Check it with you
+Ask what is missing
+Draft your setup
+Build it
+
+You signed up as ben@raya.ai, so I looked up raya.ai before asking you anything. Here is what its pages say.
+
+Pipeline software for B2B revenue teams. From the homepage.
+Takes demo requests from every page. From the homepage.
+Per seat plans, billed yearly. From the pricing page.
+A free trial on every plan. From the pricing page.
+Hiring account executives. From the careers page.
+
+Sample research. This prototype cannot open a website, so these lines stand in for what a research agent would bring back.
+
+Is this your business?
+5 facts from raya.ai
+Waits for you
+Yes, that is us
+Not quite
+
+Nothing is added until you say Build it. Every build has Undo.
+click /^Approve$/ false
+shot 05-after-welcome-crm-connect-1440 #/home
+AFTER WELCOME Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Build your CRM
+Admin
+Account manager
+SDR
+Skip for now
+
+Raya's plan · step 2 of 5
+
+Look up raya.ai
+Check it with you
+Ask what is missing
+Draft your setup
+Build it
+
+You signed up as ben@raya.ai, so I looked up raya.ai before asking you anything. Here is what its pages say.
+
+Pipeline software for B2B revenue teams. From the homepage.
+Takes demo requests from every page. From the homepage.
+Per seat plans, billed yearly. From the pricing page.
+A free trial on every plan. From the pricing page.
+Hiring account executives. From the careers page.
+
+Sample research. This prototype cannot open a website, so these lines stand in for what a research agent would bring back.
+
+Is this your business?
+5 facts from raya.ai
+Waits for you
+Yes, that is us
+Not quite
+
+Nothing is added until you say Build it. Every build has Undo.
+click /^HubSpot/ false
+shot 06-consent-sheet-1440 #/home
+CONSENT undefined
+shot 07-get-started-after-welcome-1440 #/home
+click /^Continue with Google$/ true
+click /^Skip setup$/ false
+shot 08-home-build-1440 #/home
+HOME BUILD Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Build your CRM
+Admin
+Account manager
+SDR
+Skip for now
+
+Raya's plan · step 2 of 5
+
+Look up raya.ai
+Check it with you
+Ask what is missing
+Draft your setup
+Build it
+
+You signed up as ben@raya.ai, so I looked up raya.ai before asking you anything. Here is what its pages say.
+
+Pipeline software for B2B revenue teams. From the homepage.
+Takes demo requests from every page. From the homepage.
+Per seat plans, billed yearly. From the pricing page.
+A free trial on every plan. From the pricing page.
+Hiring account executives. From the careers page.
+
+Sample research. This prototype cannot open a website, so these lines stand in for what a research agent would bring back.
+
+Is this your business?
+5 facts from raya.ai
+Waits for you
+Yes, that is us
+Not quite
+
+Nothing is added until you say Build it. Every build has Undo.
+click /^Skip for now$/ true
+shot 09-home-connect-first-1440 #/home
+CONNECT FIRST Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Good afternoon, Ben.
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Research a company
+Build pipeline
+Save a renewal
+Check CRM deals
+What do you use today?
+
+Raya sets up your CRM from where you are.
+
+No CRM yet
+Email, calendar and maybe a spreadsheet.
+A simple CRM
+Pipedrive, Zoho, Freshsales or HubSpot Starter.
+Salesforce or HubSpot Pro
+Custom objects, workflows, an admin.
+Skip for now. Raya asks when a job needs an app.
+click /^Skip for now\. Raya asks/ true
+shot 10-home-first-run-1440 #/home
+HOME FIRST RUN Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Good afternoon, Ben.
+
+Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.
+
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Build pipeline
+Find, qualify and email new leads
+Save a renewal
+Plan the save with your agents
+Check CRM deals
+Deals likely to slip, and why
+Getting started
+0 of 5 done
+click /Getting started/ true
+shot 11-getting-started-open-1440 #/home
+PILL Connect email and calendar
+Most founders start with email and calendar.
+Email
+Connect email
+Add your first job
+Hire AI agents for pipeline, renewals and the CRM.
+Explore jobs
+Meet your agent
+Say hi and get a first task. Nothing gets sent, written or changed.
+Explore jobs
+Approve your first piece of work
+Agents do the busywork on your deals, companies and CRM. You approve what goes out.
+Open Review
+Come back to your morning brief
+Every morning, your agents have done overnight work waiting for your approval.
+CRM
+Connect CRM
+Hide getting started
+shot 12-empty-get-started-1440 #/get-started
+PAGE /get-started Skip to main content
+Raya set up
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Set up Raya
+
+9 steps left · 1 of 10 done
+
+Get help
+Up next
+Connect your email
+
+Raya builds people, companies and deals from your threads.
+
+Connect
+Skip for now
+Get your data in
+1 of 4
+Create your workspace
+Done when you signed in.
+, done
+Done
+Connect your email
+Raya builds people, companies and deals from your threads.
+, not done
+Next
+Conne
+shot 12-empty-agents-1440 #/agents
+PAGE /agents Skip to main content
+Agents
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+No agents yet
+Open the library
+shot 12-empty-agents_explore-1440 #/agents/explore
+PAGE /agents/explore Skip to main content
+Agents: Library: agents
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+Agents
+Skills
+All jobs
+Lead agents
+Chief of Staff
+Team lead
+Routes each ask to the right agent.
+Forecast Analyst
+RevOps lead
+Sets the rules every agent follows.
+Write rules
+Specialists
+Find an agent
+Deal Manager
+Account Manager
+Meeting Coordinator
+Sales Coordinator
+Inbound Responder
+In
+shot 12-empty-review-1440 #/review
+PAGE /review Skip to main content
+Review
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Review
+TO REVIEW
+TEAM
+SAVED
+APPROVED
+SKIPPED
+All clear
+shot 12-empty-brief-1440 #/brief
+PAGE /brief Skip to main content
+Morning brief
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Morning brief
+Delivery
+Your first brief
+Keep a first result
+Pick a job
+Connect your CRM
+Connect CRM
+Priorities
+Connect CRM
+Meetings today
+Connect calendar
+Deals going quiet
+Connect CRM
+Updates Raya found
+Connect CRM
+Connect email
+Connect calendar
+Pipeline movements
+Connect CRM
+shot 12-empty-pipeline-1440 #/pipeline
+PAGE /pipeline Skip to main content
+Deals
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Deals
+Sales cycle
+Import
+New deal
+All
+Open deals
+Closing in 30 days
+Renewals in 120 days
+Save view
+Filter
+Sort
+Table
+Board
+Form
+Raya found 3 possible deals in email, after skipping 100 automated emails.
+Review
+No deals match
+
+Remove a filter or clear the search to see more.
+shot 12-empty-accounts-1440 #/accounts
+PAGE /accounts Skip to main content
+Companies
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Companies
+Import
+New company
+COMPANIES
+PEOPLE
+LEADS
+MEETINGS
+RENEWALS
+All
+Tier 1
+Lookalikes of closed-won
+Filter
+Sort
+Columns
+Group
+None
+Table
+Board
+Form
+	
+Name
+	
+Domain
+	
+Industry
+	
+Employees
+	
+Tier
+	
+ICP fit
+	
+Next step
+	
+Health
+	
+Owner
+
+1	
+Acme Corp
+Edit
+	
+acme.com
+	
+Industrial software
+	
+1,200
+	
+Tier 1
+	
+92
+	
+Security review with Priya
+	
+
+shot 12-empty-connectors-1440 #/connectors
+PAGE /connectors Skip to main content
+Connectors
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Connectors
+Connect your apps
+
+Raya reads them. You approve every change.
+
+All goals
+Connected
+0
+Recommended for you
+Google Workspace
+Mail, calendar, Drive, Docs and Sheets in 1 sign-in.
+Connect
+Salesforce
+Sync companies, people, deals and write activity back.
+Connect
+Meeting bot
+A bot joins Zoom, Meet and Teams calls and streams the transcri
+shot 12-empty-chats-1440 #/chats
+PAGE /chats Skip to main content
+Threads
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Threads
+New thread
+ACTIVE
+LOOPS
+ARCHIVED
+No threads yet
+
+Ask Raya something on Home to start one.
+shot 12-empty-settings_team-1440 #/settings/team
+PAGE /settings/team Skip to main content
+Settings: Invite your team
+Settings
+Workspace
+People and approvals
+CRM setup
+Plan and credits
+Account
+Your data
+Sign out
+B
+Ben
+Settings
+People and approvals
+People and approvals
+INVITE YOUR TEAM
+TERRITORIES
+QUOTAS
+LEAD ROUTING
+WRITE RULES
+KILL SWITCH
+Invite by email
+
+They see shared jobs and plays. Org facts are for managers and admins.
+
+Invite
+Set up your team by asking
+
+Say what you need. Raya shows what it will save before it saves anything.
+
+Chief of Staff
+Team setup
+Add
+shot 13-home-again-1440 #/home
+click /^Add$/ false
+shot 14-hire-first-meeting-1440 #/agents/explore
+HIRE false Skip to main content
+Agents: Library: agents
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+Agents
+Skills
+All jobs
+Lead agents
+Chief of Staff
+Team lead
+Routes each ask to the right agent.
+Forecast Analyst
+RevOps lead
+Sets the rules every agent follows.
+Write rules
+Specialists
+Find an agent
+Deal Manager
+Account Manager
+Meeting Coordinator
+Sales Coordinator
+Inbound Responder
+Inbound SDR
+Outbound Prospector
+SDR
+Renewals Manager
+Customer Success Manager
+Deal Desk Analyst
+Deal Desk
+Demo Engineer
+Sales Engineer
+Collections Manager
+Collections
+Content Scout
+Call Coach
+List Builder
+Lead Scorer
+Recommended for you
+Outbound Prospector
+Pipeline
+Find, qualify and book
++2
+Renewals Manager
+Renewals
+Renewals Manager
++1
+Forecast Analyst
+The CRM
+CRM Admin
++1
+List Builder
+Lookalike Com
+shot 15-invite-landing-signed-in-1440 #/invite/RAYADEMO
+shot 16-invite-dead-1440 #/invite/NOPE1234
+shot 17-invite-landing-signed-out-1440 #/invite/RAYADEMO
+click /^Accept invite$/ true
+shot 18-invite-join-signin-1440 #/signin?invite=RAYADEMO
+click /^Continue with Google$/ true
+shot 19-invited-member-home-1440 #/home
+INVITED HOME Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+B
+Ben
+Build your CRM
+Admin
+Account manager
+SDR
+Skip for now
+
+Raya's plan · step 2 of 5
+
+Look up raya.ai
+Check it with you
+Ask what is missing
+Draft your setup
+Build it
+
+You signed up as ben@raya.ai, so I looked up raya.ai before asking you anything. Here is what its pages say.
+
+Pipeline software for B2B revenue teams. From the homepage.
+Takes demo requests from every page. From the homepage.
+Per seat plans, billed yearly. From the pricing page.
+A free trial on every plan. From the pricing page.
+Hiring account executives. From the careers page.
+
+Samp
+click /^Start as new user$/ true
+shot 20-menu-new-user-home-1440 #/home
+MENU NEW #/home
+shot 01-signin-start-390 #/signin
+click /^Continue with Google$/ true
+shot 02-welcome-q1-390 #/home
+click /^Continue with Google$/ true
+click /^Skip setup$/ false
+shot 08-home-build-390 #/home
+HOME BUILD Skip to main content
+Home
+Raya
+B
+Build your CRM
+Admin
+Account manager
+SDR
+Skip for now
+
+Raya's plan · step 2 of 5
+
+Look up raya.ai
+Check it with you
+Ask what is missing
+Draft your setup
+Build it
+
+You signed up as ben@raya.ai, so I looked up raya.ai before asking you anything. Here is what its pages say.
+
+Pipeline software for B2B revenue teams. From the homepage.
+Takes demo requests from every page. From the homepage.
+Per seat plans, billed yearly. From the pricing page.
+A free trial on every plan. From the pricing page.
+Hiring account executives. From the careers page.
+
+Sample research. This prototype cannot open a website, so these lines stand in for what a research agent would bring back.
+
+Is this your business?
+5 facts from raya.ai
+Waits for you
+Yes, that is us
+Not quite
+
+Nothing is added until you say Build it. Every build has Undo.
+click /^Skip for now$/ true
+shot 09-home-connect-first-390 #/home
+CONNECT FIRST Skip to main content
+Home
+Raya
+B
+Good afternoon, Ben.
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Research a company
+Build pipeline
+Save a renewal
+Check CRM deals
+What do you use today?
+
+Raya sets up your CRM from where you are.
+
+No CRM yet
+Email, calendar and maybe a spreadsheet.
+A simple CRM
+Pipedrive, Zoho, Freshsales or HubSpot Starter.
+Salesforce or HubSpot Pro
+Custom objects, workflows, an admin.
+Skip for now. Raya asks when a job needs an app.
+click /^Skip for now\. Raya asks/ true
+shot 10-home-first-run-390 #/home
+HOME FIRST RUN Skip to main content
+Home
+Raya
+B
+Good afternoon, Ben.
+
+Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.
+
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Build pipeline
+Find, qualify and email new leads
+Save a renewal
+Plan the save with your agents
+Check CRM deals
+Deals likely to slip, and why
+Getting started
+0 of 5 done
+click /Getting started/ true
+shot 11-getting-started-open-390 #/home
+PILL Connect email and calendar
+Most founders start with email and calendar.
+Email
+Connect email
+Add your first job
+Hire AI agents for pipeline, renewals and the CRM.
+Explore jobs
+Meet your agent
+Say hi and get a first task. Nothing gets sent, written or changed.
+Explore jobs
+Approve your first piece of work
+Agents do the busywork on your deals, companies and CRM. You approve what goes out.
+Open Review
+Come back to your morning brief
+Every morning, your agents have done overnight work waiting for your approval.
+CRM
+Connect CRM
+Hide getting started

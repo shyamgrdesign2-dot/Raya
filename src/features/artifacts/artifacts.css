@@ -1,0 +1,308 @@
+[data-artifact-header] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-sm) var(--space-inline-lg);
+  padding-inline: var(--space-page-x);
+}
+
+[data-artifact-header] > [data-page-frame="header"] { padding-block-end: var(--space-stack-sm); }
+[data-artifact-header] > [data-slot="dropdown-menu-trigger"] { margin-inline-start: auto; }
+
+/* Toolbar and filter bar (the Inbox and Deals frame): search left, controls right, the applied filters as a tonal band under it. */
+[data-artifact-tools] {
+  display: grid;
+  gap: var(--space-stack-md);
+  margin-block-end: var(--space-stack-lg);
+}
+
+/* Artifact cards (8 Dec 2026 review). The Agents card family: a rounder squircle, a faint wash in the card's tone leaking down from
+   the top, a tinted tile, a framed preview of the artifact, a footer band. All new values live here as page-scoped tokens. */
+[data-collection="artifacts"] {
+  --artifact-glow-shape: 90% 60%;
+  --artifact-glow-strength: 14%;
+  --artifact-tile-strength: 16%;
+  --artifact-stage-h: 10.5rem;
+  --artifact-bars-h: 3.25rem;
+  --artifact-bar-gap: 0.3125rem;
+  --artifact-doc-line-h: 0.375rem;
+  --artifact-kpi-value: var(--type-ui-size);
+  --artifact-kpi-label: var(--type-micro-size);
+  --artifact-page-shadow: var(--shadow-xs);
+  --artifact-lift: var(--shadow-premium-hover);
+}
+
+[data-artifact-card] { --artifact-tone: var(--primary-solid); position: relative; min-inline-size: 0; }
+[data-artifact-card][data-tone="info"] { --artifact-tone: var(--info-solid); }
+[data-artifact-card][data-tone="warning"] { --artifact-tone: var(--warning-solid); }
+[data-artifact-card][data-tone="teal"] { --artifact-tone: var(--chart-4); }
+
+[data-artifact-grid] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr)); gap: var(--space-inline-lg); }
+
+[data-artifact-card] [data-raya-card] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  block-size: 100%;
+  border-radius: var(--raya-radius-2xl);
+  background:
+    radial-gradient(var(--artifact-glow-shape) at 50% 0%, color-mix(in oklab, var(--artifact-tone) var(--artifact-glow-strength), transparent), transparent 72%),
+    var(--card);
+  transition: box-shadow 160ms ease, translate 160ms ease;
+}
+[data-artifact-card]:hover [data-raya-card] { box-shadow: var(--artifact-lift); }
+[data-artifact-card] [data-raya-card] [data-card-zone="header"] {
+  border-block-end-color: transparent;
+  border-radius: var(--raya-radius-2xl) var(--raya-radius-2xl) 0 0;
+}
+[data-artifact-card] [data-raya-card] [data-card-zone="header"]::before { content: none; }
+[data-artifact-card] [data-card-tile] {
+  color: var(--artifact-tone);
+  background: color-mix(in oklab, var(--artifact-tone) var(--artifact-tile-strength), transparent);
+  pointer-events: none;
+}
+[data-artifact-card] [data-card-title] { min-inline-size: 0; }
+[data-artifact-card] [data-card-title] a {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--heading);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-artifact-card] [data-card-title] a::after { content: ''; position: absolute; inset: 0; border-radius: var(--raya-radius-2xl); }
+[data-artifact-card]:has([data-artifact-card-link]:focus-visible) [data-raya-card] { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-artifact-card] [data-artifact-card-link]:focus-visible { outline: none; }
+[data-artifact-card] [data-card-title-line] { min-inline-size: 0; }
+[data-artifact-card] [data-header-facts] { max-inline-size: 100%; }
+
+[data-artifact-card] [data-card-zone="body"] { padding-block-start: 0; }
+[data-artifact-card] [data-raya-card] [data-card-zone="footer"] {
+  flex-wrap: nowrap;
+  padding-block: var(--space-stack-sm);
+  border-block-start-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+[data-artifact-card] [data-card-meta] { flex-basis: auto; min-inline-size: 0; overflow: hidden; }
+[data-artifact-card] [data-card-meta] time {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Open: a tonal primary pill with a trailing arrow. It is a picture of the card's link, so it follows the card's hover. */
+[data-artifact-open] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--button-sm);
+  padding-inline: var(--space-inline-md) var(--space-inline-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--tonal-success-bg);
+  color: var(--brand-fg);
+  font: var(--type-ui-weight) var(--type-small-size) / 1 var(--raya-font-sans);
+  white-space: nowrap;
+  transition: background 160ms ease;
+}
+[data-artifact-open] svg { transition: translate 160ms ease; }
+[data-artifact-card]:hover [data-artifact-open] { background: var(--brand-soft); }
+[data-artifact-card]:hover [data-artifact-open] svg { translate: var(--space-2xs) 0; }
+
+/* The preview stage: a sunken frame, and the artifact's page sitting in it like a sheet, cropped at the bottom edge. */
+[data-artifact-stage] {
+  position: relative;
+  block-size: var(--artifact-stage-h);
+  overflow: hidden;
+  padding: var(--space-stack-sm) var(--space-inline-md) 0;
+  border-radius: var(--raya-radius-lg);
+  background: var(--surface-sunken);
+}
+[data-artifact-page] {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-sm);
+  block-size: 100%;
+  padding: var(--space-stack-sm) var(--space-inline-sm);
+  border: var(--stroke-hairline) solid var(--border);
+  border-block-end: 0;
+  border-radius: var(--raya-radius-md) var(--raya-radius-md) 0 0;
+  background: var(--card);
+  box-shadow: var(--artifact-page-shadow);
+}
+
+[data-artifact-kpis] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-inline-xs); }
+[data-artifact-kpis][data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-artifact-kpis][data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+[data-artifact-kpi] {
+  display: grid;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+  padding: var(--space-inline-xs) var(--space-inline-sm);
+  border-radius: var(--raya-radius-sm);
+  background: var(--muted);
+}
+[data-artifact-kpi] span {
+  display: -webkit-box;
+  min-block-size: calc(var(--artifact-kpi-label) * 2.4);
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--artifact-kpi-label) / 1.2 var(--raya-font-sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+[data-artifact-chart-title] {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--artifact-kpi-label) / 1.2 var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-artifact-kpi] b {
+  overflow: hidden;
+  color: var(--heading);
+  font: 600 var(--artifact-kpi-value) / 1.2 var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-artifact-chart] { display: grid; gap: var(--space-inline-xs); min-inline-size: 0; }
+[data-artifact-bars] {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--artifact-bar-gap);
+  justify-content: space-evenly;
+  block-size: var(--artifact-bars-h);
+  padding-inline: var(--space-inline-xs);
+  padding-block-end: var(--stroke-1);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+[data-artifact-bar] {
+  flex: 1 1 0;
+  max-inline-size: 2.25rem;
+  block-size: var(--bar-share);
+  border-radius: var(--raya-radius-sm) var(--raya-radius-sm) 0 0;
+  background: var(--primary-solid);
+}
+[data-artifact-bar="info"] { background: var(--info-solid); }
+[data-artifact-bar="warning"] { background: var(--warning-solid); }
+[data-artifact-bar="muted"] { background: var(--border-strong); }
+
+[data-artifact-rows] { display: grid; gap: var(--space-2xs); }
+[data-artifact-rows] > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-inline-sm);
+  padding-block: var(--space-2xs);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+[data-artifact-rows] span { overflow: hidden; color: var(--muted-foreground); font: var(--type-meta-weight) var(--artifact-kpi-label) / 1.2 var(--raya-font-sans); text-overflow: ellipsis; white-space: nowrap; }
+[data-artifact-rows] b { color: var(--heading); font: 600 var(--artifact-kpi-label) / 1.2 var(--raya-font-sans); font-variant-numeric: tabular-nums; }
+
+/* No data to draw: a document sheet (its type tile and a few text lines). */
+[data-artifact-stage][data-empty] [data-artifact-page] { gap: var(--space-inline-sm); }
+[data-artifact-doc-tile] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-sm);
+  color: var(--artifact-tone);
+  background: color-mix(in oklab, var(--artifact-tone) var(--artifact-tile-strength), transparent);
+}
+[data-artifact-doc-line] { block-size: var(--artifact-doc-line-h); border-radius: var(--raya-radius-full); background: var(--muted); }
+[data-artifact-doc-line][data-short] { inline-size: 60%; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-artifact-card] [data-raya-card], [data-artifact-open], [data-artifact-open] svg { transition: none; }
+}
+
+[data-artifact-create-menu] { max-inline-size: calc(100vw - var(--space-page-x) * 2); }
+[data-artifact-create-menu] [data-artifact-ai] svg { color: var(--ai-fg); }
+
+[data-artifact-list] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--stroke-1) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+
+[data-artifact-list] li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+}
+
+[data-artifact-list] li + li { border-block-start: var(--stroke-hairline) solid var(--border); }
+
+[data-artifact-list-icon] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+[data-artifact-list-title] {
+  display: grid;
+  min-inline-size: 0;
+  justify-items: start;
+  gap: var(--space-stack-xs);
+}
+[data-artifact-list-title] a {
+  color: var(--heading);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-artifact-list-title] a:hover { text-decoration: underline; }
+[data-artifact-list-title] [data-header-facts] { max-inline-size: 100%; flex-wrap: wrap; }
+[data-artifact-list-time] {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+
+@media (max-width: 38rem) {
+  [data-artifact-list] li { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-inline-xs) var(--space-inline-sm); }
+  [data-artifact-list-time] { grid-column: 2; grid-row: 2; }
+  [data-artifact-list] li > a { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+[data-artifact-detail-top] {
+  padding-block-start: var(--space-stack-md);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+
+[data-artifact-detail-top] > [data-page-frame="header"] { padding-block-start: var(--space-stack-md); }
+
+[data-artifact-crumb] { padding-inline: var(--space-page-x); }
+
+[data-artifact-crumb] a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-block-size: var(--button-sm);
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size) / var(--type-small-line) var(--raya-font-sans);
+  text-decoration: none;
+}
+
+[data-artifact-crumb] a:hover { color: var(--foreground); text-decoration: underline; }
+
+[data-artifact-viewer-body] {
+  inline-size: min(100%, var(--width-settings));
+  padding: var(--space-page-top) var(--space-page-x) var(--space-page-bottom);
+  margin-inline: auto;
+  background: var(--background);
+}

@@ -1,0 +1,74 @@
+/* Page-shaped skeletons (page-skeletons.tsx). Bars pulse; cards keep the real card's radius, padding and dividers. */
+[data-sk-root] { display: grid; align-content: start; gap: var(--space-stack-md); min-inline-size: 0; }
+[data-sk-root][data-sk-page="inbox"] { gap: var(--space-stack-lg); }
+[data-sk-row] { display: flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+[data-sk-grow] { flex: 1 1 auto; }
+[data-sk-bar] {
+  display: block;
+  flex: none;
+  inline-size: 40%;
+  block-size: 0.625rem;
+  border-radius: var(--raya-radius-full);
+  background: var(--skeleton-fill);
+  animation: raya-sk-pulse 1.6s ease-in-out infinite;
+}
+[data-sk-bar][data-sk-strong] { block-size: 0.75rem; background: var(--skeleton-fill-strong); }
+[data-sk-bar="tile"] { inline-size: var(--button-sm); block-size: var(--button-sm); border-radius: var(--raya-radius-md); }
+[data-sk-bar="button"] { block-size: var(--button-md); border-radius: var(--raya-radius-lg); }
+[data-sk-bar="chip"] { inline-size: 2.5rem; block-size: 1.25rem; border-radius: var(--raya-radius-md); }
+[data-sk-row="tag"] [data-sk-rule] {
+  flex: 1 1 auto;
+  block-size: var(--stroke-1);
+  background: linear-gradient(to right, var(--section-tag-line), transparent);
+}
+[data-sk-row="toolbar"] { padding-block: var(--space-inline-sm); }
+[data-sk-row="masthead"] { padding: var(--space-page-top) var(--space-page-x) var(--space-stack-md); }
+[data-sk-body] { padding: var(--space-stack-sm) var(--space-page-x) var(--space-page-bottom); }
+
+/* Inbox decision card: header wash, body, Why row, footer under a faded hairline. */
+[data-sk-card] {
+  display: grid;
+  overflow: clip;
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  background: linear-gradient(to bottom, var(--card-head-wash), transparent 64px), var(--glass-surface) padding-box;
+  box-shadow: var(--glass-shadow);
+}
+[data-sk-card] > [data-sk-row] { padding: var(--space-stack-md) var(--space-card); }
+[data-sk-card] > [data-sk-row="why"] { margin-inline: var(--space-card); padding-inline: var(--space-inline-md); border-radius: var(--raya-radius-lg); background: var(--ai-rest-bg); }
+[data-sk-card] > [data-sk-row="foot"] { margin-block-start: var(--space-stack-md); border-block-start: var(--stroke-hairline) solid var(--masthead-rule); border-image: var(--masthead-rule-fade) 1; }
+
+/* Deals board: lanes of cards. */
+[data-sk-lanes] { display: flex; gap: var(--space-inline-md); overflow: hidden; }
+[data-sk-lane] {
+  display: grid;
+  flex: 0 0 16.5rem;
+  align-content: start;
+  gap: var(--space-stack-sm);
+  min-block-size: 22rem;
+  padding: var(--space-stack-md) var(--space-inline-sm);
+  border-radius: var(--raya-radius-xl);
+  background: var(--muted);
+}
+[data-sk-deal] {
+  display: grid;
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-md) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
+}
+[data-sk-deal] > [data-sk-row="foot"] { padding-block-start: var(--space-stack-sm); border-block-start: var(--stroke-hairline) solid var(--border); }
+
+/* Table: header row and body rows on hairlines. */
+[data-sk-table] { overflow: hidden; border: var(--stroke-hairline) solid var(--border); border-radius: var(--raya-radius-lg); }
+[data-sk-tr] { display: grid; grid-template-columns: 2fr repeat(4, 1fr); align-items: center; gap: var(--space-inline-md); min-block-size: 2.75rem; padding-inline: var(--space-inline-md); }
+[data-sk-tr] + [data-sk-tr] { border-block-start: var(--stroke-hairline) solid var(--border); }
+[data-sk-tr="head"] { background: var(--muted); }
+
+/* Progressive list (progressive-list.tsx): the loader at the end of a list that is still revealing. */
+[data-progressive-more] { display: grid; gap: var(--space-stack-md); }
+
+@keyframes raya-sk-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { [data-sk-bar] { animation: none; } }

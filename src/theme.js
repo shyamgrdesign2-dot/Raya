@@ -5,5 +5,5 @@ const KEY = 'raya_theme'
 export const THEMES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]
 export const getTheme = () => { try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'system' } catch { return 'system' } }
 export const applyTheme = v => { const el = document.documentElement; if (v === 'light' || v === 'dark') el.setAttribute('data-theme', v); else el.removeAttribute('data-theme') }
-export const setTheme = v => { try { if (v === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v) } catch {} applyTheme(v) }
+export const setTheme = v => { try { if (v === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v) } catch {} applyTheme(v); window.dispatchEvent(new Event('raya:appearance')) }
 applyTheme(getTheme())

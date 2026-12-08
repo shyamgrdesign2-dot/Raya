@@ -120,10 +120,10 @@ b, strong { font-weight: var(--fw-b) }
 :where(button, a[href], [role=tab], [role=button], [role=menuitem], [role=option], [tabindex]:not([tabindex="-1"]), summary, select, .select-button, .mate-open):focus-visible {
   outline: 2px solid var(--border-focus) !important; outline-offset: 2px !important }
 /* Fields inside a styled box show the ring on the box. */
-.composer:focus-within, .explore-describe:focus-within, .message-to:focus-within, .build-top:focus-within, .search:focus-within {
+.composer:not([data-raya-composer]):focus-within, .explore-describe:focus-within, .message-to:focus-within, .build-top:focus-within, .search:focus-within {
   border-color: var(--border-focus) !important; box-shadow: var(--ds-ring) !important }
 /* A bare field that is not inside one of those boxes still shows the ring on itself. */
-input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
+input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:not([data-raya-composer] *):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px }
 .composer textarea:focus-visible, .set-input input:focus-visible, .crm-search input:focus-visible, .search input:focus-visible, .explore-describe input:focus-visible, .message-to input:focus-visible, .build-top textarea:focus-visible, .command-palette-input input:focus-visible { outline: none }
 
 /* ---------- 32px targets for the last small controls ---------- */
@@ -233,10 +233,10 @@ input:not([type=checkbox]):not([type=radio]):focus-visible, textarea:focus-visib
 
 /* ---------- Composer (Home, chats, teammates): a white box with a visible border, so it stands off the page (Mothi, 22 Oct 2026).
    White (#FFFFFF) is outside the palette sheet; used here at Mothi's ask, for the composer surface only. ---------- */
-.composer { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-12); padding: var(--s-3);
+.composer:not([data-raya-composer]) { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-12); padding: var(--s-3);
   box-shadow: var(--shadow-1), var(--shadow-3) }
 .composer:hover { border-color: var(--text-disabled) }
-.composer:focus-within { border-color: var(--border-focus) !important; box-shadow: var(--ds-ring), var(--shadow-3) !important }
+.composer:not([data-raya-composer]):focus-within { border-color: var(--border-focus) !important; box-shadow: var(--ds-ring), var(--shadow-3) !important }
 .composer textarea { background: transparent; color: var(--gray-900) }
 .composer textarea::placeholder { color: var(--gray-500) }
 
@@ -475,7 +475,7 @@ main .icon-button[aria-expanded="true"], main .icon-button[aria-pressed="true"],
 /* Field hover and sizes (8 Nov 2026, tests/modules/field-states.test.mjs). Every boxed typing field shows the Neutral 400 border on hover,
    as section 4 says; the Ask pill and the explore box had none. Checkboxes are 16px everywhere (Support had 20). The memory search is a
    search box like every other, not a white pill. */
-:is(.set-input, .crm-search, .ask-pill, .explore-describe, .search, input.input, textarea.input, .composer, .build-top, .automation-compose, .skill-ask, .files-search, .plugin-catalog-hero-search):hover:not(:focus-within):not(:focus) { border-color: var(--border-hover) }
+:is(.set-input, .crm-search, .ask-pill, .explore-describe, .search, input.input, textarea.input, .composer:not([data-raya-composer]), .build-top, .automation-compose, .skill-ask, .files-search, .plugin-catalog-hero-search):hover:not(:focus-within):not(:focus) { border-color: var(--border-hover) }
 .knowledge-base-search { border-radius: var(--radius-12); background: var(--bg-subtle) }
 /* 1 prompt box, 1 search box (8 Nov 2026, tests/modules/field-states.test.mjs). The places you describe what you want (new job, new skill,
    new automation, the explore box) now look like the composer: 16px radius, 1px line, white, 16px text, and the composer's focus (green
@@ -512,3 +512,54 @@ html :is(.mate-card, .tpl-card, .explore-rec, .lead-card, .home-card, .automatio
   .skill-cards .skill-card, .spec-card, .skill-card, .import-card, .choice, .set-choice, .files-preview-button):hover:not(:focus-visible) {
   border-color: var(--border-strong); box-shadow: none; transform: none }
 html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }
+
+/* Profile menu (8 Dec 2026, user): the identity uses the same initials avatar as the top bar, and Appearance is 1 segmented switch with icons. */
+.menu .user-menu-avatar.user-avatar {
+  inline-size: var(--s-8);
+  block-size: var(--s-8);
+  background: var(--muted);
+  background-image: none;
+  color: var(--heading);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-ui-weight);
+}
+.menu-custom { padding: var(--space-stack-xs) var(--space-inline-sm); }
+.user-menu-theme { display: flex; flex-direction: column; padding-inline: var(--space-inline-xs); gap: var(--space-stack-xs); }
+.user-menu-theme-label { color: var(--muted-foreground); font-size: var(--type-meta-size); line-height: var(--type-meta-line); padding-inline: var(--space-inline-xs); }
+.user-menu-theme [data-segmented] { display: flex; inline-size: 100%; }
+.user-menu-theme [data-segmented] > button { flex: 1 1 0; justify-content: center; min-inline-size: 0; }
+/* The menu's Appearance switch is the HMS reference segmented control, styled here so it never depends on a lazily loaded sheet. */
+.menu .user-menu-theme [data-segmented] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  block-size: var(--button-md);
+  padding: var(--space-2xs);
+  border-radius: var(--raya-radius-lg);
+  background: var(--segmented-track);
+}
+.menu .user-menu-theme [data-segmented] > button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-xs);
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--space-inline-sm);
+  border: 0;
+  border-radius: var(--raya-radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-ui-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu .user-menu-theme [data-segmented] > button:hover:not([aria-checked="true"]) { color: var(--foreground); }
+.menu .user-menu-theme [data-segmented] > button[aria-checked="true"] {
+  background: var(--segmented-thumb);
+  box-shadow: var(--segmented-thumb-shadow);
+  color: var(--heading);
+}
+.menu .user-menu-theme [data-segmented] > button:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+.menu .menu-meta:has(> [data-slot="badge"]) { display: inline-flex; }

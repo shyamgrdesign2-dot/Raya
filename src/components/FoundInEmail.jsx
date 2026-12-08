@@ -1,7 +1,9 @@
-import { useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Modal, money } from './ui'
+import { Icon as RayaIcon } from './icons'
+import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { Button } from './ui/button'
 import { accountName } from '../model'
 import { DEAL_SUGGESTIONS, SKIPPED_SENDERS } from '../data/inboxDeals'
 
@@ -17,25 +19,46 @@ function openSuggestions(state) {
   return DEAL_SUGGESTIONS.filter(s => !decided[s.id] && !open.has(s.accountId))
 }
 
-export default function FoundInEmail({ onCreate }) {
+export default function FoundInEmail({ modern, open, onOpen, onClose, onDismiss, onCreate }) {
   const { state, dispatch, notify } = useStore()
-  const [open, setOpen] = useState(false)
   const list = openSuggestions(state)
+  const dismissal = state.emailDiscoveryDismissal
+  const dismissed = new Set(dismissal?.userId === state.user.Id && Array.isArray(dismissal.ids) ? dismissal.ids : [])
+  const showNotice = list.length > 0 && (!modern || list.some(suggestion => !dismissed.has(suggestion.id)))
   const people = state.senderPerson || {}
   const skipped = SKIPPED_SENDERS.filter(x => !people[x.address])
   const counted = SKIPPED_SENDERS.filter(x => people[x.address])
   const mark = (id, v) => dispatch({ type: 'set', key: 'dealSuggest', value: { ...(state.dealSuggest || {}), [id]: v } })
   const person = (addr, v) => { const n = { ...people }; if (v) n[addr] = true; else delete n[addr]; dispatch({ type: 'set', key: 'senderPerson', value: n }) }
-  if (!list.length && !open) return null
+  const dismiss = () => {
+    const ids = [...new Set([...dismissed, ...list.map(suggestion => suggestion.id)])]
+    dispatch({ type: 'set', key: 'emailDiscoveryDismissal', value: { userId: state.user.Id, ids } })
+    onDismiss?.()
+  }
+  if (!showNotice && !open) return null
   const n = list.length
+  const skippedCount = skipped.reduce((total, sender) => total + sender.count, 0)
+  const heading = `Raya found ${n} possible ${n === 1 ? 'deal' : 'deals'} in email`
   return (
     <>
-      <div className="found-in-email-line row gap8 wrap">
+      {showNotice && (modern ? <Alert variant="info" role="region" aria-label="Email discovery" data-email-discovery="" data-ai-notice=""
+        className="found-in-email-line" icon={<RayaIcon name="mail" variant="bulk" size="md" />}>
+        <div data-email-discovery-copy="">
+          <AlertTitle role="status">{heading}</AlertTitle>
+          {skippedCount > 0 && <AlertDescription>{skippedCount} automated {skippedCount === 1 ? 'email' : 'emails'} skipped.</AlertDescription>}
+        </div>
+        <div data-email-discovery-actions="">
+          <Button type="button" variant="tonal" theme="ai" size="sm" onClick={onOpen}>Review</Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Dismiss email discovery notice" title="Dismiss email discovery notice" onClick={dismiss}>
+            <RayaIcon name="x" size="sm" />
+          </Button>
+        </div>
+      </Alert> : <div className="found-in-email-line row gap8 wrap">
         <Icon name="mail" />
-        <span className="grow min-width-0">Raya found {n} possible {n === 1 ? 'deal' : 'deals'} in email, after skipping {skipped.reduce((t, x) => t + x.count, 0)} automated emails.</span>
-        <button className="btn secondary sm" onClick={() => setOpen(true)}>Review</button>
-      </div>
-      {open && <Modal title="Found in email" onClose={() => setOpen(false)} size="large">
+        <span className="grow min-width-0">{heading}, after skipping {skippedCount} automated emails.</span>
+        <button className="btn secondary sm" onClick={onOpen}>Review</button>
+      </div>)}
+      {open && <Modal title="Found in email" onClose={onClose} size="large">
         <div className="stack16">
           {list.length ? <ul className="found-in-email-list">{list.map(s => (
             <li key={s.id} className="found-in-email-card">
@@ -43,7 +66,7 @@ export default function FoundInEmail({ onCreate }) {
               <p className="qualification-src small"><Icon name="mail" /><span>“{s.quote}” <span className="muted">{s.who}, {s.title}, email, {ago(s.days)}</span></span></p>
               <p className="small muted">Suggested: {s.stage}{s.amount ? `, ${money(s.amount)} (stated in the email)` : ', amount not stated yet'}. Next step: {s.nextStep}.</p>
               <div className="row gap8 wrap">
-                <button className="btn primary sm" onClick={() => { setOpen(false); onCreate({ account: s.accountId, name: s.name, amount: s.amount || '', stage: s.stage, nextStep: s.nextStep, from: `From ${s.who}'s email, ${ago(s.days)}: “${s.quote}”`, onCreated: () => mark(s.id, 'created') }) }}>Create deal</button>
+                <button className="btn primary sm" onClick={() => onCreate({ account: s.accountId, name: s.name, amount: s.amount || '', stage: s.stage, nextStep: s.nextStep, from: `From ${s.who}'s email, ${ago(s.days)}: “${s.quote}”`, onCreated: () => mark(s.id, 'created') })}>Create deal</button>
                 <button className="btn sm" onClick={() => { mark(s.id, 'dismissed'); notify('Marked as not a deal', { label: 'Undo', onClick: () => mark(s.id, null) }) }}>Not a deal</button>
               </div>
             </li>

@@ -1,0 +1,19 @@
+1097 light companies {"page":0,"main":0,"board":299,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+1097 light people {"page":0,"main":0,"board":575,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+1097 light leads {"page":0,"main":0,"board":575,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+1097 dark companies {"page":0,"main":0,"board":299,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+1097 dark people {"page":0,"main":0,"board":575,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+1097 dark leads {"page":0,"main":0,"board":575,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+390 light companies {"page":0,"main":0,"board":734,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+390 light people {"page":0,"main":0,"board":1010,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+390 light leads {"page":0,"main":0,"board":1010,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+390 dark companies {"page":0,"main":0,"board":734,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+390 dark people {"page":0,"main":0,"board":1010,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+390 dark leads {"page":0,"main":0,"board":1010,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+1440 light companies {"page":0,"main":0,"board":0,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+1440 light people {"page":0,"main":0,"board":232,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+1440 light leads {"page":0,"main":0,"board":232,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+1440 dark companies {"page":0,"main":0,"board":0,"lanes":["Tier 1, 4 records","Tier 2, 1 record","Tier 3, 0 records","Empty, 6 records"],"cardHeight":90,"heading":"Companies","menuRightGutter":4}
+1440 dark people {"page":0,"main":0,"board":232,"lanes":["Champion, 0 records","Supporter, 3 records","Neutral, 4 records","Blocker, 0 records","Changed role, 1 record"],"cardHeight":90,"heading":"People","menuRightGutter":4}
+1440 dark leads {"page":0,"main":0,"board":232,"lanes":["New, 2 records","Contacted, 2 records","Qualified, 1 record","Unqualified, 1 record","Converted, 0 records"],"cardHeight":90,"heading":"Leads","menuRightGutter":4}
+Keyboard move, pointer move, move to Empty, collapsed lane, full record navigation passed

@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "sheet",
+    "width": 1440,
+    "theme": "light",
+    "label": "Yes",
+    "actual": true
+  },
+  {
+    "mode": "sheet",
+    "width": 1440,
+    "theme": "light",
+    "label": "No",
+    "actual": false
+  },
+  {
+    "mode": "intake",
+    "width": 390,
+    "theme": "dark",
+    "label": "Yes",
+    "actual": true
+  },
+  {
+    "mode": "intake",
+    "width": 390,
+    "theme": "dark",
+    "label": "No",
+    "actual": false
+  }
+]

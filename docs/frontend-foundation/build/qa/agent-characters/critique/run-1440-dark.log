@@ -1,0 +1,30 @@
+PASS 1440 dark Studio entry, stage and layout
+PASS 1440 dark No beveled, glossy or blurred styling on the main face
+PASS 1440 dark Studio has no axe A/AA result
+PASS 1440 dark Idle shows its own frozen pose
+PASS 1440 dark Thinking shows its own frozen pose
+PASS 1440 dark Wink shows its own frozen pose
+PASS 1440 dark Wide eyes shows its own frozen pose
+PASS 1440 dark Alert shows its own frozen pose
+PASS 1440 dark Notification shows its own frozen pose
+PASS 1440 dark Exclaim shows its own frozen pose
+PASS 1440 dark Writing shows its own frozen pose
+PASS 1440 dark Sleeping shows its own frozen pose
+PASS 1440 dark Egg shows its own frozen pose
+PASS 1440 dark Hexagon shows its own frozen pose
+PASS 1440 dark Play shows its own frozen pose
+PASS 1440 dark Orbit shows its own frozen pose
+PASS 1440 dark Burst shows its own frozen pose
+PASS 1440 dark Comet shows its own frozen pose
+PASS 1440 dark 15 sampled poses are distinct
+PASS 1440 dark Play and Pause respond to preference and remain controllable
+PASS 1440 dark 25 individually selectable eye expressions keep the same motion
+PASS 1440 dark Body, eye and accessory colors update independently from picker and hex
+PASS 1440 dark Six independent wardrobe controls, save and restore
+FAIL 1440 dark Agent picker produces distinct identities Waiting for selector `[role=listbox]` failed
+PASS 1440 dark Global agent window on /home
+PASS 1440 dark Global agent window on /pipeline?layout=table
+PASS 1440 dark Global agent window on /settings
+PASS 1440 dark Global agent window on /threads
+PASS 1440 dark No browser exceptions
+28/29 character QA checks passed

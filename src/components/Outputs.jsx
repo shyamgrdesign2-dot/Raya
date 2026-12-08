@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Face from './Face'
 import { isHired, jobPath, ownerOfRole } from '../teammates'
 import Icon from '../icons'
+import { Icon as RayaIcon } from '@/components/icons'
+import { WhyBody } from '@/components/patterns/why-body'
 import { CONTACT_ROLES, DEFAULT_TOOLS, NEEDS, NEED_LABEL, ROLES, STAGES, TEMPLATES } from '../data'
 import { useStore } from '../store'
 import { STEP_MS, confidenceOf, crmReq, runStatus, updateLabel } from '../jobs'
@@ -10,11 +13,15 @@ import { sendCheck } from '../deliverability'
 import { appFor, evidenceLabel, has, missingNeeds } from '../connect'
 import { accountById, displayName, fmtCount, isOpenOpp, liveId, openStageOf, personById, recipientOf, reviewSource, reviewValue, roleOf, signalById, signalWhen, whoName } from '../model'
 import { fmtClock, fmtDate, fmtDuration, fmtWhen, now, rel } from '../time'
-import '../styles/qualify.css'
 import { Logo, money, Select } from './ui'
 import { missing } from '../deals'
 import { ToolRow } from './OutboundRun'
+import { RunHeadSlot, ShellReply } from './run-head-slot'
+import { WorkLog, WorkLogToggle } from '@/features/conversations/work-log'
 import ApprovalCard from './ApprovalCard'
+import { CardShell } from '@/components/patterns/card-shell'
+import { Button } from '@/components/ui/button'
+import { CardIconAction, FactGrid, Footnote, PersonLine, RecordTile, SignalCallout } from './OutputCard'
 import { FileCard, rowsOf } from './ReplyBar'
 import { inQuietHours, nudgeChannel, prefsOf } from '../account'
 // Salesforce writes follow the admin's Access, Write rules and kill switch (Proposed, admin.js).
@@ -34,7 +41,7 @@ function ReplyElsewhere({ word = 'send' }) {
   const ch = nudgeChannel(state)
   if (!ch) return null
   // Authority follows the channel (channels.js, 23 Oct 2026): a reply on {ch} can ask or change the draft; the send itself happens here.
-  return <p className="small muted reply-else row gap6"><Icon name="chat" />Raya also sent this to {ch}. Reply there to change it; {word === 'send' ? 'sending' : 'approving'} happens here.{inQuietHours(state) ? ` Quiet hours until ${prefsOf(state).quiet.until}.` : ''}</p>
+  return <Footnote icon="chat">Raya also sent this to {ch}. Reply there to change it; {word === 'send' ? 'sending' : 'approving'} happens here.{inQuietHours(state) ? ` Quiet hours until ${prefsOf(state).quiet.until}.` : ''}</Footnote>
 }
 
 /* Job outputs in chat (Proposed). A run reveals its steps from message.startedAt, then shows output cards.
@@ -47,6 +54,9 @@ function ReplyElsewhere({ word = 'send' }) {
    The rows collapse COLLAPSE_MS after the last step. That is derived from t, never stored, and the header toggles a local override.
    1 setTimeout waits for the next step or the collapse and is re-armed after each fire. No interval. */
 const COLLAPSE_MS = 300
+/* Thread redesign (8 Dec 2026): in the shell the answer head owns 1 slot, and the run's 'Ran 3 steps' disclosure (and Stop) renders
+   there, on the same line as the agent's name. The step rows still open under it, in the answer body. Null outside the shell. */
+export { RunHeadSlot } from './run-head-slot'
 const sinceStart = iso => { const s = Date.parse(iso); return Number.isFinite(s) ? Date.now() - s : Infinity }
 
 export function RunCard({ chat, m }) {
@@ -87,21 +97,39 @@ export function RunCard({ chat, m }) {
   // A row's state once the run ended early: done before the end, failed or stopped at it, not run after it.
   const ended0 = i => !ended ? undefined : i < rs.done ? undefined : i === rs.done ? (rs.state === 'failed' ? 'failed' : 'stopped') : 'skipped'
 
+  const slot = useContext(RunHeadSlot), shell = useContext(ShellReply)
+  const headIcon = ended ? (rs.state === 'failed' ? 'warn' : 'pause') : 'record'
+  // Shell (chat structure review, 8 Dec 2026): the work log, 1 line in the head, the steps on a rail under it. Same shape as the outbound run.
+  const logState = rs.state === 'running' ? 'run' : rs.state
+  const stepState = i => ended0(i) || (t >= (i + 1) * STEP_MS ? 'done' : t >= i * STEP_MS ? 'run' : 'wait')
+  const logLabel = rs.state === 'running' ? (steps[Math.min(rs.done, k - 1)] || head) : head
+  const headButton = !k ? null : shell ? <WorkLogToggle state={logState} label={logLabel} open={expanded} onToggle={() => setOpen(!expanded)} />
+    : slot ? <button type="button" className="tool-call-head" data-run-disclosure={rs.state} aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
+    <RayaIcon name={ended ? headIcon : 'checklist'} size="xs" />{head}<RayaIcon name="chev" size="xs" data-run-chev="" />
+  </button> : <button type="button" className="tool-call-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
+    <Icon name={headIcon} />{head}<Icon name="chev" className={expanded ? 'flip' : ''} />
+  </button>
+  const stopButton = rs.state === 'running' ? <button type="button" className="btn sm run-stop" onClick={stop}><Icon name="stop" />Stop</button> : null
+  const rows = k > 0 && expanded && shell ? <WorkLog steps={steps.map((st, i) => ({ label: st, state: stepState(i),
+    items: ended0(i) === 'failed' && r.fail?.reason ? [<p key="why" data-work-log-note="">{r.fail.reason}</p>] : undefined }))} />
+    : k > 0 && expanded ? <div className="tool-call-rows">{steps.map((st, i) => (
+    <ToolRow key={i} name={st} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" status={ended0(i)}
+      note={ended0(i) === 'failed' ? r.fail.reason : undefined} />
+  ))}</div> : null
+
   return (
     <div className={'run' + (ended ? ' run-' + rs.state : '')}>
-      <section className="tool-call tool-call-steps" aria-live="polite">
+      {slot && k ? <>
+        {createPortal(<>{headButton}{stopButton}</>, slot)}
+        {rows && (shell ? rows : <section className="tool-call tool-call-steps">{rows}</section>)}
+      </> : shell && k ? <>{headButton}{stopButton}{rows}</> : <section className="tool-call tool-call-steps" aria-live="polite">
         <div className="row gap8 full-width">
-          {k ? <button type="button" className="tool-call-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
-            <Icon name={ended ? (rs.state === 'failed' ? 'warn' : 'pause') : 'record'} />{head}<Icon name="chev" className={expanded ? 'flip' : ''} />
-          </button> : <p className="muted">This job is not in the prototype yet.</p>}
+          {headButton || <p className="muted">This job is not in the prototype yet.</p>}
           <span className="grow" />
-          {rs.state === 'running' && <button type="button" className="btn sm run-stop" onClick={stop}><Icon name="stop" />Stop</button>}
+          {stopButton}
         </div>
-        {k > 0 && expanded && <div className="tool-call-rows">{steps.map((st, i) => (
-          <ToolRow key={i} name={st} t={t} startAt={i * STEP_MS} doneAt={(i + 1) * STEP_MS} wait="Waiting" status={ended0(i)}
-            note={ended0(i) === 'failed' ? r.fail.reason : undefined} />
-        ))}</div>}
-      </section>
+        {rows}
+      </section>}
       {rs.state === 'failed' && <div className="run-end" role="alert">
         <p>Fix the sign-in, then try again. Nothing was charged.</p>
         <div className="row gap8 wrap">
@@ -132,23 +160,33 @@ export function RunCard({ chat, m }) {
 /* Account research card. A brief with no contact can still be kept as a saved account.
    (The morning brief is a different card.) */
 function BriefCard({ r, chatId, msgId, job }) {
-  const { state, keep, notify } = useStore()
+  const { state, keep, notify, go } = useStore()
   const a = accountById(r.whatId), b = r.brief, sig = signalById(b.signalId), p = b.contact ? personById(b.contact.whoId) : null, c = p ? b.contact : null
   const saved = state.kept.some(k => k.messageId === msgId && k.kind === 'brief')
   const save = () => { keep({ kind: 'brief', action: 'save', jobId: job, whatIds: [a.Id], chatId, messageId: msgId, label: `Company brief, ${a.Name}` }); notify('Company saved') }
+  const site = b.website || a.Website
+  /* 8 Dec 2026 review: a record card on the card shell. Header: logo or tinted initials, the name, the domain as a muted link, Open record.
+     Body: the facts in 2 columns with icons, the signal as the AI callout with its age as a tag, the best contact with their avatar. */
   return (
-    <section className="card out-card">
-      <div className="row gap8"><span className="favicon">{a.Name[0]}</span><b className="grow truncate">{a.Name}</b><span className="muted small truncate">{b.website}</span></div>
-      <dl className="key-value key-value-out">
-        <dt>Industry</dt><dd>{b.industry}</dd>
-        <dt>Employees</dt><dd>{fmtCount(b.employees)}</dd>
-        <dt>Signal</dt><dd>{sig ? `${sig.type}: ${sig.text} (${signalWhen(sig)})` : 'No new signals in the sample data.'}</dd>
-        <dt>Best contact</dt><dd>{c ? `${displayName(p)}, ${p.Title}. ${c.why}.` : 'No verified contact in the sample data.'}</dd>
-      </dl>
-      {!c && <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <><Icon name="check" />Saved</> : 'Save company'}</button>
-      </div>}
-    </section>
+    <div className="out-record" data-output-card="record">
+      <CardShell title={a.Name} lead={<RecordTile name={a.Name} size={32} />}
+        facts={[site && { key: 'site', text: <a href={'https://' + String(site).replace(/^https?:\/\//, '')} target="_blank" rel="noreferrer">{String(site).replace(/^https?:\/\//, '')}</a> }].filter(Boolean)}
+        headerActions={<Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => go('/accounts/' + a.Id)}>Open record<RayaIcon name="arrowR" size="sm" /></Button>}
+        primaryAction={!c ? <Button type="button" size="sm" variant="solid" theme="primary" disabled={saved} onClick={save}>{saved ? <><RayaIcon name="check" size="sm" />Saved</> : 'Save company'}</Button> : undefined}>
+        <FactGrid label="Company facts" facts={[
+          { icon: 'building', label: 'Industry', value: b.industry || 'Not known', empty: !b.industry },
+          { icon: 'people', label: 'Employees', value: b.employees ? fmtCount(b.employees) : 'Not known', empty: !b.employees },
+        ]} />
+        <section data-record-section="" aria-label="Signal">
+          <h4><RayaIcon name="signal" size="xs" />Signal</h4>
+          {sig ? <SignalCallout kind={sig.type} text={sig.text} age={signalWhen(sig)} /> : <SignalCallout empty="No new signals in the sample data." />}
+        </section>
+        <section data-record-section="" aria-label="Best contact">
+          <h4><RayaIcon name="person" size="xs" />Best contact</h4>
+          {c ? <PersonLine name={displayName(p)} title={p.Title} why={c.why} /> : <PersonLine empty="No verified contact in the sample data." />}
+        </section>
+      </CardShell>
+    </div>
   )
 }
 
@@ -216,32 +254,39 @@ export function DraftCard({ draft, chatId, msgId, job, mode }) {
   // Approve is the confirmation (Claude Duet): it sends at once, asking for email first only when none is connected.
   const sendNow = () => { commit(); if (has(state, 'email')) return send()
     openConnect({ need: 'email', title: 'Send from your inbox', reason: 'Connect your email so Raya can send this draft from your address and track the reply.', job, doneLabel: 'Back to your draft', onDone: send }) }
+  /* 8 Dec 2026 review: the email reads as an email. To, From and Subject rows, the body on paper, then the pitch and the
+     other-channel note as small footnotes. */
   const email = <>
-    <p className="muted">To: {to.names} &lt;{to.email}&gt;, from {from}</p>
+    <dl data-email-head="">
+      <dt>To</dt><dd>{to.names} &lt;{to.email}&gt;</dd>
+      <dt>From</dt><dd>{from}</dd>
+      {!buf && <><dt>Subject</dt><dd data-email-subject="">{d.subject}</dd></>}
+    </dl>
     {buf ? <div className="stack16">
       <label className="draft-field"><span className="small muted">Subject</span><input className="input" value={buf.subject} onChange={e => setBuf(b => ({ ...b, subject: e.target.value }))} /></label>
       <label className="draft-field"><span className="small muted">Body</span><SuggestBody d={d} rows={10} value={buf.body} onChange={v => setBuf(b => ({ ...b, body: v }))} /></label>
     </div> : <>
-      <p><span className="muted">Subject: </span><b>{d.subject}</b></p>
-      <div className="email draft-body"><PersonalBody d={d} /></div>
+      <div className="email draft-body" data-email-paper=""><PersonalBody d={d} /></div>
       <GroundingBar d={d} />
     </>}
-    {status !== 'sent' && (pitchOpen
-      ? <div className="row gap8 wrap">
-          <input className="input grow" aria-label="Pitch line" autoFocus value={pitch} onChange={e => setPitch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') savePitch(); if (e.key === 'Escape') setPitchOpen(false) }} />
-          <button className="btn primary" disabled={!pitch.trim()} onClick={savePitch}>Save</button>
-          <button className="btn" onClick={() => setPitchOpen(false)}>Cancel</button>
-        </div>
-      : <p className="small muted">Pitching: {pitchNow} <button className="link-button" onClick={openPitch}>Change</button></p>)}
-    {status !== 'sent' && <ReplyElsewhere />}
+    {status !== 'sent' && pitchOpen && <div className="row gap8 wrap">
+      <input className="input grow" aria-label="Pitch line" autoFocus value={pitch} onChange={e => setPitch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') savePitch(); if (e.key === 'Escape') setPitchOpen(false) }} />
+      <button className="btn primary" disabled={!pitch.trim()} onClick={savePitch}>Save</button>
+      <button className="btn" onClick={() => setPitchOpen(false)}>Cancel</button>
+    </div>}
+    {status !== 'sent' && <div data-footnotes="">
+      {!pitchOpen && <Footnote icon="lightbulb">Pitching: {pitchNow} <button className="link-button" onClick={openPitch}>Change</button></Footnote>}
+      <ReplyElsewhere />
+    </div>}
   </>
   return (
     <ApprovalCard className="draft-card" lead={<Icon name="mail" />} title={`Email to ${to.name}`} sub={`${to.company} · ${cur.subject}`} meta="Waits for you"
       warn={d.held && status !== 'sent' ? `Held: ${d.held}` : null} detailLabel={buf ? 'Editing the email' : 'Read the email'} detail={email} forceOpen={!!buf}
       decided={status !== 'unsaved'} badge={status === 'sent' ? `Sent ${fmtClock(d.sentAt)}` : status === 'skipped' ? 'Declined' : 'Saved for later'} tone={status === 'sent' ? 'done' : status === 'skipped' ? 'skip' : 'later'}
-      decidedLinks={status === 'saved' ? <button className="link-button" onClick={sendNow}><Icon name="send" />Send now</button> : status === 'skipped' ? <button className="link-button" onClick={() => dispatch({ type: 'draftRemove', id: d.id })}><Icon name="undo" />Undo</button> : <span className="small muted">Sending is simulated.</span>}
+      decidedLinks={status === 'saved' ? <Button type="button" size="sm" variant="tonal" theme="primary" onClick={sendNow}><RayaIcon name="send" size="sm" />Send now</Button> : status === 'skipped' ? <Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => dispatch({ type: 'draftRemove', id: d.id })}><RayaIcon name="undo" size="sm" />Undo</Button> : <Footnote>Sending is simulated.</Footnote>}
+      detailIcon="mail" detailPreview={buf ? null : cur.subject}
       approveLabel="Approve and send" approveIcon="send" onApprove={sendNow} onLater={save} laterLabel="Save for later" onDecline={decline}
-      links={<><button className="link-button" onClick={toggleEdit}><Icon name="edit" />{buf ? 'Done editing' : 'Edit'}</button><button className="link-button" onClick={copy}><Icon name="copy" />Copy</button></>} />
+      links={<><CardIconAction icon="edit" label={buf ? 'Done editing' : 'Edit'} pressed={!!buf} onClick={toggleEdit} /><CardIconAction icon="copy" label="Copy" onClick={copy} /></>} />
   )
 }
 
@@ -271,9 +316,11 @@ function ReviewDraft({ draft }) {
       <label className="draft-field"><span className="small muted">Subject</span><input className="input" value={buf.subject} onChange={e => setBuf(b => ({ ...b, subject: e.target.value }))} /></label>
       <label className="draft-field"><span className="small muted">Body</span><SuggestBody d={d} rows={10} value={buf.body} onChange={v => setBuf(b => ({ ...b, body: v }))} /></label>
     </div> : <>
-      <p className="muted">To: {[to.name, to.title, to.company].filter(Boolean).join(', ')}</p>
-      <p><span className="muted">Subject: </span><b>{d.subject}</b></p>
-      <div className="email draft-body"><PersonalBody d={d} /></div>
+      <dl data-email-head="">
+        <dt>To</dt><dd>{[to.name, to.title, to.company].filter(Boolean).join(', ')}</dd>
+        <dt>Subject</dt><dd data-email-subject="">{d.subject}</dd>
+      </dl>
+      <div className="email draft-body" data-email-paper=""><PersonalBody d={d} /></div>
       <GroundingBar d={d} />
       <DraftWhy d={d} />
       <ReplyElsewhere />
@@ -281,8 +328,9 @@ function ReviewDraft({ draft }) {
   return (
     <ApprovalCard className="draft-card" lead={<Icon name="mail" />} title={`Email to ${to.name}`} sub={`${[to.company, from].filter(Boolean).join(' · ')}${d.edited ? ' · Edited' : ''}`}
       warn={held ? `Will be held: ${held}` : null} detailLabel={buf ? 'Editing the email' : 'Read the email'} detail={email} forceOpen={!!buf}
+      detailIcon="mail" detailPreview={buf ? null : d.subject}
       approveLabel="Approve and send" approveIcon="send" onApprove={ask} onLater={skip}
-      links={<button className="link-button" onClick={() => buf ? commit() : setBuf({ subject: d.subject, body: d.body })}><Icon name="edit" />{buf ? 'Done editing' : 'Edit'}</button>} />
+      links={<CardIconAction icon="edit" label={buf ? 'Done editing' : 'Edit'} pressed={!!buf} onClick={() => buf ? commit() : setBuf({ subject: d.subject, body: d.body })} />} />
   )
 }
 
@@ -304,6 +352,22 @@ export function Diff({ d, label }) {
 /* Confidence next to the decision (Proposed, 18 Oct 2026). Level from the evidence (jobs.js confidenceOf), with its reason. */
 function Confidence({ c }) {
   return <p className={'confidence confidence-' + c.level + ' row gap6 mt8 small'}><span className="confidence-dot" aria-hidden="true" /><b>{c.label}</b><span className="muted">{c.why}</span></p>
+}
+
+/* The field row of a CRM update (Dec 2026 review): same anatomy as a record suggestion. Coloured field tile, field name, the old
+   value struck, then the new one. The record is the card's header, so the change never crowds it. */
+const UPDATE_FIELD = { StageName: ['pipeline', 'warning', 'Stage'], CloseDate: ['calendar', 'info', 'Close date'], Role: ['person', 'teal', 'Role'] }
+function UpdateField({ u, d, label }) {
+  const [icon, tone, name] = UPDATE_FIELD[u.field] || ['edit', 'teal', d.field]
+  const field = u.field === 'Role' ? `${d.field}, role` : name
+  return <div className="suggestion-head" data-update-field="" aria-label={label}>
+    <span className="suggestion-icon" data-tone={tone} aria-hidden="true"><RayaIcon name={icon} size="sm" /></span>
+    <span className="suggestion-field">{field}</span>
+    <div className="suggestion-change">
+      {d.from && d.from !== d.to && <><span className="suggestion-from">{d.from}</span><Icon name="arrowR" className="suggestion-arrow" /></>}
+      <span className="suggestion-to">{d.to}</span>
+    </div>
+  </div>
 }
 
 export function UpdateCard({ u, origin = 'review', primary = false }) {
@@ -350,35 +414,31 @@ export function UpdateCard({ u, origin = 'review', primary = false }) {
   const d = updateDiff(state, u), conf = confidenceOf(u), crmName = appFor(state, 'crm')
   const shown = edit == null ? d.to : u.field === 'CloseDate' ? fmtDate(edit) : edit
   const weaker = !!d.from && d.from !== 'no role' && conf.level !== 'high' && d.from !== shown
-  const why = <>
-    <div className="value-compare" role="group" aria-label={`${label}. Now: ${cur}`}>
-      <div className="value-compare-cell"><small className="muted">In {crmName} now</small><p>{d.from || 'Empty'}</p></div>
-      <Icon name="arrowR" className="value-compare-arrow" />
-      <div className="value-compare-cell value-compare-new"><small className="muted">{edit == null ? 'Raya suggests' : 'Your edit'}</small><p><b>{shown}</b></p></div>
-    </div>
-    <Confidence c={conf} />
-    {weaker && <p className="small row top gap6 value-compare-guard"><Icon name="shield" />Raya does not replace a known value with a weaker guess. {d.from} stays unless you approve.</p>}
-    <div className="quote">
-      <p className="row gap6 small muted"><Icon name={src.kind === 'email' ? 'mail' : 'meet'} title={src.kind === 'email' ? 'Email' : 'Meeting'} />{src.kind === 'email' ? `${src.who} · ${rel(at)}` : `${src.title || 'Meeting'} · ${rel(at)}`}</p>
-      {src.quote ? <p className="mt8">“{src.quote}”</p> : src.note && <p className="mt8">{src.note}</p>}
-    </div>
+  /* Dec 2026 review: the open reason never repeats the header (the change, the confidence tag); it shows only the evidence,
+     Raya's read and what happens around it. */
+  const why = <WhyBody source={{ kind: src.kind, who: src.kind === 'email' ? src.who : null, title: src.kind === 'email' ? null : src.title, at }}
+    quote={src.quote} note={!src.quote ? src.note : null} read={conf.why}
+    notes={[
+      weaker && { tone: 'warning', icon: 'shield', text: `Raya does not replace a known value with a weaker guess. ${d.from} stays unless you approve.` },
+      gate.note && !blocked && { tone: 'neutral', icon: gate.mode === 'write' ? 'record' : 'info', text: gate.note },
+    ]}>
     {edit != null && <label className="row gap8 wrap update-edit">
       <span className="small muted">{u.field === 'StageName' ? 'Stage' : u.field === 'Role' ? `Role for ${whoName(u.whoId)}` : 'Close date'}</span>
       {u.field === 'CloseDate' ? <input type="date" className="input date" value={edit} onChange={e => setEdit(e.target.value)} />
         : <Select className="pill-select" value={edit} onChange={e => setEdit(e.target.value)}>{(u.field === 'StageName' ? STAGES : CONTACT_ROLES).map(x => <option key={x}>{x}</option>)}</Select>}
     </label>}
-    {gate.note && !blocked && <p className="small row top gap6 muted"><Icon name={gate.mode === 'write' ? 'record' : 'info'} />{gate.note}</p>}
-  </>
+  </WhyBody>
   return (
-    <ApprovalCard className="update-card" lead={<Logo name={appFor(state, 'crm')} size={20} />}
-      title={<Diff d={{ ...d, to: shown }} label={label} />}
-      sub={<>{o ? <button className="link-button" onClick={() => go('/opportunities?o=' + o.Id)}>{o.Name}</button> : 'Deal removed'} · {conf.label}</>}
+    <ApprovalCard className="update-card" by="Raya" lead={<Logo name={appFor(state, 'crm')} size={20} />}
+      title={o ? <button className="link-button" onClick={() => go('/opportunities?o=' + o.Id)}>{o.Name}</button> : 'Deal removed'}
+      body={<UpdateField u={u} d={{ ...d, to: shown }} label={label} />}
+      chip={<span className={'read-chip read-' + ({ high: 'match', medium: 'gaps', low: 'risk' }[conf.level] || 'gaps')}>{conf.label}</span>}
       meta={rel(at)} warn={blocked ? gate.note : !open ? (o ? 'This deal is closed.' : 'This deal was removed.') : mine ? `You changed this to ${u.field === 'CloseDate' ? fmtDate(mine.to) : mine.to} ${rel(mine.at)}, after Raya read it. Your edit stays unless you approve over it.` : null}
-      detailLabel="Why Raya suggests this" detail={why} forceOpen={edit != null}
+      detailLabel="Why this change" detail={why} forceOpen={edit != null}
       approveLabel={gate.mode === 'team' ? 'Send for approval' : gate.mode === 'waiting' ? 'Waiting' : mine ? 'Approve over my edit' : weaker ? 'Approve anyway' : 'Approve'} approveIcon={mine ? undefined : 'check'}
       onApprove={() => approve(undefined, !!mine)} disabled={!open || blocked} disabledWhy={!open ? (o ? 'This deal is closed.' : 'This deal was removed.') : gate.note}
       onLater={mine ? () => { dispatch({ type: 'updateSkip', id: u.id, origin }); notify('Kept your edit.') } : skip} laterLabel={mine ? 'Keep mine' : 'Not now'} primary={primary && !mine}
-      links={<button className="link-button" onClick={() => setEdit(edit == null ? reviewValue(u) : null)}><Icon name="edit" />{edit == null ? 'Edit the value' : 'Cancel edit'}</button>} />
+      links={<CardIconAction icon="edit" label={edit == null ? 'Edit' : 'Cancel edit'} pressed={edit != null} onClick={() => setEdit(edit == null ? reviewValue(u) : null)} />} />
   )
 }
 
@@ -390,19 +450,20 @@ function ListCard({ r, chatId, msgId, job }) {
   const { state, keep, notify } = useStore()
   const saved = keptHere(state, msgId, 'list')
   const save = () => { keep({ kind: 'list', action: 'save', jobId: job, whatIds: r.rows.map(x => x.whatId), chatId, messageId: msgId, label: r.title }); notify('List saved') }
+  const n = r.rows.length
   return (
-    <section className="card out-card">
-      <div className="row gap8"><Icon name="search" /><b className="grow">{r.title}</b></div>
-      <ol className="out-rows">{r.rows.map((x, i) => { const a = accountById(x.whatId); return a && (
-        <li key={x.whatId} className="action row top gap12">
-          <span className="rank" aria-hidden="true">{i + 1}</span>
-          <span className="grow min-width-0"><span className="row gap8 wrap"><b>{a.Name}</b><small className="faint">{a.Website}</small></span><small className="muted">{x.reason}</small></span>
-        </li>
-      ) })}</ol>
-      <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={saved} onClick={save}>{saved ? <SavedLabel /> : 'Save list'}</button>
-      </div>
-    </section>
+    <div className="out-list" data-output-card="list">
+      <CardShell title={r.title} lead={<RayaIcon name="search" size="md" />} facts={[{ key: 'n', text: `${n} ${n === 1 ? 'company' : 'companies'}, ranked by fit` }]}
+        primaryAction={<Button type="button" size="sm" variant="solid" theme="primary" disabled={saved} onClick={save}>{saved ? <><RayaIcon name="check" size="sm" />Saved</> : 'Save list'}</Button>}>
+        {n ? <ol data-output-rows="">{r.rows.map((x, i) => { const a = accountById(x.whatId); return a && (
+          <li key={x.whatId} data-output-row="">
+            <span data-output-rank="" aria-hidden="true">{i + 1}</span>
+            <RecordTile name={a.Name} size={24} />
+            <span data-output-row-main=""><span data-output-row-title=""><b>{a.Name}</b><small>{a.Website}</small></span><small>{x.reason}</small></span>
+          </li>
+        ) })}</ol> : <p data-out-card-empty="">No lookalike companies in the sample data.</p>}
+      </CardShell>
+    </div>
   )
 }
 
@@ -414,23 +475,22 @@ function SignalsCard({ r, chatId, msgId, job }) {
   const watching = keptHere(state, msgId, 'watch')
   const watch = () => { keep({ kind: 'watch', action: 'watch', jobId: job, whatIds: accounts, chatId, messageId: msgId, label: `Watching ${accounts.length} companies` }); notify(`Watching ${accounts.length} companies`) }
   return (
-    <section className="card out-card">
-      <div className="row gap8"><Icon name="signal" /><b className="grow">Buying signals</b></div>
-      <div className="out-rows">{r.rows.map(x => { const a = accountById(x.whatId), sig = signalById(x.signalId); return a && sig && (
-        <div key={x.signalId} className="action row top gap12">
-          <span className="favicon">{a.Name[0]}</span>
-          <div className="grow min-width-0">
-            <div className="row gap8 wrap"><b>{a.Name}</b><span className="chip">{sig.type}</span><small className="faint">{signalWhen(sig)}</small></div>
-            <p className="mt8">{sig.text}</p>
-            <small className="muted">Next: {sig.nextStep}</small>
-            <button className="btn mt8" onClick={() => runJob('brief_email', { whatId: a.Id })}><Icon name="mail" />Draft email</button>
-          </div>
-        </div>
-      ) })}</div>
-      <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" disabled={watching} onClick={watch}>{watching ? <><Icon name="check" />Watching</> : 'Watch these companies'}</button>
-      </div>
-    </section>
+    <div className="out-signals" data-output-card="signals">
+      <CardShell title="Buying signals" lead={<RayaIcon name="signal" size="md" />} facts={[{ key: 'n', text: `${r.rows.length} ${r.rows.length === 1 ? 'signal' : 'signals'} across ${accounts.length} ${accounts.length === 1 ? 'company' : 'companies'}` }]}
+        primaryAction={accounts.length ? <Button type="button" size="sm" variant="solid" theme="primary" disabled={watching} onClick={watch}>{watching ? <><RayaIcon name="check" size="sm" />Watching</> : 'Watch these companies'}</Button> : undefined}>
+        {r.rows.length ? <ul data-output-rows="">{r.rows.map(x => { const a = accountById(x.whatId), sig = signalById(x.signalId); return a && sig && (
+          <li key={x.signalId} data-output-row="">
+            <RecordTile name={a.Name} size={24} />
+            <div data-output-row-main="">
+              <p data-output-row-title=""><b>{a.Name}</b><span data-output-tag="">{sig.type}</span><small>{signalWhen(sig)}</small></p>
+              <p>{sig.text}</p>
+              <small>Next: {sig.nextStep}</small>
+              <Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => runJob('brief_email', { whatId: a.Id })}><RayaIcon name="mail" size="sm" />Draft email</Button>
+            </div>
+          </li>
+        ) })}</ul> : <p data-out-card-empty="">No new signals in the sample data.</p>}
+      </CardShell>
+    </div>
   )
 }
 
@@ -448,37 +508,38 @@ function RisksCard({ r, chatId, msgId, job }) {
   const save = () => { keep({ kind: 'risks', action: 'save', sample: true, jobId: job, chatId, messageId: msgId, label: 'Sample deals likely to slip' }); notify('Saved') }
   const trackThese = () => { keep({ kind: 'risks', action: 'track', jobId: job, whatIds: [...new Set(r.rows.map(x => x.whatId))], chatId, messageId: msgId, label: `Deals likely to slip in ${r.crm}` }); notify(`Tracking ${n} ${n === 1 ? 'deal' : 'deals'}`) }
   const onCrm = () => has(state, 'crm') ? runJob('pipeline_risk', { source: 'crm' }) : openConnect(crmReq(runJob))
+  // Thread redesign (8 Dec 2026): a clean card. Each deal is 1 row group: name and amount, the risk as a danger tag, the why as body
+  // text, the evidence as quiet source lines with neutral icons. Deal names read as text and underline only on hover.
+  const total = r.rows.reduce((sum, x) => sum + (Number(x.amount) || 0), 0)
   return (
-    <section className="card out-card">
-      {sample
-        ? <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample deals. Not your pipeline.</b></div>
-        : <div className="row gap8"><Icon name="flag" /><b className="grow">Deals in {r.crm}</b></div>}
-      {n ? <div className="out-rows">{r.rows.map(x => (
-        <div key={x.opportunityId} className="action">
-          <div className="row gap8">
-            {sample ? <b className="grow min-width-0">{x.name}</b> : <span className="grow min-width-0"><button className="link-button" onClick={() => go('/opportunities?o=' + x.opportunityId)}>{x.name}</button></span>}
-            <b className="nowrap">{money(x.amount)}</b>
+    <div className="out-risks" data-output-card="risks">
+      <CardShell title={sample ? 'Deals likely to slip' : `Deals in ${r.crm}`} lead={<RayaIcon name="pipeline" size="md" />} tone={n ? 'warning' : 'neutral'}
+        status={sample ? { label: 'Sample', tone: 'info' } : undefined}
+        facts={n > 0 ? [{ key: 'n', text: `${n} at risk` }, { key: 'sum', text: money(total) }] : undefined}
+        footerMeta={sample ? <Footnote>Sample deals. Not your pipeline.</Footnote> : undefined}
+        secondaryAction={sample ? <Button type="button" size="sm" variant="tonal" theme="neutral" disabled={kept} onClick={save}>{kept ? <><RayaIcon name="check" size="sm" />Saved</> : 'Save list'}</Button> : undefined}
+        primaryAction={sample ? <Button type="button" size="sm" variant="solid" theme="primary" onClick={onCrm}>Run this on your CRM deals</Button>
+          : n > 0 ? <Button type="button" size="sm" variant="solid" theme="primary" disabled={kept} onClick={trackThese}>{kept ? <><RayaIcon name="check" size="sm" />Tracking</> : `Track these ${n}`}</Button> : undefined}>
+      {n ? <ul data-risk-list="">{r.rows.map(x => (
+        <li key={x.opportunityId} data-risk-deal="">
+          <div data-risk-deal-head="">
+            {sample ? <span data-risk-deal-name="">{x.name}</span>
+              : <button type="button" data-risk-deal-name="" onClick={() => go('/opportunities?o=' + x.opportunityId)}>{x.name}</button>}
+            <span data-risk-deal-amount="">{money(x.amount)}</span>
           </div>
           {x.risks.map((k, i) => (
-            <div key={k.id || i} className="mt8">
-              <p className="row top gap6 bad"><Icon name="flag" fill />{k.title}</p>
-              <p className="muted mt8">{k.why}</p>
-              {k.evidence.map((e, j) => <div key={j} className="evidence-line row top gap6 small"><Icon name={EV_ICON[e.kind] || 'notes'} />{evidenceLabel(e, sample ? SAMPLE_CRM : r.crm)}</div>)}
+            <div key={k.id || i} data-risk-item="">
+              <span data-risk-tag=""><RayaIcon name="flag" size="xs" />{k.title}</span>
+              <p data-risk-why="">{k.why}</p>
+              {k.evidence.length > 0 && <ul data-risk-evidence="" aria-label="Evidence">{k.evidence.map((e, j) => (
+                <li key={j}><RayaIcon name={EV_ICON[e.kind] || 'notes'} size="xs" /><span>{evidenceLabel(e, sample ? SAMPLE_CRM : r.crm)}</span></li>
+              ))}</ul>}
             </div>
           ))}
-        </div>
-      ))}</div> : <p className="muted mt12">No open deals carry a risk flag.</p>}
-      <div className="row gap8 wrap out-actions">
-        {sample ? <>
-          <button className="btn" disabled={kept} onClick={save}>{kept ? <SavedLabel /> : 'Save list'}</button>
-          <span className="grow" />
-          <button className="btn primary" onClick={onCrm}>Run this on your CRM deals</button>
-        </> : <>
-          <span className="grow" />
-          {n > 0 && <button className="btn primary" disabled={kept} onClick={trackThese}>{kept ? <><Icon name="check" />Tracking</> : `Track these ${n}`}</button>}
-        </>}
-      </div>
-    </section>
+        </li>
+      ))}</ul> : <p data-out-card-empty="">No open deals carry a risk flag.</p>}
+      </CardShell>
+    </div>
   )
 }
 
@@ -503,14 +564,14 @@ function TemplateRunCard({ r }) {
   const who = t ? ownerOfRole(t.id) : null, hired = who && isHired(state, who.id)
   const give = who ? (hired ? `Give this job to ${who.name}` : `Hire ${who.name}`) : 'Start this job'
   return (
-    <section className="card out-card">
-      {r.output.sample && <div className="draft-bar info row gap8"><Icon name="info" /><b className="grow">Sample data. Not your companies.</b></div>}
-      <div className="row gap8">{who ? <Face teammate={who} size={24} dot={false} /> : <Icon name="agents" />}<b className="grow">{r.title}</b></div>
-      <AgentOutput entry={{ output: { ...r.output, sample: false } }} when={false} />
-      {t && <div className="row gap8 wrap out-actions"><span className="grow" />
-        <button className="btn primary" onClick={() => missing ? connectThen(t) : startTemplate(t)}><Icon name="play" />{missing ? `Connect and ${give[0].toLowerCase() + give.slice(1)}` : give}</button>
-      </div>}
-    </section>
+    <div className="out-template" data-output-card="template">
+      <CardShell title={r.title} lead={who ? <Face teammate={who} size={24} dot={false} /> : <RayaIcon name="agents" size="md" />} 
+        status={r.output.sample ? { label: 'Sample', tone: 'info' } : undefined}
+        footerMeta={r.output.sample ? <Footnote>Sample data. Not your companies.</Footnote> : undefined}
+        primaryAction={t ? <Button type="button" size="sm" variant="solid" theme="primary" onClick={() => missing ? connectThen(t) : startTemplate(t)}><RayaIcon name="play" size="sm" />{missing ? `Connect and ${give[0].toLowerCase() + give.slice(1)}` : give}</Button> : undefined}>
+        <AgentOutput entry={{ output: { ...r.output, sample: false } }} when={false} />
+      </CardShell>
+    </div>
   )
 }
 

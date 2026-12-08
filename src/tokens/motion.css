@@ -1,0 +1,37 @@
+:where([data-ui="v2"]) {
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-moderate: 200ms;
+  --duration-slow: 300ms;
+  --duration-exit-base: 100ms;
+  --duration-exit-moderate: 150ms;
+  --duration-exit-slow: 200ms;
+  --duration-highlight: 1200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --motion-shift: 4px;
+  --motion-scale-in: 0.97;
+  --motion-press: 0.98;
+  --motion-press-icon: 0.94;
+}
+:where([data-ui="v2"][data-motion="reduce"], [data-ui="v2"][data-motion="off"]) {
+  --duration-moderate: 150ms;
+  --duration-slow: 150ms;
+  --duration-exit-slow: 150ms;
+  --motion-shift: 0px;
+  --motion-scale-in: 1;
+  --motion-press: 1;
+  --motion-press-icon: 1;
+}
+:where([data-ui="v2"][data-motion="off"]) {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-moderate: 0ms;
+  --duration-slow: 0ms;
+  --duration-exit-base: 0ms;
+  --duration-exit-moderate: 0ms;
+  --duration-exit-slow: 0ms;
+  --duration-highlight: 0ms;
+}

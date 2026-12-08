@@ -1,0 +1,94 @@
+PASS 1 /dashboards lands on Home
+PASS 1 /dashboards/pipeline lands on Home
+PASS 1 /reports lands on Home
+PASS 1 sidebar has no Dashboards row
+PASS 1 dashboards redirect: 0 console errors
+PASS 2 baseline is the median of won past deals
+PASS 2 with Raya waits for 3 closes
+PASS 2 slowest stage needs 3 past deals
+PASS 2 Limon is behind pace in Proposal
+PASS 2 days to close by lead source includes Event
+PASS 2 deals table shows lead source, days open and days in stage
+PASS 2 a deal won in Raya counts toward With Raya
+PASS 2 sales cycle: 0 console errors
+PASS import source: copy rules (no em dash, no OK, no agent)
+PASS 4 sample loads
+PASS 4 map: every column has confidence and a reason
+PASS 4 map: matched columns show a % confidence
+PASS import map: copy rules (no em dash, no OK, no agent)
+FAIL 4 map: change 1 mapping
+FAIL 4 map: changed row says so  Region
+North America, Europe, North America
+Skip column
+Not mapped
+
+No field matches 'Region'. It will be skipped.
+PASS 4 dry run: new, updated, unchanged, failing counts
+PASS 4 dry run: duplicates section and Nothing is written yet
+PASS 4 dry run: state unchanged
+PASS import dry run: copy rules (no em dash, no OK, no agent)
+FAIL 4 import: progress then summary  Import deals
+Deals
+Import into
+Companies
+People
+Deals
+Leads
+Renewals
+Source
+Map
+Dry run
+4
+Import
+Imported. 4 new, 2 updated, 3 unchanged, 3 failed.
+Changed in history as Imported
+2
+Acme Corp, Platform
+PASS 4 import: updated deals carry imported values, history actor import
+PASS 4 import: new deals are written to state
+PASS 4 re-run: same file changes nothing
+PASS 4 recent imports lists the run
+PASS 4 Undo import removes the new deals
+PASS 4 Undo import restores the old values
+PASS 4 import: 0 console errors
+PASS 5 file input reads the CSV
+PASS 5 preview shows the quoted name
+PASS 5 dry run: 2 new, 0 failing
+PASS 5 import file: 0 console errors
+PASS data model: copy rules (no em dash, no OK, no agent)
+PASS 6 open Deals
+PASS 6 edit a field definition
+PASS 6 Stage set to Auto
+PASS 6 field below the bar cannot be Auto and says why
+PASS 6 backfill dry run shows 3 records
+PASS 6 new field appears with backfill running
+FAIL 6 rename a stage  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation
+FAIL 6 reorder stages  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation
+FAIL 6 add an entry rule
+FAIL 6 rule chip shows
+PASS pipeline stages: copy rules (no em dash, no OK, no agent)
+PASS 6 data model: 0 console errors
+PASS capture: copy rules (no em dash, no OK, no agent)
+PASS 7 change Create records on Gmail
+PASS 7 Create records shows Always
+PASS 7 365 days asks first with an estimate
+PASS 7 history is 365 days
+PASS 7 Details only warns about quotes
+PASS 7 add a do-not-track domain
+PASS 7 remove it
+PASS 7 mark a skipped sender as a person
+PASS 7 Undo toast brings it back
+PASS 7 capture: 0 console errors
+FAIL 8 API and webhooks link lands on Workspace  #/settings/developers
+PASS 8 API and webhooks is not in the settings nav
+PASS trash: copy rules (no em dash, no OK, no agent)
+PASS 9 merge: pick fields
+PASS 9 merge a duplicate pair
+PASS 9 mark Not a duplicate
+PASS 9 restore a trashed record
+PASS 9 trash: 0 console errors
+PASS 390 import: no horizontal scroll
+PASS 390 data-model: no horizontal scroll
+PASS 390 capture: no horizontal scroll
+PASS 390 trash: no horizontal scroll
+flows-data: 64/72 passed, console errors 0

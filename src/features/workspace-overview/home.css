@@ -1,0 +1,936 @@
+/* Home (8 Dec 2026 designer review). A centred start: greeting, date, the composer and AI suggestions. Under it, the day as
+   3 premium cluster cards. The canvas carries a soft glow and a faint dot grid, so frosted cards have depth to sit on. */
+
+[data-workspace-overview="home"] [data-overview-part="canvas"] {
+  position: relative;
+  isolation: isolate;
+  --home-col: var(--thread-col-max);
+  --home-fade: calc(var(--space-section) * 4);
+  --home-frost: blur(var(--space-3-5)) saturate(1.2);
+  --home-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --home-rise-time: 360ms;
+  --home-hover-time: 200ms;
+  --home-stagger: 40ms;
+  --home-canvas: color-mix(in oklab, var(--agent-glow-2) 5%, var(--workspace-canvas, var(--background)));
+  /* A soft neutral hairline that reads on both themes (the white frost edge disappears on a light canvas). */
+  --home-edge: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --home-surface: var(--frost-bg-hover);
+  --home-head-wash: color-mix(in oklab, var(--agent-wash-1) 55%, transparent);
+  padding-block: var(--space-5) 0;
+  overflow: clip;
+  background: var(--home-canvas);
+}
+[data-raya-shell][data-theme="dark"] [data-workspace-overview="home"] [data-overview-part="canvas"] {
+  --home-canvas: color-mix(in oklab, var(--agent-glow-2) 3%, var(--workspace-canvas, var(--background)));
+  --home-edge: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --home-surface: var(--frost-bg-hover);
+}
+[data-overview-part="home-content"] {
+  container: home-overview / inline-size;
+  max-inline-size: 1120px;
+  margin-inline: auto;
+}
+
+/* The start: everything centred on 1 column. */
+[data-overview-part="home-start"] {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-inline-md);
+  max-inline-size: var(--home-col);
+  margin-inline: auto;
+  text-align: center;
+}
+[data-overview-part="home-start"] > [data-page-frame="header"] { padding: 0; justify-content: center; }
+[data-overview-part="home-start"] [data-page-frame="identity"],
+[data-overview-part="home-start"] [data-page-frame="heading"],
+[data-overview-part="home-start"] [data-page-frame="title-line"] { justify-content: center; align-items: center; text-align: center; }
+[data-overview-part="home-start"] [data-page-frame="title"] {
+  font-size: var(--type-title-lg-size);
+  line-height: var(--type-title-lg-line);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--heading, var(--foreground));
+}
+[data-overview-part="home-start"] [data-page-frame="meta"] { color: var(--muted-foreground); }
+
+[data-workspace-overview="home"] .home-hero {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+[data-workspace-overview="home"] .home-what { margin: 0; color: var(--muted-foreground); text-align: center; }
+[data-workspace-overview="home"] .home-compose { display: grid; gap: var(--space-1-5); min-inline-size: 0; }
+/* The composer, the suggestions and the day share 1 column: same centre line, same outer edges. */
+[data-workspace-overview="home"] .home-compose > .composer { inline-size: 100%; max-inline-size: none; margin-inline: 0; }
+[data-workspace-overview="home"] .home-recent { margin: 0; justify-self: center; }
+
+/* Suggestions (v6): compact frosted action cards. A tonal icon tile, the action as the title, 1 plain sentence of why (2 lines at most).
+   An arrow, a soft agent edge and a light that follows the pointer show on hover and focus. 4 across, 2 across when narrow. */
+/* The suggestion row's width, resolved on the start column against the page container (the hero is its own container, so 100cqi
+   inside it would be the composer's width). A typed property computes to a length where it is set, then inherits. */
+@property --home-suggest-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+[data-overview-part="home-start"] { --home-suggest-w: min(calc(var(--home-col) + var(--space-section) * 5), 100cqi); }
+.home-suggest {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2-5);
+  /* Wider than the composer, on the same centre line. */
+  inline-size: var(--home-suggest-w);
+  margin: 0 calc((100% - var(--home-suggest-w)) / 2);
+  padding: 0;
+  list-style: none;
+}
+@container home-overview (max-width: 40rem) { .home-suggest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-suggest > li { display: flex; min-inline-size: 0; animation: home-rise var(--home-rise-time) var(--home-ease) both; animation-delay: calc(var(--i, 0) * var(--home-stagger) + var(--home-stagger) * 2); }
+.home-suggest-card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  padding: var(--space-inline-md) var(--space-3-5) var(--space-3-5);
+  overflow: clip;
+  isolation: isolate;
+  border: var(--stroke-1) solid var(--home-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  color: var(--foreground);
+  text-align: start;
+  background: var(--home-surface) padding-box;
+  -webkit-backdrop-filter: var(--home-frost);
+  backdrop-filter: var(--home-frost);
+  cursor: pointer;
+  transition: border-color var(--home-hover-time) ease, background-color var(--home-hover-time) ease;
+}
+/* The hover light: a soft agent glow under the pointer. */
+.home-suggest-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-behind);
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx) var(--my), color-mix(in oklab, var(--agent-glow-2) 22%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--home-hover-time) ease;
+  pointer-events: none;
+}
+.home-suggest-card:is(:hover, :focus-visible) { border-color: color-mix(in oklab, var(--agent-2) 30%, var(--home-edge)); }
+.home-suggest-card:is(:hover, :focus-visible)::after { opacity: 1; }
+.home-suggest-card:focus-visible { outline: calc(var(--stroke-1) * 2) solid color-mix(in oklab, var(--agent-2) 55%, transparent); outline-offset: calc(var(--stroke-1) * 2); }
+/* Icon tiles (suggestions, cluster headers, row leads): neutral only. The accent is kept for the header actions. */
+.home-suggest-icon,
+.home-cluster-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--raya-radius-tile);
+  corner-shape: squircle;
+  color: var(--foreground);
+  background: var(--tonal-bg);
+}
+.home-suggest-icon { inline-size: var(--button-sm); block-size: var(--button-sm); }
+.home-suggest-icon svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.home-suggest-text { display: grid; gap: var(--space-inline-xs); inline-size: 100%; min-inline-size: 0; }
+.home-suggest-title { display: flex; align-items: flex-start; gap: var(--space-inline-xs); min-inline-size: 0; }
+.home-suggest-title b {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--heading, var(--foreground));
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.home-suggest-line {
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+  text-wrap: pretty;
+}
+/* The action cue: a small arrow after the title, only on hover and focus. */
+.home-suggest-run {
+  display: inline-flex;
+  flex: none;
+  block-size: var(--type-small-line);
+  align-items: center;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transform: translateX(calc(var(--space-inline-xs) * -1));
+  transition: opacity var(--home-hover-time) ease, transform var(--home-hover-time) ease;
+}
+.home-suggest-card:is(:hover, :focus-visible) .home-suggest-run { opacity: 1; transform: none; }
+@keyframes home-rise { from { opacity: 0; transform: translateY(var(--space-1-5)); } }
+@media (prefers-reduced-motion: reduce) {
+  .home-suggest-card, .home-suggest-card::after, .home-suggest-run { transition: none; }
+  .home-suggest > li, .home-day > .home-cluster { animation: none; }
+}
+
+/* The hero: the Raya character (agent-characters hero mode: rise-in, float, blink, soft aura). Its aura takes the agent palette
+   and stays low, so the character reads crisply over the background. Never a white disc. */
+[data-home-mascot] {
+  display: grid;
+  place-items: center;
+  margin-block-end: calc(var(--space-inline-xs) * -1);
+  --ai-stroke-berry: var(--agent-glow-1);
+  --ai-stroke-violet: var(--agent-glow-2);
+  --ai-stroke-blue: var(--agent-glow-3);
+}
+[data-home-mascot] [data-character-hero] { --hero-aura-opacity: 0.3; }
+[data-raya-shell][data-theme="dark"] [data-home-mascot] [data-character-hero] { --hero-aura-opacity: 0.34; }
+[data-home-mascot] [data-character-hero-body] { filter: var(--shadow-mascot); }
+[data-overview-part="home-start"] [data-page-frame="meta"] {
+  max-inline-size: 520px;
+  margin: var(--space-2xs) auto 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+/* The background is HomeAmbient (home-ambient.tsx), a soft violet-to-saffron colour flow behind the canvas content. */
+
+/* The dotted divider between the ask and the day. */
+[data-home-divider] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  max-inline-size: var(--home-col);
+  margin: var(--space-5) auto var(--space-inline-md);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[data-home-divider]::before,
+[data-home-divider]::after {
+  content: "";
+  flex: 1;
+  block-size: 2px;
+  background: radial-gradient(circle, var(--divider-dot) 1px, transparent 1.4px) 0 50% / 8px 2px repeat-x;
+}
+
+/* The day: cluster cards. */
+[data-workspace-overview="home"] .home-stack { gap: var(--space-stack-xl); max-inline-size: none; padding: 0; }
+[data-workspace-overview="home"] .home-stack:not(:empty) { margin-block-start: 0; }
+.home-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  max-inline-size: var(--home-col);
+  margin-inline: auto;
+}
+.home-cluster {
+  min-inline-size: 0;
+  overflow: clip;
+  border: var(--stroke-1) solid var(--home-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  background: var(--home-surface) padding-box;
+  animation: home-rise var(--home-rise-time) var(--home-ease) both;
+  animation-delay: calc(var(--home-stagger) * 6);
+  -webkit-backdrop-filter: var(--home-frost);
+  backdrop-filter: var(--home-frost);
+}
+.home-day > .home-cluster:nth-child(2) { animation-delay: calc(var(--home-stagger) * 7); }
+.home-day > .home-cluster:nth-child(3) { animation-delay: calc(var(--home-stagger) * 8); }
+/* The header band: its own faint agent wash from the top and a hairline under it whose ends fade out, so it reads as a header. */
+.home-cluster-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  margin-block-end: var(--space-inline-xs);
+  padding: var(--space-inline-md) var(--space-inline-md) var(--space-inline-md) var(--space-inline-lg);
+  background: linear-gradient(to bottom, var(--home-head-wash), transparent);
+}
+.home-cluster-head::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: var(--stroke-1);
+  background: linear-gradient(to right, transparent, var(--home-edge) 18%, var(--home-edge) 82%, transparent);
+}
+.home-cluster-icon { inline-size: var(--space-8); block-size: var(--space-8); }
+.home-cluster-icon svg { inline-size: var(--icon-md); block-size: var(--icon-md); }
+.home-cluster-name { display: grid; gap: var(--space-2xs); flex: 1; min-inline-size: 0; }
+.home-cluster-titleline { display: flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+.home-cluster-title {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 600;
+  color: var(--heading, var(--foreground));
+}
+.home-cluster-count {
+  min-inline-size: 22px;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  font: 500 12px/18px var(--raya-font-mono);
+  text-align: center;
+  color: var(--muted-foreground);
+  background: var(--tonal-bg);
+}
+.home-cluster-about {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The header action: a plain text link in the accent ink, the only accent in a cluster. */
+.home-cluster-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 0;
+  border: 0;
+  color: var(--cta-link-ink);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: 500;
+  background: none;
+  cursor: pointer;
+}
+.home-cluster-link:hover { text-decoration: underline; text-underline-offset: calc(var(--stroke-1) * 3); }
+.home-cluster-link:focus-visible { outline: calc(var(--stroke-1) * 2) solid var(--ring); outline-offset: calc(var(--stroke-1) * 2); }
+
+.home-cluster-list {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0 var(--space-1-5) var(--space-1-5);
+  list-style: none;
+}
+.home-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  block-size: calc(var(--space-10) + var(--space-5));
+  padding: 0 var(--space-2-5);
+  border-radius: var(--raya-radius-tile);
+  corner-shape: squircle;
+  transition: background 140ms ease;
+}
+.home-row:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.home-row + .home-row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 10px;
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  opacity: 0.6;
+}
+.home-row:hover::before, .home-row:hover + .home-row::before { opacity: 0; }
+.home-row-lead { display: grid; place-items: center; flex: none; }
+.home-row-lead [data-slot="avatar"] { inline-size: 32px; block-size: 32px; }
+.home-row-tile {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--raya-radius-tile);
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+/* A meeting's lead: a bulk video icon in a round agent tonal tile, in the same column as a task's checkbox. */
+.home-row-meet { border-radius: var(--raya-radius-full); color: var(--foreground); background: var(--tonal-bg); }
+/* Row tags: tonal, no outline. */
+.home-row-tag [data-slot="badge"] { border-color: transparent; }
+.home-row-main {
+  display: grid;
+  gap: var(--space-2xs);
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* The whole row opens; the checkbox and tag sit above the stretched hit area. */
+.home-row-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.home-row-main:focus-visible { outline: none; }
+.home-row-main:focus-visible::after { outline: 2px solid var(--ring); outline-offset: -2px; }
+.home-row-title {
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--heading, var(--foreground));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-row-meta {
+  overflow: hidden;
+  font-size: var(--type-small-size);
+  line-height: 18px;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-row-late { color: var(--error-fg); font-weight: 500; }
+.home-row-tag { position: relative; z-index: var(--z-raised); flex: none; }
+.home-row-check {
+  position: relative;
+  z-index: var(--z-raised);
+  flex: none;
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  margin: 0 var(--space-inline-sm);
+  accent-color: var(--primary);
+}
+.home-row-add { flex-wrap: wrap; gap: var(--space-inline-sm); block-size: auto; padding-block: var(--space-2-5); background: var(--tonal-bg); }
+.home-row-add .input { min-inline-size: 0; inline-size: auto; flex: 1 1 140px; }
+.home-row-add .input:first-child { flex-basis: 100%; }
+/* A cluster's foot: quiet text actions (add a task, show all, meetings). */
+.home-cluster-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  padding: 0 var(--space-inline-sm) var(--space-inline-sm);
+}
+.home-cluster-foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--button-sm);
+  padding: 0 var(--space-inline-sm);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  font-size: var(--type-small-size);
+  background: none;
+  cursor: pointer;
+}
+.home-cluster-foot button:hover { color: var(--foreground); background: var(--tonal-bg); }
+.home-cluster-foot button:focus-visible { outline: calc(var(--stroke-1) * 2) solid var(--ring); outline-offset: calc(var(--stroke-1) * 2); }
+/* Add a task: the CTA, in the foreground with its plus in a small tonal circle. Meetings: the same family, secondary, on the right. */
+.home-cluster-foot .home-cluster-cta { padding-inline-start: var(--space-inline-xs); color: var(--foreground); font-weight: 500; }
+.home-cluster-foot .home-cluster-cta:hover { color: var(--foreground); background: var(--tonal-bg); }
+.home-cluster-cta-dot {
+  display: grid;
+  place-items: center;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+}
+.home-cluster-foot .home-cluster-more { margin-inline-start: auto; }
+
+.home-cluster-empty {
+  display: grid;
+  gap: var(--space-inline-xs);
+  padding: var(--space-inline-sm) var(--space-inline-lg) var(--space-5);
+  color: var(--muted-foreground);
+  font-size: var(--type-ui-size);
+}
+.home-cluster-empty b { color: var(--heading, var(--foreground)); font-weight: 500; }
+
+@media (max-width: 40rem) {
+  [data-workspace-overview="home"] [data-overview-part="canvas"] { padding-block-start: var(--space-stack-xl); }
+  [data-overview-part="home-start"] [data-page-frame="title"] { font-size: var(--type-title-lg-size); line-height: 32px; }
+}
+
+/* App logos sit contained inside their tile. */
+.home-row-tile { overflow: hidden; }
+.home-row-tile :is(img, svg, .logo-tile) { max-inline-size: var(--icon-lg); max-block-size: var(--icon-lg); inline-size: auto; block-size: auto; object-fit: contain; }
+.home-row-tile .logo-tile { display: grid; place-items: center; background: none; }
+
+/* As you type, the jobs your words could mean show as AI pills under the box. */
+[data-workspace-overview="home"] .home-hero .starter.run {
+  display: inline-flex;
+  flex-direction: row;
+  max-inline-size: max-content;
+  block-size: auto;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  inline-size: auto;
+  min-block-size: var(--button-lg, 32px);
+  padding: 0 var(--space-3-5);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  color: var(--agent-ink);
+  font-size: var(--type-ui-size);
+  font-weight: 500;
+  background: linear-gradient(110deg, var(--agent-wash-1), var(--agent-wash-2) 60%, var(--agent-wash-3));
+  transition: transform 160ms ease;
+}
+[data-workspace-overview="home"] .home-hero .starter.run:hover { transform: translateY(-1px); }
+
+/* The bottom fade (v4): a band in the canvas colour that sticks to the bottom of the view, so the lower cards fade out instead of
+   being cut. It is the last thing on the page with its own height, so at the end of the scroll it lands on empty space and the last
+   card shows in full. It never takes clicks. */
+[data-home-fade] {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  block-size: var(--home-fade);
+  margin-block-start: var(--space-stack-xl);
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--home-canvas) 72%, transparent) 55%, var(--home-canvas));
+}
+
+/* Seventh review (8 Dec 2026): TatvaPractice Dr. Agent liquid glass on the suggestion cards and the day clusters: white
+   gradient pane, 1px white edge, inner highlights and a bright sheen line on top (tokens --glass-*). The canvas wash is
+   warm-neutral, not blue, and the divider is a plain faded hairline (no dots). */
+[data-workspace-overview="home"] [data-overview-part="canvas"] {
+  --home-canvas: color-mix(in oklab, var(--agent-wash-3) 30%, color-mix(in oklab, var(--agent-wash-1) 40%, var(--workspace-canvas, var(--background))));
+  --home-head-wash: transparent;
+}
+[data-raya-shell][data-theme="dark"] [data-workspace-overview="home"] [data-overview-part="canvas"] {
+  --home-canvas: var(--workspace-canvas, var(--background));
+}
+.home-suggest-card,
+.home-cluster {
+  position: relative;
+  border-color: var(--glass-edge);
+  background: var(--glass-surface) padding-box;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: var(--glass-shadow);
+}
+.home-suggest-card::before,
+.home-cluster::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 12%;
+  z-index: var(--z-raised);
+  block-size: var(--stroke-1);
+  background: var(--glass-sheen);
+  pointer-events: none;
+}
+.home-suggest-card:is(:hover, :focus-visible) {
+  border-color: var(--glass-edge-hover);
+  background: var(--glass-surface-hover) padding-box;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-suggest-card { transition: border-color var(--home-hover-time) ease, background var(--home-hover-time) ease, transform var(--home-hover-time) var(--home-ease); }
+  .home-suggest-card:hover { transform: translateY(-1px); }
+}
+[data-home-divider]::before,
+[data-home-divider]::after {
+  block-size: var(--stroke-1);
+  background: linear-gradient(to right, transparent, var(--home-edge) 40%, var(--home-edge));
+}
+[data-home-divider]::after { background: linear-gradient(to left, transparent, var(--home-edge) 40%, var(--home-edge)); }
+
+/* Eighth review (8 Dec 2026, revised): Your day must be visible, not pushed below the fold. The start gets a little top air and
+   real spacing between its parts (character, greeting, line, composer, suggestions) so it does not feel crunched. */
+[data-overview-part="home-start"] { gap: var(--space-stack-md); padding-block-start: var(--space-section); }
+[data-overview-part="home-start"] [data-page-frame="meta"] { margin-block-start: var(--space-1-5); }
+[data-overview-part="home-start"] .home-compose { margin-block-start: var(--space-inline-md); }
+[data-home-divider] { margin-block: var(--space-section) var(--space-inline-md); }
+/* Avatars in the day are people-like objects, not AI: neutral. */
+[data-workspace-overview="home"] [data-overview-part="agent-avatar"] [data-slot="avatar-fallback"] { color: var(--foreground); background: var(--tonal-bg); }
+
+/* Ninth review (8 Dec 2026): a fuller, tighter suggestion card. Icon and title share 1 line (the title is written to fit 1 line);
+   the explanation is at most 2 lines; a quiet source line says where it came from. Every card is the same height. */
+.home-suggest-card { gap: var(--space-1-5); align-content: start; }
+.home-suggest-head { display: flex; align-items: center; gap: var(--space-inline-sm); inline-size: 100%; min-inline-size: 0; }
+.home-suggest-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--heading, var(--foreground));
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-suggest-line {
+  display: -webkit-box;
+  min-block-size: calc(var(--type-meta-line) * 2);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+.home-suggest-head .home-suggest-run { block-size: auto; }
+
+/* Ninth review (8 Dec 2026): the idle ask box on Home is 1 text line tall (it still grows as you type), so the hero sits centred
+   and Your day shows in the lower part of the first screen. */
+[data-workspace-overview="home"] .home-compose [data-raya-composer] textarea { min-block-size: calc(1lh + var(--space-inline-md)); }
+
+/* Ninth review (8 Dec 2026): light mode premium. The canvas is a clean cool white, not lilac everywhere; the colour lives only in
+   the aurora behind the hero, a little stronger so the glass has something to frost. Dark stays as approved. */
+[data-raya-shell]:not([data-theme="dark"]) [data-workspace-overview="home"] [data-overview-part="canvas"] {
+  --home-canvas: color-mix(in oklab, var(--agent-wash-1) 18%, var(--workspace-canvas, var(--background)));
+}
+[data-raya-shell]:not([data-theme="dark"]) [data-home-ambient] {
+  --ambient-strength: 0.6;
+  --ambient-blur: 72px;
+  -webkit-mask-image: radial-gradient(70% 62% at 50% 18%, black 30%, transparent 100%);
+  mask-image: radial-gradient(70% 62% at 50% 18%, black 30%, transparent 100%);
+}
+
+/* Eleventh review (8 Dec 2026). The last chat is a strip behind the top of the ask box: the box's corner radius on top, its lower
+   part tucked under the box, a tonal fill, Continue on the left and a cross on the right. */
+[data-workspace-overview="home"] .home-continue {
+  --strip-tuck: var(--raya-radius-composer, 22px);
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  margin-inline: var(--space-inline-lg);
+  margin-block-end: calc(var(--strip-tuck) * -1 - var(--space-inline-sm));
+  padding: var(--space-1-5) var(--space-inline-sm) calc(var(--strip-tuck) + var(--space-1-5)) var(--space-inline-lg);
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-block-end: 0;
+  border-start-start-radius: var(--raya-radius-composer, 22px);
+  border-start-end-radius: var(--raya-radius-composer, 22px);
+  color: var(--muted-foreground);
+  background: var(--tonal-bg);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+  animation: home-strip-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+[data-workspace-overview="home"] .home-compose > [data-raya-composer] { z-index: var(--z-raised); }
+.home-continue-go {
+  all: unset;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-inline-size: 0;
+  cursor: pointer;
+}
+.home-continue-go:hover .home-continue-title { text-decoration: underline; text-underline-offset: 3px; }
+.home-continue-go:focus-visible, .home-continue-close:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--raya-radius-md); }
+.home-continue-kind { flex: none; }
+.home-continue-title { min-inline-size: 0; overflow: hidden; color: var(--foreground); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.home-continue-close {
+  all: unset;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--space-stack-lg);
+  block-size: var(--space-stack-lg);
+  border-radius: var(--raya-radius-full);
+  cursor: pointer;
+}
+.home-continue-close:hover { color: var(--foreground); background: var(--tonal-bg-hover); }
+@keyframes home-strip-rise { from { opacity: 0; transform: translateY(60%); } }
+@media (prefers-reduced-motion: reduce) { [data-workspace-overview="home"] .home-continue { animation: none; } }
+[data-workspace-overview="home"] .home-compose { gap: var(--space-inline-sm); }
+
+/* The safety note: under the box, centred, faint on purpose (it should be there, not be looked at). */
+[data-workspace-overview="home"] .home-fall-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-1-5);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-micro-size);
+  line-height: var(--type-meta-line);
+  opacity: 0.62;
+}
+[data-workspace-overview="home"] .home-fall-quiet svg { flex: none; opacity: 0.8; }
+
+/* Eleventh review (8 Dec 2026): icon and title on 1 line, the why in at most 2 lines, and the source at the foot as a small tag
+   with its icon. No corner tag, no action line: the whole card is the action. */
+.home-suggest-source {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-inline-sm) var(--space-2xs) var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  background: var(--tonal-bg);
+  font-size: var(--type-micro-size);
+  font-weight: 500;
+  line-height: var(--type-meta-line);
+  white-space: nowrap;
+}
+
+/* Eleventh review (8 Dec 2026): suggestions are 1-line AI chips that start the work (icon + action). The why sits in the
+   tooltip. They use the AI chip tone (soft agent wash, gradient edge), so Your day shows in the first screen. */
+[data-workspace-overview="home"] .home-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  margin-inline: 0;
+}
+[data-workspace-overview="home"] .home-suggest-card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  block-size: var(--space-8);
+  padding: 0 var(--space-inline-md) 0 var(--space-inline-sm);
+  border: var(--stroke-1) solid transparent;
+  border-radius: var(--raya-radius-full);
+  color: var(--ai-chip-ink);
+  background: var(--ai-chip-bg) padding-box, var(--ai-chip-edge) border-box;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: var(--type-meta-size);
+  line-height: 1;
+}
+[data-workspace-overview="home"] .home-suggest-card::before,
+[data-workspace-overview="home"] .home-suggest-card::after { content: none; }
+[data-workspace-overview="home"] .home-suggest-card:is(:hover, :focus-visible) {
+  border-color: transparent;
+  background: var(--ai-chip-bg-hover) padding-box, var(--ai-chip-edge) border-box;
+}
+[data-workspace-overview="home"] .home-suggest-card > svg { flex: none; color: var(--ai-chip-icon); }
+[data-workspace-overview="home"] .home-suggest-card .home-suggest-name {
+  overflow: hidden;
+  color: inherit;
+  font-size: var(--type-small-size, var(--type-meta-size));
+  font-weight: 500;
+  line-height: var(--type-meta-line);
+  white-space: nowrap;
+}
+[data-workspace-overview="home"] .home-suggest { inline-size: 100%; margin: 0; }
+
+/* The Continue strip: as wide as the ask box, no stroke, the info tonal fill. */
+[data-workspace-overview="home"] .home-continue {
+  margin-inline: 0;
+  border: 0;
+  color: var(--info-soft-foreground);
+  background: var(--info-soft);
+}
+.home-continue-kind { color: var(--info-soft-foreground); }
+.home-continue-title { color: var(--foreground); }
+.home-continue-close:hover { color: var(--info-soft-foreground); background: color-mix(in oklab, var(--info-soft-foreground) 12%, transparent); }
+
+/* Eleventh review (8 Dec 2026): the hero centres in the first screen and Your day starts in its lowest fifth, on a 13 inch
+   laptop and on a large monitor alike (more room pushes Your day down, it never crowds the hero). */
+[data-workspace-overview="home"] [data-overview-part="home-start"] {
+  --home-peek: clamp(11rem, 27dvh, 18rem);
+  align-content: center;
+  min-block-size: calc(100dvh - var(--topbar-height, 3.25rem) - var(--home-peek));
+  padding-block-start: 0;
+}
+[data-workspace-overview="home"] [data-home-divider] { margin-block-start: var(--space-stack-md); }
+/* Large screens: the ask box gets a little more room. */
+@media (min-height: 62rem) and (min-width: 90rem) {
+  [data-workspace-overview="home"] .home-compose [data-raya-composer] textarea { min-block-size: calc(2lh); }
+}
+
+/* AI suggestion chips, final: the card's own quiet surface, a faint moving agent gradient layer on top, the label in the
+   gradient and the icon in bulk agent ink. Fully round, never boxy. */
+[data-workspace-overview="home"] .home-suggest-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  corner-shape: round;
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-full);
+  background: var(--glass-surface) padding-box;
+}
+[data-workspace-overview="home"] .home-suggest-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-behind);
+  opacity: var(--ai-chip-layer-strength);
+  background: var(--ai-chip-layer);
+  background-size: 300% 100%;
+  animation: ai-chip-drift 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+[data-workspace-overview="home"] .home-suggest-card:is(:hover, :focus-visible) {
+  border-color: var(--glass-edge-hover);
+  background: var(--glass-surface-hover) padding-box;
+}
+[data-workspace-overview="home"] .home-suggest-card:is(:hover, :focus-visible)::before { opacity: calc(var(--ai-chip-layer-strength) * 1.8); }
+[data-workspace-overview="home"] .home-suggest-card .home-suggest-name {
+  background: var(--ai-chip-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+}
+@keyframes ai-chip-drift { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { [data-workspace-overview="home"] .home-suggest-card::before { animation: none; } }
+
+/* Pick up where you left off: the brand's warm warning tone, so it stands apart from the AI colour. */
+[data-workspace-overview="home"] .home-continue { color: var(--warning-soft-foreground); background: var(--warning-soft); }
+[data-workspace-overview="home"] .home-continue-kind { color: var(--warning-soft-foreground); }
+[data-workspace-overview="home"] .home-continue-close:hover { color: var(--warning-soft-foreground); background: color-mix(in oklab, var(--warning-soft-foreground) 14%, transparent); }
+
+/* Twelfth review (8 Dec 2026): the chip's edge is the agent gradient, slowly moving, over liquid glass (inner highlight);
+   more room inside; the label's gradient flows slowly too. */
+[data-workspace-overview="home"] .home-suggest-card {
+  block-size: calc(var(--space-8) + var(--space-1-5));
+  padding: 0 var(--space-inline-lg) 0 var(--space-inline-md);
+  gap: var(--space-inline-sm);
+  border: var(--stroke-1) solid transparent;
+  background:
+    var(--glass-surface) padding-box,
+    linear-gradient(var(--background), var(--background)) padding-box,
+    var(--ai-chip-edge-flow) border-box;
+  background-size: 100% 100%, 100% 100%, 300% 100%;
+  box-shadow: var(--ai-chip-glass);
+  animation: ai-chip-edge 10s ease-in-out infinite alternate;
+}
+[data-workspace-overview="home"] .home-suggest-card:is(:hover, :focus-visible) {
+  border-color: transparent;
+  background:
+    var(--glass-surface-hover) padding-box,
+    linear-gradient(var(--background), var(--background)) padding-box,
+    var(--ai-chip-edge-flow) border-box;
+  background-size: 100% 100%, 100% 100%, 300% 100%;
+}
+[data-workspace-overview="home"] .home-suggest-card .home-suggest-name {
+  background-image: var(--ai-chip-text-flow);
+  background-size: 250% 100%;
+  animation: ai-chip-text 7s ease-in-out infinite alternate;
+}
+@keyframes ai-chip-edge { from { background-position: 0 0, 0 0, 0% 0; } to { background-position: 0 0, 0 0, 100% 0; } }
+@keyframes ai-chip-text { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace-overview="home"] .home-suggest-card,
+  [data-workspace-overview="home"] .home-suggest-card .home-suggest-name { animation: none; }
+}
+
+/* Your day's label carries a small down chevron that bobs, pointing at what is below. */
+[data-home-divider-cue] {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: var(--space-1-5);
+  color: var(--muted-foreground);
+  animation: home-cue-bob 1.8s ease-in-out infinite;
+}
+@keyframes home-cue-bob { 0%, 100% { transform: translateY(-1px); opacity: 0.6; } 50% { transform: translateY(3px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [data-home-divider-cue] { animation: none; } }
+
+/* Twelfth review (8 Dec 2026). Your day stays a plain label between faded side rules (a pill read as clickable); the bobbing
+   chevron sits right beside the words. */
+[data-home-divider-tag] { display: inline-flex; align-items: center; gap: var(--space-1); }
+[data-home-divider-tag] [data-home-divider-cue] { margin-inline-start: 0; }
+
+/* Day cards: every header in 1 blue (a wash leaking from the top and a blue icon tile); the leads in the rows stay neutral. */
+[data-workspace-overview="home"] .home-cluster-head { background: linear-gradient(to bottom, var(--day-head-wash), transparent); }
+[data-workspace-overview="home"] .home-cluster-icon { color: var(--day-head-ink); background: var(--day-head-tile); }
+[data-workspace-overview="home"] .home-row-lead [data-overview-part="agent-avatar"] [data-slot="avatar-fallback"] { --muted: color-mix(in oklab, var(--foreground) 7%, transparent); --muted-foreground: color-mix(in oklab, var(--foreground) 78%, transparent); color: var(--muted-foreground); background: var(--muted); }
+.home-row-tile, .home-row-meet { color: color-mix(in oklab, var(--foreground) 62%, transparent); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+/* Company and app logos keep their own colours on the neutral tile; agent initials read in the foreground, a little bolder. */
+[data-workspace-overview="home"] .home-row-lead [data-overview-part="agent-avatar"] [data-slot="avatar-fallback"] { font-weight: 600; }
+
+/* Add a task: its own line under a dotted rule, centred, in the primary green, so it reads as an action, not another row. */
+[data-overview-part="home-today"] .home-cluster-foot {
+  justify-content: center;
+  margin-block-start: var(--space-inline-xs);
+  padding-block: var(--space-inline-xs) var(--space-inline-sm);
+  border-block-start: var(--stroke-1) dashed color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+[data-overview-part="home-today"] .home-cluster-foot .home-cluster-cta[data-add-task] {
+  padding-inline: var(--space-inline-md);
+  color: var(--primary);
+  font-weight: 600;
+}
+[data-overview-part="home-today"] .home-cluster-foot .home-cluster-cta[data-add-task]:hover {
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+}
+
+/* Rows: the priority flag beside the title; the action button at the right end. */
+.home-row-titleline { display: flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+.home-row-titleline .home-row-title { min-inline-size: 0; }
+.home-row-flag { display: inline-flex; flex: none; }
+.home-row-flag [data-slot="badge"] { border-color: transparent; }
+.home-row-action { position: relative; z-index: var(--z-raised); flex: none; }
+/* The row's 1 action is a real CTA from the button set (square-cornered like every CTA): tonal primary for Mark as done, outline
+   for Prep brief. */
+/* Every row CTA takes the same width (the data-table CTA rule), so the actions line up as 1 column. Prep brief is an AI action, so
+   it wears the AI tonal: agent wash, AI ink and a bulk-tone spark, no outline. */
+.home-row-action [data-row-cta] { min-inline-size: calc(var(--space-10) * 3.25); white-space: nowrap; }
+.home-row-action [data-row-cta="ai"] { border-color: transparent; color: var(--agent-ink); background: var(--ai-chip-bg); }
+.home-row-action [data-row-cta="ai"]:hover { color: var(--agent-ink); background: var(--ai-chip-bg-hover); }
+.home-row-action [data-row-cta="ai"] svg { color: var(--ai-chip-icon); }
+
+/* Done: the row slides left and fades, then folds its height away. */
+.home-row[data-leaving] { overflow: hidden; pointer-events: none; animation: home-row-out 420ms var(--home-ease) forwards; }
+.home-row[data-leaving]::before, .home-row[data-leaving] + .home-row::before { opacity: 0; }
+@keyframes home-row-out {
+  55% { transform: translateX(-32%); opacity: 0; }
+  100% { transform: translateX(-32%); opacity: 0; block-size: 0; }
+}
+
+/* The safety note: tiny, centred at the foot of the sticky bottom fade, so it stays in view while you scroll. */
+[data-home-fade] { display: flex; align-items: flex-end; justify-content: center; padding-block-end: var(--space-inline-sm); }
+.home-fade-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-micro-size);
+  line-height: var(--type-meta-line);
+  opacity: 0.7;
+}
+.home-fade-note svg { flex: none; inline-size: var(--icon-xs, 12px); block-size: var(--icon-xs, 12px); }
+
+/* Light canvas: soft cool colour fields (blue top left, violet top right, a warm hint low) so the frosted cards read as glass. */
+[data-raya-shell]:not([data-theme="dark"]) [data-workspace-overview="home"] [data-overview-part="canvas"] {
+  background:
+    radial-gradient(60% 45% at 12% 8%, var(--home-field-1), transparent 70%),
+    radial-gradient(55% 40% at 88% 12%, var(--home-field-2), transparent 70%),
+    radial-gradient(50% 40% at 70% 85%, var(--home-field-3), transparent 70%),
+    var(--home-canvas);
+  background-attachment: fixed;
+}
+
+/* Your day's cue (user's Lottie, 40 frames at 25 fps): rest, then the chevron dips about 4px while its stroke trims toward the middle
+   (31% to 71%), comes back up with an elastic overshoot, and rests again. */
+[data-home-day-cue] {
+  display: grid;
+  place-items: center;
+  margin: var(--space-stack-md) auto calc(var(--space-inline-md) * -1);
+  color: var(--muted-foreground);
+  opacity: 0.35;
+  /* Centred in the empty band between the suggestion chips and the Your day divider (the chips overhang the composer block, so
+     the cue lifts by that overhang), without moving the divider. Never touches the chips or the label. */
+  translate: 0 calc(var(--space-section) * -0.65);
+}
+[data-home-day-cue] svg { overflow: visible; }
+[data-home-day-cue] path {
+  stroke-dasharray: 100 0;
+  animation: home-day-trim 1.6s cubic-bezier(0.55, 0, 0.45, 1) infinite;
+}
+[data-home-day-cue] svg { animation: home-day-dip 1.6s linear infinite; }
+@keyframes home-day-trim {
+  0%, 12.5% { stroke-dasharray: 100 0; stroke-dashoffset: 0; }
+  30% { stroke-dasharray: 40 60; stroke-dashoffset: -31; }
+  50%, 100% { stroke-dasharray: 100 0; stroke-dashoffset: 0; }
+}
+@keyframes home-day-dip {
+  0%, 20% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  42.5% { transform: translateY(3.6px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 1); }
+  62.5% { transform: translateY(-0.8px); animation-timing-function: ease-out; }
+  71% { transform: translateY(0.5px); animation-timing-function: ease-in-out; }
+  79% { transform: translateY(-0.2px); }
+  86%, 100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { [data-home-day-cue] path, [data-home-day-cue] svg { animation: none; } }

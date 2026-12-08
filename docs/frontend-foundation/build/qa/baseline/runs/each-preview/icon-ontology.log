@@ -1,0 +1,5 @@
+PASS every entity name carries its 1 icon (src/ontology.js)
+PASS no entity icon labels a different entity
+PASS each entity seen on screen shows exactly 1 icon
+PASS the audit saw the core entities
+icon-ontology: 4/4 passed, console errors 0

@@ -1,3 +1,12 @@
+import { flags } from '../app/flags'
+import { Icon as RayaIcon } from './icons/index'
+import { OverlayCloseIcon } from './ui/glyphs'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
+import { FrameBorder } from './ui/frame-border'
+import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
+import { ChoiceBlock } from '@/features/agent-blocks/agent-blocks'
+import { VoiceBar } from './ComposerVoice'
+import { useStore } from '../store'
 import { Children, isValidElement, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../icons'
@@ -91,7 +100,7 @@ export function Modal({ title, label, onClose, children, size = 'medium', foot }
   return createPortal(
     <div className="overlay" onMouseDown={e => e.target === e.currentTarget && leave()}>
       <div className={'modal modal-size-' + size} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : undefined)} onInput={typed} onChange={typed}>
-        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={leave}><Icon name="x" /></button></div>
+        <div className="modal-head">{typeof title === 'string' ? <h3>{title}</h3> : title}<button className="icon-button" aria-label="Close" onClick={leave}>{flags.shell ? <OverlayCloseIcon size="sm" /> : <Icon name="x" />}</button></div>
         <div className="modal-body">{children}</div>
         {asking ? <div className="modal-foot modal-discard" role="alert"><span className="grow">Discard your changes?</span><button className="btn" autoFocus onClick={() => setAsking(false)}>Keep editing</button><button className="btn danger" onClick={onClose}>Discard</button></div>
           : foot && <div className="modal-foot">{foot}</div>}
@@ -207,10 +216,10 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit, d
     <span className={'menu-wrap' + (open ? ' open' : '')} ref={ref}>
       {trigger({ open, toggle: () => setOpen(o => !o) })}
       {open && createPortal(
-        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
+        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" data-ui={flags.shell ? 'v2' : undefined} ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
           {head && <div className="menu-head row gap8">{head}</div>}
           {/* { heading }: a small group label, not a button (the keyboard skips it). */}
-          {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
+          {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.custom ? <div key={i} className="menu-custom" role="presentation">{it.custom}</div> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
             // check (true/false): a pick-1 list, the tick column is kept so labels line up. meta: a muted count on the right.
             <button key={i} role={it.check === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.check === undefined ? undefined : !!it.check} className={'menu-item' + (it.danger ? ' danger' : '') + (it.check ? ' on' : '') + (it.className ? ' ' + it.className : '')} aria-label={it.aria} aria-disabled={it.disabled || undefined} title={it.disabled && typeof it.disabled === 'string' ? it.disabled : undefined} onClick={() => { if (it.disabled) return; close(); it.onClick?.() }}>
               {it.check !== undefined ? <span className="menu-check">{it.check && <Icon name="check" />}</span> : it.lead || (it.icon && <Icon name={it.icon} />)}
@@ -228,17 +237,28 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit, d
 export function MoreMenu({ items, label = 'More actions', align = 'right', width = 220, size, onOpen }) {
   return <Menu align={align} width={width} items={items} trigger={({ open, toggle }) => (
     <button className={'icon-button act-more' + (size === 'sm' ? ' sm' : '')} aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open}
-      onClick={e => { e.stopPropagation(); onOpen?.(); toggle() }} onKeyDown={e => e.stopPropagation()}><Icon name="dotsH" /></button>)} />
+      onClick={e => { e.stopPropagation(); onOpen?.(); toggle() }} onKeyDown={e => e.stopPropagation()}>{flags.shell ? <RayaIcon name="more" /> : <Icon name="dotsH" />}</button>)} />
 }
 
 /* Section tabs (8 Nov 2026, Mothi: the record tabs' look everywhere): 'line' by default, capitals on a rule with a green underline
    when selected. 'pill' only for a small switch inside a section (a code sample's language). Filters are not tabs: they are a
    segmented control or views. count 0 shows no count. */
 export function Tabs({ tabs, value, onChange, className = '', variant = 'line', label, tabClass = '' }) {
+  const moveFocus = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const triggers = Array.from(event.currentTarget.querySelectorAll('button[role="tab"]:not([disabled])'))
+    const current = triggers.indexOf(document.activeElement)
+    if (current < 0) return
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? triggers.length - 1
+      : (current + (event.key === 'ArrowLeft' ? -1 : 1) + triggers.length) % triggers.length
+    event.preventDefault()
+    triggers[next]?.focus()
+  }
   return (
-    <div className={'tabs ' + (variant === 'line' ? 'tabs-line ' : '') + className} role="tablist" aria-label={label}>
+    <div className={'tabs ' + (variant === 'line' ? 'tabs-line ' : '') + className} role="tablist" aria-label={label}
+      onKeyDown={flags.shell ? moveFocus : undefined}>
       {tabs.map(t => { const id = t.id ?? t, label = t.label ?? t; return (
-        <button key={id} role="tab" aria-selected={value === id} className={'tab' + (tabClass ? ' ' + tabClass : '') + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
+        <button key={id} role="tab" aria-selected={value === id} tabIndex={flags.shell ? (value === id ? 0 : -1) : undefined} className={'tab' + (tabClass ? ' ' + tabClass : '') + (value === id ? ' on' : '')} onClick={() => onChange(id)}>{t.icon && <Icon name={t.icon} />}{label}{t.count != null && (variant !== 'line' || t.count > 0) && <span className="tab-count">{t.count}</span>}</button>
       ) })}
     </div>
   )
@@ -405,22 +425,25 @@ export function Empty({ icon = 'spark', title, body, show, children }) {
    While the first word is typed, a popover lists the commands that match: Up and Down move, Enter or Tab picks, Esc closes. */
 /* Dictation (shared by the composer and the Ask pill, 10 Nov 2026): the browser's own speech recognition (Chrome). Words land in the
    box; nothing sends until Send. text, setText: the box. onEnd: runs when listening stops (focus the box). */
-export function useDictation(text, setText, onEnd) {
-  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef()
+export function useDictation(text, setText, onEnd, language = 'en-IN') {
+  const [mic, setMic] = useState('off'), [micNote, setMicNote] = useState(''), rec = useRef(), before = useRef('')
   useEffect(() => () => rec.current?.abort?.(), [])
+  // Cancel (8 Dec 2026 voice bar): stop listening and put back the text from before the mic opened.
+  const cancel = () => { const r = rec.current; rec.current = null; r?.abort?.(); setMic('off'); setText(before.current) }
   const dictate = () => {
     if (mic === 'on') { rec.current?.stop(); return }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SR) { setMicNote('Dictation needs Chrome. Type instead.'); return }
     const r = new SR(), base = text ? text.replace(/\s*$/, ' ') : ''
-    r.interimResults = true; r.lang = 'en-IN'
-    r.onresult = e => setText(base + [...e.results].map(x => x[0].transcript).join(''))
+    before.current = text
+    r.interimResults = true; r.lang = language
+    r.onresult = e => { if (rec.current === r) setText(base + [...e.results].map(x => x[0].transcript).join('')) }
     r.onerror = e => setMicNote(e.error === 'not-allowed' ? 'Microphone blocked. Allow it in the address bar to dictate.' : 'Dictation stopped: ' + e.error + '.')
-    r.onend = () => { setMic('off'); onEnd?.() }
+    r.onend = () => { if (rec.current === r) rec.current = null; setMic('off'); onEnd?.() }
     try { r.start(); rec.current = r; setMic('on'); setMicNote('Listening. Click the mic again to stop.') } catch { setMicNote('Dictation could not start.') }
   }
   useEffect(() => { if (mic === 'off' && micNote.startsWith('Listening')) setMicNote('') }, [mic])
-  return { mic, micNote, dictate }
+  return { mic, micNote, dictate, cancel }
 }
 
 /* The composer. placeholder: 1 string, or a list of tips that rotate every TIP_MS while the box is empty (Grok-style, Proposed
@@ -429,18 +452,51 @@ export function useDictation(text, setText, onEnd) {
    + (Proposed, 18 Oct 2026): Add files (simulated chips), Saved prompts and Skills (ComposerPlus.jsx). A prompt or skill replaces the
    draft and waits for Send. Files clear on send. The demo's read-only composer keeps a plain +. */
 const TIP_MS = 4000
+/* Mode hover cards (8 Dec 2026, fourth review): what each mode does and what it never does, in the user's words. */
+const MODE_CARDS = {
+  agent: { icon: 'ai-mark', title: 'Agent', line: 'Raya does the work for you.', points: [
+    ['agents', 'Picks the right agent for each ask. Type @ to choose one yourself'],
+    ['edit', 'Drafts emails, updates records and runs multi-step tasks'],
+    ['inbox', 'Every change waits in Inbox until you approve it'],
+  ] },
+  ask: { icon: 'chat', title: 'Ask', line: 'Raya answers. Nothing changes.', points: [
+    ['search', 'Answers from your deals, emails, meetings and notes'],
+    ['lock', 'Read only: nothing is edited, created or sent'],
+  ] },
+}
+function ModeCard({ card, who, picker }) {
+  /* Eleventh review (8 Dec 2026): the mode explanation is a tooltip in the HMS reference style: inverse surface, no stroke, an
+     arrow that points at the mode, a title line and 2 or 3 short points. Raya picks the agent, so there is no agent dropdown. */
+  return <HoverCardContent side="top" align="center" sideOffset={10} data-composer-mode-card="">
+    <span data-mode-card-head=""><span data-mode-card-icon=""><RayaIcon name={card.icon} size="sm" variant="bulk" /></span><b>{card.title}</b><small>{card.line}</small></span>
+    <ul>{card.points.map(([icon, text]) => <li key={text}><RayaIcon name={icon} size="xs" />{text}</li>)}</ul>
+    {picker && <small data-mode-card-foot="">Working as <b>{who ?? 'Raya'}</b>{who ? '' : ', who picks the right agent'}. Hover the arrow to choose.</small>}
+  </HoverCardContent>
+}
+// A tip's / and @ render as small keys, so the shortcut stands out from the sentence.
+const tipKeys = text => String(text).split(/(^|\s)([/@])(?=\s)/).map((part, i) => part === '/' || part === '@' ? <kbd key={i} data-tip-key="">{part}</kbd> : part)
 const COMPOSER_MODES = [
   { id: 'teammate', label: 'Agent', sub: 'Does the work. Changes wait for your approval.' },
   { id: 'ask', label: 'Ask only', sub: 'Answers questions. Changes nothing.' },
 ]
 // plain (11 Nov 2026, the onboarding): the text, 1 button to attach a file (drop and paste work too), the mic and Send. No menu of
 // sample files and no mode.
-export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef, running, onStop, plain }) {
+export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocus, initial = '', big, onTyping, onText, disabled, value, readOnly, tabIndex, mentions, inputRef, running, onStop, plain, teammates = [] }) {
   const [own, setV] = useState(initial)
   const [files, setFiles] = useState([])
   const put = t => { setV(t); requestAnimationFrame(() => { const el = ref.current; if (!el) return; el.focus(); el.setSelectionRange(t.length, t.length); setCaret(t.length) }) }
   const v = value ?? own
-  const ref = useRef()
+  const ref = useRef(), host = useRef()
+  const modern = flags.shell && !plain && !readOnly
+  const [selectedTeammate, setSelectedTeammate] = useState('')
+  const teammate = teammates.find(item => item.id === selectedTeammate)
+  const language = 'en-IN'
+  const { mic, micNote, dictate, cancel: cancelDictation } = useDictation(v, setV, () => ref.current?.focus(), language)
+  // Mic problems (blocked, unsupported) are a toast with a retry, not a line inside the box (8 Dec 2026 review). Legacy keeps its line.
+  const store = useStore()
+  const micError = modern && micNote && !micNote.startsWith('Listening') ? micNote : ''
+  useEffect(() => { if (micError) store?.notify?.(micError, { label: 'Try again', onClick: dictate }) }, [micError])
+  const recording = modern && mic === 'on'
   const [hi, setHi] = useState(0), [shut, setShut] = useState(false), [caret, setCaret] = useState(0)
   const tips = Array.isArray(placeholder) ? placeholder : null
   const still = useMedia('(prefers-reduced-motion: reduce)')
@@ -456,10 +512,10 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     ref.current?.focus() }, [autoFocus])
   // The composer grows with its text up to 220px: measured at auto, then set as --textarea-height (styles.css .composer textarea).
   useEffect(() => { const el = ref.current; if (!el) return; el.style.setProperty('--textarea-height', 'auto'); el.style.setProperty('--textarea-height', Math.min(el.scrollHeight, 220) + 'px'); onTyping?.(!!v); onText?.(v) }, [v])
-  const word = onCommand && !readOnly && /^\/\S*$/.test(v) ? v.toLowerCase() : null
+  const word = onCommand && !readOnly && !recording && /^\/\S*$/.test(v) ? v.toLowerCase() : null
   const cmds = word != null && !shut ? COMMANDS.filter(c => c[0].startsWith(word)) : []
   // An @ right before the caret, at the start or after a space: the word after it filters the picker.
-  const at = mentions?.length && !readOnly && !cmds.length ? /(?:^|\s)@([\w'-]*)$/.exec(v.slice(0, caret)) : null
+  const at = mentions?.length && !readOnly && !recording && !cmds.length ? /(?:^|\s)@([\w'-]*)$/.exec(v.slice(0, caret)) : null
   const q = at ? at[1].toLowerCase() : ''
   const picks = at && !shut ? mentions.filter(m => !q || m.label.toLowerCase().split(/[\s,]+/).some(w => w.startsWith(q)) || m.label.toLowerCase().startsWith(q)).slice(0, 6) : []
   useEffect(() => { setHi(0); setShut(false) }, [word, at?.[0]])
@@ -468,15 +524,15 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
   // 1 send per typed message: 2 clicks in the same tick read the same value before it clears.
   const sending = useRef(false)
   const submit = () => {
-    const t = v.trim(); if ((!t && !ready.length) || disabled || readOnly || sending.current) return
+    const t = v.trim(); if ((!t && !ready.length) || disabled || readOnly || sending.current || recording) return
     sending.current = true; requestAnimationFrame(() => { sending.current = false })
     if (onCommand && t.startsWith('/') && !ready.length) { setV(''); onCommand(t); return }
-    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
+    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(modern && mode === 'teammate' && teammate && !ready.length ? { teammateId: teammate.id } : {}), ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
   }
   // Upload from the computer, drop on the composer, or paste. Read in the browser (uploads.js); at most MAX_FILES per message.
   const fileIn = useRef(), [drag, setDrag] = useState(false)
   const addFiles = async list => {
-    const picked = [...(list || [])]; if (!picked.length || readOnly) return
+    const picked = [...(list || [])]; if (!picked.length || readOnly || recording) return
     const read = await Promise.all(picked.slice(0, Math.max(0, MAX_FILES - files.length)).map(readUpload))
     setFiles(f => [...f, ...read].slice(0, MAX_FILES)); ref.current?.focus()
   }
@@ -486,7 +542,6 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
   }
   const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
-  const { mic, micNote, dictate } = useDictation(v, setV, () => ref.current?.focus())
   // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
   const pick = c => { if (c[2]) { setV(c[0] + ' '); ref.current?.focus() } else { setV(''); onCommand(c[0]) } }
   const mention = m => {
@@ -504,11 +559,27 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
       if (cmds.length && ((e.key === 'Enter' && !e.shiftKey && v.trim() !== cmds[hi][0]) || e.key === 'Tab')) { e.preventDefault(); pick(cmds[hi]); return }
       if (picks.length && ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab')) { e.preventDefault(); mention(picks[hi]); return }
     }
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
   }
   const track = e => setCaret(e.target.selectionStart ?? e.target.value.length)
+  const [focused, setFocused] = useState(false)
   return (
-    <div className={'composer' + (big ? ' big' : '') + (drag ? ' drop' : '')} {...dropProps}>
+    <div ref={host} className={'composer' + (big ? ' big' : '') + (drag ? ' drop' : '')}
+      data-raya-composer={modern ? '' : undefined}
+      data-composer-state={modern ? (recording ? 'listening' : running ? 'thinking' : 'idle') : undefined}
+      onFocus={modern ? () => setFocused(true) : undefined}
+      onBlur={modern ? event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) } : undefined}
+      onClick={modern ? event => {
+        if (mic !== 'on' && !event.target.closest('textarea, button, input, a, [role="menu"], [role="listbox"]')) ref.current?.focus()
+      } : undefined} {...dropProps}>
+      {/* Seventh review (8 Dec 2026): the edge is the FrameBorder light (#5227FF into #FF9FFC), kept subtle: a fine line, a
+          narrow inner glow, 2 slow idle swells. At rest it is only the line; the inner glow
+          comes in while the box is focused or Raya works. A click on the box sends a pulse round it; while Raya works it flows faster. */}
+      {/* Tenth review (8 Dec 2026): at rest the light is calmer (fainter line, softer and fewer swells) so it reads as an edge, not
+          smoke; focus and work bring it back to full. */}
+      {modern && <FrameBorder radius={22} lineWidth={1} glow={focused || running ? 0.35 : 0} glowWidth={44} noise={focused || running ? 0.5 : 0.25}
+        flowSpeed={running ? 3 : 0.8} idlePulses={running ? 5 : focused ? 2 : 1} idleStrength={running ? 1.4 : focused ? 0.9 : 0.45}
+        intensity={focused || running ? 0.9 : 0.55} opacity={focused || running ? 1 : 0.75} />}
       {drag && <div className="composer-drop" aria-hidden="true"><Icon name="up" />Drop files to attach</div>}
       <input ref={fileIn} type="file" multiple hidden onChange={e => { addFiles(e.target.files); e.target.value = '' }} />
       {cmds.length > 0 && <div className="cmd-popover" role="listbox" aria-label="Commands">
@@ -521,9 +592,49 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
         <small className="faint cmd-foot">Up and down to move, Enter to add.</small>
       </div>}
       {at && !shut && !picks.length && <div className="cmd-popover at-popover" role="status"><small className="faint cmd-foot">No company, person or agent starts with “{at[1]}”.</small></div>}
-      {!readOnly && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
-      <textarea ref={ref} rows={1} value={v} placeholder={shownTip} aria-label="Message" readOnly={readOnly} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
-      <div className="row composer-bar">
+      {!readOnly && (!modern || mic !== 'on') && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
+      {modern && tips && !v && !recording && <span data-composer-tip="" aria-hidden="true">{tip > 0 && !still && <span key={'out' + tip} data-tip-out="">{tipKeys(tips[(tip - 1) % tips.length])}</span>}<span key={tip}>{tipKeys(shownTip)}</span></span>}
+      <textarea ref={ref} rows={1} value={v} placeholder={modern && tips ? '' : shownTip} aria-placeholder={modern && tips ? tips[0] : undefined} aria-label="Message" readOnly={readOnly || recording} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
+      {modern ? <div data-raya-composer-toolbar="">
+        {recording ? <VoiceBar hostRef={host} onDone={dictate} onCancel={cancelDictation} /> : <>
+          {/* Second review (8 Dec 2026): 1 inset tray of tactile controls, after the "Describe your task" reference. Add, the mode as a
+              segmented control (Agent or Ask, each explained in its tooltip) and, when there are teammates, 1 small button to pick who
+              answers. Mic and Send sit apart on the right. */}
+          {/* Third review (8 Dec 2026): Attach stands alone (a clip, not part of the mode). The mode is a segmented control (after the
+              HMS reference): Agent or Ask. Agent carries its own small menu to choose which agent answers (Raya routes by default). */}
+          {/* Fourth review (8 Dec 2026): each mode explains itself in a hover card (what it does, what it never does). The agent
+              picker opens on hover or click of the arrow and says who each agent is and what they are best at. */}
+          <div data-composer-seg="" role="radiogroup" aria-label="Raya mode" style={{ '--seg-index': COMPOSER_MODES.findIndex(m => m.id === mode) }}>
+            <span data-composer-seg-thumb="" aria-hidden="true" />
+            {COMPOSER_MODES.map(m => m.id === 'ask'
+              ? <HoverCard key={m.id} openDelay={350} closeDelay={80}>
+                  <HoverCardTrigger asChild>
+                    <button type="button" role="radio" aria-checked={mode === m.id} aria-description={MODE_CARDS.ask.line} tabIndex={tabIndex} onClick={() => setMode(m.id)}>
+                      <RayaIcon name="chat" size="sm" variant={mode === m.id ? 'bulk' : 'linear'} />Ask</button>
+                  </HoverCardTrigger>
+                  <ModeCard card={MODE_CARDS.ask} />
+                </HoverCard>
+              : <span key={m.id} data-composer-seg-agent="">
+                  <HoverCard openDelay={350} closeDelay={80}>
+                    <HoverCardTrigger asChild>
+                      <button type="button" role="radio" aria-checked={mode === m.id} aria-description={MODE_CARDS.agent.line} tabIndex={tabIndex} onClick={() => setMode(m.id)}>
+                        <RayaIcon name="ai-mark" size="sm" variant={mode === m.id ? 'bulk' : 'linear'} /><span data-composer-who-name="">{teammate ? teammate.label.split(' ')[0] : 'Agent'}</span></button>
+                    </HoverCardTrigger>
+                    <ModeCard card={MODE_CARDS.agent} />
+                  </HoverCard>
+                </span>)}
+          </div>
+          <span data-composer-spacer="" />
+          <div data-composer-output="">
+            {/* Seventh review (8 Dec 2026): the left holds only the mode (Agent or Ask). Attach sits with the other inputs, beside the mic. */}
+            <PlusMenu bare text={v} onInsert={put} files={files} onFiles={setFiles} onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} tabIndex={tabIndex} />
+            <button type="button" data-composer-mic="" aria-label="Dictate" title="Dictate" tabIndex={tabIndex} onClick={dictate}><RayaIcon name="mic" size="sm" variant="bulk" /></button>
+            {running && onStop
+              ? <button type="button" data-composer-send="" data-stop="" aria-label="Stop Raya" title="Stop Raya" tabIndex={tabIndex} onClick={onStop}><RayaIcon name="stop" variant="bold" size="sm" /></button>
+              : <button type="button" data-composer-send="" aria-label="Send" title="Send" tabIndex={tabIndex} disabled={(!v.trim() && !ready.length) || disabled} onClick={submit}><RayaIcon name="send" size="sm" variant="bold" /></button>}
+          </div>
+        </>}
+      </div> : <div className="row composer-bar">
         {plain ? <button type="button" className="icon-button" aria-label="Attach a file" title="Attach a file, or drop it here" tabIndex={tabIndex} disabled={files.length >= MAX_FILES} onClick={() => fileIn.current?.click()}><Icon name="plus" /></button>
           : readOnly ? <button className="icon-button" aria-label="Add context" tabIndex={tabIndex}><Icon name="plus" /></button>
           : <PlusMenu text={v} onInsert={put} files={files} onFiles={setFiles} onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} tabIndex={tabIndex} />}
@@ -535,9 +646,9 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
         {/* running + onStop: Raya is working, so the same slot stops her. It goes back to Send when she is done. */}
         {running && onStop ? <button type="button" className="send stop" aria-label="Stop Raya" title="Stop" tabIndex={tabIndex} onClick={onStop}><Icon name="stop" fill /></button>
           : <button className={'send' + (v.trim() || ready.length ? ' ready' : '')} aria-label="Send" disabled={(!v.trim() && !ready.length) || disabled || readOnly} tabIndex={tabIndex} onClick={submit}><Icon name="up" /></button>}
-      </div>
-      {micNote && <small className="muted composer-note" role="status">{micNote}</small>}
-      {mode === 'ask' && !micNote && <small className="muted composer-note">Ask only: Raya answers and changes nothing.</small>}
+      </div>}
+      {micNote && !modern && <small className="muted composer-note" role="status">{micNote}</small>}
+      {!modern && mode === 'ask' && !micNote && <small className="muted composer-note">Ask only: Raya answers and changes nothing.</small>}
     </div>
   )
 }
@@ -547,6 +658,9 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
    (picked) the card stays as a record: the answer is marked and nothing can be picked again. onDismiss adds a close button. */
 const LETTERS = 'ABCDEFGHIJ'
 export function Choices({ question, note, options, picked, onSubmit, onDismiss, autoFocus, label, submitLabel = 'Submit', initial, multi, emptyLabel = 'None of these' }) {
+  // In the shell, every question is the agent-blocks choice: radio rows on tonal wells, no strokes (Dec 2026 review).
+  if (flags.shell) return <ChoiceBlock onDismiss={onDismiss} send={(_action, { value }) => onSubmit(value)}
+    b={{ question, note, label, options, multi, value: initial, done: picked ?? undefined, autoFocus, emptyLabel, submit: { label: submitLabel } }} />
   // multi (11 Nov 2026, the onboarding): any number of options. A letter or a tap toggles one; Enter or the button answers with the
   // list, which may be empty (the button then says emptyLabel). The answer is an array.
   const [sel, setSel] = useState(initial ?? (multi ? [] : null))

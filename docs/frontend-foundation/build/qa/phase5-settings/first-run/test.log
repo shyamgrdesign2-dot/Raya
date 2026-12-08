@@ -1,0 +1,121 @@
+CAPTURE signup 1440 light
+CAPTURE signin 1440 light
+CAPTURE link-preview 1440 light
+CAPTURE owner-home 1440 light
+PASS New signup opens owner Home 1440 light
+CAPTURE owner-checklist 1440 light
+CAPTURE source-home 1440 light
+CAPTURE hubspot-consent 1440 light
+PASS Consent footer is clear of notifications 1440 light
+CAPTURE consent-cancelled 1440 light
+PASS Cancelled consent restores keyboard focus 1440 light
+PASS Sample is separate and never populates the pipeline 1440 light
+CAPTURE build 1440 light
+CAPTURE build-draft 1440 light
+PASS Build comments survive leaving and reopening 1440 light
+PASS Spreadsheet option opens Deals Import 1440 light
+PASS First-run impression recorded once 1440 light
+CAPTURE connection-result 1440 light
+PASS Confirmed connection feeds the existing job 1440 light
+CAPTURE first-approval-next 1440 light
+PASS Home sync notices stay in the reading column 1440 light
+PASS Forecast offer uses the existing hiring flow without scheduling 1440 light
+CAPTURE invite 1440 light
+CAPTURE invite-methods 1440 light
+PASS Other account enters the invite provider chooser without signing out 1440 light
+CAPTURE member-home 1440 light
+PASS Member Home is distinct 1440 light
+CAPTURE member-checklist 1440 light
+PASS Direct Member Build route enforces the admin UI 1440 light
+CAPTURE dead-invite 1440 light
+CAPTURE signup 1440 dark
+CAPTURE signin 1440 dark
+CAPTURE link-preview 1440 dark
+CAPTURE owner-home 1440 dark
+PASS New signup opens owner Home 1440 dark
+CAPTURE owner-checklist 1440 dark
+CAPTURE source-home 1440 dark
+CAPTURE hubspot-consent 1440 dark
+PASS Consent footer is clear of notifications 1440 dark
+CAPTURE consent-cancelled 1440 dark
+PASS Cancelled consent restores keyboard focus 1440 dark
+PASS Sample is separate and never populates the pipeline 1440 dark
+CAPTURE build 1440 dark
+CAPTURE build-draft 1440 dark
+PASS Build comments survive leaving and reopening 1440 dark
+PASS Spreadsheet option opens Deals Import 1440 dark
+PASS First-run impression recorded once 1440 dark
+CAPTURE connection-result 1440 dark
+PASS Confirmed connection feeds the existing job 1440 dark
+CAPTURE first-approval-next 1440 dark
+PASS Home sync notices stay in the reading column 1440 dark
+PASS Forecast offer uses the existing hiring flow without scheduling 1440 dark
+CAPTURE invite 1440 dark
+CAPTURE invite-methods 1440 dark
+PASS Other account enters the invite provider chooser without signing out 1440 dark
+CAPTURE member-home 1440 dark
+PASS Member Home is distinct 1440 dark
+CAPTURE member-checklist 1440 dark
+PASS Direct Member Build route enforces the admin UI 1440 dark
+CAPTURE dead-invite 1440 dark
+CAPTURE signup 390 light
+CAPTURE signin 390 light
+CAPTURE link-preview 390 light
+CAPTURE owner-home 390 light
+PASS New signup opens owner Home 390 light
+CAPTURE owner-checklist 390 light
+CAPTURE source-home 390 light
+CAPTURE hubspot-consent 390 light
+PASS Consent footer is clear of notifications 390 light
+CAPTURE consent-cancelled 390 light
+PASS Cancelled consent restores keyboard focus 390 light
+PASS Sample is separate and never populates the pipeline 390 light
+CAPTURE build 390 light
+CAPTURE build-draft 390 light
+PASS Build comments survive leaving and reopening 390 light
+PASS Spreadsheet option opens Deals Import 390 light
+PASS First-run impression recorded once 390 light
+CAPTURE connection-result 390 light
+PASS Confirmed connection feeds the existing job 390 light
+CAPTURE first-approval-next 390 light
+PASS Home sync notices stay in the reading column 390 light
+PASS Forecast offer uses the existing hiring flow without scheduling 390 light
+CAPTURE invite 390 light
+CAPTURE invite-methods 390 light
+PASS Other account enters the invite provider chooser without signing out 390 light
+CAPTURE member-home 390 light
+PASS Member Home is distinct 390 light
+CAPTURE member-checklist 390 light
+PASS Direct Member Build route enforces the admin UI 390 light
+CAPTURE dead-invite 390 light
+CAPTURE signup 390 dark
+CAPTURE signin 390 dark
+CAPTURE link-preview 390 dark
+CAPTURE owner-home 390 dark
+PASS New signup opens owner Home 390 dark
+CAPTURE owner-checklist 390 dark
+CAPTURE source-home 390 dark
+CAPTURE hubspot-consent 390 dark
+PASS Consent footer is clear of notifications 390 dark
+CAPTURE consent-cancelled 390 dark
+PASS Cancelled consent restores keyboard focus 390 dark
+PASS Sample is separate and never populates the pipeline 390 dark
+CAPTURE build 390 dark
+CAPTURE build-draft 390 dark
+PASS Build comments survive leaving and reopening 390 dark
+PASS Spreadsheet option opens Deals Import 390 dark
+PASS First-run impression recorded once 390 dark
+CAPTURE connection-result 390 dark
+PASS Confirmed connection feeds the existing job 390 dark
+CAPTURE first-approval-next 390 dark
+PASS Home sync notices stay in the reading column 390 dark
+PASS Forecast offer uses the existing hiring flow without scheduling 390 dark
+CAPTURE invite 390 dark
+CAPTURE invite-methods 390 dark
+PASS Other account enters the invite provider chooser without signing out 390 dark
+CAPTURE member-home 390 dark
+PASS Member Home is distinct 390 dark
+CAPTURE member-checklist 390 dark
+PASS Direct Member Build route enforces the admin UI 390 dark
+CAPTURE dead-invite 390 dark
+68 layout cases, 52 workflow checks, 0 failures.

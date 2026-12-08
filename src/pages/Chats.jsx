@@ -13,12 +13,15 @@ import { rel } from '../time'
 import { skillOf, skillsNow } from '../data/skills'
 import { STATUS_WORDS, chatStatus, conversationsOf, isArchived, outputsOf, whenOf, lastAt } from '../chatLife'
 import { loopWords, whenWords } from '../loop'
-import '../styles/crm.css'
-import '../styles/recents.css'
+import { ThreadsList } from '../features/threads'
 
 const skillName = id => skillOf(skillsNow(), id)?.name || 'Skill result'
 
-export function Chats() {
+export function Chats({ modern = false, section }) {
+  return modern ? <ThreadsList section={section} /> : <LegacyChats />
+}
+
+function LegacyChats() {
   const store = useStore(), { state, go } = store
   const [tab, setTab] = useState('active')
   const [q, setQ] = useState('')

@@ -1,0 +1,506 @@
+/* The Raya composer (components/ui.jsx Composer, modern mode). 8 Dec 2026, second designer review.
+   1 calm surface with a living agent-colour edge (jade, teal, gold; tokens --agent-*):
+   - idle: a slow gradient travels round the edge at low strength
+   - focus: the edge comes to full strength
+   - thinking (Raya is working): a bright comet runs round the edge and the halo breathes
+   - listening (voice): the mic grows into a tonal pill with a white, moving waveform; the halo follows --voice-level
+   Controls, after the "Describe your task" reference: 1 inset tray of tactile buttons (Add, Agent or Ask, who answers),
+   then the mic and Send apart on the right. Send is the only filled control. */
+
+@property --composer-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-raya-shell] [data-raya-composer] {
+  --composer-edge: conic-gradient(from var(--composer-angle), var(--agent-1), var(--agent-2) 33%, var(--agent-3) 66%, var(--agent-1));
+  --composer-edge-strength: 0.55;
+  --composer-halo-strength: 0.24;
+  position: relative;
+  color: var(--foreground);
+  background: var(--surface-glass-strong);
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--raya-radius-composer);
+  box-shadow: var(--composer-shadow);
+  corner-shape: squircle;
+  padding: var(--space-inline-lg) var(--space-inline-md) var(--space-inline-md) var(--space-5);
+  animation: composer-edge-turn 16s linear infinite;
+  transition: box-shadow 200ms ease;
+}
+[data-raya-shell][data-theme="dark"] [data-raya-composer] { --composer-edge-strength: 0.45; --composer-halo-strength: 0.22; }
+
+/* The edge: a masked pseudo-border keeps the radius and the fill intact. */
+[data-raya-shell] [data-raya-composer]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: var(--stroke-1);
+  border-radius: inherit;
+  background: var(--composer-edge);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  opacity: var(--composer-edge-strength);
+  pointer-events: none;
+  corner-shape: squircle;
+  transition: opacity 240ms ease;
+}
+/* The halo: the same colours, blurred, under the box. */
+[data-raya-shell] [data-raya-composer]::after {
+  content: "";
+  position: absolute;
+  inset: 20% 8% -8%;
+  z-index: var(--z-behind);
+  border-radius: inherit;
+  background: var(--composer-edge);
+  filter: blur(30px);
+  opacity: var(--composer-halo-strength);
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+/* Active (fourth review): the edge comes to full strength and a soft agent glow rises behind the whole box. */
+[data-raya-shell] [data-raya-composer]:focus-within { --composer-edge-strength: 0.85; --composer-halo-strength: 0.42; outline: none; }
+[data-raya-shell] [data-raya-composer]:focus-within::after { inset: -6% -3% -14%; filter: blur(36px); }
+
+/* Thinking: a comet of light runs round the edge, the halo breathes. */
+[data-raya-shell] [data-raya-composer][data-composer-state="thinking"] {
+  --composer-edge: conic-gradient(from var(--composer-angle), transparent 0deg, transparent 200deg, var(--agent-1) 260deg, var(--agent-glow-3) 320deg, white 350deg, transparent 360deg);
+  --composer-edge-strength: 1;
+  --composer-halo-strength: 0.3;
+  animation: composer-edge-turn 1.6s linear infinite;
+}
+[data-raya-shell] [data-raya-composer][data-composer-state="thinking"]::after {
+  background: conic-gradient(from var(--composer-angle), var(--agent-1), var(--agent-2), var(--agent-3), var(--agent-1));
+  animation: composer-halo-breathe 2s ease-in-out infinite;
+}
+
+[data-raya-shell] [data-raya-composer][data-composer-state="listening"] {
+  --composer-edge-strength: 0.9;
+  animation: composer-edge-turn 6s linear infinite;
+}
+[data-raya-shell] [data-raya-composer][data-composer-state="listening"]::after {
+  opacity: calc(0.16 + var(--voice-level, 0.3) * 0.4);
+  transform: scale(calc(1 + var(--voice-level, 0.3) * 0.05));
+  transition: opacity 90ms linear, transform 90ms linear;
+}
+
+@keyframes composer-edge-turn { to { --composer-angle: 360deg; } }
+@keyframes composer-halo-breathe { 50% { opacity: 0.5; transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-raya-shell] [data-raya-composer],
+  [data-raya-shell] [data-raya-composer]::after { animation: none; }
+}
+
+[data-raya-composer] textarea {
+  color: var(--foreground);
+  font-size: var(--type-composer-size);
+  line-height: 24px;
+  padding-inline: 0;
+}
+[data-raya-composer] textarea::placeholder { color: var(--muted-foreground); opacity: 0.8; }
+
+/* Toolbar */
+[data-raya-composer-toolbar] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: var(--composer-action);
+  margin-block-start: var(--space-inline-md);
+}
+
+/* Attach: a tonal round button of its own (a clip), apart from the mode. */
+[data-composer-plus] { all: unset; }
+[data-composer-plus] {
+  color: var(--composer-icon-ink);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--composer-action);
+  height: var(--composer-action);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  background: var(--tonal-bg);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+[data-composer-plus]:hover { color: var(--foreground); background: var(--tonal-bg-hover); }
+[data-composer-plus]:focus-visible,
+[data-composer-seg] button:focus-visible,
+[data-composer-mic]:focus-visible,
+[data-composer-send]:focus-visible,
+[data-voice-cancel]:focus-visible,
+[data-voice-done]:focus-visible,
+[data-voice-language]:focus-visible { outline: 2px solid color-mix(in oklab, var(--agent-1) 70%, transparent); outline-offset: 2px; }
+[data-composer-who-name] { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The agent picker (fourth review): a short header saying what picking does, each agent with their character, a line on what
+   they are best at, and a reminder that changes still wait for approval. */
+[data-composer-who-menu] { width: 320px; padding: var(--space-1-5); }
+[data-who-menu-head] { display: grid; gap: var(--space-2xs); padding: var(--space-2) var(--space-2-5) var(--space-2-5); }
+[data-who-menu-head] b { font-size: var(--type-ui-size); font-weight: 600; color: var(--foreground); }
+[data-who-menu-head] small,
+[data-who-menu-foot] { color: var(--muted-foreground); font-size: var(--type-meta-size); line-height: 1.4; }
+[data-who-menu-foot] { display: block; margin-block-start: var(--space-1); padding: var(--space-2) var(--space-2-5) var(--space-1); border-block-start: var(--stroke-hairline) dashed var(--divider-dot); }
+[data-composer-who-menu] [role="menuitemradio"] { gap: var(--space-2-5); padding-block: var(--space-2); align-items: center; }
+[data-who-face] { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--raya-radius-full); background: var(--agent-wash-2); }
+[data-composer-who-menu] [data-teammate-option] { display: grid; gap: var(--stroke-1); min-width: 0; }
+[data-composer-who-menu] [data-teammate-option] b { display: inline-flex; align-items: center; gap: var(--space-1-5); font-weight: 600; }
+[data-composer-who-menu] [data-teammate-option] em { padding: 0 var(--space-1-5); border-radius: var(--raya-radius-full); color: var(--agent-ink); background: var(--agent-tonal); font-size: var(--type-micro-size); font-style: normal; font-weight: 500; }
+[data-composer-who-menu] [data-teammate-option] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+
+/* Mode hover cards: what Agent and Ask do, and never do. */
+[data-composer-mode-card] { width: 288px; display: grid; gap: var(--space-2-5); padding: var(--space-3-5); }
+[data-mode-card-head] { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2-5); align-items: center; }
+[data-mode-card-icon] { display: inline-grid; grid-row: span 2; place-items: center; width: 32px; height: 32px; border-radius: var(--raya-radius-tile); color: var(--agent-ink); background: var(--agent-tonal); }
+[data-mode-card-head] b { font-size: var(--type-ui-size); font-weight: 600; color: var(--foreground); }
+[data-mode-card-head] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-composer-mode-card] ul { display: grid; gap: var(--space-1-5); margin: 0; padding: 0; list-style: none; }
+[data-composer-mode-card] li { display: grid; grid-template-columns: 16px 1fr; gap: var(--space-2); align-items: start; color: var(--foreground); font-size: var(--type-meta-size); line-height: 1.45; }
+[data-composer-mode-card] li svg { margin-block-start: var(--stroke-1); color: var(--agent-ink); }
+[data-mode-card-foot] { padding-block-start: var(--space-2-5); border-block-start: var(--stroke-hairline) dashed var(--divider-dot); color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-mode-card-foot] b { color: var(--foreground); font-weight: 600; }
+
+/* Agent or Ask: a segmented control (after the HMS reference). A tonal track; the thumb is a raised white pill with a soft
+   shadow that slides to the picked option. Agent carries a chevron that opens the agent picker. */
+[data-composer-seg] {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: var(--space-tray);
+  border-radius: var(--raya-radius-full);
+  background: var(--seg-track-bg);
+  box-shadow: var(--seg-track-shadow);
+  isolation: isolate;
+}
+[data-composer-seg-thumb] {
+  position: absolute;
+  z-index: var(--z-behind);
+  inset-block: var(--space-tray);
+  inset-inline-start: var(--space-tray);
+  width: calc(50% - var(--space-tray));
+  border-radius: var(--raya-radius-full);
+  background: var(--seg-thumb-bg);
+  box-shadow: var(--seg-thumb-shadow);
+  backdrop-filter: blur(10px) saturate(1.4);
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+  transition: transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+[data-composer-seg-agent] { display: inline-flex; align-items: center; justify-content: center; }
+[data-composer-seg] button { all: unset; }
+[data-composer-seg] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  box-sizing: border-box;
+  height: var(--composer-control);
+  padding-inline: var(--space-3-5);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  font-size: var(--type-ui-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+/* The tighter end only makes room for the agent-picker chevron; without it both sides match (thirteenth review). */
+[data-composer-seg-agent] > button[role="radio"]:has(+ [data-composer-seg-more]) { padding-inline-end: var(--space-1-5); }
+[data-composer-seg] button[data-composer-seg-more] {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-inline-end: var(--space-1-5);
+}
+[data-composer-seg] button[data-composer-seg-more]:hover,
+[data-composer-seg] button[data-composer-seg-more][data-state="open"] { color: var(--foreground); background: var(--tonal-bg); }
+[data-composer-seg] button:hover { color: var(--foreground); }
+[data-composer-seg] button[aria-checked="true"],
+[data-composer-seg] [aria-checked="true"] ~ button[data-composer-seg-more] { color: var(--seg-on-ink, var(--foreground)); font-weight: 600; }
+[data-composer-seg] button[aria-checked="true"] svg { color: var(--seg-on-icon, var(--agent-ink)); }
+@media (prefers-reduced-motion: reduce) { [data-composer-seg-thumb] { transition: none; } }
+
+[data-composer-spacer] { flex: 1; }
+[data-composer-output] { display: inline-flex; flex: none; align-items: center; gap: var(--space-2-5); }
+
+/* Round actions: mic, Send, and the voice controls. */
+[data-composer-mic],
+[data-composer-send],
+[data-voice-cancel],
+[data-voice-done],
+[data-voice-language] { all: unset; }
+[data-composer-mic],
+[data-composer-send],
+[data-voice-cancel],
+[data-voice-done] {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--composer-action);
+  height: var(--composer-action);
+  border-radius: var(--raya-radius-full);
+  cursor: pointer;
+  transition: transform 140ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+/* Mic: quiet; on hover it takes the agent tone, a hint of the voice pill it turns into. */
+[data-composer-mic] { color: var(--agent-ink); background: var(--agent-tonal); }
+[data-composer-mic]:hover { background: var(--agent-tonal-hover); }
+
+[data-composer-send] {
+  color: var(--on-agent);
+  background: var(--agent-gradient);
+  background-size: 160% 160%;
+  box-shadow: var(--shadow-send-agent);
+  transition: transform 140ms ease, background-position 400ms ease, box-shadow 160ms ease;
+}
+[data-composer-send]:hover:not(:disabled) { background-position: 100% 50%; transform: translateY(-1px); }
+[data-composer-send]:active:not(:disabled) { transform: scale(0.96); }
+[data-composer-send]:disabled { color: var(--muted-foreground); background: var(--tonal-bg); box-shadow: none; cursor: default; }
+[data-composer-send][data-stop] { color: var(--background); background: var(--foreground); }
+
+/* Voice: the toolbar becomes Cancel, the tonal voice pill, the language and Done. */
+[data-voice-bar] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+  height: var(--composer-action);
+}
+[data-voice-cancel] { color: var(--muted-foreground); background: var(--tonal-bg); }
+[data-voice-cancel]:hover { color: var(--foreground); }
+[data-voice-done] { color: var(--on-agent); background: var(--agent-gradient); box-shadow: var(--shadow-send-agent); }
+[data-voice-done]:hover { transform: translateY(-1px); }
+
+[data-voice-pill] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+  height: 100%;
+  padding-inline: var(--space-3-5);
+  border-radius: var(--raya-radius-full);
+  color: var(--on-agent);
+  background: var(--voice-pill-bg);
+  background-size: 200% 100%;
+  box-shadow: var(--voice-pill-shadow);
+  animation: voice-pill-open 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both, voice-pill-flow 8s ease-in-out infinite alternate;
+}
+[data-voice-wave] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-tray);
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+[data-voice-wave] i {
+  flex: none;
+  width: 3px;
+  height: calc(6px + var(--h, 0.6) * var(--voice-level, 0.3) * 40px);
+  max-height: 26px;
+  border-radius: var(--raya-radius-full);
+  background: white;
+  opacity: 0.92;
+  animation: voice-bar 900ms ease-in-out var(--d, 0s) infinite alternate;
+  transition: height 90ms linear;
+}
+[data-voice-status] { flex: none; }
+[data-voice-dot] {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raya-radius-full);
+  background: white;
+  animation: voice-dot 1.2s ease-in-out infinite;
+}
+[data-voice-clock] { font: 500 var(--type-meta-size)/1 var(--raya-font-mono); color: var(--on-agent); font-variant-numeric: tabular-nums; }
+[data-voice-language] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: var(--composer-action);
+  padding-inline: var(--space-2-5) var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  color: var(--muted-foreground);
+  font: 500 var(--type-meta-size)/1 var(--raya-font-mono);
+  cursor: pointer;
+}
+[data-voice-language]:hover { color: var(--foreground); background: var(--tonal-bg); }
+@keyframes voice-bar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+@keyframes voice-dot { 50% { opacity: 0.35; transform: scale(0.8); } }
+@keyframes voice-pill-open { from { clip-path: inset(0 0 0 calc(100% - 36px) round 999px); opacity: 0.6; } to { clip-path: inset(0 round 999px); opacity: 1; } }
+@keyframes voice-pill-flow { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-voice-pill], [data-voice-wave] i, [data-voice-dot] { animation: none; }
+}
+
+[data-raya-composer-toolbar] > [role="status"] {
+  color: var(--error-fg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  flex: 1;
+}
+@media (max-width: 27.5rem) {
+  [data-raya-composer-toolbar] { gap: var(--space-1-5); }
+  [data-composer-seg] button[role="radio"] { padding-inline: var(--space-2-5); }
+  [data-composer-who-name] { display: none; }
+}
+
+/* Fifth review: secondary composer icons at readable contrast (tokens --composer-icon-ink), the mode icons too. */
+[data-composer-plus] { color: var(--composer-icon-ink); }
+[data-composer-seg] button { color: var(--seg-off-ink); }
+[data-composer-seg] button[aria-checked="true"] { color: var(--seg-on-ink, var(--foreground)); }
+
+/* Seventh review (8 Dec 2026): attach moved beside the mic. Both are quiet neutral icon buttons (no fill until hover), so the
+   only colour in the toolbar is the selected mode and Send. */
+[data-composer-output] [data-composer-plus],
+[data-composer-output] [data-composer-mic] {
+  color: var(--composer-icon-ink);
+  background: transparent;
+}
+[data-composer-output] [data-composer-plus]:hover,
+[data-composer-output] [data-composer-mic]:hover {
+  color: var(--foreground);
+  background: var(--tonal-bg);
+}
+[data-composer-output] { gap: var(--space-2xs); }
+[data-composer-output] [data-composer-send] { margin-inline-start: var(--space-1-5); }
+
+/* Seventh review (8 Dec 2026): the composer is TatvaPractice liquid glass: white gradient pane, blur, inner highlights on every
+   side. The agent-colour edge and halo stay on top of it. */
+[data-raya-shell] [data-raya-composer] {
+  background: var(--glass-surface-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: var(--composer-lift);
+}
+
+/* Seventh review (8 Dec 2026): the FrameBorder light replaces the conic edge and the blurred halo (the halo showed through the
+   glass as a blob). The frame sits over the edge, under the content, and takes no pointer events. */
+[data-raya-shell] [data-raya-composer] { corner-shape: round; }
+[data-raya-shell] [data-raya-composer]:has(> [data-frame-border]:not([data-frame-fallback]))::before,
+[data-raya-shell] [data-raya-composer]:has(> [data-frame-border])::after { display: none; }
+[data-raya-composer] > [data-frame-border] {
+  --frame-a: var(--agent-1);
+  --frame-b: var(--agent-3);
+  --frame-back: var(--frame-surface);
+  position: absolute;
+  inset: calc(var(--stroke-1) * -1);
+  z-index: var(--z-base);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Content rides above the frame light. */
+[data-raya-composer] > :is(textarea, [data-raya-composer-toolbar]) { position: relative; z-index: var(--z-raised); }
+
+/* Eighth review (8 Dec 2026): attach and mic share Send's round tonal plate (Send's resting look), so the 3 read as 1 set;
+   only Send turns to the agent gradient when there is something to send. */
+[data-composer-output] [data-composer-plus],
+[data-composer-output] [data-composer-mic] { background: var(--tonal-bg); }
+[data-composer-output] [data-composer-plus]:hover,
+[data-composer-output] [data-composer-mic]:hover { background: var(--tonal-bg-hover); }
+[data-composer-output] { gap: var(--space-1-5); }
+[data-composer-output] [data-composer-send] { margin-inline-start: 0; }
+
+/* Eleventh review (8 Dec 2026). Text grows the box up to 4 lines (typed or dictated), then scrolls inside. */
+[data-raya-composer] textarea { max-block-size: 4lh; overflow-y: auto; scrollbar-width: thin; }
+
+/* Voice: no violet pill and no halo wash, only the wave and the time on the composer's own surface. Cancel is a red tonal
+   button, Done a green tonal one, both with a heavier stroke so they read at a glance. */
+[data-raya-shell] [data-raya-composer][data-composer-state="listening"]::after { opacity: 0; }
+[data-voice-pill] {
+  padding-inline: var(--space-inline-sm);
+  color: var(--foreground);
+  background: none;
+  box-shadow: none;
+  animation: voice-pill-open 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+[data-voice-wave] i {
+  inline-size: 3px;
+  background: linear-gradient(to top, var(--agent-1), var(--agent-3));
+  opacity: 1;
+  animation: voice-travel 1.6s ease-in-out var(--d, 0s) infinite;
+}
+[data-voice-dot] { background: var(--destructive-solid); }
+[data-voice-clock] { color: var(--muted-foreground); }
+[data-voice-cancel] { color: var(--destructive-soft-foreground); background: var(--destructive-soft); }
+[data-voice-cancel]:hover { color: var(--destructive-soft-foreground); background: color-mix(in oklab, var(--destructive-solid) 18%, var(--destructive-soft)); }
+[data-voice-done] { color: var(--success-soft-foreground); background: var(--success-soft); box-shadow: none; }
+[data-voice-done]:hover { background: color-mix(in oklab, var(--success-soft-foreground) 16%, var(--success-soft)); }
+:is([data-voice-cancel], [data-voice-done]) svg :is(path, line, polyline) { stroke-width: 2.2; }
+@keyframes voice-travel { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { [data-voice-wave] i { animation: none; } }
+
+/* Rotating tips flip up: the old tip rises out, the next rises in from below (Composer renders it while the box is empty). */
+[data-raya-composer] { --tip-top: 16px; }
+[data-composer-tip] {
+  position: absolute;
+  inset-block-start: var(--tip-top);
+  inset-inline: 20px 12px;
+  z-index: var(--z-raised);
+  overflow: hidden;
+  block-size: 24px;
+  color: var(--muted-foreground);
+  font-size: var(--type-composer-size);
+  line-height: 24px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+[data-composer-tip] > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: composer-tip-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+[data-composer-tip] > [data-tip-out] { position: absolute; inset: 0; animation: composer-tip-out 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes composer-tip-out { to { opacity: 0; transform: translateY(-100%); } }
+@keyframes composer-tip-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-composer-tip] > span { animation: none; } }
+
+/* Mode tooltip (eleventh review, HMS reference tooltip): inverse surface, no stroke, the arrow points at the mode. */
+.raya-popover[data-composer-mode-card] {
+  inline-size: 272px;
+  gap: var(--space-inline-sm);
+  padding: var(--space-inline-md);
+  border: 0;
+  border-radius: var(--raya-radius-xl);
+  color: var(--surface-inverse-foreground);
+  background: var(--surface-inverse);
+  box-shadow: var(--shadow-lg, var(--shadow-md));
+}
+.raya-popover[data-composer-mode-card] .raya-popover__arrow { fill: var(--surface-inverse); }
+[data-composer-mode-card] [data-mode-card-icon] { color: var(--surface-inverse-foreground); background: color-mix(in oklab, var(--surface-inverse-foreground) 14%, transparent); }
+[data-composer-mode-card] [data-mode-card-head] b { color: var(--surface-inverse-foreground); }
+[data-composer-mode-card] [data-mode-card-head] small,
+[data-composer-mode-card] li { color: color-mix(in oklab, var(--surface-inverse-foreground) 78%, transparent); }
+[data-composer-mode-card] li svg { color: color-mix(in oklab, var(--surface-inverse-foreground) 70%, transparent); }
+[data-composer-mode-card] ul { padding-block-start: var(--space-inline-sm); border-block-start: var(--stroke-hairline) solid color-mix(in oklab, var(--surface-inverse-foreground) 14%, transparent); }
+[data-theme="dark"] .raya-popover[data-composer-mode-card],
+.dark .raya-popover[data-composer-mode-card] { --surface-inverse: var(--surface-raised); --surface-inverse-foreground: var(--foreground); }
+[data-tip-key] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--kbd-key-size);
+  block-size: var(--kbd-key-size);
+  margin-inline: var(--space-2xs);
+  padding-inline: var(--space-2xs);
+  border: var(--stroke-1) solid var(--kbd-key-edge);
+  border-radius: var(--raya-radius-sm, 4px);
+  color: var(--foreground);
+  background: var(--kbd-key-bg);
+  box-shadow: var(--kbd-key-shadow);
+  font: 600 var(--type-meta-size)/1 var(--raya-font-mono);
+  vertical-align: 1px;
+}
+
+/* Eleventh review: the empty box is shorter everywhere (1 line plus a little air); it still grows to 4 lines. */
+[data-raya-composer] textarea { min-block-size: calc(1lh + var(--space-inline-sm)); }
+/* The wave is plain light ink (white in dark), not the AI gradient. */
+[data-voice-wave] i { background: var(--foreground); opacity: 0.9; }
+/* Home: the Continue strip tucks under the box, so the box keeps its glass over an opaque base (nothing shows through). */
+[data-raya-shell] .home-compose > [data-raya-composer] { background: var(--glass-surface-strong), var(--frame-surface); }

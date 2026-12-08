@@ -1,0 +1,47 @@
+PASS Schema: a team needs a name, and 2 teams cannot share one
+PASS Save: a member named with a new team and territory creates both, and the plan says so first
+PASS Save: the annual quota given with a member is a Quota record for the year
+PASS Schema: a bad email is refused
+PASS Remove: a team with a member is blocked, with the count
+PASS Remove: a member goes with their quota
+PASS Ids are the prefix and a count, with no clock in them
+PASS Territory: the most specific match wins (Texas and 1,000 people beats Texas)
+PASS Territory: a lead outside every rule, or with no state on record, falls in none
+PASS Territory: cover climbs to the parent when nobody covers the child
+PASS Territory: a territory cannot sit inside its own child
+PASS Quota: this quarter beats this year; a person with only a year gets the year
+PASS Quota: 1 per owner per period. Saving again changes it
+PASS Quota: a year is the sum of its quarters only when all 4 are set
+PASS Quota: a team has no total until every member has a quota
+PASS Quota: coverage gives a total only when everyone is covered
+PASS Routing: no rule and no fallback leaves the lead unassigned, at Low confidence
+PASS Routing: a rule that applies but has nobody is skipped, and the chain says so
+PASS Routing: by territory first, then the team for a lead in no territory
+PASS Routing: round robin takes turns across 1 batch
+PASS Routing: every decision cites facts that exist and name a source, and is the same twice
+PASS Routing: a rule moves 1 place, and fewest leads picks the lighter load
+PASS Routing: the fallback catches what no rule claims
+PASS Chat: a territory sentence gives a name and its rules
+PASS Chat: rules it cannot read are asked for, not guessed
+PASS Chat: a quota sentence gives the owner, the amount and the period; no period means this year, and says so
+PASS Chat: a routing sentence gives the condition and the team
+PASS Chat: a fallback, and "who gets" answered as a routing decision
+PASS Chat: a new member keeps email and quota empty; someone on the list is updated, not added twice
+PASS Chat: territories by name, and an unknown ask gets help
+PASS Command: a run returns the log line; an unknown or blocked command changes nothing
+PASS Upgrade: the model before today is read as version 2
+PASS Guarded: a member cannot change the model; an admin can, it is logged, and every signed-in person is a member
+PASS Headless: the model is plain data
+PASS CRM: by default Lead is read-only in Access, so the lead is routed in Raya, nothing is written, and the row says why
+PASS CRM: with the gate open, routing a lead writes Lead.OwnerId once, logged with who asked
+PASS CRM: with writes paused, the lead is still routed in Raya, nothing is written, and the row says why
+PASS CRM: unassign writes the owner back to empty
+PASS CRM: an owner who cannot sign in is not written, and the row says so
+PASS App, territories: the sentence becomes a card with the rule in words
+PASS App, territories: the list shows the rule, who covers it and how many leads fall in it
+PASS App, team: a member is given a territory by a sentence
+PASS App, routing: the rule is listed in order, and the leads show who would get them
+PASS App, routing: Why opens the same reasoning card, steps and facts
+PASS App, routing: Route moves them to Routed, with the Salesforce status on each row, and the log has the line
+PASS App, quotas: a quota set in the form shows on the row, and the count moves
+revops: 46/46 passed, console errors 0

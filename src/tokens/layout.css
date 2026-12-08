@@ -1,0 +1,107 @@
+:where([data-ui="v2"]) {
+  --space-inline-xs: 4px;
+  --space-inline-sm: 8px;
+  --space-inline-md: 12px;
+  --space-inline-lg: 16px;
+  --space-stack-xs: 4px;
+  --space-stack-sm: 8px;
+  --space-stack-md: 12px;
+  --space-stack-lg: 16px;
+  --space-stack-xl: 24px;
+  --space-section: 32px;
+  /* 1 page padding on every side, every page, every width (Dec 2026 review): content never floats in extra air. */
+  --space-page: 16px;
+  --space-page-x: var(--space-page);
+  --space-page-top: var(--space-page);
+  --space-page-bottom: var(--space-page);
+  --space-card: 16px;
+  --grid-columns: 12;
+  --grid-gap: 8px;
+  --width-read: 720px;
+  --width-dashboard: 1112px;
+  --width-settings: 960px;
+  --width-collection: 1280px;
+  --width-record-main: 880px;
+  --width-rail: 380px;
+  --width-ask: 400px;
+  --sheet-sm: 480px;
+  --sheet-md: 640px;
+  --sheet-lg: 720px;
+  --sheet-xl: 960px;
+  --sheet-peek: 100vw;
+  --sheet-wide: 90vw; /* wide drawers (Connectors, the full Inbox): 90% of the window */
+  --sheet-roomy: max(60vw, 40rem); /* roomy drawers (the scoped Inbox, details): 60% of the window */
+  --dialog-sm: 400px;
+  --dialog-md: 480px;
+  --dialog-lg: 640px;
+  --dialog-xl: 800px;
+  --palette-w: 640px;
+
+  --raya-radius: 8px;
+  --raya-radius-sm: calc(var(--raya-radius) / 2);
+  --raya-radius-md: calc(var(--raya-radius) * 0.75);
+  --raya-radius-lg: var(--raya-radius);
+  --raya-radius-xl: calc(var(--raya-radius) * 1.5);
+  --raya-radius-2xl: calc(var(--raya-radius) * 2);
+  --raya-radius-full: 9999px;
+  --shadow-xs: 0 1px 2px 0 rgb(14 16 20 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(14 16 20 / 0.08), 0 1px 2px -1px rgb(14 16 20 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(14 16 20 / 0.08), 0 2px 4px -2px rgb(14 16 20 / 0.05);
+  --shadow-lg: 0 12px 32px -6px rgb(14 16 20 / 0.14), 0 4px 8px -4px rgb(14 16 20 / 0.06);
+  --shadow-xl: 0 24px 64px -12px rgb(14 16 20 / 0.24);
+  /* Premium surfaces (8 Dec 2026): a frosted card with a 1px inner highlight and a long, soft, negative-spread drop. */
+  --surface-glass: rgb(255 255 255 / 0.78);
+  --surface-glass-strong: rgb(255 255 255 / 0.92);
+  --surface-blur: blur(20px) saturate(1.2);
+  --surface-edge: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.55);
+  --surface-outline: rgb(15 23 42 / 0.07);
+  --shadow-premium: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 16px -12px rgb(15 23 42 / 0.10); /* Dec 2026: subtle only */
+  --shadow-premium-hover: 0 1px 2px rgb(15 23 42 / 0.05), 0 22px 44px -22px rgb(15 23 42 / 0.36);
+  --canvas-glow-a: rgb(9 112 40 / 0.06);
+  --canvas-glow-b: rgb(127 60 186 / 0.07);
+  --canvas-dot: rgb(15 23 42 / 0.07);
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-topbar: 20;
+  --z-sidebar: 30;
+  --z-peek: 40;
+  --z-overlay: 50;
+  --z-sheet: 60;
+  --z-dialog: 70;
+  --z-popover: 80;
+  --z-toast: 90;
+  --z-tooltip: 100;
+  --z-skip: 110;
+}
+@media (min-width: 48rem) {
+  :where([data-ui="v2"]) {
+    --grid-gap: 12px;
+    --sheet-peek: calc(100vw - 48px);
+  }
+}
+@media (min-width: 64rem) {
+  :where([data-ui="v2"]) {
+    --grid-gap: 16px;
+  }
+}
+@media (min-width: 80rem) {
+  :where([data-ui="v2"]) { --sheet-peek: 560px; }
+}
+:where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"]) {
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 2px 6px rgb(0 0 0 / 0.32);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.52), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-lg: 0 12px 32px -6px rgb(0 0 0 / 0.56), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-xl: 0 24px 64px -12px rgb(0 0 0 / 0.62), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --surface-glass: rgb(23 23 23 / 0.72);
+  --surface-glass-strong: rgb(26 26 26 / 0.9);
+  --surface-edge: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --surface-outline: rgb(255 255 255 / 0.08);
+  --shadow-premium: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -12px rgb(0 0 0 / 0.5);
+  --shadow-premium-hover: 0 1px 2px rgb(0 0 0 / 0.5), 0 26px 52px -24px rgb(0 0 0 / 0.95);
+  --canvas-glow-a: rgb(31 170 80 / 0.07);
+  --canvas-glow-b: rgb(140 90 230 / 0.09);
+  --canvas-dot: rgb(255 255 255 / 0.05);
+}
+:where([data-ui="v2"][data-density="compact"]) { --space-card: 12px; }

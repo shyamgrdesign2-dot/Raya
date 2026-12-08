@@ -1,0 +1,2206 @@
+[
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "current": "Companies",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "current": "People",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "current": "Leads",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "current": "Artifacts",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "current": "Artifacts",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "current": "Companies",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "current": "People",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "current": "Leads",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "current": "Artifacts",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "current": "Artifacts",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "current": "Home",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "current": "Companies",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "current": "People",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "current": "Leads",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "current": "Artifacts",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "current": "Artifacts",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1440,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1440,
+      "main": 1184,
+      "mainClient": 1184,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "current": "Companies",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "current": "People",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "current": "Leads",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "current": "Artifacts",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "current": "Artifacts",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "current": "Knowledge",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks",
+    "path": "/tasks",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-prep",
+    "path": "/meetings/m3",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Acme security review prep"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "company",
+    "path": "/crm/companies/001RAYA00000001YDA",
+    "heading": "Acme Corp",
+    "marker": "[data-detail-head]",
+    "navy": "Companies",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Acme Corp"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "person",
+    "path": "/crm/people/003RAYA00000001YDA",
+    "marker": "[data-detail-head]",
+    "navy": "People",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Ron Blankfield"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "lead",
+    "path": "/crm/leads/ld_01",
+    "heading": "Arjun Mehta",
+    "marker": "[data-detail-head]",
+    "navy": "Leads",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Arjun Mehta"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "connectors",
+    "path": "/connectors",
+    "heading": "Connectors",
+    "marker": "[data-collection=\"connectors\"]",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Connectors"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifacts",
+    "path": "/artifacts",
+    "heading": "Artifacts",
+    "marker": "[data-collection=\"artifacts\"]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Artifacts"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "artifact-viewer",
+    "path": "/artifacts",
+    "open": "[data-artifact-grid] a[aria-label=\"Open Pipeline health\"]",
+    "heading": "Pipeline health",
+    "marker": "[data-artifact-viewer-body]",
+    "navy": "Artifacts",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Pipeline health"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)",
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge",
+    "path": "/knowledge",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-files",
+    "path": "/knowledge?tab=files",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "knowledge-sources",
+    "path": "/knowledge?tab=sources",
+    "heading": "Knowledge base",
+    "marker": "[data-collection=\"knowledge\"]",
+    "navy": "Knowledge",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Knowledge base"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgba(0, 0, 0, 0)"
+      ]
+    },
+    "issues": []
+  }
+]

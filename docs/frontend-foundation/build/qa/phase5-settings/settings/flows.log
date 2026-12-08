@@ -1,0 +1,14 @@
+PASS Desktop directory answers search and has role-grouped links
+PASS Profile shows one dirty bar and validates before saving at 1440
+PASS Drawer discard guard and opener focus at 1440
+PASS Profile shows one dirty bar and validates before saving at 390
+PASS Drawer discard guard and opener focus at 390
+PASS Dirty settings route holds navigation and keeps or discards changes
+PASS General saves workspace name and region together
+PASS Data model opens new object and object details on mobile
+PASS Credits opens the existing top-up flow and uses the preserved usage deep link
+PASS Notifications autosaves and supports undo
+PASS Members see only one managed Salesforce entry and cannot edit developer settings
+PASS Memory row menu exposes safe confirmation and supports Undo
+PASS Security and connector aliases preserve their intent
+13/13 Settings workflows passed. 0 console errors.

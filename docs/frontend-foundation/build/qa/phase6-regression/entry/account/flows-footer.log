@@ -1,0 +1,70 @@
+PASS 1440 light: profile menu fits at the top bar
+PASS 1440 light: profile ring and setup checklist share a five-step count
+PASS 1440 light: Settings returns to the originating Deals view and query
+PASS 1440 light: closing the Settings drawer restores the top bar trigger
+PASS 1440 light: member actions are visible without horizontal scrolling
+PASS 1440 light: returning users can open dated release news
+PASS 1440 light: reading release news clears the avatar badge after reload
+PASS 1440 light: Help opens the workspace search dialog
+PASS 1440 light: Help sends the origin to Contact support
+PASS 1440 light: Profile Appearance and the profile menu share the active choice
+PASS 1440 light: changing mode in the menu updates the mounted Profile setting
+PASS 1440 light: sign-in returns to the filtered origin
+PASS 1440 light: brand-new account does not get a release news badge
+PASS 1440 light: hiding the checklist hides its Home control
+PASS 1440 light: hidden checklist offers restoration without a second Setup item
+PASS 1440 light: restoring the checklist updates Home and saved state
+PASS 1440 light: the invited member sees their own three-step setup ring
+PASS 1440 dark: profile menu fits at the top bar
+PASS 1440 dark: profile ring and setup checklist share a five-step count
+PASS 1440 dark: Settings returns to the originating Deals view and query
+PASS 1440 dark: closing the Settings drawer restores the top bar trigger
+PASS 1440 dark: member actions are visible without horizontal scrolling
+PASS 1440 dark: returning users can open dated release news
+PASS 1440 dark: reading release news clears the avatar badge after reload
+PASS 1440 dark: Help opens the workspace search dialog
+PASS 1440 dark: Help sends the origin to Contact support
+PASS 1440 dark: Profile Appearance and the profile menu share the active choice
+PASS 1440 dark: changing mode in the menu updates the mounted Profile setting
+PASS 1440 dark: sign-in returns to the filtered origin
+PASS 1440 dark: brand-new account does not get a release news badge
+PASS 1440 dark: hiding the checklist hides its Home control
+PASS 1440 dark: hidden checklist offers restoration without a second Setup item
+PASS 1440 dark: restoring the checklist updates Home and saved state
+PASS 1440 dark: the invited member sees their own three-step setup ring
+PASS 390 light: profile menu fits at the top bar
+PASS 390 light: profile ring and setup checklist share a five-step count
+PASS 390 light: Settings returns to the originating Deals view and query
+PASS 390 light: closing the Settings drawer restores the top bar trigger
+PASS 390 light: member actions are visible without horizontal scrolling
+PASS 390 light: returning users can open dated release news
+PASS 390 light: reading release news clears the avatar badge after reload
+PASS 390 light: Help opens the workspace search dialog
+PASS 390 light: Help sends the origin to Contact support
+PASS 390 light: Profile Appearance and the profile menu share the active choice
+PASS 390 light: changing mode in the menu updates the mounted Profile setting
+PASS 390 light: sign-in returns to the filtered origin
+PASS 390 light: brand-new account does not get a release news badge
+PASS 390 light: hiding the checklist hides its Home control
+PASS 390 light: hidden checklist offers restoration without a second Setup item
+PASS 390 light: restoring the checklist updates Home and saved state
+PASS 390 light: the invited member sees their own three-step setup ring
+PASS 390 dark: profile menu fits at the top bar
+PASS 390 dark: profile ring and setup checklist share a five-step count
+PASS 390 dark: Settings returns to the originating Deals view and query
+PASS 390 dark: closing the Settings drawer restores the top bar trigger
+PASS 390 dark: member actions are visible without horizontal scrolling
+PASS 390 dark: returning users can open dated release news
+PASS 390 dark: reading release news clears the avatar badge after reload
+PASS 390 dark: Help opens the workspace search dialog
+PASS 390 dark: Help sends the origin to Contact support
+PASS 390 dark: Profile Appearance and the profile menu share the active choice
+PASS 390 dark: changing mode in the menu updates the mounted Profile setting
+PASS 390 dark: sign-in returns to the filtered origin
+PASS 390 dark: brand-new account does not get a release news badge
+PASS 390 dark: hiding the checklist hides its Home control
+PASS 390 dark: hidden checklist offers restoration without a second Setup item
+PASS 390 dark: restoring the checklist updates Home and saved state
+PASS 390 dark: the invited member sees their own three-step setup ring
+PASS no browser errors in account workflows
+flows-footer (all flags): 69/69 passed, console errors 0

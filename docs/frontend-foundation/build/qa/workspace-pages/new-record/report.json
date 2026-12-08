@@ -1,0 +1,155 @@
+[
+  {
+    "key": "light-1440",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record",
+      "Cancel uses the discard guard, and Person, Lead, and Deal create entry points share the same sheet"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 480,
+      "right": 1440,
+      "top": 0,
+      "footer": 900,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": true,
+      "visibleBack": false,
+      "sheetColor": "rgb(255, 255, 255)"
+    }
+  },
+  {
+    "key": "dark-1440",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 480,
+      "right": 1440,
+      "top": 0,
+      "footer": 900,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": true,
+      "visibleBack": false,
+      "sheetColor": "rgb(23, 23, 23)"
+    }
+  },
+  {
+    "key": "light-1097",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 480,
+      "right": 1097,
+      "top": 0,
+      "footer": 900,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": true,
+      "visibleBack": false,
+      "sheetColor": "rgb(255, 255, 255)"
+    }
+  },
+  {
+    "key": "dark-1097",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 480,
+      "right": 1097,
+      "top": 0,
+      "footer": 900,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": true,
+      "visibleBack": false,
+      "sheetColor": "rgb(23, 23, 23)"
+    }
+  },
+  {
+    "key": "light-390",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "The mobile form scrolls while its footer stays fixed",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 390,
+      "right": 390,
+      "top": 0,
+      "footer": 844,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": false,
+      "visibleBack": true,
+      "sheetColor": "rgb(255, 255, 255)"
+    }
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      "Right-side sheet, named title, first input focus, disabled action, scroll body and fixed footer",
+      "Escape on a clean sheet restores focus to New company",
+      "Tier opens by keyboard, can be selected by pointer, and does not dismiss or submit the sheet",
+      "Dirty Escape presents a focused discard dialog and Keep editing restores the field with its value",
+      "The mobile form scrolls while its footer stays fixed",
+      "Enter creates one Company through the existing local store and refreshes the list with its actual values",
+      "Dirty close control preserves the old discard path without creating a record"
+    ],
+    "console": [],
+    "errors": [],
+    "layout": {
+      "width": 390,
+      "right": 390,
+      "top": 0,
+      "footer": 844,
+      "bodyOverflow": "auto",
+      "title": "New company",
+      "createDisabled": true,
+      "visibleClose": false,
+      "visibleBack": true,
+      "sheetColor": "rgb(23, 23, 23)"
+    }
+  }
+]

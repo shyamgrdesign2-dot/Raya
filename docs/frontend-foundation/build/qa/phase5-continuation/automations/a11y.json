@@ -1,0 +1,122 @@
+[
+  {
+    "path": "/automations",
+    "width": 1440,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/templates",
+    "width": 1440,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/signals",
+    "width": 1440,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/new",
+    "width": 1440,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/a1",
+    "width": 1440,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations",
+    "width": 390,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/templates",
+    "width": 390,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/signals",
+    "width": 390,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/new",
+    "width": 390,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations/a1",
+    "width": 390,
+    "theme": "light",
+    "findings": []
+  },
+  {
+    "path": "/automations",
+    "width": 1440,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/templates",
+    "width": 1440,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/signals",
+    "width": 1440,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/new",
+    "width": 1440,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/a1",
+    "width": 1440,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations",
+    "width": 390,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/templates",
+    "width": 390,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/signals",
+    "width": 390,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/new",
+    "width": 390,
+    "theme": "dark",
+    "findings": []
+  },
+  {
+    "path": "/automations/a1",
+    "width": 390,
+    "theme": "dark",
+    "findings": []
+  }
+]

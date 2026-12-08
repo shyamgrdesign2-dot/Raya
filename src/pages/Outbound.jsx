@@ -11,8 +11,6 @@ import { prospectDraft, tuningSummary } from '../jobs'
 import { companyOf, displayName, personById, placeOf, recipientOf } from '../model'
 import { LOADER_MS, LOADER_STEPS, outboundPlan, parseConstraint, planDiff } from '../outboundPlan'
 import { ToolRow } from '../components/OutboundRun'
-import '../styles/outbound-plan.css'
-import '../styles/prospect-search.css'
 
 /* Outbound prompt (screenshot): opens as a floating box over the jobs table. */
 export function OutboundPrompt({ onClose, inbound }) {

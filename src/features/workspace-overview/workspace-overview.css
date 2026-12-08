@@ -1,0 +1,469 @@
+[data-workspace-overview] {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  min-inline-size: 0;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--raya-font-sans);
+}
+[data-workspace-overview] > [data-page-frame="header"] {
+  padding: var(--space-page-top) var(--space-page-x) var(--space-stack-sm);
+}
+[data-workspace-overview="inbox"] > [data-workspace-tabs] { flex: none; }
+[data-overview-part="canvas"] {
+  flex: 1 0 auto;
+  min-inline-size: 0;
+  padding: var(--space-page-top) var(--space-page-x) var(--space-page-bottom);
+  background: var(--workspace-canvas, var(--background));
+}
+/* Home lives in home.css (8 Dec 2026 designer review). */
+[data-overview-part="tile"] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--info-soft);
+  color: var(--action-fg);
+}
+[data-overview-part="agent-avatar"] [data-slot="avatar-fallback"] {
+  --muted: var(--ai-bg-subtle);
+  --muted-foreground: var(--ai-fg);
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-overview-part="inbox-content"] {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-md);
+  /* Sixteenth review: section pages use the standard page padding edge to edge, never a centred or capped reading column. */
+  min-inline-size: 0;
+}
+[data-overview-part="inbox-content"] .approval-card { max-inline-size: none; }
+[data-overview-part="inbox-content"] .btn.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-overview-part="inbox-content"] .btn.primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+[data-overview-part="tab-count"] {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-mono);
+}
+[data-overview-part="scope"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-xs) var(--space-inline-md);
+  border: var(--stroke-hairline) solid var(--info-line);
+  border-radius: var(--raya-radius-lg);
+  background: var(--info-soft);
+  color: var(--action-fg);
+}
+[data-overview-part="scope"] h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+[data-overview-part="scope"] button { flex: none; }
+[data-workspace-overview="inbox"] :is(.review-head h2, .today-bars h2, .activity-log-day) {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+}
+[data-workspace-overview="inbox"] .today-bars {
+  gap: var(--space-stack-sm);
+  margin: 0;
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+/* Today strip: 1 line, no card. Lead (what waits), a thin bar (approved green, skipped amber, waiting tonal), the count. */
+[data-today-strip] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-small-size);
+}
+[data-today-lead] { flex: none; white-space: nowrap; }
+[data-today-lead] b { color: var(--heading); font-weight: 600; }
+[data-today-bar] { display: flex; flex: 1; min-inline-size: var(--space-section); max-inline-size: var(--today-bar-max); block-size: var(--block-meter-h); overflow: hidden; border-radius: var(--raya-radius-full); background: var(--tonal-bg); }
+[data-today-bar] > i { display: block; block-size: 100%; }
+[data-today-bar] > [data-part="approved"] { background: var(--success-solid); }
+[data-today-bar] > [data-part="skipped"] { background: var(--warning-solid); }
+[data-today-count] { flex: none; margin-inline-start: auto; font: var(--type-kbd-weight) var(--type-meta-size) / 1 var(--raya-font-mono); white-space: nowrap; }
+@media (max-width: 47.99rem) { [data-today-bar] { display: none; } }
+[data-workspace-overview="inbox"] :is(.today-bars-count, .notification-when, .activity-log-at) {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-mono);
+}
+[data-overview-part="batch"] {
+  min-inline-size: 0;
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+[data-overview-part="batch"] > h2 { margin: 0; }
+button[data-overview-part="batch-toggle"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  min-block-size: var(--button-lg);
+  block-size: auto;
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  color: var(--heading);
+  text-align: start;
+  white-space: normal;
+}
+[data-overview-part="batch-toggle"][aria-expanded="true"] > svg { transform: rotate(180deg); }
+[data-overview-part="batch-identity"] {
+  display: grid;
+  gap: var(--space-stack-xs);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+[data-overview-part="batch-identity"] strong {
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+}
+[data-overview-part="batch-identity"] > span,
+[data-overview-part="batch-count"] { color: var(--muted-foreground); font-size: var(--type-small-size); }
+[data-overview-part="batch-count"] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-overview-part="batch-content"][data-state="open"] {
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+}
+[data-overview-part="record-updates"] { display: grid; gap: var(--space-stack-md); }
+[data-overview-part="record-updates"] > .review-head { display: flex; align-items: center; min-block-size: var(--button-md); }
+[data-overview-part="record-group"] {
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+[data-overview-part="record-group-heading"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-inline-lg);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+[data-overview-part="record-group-heading"] h3 {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+[data-overview-part="record-group-heading"] button { text-align: start; text-decoration: none; }
+[data-overview-part="record-group-heading"] button:hover { color: var(--action-fg); text-decoration: underline; }
+/* The suggestion card (base for record changes): header line, evidence well, footer band. */
+[data-overview-part="record-group"] .suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+  margin: 0;
+  padding: var(--space-stack-md) var(--space-inline-lg) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+[data-overview-part="record-group"] .suggestion + .suggestion { border-block-start: var(--stroke-hairline) solid var(--border); }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-head { flex-wrap: wrap; gap: var(--space-inline-sm); margin: 0; }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+}
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-field { color: var(--heading); font-weight: 600; }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-field::after { content: ""; display: inline-block; inline-size: var(--stroke-1); block-size: var(--icon-sm); margin-inline-start: var(--space-inline-sm); vertical-align: middle; background: var(--border); }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-change { flex: 1; min-inline-size: 0; margin: 0; }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-head [data-block-tag] { margin-inline-start: auto; }
+[data-overview-part="record-group"] :is(.suggestion-conflict, .suggestion-foot) { grid-column: auto; }
+[data-workspace-overview="inbox"] :is(.notification-list, .activity-log-list, .activity-filter) {
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+[data-workspace-overview="inbox"] :is(.notification-row, .activity-log-row) {
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-md) var(--space-inline-lg);
+  border: 0;
+}
+[data-workspace-overview="inbox"] :is(.notification-row + .notification-row, .activity-log-row + .activity-log-row) {
+  border-block-start: var(--stroke-hairline) solid var(--border);
+}
+[data-workspace-overview="inbox"] .notification-row.unread { background: var(--card); }
+[data-workspace-overview="inbox"] .notification-row.unread::before { inset-inline-start: 3px; background: var(--action-fg); }
+[data-workspace-overview="inbox"] :is(.notification-icon, .activity-log-icon) {
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--info-soft);
+  color: var(--action-fg);
+}
+[data-workspace-overview="inbox"] .notification-icon.warn { background: var(--warning-soft); color: var(--warning-soft-foreground); }
+[data-workspace-overview="inbox"] .activity-log-icon.applied { background: var(--success-soft); color: var(--success-soft-foreground); }
+[data-workspace-overview="inbox"] .activity-log-icon.skipped { background: var(--muted); color: var(--muted-foreground); }
+[data-workspace-overview="inbox"] :is(.notification-what p, .activity-log-line, .activity-empty h3) {
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+[data-workspace-overview="inbox"] :is(.activity-log-vals, .activity-log-quote, .activity-empty, .approval-feed-who) { color: var(--muted-foreground); }
+[data-overview-part="decisions"] > .crm-bar { margin: 0 0 var(--space-stack-md); padding: 0; border: 0; background: transparent; }
+[data-overview-part="decisions"] .approval-feed-body {
+  display: grid;
+  gap: var(--space-stack-xl);
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+[data-overview-part="decisions"] .activity-log-day { margin-block-end: var(--space-stack-sm); }
+[data-overview-part="decisions"] .activity-filter button { min-inline-size: auto; color: var(--muted-foreground); }
+[data-overview-part="decisions"] .activity-filter button[aria-pressed="true"] { background: var(--info-soft); color: var(--action-fg); }
+
+@media (width < 650px) {
+  [data-workspace-overview="home"] .your-day-actions { flex-wrap: wrap; justify-content: end; }
+  [data-workspace-overview="home"] .list-card-line { flex-wrap: wrap; }
+  button[data-overview-part="batch-toggle"] { gap: var(--space-inline-sm); }
+  [data-overview-part="record-group"] .suggestion { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
+  [data-overview-part="record-group"] :is(.suggestion-head, .suggestion-change, .suggestion-quote) { grid-area: auto; }
+  [data-overview-part="record-group"] .suggestion-src { flex-basis: 100%; }
+  [data-workspace-overview="inbox"] .activity-log-row { flex-wrap: wrap; align-items: center; }
+  [data-workspace-overview="inbox"] .activity-log-row > .grow { flex: 1 1 calc(100% - var(--button-md) - var(--space-inline-md)); }
+}
+
+/* Dec 2026 review: Inbox cards follow Home's day cards. Header: a soft primary wash from the top, a tinted tile, a hairline whose
+   ends fade. Body: the evidence in a tonal well. Footer: actions under a faded hairline, Skip far left.
+   Field tiles carry 1 colour per field kind (fieldTone in Suggestion.jsx). */
+[data-overview-part="record-group"],
+[data-overview-part="batch"] { overflow: clip; box-shadow: var(--shadow-xs, none); }
+[data-overview-part="record-group-heading"],
+button[data-overview-part="batch-toggle"] { background: linear-gradient(to bottom, var(--card-head-wash), transparent); }
+[data-overview-part="record-group-heading"] {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-inline-md);
+  padding-block: var(--space-inline-md);
+  border-image: var(--masthead-rule-fade) 1;
+}
+[data-overview-part="record-group-heading"] h3 { flex: 1; min-inline-size: 0; }
+[data-overview-part="record-group-tile"],
+[data-overview-part="batch-toggle"] [data-overview-part="tile"] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-md);
+  color: var(--day-head-ink);
+  background: var(--day-head-tile);
+}
+/* Body: the evidence well. The quote first, its source under it with the source kind icon. */
+.suggestion-evidence {
+  display: grid;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+  padding: var(--space-inline-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--card-foot-bg);
+}
+.suggestion-evidence .suggestion-quote { padding: 0; border: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.suggestion-evidence .suggestion-src { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: 0; color: var(--muted-foreground); }
+/* Footer: a band under a faded hairline. Skip far left, Edit and Approve at the right. */
+[data-overview-part="record-group"] .suggestion-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  margin: 0 calc(var(--space-inline-lg) * -1);
+  padding: var(--space-inline-sm) var(--space-inline-lg);
+  border-block-start: var(--stroke-hairline) solid transparent;
+  border-image: var(--masthead-rule-fade) 1;
+}
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-icon[data-tone="info"] { color: var(--info-soft-foreground); background: var(--tonal-info-bg); }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-icon[data-tone="success"] { color: var(--success-soft-foreground); background: var(--tonal-success-bg); }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-icon[data-tone="warning"] { color: var(--warning-soft-foreground); background: var(--tonal-warning-bg); }
+:is([data-overview-part="record-group"], [data-card-body]) .suggestion-icon[data-tone="teal"] { color: var(--tile-teal-fg); background: var(--tonal-teal-bg); }
+/* Inbox clusters: a dotted divider names each group; its cards sit close together; groups keep clear air between them. */
+[data-inbox-cluster] { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
+[data-inbox-cluster] + [data-inbox-cluster] { margin-block-start: var(--space-stack-md); }
+[data-inbox-cluster-list] { display: grid; gap: var(--space-stack-sm); min-inline-size: 0; }
+[data-inbox-cluster-list] > [data-overview-part="record-updates"] { gap: var(--space-stack-sm); }
+/* Batch header: the toggle fills the row; the link out (Open job, Open the run) sits at the right end. */
+[data-overview-part="batch"] > h2[data-batch-head] { display: flex; align-items: center; gap: var(--space-inline-sm); padding-inline-end: var(--space-inline-lg); background: linear-gradient(to bottom, var(--card-head-wash), transparent); }
+[data-batch-head] > button[data-overview-part="batch-toggle"] { flex: 1; min-inline-size: 0; background: none; }
+[data-batch-head] > [data-batch-open] { flex: none; }
+[data-batch-progress] { margin: 0; }
+/* Dec 2026 review: batch header is title + count tag, meta under it, chevron alone at the right end. Links live inside. */
+[data-overview-part="batch"] > h2[data-batch-head] { padding-inline-end: 0; }
+button[data-overview-part="batch-toggle"] { grid-template-columns: auto minmax(0, 1fr) auto; }
+[data-batch-titleline] { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+[data-batch-titleline] [data-overview-part="batch-count"] {
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: 500;
+  line-height: var(--type-meta-line);
+}
+[data-batch-tools] { display: flex; align-items: center; gap: var(--space-inline-sm); margin-block-end: var(--space-stack-sm); }
+/* Record card header: Raya's face in an AI tile says who suggested it; the count sits beside the title; the record kind at right. */
+[data-overview-part="record-group-heading"] h3 { display: inline-flex; flex: 1; align-items: center; gap: var(--space-inline-sm); }
+[data-overview-part="record-group-heading"] h3 [data-overview-part="tab-count"] { margin: 0; }
+[data-overview-part="record-group-tile"][data-ai-tile] { background: var(--tonal-ai-bg); box-shadow: var(--ai-tile-ring); }
+[data-record-kind] { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+/* More air: section tag to its cards, card to card, cluster to cluster. */
+[data-inbox-cluster] { gap: var(--space-stack-md); }
+[data-inbox-cluster] + [data-inbox-cluster] { margin-block-start: var(--space-stack-lg); }
+[data-inbox-cluster-list],
+[data-inbox-cluster-list] > [data-overview-part="record-updates"] { gap: var(--space-stack-md); }
+/* Dec 2026 review: Inbox cards are built like Home's Your day cards. Smooth squircle corners, the glass surface, edge and shadow,
+   a hairline sheen on the top edge, and a neutral grey wash leaking from the header (no green). */
+[data-workspace-overview="inbox"] :is([data-overview-part="record-group"], [data-overview-part="batch"], .approval-card) {
+  position: relative;
+  overflow: clip;
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  background: var(--glass-surface) padding-box;
+  box-shadow: var(--glass-shadow);
+  /* No backdrop blur here: these cards sit on a flat canvas, and nested blurs (an email card inside a batch) left black, unpainted
+     tiles while scrolling fast. */
+}
+[data-workspace-overview="inbox"] :is([data-overview-part="record-group"], [data-overview-part="batch"], .approval-card)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 12%;
+  z-index: var(--z-raised);
+  block-size: var(--stroke-1);
+  background: var(--glass-sheen);
+  pointer-events: none;
+}
+[data-workspace-overview="inbox"] .approval-card { max-inline-size: none; background: linear-gradient(to bottom, var(--card-head-wash), transparent 64px), var(--glass-surface) padding-box; }
+
+/* Every Inbox tab keeps the same air under its pinned toolbar (Needs you set the bar; Decided and Updates now match). */
+[data-overview-part="updates"],
+[data-overview-part="decisions"] > [data-raya-activity] { display: grid; align-content: start; gap: var(--space-stack-lg); }
+
+/* Updates (inbox-updates.jsx): day sections like Needs you; each update is 1 glass card row. */
+[data-update-list] { display: grid; gap: var(--space-stack-sm); margin: 0; padding: 0; list-style: none; }
+[data-update-card] {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-md) var(--space-card);
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-soft);
+  corner-shape: squircle;
+  background: var(--glass-surface) padding-box;
+  box-shadow: var(--glass-shadow);
+}
+[data-update-card][data-unread]::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-stack-md);
+  inset-inline-start: 0;
+  inline-size: calc(var(--stroke-1) * 2);
+  border-radius: var(--raya-radius-full);
+  background: var(--action-fg);
+}
+[data-update-tile] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+}
+[data-update-tile] .icon-glyph { inline-size: var(--icon-md, 1.125rem); block-size: var(--icon-md, 1.125rem); }
+[data-update-tile][data-tone="warning"] { background: var(--tonal-warning-bg); color: var(--warning-soft-foreground); }
+[data-update-tile][data-tone="success"] { background: var(--tonal-success-bg); color: var(--success-soft-foreground); }
+[data-update-tile][data-tone="info"] { background: var(--tonal-info-bg); color: var(--action-fg); }
+[data-update-tile][data-tone="ai"] { background: var(--tonal-ai-bg); color: var(--ai-fg); box-shadow: var(--ai-tile-ring); }
+[data-update-what] { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
+[data-update-what] > p { margin: 0; color: var(--card-foreground); font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans); }
+[data-update-card][data-unread] [data-update-what] > p { color: var(--heading); font-weight: 500; }
+[data-update-meta] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-update-meta] > [data-update-kind] { padding-inline-end: var(--space-inline-sm); border-inline-end: var(--stroke-hairline) solid var(--border); }
+[data-update-when] {
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  font: var(--type-kbd-weight) var(--type-kbd-size)/var(--type-kbd-line) var(--raya-font-mono);
+}
+[data-update-skeleton] { list-style: none; }
+.raya-sheet[data-update-sheet][data-side="right"] { inline-size: min(100%, var(--sheet-sm)); }
+.raya-sheet[data-update-sheet][data-wide][data-side="right"] { inline-size: min(100%, var(--sheet-md)); }
+[data-update-detail] { display: grid; justify-items: start; gap: var(--space-stack-md); }
+[data-update-detail] > p { margin: 0; color: var(--heading); font: var(--type-body-weight, 400) var(--type-body-size, 1rem)/var(--type-body-line, 1.5) var(--raya-font-sans); }
+[data-update-detail] > time { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+
+/* CRM update cards (Outputs.jsx UpdateCard): record in the header, the field change as the body row. */
+[data-card-body] { display: flex; align-items: center; min-inline-size: 0; }
+[data-card-body] .suggestion-head { display: flex; flex: 1; align-items: center; min-inline-size: 0; }
+[data-card-body] .suggestion-change { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+[data-card-body] .suggestion-from { color: var(--muted-foreground); text-decoration: line-through; }
+[data-card-body] .suggestion-to { color: var(--heading); font-weight: 600; }
+[data-card-body] .suggestion-arrow { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--muted-foreground); }
+
+/* Dec 2026 review: decision card headers match the record-group header. A full-bleed hairline whose ends fade separates the
+   header from the change, and the record link in the title reads as the title (heading ink, no underline); it takes the action
+   colour and an underline only on hover or keyboard focus, so it works in both themes. */
+[data-workspace-overview="inbox"] .approval-card:not(.decided) > .approval-card-heading {
+  margin-inline: calc(var(--s-4) * -1);
+  padding-inline: var(--s-4);
+  padding-block-end: var(--s-3);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  border-image: var(--masthead-rule-fade) 1;
+}
+[data-workspace-overview="inbox"] .approval-card-title .link-button {
+  color: var(--heading);
+  font: inherit;
+  text-decoration: none;
+}
+[data-workspace-overview="inbox"] .approval-card-title .link-button:is(:hover, :focus-visible) {
+  color: var(--action-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Inline edit of a suggested value (8 Dec 2026 drawer audit): the field takes the row's width, so the whole value is visible while
+   editing instead of a narrow box scrolled to its end. */
+[data-overview-part="record-group"] .suggestion-change .crm-field-input { flex: 1 1 auto; max-inline-size: none; min-inline-size: 0; }
+[data-suggestion-edit-hint] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+[data-suggestion-edit-hint] kbd {
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  font: 600 var(--type-kbd-size)/var(--type-meta-line) var(--raya-font-mono);
+}

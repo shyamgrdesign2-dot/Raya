@@ -1,6 +1,7 @@
 import Icon from '../icons'
 import { Choices, Menu, Meter, Rich } from '../components/ui'
 import ApprovalCard from '../components/ApprovalCard'
+import { AgentCard, AgentReply } from '../features/agent-blocks/agent-blocks'
 
 /* Generative UI, the declarative kind (11 Nov 2026, Mothi: "use this for more generative agentic ui to show interactive experience
    instead of plain text", pointing at CopilotKit/generative-ui and its A2UI page).
@@ -20,6 +21,10 @@ const Change = ({ c, send }) => c.options
   : <button className="link-button" aria-label={c.label} onClick={() => send(c.action)}>Change</button>
 
 const CATALOG = {
+  /* Agent blocks (Dec 2026): a Card is the 1 reply card (header, typed blocks, footer actions); Blocks is a run of plain blocks.
+     Their own actions come back through the same send, so an agent writes {name, context} once for any control. */
+  Card: ({ c, send }) => <AgentCard card={c} onAction={(name, context) => send({ name, context })} />,
+  Blocks: ({ c, send }) => <AgentReply items={c.items} onAction={(name, context) => send({ name, context })} />,
   Column: ({ c, draw }) => <div className="stack16">{(c.children || []).map(draw)}</div>,
   Text: ({ c }) => c.tone === 'muted' ? <div className="muted"><Rich text={c.text} /></div> : <Rich text={c.text} />,
   // The agent's own plan: steps that are done, the 1 it is on, and the ones ahead. live: it is working now.

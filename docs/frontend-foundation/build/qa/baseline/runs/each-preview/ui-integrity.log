@@ -1,0 +1,23 @@
+FAIL no inline CSS other than --variables (108 routes x 3 widths)    div.react-flow.light "TriggerWhen a meeting ends wit" width,height,overflow-x,overflow-y,position,z-index  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__renderer "TriggerWhen a meeting ends wit" position,width,height,top,left  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__pane.draggable "TriggerWhen a meeting ends wit" position,width,height,top,left  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__viewport.xyflow__viewport.react-flow__container "TriggerWhen a meeting ends wit" transform  (2x, e.tone-good. 768 /automations/a1)
+  polyline "" stroke-width,stroke,fill  (2x, e.tone-good. 768 /automations/a1)
+  svg "" z-index  (16x, e.tone-good. 768 /automations/a1)
+  div.react-flow__nodes "TriggerWhen a meeting ends wit" position,width,height,top,left  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "TriggerWhen a meeting ends wit" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "1. AI stepRead the transcript." z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "2. Update recordSuggest the de" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "3. Draft emailDraft a short fo" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "4. Create taskAdd a task for e" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "5. WaitWait 3 days for a reply" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "6. If / elseContinue only if t" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "7. Draft emailDraft a gentle n" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  div.react-flow__node.react-flow__node-step.selectable "Add a goalOptional. Records st" z-index,transform,pointer-events,visibility  (2x, e.tone-good. 768 /automations/a1)
+  svg "" position,width,height,top,left  (2x, e.tone-good. 768 /automations/a1)
+  div "Press enter or space to select" display  (4x, e.tone-good. 768 /automations/a1)
+  div "" position,width,height,margin-top,margin-right,margin-bottom,margin-left,border-top-width,border-right-width,border-bottom-width,border-left-width,border-top-style,border-right-style,border-bottom-style,border-left-style,border-top-color,border-right-color,border-bottom-color,border-left-color,border-image-source,border-image-slice,border-image-width,border-image-outset,border-image-repeat,padding-top,padding-right,padding-bottom,padding-left,overflow-x,overflow-y,clip,clip-path  (2x, e.tone-good. 768 /automations/a1)
+PASS no dead buttons, links or clickable elements
+PASS nothing scrolls sideways or pokes past the screen edge
+ui-integrity: 2/3 passed, console errors 0

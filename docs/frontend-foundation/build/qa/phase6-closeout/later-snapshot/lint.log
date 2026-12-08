@@ -1,0 +1,103 @@
+
+> raya-app@1.0.0 lint
+> eslint "src/**/*.{ts,tsx}" && stylelint "src/{app,components,features,layouts}/**/*.css" --ignore-pattern "src/app/styles/{index,legacy,flow}.css"
+
+
+src/app/styles/composer.css
+   13:3    ✖  Expected variable, function or keyword for "var(--surface-edge)," of "box-shadow"  scale-unlimited/declaration-strict-value
+   14:3    ✖  Expected variable, function or keyword for "14px" of "padding"                     scale-unlimited/declaration-strict-value
+   17:48   ✖  Expected variable, function or keyword for "var(--surface-edge)," of "box-shadow"  scale-unlimited/declaration-strict-value
+   23:3    ✖  Expected variable, function or keyword for "1px" of "padding"                      scale-unlimited/declaration-strict-value
+   26:33   ✖  Disallowed hex color "#000"                                                        color-no-hex
+   26:72   ✖  Disallowed hex color "#000"                                                        color-no-hex
+   28:25   ✖  Disallowed hex color "#000"                                                        color-no-hex
+   28:72   ✖  Disallowed hex color "#000"                                                        color-no-hex
+   36:3    ✖  Expected variable, function or keyword for "var(--surface-edge)," of "box-shadow"  scale-unlimited/declaration-strict-value
+   36:111  ✖  Disallowed hex color "#7F3CBA"                                                     color-no-hex
+   42:3    ✖  Expected variable, function or keyword for "15px" of "font-size"                   scale-unlimited/declaration-strict-value
+   53:3    ✖  Expected variable, function or keyword for "4px" of "gap"                          scale-unlimited/declaration-strict-value
+   79:3    ✖  Expected variable, function or keyword for "6px" of "gap"                          scale-unlimited/declaration-strict-value
+   92:69   ✖  Expected variable, function or keyword for "6px" of "gap"                          scale-unlimited/declaration-strict-value
+  105:3    ✖  Expected variable, function or keyword for "6px" of "gap"                          scale-unlimited/declaration-strict-value
+  115:3    ✖  Expected variable, function or keyword for "inset" of "box-shadow"                 scale-unlimited/declaration-strict-value
+  133:34   ✖  Expected variable, function or keyword for "2px" of "gap"                          scale-unlimited/declaration-strict-value
+
+src/app/styles/topbar.css
+   16:24  ✖  Disallowed hex color "#FFFFFF"                                                      color-no-hex
+   73:3   ✖  Expected variable, function or keyword for "10px" of "gap"                          scale-unlimited/declaration-strict-value
+   83:3   ✖  Expected variable, function or keyword for "15px" of "font-size"                    scale-unlimited/declaration-strict-value
+  123:48  ✖  Disallowed hex color "#B9417F"                                                      color-no-hex
+  123:60  ✖  Disallowed hex color "#7F3CBA"                                                      color-no-hex
+  123:73  ✖  Disallowed hex color "#3567C9"                                                      color-no-hex
+  124:54  ✖  Disallowed hex color "#A8387A"                                                      color-no-hex
+  124:66  ✖  Disallowed hex color "#6E34B0"                                                      color-no-hex
+  124:79  ✖  Disallowed hex color "#2F5DBA"                                                      color-no-hex
+  125:56  ✖  Disallowed hex color "#952F74"                                                      color-no-hex
+  125:68  ✖  Disallowed hex color "#652D91"                                                      color-no-hex
+  125:81  ✖  Disallowed hex color "#5A33A3"                                                      color-no-hex
+  133:3   ✖  Expected variable, function or keyword for "#FFFFFF" of "color"                     scale-unlimited/declaration-strict-value
+  133:10  ✖  Disallowed hex color "#FFFFFF"                                                      color-no-hex
+  134:3   ✖  Expected variable, function or keyword for "var(--ask-highlight)," of "box-shadow"  scale-unlimited/declaration-strict-value
+  141:3   ✖  Expected variable, function or keyword for "999px" of "border-radius"               scale-unlimited/declaration-strict-value
+  143:3   ✖  Expected variable, function or keyword for "1px" of "box-shadow"                    scale-unlimited/declaration-strict-value
+  148:5   ✖  Expected variable, function or keyword for "#FFFFFF" of "color"                     scale-unlimited/declaration-strict-value
+  148:12  ✖  Disallowed hex color "#FFFFFF"                                                      color-no-hex
+  149:5   ✖  Expected variable, function or keyword for "var(--ask-highlight)," of "box-shadow"  scale-unlimited/declaration-strict-value
+  154:3   ✖  Expected variable, function or keyword for "#FFFFFF" of "color"                     scale-unlimited/declaration-strict-value
+  154:10  ✖  Disallowed hex color "#FFFFFF"                                                      color-no-hex
+  155:3   ✖  Expected variable, function or keyword for "inset" of "box-shadow"                  scale-unlimited/declaration-strict-value
+  173:5   ✖  Expected variable, function or keyword for "6px" of "box-shadow"                    scale-unlimited/declaration-strict-value
+  178:3   ✖  Expected variable, function or keyword for "inset" of "box-shadow"                  scale-unlimited/declaration-strict-value
+  215:3   ✖  Expected variable, function or keyword for "inset" of "box-shadow"                  scale-unlimited/declaration-strict-value
+  240:42  ✖  Disallowed hex color "#FFFFFF"                                                      color-no-hex
+  240:51  ✖  Disallowed hex color "#F1F5F9"                                                      color-no-hex
+  241:3   ✖  Expected variable, function or keyword for "inset" of "box-shadow"                  scale-unlimited/declaration-strict-value
+  245:3   ✖  Expected variable, function or keyword for "inset" of "box-shadow"                  scale-unlimited/declaration-strict-value
+
+src/features/workspace-overview/home.css
+   17:3   ✖  Expected variable, function or keyword for "-1" of "z-index"                       scale-unlimited/declaration-strict-value
+   21:47  ✖  Disallowed hex color "#000"                                                        color-no-hex
+   22:39  ✖  Disallowed hex color "#000"                                                        color-no-hex
+   35:3   ✖  Expected variable, function or keyword for "20px" of "gap"                         scale-unlimited/declaration-strict-value
+   45:3   ✖  Expected variable, function or keyword for "30px" of "font-size"                   scale-unlimited/declaration-strict-value
+   56:3   ✖  Expected variable, function or keyword for "14px" of "gap"                         scale-unlimited/declaration-strict-value
+   64:65  ✖  Expected variable, function or keyword for "6px" of "gap"                          scale-unlimited/declaration-strict-value
+   72:3   ✖  Expected variable, function or keyword for "8px" of "gap"                          scale-unlimited/declaration-strict-value
+   78:3   ✖  Expected variable, function or keyword for "8px" of "gap"                          scale-unlimited/declaration-strict-value
+   85:3   ✖  Expected variable, function or keyword for "13px" of "font-size"                   scale-unlimited/declaration-strict-value
+   90:3   ✖  Expected variable, function or keyword for "6px" of "box-shadow"                   scale-unlimited/declaration-strict-value
+   90:68  ✖  Disallowed hex color "#7F3CBA"                                                     color-no-hex
+  100:3   ✖  Expected variable, function or keyword for "10px" of "box-shadow"                  scale-unlimited/declaration-strict-value
+  100:69  ✖  Disallowed hex color "#7F3CBA"                                                     color-no-hex
+  106:48  ✖  Expected variable, function or keyword for "24px" of "gap"                         scale-unlimited/declaration-strict-value
+  112:3   ✖  Expected variable, function or keyword for "16px" of "gap"                         scale-unlimited/declaration-strict-value
+  120:5   ✖  Expected variable, function or keyword for "16px" of "gap"                         scale-unlimited/declaration-strict-value
+  131:3   ✖  Expected variable, function or keyword for "18px" of "border-radius"               scale-unlimited/declaration-strict-value
+  135:3   ✖  Expected variable, function or keyword for "var(--surface-edge)," of "box-shadow"  scale-unlimited/declaration-strict-value
+  140:3   ✖  Expected variable, function or keyword for "10px" of "gap"                         scale-unlimited/declaration-strict-value
+  142:3   ✖  Expected variable, function or keyword for "12px" of "padding"                     scale-unlimited/declaration-strict-value
+  150:3   ✖  Expected variable, function or keyword for "9px" of "border-radius"                scale-unlimited/declaration-strict-value
+  159:3   ✖  Expected variable, function or keyword for "15px" of "font-size"                   scale-unlimited/declaration-strict-value
+  166:3   ✖  Expected variable, function or keyword for "1px" of "padding"                      scale-unlimited/declaration-strict-value
+  179:3   ✖  Expected variable, function or keyword for "2px" of "gap"                          scale-unlimited/declaration-strict-value
+  181:3   ✖  Expected variable, function or keyword for "6px" of "padding"                      scale-unlimited/declaration-strict-value
+  188:3   ✖  Expected variable, function or keyword for "12px" of "gap"                         scale-unlimited/declaration-strict-value
+  190:3   ✖  Expected variable, function or keyword for "10px" of "padding"                     scale-unlimited/declaration-strict-value
+  191:3   ✖  Expected variable, function or keyword for "12px" of "border-radius"               scale-unlimited/declaration-strict-value
+  211:3   ✖  Expected variable, function or keyword for "10px" of "border-radius"               scale-unlimited/declaration-strict-value
+  218:3   ✖  Expected variable, function or keyword for "2px" of "gap"                          scale-unlimited/declaration-strict-value
+  234:3   ✖  Expected variable, function or keyword for "14px" of "font-size"                   scale-unlimited/declaration-strict-value
+  243:3   ✖  Expected variable, function or keyword for "12.5px" of "font-size"                 scale-unlimited/declaration-strict-value
+  250:37  ✖  Expected variable, function or keyword for "1" of "z-index"                        scale-unlimited/declaration-strict-value
+  253:3   ✖  Expected variable, function or keyword for "1" of "z-index"                        scale-unlimited/declaration-strict-value
+  257:3   ✖  Expected variable, function or keyword for "2px" of "margin"                       scale-unlimited/declaration-strict-value
+  260:34  ✖  Expected variable, function or keyword for "8px" of "gap"                          scale-unlimited/declaration-strict-value
+  264:57  ✖  Expected variable, function or keyword for "13px" of "font-size"                   scale-unlimited/declaration-strict-value
+  269:3   ✖  Expected variable, function or keyword for "4px" of "gap"                          scale-unlimited/declaration-strict-value
+  270:3   ✖  Expected variable, function or keyword for "8px" of "padding"                      scale-unlimited/declaration-strict-value
+  272:3   ✖  Expected variable, function or keyword for "13px" of "font-size"                   scale-unlimited/declaration-strict-value
+  278:65  ✖  Expected variable, function or keyword for "24px" of "font-size"                   scale-unlimited/declaration-strict-value
+
+✖ 89 problems (89 errors, 0 warnings)
+  65 errors potentially fixable with the "--fix" option.
+

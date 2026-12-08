@@ -1,5 +1,6 @@
 import Icon from '../icons'
 import { useStore } from '../store'
+import { isTrashed } from '@/crm'
 import { personInsight } from '../reason'
 import { displayName } from '../model'
 import { rel } from '../time'
@@ -13,9 +14,12 @@ import { Reasoning } from './Reasoning'
      Raya recommends  the read, the points an email should cover, and 1 action. The reasoning opens under it.
    No score and no percent: fit is a word with its reason. A fact Raya does not hold is not shown, so a thin record reads thin. */
 const ICON = { fit: 'verified', role: 'user', co: 'accounts', cro: 'people', touch: 'mail', said: 'mail', reach: 'send', deal: 'record', route: 'flow' }
-export function PersonRead({ p }) {
+export function PersonRead({ p, object, modern, readOnly }) {
   const { state, go, send } = useStore()
-  const r = personInsight(state, p), name = displayName(p), co = r.company?.Name || p.Company || ''
+  const current = modern ? { ...state, opps: (state.opps || []).filter(deal => !isTrashed(deal.Id)) } : state
+  const insight = personInsight(current, p)
+  const r = object === 'lead' ? { ...insight, facts: insight.facts.map(fact => fact.src === 'Person record' ? { ...fact, src: 'Lead record' } : fact) } : insight
+  const name = displayName(p), co = r.company?.Name || p.Company || ''
   const compose = () => go('/chat/' + send(`Draft an email to ${name}${co ? ` at ${co}` : ''}`))
   return <>
     <section className="record-page-sec" aria-labelledby="rp-sum">
@@ -24,9 +28,9 @@ export function PersonRead({ p }) {
         {r.facts.map(f => <ListRow key={f.id} lead={<Icon name={ICON[f.id] || 'signal'} className="muted" />} title={<span className="list-card-title text">{f.text}</span>} sub={<>{f.src}{f.at ? ` · ${rel(f.at)}` : ''}</>} />)}
       </ListCard>
     </section>
-    <section className="record-page-sec" aria-label="Raya recommends">
+    <section className="record-page-sec" aria-label="Raya recommends" data-detail-recommendation={modern ? '' : undefined}>
       <Reasoning bare r={r} title="Raya recommends" pointsLabel="Points to address"
-        action={r.next.kind === 'email' && <button className="btn sm" onClick={compose}><Icon name="mail" />Compose email</button>} />
+        action={!readOnly && r.next.kind === 'email' && <button className="btn sm" onClick={compose}><Icon name="mail" />Compose email</button>} />
     </section>
   </>
 }

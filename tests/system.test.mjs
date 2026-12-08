@@ -1,7 +1,7 @@
 // Design system checks (22 Oct 2026, styles/system.css). For every route at 1440: text contrast on controls >= 3:1, every control >= 32px
 // tall (inline text links and checkboxes aside), every input shows the focus ring when clicked, Tab shows a visible ring on every stop,
 // type sits on the scale (12/16, 14/20, 16/24, 20/28), and list tables run edge to edge with a 16px inset; pages keep a 40px margin.
-import { launch, page, go, wt, suite, ROUTES } from './lib.mjs'
+import { launch, page, go, wt, suite, ROUTES, ART } from './lib.mjs'
 const { ok, done } = suite('system')
 const b = await launch(), p = await page(b, 1440)
 const routes = ROUTES.filter(r => !/^\/(signin|invite)/.test(r))
@@ -121,16 +121,54 @@ for (const r of routes) {
     if (f !== true) bad.tab.push(r + ' ' + f)
   }
 }
-// Collapsed sidebar: icons only, no label text and nothing spilling past its edge (bug fixed 22 Oct 2026). Count badges are numbers, not labels, so they may show.
-await p.evaluate(() => localStorage.setItem('raya_side_mini', '1')); await go(p, '/get-started', 700)
-const mini = await p.evaluate(() => { const side = document.querySelector('.side'), R = side.getBoundingClientRect().right
-  const text = [...side.querySelectorAll('*')].filter(e => e.checkVisibility() && !/avatar|approvals-drawer-badge|nav-count/.test(e.className) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) > 0).map(e => e.textContent.trim().slice(0, 12))
-  const over = [...side.querySelectorAll('*')].filter(e => e.checkVisibility() && e.getBoundingClientRect().right > R + 1).length
-  return { text, over } })
-await p.evaluate(() => localStorage.setItem('raya_side_mini', '0'))
-ok('collapsed sidebar shows icons only, nothing spills out', !mini.text.length && !mini.over, JSON.stringify(mini))
+// Both sidebar recipes must keep their contents within the collapsed rail.
+await go(p, '/get-started', 700)
+const toggle = await p.$('[data-sidebar-toggle]')
+if (toggle) {
+  const expanded = await toggle.evaluate(button => button.getAttribute('aria-expanded') === 'true')
+  if (expanded) await toggle.click()
+  try {
+    await p.waitForSelector('[data-collapsible="icon"] [data-slot="sidebar-container"]', { timeout: 3000 })
+    await p.evaluate(async () => {
+      const rail = document.querySelector('[data-collapsible="icon"] [data-slot="sidebar-container"]')
+      await Promise.all(rail.getAnimations().map(animation => animation.finished.catch(() => {})))
+    })
+    const mini = await p.evaluate(() => {
+      const rail = document.querySelector('[data-collapsible="icon"] [data-slot="sidebar-container"]')
+      if (!rail) return null
+      const edge = rail.getBoundingClientRect()
+      const rows = [...rail.querySelectorAll('[data-sidebar="menu-button"]:has([data-nav-icon])')].filter(row => row.checkVisibility())
+      const centre = element => { const box = element.getBoundingClientRect(); return (box.left + box.right) / 2 }
+      const offRail = rows.filter(row => {
+        const box = row.getBoundingClientRect()
+        const icon = row.querySelector('[data-nav-icon]')
+        const label = row.querySelector('[data-rail-label]')
+        return box.left < edge.left - 1 || box.right > edge.right + 1 || !label?.checkVisibility()
+          || Math.abs(centre(row) - centre(icon)) > 1 || Math.abs(centre(icon) - centre(label)) > 1
+      }).map(row => row.textContent.trim())
+      return { rows: rows.length, offRail }
+    })
+    ok('collapsed sidebar centers its icons and labels inside the rail', mini?.rows > 0 && !mini.offRail.length, JSON.stringify(mini))
+  } finally {
+    if (expanded) await toggle.click()
+  }
+} else {
+  await p.evaluate(() => localStorage.setItem('raya_side_mini', '1'))
+  await go(p, '/get-started', 700)
+  const mini = await p.evaluate(() => {
+    const side = document.querySelector('.side')
+    if (!side) return null
+    const right = side.getBoundingClientRect().right
+    const nodes = [...side.querySelectorAll('*')].filter(e => e.checkVisibility())
+    const text = nodes.filter(e => !/avatar|approvals-drawer-badge|nav-count/.test(e.className) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) > 0).map(e => e.textContent.trim().slice(0, 12))
+    const over = nodes.filter(e => e.getBoundingClientRect().right > right + 1).length
+    return { text, over }
+  })
+  await p.evaluate(() => localStorage.setItem('raya_side_mini', '0'))
+  ok('collapsed sidebar shows icons only, nothing spills out', mini && !mini.text.length && !mini.over, JSON.stringify(mini))
+}
 const show = a => [...new Set(a)].slice(0, 12).join('\n')
-import('fs').then(fs => fs.writeFileSync(new URL('./.artifacts/system.json', import.meta.url), JSON.stringify(bad, null, 1)))
+import('fs').then(fs => fs.writeFileSync(ART + 'system.json', JSON.stringify(bad, null, 1)))
 ok(`contrast >= 3:1 on every control (${routes.length} routes)`, !bad.contrast.length, show(bad.contrast))
 ok('every control >= 32px tall, every button 12px radius', !bad.small.length, show(bad.small))
 ok('every input shows the focus ring when clicked', !bad.ring.length, show(bad.ring))

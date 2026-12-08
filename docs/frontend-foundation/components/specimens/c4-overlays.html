@@ -1,0 +1,1951 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-motion="full" data-spec="c4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlays and feedback</title>
+<style>
+/* ============================================================
+   1. Tokens. One block per mode. Values from color/PALETTE.md (Jamun).
+   ============================================================ */
+:root, html[data-theme="light"] {
+  color-scheme: light;
+  --background: #FFFFFF;
+  --canvas: #FAF4F1;
+  --foreground: #3B312C;
+  --muted-foreground: #685B54;
+  --foreground-subtle: #82746C;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #FAF4F1;
+  --muted: #FAF4F1;
+  --accent: #F2EBE6;
+  --accent-strong: #E9E0DA;
+  --secondary: #F2EBE6;
+  --secondary-foreground: #524640;
+  --border: #E3DAD5;
+  --border-strong: #D1C7C1;
+  --input: #D1C7C1;
+  --control-line: #82746C;
+  --overlay: rgb(40 32 27 / 0.40);
+  --primary: #097028;
+  --primary-hover: #075B22;
+  --primary-foreground: #FFFFFF;
+  --ring: #097028;
+  --brand: #04B049;
+  --brand-solid: #097028;
+  --brand-fg: #097028;
+  --brand-soft: #E7FCED;
+  --brand-soft-hover: #D3F7DC;
+  --brand-line: #A3F1B0;
+  --success-solid: #097028;
+  --success-soft: #E7FCED;
+  --success-soft-foreground: #097028;
+  --success-line: #A3F1B0;
+  --warning-solid: #BB732B;
+  --warning-soft: #FCF6E3;
+  --warning-soft-foreground: #8F5436;
+  --warning-line: #E3D99B;
+  --info-solid: #467AB6;
+  --info-soft: #EEF7FF;
+  --info-soft-foreground: #39628A;
+  --info-line: #BFE1FF;
+  --destructive: #A13439;
+  --destructive-hover: #723838;
+  --destructive-foreground: #FFFFFF;
+  --destructive-solid: #723838;
+  --destructive-soft: #FFF3EF;
+  --destructive-soft-foreground: #A13439;
+  --destructive-line: #ECCBB6;
+  --ai-fg: #903778;
+  --ai-solid: #903778;
+  --ai-bg-subtle: #FFF1F8;
+  --ai-bg-subtle-hover: #FFE4F1;
+  --ai-border: #E7CAD1;
+  --ai-ring: #903778;
+  --ai-gradient: linear-gradient(135deg, #903778 0%, #C55771 100%);
+  --ai-gradient: linear-gradient(135deg in oklch, #903778 0%, #C55771 100%);
+  /* Card shell (critic, after chat/v2/02 R1, R2): the AI stroke is the --ai-gradient hues, vertical,
+     strong at the header and footer edges, near-neutral along the sides; plus a header band. */
+  --card-stroke-ai: linear-gradient(180deg, #BB80A5 0%, #E7CAD1 22%, #E3DAD5 50%, #E7CAD1 78%, #D691A1 100%);
+  --card-band-ai: linear-gradient(180deg, #FFF1F8 0%, rgb(255 241 248 / 0) 100%);
+  --field-edge: #9A8C84;
+  /* Inverse surface: tooltips and toasts */
+  --inverse: #3B312C;
+  --inverse-foreground: #FAF4F1;
+  --inverse-muted: #C9BFB9;
+  --inverse-line: rgb(250 244 241 / 0.14);
+  --inverse-hover: rgb(250 244 241 / 0.10);
+  --inverse-press: rgb(250 244 241 / 0.16);
+  --inverse-success: #95E3A8;
+  --inverse-danger: #F0A88B;
+  --inverse-warning: #F1CB8D;
+  --inverse-ai: #F0A5DA;
+  --inverse-ring: #95E3A8;
+  --kbd-bg: #FFFFFF;
+  --kbd-line: #E3DAD5;
+  --kbd-edge: #D1C7C1;
+  --shadow-xs: 0 1px 2px 0 rgb(40 32 27 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(40 32 27 / 0.08), 0 1px 2px -1px rgb(40 32 27 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(40 32 27 / 0.09), 0 2px 4px -2px rgb(40 32 27 / 0.05);
+  --shadow-lg: 0 12px 32px -6px rgb(40 32 27 / 0.16), 0 4px 8px -4px rgb(40 32 27 / 0.06);
+  --shadow-xl: 0 24px 64px -12px rgb(40 32 27 / 0.24), 0 2px 6px -2px rgb(40 32 27 / 0.06);
+  --skeleton: #F2EBE6;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1B1410;
+  --canvas: #160F0B;
+  --foreground: #F0EAE6;
+  --muted-foreground: #C1B9B4;
+  --foreground-subtle: #A99D96;
+  --card: #211A16;
+  --popover: #27201C;
+  --surface-raised: #2E2722;
+  --surface-sunken: #160F0B;
+  --muted: #211A16;
+  --accent: #2E2722;
+  --accent-strong: #38302C;
+  --secondary: #27201C;
+  --secondary-foreground: #DBD4D0;
+  --border: #38302C;
+  --border-strong: #473F3A;
+  --input: #473F3A;
+  --control-line: #A99D96;
+  --overlay: rgb(22 15 11 / 0.64);
+  --primary: #0D762F;
+  --primary-hover: #17863B;
+  --primary-foreground: #F0EAE6;
+  --ring: #82D693;
+  --brand: #82D693;
+  --brand-solid: #82D693;
+  --brand-fg: #95E3A8;
+  --brand-soft: #142C1A;
+  --brand-soft-hover: #1B3923;
+  --brand-line: #2C4F31;
+  --success-solid: #82D693;
+  --success-soft: #142C1A;
+  --success-soft-foreground: #95E3A8;
+  --success-line: #2C4F31;
+  --warning-solid: #F1CB8D;
+  --warning-soft: #31230E;
+  --warning-soft-foreground: #F1CB8C;
+  --warning-line: #564A2B;
+  --info-solid: #8DBEDA;
+  --info-soft: #132839;
+  --info-soft-foreground: #A6CEE3;
+  --info-line: #2C4B65;
+  --destructive: #A33C3A;
+  --destructive-hover: #B44A45;
+  --destructive-foreground: #F0EAE6;
+  --destructive-solid: #DC8A62;
+  --destructive-soft: #3B1C15;
+  --destructive-soft-foreground: #E7B9B2;
+  --destructive-line: #673A35;
+  --ai-fg: #D7B6C9;
+  --ai-solid: #EC8AD2;
+  --ai-bg-subtle: #341D2B;
+  --ai-bg-subtle-hover: #402435;
+  --ai-border: #633653;
+  --ai-ring: #EC8AD2;
+  --ai-gradient: linear-gradient(135deg, #EC8AD2 0%, #E5819C 100%);
+  --ai-gradient: linear-gradient(135deg in oklch, #EC8AD2 0%, #E5819C 100%);
+  --card-stroke-ai: linear-gradient(180deg, #A86093 0%, #633653 22%, #38302C 50%, #633653 78%, #A45C78 100%);
+  --card-band-ai: linear-gradient(180deg, #341D2B 0%, rgb(52 29 43 / 0) 100%);
+  --field-edge: #6E645E;
+  --inverse: #3A312C;
+  --inverse-foreground: #F0EAE6;
+  --inverse-muted: #C1B9B4;
+  --inverse-line: rgb(240 234 230 / 0.12);
+  --inverse-hover: rgb(240 234 230 / 0.08);
+  --inverse-press: rgb(240 234 230 / 0.14);
+  --inverse-success: #95E3A8;
+  --inverse-danger: #E9A487;
+  --inverse-warning: #F1CB8D;
+  --inverse-ai: #EC8AD2;
+  --inverse-ring: #95E3A8;
+  --kbd-bg: #2E2722;
+  --kbd-line: #473F3A;
+  --kbd-edge: #554B45;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.30);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.40);
+  --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-xl: 0 24px 64px -12px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --skeleton: #2E2722;
+}
+
+/* Motion tokens (PLAN 4.6). Reduced motion zeroes travel and scale, keeps short fades. */
+:root {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --d-fast: 100ms; --d-base: 150ms; --d-mod: 200ms; --d-slow: 300ms;
+  --dx-base: 100ms; --dx-mod: 150ms; --dx-slow: 200ms;
+  --e-std: cubic-bezier(0.2, 0, 0, 1);
+  --e-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-exit: cubic-bezier(0.4, 0, 1, 1);
+  --e-spring: linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --shift: 4px; --scale-in: 0.97; --scale-out: 0.98; --press: 0.98; --press-icon: 0.94;
+  --sheet-x: 100%; --sheet-o: 1; --nav-y: 8px; --morph-scale: 0.6; --toast-y: 100%;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px;
+}
+html[data-motion="reduce"] {
+  --shift: 0px; --scale-in: 1; --scale-out: 1; --press: 1; --press-icon: 1;
+  --sheet-x: 0%; --sheet-o: 0; --nav-y: 0px; --morph-scale: 1; --toast-y: 0%;
+}
+
+/* ============================================================
+   2. Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box }
+html { background: var(--canvas) }
+body { margin: 0; background: var(--canvas); color: var(--foreground); font: 400 14px/20px var(--font-sans); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit }
+button { cursor: pointer; background: none; border: 0; padding: 0 }
+h1, h2, h3, h4, p { margin: 0 }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.is-focus { outline: 2px solid var(--ring); outline-offset: 2px }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: -0.01em; font-weight: 500 }
+.muted { color: var(--muted-foreground) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; display: block }
+.ic.s12 { width: 12px; height: 12px } .ic.s14 { width: 14px; height: 14px } .ic.s18 { width: 18px; height: 18px } .ic.s20 { width: 20px; height: 20px }
+symbol .bulk { fill: currentColor; stroke: none; opacity: 0.4 }
+symbol .fill { fill: currentColor; stroke: none }
+
+/* ============================================================
+   3. Shared primitives used by this cluster: button, kbd, chip, spinner
+   ============================================================ */
+.btn { --h: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 12px; border-radius: var(--r-lg); font: 500 13px/20px var(--font-sans); letter-spacing: -0.003em; white-space: nowrap; position: relative; transition: background-color var(--d-fast) var(--e-std), border-color var(--d-fast) var(--e-std), color var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std), box-shadow var(--d-fast) var(--e-std); user-select: none }
+.btn.sm { --h: 28px; padding: 0 10px; gap: 6px; border-radius: var(--r-md) }
+.btn:active:not(:disabled), .btn.is-press { transform: scale(var(--press)) }
+.btn .ic { margin-inline: -2px }
+.btn.primary { background: var(--primary); color: var(--primary-foreground) }
+.btn.secondary { background: var(--secondary); color: var(--secondary-foreground) }
+.btn.outline { background: var(--card); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--input), var(--shadow-xs) }
+.btn.ghost { color: var(--muted-foreground) }
+.btn.tonal { background: var(--brand-soft); color: var(--brand-fg) }
+.btn.danger { background: var(--destructive); color: var(--destructive-foreground) }
+.btn.danger-outline { background: var(--card); color: var(--destructive-soft-foreground); box-shadow: inset 0 0 0 1px var(--destructive-line) }
+.btn.link { height: auto; padding: 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent) }
+@media (hover: hover) {
+  .btn.primary:hover { background: var(--primary-hover) }
+  .btn.secondary:hover { background: var(--accent-strong) }
+  .btn.outline:hover { background: var(--accent); box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-xs) }
+  .btn.ghost:hover { background: var(--accent); color: var(--foreground) }
+  .btn.tonal:hover { background: var(--brand-soft-hover) }
+  .btn.danger:hover { background: var(--destructive-hover) }
+  .btn.danger-outline:hover { background: var(--destructive-soft) }
+  .btn.link:hover { text-decoration-color: currentColor }
+}
+.btn.primary.is-hover { background: var(--primary-hover) } .btn.outline.is-hover { background: var(--accent) } .btn.ghost.is-hover { background: var(--accent); color: var(--foreground) } .btn.tonal.is-hover { background: var(--brand-soft-hover) } .btn.danger-outline.is-hover { background: var(--destructive-soft) }
+.btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 1; background: var(--muted); color: var(--foreground-subtle); box-shadow: inset 0 0 0 1px var(--border) }
+.btn.ghost:disabled { background: none; box-shadow: none }
+.btn[data-loading] { cursor: progress }
+.btn[data-loading] .btn-label { opacity: 0.88 }
+.ibtn { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--r-md); color: var(--muted-foreground); transition: background-color var(--d-fast) var(--e-std), color var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std), opacity var(--d-fast) var(--e-std); flex: none }
+.ibtn.s24 { width: 24px; height: 24px }
+@media (hover: hover) { .ibtn:hover { background: var(--accent); color: var(--foreground) } }
+.ibtn.is-hover { background: var(--accent); color: var(--foreground) }
+.ibtn:active:not(:disabled), .ibtn.is-press { transform: scale(var(--press-icon)) }
+.ibtn:disabled { color: var(--foreground-subtle); opacity: 0.55; cursor: not-allowed; background: none }
+
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-sm); background: var(--kbd-bg); border: 1px solid var(--kbd-line); box-shadow: inset 0 -1px 0 var(--kbd-edge); font: 500 11px/16px var(--font-mono); color: var(--muted-foreground); letter-spacing: 0; transition: background-color var(--d-fast) var(--e-std), color var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std), box-shadow var(--d-fast) var(--e-std) }
+.kbd[data-held], html[data-held~="meta"] .kbd[data-k="meta"], html[data-held~="shift"] .kbd[data-k="shift"], html[data-held~="alt"] .kbd[data-k="alt"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); box-shadow: none; transform: translateY(1px) }
+.kseq { display: inline-flex; align-items: center; gap: 4px }
+.kseq .then { font: 500 11px/16px var(--font-sans); color: inherit; opacity: 0.72 }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font: 500 12px/16px var(--font-sans); letter-spacing: 0.005em; white-space: nowrap; background: var(--secondary); color: var(--secondary-foreground) }
+.chip .dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor }
+.chip.warn { background: var(--warning-soft); color: var(--warning-soft-foreground) } .chip.warn .dot { background: var(--warning-solid) }
+.chip.ok { background: var(--success-soft); color: var(--success-soft-foreground) } .chip.ok .dot { background: var(--success-solid) }
+.chip.err { background: var(--destructive-soft); color: var(--destructive-soft-foreground) } .chip.err .dot { background: var(--destructive-solid) }
+.chip.ai { background: var(--ai-bg-subtle); color: var(--ai-fg); box-shadow: inset 0 0 0 1px var(--ai-border) }
+.chip.neutral .dot { background: var(--foreground-subtle) }
+.stage { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-md); font: 500 12px/16px var(--font-sans); border: 1px solid var(--border); color: var(--secondary-foreground); background: var(--card) }
+
+.spin { width: 16px; height: 16px; flex: none; animation: spin 800ms linear infinite }
+.spin circle { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round }
+.spin .track { opacity: 0.2 }
+@keyframes spin { to { transform: rotate(360deg) } }
+html[data-motion="reduce"] .spin { animation: pulse-o 1.6s ease-in-out infinite }
+@keyframes pulse-o { 50% { opacity: 0.45 } }
+
+.sk { display: block; height: 10px; border-radius: var(--r-sm); background: var(--skeleton); animation: sk 1.6s ease-in-out infinite }
+@keyframes sk { 50% { opacity: 0.55 } }
+html[data-motion="reduce"] .sk { animation: none; opacity: 0.7 }
+
+/* Generic layer motion (popover, tooltip, hover card, menus). data-side sets the travel. */
+.layer[hidden] { display: none !important }
+.layer { --fx: 0px; --fy: var(--shift) }
+.layer[data-side="bottom"] { --fy: calc(var(--shift) * -1) }
+.layer[data-side="top"] { --fy: var(--shift) }
+.layer[data-side="left"] { --fy: 0px; --fx: var(--shift) }
+.layer[data-side="right"] { --fy: 0px; --fx: calc(var(--shift) * -1) }
+.layer[data-state="open"] { animation: layer-in var(--layer-in, var(--d-base)) var(--e-enter) both }
+.layer[data-state="closed"] { animation: fade-out var(--layer-out, var(--dx-base)) var(--e-exit) both }
+@keyframes layer-in { from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(var(--scale-in)) } }
+@keyframes fade-out { to { opacity: 0 } }
+
+/* ============================================================
+   4. Tooltip
+   ============================================================ */
+.tip { position: fixed; z-index: 100; display: inline-flex; align-items: center; gap: 8px; max-width: 240px; min-height: 24px; padding: 4px 8px; border-radius: var(--r-md); background: var(--inverse); color: var(--inverse-foreground); font: 500 12px/16px var(--font-sans); letter-spacing: 0.005em; box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.18), 0 0 0 1px var(--inverse-line); pointer-events: none; --layer-in: var(--d-fast); --layer-out: var(--dx-base); transform-origin: var(--origin, center) }
+.tip.static { position: relative; z-index: 1 }
+.tip .kbd, .toast .kbd { background: rgb(255 255 255 / 0.10); border-color: var(--inverse-line); box-shadow: none; color: var(--inverse-foreground); height: 16px; min-width: 16px; padding: 0 3px }
+.tip .kbd[data-held], html[data-held~="meta"] .tip .kbd[data-k="meta"], html[data-held~="shift"] .tip .kbd[data-k="shift"] { background: var(--inverse-foreground); color: var(--inverse); transform: translateY(1px) }
+.tip .why { color: var(--inverse-muted); font-weight: 500 }
+
+/* ============================================================
+   5. Popover
+   ============================================================ */
+.pop { position: absolute; z-index: 80; width: 320px; background: var(--popover); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow-md); padding: 16px; transform-origin: var(--origin, top left) }
+.pop.static { position: relative }
+.pop-title { font: 600 14px/20px var(--font-sans); letter-spacing: -0.01em; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
+.pop-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px }
+.pop-foot .hint { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.trigger { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; border-radius: var(--r-md); font: 500 13px/20px var(--font-sans); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--input); background: var(--card); transition: background-color var(--d-fast) var(--e-std), box-shadow var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std) }
+.trigger .chev { transition: transform var(--d-base) var(--e-std); color: var(--muted-foreground) }
+.trigger[aria-expanded="true"] { background: var(--accent); box-shadow: inset 0 0 0 1px var(--border-strong) }
+.trigger[aria-expanded="true"] .chev { transform: rotate(180deg) }
+@media (hover: hover) { .trigger:hover { background: var(--accent) } }
+.trigger.is-hover { background: var(--accent) }
+.trigger:active, .trigger.is-press { transform: scale(var(--press)); background: var(--accent-strong) }
+.trigger[aria-expanded="true"] .chev { color: var(--foreground) }
+.tstates { display: grid; grid-template-columns: auto auto; gap: 10px 16px; align-items: center }
+.tstates .k { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+
+.field { display: flex; flex-direction: column; gap: 6px }
+.field label { font: 500 13px/18px var(--font-sans); color: var(--foreground) }
+.input { height: 32px; width: 100%; padding: 0 10px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--input); color: var(--foreground); font: 400 14px/20px var(--font-sans); outline: none; transition: border-color var(--d-fast) var(--e-std), box-shadow var(--d-fast) var(--e-std) }
+.input { border-bottom-color: var(--field-edge) }
+.input::placeholder { color: var(--muted-foreground) }
+.input:hover { border-color: var(--control-line) }
+.input:focus-visible, .input.is-focus { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: 2px }
+.input:focus:not(:focus-visible) { border-color: var(--ring) }
+.input[aria-invalid="true"] { border-color: var(--destructive) }
+.input[aria-invalid="true"]:focus-visible, .input[aria-invalid="true"].is-focus { outline-color: var(--destructive) }
+.input[readonly] { background: var(--muted); color: var(--muted-foreground) }
+.help { display: flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.help.err { color: var(--destructive-soft-foreground) }
+.copyrow { display: flex; gap: 8px; align-items: center }
+.copyrow .input { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground) }
+
+/* Icon morph: two glyphs in one cell, crossfade + scale. */
+.morph { position: relative; width: 16px; height: 16px; display: inline-grid; flex: none }
+.morph > * { grid-area: 1 / 1; transition: opacity var(--d-fast) var(--e-std), transform var(--d-base) var(--e-spring) }
+.morph > :nth-child(2) { opacity: 0; transform: scale(var(--morph-scale)) }
+.morph[data-on] > :nth-child(1) { opacity: 0; transform: scale(var(--morph-scale)) }
+.morph[data-on] > :nth-child(2) { opacity: 1; transform: none }
+
+/* ============================================================
+   6. Hover card (card shell grammar)
+   ============================================================ */
+.shell { --stroke: var(--border); position: relative; background: var(--card); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--stroke) }
+.shell.ai { box-shadow: none; border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--card-stroke-ai) border-box }
+.shell.ai::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 48px; border-radius: calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px) 0 0; background: var(--card-band-ai); pointer-events: none; transition: opacity var(--d-mod) var(--e-std) }
+.shell.ai[data-settled]::before { opacity: 0 }
+.shell.ai > * { position: relative }
+.shell.ai::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--border); opacity: 0; transition: opacity var(--d-mod) var(--e-std); pointer-events: none }
+.shell.ai[data-settled]::after { opacity: 1 }
+.shell.needs { --stroke: var(--warning-line) }
+.shell.err { --stroke: var(--destructive-line) }
+.sh-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 8px 10px 12px; border-bottom: 1px solid var(--border) }
+.sh-icon { width: 28px; height: 28px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); flex: none; box-shadow: inset 0 0 0 1px var(--border) }
+.shell.ai .sh-icon { background: var(--card); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border), var(--shadow-xs) }
+.sh-title .tags { display: flex; gap: 6px; margin-top: 4px }
+.sh-title .tags, .sh-title .tags span { overflow: visible; text-overflow: clip }
+.sh-foot .btn.tonal { box-shadow: inset 0 0 0 1px var(--brand-line) }
+.sh-title { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.sh-title b { font: 600 14px/20px var(--font-sans); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sh-title span { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sh-body { padding: 12px }
+.sh-foot { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 8px 8px 12px; border-top: 1px solid var(--border) }
+.sh-foot .meta { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font: 500 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.sh-foot .acts { display: flex; gap: 4px; transition: opacity var(--d-fast) var(--e-std), transform var(--d-base) var(--e-enter) }
+.kv { display: grid; grid-template-columns: 96px 1fr; row-gap: 8px; column-gap: 12px; font: 400 13px/18px var(--font-sans) }
+.kv dt { color: var(--muted-foreground) } .kv dd { margin: 0; color: var(--foreground); min-width: 0 }
+.avatar { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; font: 600 12px/16px var(--font-sans); flex: none; background: #F6E2D3; color: #6B3A1E }
+html[data-theme="dark"] .avatar { background: #4A3426; color: #F3D6C2 }
+.avatar.s20 { width: 20px; height: 20px; font-size: 10px }
+.avatar.s24 { width: 24px; height: 24px; font-size: 11px }
+.avatar.b { background: #DCE8F4; color: #234A6E } html[data-theme="dark"] .avatar.b { background: #233a50; color: #CFE2F3 }
+.avatar.g { background: #E2F0DA; color: #2F5520 } html[data-theme="dark"] .avatar.g { background: #2A3D22; color: #D3E9C6 }
+.hc { width: 320px; position: absolute; z-index: 80; box-shadow: var(--shadow-md), inset 0 0 0 1px var(--stroke); --layer-in: var(--d-base) }
+.hc { background: var(--popover) }
+.hc.ai { box-shadow: var(--shadow-md); background: linear-gradient(var(--popover), var(--popover)) padding-box, var(--card-stroke-ai) border-box }
+.hc.static { position: relative }
+.quote { padding: 2px 0 2px 12px; border-left: 2px solid var(--ai-border); font: 400 13px/20px var(--font-sans); color: var(--foreground) }
+.quote cite { display: block; font: 400 12px/16px var(--font-sans); font-style: normal; color: var(--muted-foreground); margin-top: 2px }
+.diff { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 12px; min-height: 36px; padding: 6px 0; border-bottom: 1px solid var(--border); font: 400 13px/20px var(--font-sans) }
+.diff:last-of-type { border-bottom: 0 }
+.diff dt { color: var(--muted-foreground) }
+.diff dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0 }
+.diff .old { color: var(--muted-foreground); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent) }
+.diff .new { font-weight: 600 }
+.diff .arr { color: var(--foreground-subtle) }
+
+/* ============================================================
+   7. Dialog and confirm
+   ============================================================ */
+.scrim { position: fixed; inset: 0; z-index: 50; background: var(--overlay) }
+.scrim[data-state="open"] { animation: fade-in var(--d-base) var(--e-std) both }
+.scrim[data-state="closed"] { animation: fade-out var(--dx-mod) var(--e-exit) both }
+@keyframes fade-in { from { opacity: 0 } }
+.dlg-wrap { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; pointer-events: none }
+.dlg { pointer-events: auto; width: 560px; max-width: 100%; max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--popover); border-radius: var(--r-2xl); box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--border); transition: transform var(--d-mod) var(--e-std), opacity var(--d-mod) var(--e-std), filter var(--d-mod) var(--e-std) }
+.dlg.sm { width: 400px }
+.dlg[data-state="open"] { animation: dlg-in var(--d-mod) var(--e-enter) both }
+.dlg[data-state="closed"] { animation: dlg-out var(--dx-mod) var(--e-exit) both }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(var(--shift)) scale(var(--scale-in)) } }
+@keyframes dlg-out { to { opacity: 0; transform: scale(var(--scale-out)) } }
+.dlg[data-receded] { transform: translateY(calc(var(--shift) * -2)) scale(var(--scale-out)); opacity: 0.6 }
+.dlg.static { animation: none }
+.dlg-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 16px 4px 24px }
+.dlg-head h3 { flex: 1; font: 600 16px/24px var(--font-sans); letter-spacing: -0.015em; padding-top: 2px }
+.dlg-head .meta { display: block; font: 400 13px/18px var(--font-sans); color: var(--muted-foreground); letter-spacing: 0; margin-top: 2px }
+.dlg-body { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px; overflow: auto }
+.dlg-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 24px; min-height: 60px; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 60%, var(--popover)); border-radius: 0 0 var(--r-2xl) var(--r-2xl) }
+.dlg-foot .left { flex: 1; display: flex; align-items: center; gap: 6px; font: 500 12px/16px var(--font-sans); color: var(--muted-foreground); min-width: 0 }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.cf { padding: 24px; display: flex; flex-direction: column; gap: 16px }
+.cf-icon { width: 40px; height: 40px; border-radius: var(--r-xl); display: grid; place-items: center; flex: none }
+.cf-icon.warn { background: var(--warning-soft); color: var(--warning-solid); box-shadow: inset 0 0 0 1px var(--warning-line) }
+.cf-icon.danger { background: var(--destructive-soft); color: var(--destructive-soft-foreground); box-shadow: inset 0 0 0 1px var(--destructive-line) }
+.cf h3 { font: 600 16px/24px var(--font-sans); letter-spacing: -0.015em }
+.cf p { font: 400 14px/20px var(--font-sans); color: var(--muted-foreground); margin-top: 4px }
+.cf-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px }
+.cf-foot .spacer { flex: 1 }
+
+/* Inline alert inside a dialog or sheet (same anatomy as the inline banner) */
+.banner { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 36px; padding: 4px 4px 4px 12px; border-radius: var(--r-lg); font: 400 13px/20px var(--font-sans); background: var(--tone-soft); color: var(--tone-fg); box-shadow: inset 0 0 0 1px var(--tone-line); position: relative; overflow: hidden; --tone-soft: var(--muted); --tone-fg: var(--foreground); --tone-line: var(--border); --tone-icon: var(--muted-foreground) }
+.banner > .ic { color: var(--tone-icon) }
+.banner .txt { flex: 1; min-width: 0; padding: 4px 0 }
+.banner .txt b { font-weight: 600 }
+.banner .acts { display: flex; align-items: center; gap: 4px; flex: none }
+.banner .btn.sm { height: 28px }
+.banner .btn.ghost { color: var(--tone-fg) }
+.banner .btn.ghost:hover, .banner .btn.ghost.is-hover { background: color-mix(in oklab, var(--tone-icon) 12%, transparent); color: var(--tone-fg) }
+.banner .ibtn { color: var(--tone-fg) }
+.banner .ibtn:hover { background: color-mix(in oklab, var(--tone-icon) 12%, transparent); color: var(--tone-fg) }
+.banner.multi { align-items: flex-start; padding: 12px 8px 12px 12px }
+.banner.multi > .ic { margin-top: 2px }
+.banner.multi .txt { padding: 0 }
+.banner.multi .txt b { display: block }
+.banner.multi .acts { margin-top: -2px }
+.t-info { --tone-soft: var(--info-soft); --tone-fg: var(--info-soft-foreground); --tone-line: var(--info-line); --tone-icon: var(--info-solid) }
+.t-ok { --tone-soft: var(--success-soft); --tone-fg: var(--success-soft-foreground); --tone-line: var(--success-line); --tone-icon: var(--success-solid) }
+.t-warn { --tone-soft: var(--warning-soft); --tone-fg: var(--warning-soft-foreground); --tone-line: var(--warning-line); --tone-icon: var(--warning-solid) }
+.t-err { --tone-soft: var(--destructive-soft); --tone-fg: var(--destructive-soft-foreground); --tone-line: var(--destructive-line); --tone-icon: var(--destructive-soft-foreground) }
+.t-ai { --tone-soft: var(--ai-bg-subtle); --tone-fg: var(--foreground); --tone-line: var(--ai-border); --tone-icon: var(--ai-fg) }
+.t-neutral { --tone-soft: var(--muted); --tone-fg: var(--foreground); --tone-line: var(--border); --tone-icon: var(--muted-foreground) }
+.banner { transition: background-color var(--d-mod) var(--e-std), box-shadow var(--d-mod) var(--e-std), color var(--d-mod) var(--e-std) }
+.banner[data-state="closed"] { animation: banner-out var(--dx-mod) var(--e-exit) both }
+@keyframes banner-out { to { opacity: 0; transform: translateY(calc(var(--shift) * -1)) } }
+.banner .morph { width: 16px; height: 16px; color: var(--tone-icon) }
+
+/* ============================================================
+   8. Shell banner
+   ============================================================ */
+.shellb { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 24px; font: 500 13px/20px var(--font-sans); background: var(--tone-soft); color: var(--tone-fg); border-bottom: 1px solid var(--tone-line) }
+.shellb > .ic { color: var(--tone-icon) }
+.shellb .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.shellb .btn.link { color: var(--tone-fg); font: 600 13px/20px var(--font-sans); padding: 4px 6px; border-radius: var(--r-md) }
+.shellb .more { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px 0 8px; border-radius: var(--r-md); font: 500 12px/16px var(--font-sans); color: var(--tone-fg); box-shadow: inset 0 0 0 1px var(--tone-line); background: color-mix(in oklab, var(--card) 55%, transparent); transition: background-color var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std) }
+.shellb .more:hover, .shellb .more.is-hover { background: var(--card) }
+.shellb .more:active { transform: scale(var(--press)) }
+.shellb .more .chev { transition: transform var(--d-base) var(--e-std) }
+.shellb .more[aria-expanded="true"] .chev { transform: rotate(180deg) }
+
+/* ============================================================
+   9. Toast
+   ============================================================ */
+.toaster { position: absolute; right: 16px; bottom: 16px; width: 360px; height: 0; z-index: 90; list-style: none; margin: 0; padding: 0; outline: none }
+.toaster::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--hover-h, 0px) }
+.toast { position: absolute; right: 0; bottom: 0; width: 360px; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 8px 8px 14px; border-radius: var(--r-xl); background: var(--inverse); color: var(--inverse-foreground); box-shadow: 0 10px 28px -8px rgb(20 14 10 / 0.34), 0 2px 6px -2px rgb(20 14 10 / 0.18), 0 0 0 1px var(--inverse-line); font: 500 13px/20px var(--font-sans); transform-origin: 50% 100%; transition: transform var(--d-mod) var(--e-enter), opacity var(--d-mod) var(--e-std); touch-action: pan-y; user-select: none }
+.toast.static { position: relative; transform: none; transition: none }
+.toast .t-ic { width: 20px; height: 20px; display: grid; place-items: center; flex: none }
+.toast .t-ic .ic { width: 20px; height: 20px }
+.toast .t-text { flex: 1; min-width: 0; padding: 4px 0 }
+.toast .t-text .sub { display: block; font: 400 12px/16px var(--font-sans); color: var(--inverse-muted) }
+.toast .t-acts { display: flex; align-items: center; gap: 2px; flex: none }
+.toast .t-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: var(--r-md); font: 600 13px/20px var(--font-sans); color: var(--inverse-foreground); transition: background-color var(--d-fast) var(--e-std), transform var(--d-fast) var(--e-std) }
+.toast .t-btn:hover, .toast .t-btn.is-hover { background: var(--inverse-hover) }
+.toast .t-btn:active { background: var(--inverse-press); transform: scale(var(--press)) }
+.toast :focus-visible { outline-color: var(--inverse-ring) }
+.toast .t-x { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 99px; background: var(--inverse); box-shadow: 0 0 0 1px var(--inverse-line), 0 2px 6px rgb(0 0 0 / 0.24); color: var(--inverse-muted); opacity: 0; transition: opacity var(--d-fast) var(--e-std), background-color var(--d-fast) var(--e-std) }
+.toast .t-x:hover { color: var(--inverse-foreground) }
+.toast .t-x .ic { width: 12px; height: 12px; stroke-width: 1 }
+.toast:hover .t-x, .toast:focus-within .t-x, .toast.is-hover .t-x, .toast[data-type="error"] .t-x { opacity: 1 }
+@media (hover: none) { .toast .t-x { opacity: 1 } }
+.toast .count { position: relative; width: 20px; height: 20px; display: inline-grid; place-items: center; font: 500 12px/16px var(--font-mono); color: var(--inverse-muted); font-variant-numeric: tabular-nums }
+.toast .count > * { grid-area: 1 / 1; transition: opacity var(--d-fast) var(--e-std), transform var(--d-base) var(--e-spring) }
+.toast .count .ic { width: 14px; height: 14px; opacity: 0; transform: scale(var(--morph-scale)) }
+.toast[data-paused] .count .n, .toast.is-hover .count .n { opacity: 0; transform: scale(var(--morph-scale)) }
+.toast[data-paused] .count .ic, .toast.is-hover .count .ic { opacity: 1; transform: none }
+.toast .bar { position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; background: var(--inverse-muted); opacity: 0.55; transform-origin: 0 50%; transform: scaleX(var(--p, 1)) }
+.toast .bar.run { animation: bar var(--dur, 8000ms) linear forwards }
+.toast[data-paused] .bar.run, .toast.is-hover .bar.run { animation-play-state: paused }
+@keyframes bar { from { transform: scaleX(var(--p, 1)) } to { transform: scaleX(0) } }
+html[data-motion="reduce"] .toast .bar { display: none }
+.t-ok-c { color: var(--inverse-success) } .t-err-c { color: var(--inverse-danger) } .t-warn-c { color: var(--inverse-warning) } .t-ai-c { color: var(--inverse-ai) }
+.toast .morph { width: 20px; height: 20px }
+.toast .morph .ic, .toast .morph .spin { width: 20px; height: 20px }
+.toast .t-text > span { display: block; transition: opacity var(--d-fast) var(--e-std) }
+
+/* ============================================================
+   10. Side sheet and peek
+   ============================================================ */
+.sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; background: var(--card); box-shadow: var(--shadow-xl), -1px 0 0 0 var(--border); z-index: 60 }
+.sheet.static { position: relative; height: 100%; box-shadow: -1px 0 0 0 var(--border) }
+.sheet[data-state="open"] { animation: sheet-in var(--d-slow) var(--e-enter) both }
+.sheet[data-state="closed"] { animation: sheet-out var(--dx-slow) var(--e-exit) both }
+@keyframes sheet-in { from { transform: translateX(var(--sheet-x)); opacity: var(--sheet-o) } }
+@keyframes sheet-out { to { transform: translateX(var(--sheet-x)); opacity: var(--sheet-o) } }
+html[data-motion="reduce"] .sheet[data-state] { animation-duration: var(--d-base) }
+.sh-h { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--border); flex: none }
+.sh-h .back { margin-left: -8px; margin-right: 2px }
+.sh-h .ttl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px }
+.sh-h .ttl .crumbs { display: flex; flex-direction: column; min-width: 0 }
+.sh-h .ttl .crumb { font: 500 12px/16px var(--font-sans); color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sh-h h3 { font: 600 16px/24px var(--font-sans); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sh-h .pos { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground); padding: 0 6px; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right }
+.sh-h .sep { width: 1px; height: 16px; background: var(--border); margin: 0 4px }
+.sh-b { flex: 1; min-height: 0; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; position: relative }
+.sh-b > * { flex: none }
+/* Just changed: a brand tint behind the new value fades in and out once (opacity only, 1200ms). */
+.just { position: relative; isolation: isolate; display: inline-block }
+.just::after { content: ""; position: absolute; inset: -2px -4px; border-radius: var(--r-sm); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-line); z-index: -1; opacity: 0; animation: justChanged 1200ms var(--e-std) both; pointer-events: none }
+@keyframes justChanged { 0% { opacity: 0 } 12% { opacity: 1 } 70% { opacity: 1 } 100% { opacity: 0 } }
+.sh-f { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 16px 0 20px; border-top: 1px solid var(--border); flex: none }
+.sh-f .left { flex: 1 }
+.keystrip { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden }
+.keystrip > div { padding: 10px 12px; border-left: 1px solid var(--border); min-width: 0 }
+.keystrip > div:first-child { border-left: 0 }
+.keystrip dt { font: 500 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.keystrip dd { margin: 4px 0 0; font: 500 14px/20px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sect-h { display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--font-sans); letter-spacing: -0.01em; margin-bottom: 12px }
+.sect-h .n { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+.timeline { list-style: none; margin: 0; padding: 0 }
+.timeline li { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; padding: 8px 0; font: 400 13px/20px var(--font-sans) }
+.timeline li .ic { color: var(--muted-foreground); margin-top: 2px }
+.timeline li time { font: 400 12px/20px var(--font-sans); color: var(--muted-foreground) }
+.tabs { display: flex; gap: 20px; height: 40px; padding: 0 20px; border-bottom: 1px solid var(--border); flex: none; position: relative }
+.tab { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/20px var(--font-sans); color: var(--muted-foreground); position: relative }
+.tab[aria-selected="true"] { color: var(--foreground); font-weight: 600 }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--foreground); border-radius: 2px 2px 0 0 }
+.tab .cnt { font: 500 12px/16px var(--font-mono); padding: 0 6px; border-radius: var(--r-md); background: var(--secondary); color: var(--secondary-foreground) }
+.navout-up { animation: nav-out-up var(--dx-base) var(--e-exit) both } .navin-up { animation: nav-in-up var(--d-base) var(--e-enter) both }
+.navout-down { animation: nav-out-down var(--dx-base) var(--e-exit) both } .navin-down { animation: nav-in-down var(--d-base) var(--e-enter) both }
+.navin-push { animation: nav-in-push var(--d-base) var(--e-enter) both } .navin-pop { animation: nav-in-pop var(--d-base) var(--e-enter) both }
+@keyframes nav-out-up { to { opacity: 0; transform: translateY(calc(var(--nav-y) * -1)) } }
+@keyframes nav-in-up { from { opacity: 0; transform: translateY(var(--nav-y)) } }
+@keyframes nav-out-down { to { opacity: 0; transform: translateY(var(--nav-y)) } }
+@keyframes nav-in-down { from { opacity: 0; transform: translateY(calc(var(--nav-y) * -1)) } }
+@keyframes nav-in-push { from { opacity: 0; transform: translateX(calc(var(--nav-y) * 2)) } }
+@keyframes nav-in-pop { from { opacity: 0; transform: translateX(calc(var(--nav-y) * -2)) } }
+.back-in { animation: layer-in var(--d-base) var(--e-enter) both; --fx: calc(var(--shift) * -1); --fy: 0px }
+
+/* ============================================================
+   11. Notification row
+   ============================================================ */
+.feed { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden }
+.feed-h { padding: 12px 16px 4px 20px; font: 600 12px/16px var(--font-sans); color: var(--muted-foreground); letter-spacing: 0.005em }
+.nrow { position: relative; display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; min-height: 64px; padding: 12px 12px 12px 20px; outline: none; transition: background-color var(--d-fast) var(--e-std), opacity var(--dx-mod) var(--e-exit), transform var(--dx-mod) var(--e-exit) }
+.nrow + .nrow { box-shadow: inset 0 1px 0 0 var(--border) }
+.nrow .unread-dot { position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 99px; background: var(--brand-solid); transition: transform var(--d-base) var(--e-std), opacity var(--d-base) var(--e-std) }
+.nrow:not([data-unread]) .unread-dot { transform: scale(0); opacity: 0 }
+.nrow .lead { width: 32px; height: 32px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); box-shadow: inset 0 0 0 1px var(--border); position: relative }
+.nrow .lead.err { background: var(--destructive-soft); color: var(--destructive-soft-foreground); box-shadow: inset 0 0 0 1px var(--destructive-line) }
+.nrow .lead.warn { background: var(--warning-soft); color: var(--warning-solid); box-shadow: inset 0 0 0 1px var(--warning-line) }
+.nrow .lead .avatar { width: 32px; height: 32px }
+.nrow .lead .badge { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 99px; display: grid; place-items: center; background: var(--card); box-shadow: 0 0 0 1px var(--border) }
+.nrow .lead .badge .ic { width: 10px; height: 10px; color: var(--success-solid); stroke-width: 1 }
+.nrow .what { min-width: 0 }
+.nrow .l1 { font: 400 13px/20px var(--font-sans); color: var(--foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.nrow .l1 b { font-weight: 600 }
+.nrow[data-unread] .l1 { font-weight: 500 }
+.nrow .l2 { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); margin-top: 2px; display: flex; gap: 6px; align-items: center }
+.nrow .trail { position: relative; display: grid; align-items: center; justify-items: end; min-width: 72px }
+.nrow .trail > * { grid-area: 1 / 1 }
+.nrow .when { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); font-variant-numeric: tabular-nums; padding-right: 8px; transition: opacity var(--d-fast) var(--e-std) }
+.nrow .ra { display: flex; gap: 2px; align-items: center; opacity: 0; transform: translateX(var(--shift)); transition: opacity var(--d-fast) var(--e-std), transform var(--d-base) var(--e-enter); pointer-events: none }
+.nrow:hover, .nrow.is-hover { background: var(--accent) }
+.nrow:hover .ra, .nrow.is-hover .ra, .nrow:focus-within .ra, .nrow[data-active] .ra, .nrow[data-pinned] .ra { opacity: 1; transform: none; pointer-events: auto }
+.nrow:hover .when, .nrow.is-hover .when, .nrow:focus-within .when, .nrow[data-active] .when { opacity: 0 }
+.nrow[data-pinned] .when { display: none }
+.nrow[data-active] { background: var(--accent) }
+.nrow:focus-visible, .nrow.is-focus { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: 2px }
+.nrow:active, .nrow.is-press { background: var(--accent-strong) }
+.nrow[data-leaving] { opacity: 0; transform: translateX(calc(var(--shift) * 2)) }
+@media (hover: none) { .nrow .ra { opacity: 1; transform: none; pointer-events: auto } .nrow .when { display: none } }
+
+/* ============================================================
+   12. Specimen chrome
+   ============================================================ */
+.page { max-width: 1440px; margin: 0 auto; padding: 0 40px 96px }
+.top { display: flex; align-items: center; gap: 16px; height: 72px; position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--canvas) 92%, transparent); border-bottom: 1px solid var(--border); margin: 0 -40px 32px; padding: 0 40px }
+.top .mark { width: 28px; height: 28px; border-radius: var(--r-lg); background: var(--brand); display: grid; place-items: center; color: #fff }
+html[data-theme="dark"] .top .mark { color: #142C1A }
+.top h1 { font: 600 16px/24px var(--font-sans); letter-spacing: -0.015em }
+.top p { font: 400 13px/18px var(--font-sans); color: var(--muted-foreground) }
+.top .grow { flex: 1 }
+.seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: var(--r-lg); background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border) }
+.seg button { justify-content: center; position: relative; z-index: 1; height: 28px; padding: 0 12px; border-radius: var(--r-md); font: 500 13px/20px var(--font-sans); color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 6px; transition: color var(--d-fast) var(--e-std) }
+.seg button[aria-checked="true"] { color: var(--foreground) }
+.seg .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border); transition: transform var(--d-base) var(--e-std) }
+.sec { margin-top: 56px }
+.sec-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px }
+.sec-h h2 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.02em }
+.sec-h .tag { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+.sec-note { font: 400 13px/20px var(--font-sans); color: var(--muted-foreground); max-width: 820px; margin-bottom: 20px }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)) }
+.cell { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.cell-l { display: flex; align-items: center; gap: 8px; font: 500 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.cell-l .k { font: 500 11px/16px var(--font-mono); color: var(--foreground-subtle) }
+.stagebox { position: relative; display: flex; align-items: center; justify-content: center; min-height: 132px; padding: 24px; border-radius: var(--r-xl); background: var(--background); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden }
+.stagebox.tl { align-items: flex-start; justify-content: flex-start }
+.stagebox.scrimmed { background: var(--overlay) }
+.stagebox.scrimmed::before { content: ""; position: absolute; inset: 0; background: var(--background); z-index: -1 }
+.stagebox.flush { padding: 0; align-items: stretch; justify-content: stretch }
+.stagebox.attach { justify-content: flex-end; background: var(--canvas) }
+.stagebox.attach .sheet.static { width: 560px; max-width: 100%; box-shadow: var(--shadow-xl), -1px 0 0 0 var(--border) }
+.col { display: flex; flex-direction: column; align-items: center; gap: 8px }
+.try { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding: 12px 12px 12px 16px; border-radius: var(--r-xl); background: var(--background); box-shadow: inset 0 0 0 1px var(--border) }
+.try .lbl { font: 600 12px/16px var(--font-sans); color: var(--muted-foreground); margin-right: 4px }
+.check { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/20px var(--font-sans); color: var(--muted-foreground) }
+.check input { accent-color: var(--primary) }
+
+/* Scene */
+.scene-cap { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px }
+.scene-cap h2 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.02em }
+.scene-cap p { font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) }
+.app { display: grid; grid-template-columns: 216px 1fr; height: 780px; border-radius: var(--r-2xl); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm); overflow: hidden }
+.sb { padding: 12px 8px; display: flex; flex-direction: column; gap: 2px }
+.sb .ws { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; font: 600 14px/20px var(--font-sans); margin-bottom: 8px }
+.sb .ws .logo { width: 20px; height: 20px; border-radius: 6px; background: var(--brand) }
+.sb a { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: var(--r-lg); font: 500 14px/20px var(--font-sans); color: var(--secondary-foreground); text-decoration: none }
+.sb a .ic { color: var(--muted-foreground) }
+.sb a[aria-current] { background: var(--accent); color: var(--foreground) }
+.sb a[aria-current] .ic { color: var(--foreground) }
+.sb a .cnt { margin-left: auto; font: 500 12px/16px var(--font-mono); color: var(--muted-foreground) }
+.inset { position: relative; margin: 8px 8px 8px 0; background: var(--background); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; display: flex; flex-direction: column }
+.inset .shellb { border-radius: var(--r-xl) var(--r-xl) 0 0 }
+.appmain { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative }
+.topbar { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px 0 24px; border-bottom: 1px solid var(--border); flex: none }
+.topbar .crumb { font: 500 14px/20px var(--font-sans); flex: 1 }
+.searchbtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; width: 220px; padding: 0 6px 0 10px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--input); color: var(--muted-foreground); font: 400 13px/20px var(--font-sans); background: var(--card) }
+.searchbtn .grow { flex: 1; text-align: left }
+.bell { position: relative }
+.bell .b-cnt { position: absolute; top: 2px; right: 1px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 99px; background: var(--foreground); color: var(--background); font: 500 9px/14px var(--font-mono) }
+.ph { display: flex; align-items: center; gap: 8px; height: 56px; padding: 12px 24px 0; flex: none }
+.ph h2 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.02em; flex: 1 }
+.ph .n { font: 500 12px/16px var(--font-mono); color: var(--muted-foreground); margin-left: 8px; letter-spacing: 0 }
+.scene-banner-wrap { padding: 12px 24px 12px }
+.dt { width: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-sans) }
+.dt th { height: 36px; text-align: left; font: 500 12px/16px var(--font-sans); color: var(--muted-foreground); padding: 0 12px; border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); white-space: nowrap }
+.dt th:first-child, .dt td:first-child { padding-left: 24px }
+.dt td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px }
+.dt tbody tr { cursor: pointer }
+.dt tbody tr:hover td { background: var(--accent) }
+.dt tbody tr[aria-current] td { background: var(--accent) }
+.dt tbody tr[aria-current] td:first-child { box-shadow: inset 2px 0 0 var(--foreground) }
+.dt .num { text-align: right }
+.dt td.name { font-weight: 500 }
+.scene-hint { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) }
+.scene-hint span { display: inline-flex; align-items: center; gap: 6px }
+.email { font: 400 14px/22px var(--font-sans) }
+.email .from { display: flex; align-items: center; gap: 10px; margin-bottom: 16px }
+.email .from b { display: block; font: 600 14px/20px var(--font-sans) }
+.email .from span { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) }
+.email p + p { margin-top: 12px }
+.email mark { background: var(--ai-bg-subtle); color: inherit; box-shadow: 0 0 0 2px var(--ai-bg-subtle); border-radius: 2px }
+.plink { color: var(--foreground); font-weight: 600; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; border-radius: 2px }
+.plink:hover { text-decoration-color: currentColor }
+.motion-table { width: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-sans); background: var(--background); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden }
+.motion-table th, .motion-table td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top }
+.motion-table th { font: 500 12px/16px var(--font-sans); color: var(--muted-foreground); background: var(--muted) }
+.motion-table tr:last-child td { border-bottom: 0 }
+.motion-table td:first-child { font-weight: 600; white-space: nowrap }
+.motion-table code { font: 500 12px/16px var(--font-mono); color: var(--secondary-foreground) }
+</style>
+<!-- Unification pass (README "Component grammar"): shared palette v4 tokens and grammar, loaded last so they win -->
+<link rel="stylesheet" href="shared/palette-v4.css">
+<link rel="stylesheet" href="shared/raya-system.css">
+<script src="shared/raya-system.js" defer></script>
+</head>
+<body>
+<!-- Iconsax glyphs redrawn on a 24 grid, 1.5 stroke, round caps and joins. Bulk = 40% fill layer + linear detail. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-close-square-bold" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm2.4 6.3a.8.8 0 1 0-1.1 1.1l2.6 2.6-2.6 2.6a.8.8 0 1 0 1.1 1.1l2.6-2.6 2.6 2.6a.8.8 0 1 0 1.1-1.1L13.1 12l2.6-2.6a.8.8 0 1 0-1.1-1.1L12 10.9 9.4 8.3Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M7.76 7.76l8.48 8.48M16.24 7.76l-8.48 8.48"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M6 12h12M12 18V6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M9.57 5.93L3.5 12l6.07 6.07M20.5 12H3.67"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M14.43 5.93L20.5 12l-6.07 6.07M3.5 12h16.83"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M19.92 15.05L13.4 8.53c-.77-.77-2.03-.77-2.8 0l-6.52 6.52"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M19.92 8.95l-6.52 6.52c-.77.77-2.03.77-2.8 0L4.08 8.95"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M9 22h6c5 0 7-2 7-7V9c0-5-2-7-7-7H9C4 2 2 4 2 9v6c0 5 2 7 7 7zM18 6L6 18M18 10V6h-4M6 14v4h4"/></symbol>
+  <symbol id="i-warning-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M10 3.6a2.3 2.3 0 0 1 4 0l7.7 13.3a2.7 2.7 0 0 1-2.3 4.1H4.6a2.7 2.7 0 0 1-2.3-4.1L10 3.6ZM11 9v5h2V9h-2Zm1 8.5a1.1 1.1 0 1 0 0-.1Z"/></symbol>
+  <symbol id="i-trash-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9 2h6a2 2 0 0 1 2 2v1h4v2H3V5h4V4a2 2 0 0 1 2-2Zm0 3h6V4H9v1ZM5 9h14l-1 10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3L5 9Zm4 2 .5 7h1.6l-.5-7H9Zm4.3 0-.5 7h1.6l.6-7h-1.7Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 1 1 0 10h-3"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-briefcase-bold" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9 3h6c1.1 0 2 .9 2 2v2h2a3 3 0 0 1 3 3v1a18 18 0 0 1-9 2.4v-1.1h-2v1.1A18 18 0 0 1 2 11v-1a3 3 0 0 1 3-3h2V5c0-1.1.9-2 2-2Zm0 4h6V5H9v2Zm-7 6.3a20 20 0 0 0 9 2.1V17h2v-1.6a20 20 0 0 0 9-2.1V18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4.7Z"/></symbol>
+  <symbol id="i-tick-circle" viewBox="0 0 24 24"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="M7.75 12l2.83 2.83 5.67-5.66"/></symbol>
+  <symbol id="i-tick-circle-bulk" viewBox="0 0 24 24"><path class="bulk" d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z"/><path d="M7.75 12l2.83 2.83 5.67-5.66" stroke-width="1"/></symbol>
+  <symbol id="i-close-circle-bulk" viewBox="0 0 24 24"><path class="bulk" d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z"/><path d="M9.17 14.83l5.66-5.66M14.83 14.83L9.17 9.17" stroke-width="1"/></symbol>
+  <symbol id="i-warning-bulk" viewBox="0 0 24 24"><path class="bulk" d="M21.08 8.58v6.84c0 1.12-.6 2.16-1.57 2.73l-5.94 3.43c-.97.56-2.17.56-3.15 0l-5.94-3.43a3.15 3.15 0 01-1.57-2.73V8.58c0-1.12.6-2.16 1.57-2.73l5.94-3.43c.97-.56 2.17-.56 3.15 0l5.94 3.43c.97.57 1.57 1.6 1.57 2.73z"/><path d="M12 7.75V13M12 16.2v.1" stroke-width="1"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 7.75V13M21.08 8.58v6.84c0 1.12-.6 2.16-1.57 2.73l-5.94 3.43c-.97.56-2.17.56-3.15 0l-5.94-3.43a3.15 3.15 0 01-1.57-2.73V8.58c0-1.12.6-2.16 1.57-2.73l5.94-3.43c.97-.56 2.17-.56 3.15 0l5.94 3.43c.97.57 1.57 1.6 1.57 2.73zM12 16.2v.1"/></symbol>
+  <symbol id="i-danger-bulk" viewBox="0 0 24 24"><path class="bulk" d="M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12z"/><path d="M12 9v5M11.995 17h.009" stroke-width="1"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24"><path d="M12 9v5M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12v-.01zM11.995 17h.009"/></symbol>
+  <symbol id="i-info-bulk" viewBox="0 0 24 24"><path class="bulk" d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z"/><path d="M12 8v5M11.995 16h.009" stroke-width="1"/></symbol>
+  <symbol id="i-magic-star" viewBox="0 0 24 24"><path d="M12 3.5l1.85 4.65L18.5 10l-4.65 1.85L12 16.5l-1.85-4.65L5.5 10l4.65-1.85L12 3.5z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/></symbol>
+  <symbol id="i-pause-bulk" viewBox="0 0 24 24"><path class="bulk" d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z"/><path d="M10 15V9M14 15V9" stroke-width="1"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path class="fill" d="M10.65 19.11V4.89c0-1.35-.57-1.89-2.01-1.89H5.01C3.57 3 3 3.54 3 4.89v14.22C3 20.46 3.57 21 5.01 21h3.63c1.44 0 2.01-.54 2.01-1.89zM21 19.11V4.89C21 3.54 20.43 3 18.99 3h-3.63c-1.43 0-2.01.54-2.01 1.89v14.22c0 1.35.57 1.89 2.01 1.89h3.63c1.44 0 2.01-.54 2.01-1.89z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M15.58 12c0 1.98-1.6 3.58-3.58 3.58S8.42 13.98 8.42 12s1.6-3.58 3.58-3.58 3.58 1.6 3.58 3.58z"/><path d="M12 20.27c3.53 0 6.82-2.08 9.11-5.68.9-1.41.9-3.78 0-5.19-2.29-3.6-5.58-5.68-9.11-5.68S5.18 5.8 2.89 9.4c-.9 1.41-.9 3.78 0 5.19 2.29 3.6 5.58 5.68 9.11 5.68z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.17 7.44L12 12.55l8.77-5.08M12 21.61v-9.07"/><path d="M9.93 2.48L4.59 5.45c-1.21.67-2.2 2.35-2.2 3.73v5.65c0 1.38.99 3.06 2.2 3.73l5.34 2.97c1.14.63 3.01.63 4.15 0l5.34-2.97c1.21-.67 2.2-2.35 2.2-3.73V9.18c0-1.38-.99-3.06-2.2-3.73l-5.34-2.97c-1.15-.64-3.01-.64-4.15 0z"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5z"/><path d="M17 9l-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M2 22h20M17 2H7C4 2 3 3.79 3 6v16h18V6c0-2.21-1-4-4-4z"/><path d="M7 7h3M7 11h3M14 7h3M14 11h3M10 22v-4a2 2 0 014 0v4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 12.9v4.2c0 3.5-1.4 4.9-4.9 4.9H6.9C3.4 22 2 20.6 2 17.1v-4.2C2 9.4 3.4 8 6.9 8h4.2c3.5 0 4.9 1.4 4.9 4.9z"/><path d="M22 6.9v4.2c0 3.5-1.4 4.9-4.9 4.9H16v-3.1C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2h4.2C20.6 2 22 3.4 22 6.9z"/></symbol>
+  <symbol id="i-copy-success" viewBox="0 0 24 24"><path class="bulk" d="M22 6.9v4.2c0 3.5-1.4 4.9-4.9 4.9H16v-3.1C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2h4.2C20.6 2 22 3.4 22 6.9z"/><path d="M16 12.9v4.2c0 3.5-1.4 4.9-4.9 4.9H6.9C3.4 22 2 20.6 2 17.1v-4.2C2 9.4 3.4 8 6.9 8h4.2c3.5 0 4.9 1.4 4.9 4.9z"/><path d="M6.08 15l1.95 1.95 3.89-3.9"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12.02 2.91c-3.31 0-6 2.69-6 6v2.89c0 .61-.26 1.54-.57 2.06L4.3 15.77c-.71 1.18-.22 2.49 1.08 2.93 4.31 1.44 8.96 1.44 13.27 0 1.21-.4 1.74-1.83 1.08-2.93l-1.15-1.91c-.3-.52-.56-1.45-.56-2.06V8.91c0-3.3-2.7-6-6-6z"/><path d="M15.02 19.06c0 1.65-1.35 3-3 3-.82 0-1.58-.34-2.12-.88-.54-.54-.88-1.3-.88-2.12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M22 12c0 5.52-4.48 10-10 10s-8.89-5.56-8.89-5.56m0 0h4.52m-4.52 0v5M2 12C2 6.48 6.44 2 12 2c6.67 0 10 5.56 10 5.56m0 0v-5m0 5h-4.44"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M21 7v10c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V7c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z"/><path d="M14.5 4.5v2c0 1.1.9 2 2 2h2M8 13h4M8 17h8"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3.58 5.16h12.84c1.54 0 2.78 1.24 2.78 2.78v3.08"/><path d="M6.62 2L3.58 5.04l3.04 3.04M20.42 18.84H7.58c-1.54 0-2.78-1.24-2.78-2.78v-3.08"/><path d="M17.38 22l3.04-3.04-3.04-3.04"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M21 5.98c-3.33-.33-6.68-.5-10.02-.5-1.98 0-3.96.1-5.94.3L3 5.98M8.5 4.97l.22-1.31C8.88 2.71 9 2 10.69 2h2.62c1.69 0 1.82.75 1.97 1.67l.22 1.3M18.85 9.14l-.65 10.07C18.09 20.78 18 22 15.21 22H8.79C6 22 5.91 20.78 5.8 19.21L5.15 9.14M10.33 16.5h3.33M9.5 12.5h5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 18v-3M10.07 2.82L3.14 8.37c-.78.62-1.28 1.93-1.11 2.91l1.33 7.96c.24 1.42 1.6 2.57 3.04 2.57h11.2c1.43 0 2.8-1.16 3.04-2.57l1.33-7.96c.16-.98-.34-2.29-1.11-2.91l-6.93-5.54c-1.07-.86-2.8-.86-3.86-.01z"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M8.67 14.33c0 1.29.99 2.33 2.22 2.33h2.51c1.07 0 1.94-.91 1.94-2.03 0-1.22-.53-1.65-1.32-1.93l-4.03-1.4c-.79-.28-1.32-.71-1.32-1.93 0-1.12.87-2.03 1.94-2.03h2.51c1.23 0 2.22 1.04 2.22 2.33M12 6v12"/><path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9.16 10.87c-.1-.01-.22-.01-.33 0a4.42 4.42 0 01-4.27-4.43C4.56 3.99 6.54 2 9 2a4.435 4.435 0 01.16 8.87zM16.41 4c1.94 0 3.5 1.57 3.5 3.5 0 1.89-1.5 3.43-3.37 3.5a1.13 1.13 0 00-.26 0M4.16 14.56c-2.42 1.62-2.42 4.26 0 5.87 2.75 1.84 7.26 1.84 10.01 0 2.42-1.62 2.42-4.26 0-5.87-2.74-1.83-7.25-1.83-10.01 0zM18.34 20c.72-.15 1.4-.44 1.96-.87 1.56-1.17 1.56-3.1 0-4.27-.55-.42-1.22-.7-1.93-.86"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M7.4 20h9.2c3 0 3.4-1.4 3.4-3.4V7.4C20 5.4 19.6 4 16.6 4H7.4C4.4 4 4 5.4 4 7.4v9.2C4 18.6 4.4 20 7.4 20zM8.01 2v2M12 2v2M16 2v2M20 8h2M20 12h2M20 16h2M16 20v2M12.01 20v2M8.01 20v2M2 8h2M2 12h2M2 16h2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M11.5 21a9.5 9.5 0 100-19 9.5 9.5 0 000 19zM22 22l-2-2"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path d="M6.09 13.28h3.09v7.2c0 1.68.91 2.02 2.02.76l7.57-8.6c.93-1.05.54-1.92-.87-1.92h-3.09v-7.2c0-1.68-.91-2.02-2.02-.76l-7.57 8.6c-.92 1.06-.53 1.92.87 1.92z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 18.5a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM19.14 19.14l-.13-.13M19.01 4.99l.13-.13M4.86 19.14l.13-.13M12 2.08V2M12 22v-.08M2.08 12H2M22 12h-.08M4.99 4.99l-.13-.13"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M2.03 12.42c.36 5.15 4.73 9.34 9.96 9.57 3.69.16 6.99-1.56 8.97-4.27.82-1.11.38-1.85-.99-1.6-.67.12-1.36.17-2.08.14C13 16.06 9 11.97 8.98 7.14c-.01-1.3.26-2.53.75-3.65.54-1.24-.11-1.83-1.36-1.3C4.41 3.86 1.7 7.85 2.03 12.42z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M13.06 10.94a5.74 5.74 0 010 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13"/><path d="M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.35 6.14-2.34 8.49 0 2.35 2.34 2.34 6.14 0 8.49"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M7.4 6.32l8.49-2.83c3.81-1.27 5.88.81 4.62 4.62l-2.83 8.49c-1.9 5.71-5.02 5.71-6.92 0l-.84-2.52-2.52-.84c-5.71-1.9-5.71-5.01 0-6.92zM10.11 13.65l3.58-3.59"/></symbol>
+</svg>
+<div class="page">
+  <header class="top">
+    <span class="mark"><svg class="ic s14" style="stroke-width:1"><use href="#i-flash"/></svg></span>
+    <div>
+      <h1>Overlays and feedback</h1>
+      <p>Cluster 4. Dialog, confirm, sheet, peek, popover, tooltip, hover card, toast, banners, notification row.</p>
+    </div>
+    <span class="grow"></span>
+    <div class="seg" role="radiogroup" aria-label="Theme" id="segTheme">
+      <span class="thumb" aria-hidden="true"></span>
+      <button role="radio" aria-checked="true" data-v="light"><svg class="ic s14"><use href="#i-sun"/></svg>Light</button>
+      <button role="radio" aria-checked="false" data-v="dark"><svg class="ic s14"><use href="#i-moon"/></svg>Dark</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Motion" id="segMotion">
+      <span class="thumb" aria-hidden="true"></span>
+      <button role="radio" aria-checked="true" data-v="full">Full motion</button>
+      <button role="radio" aria-checked="false" data-v="reduce">Reduced</button>
+    </div>
+  </header>
+
+  <!-- ===================== Scene ===================== -->
+  <section aria-labelledby="scene-h">
+    <div class="scene-cap"><h2 id="scene-h">Scene: Deals with a record peek</h2><p>Shell banner, inline AI banner, peek sheet with next and previous, an AI-proposed card, tooltips, hover card and a toast stack, all live.</p></div>
+    <div class="app" id="app">
+      <aside class="sb" aria-label="Sidebar">
+        <div class="ws"><span class="logo"></span>Raya</div>
+        <a href="#" onclick="return false"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+        <a href="#" onclick="return false" id="inboxLink"><svg class="ic"><use href="#i-bell"/></svg>Inbox<span class="cnt">13</span></a>
+        <a href="#" onclick="return false" aria-current="page"><svg class="ic"><use href="#i-dollar"/></svg>Deals</a>
+        <a href="#" onclick="return false"><svg class="ic"><use href="#i-building"/></svg>Companies</a>
+        <a href="#" onclick="return false"><svg class="ic"><use href="#i-people"/></svg>People</a>
+        <a href="#" onclick="return false"><svg class="ic"><use href="#i-cpu"/></svg>Agents</a>
+      </aside>
+      <div class="inset" id="inset">
+        <div id="shellSlot"></div>
+        <div class="appmain" id="appMain">
+          <div class="topbar">
+            <span class="crumb">Deals</span>
+            <button class="searchbtn" data-tip="Search" data-keys="⌘ K"><svg class="ic s14"><use href="#i-search"/></svg><span class="grow">Search</span><kbd class="kbd" data-k="meta">⌘</kbd><kbd class="kbd">K</kbd></button>
+            <button class="ibtn bell" id="bellBtn" aria-label="Inbox, 13 waiting" data-tip="Inbox" data-seq="G I"><svg class="ic"><use href="#i-bell"/></svg><span class="b-cnt">13</span></button>
+          </div>
+          <div class="ph">
+            <h2>Deals<span class="n">5</span></h2>
+            <button class="btn outline" data-tip="Share view" id="shareTrig" aria-expanded="false" aria-haspopup="dialog"><svg class="ic"><use href="#i-link"/></svg>Share</button>
+            <button class="btn primary" id="newDealBtn" data-tip="New deal" data-keys="N"><svg class="ic"><use href="#i-add"/></svg>New deal</button>
+          </div>
+          <div class="scene-banner-wrap" id="sceneBannerWrap"></div>
+          <div style="flex:1;min-height:0;overflow:hidden">
+            <table class="dt" id="dealTable" aria-label="Deals">
+              <thead><tr><th style="width:44%">Deal</th><th>Stage</th><th class="num" style="text-align:right">Amount</th><th>Close date</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <aside class="sheet" id="peek" role="complementary" aria-label="Deal peek" hidden></aside>
+        </div>
+        <ol class="toaster" id="toaster" tabindex="-1" aria-label="Notifications (F8)"></ol>
+      </div>
+    </div>
+    <div class="scene-hint">
+      <span><kbd class="kbd">J</kbd><kbd class="kbd">K</kbd> next and previous deal</span>
+      <span><kbd class="kbd">A</kbd><kbd class="kbd">R</kbd> approve or reject the proposal</span>
+      <span><kbd class="kbd" data-k="meta">⌘</kbd><kbd class="kbd">Z</kbd> undo</span>
+      <span><kbd class="kbd">N</kbd> new deal</span>
+      <span><kbd class="kbd">F8</kbd> focus toasts</span>
+      <span><kbd class="kbd">Esc</kbd> closes the top layer only</span>
+      <span>Hover "Maya Reeves" or a toast. Hold <kbd class="kbd" data-k="meta">⌘</kbd> while a tooltip is open.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Tooltip ===================== -->
+  <section class="sec" id="s-tooltip">
+    <div class="sec-h"><h2>Tooltip and key cap</h2><span class="tag">ui/tooltip, ui/kbd</span></div>
+    <p class="sec-note">Inverse chip, 24 high, radius 6, 12/16 text, key caps inside. 400ms delay, instant within 300ms of the last one, instant on keyboard focus. Holding a modifier lights its cap.</p>
+    <div class="grid" style="--cols:4" id="g-tooltip"></div>
+    <div class="grid" style="--cols:4;margin-top:16px" id="g-kbd"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <button class="ibtn" aria-label="Copy link" data-tip="Copy link" data-keys="⌘ ⇧ C"><svg class="ic"><use href="#i-copy"/></svg></button>
+      <button class="ibtn" aria-label="Previous deal" data-tip="Previous deal" data-keys="K"><svg class="ic"><use href="#i-up"/></svg></button>
+      <button class="ibtn" aria-label="Next deal" data-tip="Next deal" data-keys="J"><svg class="ic"><use href="#i-down"/></svg></button>
+      <button class="ibtn" aria-label="Open full page" data-tip="Open full page" data-keys="⌘ ↵"><svg class="ic"><use href="#i-maximize"/></svg></button>
+      <button class="btn outline sm" data-tip="Go to deals" data-seq="G D">Deals</button>
+      <span data-tip="Send" data-why="Connect Gmail first" tabindex="0" style="border-radius:6px"><button class="btn sm primary" disabled>Send</button></span>
+      <span class="muted" style="font-size:13px">Hover across them fast: after the first, the rest open instantly. Tab to open on focus.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Popover ===================== -->
+  <section class="sec" id="s-popover">
+    <div class="sec-h"><h2>Popover</h2><span class="tag">ui/popover</span></div>
+    <p class="sec-note">320 wide, radius 12, 16 inset, shadow md. Grows from its trigger (origin-aware scale 0.97 and 4px travel, 150ms). The trigger shows it is open: filled, stronger edge, chevron turned.</p>
+    <div class="grid" style="--cols:4" id="g-popover"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <span style="position:relative"><button class="trigger" id="saveViewTrig" aria-expanded="false" aria-haspopup="dialog">Save view<svg class="ic s12 chev"><use href="#i-down"/></svg></button></span>
+      <span style="position:relative"><button class="btn outline sm" id="shareTrig2" aria-expanded="false" aria-haspopup="dialog"><svg class="ic s14"><use href="#i-link"/></svg>Share</button></span>
+      <span class="muted" style="font-size:13px">Enter "All" to see the duplicate-name error. Esc returns focus to the trigger.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Hover card ===================== -->
+  <section class="sec" id="s-hovercard">
+    <div class="sec-h"><h2>Hover card</h2><span class="tag">ui/hover-card, patterns/ai/AiSourceCard</span></div>
+    <p class="sec-note">Uses the card shell: stroke, header zone, body from the body-block kit, footer with at most two quiet actions. Opens after 500ms, stays 300ms after the pointer leaves. AI provenance gets the gradient stroke.</p>
+    <div class="grid" style="--cols:4" id="g-hovercard"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <span>Hover or focus <a class="plink" tabindex="0" data-hc="person">Maya Reeves</a>, <a class="plink" tabindex="0" data-hc="company">Acme Corp</a>, <a class="plink" tabindex="0" data-hc="ai">Jan 7, 2027</a> (an AI value) or <a class="plink" tabindex="0" data-hc="error">Quarry Labs</a> (fails to load).</span>
+    </div>
+  </section>
+
+  <!-- ===================== Dialog ===================== -->
+  <section class="sec" id="s-dialog">
+    <div class="sec-h"><h2>Dialog</h2><span class="tag">ui/dialog, patterns/DialogShell</span></div>
+    <p class="sec-note">560 default (400, 720). Radius 16, title row, scrolling body, footer as its own zone with a key hint on the left and the one primary on the right. A dirty dialog never closes silently: the guard stacks on top and the dialog underneath recedes.</p>
+    <div class="grid" style="--cols:2" id="g-dialog"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <button class="btn primary sm" id="openDialogBtn"><svg class="ic s14"><use href="#i-add"/></svg>New deal</button>
+      <label class="check"><input type="checkbox" id="failCreate"> Fail the next create</label>
+      <span class="muted" style="font-size:13px">Type in a field, then press Esc or click the scrim to meet the guard.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Confirm ===================== -->
+  <section class="sec" id="s-confirm">
+    <div class="sec-h"><h2>Confirm dialog</h2><span class="tag">patterns/ConfirmDialog, useConfirm</span></div>
+    <p class="sec-note">400 wide. The title is the question, buttons name the action. Focus starts on the safe choice; Esc and the scrim mean the safe choice. Discard sits apart on the left so it is never the next Tab stop by accident.</p>
+    <div class="grid" style="--cols:4" id="g-confirm"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <button class="btn outline sm" id="openDiscardBtn">Discard changes?</button>
+      <button class="btn outline sm" id="openDeleteBtn"><svg class="ic s14"><use href="#i-trash"/></svg>Delete 32 deals</button>
+      <span class="muted" style="font-size:13px"><kbd class="kbd" data-k="meta">⌘</kbd><kbd class="kbd">⌫</kbd> picks Discard, <kbd class="kbd">↵</kbd> the focused button.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Sheet and peek ===================== -->
+  <section class="sec" id="s-sheet">
+    <div class="sec-h"><h2>Side sheet and peek</h2><span class="tag">patterns/SideSheet, PeekSheet</span></div>
+    <p class="sec-note">Sheets 480, 560 (peek), 720, 960, square on the attached edge, 56 header. Peek is non-modal and steps through the list: content moves in the direction you travel, the counter ticks, the list row follows. Level 2 pushes inside the same sheet.</p>
+    <div class="grid" style="--cols:3" id="g-sheet"></div>
+    <div class="try"><span class="lbl">Try it</span>
+      <button class="btn outline sm" id="openInboxBtn"><svg class="ic s14"><use href="#i-bell"/></svg>Open Inbox sheet (modal)</button>
+      <span class="muted" style="font-size:13px">The peek lives in the scene above: click a deal row, then J and K.</span>
+    </div>
+  </section>
+
+  <!-- ===================== Toast ===================== -->
+  <section class="sec" id="s-toast">
+    <div class="sec-h"><h2>Toast</h2><span class="tag">ui/sonner (unstyled + tokens)</span></div>
+    <p class="sec-note">360 wide, inverse surface, radius 12, one sentence, one action. Undo shows its time left as a hairline and a mono count that turns into a pause glyph while you hover. Loading toasts morph into their result in place instead of stacking a second toast.</p>
+    <div class="grid" style="--cols:3" id="g-toast"></div>
+    <div class="try"><span class="lbl">Try it (toasts land in the scene)</span>
+      <button class="btn outline sm" data-toast="success">Success</button>
+      <button class="btn outline sm" data-toast="undo">Undo</button>
+      <button class="btn outline sm" data-toast="loading">Loading to done</button>
+      <button class="btn outline sm" data-toast="loadfail">Loading to error</button>
+      <button class="btn outline sm" data-toast="error">Error</button>
+      <button class="btn outline sm" data-toast="action">Action</button>
+      <button class="btn outline sm" data-toast="burst">Burst of 4</button>
+    </div>
+  </section>
+
+  <!-- ===================== Inline banner ===================== -->
+  <section class="sec" id="s-banner">
+    <div class="sec-h"><h2>Inline banner</h2><span class="tag">ui/alert, patterns/StateBanner</span></div>
+    <p class="sec-note">36 high on one line, radius 8, soft tone fill with a 1px tone edge, a bulk icon and the word. Sits on the page edge (24), never full-bleed. Its action is ghost, so the page keeps one primary.</p>
+    <div class="grid" style="--cols:2" id="g-banner"></div>
+    <div class="try" style="flex-direction:column;align-items:stretch"><span class="lbl">Try it</span>
+      <div id="liveBanners" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div><button class="btn ghost sm" id="resetBanners">Reset banners</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== Shell banner ===================== -->
+  <section class="sec" id="s-shell">
+    <div class="sec-h"><h2>Shell banner</h2><span class="tag">layouts/shell/ShellBanner</span></div>
+    <p class="sec-note">36 band above the top bar, one at a time (writes paused, then view as, then sandbox), the rest behind a count. Not dismissible: it leaves when its state clears, sliding up with the page under it.</p>
+    <div class="grid" style="--cols:2" id="g-shell"></div>
+    <div class="try"><span class="lbl">Try it (in the scene)</span>
+      <button class="btn outline sm" id="shellCycle">Next state</button>
+      <button class="btn outline sm" id="shellClear">Clear all</button>
+    </div>
+  </section>
+
+  <!-- ===================== Notification row ===================== -->
+  <section class="sec" id="s-notif">
+    <div class="sec-h"><h2>Notification row</h2><span class="tag">features/inbox UpdateRow</span></div>
+    <p class="sec-note">64 min height, 32 lead (agent face or a tone tile), two lines, time on the right. Hover or keyboard focus swaps the time for actions. Unread is a 6px dot plus weight plus a hidden word, never colour alone.</p>
+    <div class="grid" style="--cols:2" id="g-notif"></div>
+    <div class="try" style="flex-direction:column;align-items:stretch"><span class="lbl">Try it: J and K move, Enter opens, E marks read, Backspace dismisses</span>
+      <ul class="feed" id="liveFeed" role="listbox" aria-label="Updates" tabindex="0"></ul>
+    </div>
+  </section>
+
+  <!-- ===================== Motion summary ===================== -->
+  <section class="sec" id="s-motion">
+    <div class="sec-h"><h2>Motion map</h2><span class="tag">transform and opacity only</span></div>
+    <p class="sec-note">Every row is implemented above. Reduced motion keeps the fades and drops every distance and scale.</p>
+    <div class="motion-wrap" role="region" aria-label="Scroll motion reference" tabindex="0"><table class="motion-table" id="motionTable"></table></div>
+  </section>
+</div>
+
+<div id="layers"></div>
+<div class="tip layer" id="tip" role="tooltip" hidden></div>
+<div id="announcer" class="sr" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const html = document.documentElement;
+const reduced = () => html.dataset.motion === 'reduce';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const I = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const KMAP = { '⌘': 'meta', '⇧': 'shift', '⌥': 'alt' };
+const kbd = (k, held) => `<kbd class="kbd"${KMAP[k] ? ` data-k="${KMAP[k]}"` : ''}${held ? ' data-held' : ''}>${k}</kbd>`;
+const keys = (s, held) => s.split(' ').map(k => kbd(k, held && KMAP[k])).join('');
+const seq = s => { const [a, b] = s.split(' '); return `<span class="kseq">${kbd(a)}<span class="then">then</span>${kbd(b)}</span>`; };
+const spin = () => `<svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><circle class="track" cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6" stroke-dasharray="11 40"/></svg>`;
+const announce = m => { const a = $('#announcer'); a.textContent = ''; setTimeout(() => { a.textContent = m; }, 30); };
+const D = { fast: 100, base: 150, mod: 200, slow: 300, xbase: 100, xmod: 150, xslow: 200 };
+
+/* ------------------------------------------------------------
+   Theme and motion
+   ------------------------------------------------------------ */
+const params = new URLSearchParams(location.search);
+html.dataset.theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+html.dataset.motion = params.get('motion') === 'reduce' || (params.get('motion') !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full';
+function seg(el, value, onChange) {
+  const thumb = $('.thumb', el), btns = $$('button', el);
+  const place = () => { const on = btns.find(b => b.getAttribute('aria-checked') === 'true'); thumb.style.width = on.offsetWidth + 'px'; thumb.style.transform = `translateX(${on.offsetLeft - 2}px)`; };
+  const pick = b => { btns.forEach(x => { x.setAttribute('aria-checked', String(x === b)); x.tabIndex = x === b ? 0 : -1; }); place(); onChange(b.dataset.v); };
+  btns.forEach(b => b.addEventListener('click', () => pick(b)));
+  el.addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); const i = btns.findIndex(b => b.getAttribute('aria-checked') === 'true'); const n = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length]; pick(n); n.focus(); });
+  const init = btns.find(b => b.dataset.v === value) || btns[0];
+  btns.forEach(x => { x.setAttribute('aria-checked', String(x === init)); x.tabIndex = x === init ? 0 : -1; });
+  requestAnimationFrame(place); document.fonts && document.fonts.ready.then(place);
+}
+seg($('#segTheme'), html.dataset.theme, v => { html.dataset.theme = v; const u = new URL(location); u.searchParams.set('theme', v); history.replaceState(null, '', u); });
+seg($('#segMotion'), html.dataset.motion, v => { html.dataset.motion = v; });
+
+/* Modifier keys light their caps while held */
+const held = new Set();
+const syncHeld = () => { html.dataset.held = [...held].join(' '); };
+addEventListener('keydown', e => { const m = { Meta: 'meta', Control: 'meta', Shift: 'shift', Alt: 'alt' }[e.key]; if (m) { held.add(m); syncHeld(); } });
+addEventListener('keyup', e => { const m = { Meta: 'meta', Control: 'meta', Shift: 'shift', Alt: 'alt' }[e.key]; if (m) { held.delete(m); syncHeld(); } });
+addEventListener('blur', () => { held.clear(); syncHeld(); });
+
+/* ------------------------------------------------------------
+   Layer helpers: open/close with exit animations, an Esc stack
+   ------------------------------------------------------------ */
+function showLayer(el) { el.hidden = false; el.dataset.state = 'open'; }
+function hideLayer(el, remove) {
+  return new Promise(res => {
+    if (el.hidden) return res();
+    el.dataset.state = 'closed';
+    let done = false;
+    const fin = () => { if (done) return; done = true; if (remove) el.remove(); else { el.hidden = true; } res(); };
+    el.addEventListener('animationend', fin, { once: true });
+    setTimeout(fin, 320);
+  });
+}
+const stack = []; // { el, close, modal }
+const pushLayer = l => { stack.push(l); return l; };
+const dropLayer = el => { const i = stack.findIndex(l => l.el === el); if (i > -1) stack.splice(i, 1); };
+const topLayer = () => stack[stack.length - 1];
+function trapFocus(box, e) {
+  const f = $$('a[href],button:not([disabled]),input:not([disabled]):not([readonly]),input[readonly],[tabindex]:not([tabindex="-1"])', box).filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+const inField = () => { const a = document.activeElement; return a && (a.matches('input, textarea, [contenteditable="true"]')); };
+
+/* ------------------------------------------------------------
+   Tooltip: 400ms delay, 300ms skip window, instant on keyboard focus
+   ------------------------------------------------------------ */
+const tip = $('#tip');
+let tipOwner = null, tipTimer = 0, lastTipClose = -1e9, tipPinned = false;
+function tipInner(el) {
+  const label = el.dataset.why || el.dataset.tip;
+  let h = `<span>${label}</span>`;
+  if (el.dataset.keys) h += `<span class="kseq">${keys(el.dataset.keys)}</span>`;
+  if (el.dataset.seq) h += seq(el.dataset.seq);
+  return h;
+}
+function placeTip(el) {
+  const r = el.getBoundingClientRect();
+  tip.style.left = '0px'; tip.style.top = '0px';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let side = el.dataset.side || 'top';
+  if (side === 'top' && r.top - h - 6 < 8) side = 'bottom';
+  let top = side === 'top' ? r.top - h - 6 : r.bottom + 6;
+  let left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  tip.dataset.side = side;
+  tip.style.setProperty('--origin', `${r.left + r.width / 2 - left}px ${side === 'top' ? '100%' : '0%'}`);
+}
+function openTip(el, instant) {
+  clearTimeout(tipTimer);
+  const go = () => {
+    const wasOpen = !tip.hidden && tip.dataset.state === 'open';
+    tipOwner = el; tip.innerHTML = tipInner(el); tip.hidden = false;
+    placeTip(el);
+    if (!wasOpen) { tip.dataset.state = ''; void tip.offsetWidth; tip.dataset.state = 'open'; }
+    el.setAttribute('aria-describedby', 'tip');
+  };
+  if (instant || performance.now() - lastTipClose < 300 || (!tip.hidden && tip.dataset.state === 'open')) go();
+  else tipTimer = setTimeout(go, 400);
+}
+function closeTip() {
+  clearTimeout(tipTimer); tipPinned = false;
+  if (tipOwner) tipOwner.removeAttribute('aria-describedby');
+  if (!tip.hidden && tip.dataset.state === 'open') { lastTipClose = performance.now(); hideLayer(tip); }
+  tipOwner = null;
+}
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest('[data-tip]');
+  if (tipPinned) { closeTip(); }
+  if (!el || el === tipOwner) return;
+  if (e.pointerType === 'touch') return;
+  openTip(el, false);
+});
+document.addEventListener('pointerout', e => {
+  const el = e.target.closest('[data-tip]');
+  if (!el) return;
+  if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+  if (el === tipOwner || tipTimer) { clearTimeout(tipTimer); tipTimer = 0; if (el === tipOwner) closeTip(); }
+});
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el && el.matches(':focus-visible')) openTip(el, true); });
+document.addEventListener('focusout', e => { const el = e.target.closest('[data-tip]'); if (el && el === tipOwner) closeTip(); });
+document.addEventListener('pointerdown', () => { if (tipOwner) closeTip(); }, true);
+addEventListener('scroll', () => {
+  if (!tipOwner) return;
+  if (!tipPinned) return closeTip();
+  const r = tipOwner.getBoundingClientRect(); /* a pinned demo tip follows its trigger and leaves with it */
+  if (r.bottom < 0 || r.top > innerHeight) closeTip(); else placeTip(tipOwner);
+}, { passive: true, capture: true });
+
+/* ------------------------------------------------------------
+   Builders (one per component; static grid and live use the same)
+   ------------------------------------------------------------ */
+const B = {};
+B.tip = (label, extra = '', cls = '') => `<div class="tip static ${cls}">${`<span>${label}</span>`}${extra}</div>`;
+
+B.toast = t => {
+  const type = t.type || 'plain';
+  const icon = {
+    success: I('tick-circle-bulk', 't-ok-c'), error: I('close-circle-bulk', 't-err-c'), warning: I('warning-bulk', 't-warn-c'),
+    undo: I('tick-circle-bulk', 't-ok-c'), action: I('info-bulk', 't-ok-c'), plain: ''
+  }[type] || '';
+  const lead = type === 'loading' || t.morph
+    ? `<span class="t-ic"><span class="morph"${t.morph ? ' data-on' : ''}>${spin()}${t.morph ? I(t.morph === 'error' ? 'close-circle-bulk' : 'tick-circle-bulk', t.morph === 'error' ? 't-err-c' : 't-ok-c') : I('tick-circle-bulk', 't-ok-c')}</span></span>`
+    : type === 'agent' ? `<span class="t-ic"><span class="avatar s20 b">S</span></span>`
+    : icon ? `<span class="t-ic">${icon}</span>` : '';
+  const count = t.undo ? `<span class="count" aria-hidden="true"><span class="n">${t.n ?? 8}</span>${I('pause')}</span>` : '';
+  const act = t.action ? `<button class="t-btn${t.hoverAct ? ' is-hover' : ''}" data-act>${t.action}${t.actKeys ? `<span class="kseq">${keys(t.actKeys)}</span>` : ''}</button>` : '';
+  const x = `<button class="t-x" aria-label="Dismiss" data-x>${I('close', 's14')}</button>`;
+  const bar = t.undo ? `<span class="bar${t.live ? ' run' : ''}" style="--p:${t.p ?? 1}${t.dur ? `;--dur:${t.dur}ms` : ''}"></span>` : '';
+  return `<li class="toast ${t.static ? 'static' : ''} ${t.cls || ''}" data-type="${type}" role="${type === 'error' ? 'alert' : 'status'}" tabindex="0"${t.paused ? ' data-paused' : ''} style="${t.style || ''}">${lead}<span class="t-text"><span>${t.text}</span>${t.sub ? `<span class="sub">${t.sub}</span>` : ''}</span><span class="t-acts">${count}${act}${x}</span>${bar}</li>`;
+};
+
+B.banner = b => {
+  const icon = b.morph
+    ? `<span class="morph"${b.morphOn ? ' data-on' : ''}>${I(b.icon)}${I('tick-circle-bulk')}</span>`
+    : I(b.icon);
+  const acts = (b.action ? `<button class="btn tonal sm ${b.actCls || ''}" data-bact${b.loading ? ' data-loading' : ''}>${b.loading ? spin() : ''}<span class="btn-label">${b.action}</span></button>` : '')
+    + (b.dismiss ? `<button class="ibtn" aria-label="Dismiss" data-tip="Dismiss" data-bx>${I('close', 's14')}</button>` : '');
+  const txt = b.title ? `<span class="txt"><b>${b.title}</b>${b.text}</span>` : `<span class="txt">${b.text}</span>`;
+  return `<div class="banner t-${b.tone} ${b.title ? 'multi' : ''}" role="${b.tone === 'err' ? 'alert' : 'status'}" ${b.id ? `id="${b.id}"` : ''}><span class="notice-tile">${icon}</span>${txt}${acts ? `<span class="acts">${acts}</span>` : ''}</div>`;
+};
+
+const SHELL = [
+  { id: 'paused', tone: 'warn', icon: 'pause-bulk', text: 'Writes to Salesforce are paused by your admin.', action: 'Manage' },
+  { id: 'viewas', tone: 'neutral', icon: 'eye', text: 'Viewing as Sales rep. Prototype only.', action: 'Back to admin' },
+  { id: 'sandbox', tone: 'info', icon: 'box', text: 'Connected to a Salesforce sandbox. Approved writes go there.', action: 'Org connection' },
+];
+B.shell = (s, more = 0, opt = {}) => `<div class="shellb t-${s.tone}" role="status" data-shell="${s.id}">${I(s.icon)}<span class="txt">${s.text}</span><button class="btn link ${opt.actCls || ''}">${s.action}</button>${more ? `<button class="more ${opt.moreCls || ''}" aria-expanded="${opt.open ? 'true' : 'false'}" aria-haspopup="dialog" aria-label="${more} more notices" data-shellmore>+${more}${I('down', 's12 chev')}</button>` : ''}</div>`;
+
+B.nrow = r => `<li class="nrow ${r.cls || ''}" role="option" tabindex="-1" aria-selected="false"${r.unread ? ' data-unread' : ''}${r.active ? ' data-active' : ''}${r.pinned ? ' data-pinned' : ''} data-id="${r.id || ''}">
+  <span class="unread-dot" aria-hidden="true"></span>
+  <span class="lead ${r.tone || ''}">${r.face ? `<span class="avatar ${r.faceTone || ''}">${r.face}</span>${r.done ? `<span class="badge">${I('tick-circle')}</span>` : ''}` : I(r.icon)}</span>
+  <span class="what"><span class="l1">${r.unread ? '<span class="sr">Unread. </span>' : ''}${r.text}</span><span class="l2">${r.meta}</span></span>
+  <span class="trail"><span class="when">${r.when}</span><span class="ra">${r.act ? `<button class="btn ${r.actTone || 'tonal'} sm" data-nopen>${r.act}</button>` : ''}<button class="ibtn n-done" aria-label="${r.unread ? 'Mark read' : 'Mark unread'}" data-tip="${r.unread ? 'Mark read' : 'Mark unread'}" data-keys="E" data-nread>${I('tick', 's14')}</button><button class="ibtn n-dismiss" aria-label="Dismiss" data-tip="Dismiss" data-keys="⌫" data-ndis>${I('close', 's14')}</button></span></span>
+</li>`;
+
+const HC = {
+  person: () => `<div class="sh-head"><span class="avatar" data-avatar="Maya Reeves">MR</span><span class="sh-title"><b>Maya Reeves</b><span>VP Procurement, Northstar Bio</span></span><span class="chip neutral"><span class="dot"></span>Champion</span></div>
+    <div class="sh-body"><dl class="kv"><dt>Email</dt><dd>maya@northstar.bio</dd><dt>Last touch</dt><dd>Email, Dec 3</dd><dt>Open deals</dt><dd>Northstar Bio, Pilot</dd></dl></div>
+    <div class="sh-foot"><span class="meta">Synced 2m ago</span><span class="acts"><button class="btn ghost sm" data-tip="Ask Raya about Maya">${I('magic-star', 's14')}<span style="color:inherit">Ask</span></button><button class="btn outline sm" data-tip="Open" data-keys="⌘ ↵">Open</button></span></div>`,
+  company: () => `<div class="sh-head"><span class="sh-icon">${I('building')}</span><span class="sh-title"><b>Acme Corp</b><span>acme.com, 1,200 people</span></span><span class="chip ok"><span class="dot"></span>Customer</span></div>
+    <div class="sh-body"><dl class="kv"><dt>Open deals</dt><dd><span class="num">2</span>, <span class="num">$840,000</span></dd><dt>Owner</dt><dd>Alex Morgan</dd><dt>Last activity</dt><dd>Call, today</dd></dl></div>
+    <div class="sh-foot"><span class="meta">From Salesforce</span><span class="acts"><button class="btn outline sm" data-tip="Open" data-keys="⌘ ↵">Open</button></span></div>`,
+  ai: () => `<div class="sh-head" style="align-items:flex-start"><span class="sh-icon">${I('calendar')}</span><span class="sh-title"><b>Close date</b><span>Email / 3 Dec</span></span></div>
+    <div class="sh-body" style="display:flex;flex-direction:column;gap:12px"><dl style="margin:0"><div class="diff" style="border:0;padding:0;min-height:0;display:flex"><dd><span class="old">Dec 24, 2026</span>${I('arrow-right', 's12 arr')}<span class="new">Jan 7, 2027</span></dd></div></dl>
+      <blockquote class="quote" style="margin:0">"Procurement needs until 7 Jan."<cite>Maya Reeves, email, Dec 3. High confidence</cite></blockquote></div>
+    <div class="sh-foot"><span class="footer-provenance">${I('magic-star', 's14')}Sachin</span><span class="acts"><button class="btn ghost sm rs-reject" data-tip="Reject" data-keys="R">Reject</button><button class="btn tonal sm" data-tip="Accept" data-keys="A">Accept</button></span></div>`,
+  loading: () => `<div class="sh-head"><span class="sk" style="width:32px;height:32px;border-radius:99px"></span><span class="sh-title" style="gap:6px"><span class="sk" style="width:120px"></span><span class="sk" style="width:168px;height:8px"></span></span></div>
+    <div class="sh-body" style="display:grid;gap:12px"><span class="sk" style="width:80%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:72%"></span></div>
+    <div class="sh-foot"><span class="meta"><span class="sk" style="width:88px;height:8px"></span></span><span class="sk" style="width:56px;height:28px;border-radius:6px"></span></div>`,
+  error: () => `<div class="sh-head" style="border-bottom:0"><span class="sh-icon" style="background:var(--destructive-soft);color:var(--destructive-soft-foreground);box-shadow:inset 0 0 0 1px var(--destructive-line)">${I('danger')}</span><span class="sh-title"><b>Couldn't load Quarry Labs</b><span>Salesforce did not answer</span></span></div>
+    <div class="sh-foot"><span class="meta">Other fields still work</span><span class="acts"><button class="btn outline sm" data-hcretry>${I('refresh', 's14')}Try again</button></span></div>`,
+};
+B.hc = (kind, opt = {}) => `<div class="shell hc ${kind === 'ai' ? 'ai' : ''} ${kind === 'error' ? 'err' : ''} ${opt.static ? 'static' : 'layer'}" role="dialog" aria-label="Preview" data-kind="${kind}">${HC[kind]()}</div>`;
+
+/* Dialog */
+B.dialog = (st = {}) => {
+  const sub = st.submitting, err = st.err, srv = st.server;
+  const ro = sub ? ' readonly' : '';
+  return `<div class="dlg ${st.static ? 'static' : 'layer'}" role="dialog" aria-modal="true" aria-labelledby="dlg-t" ${st.receded ? 'data-receded' : ''}>
+    <div class="dlg-head"><span class="sh-icon">${I('briefcase-bold')}</span><h3 id="dlg-t">New deal</h3><button class="ibtn" aria-label="Close" data-tip="Close" data-keys="Esc" data-dclose ${sub ? 'disabled' : ''}>${I('close-square-bold')}</button></div>
+    <form class="dlg-body" novalidate>
+      ${srv ? B.banner({ tone: 'err', icon: 'close-circle-bulk', text: "Couldn't create the deal. Salesforce timed out. Your entries are kept." }) : ''}
+      <div class="field"><label for="f-name">Deal name</label><input class="input ${st.focus === 'name' ? 'is-focus' : ''}" id="f-name" name="name" value="${st.name ?? ''}" placeholder="Helix Data, Expansion" autocomplete="off"${ro}></div>
+      <div class="row2">
+        <div class="field"><label for="f-co">Company</label><input class="input" id="f-co" name="company" value="${st.company ?? ''}" placeholder="Helix Data"${ro}></div>
+        <div class="field"><label for="f-amt">Amount</label><input class="input num ${err ? 'is-focus' : ''}" id="f-amt" name="amount" inputmode="decimal" value="${st.amount ?? ''}" placeholder="$0" ${err ? 'aria-invalid="true" aria-describedby="f-amt-e"' : ''}${ro}>
+          ${err ? `<span class="help err" id="f-amt-e">${I('close-circle-bulk', 's12')}Enter an amount, like 180,000</span>` : ''}</div>
+      </div>
+      <div class="field"><label for="f-date">Close date</label><input class="input" id="f-date" name="date" value="${st.date ?? ''}" placeholder="Dec 24, 2026"${ro}></div>
+    </form>
+    <div class="dlg-foot"><span class="left">${keys('⌘ ↵')}<span>to create</span></span>
+      <button class="btn ghost" data-dcancel ${sub ? 'disabled' : ''}>Cancel</button>
+      <button class="btn primary" data-dsubmit ${sub ? 'data-loading aria-busy="true"' : ''} style="${sub ? 'width:120px' : ''}">${sub ? spin() : ''}<span class="btn-label">${srv ? 'Try again' : 'Create deal'}</span></button>
+    </div></div>`;
+};
+let confirmCount = 0;
+B.confirm = (c = {}) => {
+  const discard = !c.kind || c.kind === 'discard';
+  const id = 'confirm-' + ++confirmCount;
+  const title = discard ? 'Discard changes?' : 'Delete 32 deals?';
+  const consequence = discard ? 'Your changes to New deal will be lost.' : 'They move to Trash for 30 days. Four have open tasks.';
+  const icon = discard ? 'warning-solid' : 'trash-solid';
+  const keep = discard ? 'Keep editing' : 'Cancel';
+  const cancel = discard ? 'data-cfkeep' : 'data-cfcancel';
+  const confirm = discard ? 'data-cfdiscard' : 'data-cfdelete';
+  const defaultFocus = discard ? c.focusKeep : c.focusCancel;
+  const save = discard && c.canSave !== false ? '<button class="btn link" data-cfsave>Save draft</button>' : '';
+  return `<div class="dlg sm ${c.static ? 'static' : 'layer'}" role="alertdialog" aria-modal="true" aria-labelledby="${id}-t" aria-describedby="${id}-d">
+    <header class="dlg-head"><span class="cf-icon ${discard ? 'warn' : 'danger'}">${I(icon, 's20')}</span><h3 id="${id}-t">${title}</h3>
+      <button type="button" class="ibtn" aria-label="Close" data-tip="Close" data-keys="Esc" data-cfclose ${c.busy ? 'disabled' : ''}>${I('close-square-bold')}</button>
+    </header>
+    <div class="dlg-body"><p id="${id}-d">${consequence}</p>${c.err ? B.banner({ tone: 'err', icon: 'close-circle-bulk', text: "Couldn't delete. Nothing changed." }) : ''}</div>
+    <footer class="dlg-foot">${save}
+      <button type="button" class="btn outline ${!c.busy && defaultFocus !== false ? 'is-focus' : ''}" ${cancel} ${c.busy ? 'disabled' : ''}>${keep}</button>
+      <button type="button" class="btn danger" ${confirm} ${c.busy ? 'data-loading aria-busy="true"' : ''} style="${c.busy ? 'width:136px' : ''}">${c.busy ? spin() : discard ? '' : I('trash', 's14')}<span class="btn-label">${c.err ? 'Try again' : discard ? 'Discard' : 'Delete 32 deals'}</span></button>
+    </footer>
+  </div>`;
+};
+
+/* Deals and the proposal card */
+const DEALS = [
+  { id: 'd1', name: 'Vantage Freight, Lead', co: 'Vantage Freight', stage: 'Lead staging', amt: '$6,400,000', close: 'May 25, 2027', owner: 'Alex Morgan' },
+  { id: 'd2', name: 'Helix Data, Enterprise', co: 'Helix Data', stage: 'Discovery', amt: '$260,000', close: 'Mar 16, 2027', owner: 'Taylor Reed' },
+  { id: 'd3', name: 'Northstar Bio, Pilot', co: 'Northstar Bio', stage: 'Evaluation', amt: '$180,000', close: 'Dec 24, 2026', owner: 'Alex Morgan', proposal: true },
+  { id: 'd4', name: 'Limon Industries, New logo', co: 'Limon Industries', stage: 'Proposal', amt: '$1,200,000', close: 'Jan 9, 2027', owner: 'Taylor Reed' },
+  { id: 'd5', name: 'Acme Corp, Platform expansion', co: 'Acme Corp', stage: 'Negotiation', amt: '$420,000', close: 'Dec 24, 2026', owner: 'Alex Morgan' },
+];
+B.proposal = (d, st = 'proposed', n = 8) => {
+  const applied = st === 'applied', rejected = st === 'rejected';
+  const status = applied ? `<span class="chip ok" data-pstatus>${I('tick-circle', 's12')}Applied</span>` : rejected ? `<span class="chip neutral" data-pstatus><span class="dot"></span>Rejected</span>` : `<span class="chip warn" data-pstatus><span class="dot"></span>Needs you</span>`;
+  const meta = applied || rejected
+    ? `<span class="meta" data-pmeta>${applied ? `<span style="color:var(--success-solid);display:inline-flex">${I('tick-circle-bulk', 's14')}</span>Applied 2 fields` : 'Rejected. Nothing changed.'}<button class="btn link" style="margin-left:4px;color:var(--foreground)" data-pundo data-tip="Undo" data-keys="⌘ Z">${I('undo', 's14')}Undo <span class="cta-tag" data-pcount>${n}s</span></button></span>`
+    : `<span class="meta" data-pmeta>Nothing changes until you approve</span>`;
+  const acts = applied || rejected ? '' : `<span class="acts" data-pacts><button class="btn ghost sm rs-reject" data-preject data-tip="Reject" data-keys="R">Reject</button><button class="btn tonal sm" data-papprove data-tip="Approve" data-keys="A">Approve</button></span>`;
+  return `<section class="shell ai" ${applied || rejected ? 'data-settled' : ''} aria-label="Proposed change" data-proposal>
+    <div class="sh-head"><span class="sh-icon">${I('dollar')}</span><span class="sh-title"><b>Update 2 fields</b><span>Deal / Northstar Bio</span></span>${status}<button class="ibtn" aria-label="More" data-tip="More">${I('more')}</button><button class="ibtn" aria-label="Collapse" aria-expanded="true" data-tip="Collapse" data-pcollapse>${I('up', 's14 chev')}</button></div>
+    <div data-pbody><div class="sh-body">
+      <div class="changes-scroll" role="region" aria-label="Scroll proposed changes" tabindex="0"><table class="changes-table" aria-label="Proposed deal changes">
+        <thead><tr><th scope="col">Field</th><th scope="col">Current</th><th scope="col">Proposed</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+          ${[['Close date','Dec 24, 2026','Jan 7, 2027'], ['Stage','Evaluation','Negotiation']].map(([field,old,value]) =>
+            `<tr><th scope="row">${field}</th><td><span class="old">${old}</span></td><td><span class="new">${value}</span></td><td><button class="btn link change-source" data-openemail>Email</button></td></tr>`).join('')}
+        </tbody>
+      </table></div>
+    <blockquote class="quote" style="margin:12px 0 0">"Procurement needs until 7 Jan."<cite><a class="plink" style="font-weight:500" tabindex="0" data-hc="person">Maya Reeves</a>, email, Dec 3. <button class="btn link" style="font-weight:500;color:var(--foreground)" data-openemail>Open email</button></cite></blockquote></div>
+    <div class="sh-foot"><span class="footer-provenance">${I('magic-star', 's12')}Sachin / Email</span>${meta}${acts}</div></div></section>`;
+};
+const applied = (d, st) => d.proposal && st === 'applied' ? { ...d, close: 'Jan 7, 2027', stage: 'Negotiation' } : d;
+B.peekHead = (d, i, opt = {}) => (d = applied(d, opt.pstate), opt.level2)
+  ? `<div class="sh-h"><button class="ibtn back ${opt.anim ? 'back-in' : ''}" aria-label="Back to ${d.name}" data-tip="Back" data-keys="Esc" data-pback>${I('arrow-left')}</button><span class="ttl"><span class="crumbs"><span class="crumb">${d.name}</span><h3>Email from Maya Reeves</h3></span></span><button class="ibtn" aria-label="Close" data-tip="Close peek" data-pclose>${I('close-square-bold')}</button></div>`
+  : `<div class="sh-h"><span class="ttl"><h3 data-ptitle>${d.name}</h3><span class="stage${opt.just ? ' just' : ''}" data-pstage>${d.stage}</span></span>
+    <span class="peek-stepper" role="group" aria-label="Deal position"><span class="pos peek-position" aria-live="polite" data-ppos>${i + 1} of ${DEALS.length}</span>
+    <button class="ibtn ${opt.upHover ? 'is-hover' : ''}" aria-label="Previous deal" data-tip="${i === 0 ? 'First deal' : 'Previous deal'}" ${i === 0 ? '' : 'data-keys="K"'} data-pprev data-side="bottom" ${i === 0 ? 'aria-disabled="true"' : ''} style="${i === 0 ? 'opacity:.45;cursor:default' : ''}">${I('up')}</button>
+    <button class="ibtn ${opt.downHover ? 'is-hover' : ''}" aria-label="Next deal" data-tip="${i === DEALS.length - 1 ? 'Last deal' : 'Next deal'}" ${i === DEALS.length - 1 ? '' : 'data-keys="J"'} data-pnext data-side="bottom" ${i === DEALS.length - 1 ? 'aria-disabled="true"' : ''} style="${i === DEALS.length - 1 ? 'opacity:.45;cursor:default' : ''}">${I('down')}</button></span>
+    <button class="ibtn" aria-label="Open full page" data-tip="Open full page" data-side="bottom" data-keys="⌘ ↵">${I('maximize')}</button>
+    <button class="ibtn" aria-label="Close" data-tip="Close peek" data-side="bottom" data-keys="Esc" data-pclose>${I('close-square-bold')}</button></div>`;
+B.peekBody = (d, opt = {}) => {
+  if (opt.loading) return `<div class="keystrip">${['Amount', 'Close date', 'Owner', 'Stage'].map(l => `<div><dt>${l}</dt><dd><span class="sk" style="width:72%;margin-top:6px"></span></dd></div>`).join('')}</div>
+    <div class="shell"><div class="sh-head"><span class="sk" style="width:28px;height:28px;border-radius:8px"></span><span class="sk" style="width:160px"></span></div><div class="sh-body" style="display:grid;gap:14px"><span class="sk" style="width:84%"></span><span class="sk" style="width:70%"></span><span class="sk" style="width:76%"></span></div></div>`;
+  if (opt.level2) return `<article class="email"><div class="from"><span class="avatar" data-avatar="Maya Reeves">MR</span><span><b>Maya Reeves</b><span>To Alex Morgan, Dec 3, 09:42</span></span></div>
+    <p>Hi Alex,</p><p>Thanks for the pilot summary. The team is happy with the results and we want to move ahead.</p><p><mark>Procurement needs until 7 Jan.</mark> Legal will review the order form in parallel.</p><p>Maya</p></article>`;
+  const v = applied(d, opt.pstate);
+  const strip = `<dl class="keystrip" style="margin:0"><div><dt>Amount</dt><dd class="num">${d.amt}</dd></div><div><dt>Close date</dt><dd><span class="${opt.just ? 'just' : ''}">${v.close}</span></dd></div><div><dt>Owner</dt><dd>${d.owner}</dd></div><div><dt>Company</dt><dd>${d.co}</dd></div></dl>`;
+  const card = d.proposal ? B.proposal(d, opt.pstate || 'proposed', opt.n) : `<section class="shell"><div class="sh-head"><span class="sh-icon">${I('calendar')}</span><span class="sh-title"><b>Recent activity</b></span><span class="chip neutral"><span class="dot"></span>Synced</span></div>
+      <div class="sh-body" style="padding-top:4px;padding-bottom:4px"><ul class="timeline"><li>${I('sms', 's14')}<span>Email from ${d.co} about pricing</span><time>2d</time></li><li>${I('calendar', 's14')}<span>Call with ${d.owner}</span><time>5d</time></li><li>${I('doc', 's14')}<span>Order form shared</span><time>1w</time></li></ul></div></section>`;
+  const act = d.proposal ? `<section><div class="sect-h">Activity<span class="n">3</span></div><ul class="timeline"><li>${I('sms', 's14')}<span>Maya Reeves: procurement needs until 7 Jan</span><time>Dec 3</time></li><li>${I('calendar', 's14')}<span>Pilot review with Alex Morgan</span><time>Dec 5</time></li><li>${I('doc', 's14')}<span>Pilot summary shared</span><time>Nov 28</time></li></ul></section>` : '';
+  return strip + card + act;
+};
+B.peek = (i, opt = {}) => `<aside class="sheet static" aria-label="Deal peek">${B.peekHead(DEALS[i], i, opt)}<div class="sh-b">${B.peekBody(DEALS[i], opt)}</div></aside>`;
+
+const FEED = [
+  { id: 'n1', face: 'S', faceTone: 'b', done: true, unread: true, text: '<b>Sachin</b> finished the pipeline review. 4 deals at risk.', meta: 'Forecast Analyst', when: '2m', act: 'Open' },
+  { id: 'n2', icon: 'danger', tone: 'err', unread: true, text: '<b>Gmail</b> stopped syncing. New emails are not coming in.', meta: 'Connector', when: '1h', act: 'Reconnect', actTone: 'outline', pinned: true },
+  { id: 'n3', icon: 'doc', unread: false, text: 'Your morning brief is ready.', meta: 'Brief', when: '7:02', act: 'Read' },
+  { id: 'n4', icon: 'repeat', unread: false, text: '<b>Renewals watch</b>: run 6 is in. 2 new.', meta: 'Loop', when: 'Yesterday', act: 'Open' },
+  { id: 'n5', face: 'P', faceTone: 'g', done: true, unread: false, text: '<b>Priya</b> drafted 3 follow-ups for Acme Corp.', meta: 'Outbound Prospector', when: 'Mon', act: 'Review' },
+];
+
+/* ------------------------------------------------------------
+   Static state grids
+   ------------------------------------------------------------ */
+const cell = (label, inner, o = {}) => `<div class="cell" style="${o.span ? `grid-column:span ${o.span};` : ''}${o.style || ''}"><div class="cell-l">${label}${o.k ? `<span class="k">${o.k}</span>` : ''}</div><div class="stagebox ${o.cls || ''}" style="${o.box || ''}">${inner}</div></div>`;
+
+$('#g-tooltip').innerHTML = [
+  cell('Label only', `<div class="col">${B.tip('Copy link')}<button class="ibtn is-hover" aria-label="Copy link">${I('copy')}</button></div>`, { k: 'hover 400ms' }),
+  cell('Label and key', `<div class="col">${B.tip('New deal', kbd('N'))}<button class="btn primary sm">${I('add', 's14')}New deal</button></div>`, { k: 'kbd 16' }),
+  cell('Sequence', `<div class="col">${B.tip('Go to deals', seq('G D'))}<button class="btn outline sm is-hover">Deals</button></div>`, { k: 'G then D' }),
+  cell('Modifier held', `<div class="col">${B.tip('Open full page', `<span class="kseq">${kbd('⌘', true)}${kbd('↵')}</span>`)}<button class="ibtn is-hover" aria-label="Open full page">${I('maximize')}</button></div>`, { k: '⌘ down' }),
+  cell('Disabled reason', `<div class="col">${B.tip('Connect Gmail first')}<button class="btn primary sm" disabled>${I('send', 's14')}Send</button></div>`, { k: 'disabledReason' }),
+  cell('Truncation reveal', `<div class="col" style="width:180px">${B.tip('Brightline Health, Renewal and upsell')}<span style="display:block;width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">Brightline Health, Renewal and upsell</span></div>`, { k: 'only when cut' }),
+  cell('Below, near the top edge', `<div class="col"><button class="ibtn is-hover" aria-label="Inbox">${I('bell')}</button>${B.tip('Inbox', seq('G I'))}</div>`, { k: 'side flips' }),
+  cell('Entering (frozen at 40%)', `<div class="col">${B.tip('Next deal', kbd('J'), '', '')}<button class="ibtn is-focus" aria-label="Next deal">${I('down')}</button></div>`.replace('tip static ', 'tip static " style="opacity:.55;transform:translateY(2px) scale(.985) '), { k: 'opacity, 4px, 0.97' }),
+].join('');
+$('#g-kbd').innerHTML = [
+  cell('Key caps', `<span class="kseq">${keys('⌘ K')}</span>&nbsp;&nbsp;${kbd('⇧')}&nbsp;${kbd('↵')}&nbsp;${kbd('Esc')}&nbsp;${kbd('⌫')}`, { k: '18 high, mono 11' }),
+  cell('Modifier held', `<span class="kseq">${kbd('⌘', true)}${kbd('K')}</span>`, { k: 'inverts, 1px down' }),
+  cell('Sequence', seq('G D'), { k: '"then" between' }),
+  cell('On the inverse chip', `<div class="tip static"><span>Search</span><span class="kseq">${kbd('⌘', true)}${kbd('K')}</span></div>`, { k: 'tooltip and toast' }),
+].join('');
+
+const popSave = (o = {}) => `<div class="pop static" role="dialog" aria-label="Save view"><div class="pop-title">Save view</div>
+  <div class="field"><label>Name</label><input class="input ${o.focus ? 'is-focus' : ''}" value="${o.value || ''}" placeholder="Closing this month" ${o.err ? 'aria-invalid="true"' : ''}>
+  ${o.err ? `<span class="help err">${I('close-circle-bulk', 's12')}A view named All exists</span>` : `<span class="help">Saved for you. Share it from the view menu.</span>`}</div>
+  <div class="pop-foot"><span class="hint">${kbd('↵')} to save</span><span style="display:flex;gap:4px"><button class="btn ghost sm">Cancel</button><button class="btn primary sm" ${o.busy ? 'data-loading style="width:64px"' : ''}>${o.busy ? spin() : ''}<span class="btn-label">Save</span></button></span></div></div>`;
+const popShare = (copied) => `<div class="pop static" role="dialog" aria-label="Share view"><div class="pop-title">Share view</div>
+  <div class="copyrow"><input class="input" readonly value="raya.app/deals?v=closing-30"><button class="btn ${copied ? 'tonal' : 'outline'} sm" style="width:84px"><span class="morph"${copied ? ' data-on' : ''}>${I('copy', 's14')}${I('copy-success', 's14')}</span><span class="btn-label">${copied ? 'Copied' : 'Copy'}</span></button></div>
+  <div class="help" style="margin-top:8px">${I('people', 's12')}Anyone in this workspace can open it</div></div>`;
+$('#g-popover').innerHTML = [
+  cell('Trigger: rest, hover, pressed, open', `<div class="tstates">
+    <button class="trigger" aria-expanded="false">Save view${I('down', 's12 chev')}</button><span class="k">rest</span>
+    <button class="trigger is-hover" aria-expanded="false">Save view${I('down', 's12 chev')}</button><span class="k">hover, accent</span>
+    <button class="trigger is-press is-hover" aria-expanded="false">Save view${I('down', 's12 chev')}</button><span class="k">pressed, 0.98</span>
+    <button class="trigger" aria-expanded="true">Save view${I('down', 's12 chev')}</button><span class="k">open, edge + chevron up</span>
+    <button class="trigger is-focus" aria-expanded="false" style="outline:2px solid var(--ring);outline-offset:2px">Save view${I('down', 's12 chev')}</button><span class="k">focus-visible</span></div>`, { k: 'chevron turns 180' }),
+  cell('Open, field focused', popSave({ focus: true, value: 'Closing this month' }), { k: 'focus moves in', box: 'padding:16px' }),
+  cell('Error on save', popSave({ err: true, focus: true, value: 'All' }), { k: 'validate on submit', box: 'padding:16px' }),
+  cell('Copied (icon morph)', popShare(true), { k: 'copy to copy-success', box: 'padding:16px' }),
+].join('');
+
+$('#g-hovercard').innerHTML = [
+  cell('Loading (after 300ms)', B.hc('loading', { static: true }), { k: 'skeleton, no spinner', box: 'padding:16px' }),
+  cell('Person', B.hc('person', { static: true }), { k: 'neutral stroke', box: 'padding:16px' }),
+  cell('AI source (AiSourceCard)', B.hc('ai', { static: true }), { k: 'gradient stroke', box: 'padding:16px' }),
+  cell('Error', B.hc('error', { static: true }), { k: 'state stroke', box: 'padding:16px' }),
+].join('');
+
+$('#g-dialog').innerHTML = [
+  cell('Default, first field focused', B.dialog({ static: true, focus: 'name' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Submitting (spinner after 300ms, width locked)', B.dialog({ static: true, submitting: true, name: 'Helix Data, Expansion', company: 'Helix Data', amount: '$260,000', date: 'Mar 16, 2027' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Field error, announced and focused', B.dialog({ static: true, err: true, name: 'Helix Data, Expansion', company: 'Helix Data', amount: '260k?', date: 'Mar 16, 2027' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Server error, entries kept', B.dialog({ static: true, server: true, name: 'Helix Data, Expansion', company: 'Helix Data', amount: '$260,000', date: 'Mar 16, 2027' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Guarded close: the dialog recedes, the question stacks on top', `<div style="position:relative;display:grid;place-items:center;width:100%">${B.dialog({ static: true, receded: true, name: 'Helix Data, Expansion', company: 'Helix Data' })}<div style="position:absolute;inset:0;display:grid;place-items:center">${B.confirm({ static: true, kind: 'discard' })}</div></div>`, { cls: 'scrimmed', span: 2, box: 'padding:32px' }),
+].join('');
+
+$('#g-confirm').style.setProperty('--cols', 2);
+$('#g-confirm').innerHTML = [
+  cell('Discard, focus on Keep editing', B.confirm({ static: true, kind: 'discard' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Discard hovered (still not focused)', B.confirm({ static: true, kind: 'discard', hoverDiscard: true, focusKeep: true }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Destructive, focus on Cancel', B.confirm({ static: true, kind: 'delete' }), { cls: 'scrimmed', box: 'padding:24px' }),
+  cell('Confirming, then error', `<div style="display:grid;gap:16px">${B.confirm({ static: true, kind: 'delete', busy: true })}${B.confirm({ static: true, kind: 'delete', err: true, focusCancel: false })}</div>`, { cls: 'scrimmed', box: 'padding:24px' }),
+].join('');
+
+$('#g-sheet').style.setProperty('--cols', 2);
+$('#g-sheet').innerHTML = [
+  cell('Peek, AI proposal waiting', B.peek(2), { cls: 'flush attach', box: 'height:520px', k: '560, non-modal' }),
+  cell('Approved: undo window, stroke settles', B.peek(2, { pstate: 'applied', n: 6 }), { cls: 'flush attach', box: 'height:520px', k: 'gradient to neutral' }),
+  cell('Level 2 pushed inside the sheet', B.peek(2, { level2: true }), { cls: 'flush attach', box: 'height:520px', k: 'back chevron, crumb' }),
+  cell('Next deal loading (after 300ms)', B.peek(3, { loading: true, downHover: true }), { cls: 'flush attach', box: 'height:440px', k: 'title known, data pending' }),
+  cell('Last deal: Next is spent', B.peek(4, { downHover: true }).replace('<div class="sh-b">', `<div class="sh-b"><div style="position:absolute;top:4px;right:96px">${B.tip('Last deal')}</div>`), { cls: 'flush attach', box: 'height:440px', k: 'J does nothing, says so' }),
+  cell('Modal sheet (Inbox 480)', `<aside class="sheet static" style="width:480px"><div class="sh-h"><span class="ttl"><h3>Inbox</h3></span><button class="ibtn" aria-label="Open full page" data-tip="Open full page">${I('maximize')}</button><button class="ibtn" aria-label="Close">${I('close-square-bold')}</button></div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Needs you<span class="cnt">13</span></button><button class="tab" role="tab" aria-selected="false">Updates<span class="cnt">2</span></button></div>
+    <div class="sh-b" style="padding:12px"><ul class="feed">${FEED.slice(0, 3).map(B.nrow).join('')}</ul></div>
+    <div class="sh-f"><span class="left"><button class="btn link" style="font-weight:500">Decisions</button></span><button class="btn primary">${I('tick-circle', 's14')}Approve all 10</button></div></aside>`, { cls: 'flush attach', box: 'height:440px;background:var(--overlay)', k: 'scrim, focus trapped' }),
+].join('');
+
+$('#g-toast').innerHTML = [
+  cell('Success', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'success', text: 'Close date updated on Northstar Bio.' })}</ol>`, { k: '4s' }),
+  cell('Undo, counting', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'undo', text: 'Acme Corp moved to Negotiation.', action: 'Undo', undo: true, n: 6, p: 0.72 })}</ol>`, { k: '8s, hairline + count' }),
+  cell('Undo, hovered: paused', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'undo', text: 'Acme Corp moved to Negotiation.', action: 'Undo', hoverAct: true, undo: true, n: 6, p: 0.72, cls: 'is-hover', paused: true })}</ol>`, { k: 'count morphs to pause' }),
+  cell('Loading', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'loading', text: 'Sending 9 emails.' })}</ol>`, { k: 'persists, no timer' }),
+  cell('Loaded (same toast, morphed)', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'success', morph: 'success', text: '9 emails sent.', action: 'Open' })}</ol>`, { k: 'spinner to tick, 150ms' }),
+  cell('Error, stays until dismissed', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'error', text: "Couldn't move Acme Corp.", sub: 'Salesforce rejected the stage.', action: 'Retry' })}</ol>`, { k: 'role=alert, X visible' }),
+  cell('Action', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'plain', text: 'Pipeline review ready.', action: 'Open' })}</ol>`, { k: '6s, no icon' }),
+  cell('Warning', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'warning', text: '2 emails held for review.', action: 'Review' })}</ol>`, { k: 'held, not failed' }),
+  cell('Agent result', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'agent', text: 'Sachin drafted 3 emails.', action: 'Review' })}</ol>`, { k: 'face, not AI mark' }),
+  cell('Stack, collapsed', `<ol style="list-style:none;margin:0;padding:0;position:relative;width:360px;height:96px">
+     ${B.toast({ type: 'success', text: 'Gmail synced. 42 new emails.', style: 'transform:translateY(-20px) scale(.9);opacity:.7;z-index:1' })}
+     ${B.toast({ type: 'plain', text: 'Pipeline review ready.', action: 'Open', style: 'transform:translateY(-10px) scale(.95);opacity:.85;z-index:2' })}
+     ${B.toast({ type: 'undo', text: 'Acme Corp moved to Negotiation.', action: 'Undo', undo: true, n: 5, p: 0.6, style: 'z-index:3' })}</ol>`, { k: 'max 3, scale 0.95 step', box: 'align-items:flex-end' }),
+  cell('Stack, expanded on hover', `<ol style="list-style:none;margin:0;padding:0;position:relative;width:360px;height:168px">
+     ${B.toast({ type: 'success', text: 'Gmail synced. 42 new emails.', style: 'transform:translateY(-112px);z-index:1' })}
+     ${B.toast({ type: 'plain', text: 'Pipeline review ready.', action: 'Open', style: 'transform:translateY(-56px);z-index:2' })}
+     ${B.toast({ type: 'undo', text: 'Acme Corp moved to Negotiation.', action: 'Undo', undo: true, n: 5, p: 0.6, paused: true, cls: 'is-hover', style: 'z-index:3' })}</ol>`, { k: 'gap 8, all paused', box: 'align-items:flex-end' }),
+  cell('Swipe to dismiss (mid-drag)', `<ol style="list-style:none;margin:0;padding:0">${B.toast({ static: true, type: 'success', text: 'Close date updated on Northstar Bio.', style: 'transform:translateX(56px);opacity:.6' })}</ol>`, { k: '48px or flick', box: 'justify-content:flex-start' }),
+].join('');
+
+$('#g-banner').innerHTML = [
+  cell('Info', B.banner({ tone: 'info', icon: 'info-bulk', text: 'Salesforce sync runs every 15 minutes.', action: 'Sync now' }), { cls: 'tl', box: 'min-height:84px;align-items:center' }),
+  cell('Success', B.banner({ tone: 'ok', icon: 'tick-circle-bulk', text: 'Import finished. 400 rows added.', action: 'View', dismiss: true }), { cls: 'tl', box: 'min-height:84px;align-items:center' }),
+  cell('Warning', B.banner({ tone: 'warn', icon: 'warning-bulk', text: 'Gmail stopped syncing 2h ago.', action: 'Reconnect' }), { cls: 'tl', box: 'min-height:84px;align-items:center' }),
+  cell('Error', B.banner({ tone: 'err', icon: 'close-circle-bulk', text: '2 emails bounced in the Northstar sequence.', action: 'View', dismiss: true }), { cls: 'tl', box: 'min-height:84px;align-items:center' }),
+  cell('AI found something', B.banner({ tone: 'ai', icon: 'magic-star', text: 'Raya found 3 possible deals in email.', action: 'Review' }), { cls: 'tl', box: 'min-height:84px;align-items:center', k: 'ai-bg-subtle, ai-border' }),
+  cell('Neutral', B.banner({ tone: 'neutral', icon: 'eye', text: 'View only. Ask an admin to edit this pipeline.', action: 'Request access' }), { cls: 'tl', box: 'min-height:84px;align-items:center' }),
+  cell('Action hovered, then focused', `<div style="display:grid;gap:8px;width:100%">${B.banner({ tone: 'warn', icon: 'warning-bulk', text: 'Gmail stopped syncing 2h ago.', action: 'Reconnect', actCls: 'is-hover' })}${B.banner({ tone: 'warn', icon: 'warning-bulk', text: 'Gmail stopped syncing 2h ago.', action: 'Reconnect', actCls: 'is-focus' })}</div>`, { cls: 'tl', box: 'min-height:120px' }),
+  cell('Working, then resolved (icon morph, tone crossfade)', `<div style="display:grid;gap:8px;width:100%">${B.banner({ tone: 'warn', icon: 'warning-bulk', text: 'Gmail stopped syncing 2h ago.', action: 'Reconnecting', loading: true })}${B.banner({ tone: 'ok', icon: 'warning-bulk', morph: true, morphOn: true, text: 'Gmail reconnected. 42 new emails.' })}</div>`, { cls: 'tl', box: 'min-height:120px' }),
+  cell('Two lines (title and detail)', B.banner({ tone: 'warn', icon: 'warning-bulk', title: 'Sending is paused for Outbound Prospector', text: 'It hit the daily limit of 200 emails. It resumes at 9:00.', action: 'Change limit' }), { cls: 'tl', span: 2, box: 'min-height:100px;align-items:center' }),
+].join('');
+
+const fakeBar = `<div style="display:flex;align-items:center;gap:8px;height:48px;padding:0 12px 0 24px;border-bottom:1px solid var(--border)"><span style="font-weight:500;flex:1">Deals</span><span class="sk" style="width:180px;height:28px;border-radius:8px;animation:none"></span></div><div style="padding:16px 24px;display:grid;gap:10px"><span class="sk" style="width:40%;animation:none"></span><span class="sk" style="width:64%;animation:none"></span></div>`;
+$('#g-shell').innerHTML = [
+  cell('Writes paused (highest), 2 more behind', `<div style="width:100%">${B.shell(SHELL[0], 2)}${fakeBar}</div>`, { cls: 'flush', box: 'min-height:0', k: 'warning' }),
+  cell('Viewing as', `<div style="width:100%">${B.shell(SHELL[1], 1)}${fakeBar}</div>`, { cls: 'flush', box: 'min-height:0', k: 'neutral' }),
+  cell('Sandbox', `<div style="width:100%">${B.shell(SHELL[2])}${fakeBar}</div>`, { cls: 'flush', box: 'min-height:0', k: 'info' }),
+  cell('Action focused, more open', `<div style="width:100%;position:relative">${B.shell(SHELL[0], 2, { actCls: 'is-focus', open: true, moreCls: 'is-hover' })}${fakeBar}<div class="pop static" style="position:absolute;right:8px;top:40px;width:300px;padding:4px">${SHELL.slice(1).map(s => `<div style="display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;font-size:13px">${I(s.icon, 's14')}<span style="flex:1">${s.text}</span></div>`).join('')}</div></div>`, { cls: 'flush', box: 'min-height:170px', k: 'list of the rest' }),
+].join('');
+
+const one = r => `<ul class="feed" style="width:100%">${B.nrow(r)}</ul>`;
+$('#g-notif').innerHTML = [
+  cell('Unread, agent finished', one({ ...FEED[0] }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none', k: 'face + done badge' }),
+  cell('Read', one({ ...FEED[2] }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none' }),
+  cell('Needs action: action stays visible', one({ ...FEED[1] }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none', k: 'state tile' }),
+  cell('Hover: time swaps for actions', one({ ...FEED[3], cls: 'is-hover' }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none', k: '100ms, 4px' }),
+  cell('Keyboard focus (J cursor)', one({ ...FEED[4], cls: 'is-focus', active: true }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none', k: 'inset ring' }),
+  cell('Pressed', one({ ...FEED[3], cls: 'is-press is-hover' }), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none' }),
+  cell('Marking read: dot scales out', one({ ...FEED[0], unread: false, cls: 'is-hover' }).replace('class="unread-dot"', 'class="unread-dot" style="transform:scale(.4);opacity:.5"'), { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none', k: '150ms' }),
+  cell('Loading', `<ul class="feed" style="width:100%"><li class="nrow"><span class="sk" style="width:32px;height:32px;border-radius:8px"></span><span style="display:grid;gap:8px"><span class="sk" style="width:76%"></span><span class="sk" style="width:36%;height:8px"></span></span><span class="sk" style="width:28px;height:8px"></span></li></ul>`, { cls: 'flush', box: 'min-height:0;background:none;box-shadow:none' }),
+].join('');
+
+const MOTION = [
+  ['Tooltip', 'opacity, 4px from side, scale 0.97 from origin', '100ms enter / 100ms exit, enter + exit easing', 'Opens after 400ms, instant inside the 300ms skip window and on focus', 'Fade only'],
+  ['Key cap held', 'background, colour, translateY 1px', '100ms standard', 'While the modifier is down', 'No shift'],
+  ['Popover, hover card', 'opacity, scale 0.97 from trigger origin, 4px from side', '150ms enter / 100ms exit', 'Trigger chevron rotates 180 in 150ms', 'Fade only'],
+  ['Icon morph', 'opacity crossfade, outgoing to scale 0.6, incoming 0.6 to 1', '100ms opacity, 150ms spring scale', 'Copy to copied, spinner to tick, count to pause, warning to tick', 'Crossfade only'],
+  ['Dialog', 'scrim opacity; panel opacity, translateY 4px, scale 0.97', '200ms enter / 150ms exit (scale 0.98)', 'Guard: panel recedes to scale 0.98, -8px, opacity 0.6', 'Fades, no scale'],
+  ['Confirm', 'same as dialog', '200ms / 150ms', 'Focus lands on the safe action in the same frame', 'Fades'],
+  ['Side sheet', 'translateX 100% to 0', '300ms enter / 200ms exit', 'Scrim 150ms on modal sheets only', 'Opacity 150ms'],
+  ['Peek next / previous', 'outgoing opacity + 8px toward travel, incoming from the other side', '100ms out, 150ms in', 'Held J skips the animation (repeat)', 'Instant swap'],
+  ['Peek level 2', 'body from +16px x, back chevron from -4px x', '150ms enter', 'Back reverses direction', 'Fades'],
+  ['Toast', 'translateY 100% to 0 + opacity; stack translateY and scale', '200ms enter / 150ms exit', 'Stack expands on hover 200ms; swipe follows the pointer', 'Fade, no travel, no hairline'],
+  ['Undo hairline', 'scaleX 1 to 0, linear', 'The toast lifetime (8s)', 'Pauses on hover, focus and hidden tab', 'Hidden; the count remains'],
+  ['Banner resolve', 'tone crossfade, icon morph, exit opacity + -4px', '200ms tone, 150ms exit after 4s', 'Following content moves with transform (FLIP)', 'Fades'],
+  ['Shell banner', 'translateY -36px + opacity, page below follows (FLIP)', '200ms', 'Only when the state changes', 'Fade'],
+  ['Notification row', 'actions opacity + 4px x; dot scale to 0; leave opacity + 8px x', '100ms / 150ms / 150ms', 'Focus moves to the next row on leave', 'Fades'],
+  ['Proposal card approve', 'actions fade, meta crossfade, gradient stroke fades to neutral', '100ms / 200ms', 'Undo countdown in the footer', 'Fades'],
+  ['Just changed', 'brand tint layer opacity 0, 1, 0 behind the new value (stage chip, key strip, list row)', '1200ms standard', 'Once, after Approve applies', 'Same fade'],
+];
+$('#motionTable').innerHTML = `<thead><tr><th>Component</th><th>Properties</th><th>Duration and easing</th><th>Trigger and detail</th><th>Reduced motion</th></tr></thead><tbody>${MOTION.map(r => `<tr>${r.map((c, i) => `<td>${i === 2 ? `<code>${c}</code>` : c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+/* ------------------------------------------------------------
+   Toasts (live)
+   ------------------------------------------------------------ */
+const toaster = $('#toaster');
+let toasts = [], tid = 0, expanded = false;
+const isPaused = () => expanded || toaster.matches(':focus-within') || document.hidden;
+function layoutToasts() {
+  let acc = 0;
+  toasts.forEach((t, i) => {
+    const el = t.el, h = el.offsetHeight;
+    el.style.zIndex = String(100 - i);
+    let y, s = 1, o = 1;
+    if (expanded) { y = -acc; acc += h + 8; }
+    else { y = -i * 10; s = 1 - 0.05 * i; o = i === 0 ? 1 : i === 1 ? 0.88 : 0.72; }
+    if (i >= 3) { o = 0; el.style.pointerEvents = 'none'; el.setAttribute('aria-hidden', 'true'); } else { el.style.pointerEvents = ''; el.removeAttribute('aria-hidden'); }
+    if (reduced()) { s = 1; if (!expanded) y = -i * 10; }
+    el.style.transform = `translateY(${y}px) scale(${s})`;
+    el.style.opacity = String(o);
+  });
+  toaster.style.setProperty('--hover-h', expanded ? acc + 'px' : (toasts[0] ? toasts[0].el.offsetHeight + 20 + 'px' : '0px'));
+}
+function syncPause() {
+  const p = isPaused();
+  toasts.forEach(t => {
+    if (!isFinite(t.dur)) return;
+    if (p && !t.pausedAt) { t.pausedAt = performance.now(); t.el.dataset.paused = ''; }
+    if (!p && t.pausedAt) { t.end += performance.now() - t.pausedAt; t.pausedAt = 0; delete t.el.dataset.paused; }
+  });
+}
+function toast(o) {
+  const t = { id: ++tid, ...o };
+  t.dur = o.dur ?? (o.type === 'error' || o.type === 'loading' ? Infinity : o.undo ? 8000 : o.action ? 6000 : 4000);
+  const wrap = document.createElement('ol'); wrap.innerHTML = B.toast({ ...t, live: true, dur: isFinite(t.dur) ? t.dur : 0 });
+  const el = wrap.firstElementChild; t.el = el;
+  el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = `translateY(${reduced() ? 0 : 100}%)`;
+  toaster.prepend(el);
+  void el.offsetWidth; el.style.transition = '';
+  toasts.unshift(t);
+  t.end = performance.now() + (isFinite(t.dur) ? t.dur : 0);
+  if (isPaused() && isFinite(t.dur)) { t.pausedAt = performance.now(); el.dataset.paused = ''; }
+  layoutToasts();
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) dismiss(t);
+    else if (e.target.closest('[data-act]')) { const run = t.onAction; dismiss(t); run && run(); }
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); const nxt = toasts[toasts.indexOf(t) + 1]; dismiss(t); nxt ? nxt.el.focus() : toaster.blur(); } });
+  swipe(t);
+  if (toasts.length > 3) toasts.slice(3).forEach(x => { if (!x.undo) dismiss(x); });
+  return {
+    update(n) {
+      Object.assign(t, n);
+      const span = $('.t-text > span', el); span.style.opacity = '0';
+      setTimeout(() => { span.textContent = n.text; span.style.opacity = '1'; }, D.fast);
+      if (n.type) {
+        el.dataset.type = n.type; el.setRole = el.setAttribute('role', n.type === 'error' ? 'alert' : 'status');
+        const m = $('.morph', el);
+        if (m) { m.children[1].outerHTML = I(n.type === 'error' ? 'close-circle-bulk' : 'tick-circle-bulk', n.type === 'error' ? 't-err-c' : 't-ok-c'); requestAnimationFrame(() => requestAnimationFrame(() => m.dataset.on = '')); }
+      }
+      if (n.action) { const acts = $('.t-acts', el); const b = document.createElement('button'); b.className = 't-btn'; b.dataset.act = ''; b.textContent = n.action; b.style.opacity = '0'; acts.prepend(b); requestAnimationFrame(() => { b.style.transition = `opacity ${D.base}ms`; b.style.opacity = '1'; }); }
+      t.dur = n.dur ?? (n.type === 'error' ? Infinity : 4000);
+      t.end = performance.now() + (isFinite(t.dur) ? t.dur : 0);
+      layoutToasts();
+    },
+    dismiss: () => dismiss(t),
+  };
+}
+function dismiss(t, how) {
+  const i = toasts.indexOf(t); if (i < 0) return;
+  toasts.splice(i, 1);
+  const el = t.el;
+  el.style.transition = `opacity ${D.xmod}ms var(--e-exit), transform ${D.xmod}ms var(--e-exit)`;
+  el.style.opacity = '0';
+  if (!reduced()) el.style.transform = how === 'swipe' ? `translateX(120%)` : el.style.transform + ' translateY(4px)';
+  el.style.pointerEvents = 'none';
+  setTimeout(() => el.remove(), D.xmod + 20);
+  layoutToasts();
+  if (!toasts.length) { expanded = false; }
+}
+function swipe(t) {
+  const el = t.el; let x0 = 0, dx = 0, t0 = 0, on = false;
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button !== 0) return; on = true; x0 = e.clientX; t0 = performance.now(); el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => { if (!on) return; dx = e.clientX - x0; const d = dx < 0 ? dx * 0.2 : dx; el.style.transform = `translateX(${d}px)`; el.style.opacity = String(Math.max(0.3, 1 - Math.abs(d) / 240)); });
+  const up = () => { if (!on) return; on = false; el.style.transition = ''; const v = dx / Math.max(1, performance.now() - t0); if (dx > 48 || v > 0.11) dismiss(t, 'swipe'); else layoutToasts(); dx = 0; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+toaster.addEventListener('pointerenter', () => { expanded = true; layoutToasts(); syncPause(); });
+toaster.addEventListener('pointerleave', () => { expanded = false; layoutToasts(); syncPause(); });
+toaster.addEventListener('focusin', () => { expanded = true; layoutToasts(); syncPause(); });
+toaster.addEventListener('focusout', e => { if (!toaster.contains(e.relatedTarget)) { expanded = toaster.matches(':hover'); layoutToasts(); syncPause(); } });
+document.addEventListener('visibilitychange', syncPause);
+setInterval(() => {
+  const now = performance.now();
+  toasts.slice().forEach(t => {
+    if (!isFinite(t.dur)) return;
+    const left = t.pausedAt ? t.end - t.pausedAt : t.end - now;
+    const n = $('.count .n', t.el); if (n) n.textContent = String(Math.max(1, Math.ceil(left / 1000)));
+    if (!t.pausedAt && left <= 0) dismiss(t);
+  });
+}, 200);
+const newestUndo = () => toasts.find(t => t.undo && t.onAction);
+
+/* ------------------------------------------------------------
+   Scene: table, peek, proposal, shell banner, inline banner
+   ------------------------------------------------------------ */
+const tbody = $('#dealTable tbody');
+tbody.innerHTML = DEALS.map((d, i) => `<tr data-i="${i}" tabindex="-1"><td class="name">${d.name}</td><td><span class="stage">${d.stage}</span></td><td class="num">${d.amt}</td><td>${d.close}</td></tr>`).join('');
+const peek = $('#peek');
+let cur = 2, level = 1, pstate = 'proposed', pending = null, navBusy = false;
+function rowsCurrent() { $$('tr', tbody).forEach((r, i) => { if (!peek.hidden && i === cur) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); }); }
+function renderPeek(anim) {
+  const d = DEALS[cur];
+  const just = anim === 'just';
+  peek.innerHTML = B.peekHead(d, cur, { level2: level === 2, anim: anim === 'push', pstate: d.proposal ? pstate : undefined, just }) + `<div class="sh-b" data-pb>${B.peekBody(d, { level2: level === 2, pstate: d.proposal ? pstate : undefined, just, n: pending ? Math.ceil(pending.left() / 1000) : 8 })}</div>`;
+  /* the list row follows the record: an approved change shows in the table too */
+  syncRows(just);
+  const body = $('[data-pb]', peek);
+  if (anim && anim !== 'none' && anim !== 'just') body.classList.add({ up: 'navin-up', down: 'navin-down', push: 'navin-push', pop: 'navin-pop' }[anim]);
+  rowsCurrent();
+}
+function syncRows(just) {
+  DEALS.forEach((d, i) => { if (!d.proposal) return; const v = applied(d, pstate), row = $(`tr[data-i="${i}"]`, tbody); if (!row) return;
+    row.cells[1].innerHTML = `<span class="stage${just ? ' just' : ''}">${v.stage}</span>`; row.cells[3].innerHTML = `<span class="${just ? 'just' : ''}">${v.close}</span>`; });
+}
+function openPeek(i) {
+  cur = i; level = 1;
+  const wasHidden = peek.hidden;
+  renderPeek(wasHidden ? 'none' : 'up');
+  if (wasHidden) { showLayer(peek); pushLayer({ el: peek, close: closePeek }); }
+}
+function closePeek() { dropLayer(peek); hideLayer(peek).then(rowsCurrent); const r = $(`tr[data-i="${cur}"]`, tbody); r && r.focus({ preventScroll: true }); }
+async function navPeek(dir, repeat) {
+  if (peek.hidden || level !== 1) return;
+  const ni = cur + (dir === 'down' ? 1 : -1);
+  if (ni < 0 || ni >= DEALS.length) { const b = $(dir === 'down' ? '[data-pnext]' : '[data-pprev]', peek); if (b) { openTip(b, true); setTimeout(() => { if (tipOwner === b) closeTip(); }, 1200); } return; }
+  if (pending && DEALS[cur].proposal) carryUndoToToast();
+  const body = $('[data-pb]', peek);
+  if (repeat || navBusy || reduced()) { cur = ni; renderPeek('none'); return; }
+  navBusy = true;
+  body.classList.add(dir === 'down' ? 'navout-up' : 'navout-down');
+  await wait(D.xbase);
+  cur = ni; renderPeek(dir === 'down' ? 'up' : 'down');
+  navBusy = false;
+}
+tbody.addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr) return; const i = +tr.dataset.i; if (!peek.hidden && i === cur) return; if (!peek.hidden) { const dir = i > cur ? 'down' : 'up'; if (pending && DEALS[cur].proposal) carryUndoToToast(); cur = i; level = 1; renderPeek(dir === 'down' ? 'up' : 'down'); } else openPeek(i); });
+
+function settleCard(state) {
+  const card = $('[data-proposal]', peek); if (!card) return;
+  const acts = $('[data-pacts]', card);
+  if (acts) { acts.style.opacity = '0'; acts.style.transform = `translateX(${reduced() ? 0 : 4}px)`; }
+  card.dataset.settled = '';
+  setTimeout(() => { pstate = state; renderPeek(state === 'applied' ? 'just' : 'none'); }, D.fast);
+}
+function startPending(state) {
+  const end = performance.now() + 8000;
+  pending = { state, end, left: () => end - performance.now(), timer: setInterval(() => {
+    const left = pending.left(); const c = $('[data-pcount]', peek); if (c) c.textContent = Math.max(1, Math.ceil(left / 1000)) + 's';
+    if (left <= 0) finishPending();
+  }, 200) };
+  settleCard(state);
+  announce(state === 'applied' ? 'Northstar Bio updated. Undo for 8 seconds.' : 'Rejected. Nothing changed.');
+}
+function finishPending() {
+  if (!pending) return; clearInterval(pending.timer); pending = null;
+  const m = $('[data-pmeta]', peek); if (m && DEALS[cur].proposal) { m.style.transition = `opacity ${D.base}ms`; m.style.opacity = '0'; setTimeout(() => { m.innerHTML = pstate === 'applied' ? `<span style="color:var(--success-solid);display:inline-flex">${I('tick-circle-bulk', 's14')}</span>Applied 2 fields, Dec 7` : 'Rejected. Nothing changed.'; m.style.opacity = '1'; }, D.base); }
+}
+function undoPending() {
+  if (!pending) return false;
+  clearInterval(pending.timer); pending = null; pstate = 'proposed';
+  if (DEALS[cur].proposal && !peek.hidden) renderPeek('none');
+  toast({ type: 'plain', text: 'Northstar Bio change undone.' });
+  return true;
+}
+function carryUndoToToast() {
+  if (!pending) return;
+  const left = pending.left(); clearInterval(pending.timer); const st = pending.state; pending = null;
+  const tt = toast({ type: 'undo', undo: true, action: 'Undo', text: st === 'applied' ? 'Northstar Bio updated. 2 fields.' : 'Proposal rejected.', dur: Math.max(1500, left) });
+  const t = toasts[0]; t.onAction = () => { pstate = 'proposed'; syncRows(false); if (DEALS[cur].proposal && !peek.hidden) renderPeek('none'); toast({ type: 'plain', text: 'Northstar Bio change undone.' }); };
+  return tt;
+}
+peek.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-pclose]')) closePeek();
+  else if (t.closest('[data-pnext]')) navPeek('down');
+  else if (t.closest('[data-pprev]')) navPeek('up');
+  else if (t.closest('[data-papprove]')) startPending('applied');
+  else if (t.closest('[data-preject]')) startPending('rejected');
+  else if (t.closest('[data-pundo]')) undoPending();
+  else if (t.closest('[data-openemail]')) { closeHC(true); level = 2; renderPeek('push'); $('[data-pback]', peek).focus(); }
+  else if (t.closest('[data-pback]')) { level = 1; renderPeek('pop'); }
+  else if (t.closest('[data-pcollapse]')) {
+    const b = t.closest('[data-pcollapse]'), body = $('[data-pbody]', peek), open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!open)); $('.chev', b).style.transition = `transform ${D.base}ms var(--e-std)`; $('.chev', b).style.transform = open ? 'rotate(180deg)' : '';
+    b.dataset.tip = open ? 'Expand' : 'Collapse';
+    if (open) { body.style.transition = `opacity ${D.xbase}ms`; body.style.opacity = '0'; setTimeout(() => { body.hidden = true; }, D.xbase); }
+    else { body.hidden = false; body.style.opacity = '0'; requestAnimationFrame(() => { body.style.transition = `opacity ${D.base}ms`; body.style.opacity = '1'; }); }
+  }
+});
+
+/* Shell banner (scene) with FLIP for the page under it */
+let shellActive = ['paused', 'viewas', 'sandbox'];
+const shellSlot = $('#shellSlot'), appMain = $('#appMain');
+function renderShell(animate) {
+  const firstTop = appMain.getBoundingClientRect().top;
+  const old = $('.shellb', shellSlot);
+  const top = SHELL.find(s => shellActive.includes(s.id));
+  if (old && animate) { // take the old one out of flow and fade it up
+    const r = old.getBoundingClientRect(), pr = shellSlot.getBoundingClientRect();
+    old.style.position = 'absolute'; old.style.left = '0'; old.style.right = '0'; old.style.top = (r.top - pr.top) + 'px'; old.style.zIndex = '3';
+    old.style.transition = `opacity ${D.xmod}ms var(--e-exit), transform ${D.xmod}ms var(--e-exit)`;
+    requestAnimationFrame(() => { old.style.opacity = '0'; old.style.transform = top ? 'none' : `translateY(${reduced() ? 0 : -36}px)`; });
+    setTimeout(() => old.remove(), D.xmod + 20);
+  } else if (old) old.remove();
+  if (top) {
+    const w = document.createElement('div'); w.innerHTML = B.shell(top, shellActive.length - 1);
+    const el = w.firstElementChild; shellSlot.style.position = 'relative'; shellSlot.append(el);
+    if (animate) { el.animate([{ opacity: 0, transform: `translateY(${reduced() || old ? 0 : -36}px)` }, { opacity: 1, transform: 'none' }], { duration: D.mod, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'backwards' }); }
+  }
+  if (animate && !reduced()) { const dy = firstTop - appMain.getBoundingClientRect().top; if (dy) appMain.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: D.mod, easing: 'cubic-bezier(0.2,0,0,1)' }); }
+}
+renderShell(false);
+shellSlot.addEventListener('click', e => {
+  const m = e.target.closest('[data-shellmore]'); if (!m) return;
+  const rest = SHELL.filter(s => shellActive.includes(s.id)).slice(1);
+  openPopover(m, `<div class="pop-title" style="margin:8px 8px 4px;font-size:13px">Also on</div>${rest.map(s => `<div style="display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;font-size:13px">${I(s.icon, 's14')}<span style="flex:1">${s.text}</span></div>`).join('')}`, { width: 320, pad: 4, align: 'right' });
+});
+$('#shellCycle').addEventListener('click', () => { if (!shellActive.length) shellActive = ['paused', 'viewas', 'sandbox']; else shellActive = shellActive.slice(1); renderShell(true); });
+$('#shellClear').addEventListener('click', () => { shellActive = []; renderShell(true); });
+
+/* Inline banners */
+function mountBanner(wrap, b) {
+  const w = document.createElement('div'); w.innerHTML = B.banner(b); const el = w.firstElementChild; wrap.append(el);
+  el.addEventListener('click', async e => {
+    if (e.target.closest('[data-bx]')) { dismissBanner(el); }
+    if (e.target.closest('[data-bact]')) b.onAct && b.onAct(el, e.target.closest('[data-bact]'));
+  });
+  return el;
+}
+function dismissBanner(el) {
+  const sibs = [...el.parentElement.children].filter(x => x !== el && el.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+  hideLayer(el, true).then(() => { if (reduced()) return; const h = el.offsetHeight || 44; sibs.forEach(s => s.animate([{ transform: `translateY(${h + 8}px)` }, { transform: 'none' }], { duration: D.mod, easing: 'cubic-bezier(0.2,0,0,1)' })); });
+}
+async function reconnect(el, btn) {
+  if (btn.dataset.loading !== undefined) return;
+  btn.dataset.loading = ''; btn.style.width = btn.offsetWidth + 'px'; btn.setAttribute('aria-busy', 'true');
+  const t1 = setTimeout(() => btn.insertAdjacentHTML('afterbegin', spin()), 300);
+  const t2 = setTimeout(() => { $('.btn-label', btn).textContent = 'Reconnecting'; btn.style.width = ''; }, 1000);
+  await wait(1600); clearTimeout(t1); clearTimeout(t2);
+  const acts = $('.acts', el); acts.style.transition = `opacity ${D.xbase}ms`; acts.style.opacity = '0';
+  el.classList.remove('t-warn'); el.classList.add('t-ok');
+  const ic = el.firstElementChild; const m = document.createElement('span'); m.className = 'morph'; m.innerHTML = I('warning-bulk') + I('tick-circle-bulk'); ic.replaceWith(m);
+  requestAnimationFrame(() => requestAnimationFrame(() => { m.dataset.on = ''; }));
+  const txt = $('.txt', el); txt.style.transition = `opacity ${D.fast}ms`; txt.style.opacity = '0';
+  setTimeout(() => { txt.textContent = 'Gmail reconnected. 42 new emails.'; txt.style.opacity = '1'; acts.remove(); }, D.fast);
+  announce('Gmail reconnected. 42 new emails.');
+  setTimeout(() => dismissBanner(el), 4000);
+}
+function seedLiveBanners() {
+  const w = $('#liveBanners'); w.innerHTML = '';
+  mountBanner(w, { tone: 'ai', icon: 'magic-star', text: 'Raya found 3 possible deals in email.', action: 'Review', onAct: () => openInbox() });
+  mountBanner(w, { tone: 'warn', icon: 'warning-bulk', text: 'Gmail stopped syncing 2h ago.', action: 'Reconnect', onAct: reconnect });
+  mountBanner(w, { tone: 'err', icon: 'close-circle-bulk', text: '2 emails bounced in the Northstar sequence.', action: 'View', dismiss: true, onAct: () => toast({ type: 'plain', text: 'Opening the Northstar sequence.' }) });
+}
+seedLiveBanners();
+$('#resetBanners').addEventListener('click', seedLiveBanners);
+mountBanner($('#sceneBannerWrap'), { tone: 'ai', icon: 'magic-star', text: 'Raya found 3 possible deals in email.', action: 'Review', dismiss: true, onAct: () => openInbox() });
+
+/* ------------------------------------------------------------
+   Popover (live)
+   ------------------------------------------------------------ */
+let popOpen = null;
+function openPopover(trigger, inner, o = {}) {
+  if (popOpen) { const same = popOpen.trigger === trigger; closePopover(false); if (same) return; }
+  const p = document.createElement('div'); p.className = 'pop layer'; p.setAttribute('role', 'dialog'); p.innerHTML = inner;
+  if (o.pad != null) p.style.padding = o.pad + 'px'; p.style.width = (o.width || 320) + 'px';
+  p.style.position = 'fixed'; document.body.append(p);
+  const place = () => {
+    const r = trigger.getBoundingClientRect();
+    const w = p.offsetWidth; const left = o.align === 'right' ? Math.max(8, r.right - w) : Math.min(r.left, innerWidth - w - 8);
+    p.style.left = left + 'px'; p.style.top = (r.bottom + 6) + 'px';
+    p.dataset.side = 'bottom'; p.style.setProperty('--origin', `${r.left + r.width / 2 - left}px 0`);
+    return r;
+  };
+  place();
+  trigger.setAttribute('aria-expanded', 'true');
+  showLayer(p);
+  popOpen = { el: p, trigger, place, close: () => closePopover(true) };
+  pushLayer(popOpen);
+  const f = $('input:not([readonly]), button', p); (f || p).focus({ preventScroll: true });
+  o.onOpen && o.onOpen(p);
+  return p;
+}
+function closePopover(refocus) {
+  if (!popOpen) return; const { el, trigger } = popOpen; popOpen = null; dropLayer(el);
+  trigger.setAttribute('aria-expanded', 'false'); hideLayer(el, true);
+  if (refocus) trigger.focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', e => { if (popOpen && !popOpen.el.contains(e.target) && !popOpen.trigger.contains(e.target)) closePopover(false); });
+/* Anchored layers stay anchored: the popover follows its trigger while the page scrolls and closes when the trigger leaves the viewport. */
+addEventListener('scroll', () => { if (!popOpen) return; const r = popOpen.place(); if (r.bottom < 0 || r.top > innerHeight) closePopover(false); }, { passive: true, capture: true });
+const popSaveLive = () => `<form class="pv" novalidate><div class="pop-title">Save view</div>
+  <div class="field"><label for="pv-name">Name</label><input class="input" id="pv-name" placeholder="Closing this month" autocomplete="off"><span class="help" id="pv-help">Saved for you. Share it from the view menu.</span></div>
+  <div class="pop-foot"><span class="hint">${kbd('↵')} to save</span><span style="display:flex;gap:4px"><button type="button" class="btn ghost sm" data-pvcancel>Cancel</button><button class="btn primary sm" data-pvsave><span class="btn-label">Save</span></button></span></div></form>`;
+$('#saveViewTrig').addEventListener('click', e => openPopover(e.currentTarget, popSaveLive(), { onOpen: p => {
+  const f = $('form', p), inp = $('#pv-name', p), help = $('#pv-help', p), save = $('[data-pvsave]', p);
+  $('[data-pvcancel]', p).addEventListener('click', () => closePopover(true));
+  inp.addEventListener('input', () => { if (inp.getAttribute('aria-invalid')) { inp.removeAttribute('aria-invalid'); help.className = 'help'; help.textContent = 'Saved for you. Share it from the view menu.'; } });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); const v = inp.value.trim();
+    if (!v || v.toLowerCase() === 'all') { inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', 'pv-help'); help.className = 'help err'; help.innerHTML = I('close-circle-bulk', 's12') + (v ? 'A view named All exists' : 'Name the view'); inp.focus(); return; }
+    save.dataset.loading = ''; save.style.width = save.offsetWidth + 'px'; const t1 = setTimeout(() => save.insertAdjacentHTML('afterbegin', spin()), 300);
+    await wait(700); clearTimeout(t1); closePopover(true); toast({ type: 'success', text: `View "${v}" saved.` });
+  });
+} }));
+const shareInner = () => `<div class="pop-title">Share view</div><div class="copyrow"><input class="input" readonly value="raya.app/deals?v=closing-30" aria-label="Link"><button class="btn outline sm" style="width:84px" data-copy><span class="morph">${I('copy', 's14')}${I('copy-success', 's14')}</span><span class="btn-label">Copy</span></button></div><div class="help" style="margin-top:8px">${I('people', 's12')}Anyone in this workspace can open it</div>`;
+function wireShare(p) {
+  const b = $('[data-copy]', p); let t;
+  b.addEventListener('click', () => {
+    try { navigator.clipboard && navigator.clipboard.writeText('https://raya.app/deals?v=closing-30'); } catch (_) {}
+    const m = $('.morph', b); m.dataset.on = ''; b.classList.replace('outline', 'tonal'); $('.btn-label', b).textContent = 'Copied'; announce('Link copied');
+    clearTimeout(t); t = setTimeout(() => { delete m.dataset.on; b.classList.replace('tonal', 'outline'); $('.btn-label', b).textContent = 'Copy'; }, 1600);
+  });
+}
+$('#shareTrig2').addEventListener('click', e => openPopover(e.currentTarget, shareInner(), { onOpen: wireShare }));
+$('#shareTrig').addEventListener('click', e => openPopover(e.currentTarget, shareInner(), { onOpen: wireShare, align: 'right' }));
+
+/* ------------------------------------------------------------
+   Hover card (live): 500ms open, 300ms grace, prefetch on intent
+   ------------------------------------------------------------ */
+let hc = null, hcOpenT = 0, hcCloseT = 0, hcOwner = null;
+const cache = { person: true, ai: true };
+function openHC(trigger) {
+  clearTimeout(hcCloseT);
+  if (hcOwner === trigger && hc) return;
+  closeHC(true);
+  hcOwner = trigger;
+  const kind = trigger.dataset.hc;
+  const ready = cache[kind];
+  const started = performance.now();
+  const w = document.createElement('div'); w.innerHTML = B.hc(ready ? kind : 'loading'); const el = w.firstElementChild;
+  el.style.position = 'fixed'; document.body.append(el); hc = el;
+  const r = trigger.getBoundingClientRect(); const h = el.offsetHeight;
+  const below = innerHeight - r.bottom > h + 16; const left = Math.max(8, Math.min(r.left, innerWidth - 328));
+  el.style.left = left + 'px'; el.style.top = (below ? r.bottom + 8 : r.top - h - 8) + 'px';
+  el.dataset.side = below ? 'bottom' : 'top'; el.style.setProperty('--origin', `${r.left - left + 16}px ${below ? '0' : '100%'}`);
+  showLayer(el);
+  el.addEventListener('pointerenter', () => clearTimeout(hcCloseT));
+  el.addEventListener('pointerleave', () => { hcCloseT = setTimeout(() => closeHC(), 300); });
+  if (!ready) {
+    const delay = kind === 'company' ? 900 : 1100;
+    setTimeout(() => {
+      if (hc !== el) return;
+      const done = () => { if (kind !== 'error') cache[kind] = true; const nk = kind === 'error' ? 'error' : kind; el.className = el.className.replace(/\b(err|ai)\b/g, ''); if (nk === 'error') el.classList.add('err'); if (nk === 'ai') el.classList.add('ai');
+        el.style.transition = `opacity ${D.fast}ms`; el.style.opacity = '0';
+        setTimeout(() => { el.innerHTML = HC[nk](); el.style.opacity = '1'; const rr = trigger.getBoundingClientRect(); if (el.dataset.side === 'top') el.style.top = (rr.top - el.offsetHeight - 8) + 'px'; }, D.fast); };
+      const shown = performance.now() - started; shown < 400 ? setTimeout(done, 400 - shown) : done();
+    }, delay);
+  }
+  el.addEventListener('click', e => { if (e.target.closest('[data-hcretry]')) { closeHC(true); openHC(trigger); } });
+}
+function closeHC(now) { clearTimeout(hcOpenT); clearTimeout(hcCloseT); if (hc) { const el = hc; hc = null; now ? el.remove() : hideLayer(el, true); } hcOwner = null; }
+addEventListener('scroll', e => { if (hc && !hc.contains(e.target)) closeHC(); }, { passive: true, capture: true });
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-hc]'); if (!t || t.closest('.static')) return; clearTimeout(hcCloseT); if (hcOwner === t) return; clearTimeout(hcOpenT); hcOpenT = setTimeout(() => openHC(t), 500); });
+document.addEventListener('pointerout', e => { const t = e.target.closest('[data-hc]'); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; clearTimeout(hcOpenT); if (hcOwner === t) hcCloseT = setTimeout(() => closeHC(), 300); });
+document.addEventListener('focusin', e => { const t = e.target.closest('[data-hc]'); if (t && t.matches(':focus-visible')) { clearTimeout(hcOpenT); hcOpenT = setTimeout(() => openHC(t), 500); } });
+document.addEventListener('focusout', e => { const t = e.target.closest('[data-hc]'); if (t && hcOwner === t && !(hc && hc.contains(e.relatedTarget))) hcCloseT = setTimeout(() => closeHC(), 300); });
+
+/* ------------------------------------------------------------
+   Dialog, guard and confirm (live)
+   ------------------------------------------------------------ */
+const layers = $('#layers');
+function mountModal(inner, z = 70) {
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.zIndex = z - 1;
+  const wrap = document.createElement('div'); wrap.className = 'dlg-wrap'; wrap.style.zIndex = z; wrap.innerHTML = inner;
+  layers.append(scrim, wrap); showLayer(scrim); const box = wrap.firstElementChild; showLayer(box);
+  wrap.addEventListener('pointerdown', e => { if (e.target === wrap) wrap.dispatchEvent(new CustomEvent('scrim')); });
+  box.addEventListener('keydown', e => { if (e.key === 'Tab') trapFocus(box, e); });
+  $('[data-cfclose]', box)?.addEventListener('click', () => $('[data-cfkeep], [data-cfcancel]', box)?.click());
+  return { scrim, wrap, box, async close() { await Promise.all([hideLayer(box, true), hideLayer(scrim, true)]); wrap.remove(); } };
+}
+function openDialog() {
+  const opener = document.activeElement;
+  const m = mountModal(B.dialog({}));
+  const box = m.box, form = $('form', box);
+  let dirty = false, busy = false, lastField = $('#f-name', box);
+  form.addEventListener('input', e => { dirty = true; lastField = e.target; const t = e.target; if (t.getAttribute('aria-invalid')) { t.removeAttribute('aria-invalid'); const h = $('#f-amt-e', box); h && h.remove(); } });
+  form.addEventListener('focusin', e => { lastField = e.target; });
+  const finish = () => { dropLayer(box); m.close(); opener && opener.focus && opener.focus({ preventScroll: true }); };
+  const guard = () => {
+    if (busy) return;
+    if (!dirty) return finish();
+    box.dataset.receded = ''; box.inert = true;
+    const g = mountModal(B.confirm({ kind: 'discard', focusKeep: false }), 75);
+    const gl = pushLayer({ el: g.box, close: keep });
+    function keep() { dropLayer(g.box); g.close(); delete box.dataset.receded; box.inert = false; lastField.focus(); }
+    g.wrap.addEventListener('scrim', keep);
+    $('[data-cfkeep]', g.box).addEventListener('click', keep);
+    $('[data-cfdiscard]', g.box).addEventListener('click', () => { dropLayer(g.box); g.close(); finish(); });
+    $('[data-cfsave]', g.box).addEventListener('click', () => { keep(); submit(); });
+    g.box.addEventListener('keydown', e => { if (e.key === 'Backspace' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); dropLayer(g.box); g.close(); finish(); } });
+    $('[data-cfkeep]', g.box).focus();
+  };
+  pushLayer({ el: box, close: guard });
+  m.wrap.addEventListener('scrim', guard);
+  $('[data-dclose]', box).addEventListener('click', guard);
+  $('[data-dcancel]', box).addEventListener('click', guard);
+  const submit = async () => {
+    if (busy) return;
+    const amt = $('#f-amt', box), name = $('#f-name', box);
+    $$('.help.err', box).forEach(x => x.remove()); $$('[aria-invalid]', box).forEach(x => x.removeAttribute('aria-invalid'));
+    const old = $('.banner', form); old && old.remove();
+    if (!name.value.trim()) { name.setAttribute('aria-invalid', 'true'); name.insertAdjacentHTML('afterend', `<span class="help err" id="f-name-e">${I('close-circle-bulk', 's12')}Name the deal</span>`); name.setAttribute('aria-describedby', 'f-name-e'); name.focus(); announce('Name the deal'); return; }
+    if (amt.value && !/^\$?[\d,.]+$/.test(amt.value.trim())) { amt.setAttribute('aria-invalid', 'true'); amt.insertAdjacentHTML('afterend', `<span class="help err" id="f-amt-e">${I('close-circle-bulk', 's12')}Enter an amount, like 180,000</span>`); amt.setAttribute('aria-describedby', 'f-amt-e'); amt.focus(); announce('Enter an amount, like 180,000'); return; }
+    busy = true; const btn = $('[data-dsubmit]', box); btn.style.width = btn.offsetWidth + 'px'; btn.dataset.loading = ''; btn.setAttribute('aria-busy', 'true');
+    $$('input', form).forEach(i => i.readOnly = true); $('[data-dcancel]', box).disabled = true; $('[data-dclose]', box).disabled = true;
+    const t1 = setTimeout(() => btn.insertAdjacentHTML('afterbegin', spin()), 300);
+    const t2 = setTimeout(() => { $('.btn-label', btn).textContent = 'Creating'; }, 1000);
+    await wait(1300); clearTimeout(t1); clearTimeout(t2);
+    busy = false; const sp = $('.spin', btn); sp && sp.remove(); delete btn.dataset.loading; btn.removeAttribute('aria-busy');
+    $$('input', form).forEach(i => i.readOnly = false); $('[data-dcancel]', box).disabled = false; $('[data-dclose]', box).disabled = false;
+    if ($('#failCreate').checked) { $('#failCreate').checked = false; form.insertAdjacentHTML('afterbegin', B.banner({ tone: 'err', icon: 'close-circle-bulk', text: "Couldn't create the deal. Salesforce timed out. Your entries are kept." })); $('.btn-label', btn).textContent = 'Try again'; btn.style.width = ''; btn.focus(); return; }
+    dirty = false; finish();
+    const nm = name.value.trim(); const tt = toast({ type: 'success', text: `${nm} created.`, action: 'Open' });
+  };
+  $('[data-dsubmit]', box).addEventListener('click', submit);
+  form.addEventListener('submit', e => { e.preventDefault(); submit(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit(); } });
+  $('#f-name', box).focus();
+}
+$('#openDialogBtn').addEventListener('click', openDialog);
+$('#newDealBtn').addEventListener('click', openDialog);
+function openDiscardDemo() {
+  const opener = document.activeElement; const g = mountModal(B.confirm({ kind: 'discard', focusKeep: false }));
+  const done = () => { dropLayer(g.box); g.close(); opener.focus(); };
+  pushLayer({ el: g.box, close: done }); g.wrap.addEventListener('scrim', done);
+  $('[data-cfkeep]', g.box).addEventListener('click', done);
+  $('[data-cfdiscard]', g.box).addEventListener('click', () => { done(); toast({ type: 'plain', text: 'Changes discarded.' }); });
+  $('[data-cfsave]', g.box).addEventListener('click', () => { done(); toast({ type: 'success', text: 'Helix Data, Expansion created.' }); });
+  g.box.addEventListener('keydown', e => { if (e.key === 'Backspace' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); done(); toast({ type: 'plain', text: 'Changes discarded.' }); } });
+  $('[data-cfkeep]', g.box).focus();
+}
+let deleteFails = true;
+function openDeleteDemo() {
+  const opener = document.activeElement; let g = mountModal(B.confirm({ kind: 'delete', focusCancel: false })); let busy = false;
+  const done = () => { if (busy) return; dropLayer(g.box); g.close(); opener.focus(); };
+  pushLayer({ el: g.box, close: done }); g.wrap.addEventListener('scrim', done);
+  const wire = () => {
+    $('[data-cfcancel]', g.box).addEventListener('click', done);
+    $('[data-cfdelete]', g.box).addEventListener('click', async () => {
+      const b = $('[data-cfdelete]', g.box); busy = true; b.style.width = b.offsetWidth + 'px'; b.dataset.loading = ''; $('[data-cfclose]', g.box).disabled = true; $('[data-cfcancel]', g.box).disabled = true;
+      const t1 = setTimeout(() => { const ic = $('.ic', b); ic && ic.replaceWith(Object.assign(document.createElement('span'), { innerHTML: spin() }).firstElementChild); }, 300);
+      await wait(1000); clearTimeout(t1); busy = false;
+      if (deleteFails) { deleteFails = false; const cf = $('.dlg-body', g.box); const nb = document.createElement('div'); nb.innerHTML = B.banner({ tone: 'err', icon: 'close-circle-bulk', text: "Couldn't delete. Nothing changed." }); cf.append(nb.firstElementChild); b.innerHTML = I('trash', 's14') + '<span class="btn-label">Try again</span>'; delete b.dataset.loading; b.style.width = ''; $('[data-cfcancel]', g.box).disabled = false; $('[data-cfclose]', g.box).disabled = false; b.focus(); announce("Couldn't delete. Nothing changed."); return; }
+      deleteFails = true; done();
+      const t = toast({ type: 'undo', undo: true, action: 'Undo', text: '32 deals moved to Trash.' }); toasts[0].onAction = () => toast({ type: 'plain', text: '32 deals restored.' });
+    });
+  };
+  wire(); $('[data-cfcancel]', g.box).focus();
+}
+$('#openDiscardBtn').addEventListener('click', openDiscardDemo);
+$('#openDeleteBtn').addEventListener('click', openDeleteDemo);
+
+/* Inbox modal sheet (live) */
+function openInbox() {
+  const opener = document.activeElement;
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.zIndex = 59; scrim.style.position = 'fixed';
+  const sh = document.createElement('aside'); sh.className = 'sheet layer'; sh.style.position = 'fixed'; sh.style.width = '480px'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Inbox');
+  sh.innerHTML = `<div class="sh-h"><span class="ttl"><h3>Inbox</h3></span><button class="ibtn" aria-label="Open full page" data-tip="Open full page" data-keys="⌘ ↵">${I('maximize')}</button><button class="ibtn" aria-label="Close" data-tip="Close" data-keys="Esc" data-x>${I('close-square-bold')}</button></div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Needs you<span class="cnt">13</span></button><button class="tab" role="tab" aria-selected="false">Updates<span class="cnt">2</span></button></div>
+    <div class="sh-b" style="padding:12px"><ul class="feed">${FEED.map(B.nrow).join('')}</ul></div>
+    <div class="sh-f"><span class="left"><button class="btn link" style="font-weight:500">Decisions</button></span><button class="btn primary" data-all>${I('tick-circle', 's14')}Approve all 10</button></div>`;
+  sh.className = 'sheet'; layers.append(scrim, sh); showLayer(scrim); showLayer(sh);
+  const close = () => { dropLayer(sh); hideLayer(scrim, true); hideLayer(sh, true); opener && opener.focus({ preventScroll: true }); };
+  pushLayer({ el: sh, close });
+  scrim.addEventListener('pointerdown', close);
+  sh.addEventListener('keydown', e => { if (e.key === 'Tab') trapFocus(sh, e); });
+  $('[data-x]', sh).addEventListener('click', close);
+  $('[data-all]', sh).addEventListener('click', () => { close(); const t = toast({ type: 'undo', undo: true, action: 'Undo', text: '10 changes approved.' }); toasts[0].onAction = () => toast({ type: 'plain', text: '10 changes put back.' }); });
+  $('[data-x]', sh).focus();
+}
+$('#openInboxBtn').addEventListener('click', openInbox);
+$('#bellBtn').addEventListener('click', openInbox);
+$('#inboxLink').addEventListener('click', openInbox);
+
+/* Toast triggers */
+$$('[data-toast]').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.toast;
+  if (k === 'success') toast({ type: 'success', text: 'Close date updated on Northstar Bio.' });
+  if (k === 'undo') { toast({ type: 'undo', undo: true, action: 'Undo', text: 'Acme Corp moved to Negotiation.' }); toasts[0].onAction = () => toast({ type: 'plain', text: 'Acme Corp moved back to Proposal.' }); }
+  if (k === 'error') toast({ type: 'error', text: "Couldn't move Acme Corp.", sub: 'Salesforce rejected the stage.', action: 'Retry' });
+  if (k === 'action') toast({ type: 'plain', text: 'Pipeline review ready.', action: 'Open' });
+  if (k === 'loading' || k === 'loadfail') { const t = toast({ type: 'loading', text: 'Sending 9 emails.' }); await wait(1600); k === 'loading' ? t.update({ type: 'success', text: '9 emails sent.', action: 'Open', dur: 6000 }) : t.update({ type: 'error', text: "Couldn't send 2 of 9 emails.", action: 'Retry' }); }
+  if (k === 'burst') { for (const x of ['Gmail synced. 42 new emails.', 'Calendar synced.', 'Brief ready.', 'Helix Data owner set to you.']) { toast({ type: 'success', text: x }); await wait(140); } }
+}));
+
+/* ------------------------------------------------------------
+   Live notification feed
+   ------------------------------------------------------------ */
+const feed = $('#liveFeed');
+let feedData = FEED.map(x => ({ ...x, pinned: x.id === 'n2' })), fi = 0;
+function renderFeed() { feed.innerHTML = `<li class="feed-h" role="presentation">Today</li>` + feedData.map((r, i) => B.nrow({ ...r, active: i === fi && feed.matches(':focus-within') })).join(''); }
+renderFeed();
+function setActive(i) { fi = Math.max(0, Math.min(feedData.length - 1, i)); $$('.nrow', feed).forEach((r, j) => { if (j === fi) { r.dataset.active = ''; r.setAttribute('aria-selected', 'true'); feed.setAttribute('aria-activedescendant', r.id = 'nr-' + j); } else { delete r.dataset.active; r.setAttribute('aria-selected', 'false'); } }); }
+function markRead(i, v) { const r = feedData[i]; if (!r) return; r.unread = v ?? !r.unread; const el = $$('.nrow', feed)[i]; if (r.unread) el.dataset.unread = ''; else delete el.dataset.unread; const b = $('[data-nread]', el); b.setAttribute('aria-label', r.unread ? 'Mark read' : 'Mark unread'); b.dataset.tip = r.unread ? 'Mark read' : 'Mark unread'; announce(r.unread ? 'Marked unread' : 'Marked read'); }
+function dismissRow(i) {
+  const el = $$('.nrow', feed)[i]; if (!el) return; el.dataset.leaving = '';
+  const after = $$('.nrow', feed).slice(i + 1), h = el.offsetHeight;
+  setTimeout(() => { feedData.splice(i, 1); renderFeed(); if (!reduced()) $$('.nrow', feed).slice(i).forEach(r => r.animate([{ transform: `translateY(${h}px)` }, { transform: 'none' }], { duration: D.mod, easing: 'cubic-bezier(0.2,0,0,1)' })); setActive(Math.min(i, feedData.length - 1)); feed.focus(); }, D.xmod);
+  const t = toast({ type: 'undo', undo: true, action: 'Undo', text: 'Update dismissed.' }); const row = feedData[i]; toasts[0].onAction = () => { feedData.splice(i, 0, row); renderFeed(); setActive(i); };
+}
+feed.addEventListener('focus', () => setActive(fi));
+feed.addEventListener('blur', () => $$('.nrow', feed).forEach(r => delete r.dataset.active));
+feed.addEventListener('keydown', e => {
+  if (e.target !== feed) return;
+  if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); setActive(fi + 1); }
+  else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); setActive(fi - 1); }
+  else if (e.key === 'e') { e.preventDefault(); markRead(fi); }
+  else if (e.key === 'Backspace') { e.preventDefault(); dismissRow(fi); }
+  else if (e.key === 'Enter') { e.preventDefault(); markRead(fi, false); toast({ type: 'plain', text: 'Opening ' + feedData[fi].meta.toLowerCase() + '.' }); }
+});
+feed.addEventListener('click', e => {
+  const row = e.target.closest('.nrow'); if (!row) return; const i = $$('.nrow', feed).indexOf(row);
+  if (e.target.closest('[data-nread]')) markRead(i);
+  else if (e.target.closest('[data-ndis]')) dismissRow(i);
+  else { markRead(i, false); if (e.target.closest('[data-nopen]')) toast({ type: 'plain', text: 'Opening ' + feedData[i].meta.toLowerCase() + '.' }); }
+});
+
+/* ------------------------------------------------------------
+   Global keys: Esc closes the top layer only; scene keys
+   ------------------------------------------------------------ */
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (tipOwner) closeTip(); // a tooltip is never a layer: Esc hides it and still reaches the top layer
+    if (hc) { closeHC(); return; }
+    const top = topLayer();
+    if (top) { e.preventDefault(); if (top.el === peek && level === 2) { level = 1; renderPeek('pop'); return; } top.close(); }
+    return;
+  }
+  if (e.key === 'F8') { e.preventDefault(); if (toasts[0]) toasts[0].el.focus(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !inField()) {
+    e.preventDefault();
+    if (undoPending()) return;
+    const u = newestUndo(); if (u) { const run = u.onAction; dismiss(u); run(); }
+    return;
+  }
+  if (inField() || e.metaKey || e.ctrlKey || e.altKey) return;
+  const top = topLayer();
+  if (top && top.el !== peek) return; // an overlay owns the keys
+  if (e.target.closest && e.target.closest('#liveFeed')) return;
+  if (e.key === 'j' || e.key === 'k') { if (!peek.hidden) { e.preventDefault(); navPeek(e.key === 'j' ? 'down' : 'up', e.repeat); } }
+  else if ((e.key === 'a' || e.key === 'r') && !e.repeat && !peek.hidden && DEALS[cur].proposal && pstate === 'proposed' && !pending) startPending(e.key === 'a' ? 'applied' : 'rejected');
+  else if (e.key === 'n') { e.preventDefault(); openDialog(); }
+});
+
+/* ------------------------------------------------------------
+   Opening state of the scene
+   ------------------------------------------------------------ */
+openPeek(2);
+setTimeout(() => {
+  const b = $('[data-pnext]', peek); if (b) { openTip(b, true); tipPinned = true; }
+}, 1000);
+setTimeout(() => toast({ type: 'plain', text: 'Pipeline review ready.', action: 'Open' }), 900);
+setTimeout(() => { toast({ type: 'undo', undo: true, action: 'Undo', text: 'Acme Corp moved to Negotiation.' }); toasts[0].onAction = () => toast({ type: 'plain', text: 'Acme Corp moved back to Proposal.' }); }, 1300);
+})();
+</script>
+</body>
+</html>

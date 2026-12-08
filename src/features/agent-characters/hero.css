@@ -1,0 +1,107 @@
+/* Home hero: the Raya character large, rising in once, then floating over a soft aura in the agent palette.
+   The aura is colour only (soft violet, indigo, a touch of sky), blurred, low opacity and smaller than the body's
+   own shadow side, so the character always stays the subject. Never a white disc. */
+[data-character-hero] {
+  --voice-level: 0;
+  --hero-aura-opacity: .3;
+  --hero-aura-scale: 1;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--hero-size);
+  block-size: var(--hero-size);
+  isolation: isolate;
+}
+
+[data-theme="dark"] [data-character-hero] { --hero-aura-opacity: .34; }
+
+[data-character-hero-aura] {
+  position: absolute;
+  z-index: var(--z-0);
+  inset: 2% -8%;
+  border-radius: var(--radius-full, 50%);
+  background:
+    radial-gradient(closest-side at 38% 48%, color-mix(in oklab, var(--agent-glow-1, rgb(183 164 247)) 55%, transparent), transparent),
+    radial-gradient(closest-side at 62% 56%, color-mix(in oklab, var(--agent-glow-2, rgb(154 155 235)) 50%, transparent), transparent),
+    radial-gradient(closest-side at 64% 34%, color-mix(in oklab, var(--agent-glow-3, rgb(143 203 240)) 40%, transparent), transparent);
+  filter: blur(calc(var(--hero-size) * .2));
+  opacity: var(--hero-aura-opacity);
+  transform: scale(var(--hero-aura-scale));
+  pointer-events: none;
+}
+
+[data-character-hero="listening"] {
+  --hero-aura-scale: calc(1 + var(--voice-level) * .32);
+  --hero-aura-opacity: calc(.36 + var(--voice-level) * .4);
+}
+
+/* The face shapes fill less of their box than a full disc, so the hero gives the figure more of it. */
+[data-character-hero] [data-character-figure] { inset: 3%; }
+
+[data-character-hero-body] {
+  position: relative;
+  z-index: var(--z-1);
+  display: block;
+  line-height: 0;
+}
+
+/* Speaking: the idle face gains a small talking mouth. */
+[data-character-hero="speaking"] [data-agent-character]:not([data-character-expression]) [data-character-mouth] {
+  display: block;
+  inline-size: 7%;
+  block-size: 5%;
+  border-radius: var(--radius-full, 50%);
+  background: var(--character-ink);
+}
+
+/* Listening: eyes open a touch and settle on the person. */
+[data-character-hero="listening"] [data-agent-character] {
+  --eye-sx: 1.08;
+  --eye-sy: 1.08;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-character-hero] {
+    animation: hero-enter 600ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  [data-character-hero-body] {
+    animation: hero-float 5s ease-in-out 600ms infinite;
+  }
+
+  [data-character-hero-aura] {
+    transition: transform 140ms ease-out, opacity 140ms ease-out;
+    animation: hero-aura 5s ease-in-out infinite;
+  }
+
+  [data-character-hero="thinking"] [data-character-hero-aura] { animation-duration: 1.8s; }
+  [data-character-hero="listening"] [data-character-hero-aura] { animation: hero-aura-pulse 1.4s ease-in-out infinite; }
+  [data-character-hero="speaking"] [data-character-hero-aura] { animation-duration: 1s; }
+  [data-character-hero="speaking"] [data-character-mouth] { animation: hero-talk 420ms ease-in-out infinite alternate; }
+}
+
+@keyframes hero-enter {
+  from { opacity: 0; translate: 0 18%; scale: .86; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes hero-float {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 0 -3px; }
+  75% { translate: 0 3px; }
+}
+
+@keyframes hero-aura {
+  0%, 100% { scale: 1; rotate: 0deg; }
+  50% { scale: 1.08; rotate: 14deg; }
+}
+
+@keyframes hero-aura-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.05; }
+}
+
+@keyframes hero-talk {
+  from { scale: 1 .5; }
+  to { scale: 1.15 1.6; }
+}

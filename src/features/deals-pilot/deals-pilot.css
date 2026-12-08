@@ -1,0 +1,368 @@
+[data-deals-pilot] .record-board {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-md) var(--space-page-x) var(--space-stack-lg);
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+[data-deals-pilot] .record-board-col {
+  flex-basis: 16.5rem;
+  min-inline-size: 0;
+  padding: var(--space-card);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--surface-sunken);
+}
+
+
+[data-deals-pilot] .record-board-title {
+  min-inline-size: 0;
+  align-content: center;
+  border-radius: var(--raya-radius-sm);
+  color: var(--card-foreground);
+  text-decoration: none;
+}
+
+[data-deals-pilot] .record-board-title:is(:hover, :focus-visible) {
+  color: var(--info-soft-foreground);
+}
+
+[data-deals-pilot] .record-board-title:focus-visible {
+  outline: var(--stroke-hairline) solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-deals-pilot] [data-deal-board] {
+  align-items: stretch;
+  block-size: max(24rem, calc(100dvh - var(--deal-board-top, 20rem)));
+  overflow: auto;
+  scroll-padding-inline: var(--space-page-x);
+}
+
+[data-deal-board] [data-deal-lane] {
+  position: relative;
+  padding: 0 var(--space-inline-sm) var(--space-stack-sm);
+  background: var(--muted);
+}
+
+[data-deal-board] [data-deal-lane][data-over="true"] {
+  border-color: var(--info-line);
+  background: color-mix(in oklab, var(--info-soft) 36%, var(--muted));
+}
+
+[data-deal-board] [data-deal-lane][data-collapsed="true"] {
+  flex-basis: 2.75rem;
+  padding: 0;
+}
+
+[data-deal-lane-heading] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-block-size: 3rem;
+  padding-inline: var(--space-inline-xs);
+  background: inherit;
+}
+
+[data-deal-lane-heading] h2 {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+  color: var(--heading);
+}
+
+[data-deal-lane-title] {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-deal-lane-count], [data-deal-lane-sum], [data-deal-card-money] {
+  font-family: var(--raya-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-deal-lane-count], [data-deal-lane-sum] {
+  font-size: var(--type-meta-size);
+  color: var(--muted-foreground);
+}
+
+[data-deal-lane-heading] [data-deal-lane-sum] { margin-inline-start: auto; }
+
+[data-deals-pilot] [data-deal-lane-dot] {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--deal-stage-dot, var(--muted-foreground));
+}
+
+[data-deals-pilot] [data-deal-lane-dot][data-deal-stage] {
+  --deal-stage-dot: color-mix(in oklab, var(--deal-stage-ink) var(--deal-stage-tint), var(--muted-foreground));
+}
+
+[data-deals-pilot] [data-deal-lane-dot]:is([data-deal-stage="Closed Won"], [data-deal-stage="Closed Lost"]) {
+  --deal-stage-dot: var(--deal-stage-ink);
+}
+
+[data-deal-lane-strip] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-stack-md);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-stack-md) 0;
+  border-radius: inherit;
+  color: var(--heading);
+}
+
+[data-deal-lane-strip] :is([data-deal-lane-title], [data-deal-lane-sum]) {
+  writing-mode: vertical-rl;
+}
+
+[data-deal-lane-strip] [data-deal-lane-sum] { margin-block-start: auto; }
+
+[data-deal-lane-strip]:hover { background: var(--accent); }
+
+[data-deal-lane-list] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+[data-deals-pilot] [data-deal-card][data-moving="true"] { opacity: 0.4; }
+[data-deals-pilot] [data-deal-card][data-selected="true"] { border-color: var(--ring); }
+
+[data-deal-card-top] {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--space-inline-xs);
+}
+
+[data-deal-card-top] .record-board-title {
+  flex: 1 1 auto;
+  min-block-size: var(--button-sm);
+}
+
+[data-deal-company] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  color: var(--muted-foreground);
+}
+
+[data-deal-company] > :last-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+
+
+
+[data-deal-drag-preview] { box-shadow: var(--shadow-md); }
+
+@media (min-width: 100.001rem) {
+  [data-deals-pilot] [data-deal-board] [data-deal-lane]:not([data-collapsed="true"]) { flex-basis: 18rem; }
+}
+
+@media (max-width: 47.99rem) {
+  [data-deals-pilot] .record-board-col { flex-basis: min(74vw, 16.5rem); }
+}
+
+/* Deal card (Dec 2026 review). 3 parts like every card: title and menu; the company; a footer under a hairline with the amount,
+   the close date as a tag coloured by urgency, and the owner. The whole card opens the deal: 1 click the side panel, a double
+   click the full record. */
+[data-deals-pilot] .record-board-card {
+  position: relative;
+  min-inline-size: 0;
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-md) var(--space-inline-md) 0;
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-lg);
+  corner-shape: squircle;
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+[data-deals-pilot] .record-board-card:hover { border-color: var(--tool-edge-hover); box-shadow: var(--shadow-sm); }
+[data-deals-pilot] .record-board-card:focus-within { border-color: var(--ring); }
+[data-deals-pilot] .record-board-title { font-weight: 600; color: var(--heading); }
+[data-deal-card-top] .raya-button { opacity: 0; }
+[data-deals-pilot] .record-board-card:is(:hover, :focus-within) [data-deal-card-top] .raya-button,
+[data-deal-card-top] .raya-button[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { [data-deal-card-top] .raya-button { opacity: 1; } }
+
+[data-deal-company-mark] {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  overflow: hidden;
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-teal-bg);
+  color: var(--tile-teal-fg);
+  font: 600 var(--type-kbd-size)/1 var(--raya-font-sans);
+}
+[data-deal-company-mark][data-logo] { border: var(--stroke-hairline) solid var(--border); background: var(--logo-tile-bg); }
+[data-deal-company-mark] img { display: block; max-inline-size: 80%; max-block-size: 80%; object-fit: contain; }
+
+[data-deal-card-facts] {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  gap: var(--space-inline-sm);
+  margin-inline: calc(var(--space-inline-md) * -1);
+  padding-inline: var(--space-inline-md);
+  border-block-start: var(--stroke-hairline) solid var(--masthead-rule);
+  border-image: var(--masthead-rule-fade) 1;
+}
+[data-deal-card-money] { color: var(--heading); font-weight: 600; }
+[data-deal-card-money][data-empty] { color: var(--muted-foreground); font-family: var(--raya-font-sans); font-weight: 400; }
+[data-deal-due] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  white-space: nowrap;
+}
+[data-deal-due="warning"] { background: var(--tonal-warning-bg); color: var(--warning-soft-foreground); }
+[data-deal-due="error"] { background: var(--tonal-error-bg); color: var(--destructive-soft-foreground, var(--destructive)); }
+[data-deal-card-owner] { flex: none; margin-inline-start: auto; }
+[data-deal-card-owner] [data-slot="avatar-fallback"] { font: 600 var(--type-kbd-size)/1 var(--raya-font-sans); }
+
+/* A lane adds at its top only (the + beside the menu); an empty lane says so instead of offering a second add. */
+[data-deal-lane-empty] {
+  padding: var(--space-stack-lg) var(--space-inline-md);
+  border: var(--stroke-1) dashed var(--border);
+  border-radius: var(--raya-radius-lg);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) { [data-deals-pilot] .record-board-card { transition: none; } }
+
+/* Lane (Dec 2026 review, the Inbox section-tag language): the stage is a tag (dot, name, count) and the lane total is a mono tonal
+   tag at the right, pinned while cards scroll. Lanes are soft squircles on the canvas, a step off the white cards. */
+[data-deals-pilot] .record-board-col { border-color: var(--glass-edge); border-radius: var(--raya-radius-soft); corner-shape: squircle; background: var(--surface-sunken); }
+[data-deal-lane-heading] h2 { gap: var(--space-inline-sm); }
+[data-deal-lane-heading] [data-deal-lane-title] { font-weight: 600; }
+[data-deal-lane-heading] [data-deal-lane-count] {
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  font: var(--type-kbd-weight) var(--type-kbd-size)/var(--type-kbd-line) var(--raya-font-mono);
+}
+[data-deal-lane-heading] [data-deal-lane-sum] {
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-success-bg);
+  color: var(--success-soft-foreground);
+  font-weight: 600;
+}
+[data-deals-pilot] [data-deal-lane-dot] { inline-size: 0.5rem; block-size: 0.5rem; }
+
+/* Dec 2026 review: lanes were #F1F1F5 on a #F2F3F6 canvas (invisible). A lane is now a well a clear step below the canvas with its
+   own edge; cards stay white glass on top, so canvas, lane and card are 3 readable steps in both themes. */
+[data-deals-pilot] .record-board-col {
+  border: var(--stroke-1) solid var(--deal-lane-edge);
+  background: var(--deal-lane-bg);
+}
+[data-deals-pilot] .record-board-card {
+  border-color: var(--glass-edge);
+  background: var(--deal-card-bg);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Fifteenth review (8 Dec 2026): the lane header is always 1 line at every lane width: dot, name (truncates first), count pill,
+   lane total as a money tag, then the tonal add tile and ⋯. Lanes have a min width that fits that line, so nothing wraps. The
+   band carries a faint top-down wash and a faded rule so it reads as the lane's head. */
+[data-deal-board] [data-deal-lane]:not([data-collapsed="true"]) { min-inline-size: var(--deal-lane-min, 17rem); }
+[data-deal-lane-heading] {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-block-size: calc(var(--button-md) + var(--space-stack-sm) * 2);
+  margin-inline: calc(var(--space-inline-xs) * -1);
+  padding: var(--space-stack-sm) var(--space-inline-sm);
+  border-radius: var(--raya-radius-lg) var(--raya-radius-lg) 0 0;
+  border-block-end: var(--stroke-hairline) solid transparent;
+  border-image: var(--masthead-rule-fade) 1;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 5%, var(--deal-lane-bg)), var(--deal-lane-bg));
+}
+[data-deal-lane-heading] h2 { flex-wrap: nowrap; gap: var(--space-inline-sm); white-space: nowrap; }
+[data-deal-lane-heading] [data-deal-lane-title] { flex: 0 1 auto; min-inline-size: 2ch; }
+[data-deal-lane-heading] [data-deal-lane-count] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: var(--space-5);
+  block-size: var(--space-5);
+  padding-inline: var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--heading);
+  font: 600 var(--type-micro-size) / 1 var(--raya-font-sans);
+}
+[data-deal-lane-heading] [data-deal-lane-sum] { flex: none; margin-inline-start: auto; }
+[data-deal-lane-heading] > * { flex: none; }
+[data-deal-lane-heading] > h2 { flex: 1 1 auto; min-inline-size: 0; }
+[data-deal-lane-heading] [data-deal-lane-add] { background: var(--tonal-bg); color: var(--heading); }
+[data-deal-lane-heading] [data-deal-lane-add]:hover { background: var(--tonal-bg-hover); }
+
+/* Card corners (sixteenth review: "make the corners smoother, matching the brand"). Cards nest inside 20px squircle lanes, so they
+   take a concentric 14px squircle (--board-card-radius) instead of the 8px that read as nearly square under corner-shape. */
+[data-deals-pilot] .record-board-card { border-radius: var(--board-card-radius); corner-shape: squircle; }
+
+/* Long content never truncates to one line (Dec 2026 review): the deal name and company wrap to two lines, then clamp; the facts
+   row wraps the date under the amount instead of squeezing it when the lane is narrow. */
+[data-deal-card-top] { align-items: flex-start; }
+[data-deal-card-top] .record-board-title {
+  display: -webkit-box;
+  padding-block: calc(var(--space-stack-xs) / 2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-deal-company] { align-items: flex-start; }
+[data-deal-company] > :last-child {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-deal-card-facts] { flex-wrap: wrap; row-gap: var(--space-stack-xs); padding-block: var(--space-stack-xs); }

@@ -1,0 +1,165 @@
+/* Decision cards (Dec 2026 review): every card that asks for a yes or no (record change, CRM update, email batch) shares 1 anatomy.
+   Header: tile, title and context left; an aside on the right with the Raya tag and the time, centred on the title line.
+   Body: the change, then 1 quiet "Why" fold (spark, AI title, a confidence chip, the source, chevron).
+   Footer: under a hairline whose ends fade. Skip or Not now is a warning tonal button with an x at the far left; Edit is tonal
+   neutral; Approve is solid primary, last. Same buttons, same order, same colours in every card. */
+
+/* Skip and Not now: a tonal warning button, never bare text. */
+[data-skip-action].raya-button { background: var(--tonal-warning-bg); color: var(--warning-soft-foreground); }
+[data-skip-action].raya-button:hover:not(:disabled) { background: var(--tonal-warning-bg-hover); }
+
+/* Header aside: tag and time on 1 centred line. */
+[data-card-aside] { display: inline-flex; flex: none; align-items: center; gap: var(--space-inline-sm); min-block-size: var(--button-sm); }
+[data-card-aside] .approval-card-meta { padding: 0; }
+
+/* The why fold. */
+[data-why-fold] {
+  display: grid;
+  gap: var(--space-stack-sm);
+  min-inline-size: 0;
+  padding: var(--space-inline-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--ai-rest-bg);
+}
+[data-why-fold]:not([data-open])::before { content: none; }
+[data-why-head] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--heading);
+  font-size: var(--type-small-size);
+  text-align: start;
+  cursor: pointer;
+}
+[data-why-head] > b { flex: none; }
+[data-why-head] .read-chip { flex: none; background: var(--block-why-chip); }
+[data-why-head] > svg:last-child { flex: none; color: var(--muted-foreground); transition: transform 160ms ease; }
+[data-why-fold][data-open] [data-why-head] > svg:last-child { transform: rotate(180deg); }
+[data-why-src] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-why-src] > svg { flex: none; }
+[data-why-body] { display: grid; gap: var(--space-stack-sm); min-inline-size: 0; padding: 0; color: var(--foreground); }
+[data-why-body] .suggestion-quote {
+  margin: 0;
+  padding: 0 0 0 var(--space-inline-sm);
+  border: 0;
+  border-inline-start: calc(var(--stroke-1) * 2) solid color-mix(in oklab, var(--ai-chip-icon) 45%, transparent);
+  border-radius: 0;
+  background: none;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+[data-why-read] { display: flex; align-items: flex-start; gap: var(--space-inline-xs); margin: 0; color: var(--muted-foreground); font-size: var(--type-small-size); }
+[data-why-read] > svg { flex: none; margin-block-start: var(--space-2xs); color: var(--ai-chip-icon); }
+@media (prefers-reduced-motion: reduce) { [data-why-head] > svg:last-child { transition: none; } }
+
+/* Footers: a faded hairline on top, full bleed to the card edge. */
+.approval-card > .approval-card-actions {
+  margin-inline: calc(var(--s-4) * -1);
+  margin-block-end: calc(var(--s-4) * -1);
+  padding: var(--space-inline-sm) var(--s-4);
+  border-block-start: var(--stroke-hairline) solid transparent;
+  border-image: var(--masthead-rule-fade) 1;
+}
+.approval-card > .approval-card-actions .approval-card-links .link-button .icon-glyph { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+
+/* Confidence and evidence tags in a Why fold: no dot, tonal text on its own tint, set beside the chevron.
+   Green for quoted or high, amber for inferred or medium, red for no quote or low. The email card's Raya read follows the same rule. */
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip { display: inline-flex; align-items: center; padding-inline: var(--space-inline-sm); border-radius: var(--raya-radius-sm); font-size: var(--type-meta-size); font-weight: 500; }
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-dot { display: none; }
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip.read-match { background: var(--success-soft); color: var(--success-soft-foreground); }
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip.read-gaps { background: var(--warning-soft); color: var(--warning-soft-foreground); }
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip.read-risk { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+[data-approval-why] [data-reasoning-head] .read-chip { order: 2; margin-inline-start: auto; }
+[data-approval-why] [data-reasoning-head] > .grow { display: none; }
+[data-approval-why] [data-reasoning-head] > :last-child { order: 3; }
+/* Source in the Why fold: a hairline after the AI title, the source, then its time as a small neutral tag. */
+[data-why-src] { gap: var(--space-inline-xs); padding-inline-start: var(--space-inline-sm); border-inline-start: var(--stroke-1) solid var(--border); }
+[data-why-src-text] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-why-when] {
+  flex: none;
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+
+/* Dec 2026 review: the open why read pink in light mode (the AI surface gradient) and its text sank into it. Open, the fold is a
+   neutral well; only the spark and title keep the AI ink. The body (WhyBody) is structured: evidence on a card, Raya's read, notes. */
+[data-why-fold]::before,
+[data-why-fold][data-open]::before { content: none; }
+[data-why-fold][data-open] { background: var(--card-well); }
+
+[data-why-evidence] {
+  display: grid;
+  gap: var(--space-stack-xs);
+  margin: 0;
+  padding: var(--space-inline-sm) var(--space-inline-md);
+  border: var(--stroke-1) solid var(--glass-edge);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+[data-why-evidence] > figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+  min-inline-size: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+[data-why-evidence] > figcaption > svg { flex: none; color: var(--muted-foreground); }
+[data-why-evidence] > figcaption > b { color: var(--heading); font-weight: 600; }
+[data-why-evidence] > figcaption > [data-why-when] { margin-inline-start: auto; }
+[data-why-evidence] > :is(blockquote, [data-why-evidence-note]) {
+  margin: 0;
+  padding-inline-start: var(--space-inline-sm);
+  border-inline-start: calc(var(--stroke-1) * 2) solid color-mix(in oklab, var(--ai-chip-icon) 45%, transparent);
+  color: var(--heading);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  overflow-wrap: anywhere;
+}
+[data-why-row] { display: grid; gap: var(--space-2xs); min-inline-size: 0; }
+[data-why-label] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+}
+[data-why-label] > svg { color: var(--ai-chip-icon); }
+[data-why-row] > p { margin: 0; color: var(--foreground); font-size: var(--type-small-size); line-height: var(--type-small-line); }
+[data-why-note] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  padding: var(--space-inline-xs) var(--space-inline-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+[data-why-note] > svg { flex: none; margin-block-start: var(--space-2xs); color: var(--muted-foreground); }
+[data-why-note][data-tone="warning"] { background: var(--tonal-warning-bg); color: var(--warning-soft-foreground); }
+[data-why-note][data-tone="warning"] > svg { color: currentColor; }

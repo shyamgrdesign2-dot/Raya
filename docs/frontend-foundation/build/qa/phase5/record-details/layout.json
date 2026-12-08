@@ -1,0 +1,158 @@
+[
+  {
+    "capture": "company-email-1440-light.png",
+    "left": 720,
+    "right": 1440,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "company-compose-1440-light.png",
+    "left": 880,
+    "right": 1440,
+    "footer": {
+      "bottom": 900
+    },
+    "height": 900
+  },
+  {
+    "capture": "person-title-history-1440-light.png",
+    "left": 1079,
+    "right": 1419,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "person-activity-details-1440-light.png",
+    "left": 1082,
+    "right": 1419,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "lead-convert-1440-light.png",
+    "left": 880,
+    "right": 1440,
+    "footer": {
+      "bottom": 900
+    },
+    "height": 900
+  },
+  {
+    "capture": "company-email-390-light.png",
+    "left": 0,
+    "right": 390,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "company-compose-390-light.png",
+    "left": 0,
+    "right": 390,
+    "footer": {
+      "bottom": 844
+    },
+    "height": 844
+  },
+  {
+    "capture": "person-title-history-390-light.png",
+    "left": 52,
+    "right": 352,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "person-activity-details-390-light.png",
+    "left": 38,
+    "right": 352,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "lead-convert-390-light.png",
+    "left": 0,
+    "right": 390,
+    "footer": {
+      "bottom": 844
+    },
+    "height": 844
+  },
+  {
+    "capture": "company-email-1440-dark.png",
+    "left": 720,
+    "right": 1440,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "company-compose-1440-dark.png",
+    "left": 880,
+    "right": 1440,
+    "footer": {
+      "bottom": 900
+    },
+    "height": 900
+  },
+  {
+    "capture": "person-title-history-1440-dark.png",
+    "left": 1079,
+    "right": 1419,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "person-activity-details-1440-dark.png",
+    "left": 1082,
+    "right": 1419,
+    "footer": null,
+    "height": 900
+  },
+  {
+    "capture": "lead-convert-1440-dark.png",
+    "left": 880,
+    "right": 1440,
+    "footer": {
+      "bottom": 900
+    },
+    "height": 900
+  },
+  {
+    "capture": "company-email-390-dark.png",
+    "left": 0,
+    "right": 390,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "company-compose-390-dark.png",
+    "left": 0,
+    "right": 390,
+    "footer": {
+      "bottom": 844
+    },
+    "height": 844
+  },
+  {
+    "capture": "person-title-history-390-dark.png",
+    "left": 52,
+    "right": 352,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "person-activity-details-390-dark.png",
+    "left": 38,
+    "right": 352,
+    "footer": null,
+    "height": 844
+  },
+  {
+    "capture": "lead-convert-390-dark.png",
+    "left": 0,
+    "right": 390,
+    "footer": {
+      "bottom": 844
+    },
+    "height": 844
+  }
+]

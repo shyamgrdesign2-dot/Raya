@@ -1,0 +1,60 @@
+.raya-sheet[data-new-record-sheet][data-side="right"] {
+  --overlay-padding: var(--space-page-x);
+  --field-focus-border: var(--ring);
+  --field-focus-ring: 0 0 0 var(--stroke-1) var(--ring);
+  inline-size: min(100%, var(--sheet-sm));
+  font-family: var(--raya-font-sans);
+}
+
+body:has([data-new-record-sheet][data-state="open"]) [data-slot="alert-dialog-overlay"] {
+  z-index: calc(var(--z-sheet) + var(--z-raised));
+}
+
+[data-new-record-sheet] [data-new-record-part="header"] {
+  align-content: center;
+  min-block-size: calc(var(--button-md) + var(--space-stack-md) * 2);
+}
+
+[data-new-record-sheet] [data-new-record-part="close"] {
+  position: absolute;
+  inset-block-start: var(--space-stack-md);
+  inset-inline-end: var(--overlay-padding);
+}
+
+[data-new-record-sheet] :is([data-new-record-part="close-icon"], [data-new-record-part="back-icon"]) {
+  align-items: center;
+  justify-content: center;
+}
+
+[data-new-record-sheet] [data-new-record-part="close-icon"] { display: inline-flex; }
+[data-new-record-sheet] [data-new-record-part="back-icon"] { display: none; }
+
+[data-new-record-sheet] .record-view-form { gap: var(--space-stack-lg); }
+[data-new-record-sheet] .record-view-field { color: var(--heading); }
+
+[data-new-record-sheet] :is(.record-view-input, [data-slot="select-trigger"]) {
+  min-inline-size: 0;
+  min-block-size: var(--button-lg);
+  border: var(--stroke-hairline) solid var(--input);
+  border-radius: var(--raya-radius-lg);
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
+[data-new-record-sheet] [data-slot="select-trigger"] { min-inline-size: 100%; max-inline-size: 100%; }
+
+[data-new-record-sheet] :is(.record-view-input, [data-slot="select-trigger"]):focus-visible {
+  border-color: var(--ring);
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: 0;
+}
+
+@media (width < 768px) {
+  .raya-sheet[data-new-record-sheet][data-side="right"] { inline-size: 100%; }
+  [data-new-record-sheet] [data-new-record-part="header"] {
+    padding-inline: calc(var(--overlay-padding) + var(--button-md) + var(--space-inline-sm)) var(--overlay-padding);
+  }
+  [data-new-record-sheet] [data-new-record-part="close"] { inset-inline: var(--overlay-padding) auto; }
+  [data-new-record-sheet] [data-new-record-part="close-icon"] { display: none; }
+  [data-new-record-sheet] [data-new-record-part="back-icon"] { display: inline-flex; }
+}

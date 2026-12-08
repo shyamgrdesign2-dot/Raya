@@ -1,0 +1,264 @@
+{
+ "artifact-pages": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 51,
+  "summary": "artifact-pages: 20/20 passed, console errors 0",
+  "fails": []
+ },
+ "artifacts": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 53,
+  "summary": "artifacts: 15/15 passed, console errors 0",
+  "fails": []
+ },
+ "artifacts-dash": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 89,
+  "summary": "artifacts-dash: 21/22 passed, console errors 0",
+  "fails": [
+   "FAIL velocity: all deals first; the Lead source filter re-slices tiles and charts together  {\"all\":{\"Velocity\":\"$80K a day\",\"Open deals\":\"7\",\"Win rate\":\"60%\",\"Won cycle\":\"69 days\"},\"event\":{\"Velocity\":\"$10K a day\",\"Open deals\":\"2\",\"Win rate\":\"100%\",\"Won cycle\":\"66 days\"}}"
+  ]
+ },
+ "artifacts-model": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 11,
+  "summary": "",
+  "fails": []
+ },
+ "artifacts-starters": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 39,
+  "summary": "artifacts-starters: 8/8 passed, console errors 0",
+  "fails": []
+ },
+ "artifacts-uat": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 136,
+  "summary": "artifacts-uat: 30/30 passed, console errors 0",
+  "fails": []
+ },
+ "automations-ux": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 51,
+  "summary": "automations-ux: 43/43 passed, console errors 0",
+  "fails": []
+ },
+ "build": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 6,
+  "summary": "",
+  "fails": []
+ },
+ "build-system": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 51,
+  "summary": "build-system: 14/14 passed, console errors 0",
+  "fails": []
+ },
+ "code-hygiene": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 52,
+  "summary": "code-hygiene: 7/7 passed, console errors 0",
+  "fails": []
+ },
+ "component-reuse": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 0,
+  "summary": "component-reuse: 7/7 passed",
+  "fails": []
+ },
+ "conductor-export": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 2,
+  "summary": "conductor-export: 38/38 passed, console errors 0",
+  "fails": []
+ },
+ "data-model": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 66,
+  "summary": "data-model: 30/30 passed, console errors 0",
+  "fails": []
+ },
+ "deal-work": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 42,
+  "summary": "deal-work: 18/18 passed, console errors 0",
+  "fails": []
+ },
+ "determinism": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 12,
+  "summary": "",
+  "fails": []
+ },
+ "e2e-ai-happy": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 112,
+  "summary": "e2e-ai-happy: 59/67 passed, console errors 0",
+  "fails": [
+   "FAIL 2 responsiveness: a status shows within 300ms of Enter  first 449ms",
+   "FAIL 3 responsiveness: a status shows within 300ms of Enter  first 452ms",
+   "FAIL 4 trust: the approved change shows on the record, with who made it and who approved it  {\"close\":\"Close date\\nJan 7, 2027\\nRaya suggests\",\"act\":\"Raya changed Close date from Dec 24, 2026 to Jan 7, 2027, approved by you\"}",
+   "FAIL 5 responsiveness: a status shows within 300ms of Enter  450ms",
+   "FAIL 5 brief: opens within 300ms with what to answer, the agenda and the people  504ms #/meetings/m3",
+   "FAIL 6 responsiveness: Run now shows Running within 300ms  302ms",
+   "FAIL 7 undo: the AI change is gone (Close date back to Nov 26, 2026 in the data and on the page)  2026-12-24 | Close date Dec 24, 2026 Raya suggests",
+   "FAIL 7 trust: the record logs the undo  no activity line for the restore"
+  ]
+ },
+ "e2e-automations": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 161,
+  "summary": "e2e-automations: 81/99 passed, console errors 0",
+  "fails": [
+   "FAIL 0 control: a paused step-built job says Paused on Automations  Weekly Forecast is \"paused\" in the data; row reads \"\"",
+   "FAIL 1 discovery: Home \"Full brief\" opens #/brief in 1 click  #/home in never",
+   "FAIL 1 discovery: the sidebar meeting card opens that meeting's brief, named apart from the morning brief  sidebar \"Meeting brief\" went to #/home",
+   "FAIL 1 understand: the brief page says in words when the next brief comes and where it goes  the only schedule hint is a button reading \"Mon 7 Dec, 08:00\" with tooltip \"Next: tomorrow 8:00, Raya\"",
+   "FAIL 2 output: the \"N items wait in Approvals\" count matches what was queued  toast \"Done. 2 items wait in Approvals.\", queued 1 suggestions and 0 drafts",
+   "FAIL 2 output: an automation run shows in Agents > Activity  Agents > Runs reads \"undefined\" and names no automation; runs live only on each automation's Runs tab",
+   "FAIL 3 discovery: a job marked \"On Home\" (Deal Update) shows on Home  Jobs table says Deal Update is \"On Home\"; Home names no job",
+   "FAIL 3 understand: the Automations row opens a page that names the job and its schedule  #/automations: \"Automations /  / 6 running · 2 drafts · 6 changes to review /  / New automation / AUTOMATIONS / SIGNALS / Your automations / 9 / Meeting ends · Ran just now / Follow-up draft after external meetings / When a meeting ends w\""
+  ]
+ },
+ "flows-tether": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 13,
+  "summary": "flows-tether: 4/4 passed, console errors 0",
+  "fails": []
+ },
+ "get-started": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 86,
+  "summary": "get-started: 33/33 passed, console errors 0",
+  "fails": []
+ },
+ "ia-home": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 37,
+  "summary": "ia-home: 32/32 passed, console errors 0",
+  "fails": []
+ },
+ "icon-ontology": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 155,
+  "summary": "icon-ontology: 4/4 passed, console errors 0",
+  "fails": []
+ },
+ "lines": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 128,
+  "summary": "lines: 3/3 passed, console errors 0",
+  "fails": []
+ },
+ "model-map": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 12,
+  "summary": "",
+  "fails": []
+ },
+ "object-names": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 174,
+  "summary": "object-names: 3/3 passed, console errors 0",
+  "fails": []
+ },
+ "p0-fixes": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 43,
+  "summary": "p0-fixes: 16/16 passed, console errors 0",
+  "fails": []
+ },
+ "principles": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 203,
+  "summary": "principles: 14/14 passed, console errors 0",
+  "fails": []
+ },
+ "rbac-trace": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 10,
+  "summary": "",
+  "fails": []
+ },
+ "reasoning": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 8,
+  "summary": "",
+  "fails": []
+ },
+ "record-profile": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 39,
+  "summary": "record-profile: 57/57 passed, console errors 0",
+  "fails": []
+ },
+ "record-sweep": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 111,
+  "summary": "record-sweep: 7/7 passed, console errors 0",
+  "fails": []
+ },
+ "revops": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 8,
+  "summary": "",
+  "fails": []
+ },
+ "scroll": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 412,
+  "summary": "scroll: 1/2 passed, console errors 0",
+  "fails": [
+   "FAIL 1440: every route can scroll to its last line  /automations/a1 916px"
+  ]
+ },
+ "tokens": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 14,
+  "summary": "tokens: 5/5 passed, console errors 0",
+  "fails": []
+ },
+ "ui-integrity": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 746,
+  "summary": "ui-integrity: 2/3 passed, console errors 0",
+  "fails": [
+   "FAIL no inline CSS other than --variables (108 routes x 3 widths)    div.react-flow.light \"TriggerWhen a meeting ends wit\" width,height,overflow-x,overflow-y,position,z-index  (2x, e.tone-good. 768 /automations/a1)"
+  ]
+ }
+}

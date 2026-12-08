@@ -1,0 +1,648 @@
+[
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "person",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": 985,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 654.671875,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Champions and supporters",
+          "right": 543.65625,
+          "clipped": false
+        },
+        {
+          "label": "Acme Corp",
+          "right": 654.671875,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "company",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 609.3125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Tier 1",
+          "right": 410.328125,
+          "clipped": false
+        },
+        {
+          "label": "Lookalikes of closed-won",
+          "right": 609.3125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 933,
+      "headerX": 933,
+      "totalX": 933,
+      "valueLeft": 849,
+      "left": 541,
+      "edge": 1020,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 806.109375,
+      "tabBounds": [
+        {
+          "label": "All deals",
+          "right": 370.28125,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 482.34375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 635.453125,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 806.109375,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "lead",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 446.9375,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Open leads",
+          "right": 446.9375,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "object": "attendance",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 153,
+          "bottom": 190,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 203,
+          "bottom": 235,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 203,
+          "bottom": 235,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 198,
+          "bottom": 240,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 334.875,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "person",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": 985,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 654.671875,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Champions and supporters",
+          "right": 543.65625,
+          "clipped": false
+        },
+        {
+          "label": "Acme Corp",
+          "right": 654.671875,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "company",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 609.3125,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Tier 1",
+          "right": 410.328125,
+          "clipped": false
+        },
+        {
+          "label": "Lookalikes of closed-won",
+          "right": 609.3125,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "deal",
+    "errors": [],
+    "amount": {
+      "amount": "$6,400,000",
+      "valueX": 933,
+      "headerX": 933,
+      "totalX": 933,
+      "valueLeft": 849,
+      "left": 541,
+      "edge": 1020,
+      "total": "Sum $9,145,000",
+      "textWidth": 84,
+      "textScrollWidth": 84,
+      "align": "end"
+    },
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 806.109375,
+      "tabBounds": [
+        {
+          "label": "All deals",
+          "right": 370.28125,
+          "clipped": false
+        },
+        {
+          "label": "Open deals",
+          "right": 482.34375,
+          "clipped": false
+        },
+        {
+          "label": "Closing in 30 days",
+          "right": 635.453125,
+          "clipped": false
+        },
+        {
+          "label": "Renewals in 120 days",
+          "right": 806.109375,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "lead",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 112,
+          "bottom": 149,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 162,
+          "bottom": 194,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 157,
+          "bottom": 199,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 446.9375,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        },
+        {
+          "label": "Open leads",
+          "right": 446.9375,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "object": "attendance",
+    "errors": [],
+    "geometry": {
+      "edges": [
+        {
+          "top": 153,
+          "bottom": 190,
+          "x": 280,
+          "right": 1073
+        },
+        {
+          "top": 203,
+          "bottom": 235,
+          "x": 280,
+          "right": 660
+        },
+        {
+          "top": 203,
+          "bottom": 235,
+          "x": 672,
+          "right": 882
+        },
+        {
+          "top": 198,
+          "bottom": 240,
+          "x": 894,
+          "right": 1073
+        }
+      ],
+      "stance": null,
+      "actionsLeft": 1020,
+      "actionsLabel": "Actions",
+      "actionFontSize": 12,
+      "actionOpacity": 1,
+      "actionFill": "rgba(0, 0, 0, 0)",
+      "actionWidth": 28,
+      "tabRight": 334.875,
+      "tabBounds": [
+        {
+          "label": "All",
+          "right": 334.875,
+          "clipped": false
+        }
+      ],
+      "sidebar": 255,
+      "actualHeight": 87,
+      "width": 793,
+      "documentWidth": 1097
+    },
+    "pass": true
+  }
+]

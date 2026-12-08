@@ -1,0 +1,397 @@
+{
+  "reports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "overflow": false,
+      "sections": [
+        [
+          "overview",
+          true
+        ],
+        [
+          "color",
+          true
+        ],
+        [
+          "typography",
+          true
+        ],
+        [
+          "spacing",
+          true
+        ],
+        [
+          "radius",
+          true
+        ],
+        [
+          "motion",
+          true
+        ],
+        [
+          "icons",
+          true
+        ],
+        [
+          "theming",
+          true
+        ],
+        [
+          "components",
+          true
+        ]
+      ],
+      "fonts": [
+        "Manrope",
+        "Geist Mono"
+      ],
+      "rawMarkup": false
+    }
+  ],
+  "errors": []
+}

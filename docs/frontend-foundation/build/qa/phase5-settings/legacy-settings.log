@@ -1,0 +1,108 @@
+PASS 1440 repeat: profile empty name shows "Add your name." and Save is off
+NOTE 1440 repeat: profile name has no length cap (300 chars saved)
+PASS 1440 repeat: 300 char name: no sideways scroll on Profile, Home, sidebar or profile menu
+PASS 1440 repeat: profile email "ben@nope" shows "Add a valid email." and does not save
+PASS 1440 repeat: profile email "ben raya.ai" shows "Add a valid email." and does not save
+PASS 1440 repeat: profile email "@raya.ai" shows "Add a valid email." and does not save
+PASS 1440 repeat: profile save then reload keeps the name
+PASS 1440 repeat: unsaved name change is dropped on leave, not saved
+NOTE 1440 repeat: leaving Profile with unsaved changes gives no warning
+NOTE 1440 repeat: "Invite by email" opens a link maker with no email field, so empty, bad and duplicate email cannot be entered
+PASS 1440 repeat: invite: empty name makes "Unnamed link", 3 links max, then Create is off
+PASS 1440 repeat: invite: 3 links persist with 3 different codes
+PASS 1440 repeat: revoked invite link shows "This invite does not work"
+PASS 1440 repeat: invalid invite while signed in: "This invite does not work", Back to Raya
+PASS 1440 repeat: demo invite (any case) names Taylor Reed and warns you are signed in
+PASS 1440 repeat: disconnect Slack persists after reload
+PASS 1440 repeat: connect Slack again persists after reload
+PASS 1440 repeat: pause writes persists with a banner elsewhere; resume clears it
+PASS 1440 repeat: plan change starter -> pro shows in the profile menu, no sidebar card
+PASS 1440 repeat: add credits 10100 -> 10600 shows in profile menu and billing
+PASS 1440 repeat: settings nav has no search box
+PASS 1440 repeat: sign out, deep link /settings/plans, sign in lands there with data kept
+PASS 1440 repeat: link flow: Check Slack, Skip 10 minutes expires (kept on reload), Send a new link, sign in
+PASS 1440 repeat: invalid invite signed out: "This invite does not work", Start free
+PASS 1440 repeat: invalid invite Start free opens the Start free tab
+PASS 1440 repeat: demo invite Accept opens "Join Taylor Reed on Raya"
+PASS 1440 new: profile empty name shows "Add your name." and Save is off
+NOTE 1440 new: profile name has no length cap (300 chars saved)
+PASS 1440 new: 300 char name: no sideways scroll on Profile, Home, sidebar or profile menu
+PASS 1440 new: profile email "ben@nope" shows "Add a valid email." and does not save
+PASS 1440 new: profile email "ben raya.ai" shows "Add a valid email." and does not save
+PASS 1440 new: profile email "@raya.ai" shows "Add a valid email." and does not save
+PASS 1440 new: profile save then reload keeps the name
+PASS 1440 new: unsaved name change is dropped on leave, not saved
+NOTE 1440 new: leaving Profile with unsaved changes gives no warning
+NOTE 1440 new: "Invite by email" opens a link maker with no email field, so empty, bad and duplicate email cannot be entered
+PASS 1440 new: invite: empty name makes "Unnamed link", 3 links max, then Create is off
+PASS 1440 new: invite: 3 links persist with 3 different codes
+PASS 1440 new: revoked invite link shows "This invite does not work"
+PASS 1440 new: invalid invite while signed in: "This invite does not work", Back to Raya
+PASS 1440 new: demo invite (any case) names Taylor Reed and warns you are signed in
+PASS 1440 new: connect Slack persists after reload
+PASS 1440 new: pause writes persists with a banner elsewhere; resume clears it
+PASS 1440 new: plan change starter -> pro shows in the profile menu, no sidebar card
+PASS 1440 new: add credits 10100 -> 10600 shows in profile menu and billing
+PASS 1440 new: settings nav has no search box
+PASS 1440 new: sign out, deep link /settings/plans, sign in lands there with data kept
+PASS 1440 new: link flow: Check Slack, Skip 10 minutes expires (kept on reload), Send a new link, sign in
+PASS 1440 new: invalid invite signed out: "This invite does not work", Start free
+PASS 1440 new: invalid invite Start free opens the Start free tab
+PASS 1440 new: demo invite Accept opens "Join Taylor Reed on Raya"
+PASS 390 repeat: profile empty name shows "Add your name." and Save is off
+NOTE 390 repeat: profile name has no length cap (300 chars saved)
+PASS 390 repeat: 300 char name: no sideways scroll on Profile, Home, sidebar or profile menu
+PASS 390 repeat: profile email "ben@nope" shows "Add a valid email." and does not save
+PASS 390 repeat: profile email "ben raya.ai" shows "Add a valid email." and does not save
+PASS 390 repeat: profile email "@raya.ai" shows "Add a valid email." and does not save
+PASS 390 repeat: profile save then reload keeps the name
+PASS 390 repeat: unsaved name change is dropped on leave, not saved
+NOTE 390 repeat: leaving Profile with unsaved changes gives no warning
+NOTE 390 repeat: "Invite by email" opens a link maker with no email field, so empty, bad and duplicate email cannot be entered
+PASS 390 repeat: invite: empty name makes "Unnamed link", 3 links max, then Create is off
+PASS 390 repeat: invite: 3 links persist with 3 different codes
+PASS 390 repeat: revoked invite link shows "This invite does not work"
+PASS 390 repeat: invalid invite while signed in: "This invite does not work", Back to Raya
+PASS 390 repeat: demo invite (any case) names Taylor Reed and warns you are signed in
+PASS 390 repeat: disconnect Slack persists after reload
+PASS 390 repeat: connect Slack again persists after reload
+PASS 390 repeat: pause writes persists with a banner elsewhere; resume clears it
+PASS 390 repeat: plan change starter -> pro shows in the profile menu, no sidebar card
+PASS 390 repeat: add credits 10100 -> 10600 shows in profile menu and billing
+PASS 390 repeat: settings nav has no search box
+PASS 390 repeat: sign out, deep link /settings/plans, sign in lands there with data kept
+PASS 390 repeat: link flow: Check Slack, Skip 10 minutes expires (kept on reload), Send a new link, sign in
+PASS 390 repeat: invalid invite signed out: "This invite does not work", Start free
+PASS 390 repeat: invalid invite Start free opens the Start free tab
+PASS 390 repeat: demo invite Accept opens "Join Taylor Reed on Raya"
+PASS 390 new: profile empty name shows "Add your name." and Save is off
+NOTE 390 new: profile name has no length cap (300 chars saved)
+PASS 390 new: 300 char name: no sideways scroll on Profile, Home, sidebar or profile menu
+PASS 390 new: profile email "ben@nope" shows "Add a valid email." and does not save
+PASS 390 new: profile email "ben raya.ai" shows "Add a valid email." and does not save
+PASS 390 new: profile email "@raya.ai" shows "Add a valid email." and does not save
+PASS 390 new: profile save then reload keeps the name
+PASS 390 new: unsaved name change is dropped on leave, not saved
+NOTE 390 new: leaving Profile with unsaved changes gives no warning
+NOTE 390 new: "Invite by email" opens a link maker with no email field, so empty, bad and duplicate email cannot be entered
+PASS 390 new: invite: empty name makes "Unnamed link", 3 links max, then Create is off
+PASS 390 new: invite: 3 links persist with 3 different codes
+PASS 390 new: revoked invite link shows "This invite does not work"
+PASS 390 new: invalid invite while signed in: "This invite does not work", Back to Raya
+PASS 390 new: demo invite (any case) names Taylor Reed and warns you are signed in
+PASS 390 new: connect Slack persists after reload
+PASS 390 new: pause writes persists with a banner elsewhere; resume clears it
+PASS 390 new: plan change starter -> pro shows in the profile menu, no sidebar card
+PASS 390 new: add credits 10100 -> 10600 shows in profile menu and billing
+PASS 390 new: settings nav has no search box
+PASS 390 new: sign out, deep link /settings/plans, sign in lands there with data kept
+PASS 390 new: link flow: Check Slack, Skip 10 minutes expires (kept on reload), Send a new link, sign in
+PASS 390 new: invalid invite signed out: "This invite does not work", Start free
+PASS 390 new: invalid invite Start free opens the Start free tab
+PASS 390 new: demo invite Accept opens "Join Taylor Reed on Raya"
+
+Notes (not failures):
+ - profile name has no length cap (300 chars saved)
+ - leaving Profile with unsaved changes gives no warning
+ - "Invite by email" opens a link maker with no email field, so empty, bad and duplicate email cannot be entered
+settings-auth: 90/90 passed, console errors 0

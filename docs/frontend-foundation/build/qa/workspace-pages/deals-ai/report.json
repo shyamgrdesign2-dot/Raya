@@ -1,0 +1,216 @@
+[
+  {
+    "key": "light-1440",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            1136,
+            64
+          ],
+          "row": [
+            32,
+            328,
+            340,
+            1281.84375,
+            1293.84375,
+            1400,
+            1416
+          ],
+          "columns": "32px 941.844px 106.156px",
+          "fill": "oklab(0.973378 0.00367056 -0.0126594)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus",
+      "Skipped sender evidence and Count as person persist through close and reopen",
+      "Not a deal and Undo still work with the notice hidden",
+      "Qualification prefills source, keeps guarded edits, and creates one provenanced deal",
+      "Review remains available for the rest of the dismissed batch after creation"
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "light-1097",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            793,
+            64
+          ],
+          "row": [
+            32,
+            328,
+            340,
+            938.84375,
+            950.84375,
+            1057,
+            1073
+          ],
+          "columns": "32px 598.844px 106.156px",
+          "fill": "oklab(0.973378 0.00367056 -0.0126594)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus"
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "light-390",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            358,
+            84
+          ],
+          "row": [
+            32,
+            56,
+            64,
+            255.84375,
+            263.84375,
+            366,
+            374
+          ],
+          "columns": "32px 191.844px 102.156px",
+          "fill": "oklab(0.973378 0.00367056 -0.0126594)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus",
+      "Skipped sender evidence and Count as person persist through close and reopen",
+      "Not a deal and Undo still work with the notice hidden",
+      "Qualification prefills source, keeps guarded edits, and creates one provenanced deal",
+      "Review remains available for the rest of the dismissed batch after creation"
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-1440",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            1136,
+            64
+          ],
+          "row": [
+            32,
+            328,
+            340,
+            1281.84375,
+            1293.84375,
+            1400,
+            1416
+          ],
+          "columns": "32px 941.844px 106.156px",
+          "fill": "oklab(0.243476 0.00468309 -0.0349709)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus",
+      "Skipped sender evidence and Count as person persist through close and reopen",
+      "Not a deal and Undo still work with the notice hidden",
+      "Qualification prefills source, keeps guarded edits, and creates one provenanced deal",
+      "Review remains available for the rest of the dismissed batch after creation"
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-1097",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            793,
+            64
+          ],
+          "row": [
+            32,
+            328,
+            340,
+            938.84375,
+            950.84375,
+            1057,
+            1073
+          ],
+          "columns": "32px 598.844px 106.156px",
+          "fill": "oklab(0.243476 0.00468309 -0.0349709)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus"
+    ],
+    "console": [],
+    "exceptions": []
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      {
+        "name": "Tonal alert, compact actions and aligned tile fit the workspace",
+        "metrics": {
+          "box": [
+            358,
+            84
+          ],
+          "row": [
+            32,
+            56,
+            64,
+            255.84375,
+            263.84375,
+            366,
+            374
+          ],
+          "columns": "32px 191.844px 102.156px",
+          "fill": "oklab(0.243476 0.00468309 -0.0349709)",
+          "card": "rgba(0, 0, 0, 0)",
+          "icon": {},
+          "browserOverflow": 0
+        }
+      },
+      "Notice Review opens the live candidates and restores focus on Escape",
+      "Dismissal persists per user and unseen candidate IDs without writing candidate decisions",
+      "Keyboard More opens the unchanged candidates and skipped evidence, then restores focus",
+      "Skipped sender evidence and Count as person persist through close and reopen",
+      "Not a deal and Undo still work with the notice hidden",
+      "Qualification prefills source, keeps guarded edits, and creates one provenanced deal",
+      "Review remains available for the rest of the dismissed batch after creation"
+    ],
+    "console": [],
+    "exceptions": []
+  }
+]

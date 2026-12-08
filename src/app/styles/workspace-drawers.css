@@ -1,0 +1,120 @@
+.raya-sheet[data-workspace-drawer][data-side="right"] {
+  --overlay-padding: var(--space-page-x);
+  inset-block-start: var(--topbar-h);
+  inline-size: min(100%, var(--sheet-sm));
+  z-index: var(--z-overlay);
+  border-inline-start: var(--stroke-hairline) solid var(--border);
+}
+
+[data-workspace-drawer] [data-slot="sheet-body"] {
+  overscroll-behavior: contain;
+  background: var(--background);
+}
+
+[data-drawer-title] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+}
+
+[data-drawer-title-icon], [data-drawer-setting-icon] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--raya-radius-md);
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+}
+
+[data-drawer-title-icon] {
+  inline-size: var(--button-lg);
+  block-size: var(--button-lg);
+}
+[data-workspace-drawer="connectors"] [data-drawer-title-icon] {
+  background: var(--success-soft);
+  color: var(--success-soft-foreground);
+}
+
+[data-drawer-setting-icon] {
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+[data-drawer-search] {
+  position: relative;
+  display: grid;
+  margin-block-end: var(--space-stack-md);
+}
+
+[data-drawer-search] > svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-inline-md);
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+
+[data-drawer-search] > input { padding-inline-start: var(--button-md); background: var(--card); }
+
+[data-drawer-settings-group] + [data-drawer-settings-group] { margin-block-start: var(--space-stack-lg); }
+
+[data-drawer-settings-group] h3 {
+  margin-block-end: var(--space-stack-xs);
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+}
+
+[data-drawer-settings-group] ul {
+  overflow: hidden;
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+
+[data-drawer-settings-group] li + li { border-block-start: var(--stroke-hairline) solid var(--border); }
+
+[data-drawer-settings-group] button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  color: var(--heading);
+  text-align: start;
+}
+
+[data-drawer-settings-group] button:is(:hover, :focus-visible) { background: var(--muted); }
+[data-drawer-settings-group] button:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: -2px; }
+[data-drawer-settings-group] button > svg { color: var(--muted-foreground); }
+[data-drawer-empty] { color: var(--muted-foreground); }
+
+[data-drawer-settings-detail] { min-inline-size: 0; }
+[data-embedded-settings] > h3 {
+  margin-block: var(--space-stack-md);
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+}
+[data-embedded-settings] .set-block-grid { grid-template-columns: minmax(0, 1fr); }
+[data-embedded-settings] .settings-tabs { overflow: auto; }
+[data-embedded-settings] > .card + .card { margin-block-start: var(--space-stack-sm); }
+[data-embedded-settings] > .card { min-inline-size: 0; }
+[data-embedded-settings] .set-needs { margin-block-end: var(--space-stack-md); }
+
+/* Connectors embedded in the drawer: the catalog's filter bar and clusters (features/connectors/connectors.css), no page header,
+   on the drawer's own padding. */
+[data-workspace-drawer="connectors"] [data-collection-body] { padding: 0; }
+
+@media (max-width: 47.99rem) {
+  .raya-sheet[data-workspace-drawer][data-side="right"] { inline-size: 100%; border-inline-start: 0; }
+}
+
+@media (min-width: 80rem) {
+  [data-raya-shell][data-utility-open] [data-shell-main] {
+    padding-inline-end: var(--sheet-sm);
+  }
+  .raya-sheet[data-workspace-drawer][data-side="right"] { box-shadow: none; }
+}

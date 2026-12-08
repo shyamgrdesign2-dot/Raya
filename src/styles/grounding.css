@@ -1,5 +1,6 @@
 /* Signal-grounded drafts (Proposed, 18 Oct 2026). Raya blue marks what Raya personalised. */
-mark.pause-zone { background: var(--primary-bg-subtle); color: inherit; border-bottom: 1px solid var(--primary-text); border-radius: var(--radius-12); padding: 0 1px }
+/* The personalised line: a soft tint, no underline (Dec 2026 review). */
+mark.pause-zone { background: var(--primary-tonal-bg); color: inherit; border-radius: var(--raya-radius-sm); padding: 0 var(--space-2xs); box-decoration-break: clone; -webkit-box-decoration-break: clone }
 .grounding { margin-top: var(--s-2); min-width: 0 }
 .grounding-bar { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; min-width: 0 }
 .grounding-count, .grounding-voice { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-caption); color: var(--text-muted); --icon-size: var(--icon-sm); min-width: 0; max-width: 100%; --fw-b: 600; line-height: var(--lh-caption) }

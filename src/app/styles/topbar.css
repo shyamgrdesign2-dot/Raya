@@ -1,0 +1,471 @@
+/* Top bar (8 Dec 2026). Moved out of shell.css and redesigned after the designer's review: dark stays as it was, light becomes a
+   frosted, layered bar (white glass, inner 1px highlight, long soft shadow, crisp white controls), the wordmark is set in Press Start 2P
+   (OFL-1.1, self-hosted in public/fonts) and Ask Raya gets a tonal AI gradient with a vivid gradient edge, gradient ink and a tinted
+   glow, so it reads as a gradient at a glance in light mode too. The character sits directly on the gradient, with no backing. */
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/press-start-2p-latin-400-normal.woff2') format('woff2');
+}
+
+[data-raya-topbar] {
+  /* Light recipe. Dark overrides below keep the bar the user already likes. */
+  --topbar-surface: linear-gradient(to bottom, rgb(255 255 255 / 0.86), rgb(248 250 252 / 0.78));
+  --topbar-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(15 23 42 / 0.02), 0 28px 56px -40px rgb(15 23 42 / 0.32);
+  --topbar-control-bg: rgb(255 255 255);
+  --topbar-control-line: var(--border);
+  --topbar-control-shadow: inset 0 1px 0 rgb(255 255 255), 0 1px 2px rgb(15 23 42 / 0.05), 0 3px 8px -4px rgb(15 23 42 / 0.10);
+  --topbar-control-shadow-hover: inset 0 1px 0 rgb(255 255 255), 0 1px 2px rgb(15 23 42 / 0.07), 0 6px 14px -6px rgb(15 23 42 / 0.16);
+  --topbar-control-shadow-active: inset 0 1px 2px rgb(15 23 42 / 0.06);
+  --topbar-control-ink: var(--muted-foreground);
+  --topbar-avatar-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong), 0 1px 2px rgb(15 23 42 / 0.05), 0 3px 8px -4px rgb(15 23 42 / 0.10);
+  --topbar-avatar-shadow-hover: inset 0 0 0 var(--stroke-hairline) var(--border-strong), 0 1px 2px rgb(15 23 42 / 0.07), 0 6px 14px -6px rgb(15 23 42 / 0.16);
+  --topbar-wordmark-size: 15px;
+  --topbar-search-min: 15rem;
+  --topbar-search-max: 22rem;
+  --topbar-search-compact: 11rem;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-topbar);
+  isolation: isolate;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-inline-md);
+  height: var(--topbar-h);
+  padding-inline: var(--space-inline-lg);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+  background-image: var(--topbar-surface);
+  box-shadow: var(--topbar-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  backdrop-filter: blur(24px) saturate(1.15);
+}
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] {
+  --topbar-surface: none;
+  --topbar-shadow: none;
+  --topbar-control-bg: var(--muted);
+  --topbar-control-line: transparent;
+  --topbar-control-shadow: none;
+  --topbar-control-shadow-hover: none;
+  --topbar-control-shadow-active: none;
+}
+/* The AI wash only lives in dark mode; in light it read as a cheap pink and lilac tint. */
+[data-raya-shell][data-theme="dark"] [data-raya-topbar]::before {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-base) - 1);
+  background: var(--ai-gradient-fill);
+  mask-image: linear-gradient(to bottom, currentColor, transparent);
+  opacity: 0.34;
+  pointer-events: none;
+  content: '';
+}
+
+[data-topbar-actions] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+}
+[data-topbar-actions] > :not([data-topbar-search]) { flex: none; }
+
+/* Wordmark */
+[data-workspace-link] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--button-md);
+  border-radius: var(--raya-radius-md);
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+  text-decoration: none;
+}
+[data-workspace-link] > svg { inline-size: 20px; block-size: 20px; }
+/* Wordmark (8 Dec 2026, user pick): "Raya" alone in Press Start 2P (OFL-1.1, self-hosted in public/fonts), no icon. The font ships
+   1 weight, so a 1px same-colour shadow doubles each pixel column for a bolder, still crisp mark. */
+[data-topbar-wordmark] {
+  font-family: "Press Start 2P", var(--raya-font-sans);
+  font-size: var(--topbar-wordmark-size);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 1px 0 0 currentColor;
+  -webkit-font-smoothing: none;
+  padding-block-start: 2px;
+}
+
+/* Search */
+[data-raya-topbar] [data-topbar-search] {
+  /* Sized to its content, not the viewport: it keeps room for the label and the shortcut (min), grows into the free space on
+     the left up to a cap (max), and only drops the shortcut, then the label, when the bar is truly narrow. */
+  flex: 0 1 var(--topbar-search-max);
+  justify-content: flex-start;
+  inline-size: var(--topbar-search-max);
+  min-inline-size: var(--topbar-search-min);
+  height: var(--button-md);
+  padding-inline: var(--space-inline-md);
+  border: var(--stroke-hairline) solid var(--topbar-control-line);
+  background: var(--topbar-control-bg);
+  box-shadow: var(--topbar-control-shadow);
+  color: var(--muted-foreground);
+  transition: box-shadow 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search] {
+  border-color: var(--border);
+  background: var(--background);
+}
+[data-topbar-search] > [data-keycaps] { flex: none; margin-inline-start: auto; }
+[data-topbar-search] > span:not([data-keycaps]) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 55.99rem) {
+  [data-raya-topbar] [data-topbar-search] { min-inline-size: var(--topbar-search-compact); }
+  [data-topbar-search] > [data-keycaps] { display: none; }
+}
+@media (hover: hover) {
+  [data-raya-topbar] [data-topbar-search]:hover {
+    border-color: var(--border-strong);
+    background: var(--topbar-control-bg);
+    box-shadow: var(--topbar-control-shadow-hover);
+    color: var(--foreground);
+  }
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search]:hover { background: var(--background); }
+}
+
+/* Ask Raya, light: a tonal berry to violet to blue wash (the AI stroke stops mixed into white) inside a 1px vivid --ai-gradient edge,
+   a tinted glow, and the label in --ai-gradient-text (#952F74 to #5A33A3: 5.7:1 at rest, 4.9:1 worst case pressed, AA). */
+[data-raya-topbar] [data-topbar-ask][data-tone="ai"] {
+  --ask-tint: 15%;
+  --ask-wash: linear-gradient(118deg in oklch,
+    color-mix(in oklch, var(--ai-stroke-berry) var(--ask-tint), white) 0%,
+    color-mix(in oklch, var(--ai-stroke-violet) var(--ask-tint), white) 50%,
+    color-mix(in oklch, var(--ai-stroke-blue) var(--ask-tint), white) 100%);
+  --ask-edge: var(--ai-gradient);
+  --ask-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 6px 16px -8px rgb(127 60 186 / 0.45), 0 2px 6px -3px rgb(185 65 127 / 0.28);
+  --ask-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 22px -8px rgb(127 60 186 / 0.55), 0 3px 8px -3px rgb(67 127 215 / 0.35);
+  --ask-shadow-pressed: inset 0 1px 3px rgb(80 30 120 / 0.18), 0 4px 12px -8px rgb(127 60 186 / 0.45);
+  block-size: var(--button-md);
+  padding-inline: var(--space-inline-md);
+  border: var(--stroke-1, 1px) solid transparent;
+  background: var(--ask-wash) padding-box, var(--ask-edge) border-box;
+  color: var(--ai-fg);
+  box-shadow: var(--ask-shadow);
+  transition: box-shadow 180ms ease, transform 120ms ease;
+}
+[data-raya-topbar] [data-topbar-ask][data-tone="ai"] [data-topbar-ask-label] {
+  background: var(--ai-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (hover: hover) {
+  [data-raya-topbar] [data-topbar-ask][data-tone="ai"]:hover:not(:disabled) {
+    --ask-tint: 21%;
+    background: var(--ask-wash) padding-box, var(--ask-edge) border-box;
+    box-shadow: var(--ask-shadow-hover);
+  }
+}
+[data-raya-topbar] [data-topbar-ask][data-tone="ai"][aria-pressed="true"] {
+  --ask-tint: 25%;
+  background: var(--ask-wash) padding-box, var(--ask-edge) border-box;
+  box-shadow: var(--ask-shadow-pressed);
+}
+
+/* Ask Raya, dark: unchanged from before (deep AI wash, pastel AI ink). */
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"] {
+  --ask-shadow-hover: 0 6px 18px -10px rgb(239 142 212 / 0.45);
+  --ask-shadow-pressed: inset 0 0 0 0.5px rgb(255 255 255 / 0.10);
+  border-color: transparent;
+  background: var(--ai-gradient-fill);
+  color: var(--ai-fg);
+  box-shadow: none;
+}
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"] [data-topbar-ask-label] {
+  background: none;
+  color: inherit;
+}
+[data-raya-shell][data-theme="dark"] [data-topbar-ask]:is(:hover, [aria-pressed="true"]) { color: var(--ai-ink, var(--ai-fg)); }
+@media (hover: hover) {
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"]:hover:not(:disabled) {
+    background: var(--ai-gradient-fill);
+    box-shadow: var(--ask-shadow-hover);
+  }
+}
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"][aria-pressed="true"] {
+  background: var(--ai-gradient-fill);
+  box-shadow: var(--ask-shadow-pressed);
+}
+
+[data-topbar-ask] > svg { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-topbar-ask] > svg { animation: raya-ask-spark 4s ease-in-out infinite; }
+}
+@keyframes raya-ask-spark {
+  0%, 64%, 100% { transform: scale(1) rotate(0); }
+  74% { transform: scale(1.14) rotate(-8deg); }
+  84% { transform: scale(1.04) rotate(4deg); }
+}
+
+/* Notifications, Connectors, Settings: one control recipe with the search field and avatar. */
+[data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]) {
+  --button-soft: var(--topbar-control-bg);
+  --button-ink: var(--topbar-control-ink);
+  border: var(--stroke-hairline) solid var(--topbar-control-line);
+  background: var(--topbar-control-bg);
+  box-shadow: var(--topbar-control-shadow);
+  transition: box-shadow 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+@media (hover: hover) {
+  [data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--topbar-control-bg);
+    box-shadow: var(--topbar-control-shadow-hover);
+    color: var(--heading);
+  }
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in oklab, var(--muted) 91%, var(--muted-foreground));
+  }
+}
+[data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):is([aria-expanded="true"], [aria-current="page"]) {
+  border-color: var(--border-strong);
+  background: var(--muted);
+  box-shadow: var(--topbar-control-shadow-active);
+  color: var(--heading);
+}
+
+/* Profile */
+[data-raya-topbar] [data-topbar-profile] {
+  display: grid;
+  place-items: center;
+  width: var(--button-md);
+  min-height: var(--button-md);
+  padding: 0;
+  border-radius: var(--raya-radius-md);
+}
+[data-raya-topbar] [data-topbar-profile]:hover { background: var(--accent); }
+[data-raya-topbar] [data-topbar-profile] .avatar {
+  --av: var(--button-sm);
+  background: var(--muted);
+  color: var(--heading);
+}
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile]:hover { background: transparent; }
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile] .avatar {
+  --av: var(--button-md);
+  background: linear-gradient(to bottom, rgb(255 255 255), rgb(241 245 249));
+  box-shadow: var(--topbar-avatar-shadow);
+  transition: box-shadow 160ms ease;
+}
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile]:hover .avatar {
+  box-shadow: var(--topbar-avatar-shadow-hover);
+}
+
+@media (max-width: 47.99rem) {
+  [data-raya-topbar] {
+    gap: var(--space-inline-sm);
+    padding-inline: var(--space-inline-sm);
+  }
+  [data-topbar-actions] { gap: var(--space-inline-xs); }
+  [data-raya-topbar] [data-topbar-search],
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search] {
+    justify-content: center;
+    width: var(--button-md);
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-topbar-search] > :is(span, kbd) { display: none; }
+  [data-raya-topbar] [data-topbar-search] { flex: none; min-inline-size: 0; }
+}
+
+@media (max-width: 22rem) {
+  [data-topbar-ask-label] { display: none; }
+}
+
+/* Second review (8 Dec 2026): Ask Raya takes the agent palette (jade, teal, gold) like Home and the composer. */
+[data-raya-shell] [data-topbar-ask] {
+  --ai-stroke-berry: var(--agent-1);
+  --ai-stroke-violet: var(--agent-2);
+  --ai-stroke-blue: var(--agent-3);
+  --ai-gradient: linear-gradient(118deg, var(--agent-1), var(--agent-2) 55%, var(--agent-3));
+  --ai-gradient-fill: linear-gradient(118deg, var(--agent-wash-1), var(--agent-wash-2) 55%, var(--agent-wash-3));
+  --ai-gradient-text: linear-gradient(100deg, var(--agent-ink), color-mix(in oklab, var(--agent-2) 70%, black));
+  --ai-fg: var(--agent-ink);
+}
+[data-raya-shell][data-theme="dark"] [data-topbar-ask] { --ai-gradient-text: linear-gradient(100deg, var(--agent-ink), var(--agent-glow-3)); }
+
+/* Third review (8 Dec 2026): Ask Raya is tonal. No outer stroke, no glow: a soft agent wash that deepens on hover and when open. */
+[data-raya-topbar] [data-topbar-ask][data-tone="ai"],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"] {
+  border: 0;
+  background: var(--agent-tonal);
+  box-shadow: none;
+  color: var(--agent-ink);
+}
+@media (hover: hover) {
+  [data-raya-topbar] [data-topbar-ask][data-tone="ai"]:hover:not(:disabled),
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"]:hover:not(:disabled) { background: var(--agent-tonal-hover); box-shadow: none; }
+}
+[data-raya-topbar] [data-topbar-ask][data-tone="ai"][aria-pressed="true"],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-ask][data-tone="ai"][aria-pressed="true"] { background: var(--agent-tonal-hover); box-shadow: none; }
+
+/* The wordmark (seventh review): brand colour, never the AI palette. Light: a metallic black (graphite top to ink bottom with
+   a soft sheen band). Dark: brushed silver. Tokens --wordmark-*. */
+[data-topbar-wordmark] {
+  background: var(--wordmark-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  -webkit-text-stroke: 0.5px var(--wordmark-stroke);
+  filter: var(--wordmark-glow);
+}
+
+/* Fifth review (8 Dec 2026): top bar controls are tonal like TatvaPractice: a soft fill, no stroke, no shadow, in both themes.
+   Open or current takes the agent tonal. */
+[data-raya-topbar] [data-topbar-search],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search],
+[data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]) {
+  --button-soft: var(--tonal-bg);
+  --button-ink: var(--topbar-tonal-ink);
+  border-color: transparent;
+  background: var(--tonal-bg);
+  box-shadow: none;
+  color: var(--topbar-tonal-ink);
+}
+@media (hover: hover) {
+  [data-raya-topbar] [data-topbar-search]:hover,
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search]:hover,
+  [data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):hover:not(:disabled),
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--tonal-bg-hover);
+    box-shadow: none;
+    color: var(--heading);
+  }
+}
+[data-raya-topbar] :is([data-topbar-notifications], [data-topbar-utility]):is([aria-expanded="true"], [aria-current="page"]) {
+  border-color: transparent;
+  background: var(--tonal-bg-hover);
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+/* Profile: two initials on the agent wash inside a gradient ring, so it reads as a person, not a button. */
+[data-raya-topbar] [data-topbar-profile] .avatar,
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile] .avatar {
+  --av: var(--button-md);
+  border: var(--avatar-ring-width) solid transparent;
+  background: linear-gradient(var(--avatar-fill), var(--avatar-fill)) padding-box, var(--avatar-ring) border-box;
+  box-shadow: none;
+  color: var(--avatar-ink);
+  font-size: var(--type-micro-size);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile]:hover .avatar,
+[data-raya-topbar] [data-topbar-profile]:hover .avatar { box-shadow: none; filter: brightness(1.04); }
+[data-raya-topbar] [data-topbar-profile]:hover { background: transparent; }
+
+/* Seventh review (8 Dec 2026): search reads as a field, not a button: a very quiet fill, no stroke, placeholder ink, and the
+   shortcut as 2 small keys. */
+[data-raya-topbar] [data-topbar-search],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search] {
+  --button-soft: var(--search-field-bg);
+  background: var(--search-field-bg);
+  color: var(--search-field-ink);
+  font-weight: 400;
+  padding-inline-end: var(--space-1-5);
+}
+@media (hover: hover) {
+  [data-raya-topbar] [data-topbar-search]:hover,
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search]:hover { background: var(--search-field-bg-hover); }
+}
+[data-topbar-search] [data-keycaps] { margin-inline-start: auto; }
+
+/* Twelfth review: the top bar is the top stroke of the shell's inverted L: same surface as the rail, no line and no shadow under it
+   (the page panel's own hairline and curved corner draw the edge). */
+[data-raya-shell] [data-raya-topbar] { border-block-end: 0; background-image: none; box-shadow: none; }
+/* The search keeps a 0.5px edge so faint it is felt more than seen, in both themes. */
+[data-raya-shell] [data-raya-topbar] [data-topbar-search],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] [data-topbar-search] { border: 0.5px solid color-mix(in oklab, var(--foreground) 9%, transparent); }
+@media (hover: hover) {
+  [data-raya-shell] [data-raya-topbar] [data-topbar-search]:hover { border-color: color-mix(in oklab, var(--foreground) 16%, transparent); }
+}
+/* Ask Raya: the tiny character's figure sits 1px high (its shadow takes the space below), so it is nudged onto the label's centre. */
+[data-raya-topbar] [data-topbar-ask] [data-workspace-character] { translate: 0 1px; }
+
+/* Twelfth review (8 Dec 2026): the profile is a plain round green tonal chip (no gradient ring), the same height as the icon
+   buttons beside it. The online dot stays. */
+[data-raya-topbar] [data-topbar-profile] .avatar,
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile] .avatar {
+  --av: var(--button-md);
+  border: 0;
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  color: var(--avatar-ink);
+}
+[data-raya-topbar] [data-topbar-profile]:hover .avatar,
+[data-raya-shell]:not([data-theme="dark"]) [data-raya-topbar] [data-topbar-profile]:hover .avatar {
+  filter: none;
+  background: color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+/* Dec 2026 review: Ask Raya is 1 AI gradient in both themes. The label is --ai-text-strong (the same ink as every AI title) and
+   the fill is --ai-tonal-fill, the same stops washed into the card. No per-theme special casing beyond the tokens. */
+[data-raya-shell] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"] {
+  border-color: transparent;
+  background: var(--ai-tonal-fill);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  [data-raya-shell] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"]:hover:not(:disabled),
+  [data-raya-shell][data-theme="dark"] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"]:hover:not(:disabled) { background: var(--ai-tonal-fill-hover); }
+}
+[data-raya-shell] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"][aria-pressed="true"],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"][aria-pressed="true"] { background: var(--ai-tonal-fill-hover); }
+[data-raya-shell] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"] [data-topbar-ask-label],
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] button[data-topbar-ask][data-tone="ai"] [data-topbar-ask-label] {
+  background: var(--ai-text-strong);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* App chrome edges and glass (8 Dec 2026, sixteenth review: "add subtle strokes ... the header is getting merged with the page
+   header"; "bring back the liquid glass and subtle gradient in dark"). Both themes: a hairline edge under the top bar and on the
+   sidebar's end (--chrome-edge), with no colour wash. Dark adds a glass surface with an inner
+   top highlight. */
+[data-raya-topbar] { border-block-end-color: var(--chrome-edge); }
+[data-raya-shell][data-theme="dark"] [data-raya-topbar] {
+  --topbar-surface: var(--chrome-glass);
+  --topbar-shadow: var(--chrome-glass-highlight);
+}
+/* No AI wash on the chrome (sixteenth review, round 2: "it changes the product's art"): edges and glass only. */
+[data-raya-shell] [data-raya-topbar]::before { content: none; }
+[data-raya-shell] [data-slot="sidebar-container"] { border-inline-end-color: var(--chrome-edge); }
+
+
+/* Inbox count on the top bar's Inbox button (8 Dec 2026). */
+[data-topbar-inbox] { position: relative; }
+[data-topbar-badge] {
+  position: absolute;
+  inset-block-start: calc(var(--space-inline-xs) * -1);
+  inset-inline-end: calc(var(--space-inline-xs) * -1);
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--space-inline-lg);
+  block-size: var(--space-inline-lg);
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 var(--type-kbd-size)/1 var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+}

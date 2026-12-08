@@ -1,0 +1,1154 @@
+[
+  {
+    "file": "c1-actions.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c1-actions.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 302,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c2-inputs.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 223,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 216,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 213,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c3-navigation.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 213,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 212,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 201,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c4-overlays.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 201,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c5-data.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 117,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c6-states.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 81,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c7-cards.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 182,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1440,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1440,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1280,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1280,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1024,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 1024,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 246,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 390,
+    "theme": "light",
+    "background": "#FAFAFB",
+    "controls": 236,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  },
+  {
+    "file": "c8-agentic.html",
+    "width": 390,
+    "theme": "dark",
+    "background": "#0A0A0A",
+    "controls": 236,
+    "clipped": [],
+    "wrapped": [],
+    "overlaps": [],
+    "overflow": 0,
+    "overflowElements": [],
+    "loadedFonts": [
+      "Manrope",
+      "Geist Mono"
+    ],
+    "rawMarkup": false,
+    "errors": []
+  }
+]

@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en" data-spec="c3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raya navigation</title>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), h = document.documentElement, t = q.get('theme'), m = q.get('motion');
+  h.dataset.theme = (t === 'light' || t === 'dark') ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  h.dataset.motion = m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full';
+})();
+</script>
+<style>
+/* =====================================================================
+   1. Tokens. One block per mode. Values: color/PALETTE.md (Jamun).
+   ===================================================================== */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFFFFF; --fg: #3B312C; --card: #FFFFFF; --popover: #FFFFFF; --raised: #FFFFFF; --sunken: #FAF4F1;
+  --muted: #FAF4F1; --muted-fg: #685B54; --accent: #F2EBE6; --secondary-fg: #524640;
+  --border: #E3DAD5; --border-strong: #D1C7C1; --control-line: #82746C; --subtle: #82746C;
+  --sidebar: #FAF4F1; --sidebar-fg: #524640; --sidebar-border: #E3DAD5;
+  --side-hover: #F2EBE6; --side-press: #E9E1DB; --side-active: #FFFFFF; --side-active-line: #E3DAD5;
+  --menu-hl: #F2EBE6; --menu-press: #E9E1DB;
+  --inverse: #3B312C; --inverse-fg: #FAF4F1; --inverse-muted: #D1C7C1; --inverse-key: rgb(250 244 241 / .14);
+  --overlay: rgb(40 32 27 / .32);
+  --primary: #097028; --primary-hover: #075B22; --on-primary: #FFFFFF; --ring: #097028;
+  --brand: #04B049; --brand-ink: #FFFFFF; --brand-solid: #097028; --brand-fg: #097028; --brand-soft: #E7FCED; --brand-soft-hover: #CDF9DA; --brand-line: #A3F1B0;
+  --attn-bg: color-mix(in oklch, #097028 13%, transparent); --attn-fg: #075B22;
+  --ai-fg: #903778; --ai-solid: #903778; --ai-bg-subtle: #FFF1F8; --ai-border: #E7CAD1; --ai-ring: #903778;
+  --ai-gradient: linear-gradient(135deg in oklch, #903778 0%, #C55771 100%);
+  --warning-solid: #BB732B; --warning-soft: #FCF6E3; --warning-soft-fg: #8F5436; --warning-line: #E3D99B;
+  --danger: #A13439; --danger-solid: #723838; --danger-soft: #FFF3EF; --danger-soft-fg: #A13439; --danger-line: #ECCBB6;
+  --info-soft: #EEF7FF; --info-soft-fg: #39628A;
+  --state-working: #903778; --state-paused: #82746C; --state-ready: #097028;
+  --kbd-bg: #FFFFFF; --kbd-line: #E3DAD5; --kbd-base: #D1C7C1;
+  --skeleton: #F2EBE6;
+  --face-1: #2C686D; --on-face: #FFFFFF;
+  --sh-xs: 0 1px 2px 0 rgb(40 32 27 / .06);
+  --sh-chip: 0 1px 2px 0 rgb(40 32 27 / .06), 0 0 0 1px #E3DAD5;
+  --sh-sm: 0 1px 3px 0 rgb(40 32 27 / .08), 0 1px 2px -1px rgb(40 32 27 / .06);
+  --sh-md: 0 4px 12px -2px rgb(40 32 27 / .10), 0 2px 4px -2px rgb(40 32 27 / .06);
+  --sh-lg: 0 16px 40px -8px rgb(40 32 27 / .18), 0 4px 10px -4px rgb(40 32 27 / .08);
+  --sh-lift: 0 8px 20px -6px rgb(40 32 27 / .22), 0 0 0 1px #E3DAD5;
+  --page: #FDFAF8;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1B1410; --fg: #F0EAE6; --card: #211A16; --popover: #27201C; --raised: #2E2722; --sunken: #160F0B;
+  --muted: #211A16; --muted-fg: #C1B9B4; --accent: #2E2722; --secondary-fg: #DBD4D0;
+  --border: #38302C; --border-strong: #473F3A; --control-line: #A99D96; --subtle: #A99D96;
+  --sidebar: #160F0B; --sidebar-fg: #DBD4D0; --sidebar-border: #2E2722;
+  --side-hover: #211A16; --side-press: #27201C; --side-active: #2A231F; --side-active-line: #3D3430;
+  --menu-hl: #38302C; --menu-press: #473F3A;
+  --inverse: #F0EAE6; --inverse-fg: #1B1410; --inverse-muted: #5C534E; --inverse-key: rgb(27 20 16 / .10);
+  --overlay: rgb(22 15 11 / .64);
+  --primary: #0D762F; --primary-hover: #458450; --on-primary: #F0EAE6; --ring: #82D693;
+  --brand: #82D693; --brand-ink: #160F0B; --brand-solid: #82D693; --brand-fg: #95E3A8; --brand-soft: #142C1A; --brand-soft-hover: #183620; --brand-line: #2C4F31;
+  --attn-bg: color-mix(in oklch, #82D693 16%, transparent); --attn-fg: #95E3A8;
+  --ai-fg: #D7B6C9; --ai-solid: #EC8AD2; --ai-bg-subtle: #341D2B; --ai-border: #633653; --ai-ring: #EC8AD2;
+  --ai-gradient: linear-gradient(135deg in oklch, #EC8AD2 0%, #E5819C 100%);
+  --warning-solid: #F1CB8D; --warning-soft: #31230E; --warning-soft-fg: #F1CB8C; --warning-line: #564A2B;
+  --danger: #A33C3A; --danger-solid: #DC8A62; --danger-soft: #3B1C15; --danger-soft-fg: #E7B9B2; --danger-line: #673A35;
+  --info-soft: #132839; --info-soft-fg: #A6CEE3;
+  --state-working: #EC8AD2; --state-paused: #A99D96; --state-ready: #82D693;
+  --kbd-bg: #2E2722; --kbd-line: #3D3430; --kbd-base: #4A413C;
+  --skeleton: #2E2722;
+  --face-1: #2C686D; --on-face: #FFFFFF;
+  --sh-xs: 0 1px 2px 0 rgb(0 0 0 / .4);
+  --sh-chip: 0 1px 2px 0 rgb(0 0 0 / .45), 0 0 0 1px #3D3430, inset 0 1px 0 rgb(255 255 255 / .035);
+  --sh-sm: 0 1px 3px 0 rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .04);
+  --sh-md: 0 6px 16px -4px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .06);
+  --sh-lg: 0 20px 48px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .07);
+  --sh-lift: 0 10px 24px -6px rgb(0 0 0 / .7), 0 0 0 1px #473F3A;
+  --page: #130D0A;
+}
+/* Motion tokens. --dm-* are travel and scale; they go to 0 under reduced motion while fades stay. */
+:root {
+  --d-fast: 100ms; --d-base: 150ms; --d-mod: 200ms; --d-slow: 300ms; --d-exit: 100ms; --d-exit-mod: 150ms;
+  --dm-fast: 100ms; --dm-base: 150ms; --dm-mod: 200ms; --dm-slow: 300ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1); --ease-in: cubic-bezier(0.16, 1, 0.3, 1); --ease-out: cubic-bezier(0.4, 0, 1, 1);
+  --spring: linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --rail-lag: 60ms; --rail-lag-in: 80ms;
+  --shift: 4px; --scale-in: .97; --press: .98; --press-icon: .94; --lift: 1.02;
+  --sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-motion="reduce"] {
+  --dm-fast: 0ms; --dm-base: 0ms; --dm-mod: 0ms; --dm-slow: 0ms;
+  --rail-lag: 0ms; --rail-lag-in: 0ms;
+  --shift: 0px; --scale-in: 1; --press: 1; --press-icon: 1; --lift: 1;
+}
+
+/* =====================================================================
+   2. Base and specimen chrome
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--fg); font: 400 14px/20px var(--sans); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: -0.01em; font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.doc { max-width: 1392px; margin: 0 auto; padding: 0 48px 96px; }
+.doc-bar { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--border); }
+.doc-bar-in { max-width: 1392px; margin: 0 auto; padding: 0 48px; height: 56px; display: flex; align-items: center; gap: 16px; }
+.doc-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; }
+.doc-title { font-weight: 600; letter-spacing: -0.015em; }
+.doc-sub { color: var(--muted-fg); font-size: 13px; }
+.grow { flex: 1; }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--accent); gap: 2px; }
+.seg button { height: 28px; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted-fg); display: inline-flex; align-items: center; gap: 6px; transition: color var(--d-fast); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: var(--sh-chip); }
+.seg-label { font-size: 12px; color: var(--muted-fg); font-weight: 500; margin-right: 4px; }
+
+.hero { padding: 48px 0 24px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+.hero h1 { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.hero p { margin: 8px 0 0; color: var(--muted-fg); max-width: 720px; }
+.hero-meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tag { height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--muted-fg); display: inline-flex; align-items: center; gap: 6px; }
+
+.sec { margin-top: 56px; }
+.sec-head { display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; margin-bottom: 16px; }
+.sec-no { grid-row: span 2; font-family: var(--mono); font-size: 12px; color: var(--muted-fg); padding-top: 3px; }
+.sec-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.sec-head p { margin: 4px 0 0; color: var(--muted-fg); max-width: 860px; font-size: 13px; line-height: 20px; }
+.sub-h { margin: 24px 0 12px 52px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+
+.grid { display: grid; gap: 12px; margin-left: 52px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cell { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.stage { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 72px; position: relative; }
+.stage.side-bg { background: var(--sidebar); }
+.stage.pad { padding: 20px; }
+.stage.center { align-items: center; }
+.stage.left { align-items: flex-start; }
+.cap { padding: 8px 12px 10px; border-top: 1px solid var(--border); background: var(--bg); }
+.cap b { display: block; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; }
+.cap span { display: block; margin-top: 2px; font-size: 11px; line-height: 16px; color: var(--muted-fg); font-family: var(--mono); letter-spacing: -0.01em; }
+.static { pointer-events: none; }
+.note { margin: 12px 0 0 52px; font-size: 12px; color: var(--muted-fg); }
+
+/* =====================================================================
+   3. Primitives: icon, kbd, spinner, badge, roll, buttons, tooltip
+   ===================================================================== */
+.ic { display: inline-grid; place-items: center; flex: none; position: relative; }
+.ic.s12 { width: 12px; height: 12px; } .ic.s14 { width: 14px; height: 14px; } .ic.s16 { width: 16px; height: 16px; } .ic.s20 { width: 20px; height: 20px; } .ic.s24 { width: 24px; height: 24px; }
+.ic svg { width: 100%; height: 100%; grid-area: 1 / 1; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic .fill { fill: currentColor; fill-opacity: .4; stroke: none; }
+.ic .solid { fill: currentColor; stroke: none; }
+.ic .cut { stroke: var(--cut, var(--bg)); }
+.ic .dot { stroke-width: 1; }
+.ic g { transform-origin: 12px 12px; transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); }
+/* Linear to bulk (or bold) swap on the owner's state */
+.ic svg.m-lb .b, .ic svg.m-lbd .bd { opacity: 0; transform: scale(.82); }
+:is(.on, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"]) > .ic svg.m-lb .l,
+:is(.on, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"]) > .ic svg.m-lbd .l,
+.ic.on svg .l { opacity: 0; transform: scale(1.08); }
+:is(.on, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"]) > .ic svg.m-lb .b,
+:is(.on, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"]) > .ic svg.m-lbd .bd,
+.ic.on svg .b, .ic.on svg .bd { opacity: 1; transform: none; }
+/* Two-glyph morph: pause to play, link to tick, plus to tick */
+.swap > svg { transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); }
+.swap > svg:nth-child(2) { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.swap[data-on="1"] > svg:nth-child(1) { opacity: 0; transform: rotate(90deg) scale(.6); }
+.swap[data-on="1"] > svg:nth-child(2) { opacity: 1; transform: none; }
+.swap.flat > svg:nth-child(2) { transform: scale(.6); }
+.swap.flat[data-on="1"] > svg:nth-child(1) { transform: scale(.6); }
+.swap.flat[data-on="1"] > svg:nth-child(2) { transform: none; }
+
+.kbd { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 20px; padding: 0 5px; border-radius: 4px; font: 500 11px/16px var(--mono); letter-spacing: 0; color: var(--muted-fg); background: var(--kbd-bg); box-shadow: inset 0 0 0 1px var(--kbd-line), inset 0 -1px 0 1px var(--kbd-base); transition: transform var(--dm-fast) var(--ease), background-color var(--d-fast), box-shadow var(--d-fast); vertical-align: middle; white-space: nowrap; }
+.kbd.pressed, .kbd.is-press { transform: translateY(1px); box-shadow: inset 0 0 0 1px var(--kbd-base); background: var(--accent); color: var(--fg); }
+.kbd.sym { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12px; }
+.keys { display: inline-flex; align-items: center; gap: 3px; }
+.keys .then { font-size: 11px; color: var(--muted-fg); margin: 0 2px; }
+.inv .kbd, .tip .kbd { background: var(--inverse-key); color: var(--inverse-fg); box-shadow: none; opacity: .86; }
+
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 1px solid color-mix(in oklch, currentColor 22%, transparent); border-top-color: currentColor; animation: spin 700ms linear infinite; flex: none; display: inline-block; }
+.spin.s16 { width: 16px; height: 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+:root[data-motion="reduce"] .spin { animation: pulse 1.6s ease-in-out infinite; border-top-color: color-mix(in oklch, currentColor 22%, transparent); border-right-color: currentColor; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 6px; font: 500 12px/16px var(--mono); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.badge.attn { background: var(--attn-bg); color: var(--attn-fg); }
+.badge.neutral { background: color-mix(in oklch, var(--fg) 7%, transparent); color: var(--secondary-fg); }
+.badge.ai { background: var(--ai-bg-subtle); color: var(--ai-fg); }
+.count { font: 500 12px/16px var(--mono); color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+
+.roll { display: inline-grid; overflow: hidden; vertical-align: top; }
+.roll > span { grid-area: 1 / 1; transition: transform var(--dm-base) var(--ease-in), opacity var(--d-base) var(--ease); }
+.roll > span.from-below { transform: translateY(70%); opacity: 0; }
+.roll > span.from-above { transform: translateY(-70%); opacity: 0; }
+
+.btn { height: 32px; padding: 0 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: -0.003em; white-space: nowrap; position: relative; transition: background-color var(--d-fast), color var(--d-fast), box-shadow var(--d-fast), transform var(--dm-fast) var(--ease); }
+.btn.sm { height: 28px; padding: 0 10px; border-radius: 6px; gap: 6px; font-size: 13px; }
+.btn.xs { height: 24px; padding: 0 8px; border-radius: 6px; gap: 4px; font-size: 12px; line-height: 16px; }
+.btn:active, .btn.is-press { transform: scale(var(--press)); }
+.btn.ghost { color: var(--secondary-fg); }
+.btn.ghost:hover, .btn.ghost.is-hover { background: var(--accent); color: var(--fg); }
+.btn.outline { box-shadow: inset 0 0 0 1px var(--border-strong), var(--sh-xs); color: var(--fg); background: var(--bg); }
+.btn.outline:hover { background: var(--accent); }
+.btn.tonal { background: var(--brand-soft); color: var(--brand-fg); }
+.btn.tonal:hover { background: var(--brand-soft-hover); }
+.btn.tonal-n { background: var(--accent); color: var(--fg); }
+.btn.tonal-n:hover { background: var(--side-press); }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn .ic { color: inherit; }
+.btn .kbd { margin-left: 2px; }
+.ibtn { width: 32px; height: 32px; border-radius: 8px; display: inline-grid; place-items: center; color: var(--muted-fg); position: relative; transition: background-color var(--d-fast), color var(--d-fast); }
+.ibtn.sm { width: 28px; height: 28px; border-radius: 6px; }
+.ibtn.xs { width: 24px; height: 24px; border-radius: 6px; }
+.ibtn:hover, .ibtn.is-hover { background: var(--accent); color: var(--fg); }
+.ibtn:active .ic, .ibtn.is-press .ic { transform: scale(var(--press-icon)); }
+.ibtn .ic { transition: transform var(--dm-fast) var(--ease); }
+.ibtn[aria-disabled="true"], .ibtn:disabled { color: var(--subtle); opacity: .55; cursor: default; background: none; }
+.ibtn[aria-pressed="true"] { background: var(--accent); color: var(--fg); }
+.is-focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Tooltip */
+.tip { position: fixed; z-index: 100; left: 0; top: 0; background: var(--inverse); color: var(--inverse-fg); border-radius: 6px; padding: 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; pointer-events: none; box-shadow: var(--sh-md);
+  opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--scale-in)); transition: opacity var(--d-fast) var(--ease-in), transform var(--dm-fast) var(--ease-in); }
+.tip.open { opacity: 1; transform: none; }
+.tip.closing { opacity: 0; transform: none; transition: opacity 75ms var(--ease-out); }
+.tip.static-tip { position: relative; opacity: 1; transform: none; z-index: auto; }
+.tip .sub { color: var(--inverse-muted); font-weight: 500; }
+.tip .then { color: var(--inverse-muted); }
+:root[data-theme="dark"] .tip .sub { color: #5C534E; }
+
+/* =====================================================================
+   4. Sidebar
+   ===================================================================== */
+.side { width: 256px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); color: var(--sidebar-fg); position: relative; transition: width var(--dm-mod) var(--ease); overflow: hidden; }
+.side-head { height: 56px; padding: 8px 10px; display: flex; align-items: center; flex: none; }
+.side-search { padding: 0 10px 4px; flex: none; }
+.side-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 12px; position: relative; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%); }
+.side-scroll::-webkit-scrollbar { display: none; }
+.side-foot { flex: none; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+
+.nav-row { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; color: var(--sidebar-fg); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.006em; white-space: nowrap; width: 100%; text-align: left; user-select: none; isolation: isolate; transition: color var(--d-fast); }
+.nav-row::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--side-hover); opacity: 0; z-index: -1; transition: opacity var(--d-fast) var(--ease); }
+.nav-row:hover::before, .nav-row.is-hover::before { opacity: 1; }
+.nav-row:active::before, .nav-row.is-press::before { opacity: 1; background: var(--side-press); }
+.nav-row > .ic { color: var(--muted-fg); transition: color var(--d-fast); }
+.nav-row > .ic svg { transition: transform var(--dm-fast) var(--ease); }
+.nav-row:active > .ic svg, .nav-row.is-press > .ic svg { transform: scale(var(--press-icon)); }
+.nav-row:hover, .nav-row.is-hover { color: var(--fg); }
+.nav-row:hover > .ic, .nav-row.is-hover > .ic { color: var(--secondary-fg); }
+.nav-row:focus-visible, .nav-row.is-focus { outline: 2px solid var(--ring); outline-offset: -2px; }
+.nav-label { flex: 1; min-width: 0; overflow: hidden; transition: opacity var(--d-fast) var(--ease); }
+.nav-label.fade { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.nav-trail { display: inline-flex; align-items: center; gap: 4px; flex: none; transition: opacity var(--d-fast) var(--ease); }
+.nav-row .meta { font-size: 12px; line-height: 16px; color: var(--muted-fg); font-weight: 500; }
+/* Current row: a raised chip, bulk icon, 600 label */
+.nav-row.on, .nav-row[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.nav-row.on > .ic, .nav-row[aria-current="page"] > .ic { color: var(--fg); }
+.nav-row.on::before, .nav-row[aria-current="page"]::before { opacity: 1; background: var(--side-active); box-shadow: var(--sh-chip); }
+.chipped .nav-row.on::before, .chipped .nav-row[aria-current="page"]::before { opacity: 0; box-shadow: none; }
+.chipped .nav-row.on:hover::before { opacity: 0; }
+.nav-chip { position: absolute; left: 10px; right: 10px; top: 0; height: 32px; border-radius: 8px; background: var(--side-active); box-shadow: var(--sh-chip); z-index: 0; pointer-events: none; transition: transform var(--dm-mod) var(--ease-in), opacity var(--d-base); }
+.nav-row .label-w { display: inline-grid; }
+.nav-row .label-w::after { content: attr(data-t); font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
+.nav-row.is-disabled, .nav-row[aria-disabled="true"] { color: var(--subtle); cursor: default; }
+.nav-row.is-disabled > .ic, .nav-row[aria-disabled="true"] > .ic { color: var(--subtle); opacity: .8; }
+.nav-row.is-disabled::before { opacity: 0 !important; }
+.nav-row.unread .nav-label { color: var(--fg); font-weight: 600; }
+.unread-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-solid); }
+.trail-warn { color: var(--danger-solid); } .trail-amber { color: var(--warning-solid); }
+.nav-row .hover-act { position: absolute; right: 4px; top: 4px; opacity: 0; transition: opacity var(--d-fast); }
+.nav-row:hover .hover-act, .nav-row.is-hover .hover-act, .nav-row:focus-within .hover-act { opacity: 1; }
+.nav-row:hover .hide-on-hover, .nav-row.is-hover .hide-on-hover, .nav-row:focus-within .hide-on-hover { opacity: 0; }
+.nav-row .handle { position: absolute; left: -9px; top: 8px; color: var(--subtle); opacity: 0; transition: opacity var(--d-fast); cursor: grab; }
+.fav-list .nav-row:hover .handle, .nav-row.is-hover .handle, .nav-row.lifted .handle { opacity: 1; }
+.nav-row.nested { padding-left: 36px; }
+.nav-row.nested > .ic { color: var(--subtle); }
+.fav-list { position: relative; }
+.fav-list .nav-row { touch-action: none; -webkit-user-drag: none; transition: transform var(--dm-base) var(--ease), color var(--d-fast); }
+.nav-row.lifted { z-index: 5; color: var(--fg); transition: none; cursor: grabbing; }
+.nav-row.lifted::before { opacity: 1; background: var(--raised); box-shadow: var(--sh-lift); }
+.nav-row.lifted.settle { transition: transform var(--dm-mod) var(--spring); }
+.nav-row.static-lift { transform: scale(var(--lift)) translateY(-2px); }
+.drop-line { position: relative; height: 0; margin: 0 4px; }
+.drop-line::before { content: ""; position: absolute; left: 6px; right: 0; top: -1px; height: 2px; border-radius: 2px; background: var(--ring); }
+.drop-line::after { content: ""; position: absolute; left: 0; top: -4px; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ring); background: var(--sidebar); }
+
+.grp { margin-top: 12px; }
+.grp:first-child { margin-top: 0; }
+.grp-h { height: 28px; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.005em; color: var(--muted-fg); position: relative; border-radius: 8px; width: 100%; text-align: left; }
+.grp-h .grp-t { flex: none; transition: opacity var(--d-fast); white-space: nowrap; }
+button.grp-h:hover { color: var(--fg); }
+button.grp-h:focus-visible { outline-offset: -2px; }
+.grp-h .chev { color: var(--subtle); opacity: 0; transition: opacity var(--d-fast), transform var(--dm-base) var(--ease); }
+.grp-h:hover .chev, .grp-h:focus-visible .chev, .grp-h.is-hover .chev, .grp-h[aria-expanded="false"] .chev { opacity: 1; }
+.grp-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.grp-h .grp-add { opacity: 0; transition: opacity var(--d-fast); }
+.grp-h:hover .grp-add, .grp-h.is-hover .grp-add, .grp-h:focus-within .grp-add { opacity: 1; }
+.grp-body > * { transition: opacity var(--d-base) var(--ease); }
+.grp-body.hidden { display: none; }
+.grp-rule { position: absolute; left: 50%; top: 14px; width: 16px; height: 1px; margin-left: -8px; background: var(--border-strong); opacity: 0; transition: opacity var(--d-fast); }
+
+/* Workspace switcher */
+.ws { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 6px; border-radius: 10px; width: 100%; position: relative; isolation: isolate; text-align: left; }
+.ws::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--side-hover); opacity: 0; z-index: -1; transition: opacity var(--d-fast); }
+.ws:hover::before, .ws.is-hover::before, .ws[aria-expanded="true"]::before { opacity: 1; }
+.ws:active::before, .ws.is-press::before { opacity: 1; background: var(--side-press); }
+.ws:focus-visible { outline-offset: -2px; }
+.ws-tile { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--brand); color: var(--brand-ink); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06), 0 1px 2px rgb(0 0 0 / .08); position: relative; transition: transform var(--dm-fast) var(--ease); }
+.ws:active .ws-tile { transform: scale(var(--press-icon)); }
+.ws-tile.b { background: #39628A; color: #fff; }
+.ws-tile.c { background: #8F5436; color: #fff; }
+.ws-tile .spin { position: absolute; color: var(--brand-ink); }
+.ws-text { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: opacity var(--d-fast); }
+.ws-name { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--fg); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-plan { font-size: 12px; line-height: 16px; color: var(--muted-fg); font-weight: 500; }
+.ws .chev { color: var(--subtle); transition: transform var(--dm-base) var(--ease), opacity var(--d-fast); }
+.ws[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.ws-tile > svg { width: 16px; height: 16px; }
+.ws-tile > :not(.spin) { transition: opacity var(--d-fast) var(--ease); }
+.ws-tile .ws-l { font: 700 13px/1 var(--sans); letter-spacing: 0; }
+.ws.switching .ws-tile > :not(.spin) { opacity: 0; }
+.ws-tile .spin { animation: spin 700ms linear infinite, fadein var(--d-base) var(--ease) both; }
+.tile-in { animation: tilein var(--dm-base) var(--ease-in) both; }
+@keyframes tilein { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+/* Brand mark and any bold glyph drawn outside an .ic wrapper */
+svg .solid { fill: currentColor; stroke: none; }
+.doc-mark > svg, .mi .tile > svg { width: 14px; height: 14px; }
+
+/* Search row */
+.search-row { color: var(--muted-fg); }
+.search-row .kbd { opacity: .9; }
+
+/* User row */
+.user-row { height: 40px; padding: 0 8px 0 6px; gap: 10px; }
+.avatar { width: 24px; height: 24px; border-radius: 50%; background: #8F5436; color: #FFF6F0; font-size: 11px; font-weight: 600; display: grid; place-items: center; flex: none; letter-spacing: 0; }
+.avatar.lg { width: 32px; height: 32px; font-size: 13px; }
+
+/* Rail state */
+.side.rail { width: 56px; transition: width var(--dm-mod) var(--ease) var(--rail-lag); }
+/* Sequence: collapsing fades labels first and starts the width 60ms later; expanding grows the width first and fades labels in 80ms later */
+.side:not(.rail) :is(.nav-label, .nav-trail, .ws-text, .grp-t) { transition-delay: var(--rail-lag-in); }
+.side.rail .nav-label, .side.rail .nav-trail, .side.rail .ws-text, .side.rail .ws .chev, .side.rail .grp-t, .side.rail .grp-h .chev, .side.rail .grp-add, .side.rail .kbd, .side.rail .hover-act { opacity: 0; pointer-events: none; }
+.side.rail .grp-rule { opacity: 1; }
+.side.rail .grp-h { height: 12px; margin: 0; }
+.side.rail .grp-h .grp-rule { top: 6px; }
+.side.rail .grp.fav-grp, .side.rail .grp.thr-grp .grp-body { display: none; }
+.side.rail .status-card { display: none; }
+.side.rail .status-mini { display: grid; }
+.status-mini { display: none; }
+.rail-dot { position: absolute; left: 22px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-solid); box-shadow: 0 0 0 2px var(--sidebar); opacity: 0; transition: opacity var(--d-fast); }
+.rail-dot.ring { background: var(--sidebar); box-shadow: inset 0 0 0 2px var(--danger-solid), 0 0 0 2px var(--sidebar); }
+.rail-dot.neutral { background: var(--subtle); }
+.side.rail .rail-dot, .rail-static .rail-dot { opacity: 1; }
+.rail-static { width: 56px; padding: 0 10px; }
+.rail-static .nav-row { width: 36px; }
+.rail-static .nav-label, .rail-static .nav-trail { display: none; }
+
+/* =====================================================================
+   5. Status card (Raya card shell, sidebar size). Critic pass: header
+   carries provenance and collapse, AI band, needs-you, done, receipt.
+   ===================================================================== */
+.card-shell { position: relative; border-radius: 12px; background: var(--card); isolation: isolate; }
+.card-shell::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--border); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; z-index: 2; pointer-events: none; transition: background-color var(--d-mod) var(--ease); }
+.card-shell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--ai-gradient); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; z-index: 2; pointer-events: none; opacity: 0; transition: opacity var(--d-mod) var(--ease); }
+.card-shell[data-stroke="ai"]::after { opacity: 1; }
+.card-shell[data-stroke="error"]::before { background: var(--danger-line); }
+.card-shell[data-stroke="needs"]::before { background: var(--warning-line); }
+.status-card { box-shadow: var(--sh-xs); margin-bottom: 6px; transition: opacity var(--d-base) var(--ease), transform var(--dm-mod) var(--ease); }
+.status-card.leaving { opacity: 0; transform: translateY(4px) scale(.98); transition-duration: var(--d-exit-mod), var(--dm-base); }
+/* Header zone: face or domain tile, title over provenance and status, More and collapse */
+.sc-head { position: relative; isolation: isolate; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: 16px 18px; column-gap: 8px; row-gap: 2px; align-items: start; padding: 8px 6px 8px 10px; border-bottom: 1px solid var(--border); border-radius: 11px 11px 0 0; transition: border-color var(--d-base); }
+.sc-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, var(--ai-bg-subtle), color-mix(in oklch, var(--ai-bg-subtle) 0%, transparent)); opacity: 0; transition: opacity var(--d-mod) var(--ease); }
+.card-shell[data-stroke="ai"] .sc-head::before { opacity: 1; }
+.sc-tile { grid-row: 1 / span 2; width: 24px; height: 24px; margin-top: 5px; border-radius: 7px; display: grid; place-items: center; background: var(--muted); color: var(--secondary-fg); box-shadow: inset 0 0 0 1px var(--border); position: relative; flex: none; }
+.sc-tile.face { border-radius: 50%; background: var(--face-1); color: var(--on-face); box-shadow: none; font: 700 9.5px/1 var(--sans); letter-spacing: .02em; }
+.sc-tile .pres { position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px var(--card); background: var(--subtle); transition: background-color var(--d-base), box-shadow var(--d-base); }
+.pres.working, .rail-dot.working { background: var(--ai-solid); animation: pulse 1.6s ease-in-out infinite; }
+.pres.paused { background: var(--card); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1px var(--subtle); }
+.pres.needs, .rail-dot.needs { background: var(--warning-solid); }
+.pres.done, .rail-dot.done { background: var(--brand-solid); }
+.pres.pop { animation: prespop var(--dm-mod) var(--spring); }
+@keyframes prespop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.sc-tt { display: contents; }
+.sc-title { grid-column: 2; grid-row: 1; min-width: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.01em; }
+.sc-sub { grid-column: 2 / 4; grid-row: 2; display: flex; align-items: center; gap: 6px; height: 18px; min-width: 0; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-fg); }
+.sc-prov { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-tools { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 2px; margin-top: -4px; }
+.sc-fold { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--accent); color: var(--secondary-fg); transition: background-color var(--d-fast), color var(--d-fast); }
+.sc-fold:hover { background: var(--side-press); color: var(--fg); }
+.sc-fold .ic { transition: transform var(--dm-base) var(--ease); }
+.sc-fold[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.sc-fold:active .ic svg { transform: scale(var(--press-icon)); }
+/* Body zone: one block from the kit */
+.sc-body { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.sc-line { display: flex; align-items: baseline; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted-fg); font-weight: 500; min-width: 0; }
+.sc-line b { color: var(--fg); font-weight: 500; }
+.sc-line .num { margin-left: auto; font-size: 12px; color: var(--secondary-fg); white-space: nowrap; }
+.sc-kv { display: flex; flex-direction: column; gap: 4px; }
+.sc-kv .sc-line b { font-weight: 600; }
+.sc-quote { margin: 0; padding: 6px 8px 6px 10px; border-radius: 6px; background: var(--muted); box-shadow: inset 2px 0 0 var(--ai-border); font-size: 12px; line-height: 16px; color: var(--fg); font-weight: 500; }
+.bar { height: 4px; border-radius: 2px; background: var(--accent); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--fg); transform-origin: left; transform: scaleX(var(--p, .4)); transition: transform var(--dm-slow) var(--ease), background-color var(--d-base); }
+.bar.ai > i { background: var(--ai-solid); }
+.bar.paused > i { background: var(--subtle); }
+.bar.done > i { background: var(--brand-solid); }
+/* Footer zone: state or meta left, at most two non-solid actions right */
+.sc-foot { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 6px 0 10px; border-top: 1px solid var(--border); }
+.sc-meta { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: var(--muted-fg); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-acts { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.sc-swap-in { animation: scin var(--d-base) var(--ease-in) both; }
+@keyframes scin { from { opacity: 0; transform: translateY(var(--shift)); } to { opacity: 1; transform: none; } }
+/* Collapse: header only, chip stays visible */
+.status-card.folding .sc-body, .status-card.folding .sc-foot { opacity: 0; transform: translateY(calc(var(--shift) * -1)); transition: opacity var(--d-exit) var(--ease-out), transform var(--dm-fast) var(--ease-out); }
+.status-card.folded .sc-body, .status-card.folded .sc-foot { display: none; }
+.status-card.folded .sc-head { border-bottom-color: transparent; border-radius: 11px; }
+/* Receipt after Hide: one line with an Undo countdown */
+.sc-receipt { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 10px; margin-bottom: 6px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border); font-size: 12px; line-height: 16px; color: var(--muted-fg); font-weight: 500; }
+.sc-receipt .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-receipt .num { color: var(--secondary-fg); min-width: 8px; }
+.sc-receipt { transition: opacity var(--d-exit-mod) var(--ease-out), transform var(--dm-base) var(--ease-out); }
+.sc-receipt.leaving { opacity: 0; transform: translateY(4px) scale(.98); }
+.sc-body, .sc-foot { transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px 0 5px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; flex: none; }
+.chip.working { background: var(--ai-bg-subtle); color: var(--ai-fg); }
+.chip.paused { background: var(--accent); color: var(--secondary-fg); --cut: var(--accent); }
+.chip.soon { background: var(--info-soft); color: var(--info-soft-fg); }
+.chip.error { background: var(--danger-soft); color: var(--danger-soft-fg); --cut: var(--danger-soft); }
+.chip.ready, .chip.done { background: var(--brand-soft); color: var(--brand-fg); --cut: var(--brand-soft); }
+.chip.needs { background: var(--warning-soft); color: var(--warning-soft-fg); --cut: var(--warning-soft); }
+.chip .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.working .d { background: var(--ai-solid); animation: pulse 1.6s ease-in-out infinite; }
+.chip-swap { display: inline-grid; flex: none; }
+.chip-swap > .chip { grid-area: 1 / 1; justify-self: start; transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); }
+.chip-swap > .chip.out { opacity: 0; transform: translateY(-4px); }
+.chip-swap > .chip.pre { opacity: 0; transform: translateY(4px); }
+.chip-swap > .chip.done .ic svg { animation: prespop var(--dm-mod) var(--spring); }
+.status-mini { width: 36px; height: 36px; border-radius: 8px; place-items: center; position: relative; color: var(--secondary-fg); }
+.status-mini:hover { background: var(--side-hover); }
+.status-mini .rail-dot { opacity: 1; left: 22px; top: 6px; }
+.status-mini .rail-dot.paused { background: var(--sidebar); box-shadow: inset 0 0 0 1px var(--subtle), 0 0 0 2px var(--sidebar); }
+:root[data-motion="reduce"] .pres.pop, :root[data-motion="reduce"] .chip-swap > .chip.done .ic svg { animation: none; }
+
+/* =====================================================================
+   6. Top bar, breadcrumbs, back, pager
+   ===================================================================== */
+.inset { flex: 1; min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--sidebar-border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.topbar { height: 48px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 8px; border-bottom: 1px solid var(--border); background: var(--bg); position: relative; }
+.tb-sep { width: 1px; height: 16px; background: var(--border); margin: 0 6px; flex: none; }
+.crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.crumbs li { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.crumb { height: 28px; padding: 0 6px; border-radius: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted-fg); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 240px; transition: color var(--d-fast), background-color var(--d-fast); }
+a.crumb:hover, .crumb.is-hover, button.crumb:hover { color: var(--fg); background: var(--accent); }
+a.crumb:active .crumb-t, .crumb.is-press .crumb-t { transform: translateY(.5px); }
+.crumb[aria-current="page"] { color: var(--fg); }
+.crumb.switch { padding-right: 4px; }
+.crumb.switch .ic { color: var(--subtle); transition: transform var(--dm-base) var(--ease); }
+.crumb.switch[aria-expanded="true"] { background: var(--accent); }
+.crumb.switch[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.crumb-t { overflow: hidden; text-overflow: ellipsis; transition: transform var(--dm-fast); }
+.crumb-sep { color: var(--border-strong); flex: none; }
+:root[data-theme="dark"] .crumb-sep { color: var(--inverse-muted); }
+.crumb.skel { width: 96px; }
+.skel-bar { display: block; height: 10px; border-radius: 4px; background: var(--skeleton); animation: pulse 1.6s ease-in-out infinite; width: 100%; }
+:root[data-motion="reduce"] .skel-bar { animation: none; opacity: .7; }
+.back { color: var(--muted-fg); }
+.back .ic { transition: transform var(--dm-fast) var(--ease); }
+.back:hover .ic, .back.is-hover .ic { transform: translateX(-2px); }
+.back:active .ic, .back.is-press .ic { transform: translateX(-2px) scale(var(--press-icon)); }
+.tb-title { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--fg); display: inline-flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(var(--shift)); transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); pointer-events: none; }
+.tb-title.show { opacity: 1; transform: none; pointer-events: auto; }
+.search-trig { height: 32px; padding: 0 6px 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; color: var(--muted-fg); font-size: 13px; font-weight: 500; transition: background-color var(--d-fast), color var(--d-fast); }
+.search-trig:hover { background: var(--accent); color: var(--fg); }
+.search-trig .label { margin-right: 16px; }
+.ask-btn .ic { color: var(--ai-fg); }
+.pager { display: inline-flex; align-items: center; gap: 2px; }
+.pager .pos { font: 500 12px/16px var(--mono); color: var(--muted-fg); margin-right: 6px; font-variant-numeric: tabular-nums; display: inline-flex; gap: 4px; }
+.pager .pos b { color: var(--fg); font-weight: 500; }
+
+/* Page header (scene) */
+.ph { height: 56px; flex: none; padding: 20px 24px 8px; display: flex; align-items: center; gap: 12px; }
+.ph h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; outline: none; }
+.ph .cnt { font: 500 13px/20px var(--mono); color: var(--muted-fg); }
+.ph .meta { font-size: 13px; color: var(--muted-fg); }
+.ph .acts { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* =====================================================================
+   7. Page tabs and view tabs
+   ===================================================================== */
+.ptabs { position: relative; display: flex; gap: 20px; height: 40px; padding: 0 24px; border-bottom: 1px solid var(--border); align-items: stretch; }
+.ptab { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted-fg); white-space: nowrap; transition: color var(--d-fast); isolation: isolate; }
+.ptab::before { content: ""; position: absolute; left: -8px; right: -8px; top: 6px; bottom: 6px; border-radius: 6px; background: var(--accent); opacity: 0; z-index: -1; transition: opacity var(--d-fast); }
+.ptab:hover, .ptab.is-hover { color: var(--fg); }
+.ptab:hover::before, .ptab.is-hover::before { opacity: .7; }
+.ptab[aria-selected="true"], .ptab.on { color: var(--fg); font-weight: 600; }
+.ptab[aria-selected="true"]::before { opacity: 0; }
+.ptab:focus-visible, .ptab.is-focus { outline: none; }
+.ptab:focus-visible::before, .ptab.is-focus::before { opacity: 1; background: transparent; box-shadow: inset 0 0 0 2px var(--ring); }
+.ptab .label-w { display: inline-grid; }
+.ptab .label-w::after { content: attr(data-t); font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
+.ptab .tc { height: 18px; min-width: 18px; padding: 0 5px; border-radius: 6px; font: 500 12px/16px var(--mono); display: inline-flex; align-items: center; justify-content: center; background: color-mix(in oklch, var(--fg) 6%, transparent); color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.ptab[aria-selected="true"] .tc, .ptab.on .tc { color: var(--secondary-fg); background: color-mix(in oklch, var(--fg) 9%, transparent); }
+.ptab[aria-disabled="true"] { color: var(--subtle); cursor: default; opacity: .75; }
+.ptab[aria-disabled="true"]::before { display: none; }
+.ptab .tc.skel { width: 22px; background: var(--skeleton); animation: pulse 1.6s ease-in-out infinite; }
+.ind { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100px; border-radius: 2px 2px 0 0; background: var(--fg); transform-origin: left; transition: transform var(--dm-base) var(--ease); pointer-events: none; }
+.ind.static-ind { position: absolute; }
+
+.vtabs { display: inline-flex; align-items: center; gap: 4px; }
+.vtab { position: relative; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted-fg); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; isolation: isolate; transition: color var(--d-fast); }
+.vtab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; z-index: -1; transition: opacity var(--d-fast); }
+.vtab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--card); box-shadow: var(--sh-chip); opacity: 0; z-index: -1; transform: scale(.96); transition: opacity var(--d-base) var(--ease), transform var(--dm-base) var(--ease-in); }
+.vtab:hover, .vtab.is-hover { color: var(--fg); }
+.vtab:hover::before, .vtab.is-hover::before { opacity: 1; }
+.vtab[aria-selected="true"], .vtab.on { color: var(--fg); }
+.vtab[aria-selected="true"]::before, .vtab.on::before { opacity: 0; }
+.vtab[aria-selected="true"]::after, .vtab.on::after { opacity: 1; transform: none; }
+.vtab:focus-visible { outline-offset: 0; }
+.vtab .vc { font: 500 12px/16px var(--mono); color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.vtab .edited { width: 6px; height: 6px; border-radius: 50%; background: var(--warning-solid); }
+.star-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; color: var(--subtle); transition: background-color var(--d-fast), color var(--d-fast); }
+.star-btn:hover { background: var(--accent); color: var(--fg); }
+.star-btn[aria-pressed="true"] { color: var(--warning-solid); }
+.star-btn .ic svg { transition: transform var(--dm-base) var(--spring); }
+.star-btn.pop .ic svg { animation: starpop var(--dm-mod) var(--spring); }
+@keyframes starpop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+
+/* =====================================================================
+   8. Menus
+   ===================================================================== */
+.menu { position: fixed; z-index: 80; left: 0; top: 0; min-width: 220px; padding: 4px; border-radius: 12px; background: var(--popover); color: var(--fg); box-shadow: var(--sh-md), 0 0 0 1px var(--border); outline: none; }
+:root[data-theme="dark"] .menu { box-shadow: var(--sh-md), 0 0 0 1px var(--border); }
+.menu.static-menu { position: relative; z-index: auto; }
+.pop { opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--scale-in)); transition: opacity var(--d-base) var(--ease-in), transform var(--dm-base) var(--ease-in); }
+.pop.open { opacity: 1; transform: none; }
+.pop.closing { opacity: 0; transform: none; transition: opacity var(--d-exit) var(--ease-out); pointer-events: none; }
+.mi { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; width: 100%; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: -0.003em; color: var(--fg); text-align: left; white-space: nowrap; outline: none; cursor: default; }
+.mi > .ic { color: var(--muted-fg); transition: color var(--d-fast); }
+.mi .mi-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mi .mi-sub { font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+.mi .mi-r { display: inline-flex; align-items: center; gap: 3px; margin-left: 12px; color: var(--muted-fg); font-size: 12px; }
+.mi:focus, .mi.hl, .mi[aria-expanded="true"] { background: var(--menu-hl); }
+.mi:focus > .ic, .mi.hl > .ic { color: var(--fg); }
+.mi:active, .mi.is-press { background: var(--menu-press); }
+.mi:active > .ic svg, .mi.is-press > .ic svg { transform: scale(var(--press-icon)); }
+.mi > .ic svg { transition: transform var(--dm-fast) var(--ease); }
+.mi.danger { color: var(--danger-soft-fg); }
+.mi.danger > .ic { color: var(--danger-soft-fg); }
+.mi.danger:focus, .mi.danger.hl { background: var(--danger-soft); }
+.mi[aria-disabled="true"] { color: var(--subtle); }
+.mi[aria-disabled="true"] > .ic { color: var(--subtle); opacity: .8; }
+.mi[aria-disabled="true"]:focus, .mi[aria-disabled="true"].hl { background: color-mix(in oklch, var(--menu-hl) 55%, transparent); }
+.mi .why { font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+.mi .check { width: 16px; display: grid; place-items: center; color: var(--fg); }
+.mi.ok > .ic, .mi.ok .mi-t { color: var(--brand-fg); }
+.mi-lbl { height: 28px; padding: 8px 8px 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-fg); letter-spacing: 0.005em; }
+.mi-sep { height: 1px; background: var(--border); margin: 4px -4px; }
+.mi-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
+.mi-head b { display: block; font-size: 13px; line-height: 18px; font-weight: 600; }
+.mi-head > div span { display: block; font-size: 12px; line-height: 16px; color: var(--muted-fg); }
+.mi .ring { width: 16px; height: 16px; }
+.mi .tile { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--brand); color: var(--brand-ink); flex: none; }
+.mi .tile.b { background: #39628A; color: #fff; } .mi .tile.c { background: #8F5436; color: #fff; }
+
+/* =====================================================================
+   9. Command palette
+   ===================================================================== */
+.scrim { position: fixed; inset: 0; background: var(--overlay); z-index: 70; opacity: 0; transition: opacity var(--d-base) var(--ease); }
+.scrim.open { opacity: 1; }
+.pal { width: 640px; max-width: calc(100vw - 32px); border-radius: 16px; background: var(--popover); box-shadow: var(--sh-lg), 0 0 0 1px var(--border); overflow: hidden; display: flex; flex-direction: column; color: var(--fg); }
+.cell .pal { width: 100%; }
+.pal.floating { position: fixed; z-index: 71; left: 50%; top: 12vh; margin-left: -320px; --scale-in: .98; }
+:root[data-motion="reduce"] .pal.floating { --scale-in: 1; }
+.pal-in { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); flex: none; }
+.pal-in > .ic { color: var(--muted-fg); }
+.pal-in input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--fg); font: 500 15px/20px var(--sans); letter-spacing: -0.01em; }
+.pal-in input::placeholder { color: var(--muted-fg); font-weight: 400; }
+.pal-in .q { flex: 1; display: flex; align-items: center; line-height: 20px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+.pal-in .q.qph { color: var(--muted-fg); font-weight: 400; }
+.pal-in .caret { display: inline-block; width: 1.5px; height: 18px; background: var(--fg); vertical-align: -3px; margin-left: 1px; }
+.scope-chip { height: 24px; padding: 0 8px 0 6px; border-radius: 6px; background: var(--accent); color: var(--fg); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; }
+.pal-list { max-height: 392px; overflow-y: auto; padding: 4px 8px 8px; scrollbar-width: thin; }
+.pal-g { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-fg); padding: 12px 8px 6px; letter-spacing: 0.005em; display: flex; align-items: center; gap: 8px; }
+.pal-g .spin { width: 12px; height: 12px; }
+.pr { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg); cursor: default; }
+.pr.active { background: var(--menu-hl); }
+.pr .lead { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; flex: none; color: var(--secondary-fg); background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
+.pr .lead.ai { color: var(--ai-fg); background: var(--ai-bg-subtle); box-shadow: inset 0 0 0 1px var(--ai-border); }
+.pr .lead.av { border-radius: 50%; background: #8F5436; color: #FFF6F0; font-size: 11px; font-weight: 600; box-shadow: none; }
+.pr .lead.av.b { background: #39628A; } .pr .lead.av.c { background: #2C686D; }
+.pr .lead.logo { background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 700; box-shadow: none; }
+.pr .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr .t mark { background: none; color: inherit; font-weight: 700; }
+.pr .t .dim { color: var(--muted-fg); font-weight: 500; }
+.pr .r { display: inline-flex; align-items: center; gap: 3px; color: var(--muted-fg); font-size: 12px; font-weight: 500; flex: none; }
+.pr .r .num { font-size: 12px; }
+.pr .enter { opacity: 0; transition: opacity var(--d-fast); margin-left: 6px; }
+.pr.active .enter { opacity: 1; }
+.pr.active .hide-active { display: none; }
+.pal-foot { height: 40px; flex: none; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 12px 0 16px; font-size: 12px; color: var(--muted-fg); font-weight: 500; background: var(--sunken); }
+:root[data-theme="dark"] .pal-foot { background: color-mix(in oklch, var(--popover) 70%, var(--sunken)); }
+.pal-foot .ctx { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--secondary-fg); overflow: hidden; white-space: nowrap; }
+.pal-foot .act { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pal-empty { padding: 24px 16px 12px; display: flex; gap: 12px; align-items: flex-start; }
+.tile40 { width: 40px; height: 40px; border-radius: 12px; background: var(--muted); display: grid; place-items: center; color: var(--muted-fg); box-shadow: inset 0 0 0 1px var(--border); flex: none; }
+.pal-empty b { display: block; font-size: 14px; font-weight: 600; line-height: 20px; }
+.pal-empty span { display: block; font-size: 13px; color: var(--muted-fg); line-height: 18px; margin-top: 2px; }
+.pal-banner { margin: 8px 8px 0; padding: 8px 8px 8px 10px; border-radius: 8px; background: var(--danger-soft); color: var(--danger-soft-fg); font-size: 13px; line-height: 18px; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 0 0 1px var(--danger-line); }
+.pal-banner .grow { color: var(--fg); }
+.pal-page { animation: pagein var(--dm-base) var(--ease-in); }
+@keyframes pagein { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   10. Scene, table, pager, toast, sequence chip
+   ===================================================================== */
+.scene { display: flex; height: 860px; border-radius: 16px; background: var(--sidebar); box-shadow: var(--sh-lg), 0 0 0 1px var(--border); overflow: hidden; position: relative; }
+.scene-hint { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted-fg); font-size: 12px; font-weight: 500; align-items: center; }
+.scene-hint .keys { margin-right: 4px; }
+.sim { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.toolbar { height: 48px; flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 24px; }
+.toolbar .right { margin-left: auto; display: flex; gap: 4px; }
+#page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tbl { flex: 1; overflow: auto; min-height: 0; }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+.tbl th { height: 36px; text-align: left; font-weight: 500; color: var(--muted-fg); padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.tbl th:first-child, .tbl td:first-child { padding-left: 24px; }
+.tbl td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl tr:hover td { background: var(--sunken); }
+.tbl td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+.tbl th.n { text-align: right; }
+.tbl td.name { font-weight: 500; }
+.co { display: inline-flex; align-items: center; gap: 8px; }
+.co i { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 700; background: var(--accent); color: var(--secondary-fg); }
+.stage-b { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--border); color: var(--secondary-fg); }
+.stage-b .d { width: 6px; height: 6px; border-radius: 50%; background: var(--subtle); }
+.tpager { height: 44px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+.tpager .range { font-family: var(--mono); font-size: 12px; color: var(--muted-fg); }
+.tpager .range b { color: var(--fg); font-weight: 500; }
+.pg { height: 28px; min-width: 28px; padding: 0 6px; border-radius: 6px; font: 500 12px/16px var(--mono); color: var(--muted-fg); display: inline-grid; place-items: center; position: relative; isolation: isolate; transition: color var(--d-fast); }
+.pg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; z-index: -1; transition: opacity var(--d-fast); }
+.pg:hover::before, .pg.is-hover::before { opacity: 1; }
+.pg:hover { color: var(--fg); }
+.pg[aria-current="page"] { color: var(--fg); }
+.pg[aria-current="page"]::before { opacity: 1; background: var(--card); box-shadow: var(--sh-chip); }
+.pg.gap { cursor: default; } .pg.gap::before { display: none; }
+.empty { padding: 48px 24px; display: flex; gap: 16px; align-items: flex-start; max-width: 520px; }
+.empty b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.empty span { display: block; color: var(--muted-fg); font-size: 13px; margin-top: 2px; }
+.empty .btn { margin-top: 12px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 90; background: var(--inverse); color: var(--inverse-fg); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; box-shadow: var(--sh-lg); opacity: 0; transform: translate(-50%, 8px); transition: opacity var(--d-mod) var(--ease-in), transform var(--dm-mod) var(--ease-in); pointer-events: none; }
+.toast.open { opacity: 1; transform: translate(-50%, 0); }
+.toast .ic { color: var(--inverse-fg); }
+.seqchip { position: absolute; left: 272px; bottom: 16px; z-index: 30; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 6px; border-radius: 10px; background: var(--inverse); color: var(--inverse-fg); font-size: 12px; font-weight: 500; box-shadow: var(--sh-md); opacity: 0; transform: translateY(var(--shift)); transition: opacity var(--d-base) var(--ease-in), transform var(--dm-base) var(--ease-in); pointer-events: none; }
+.seqchip.open { opacity: 1; transform: none; }
+.seqchip.static-chip { position: relative; left: auto; bottom: auto; opacity: 1; transform: none; }
+.scene .side.rail ~ .inset .seqchip { left: 72px; }
+
+/* Record strip scene */
+.rec { border-radius: 16px; box-shadow: var(--sh-lg), 0 0 0 1px var(--border); overflow: hidden; background: var(--bg); }
+.rec-h { padding: 20px 24px 16px; display: flex; align-items: center; gap: 14px; }
+.rec-h .logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-weight: 700; font-size: 15px; }
+.rec-h h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.rec-h .m { color: var(--muted-fg); font-size: 13px; display: flex; gap: 12px; align-items: center; }
+.rec-body { padding: 20px 24px 24px; color: var(--muted-fg); font-size: 13px; min-height: 56px; }
+
+/* Card chrome for status variants in the grid */
+.w232 { width: 236px; }
+.legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0 52px; }
+.legend div { border: 1px dashed var(--border-strong); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 18px; color: var(--muted-fg); }
+.legend b { color: var(--fg); display: block; font-size: 12px; margin-bottom: 2px; }
+</style>
+<!-- Unification pass (README "Component grammar"): shared palette v4 tokens and grammar, loaded last so they win -->
+<link rel="stylesheet" href="shared/palette-v4.css">
+<link rel="stylesheet" href="shared/raya-system.css">
+<script src="shared/raya-system.js" defer></script>
+</head>
+<body>
+<div class="doc-bar">
+  <div class="doc-bar-in">
+    <span class="doc-mark" id="docMark"></span>
+    <span class="doc-title">Navigation</span>
+    <span class="doc-sub">C3, Raya component workshop</span>
+    <span class="grow"></span>
+    <span class="seg-label">Theme</span>
+    <div class="seg" role="group" aria-label="Theme"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+    <span class="seg-label" style="margin-left:12px">Motion</span>
+    <div class="seg" role="group" aria-label="Motion"><button data-motion-set="full">Full</button><button data-motion-set="reduce">Reduced</button></div>
+  </div>
+</div>
+
+<main class="doc" id="doc"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   Icons: Iconsax drawing rules (24 grid, 1.5 stroke, round joins).
+   b = body (filled at 40% in bulk, solid in bold), d = detail strokes.
+   ===================================================================== */
+const R = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}Z`;
+const C = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0Z`;
+const IC = {
+  home: { b: ['M9.02 2.84 3.63 7.04C2.73 7.74 2 9.23 2 10.36v7.41C2 20.09 3.89 22 6.21 22h11.58C20.11 22 22 20.09 22 17.78V10.5c0-1.21-.81-2.76-1.8-3.45l-6.18-4.33c-1.4-.98-3.65-.93-5 .12Z'], d: ['M12 17.99v-3'] },
+  search: { b: [C(11.5, 11.5, 9.5)], d: ['M22 22l-2-2'] },
+  inbox: { b: ['M2 13h5.4c.75 0 1.43.42 1.77 1.09l.9 1.8A2 2 0 0 0 11.85 17h.3a2 2 0 0 0 1.78-1.11l.9-1.8c.34-.67 1.02-1.09 1.77-1.09H22v3.5C22 20 20 22 16 22H8c-4 0-6-2-6-5.5V13Z'], d: ['M2 13l2.5-6.3C5.1 5.2 6 4.5 7.5 4.5', 'M22 13l-2.5-6.3C18.9 5.2 18 4.5 16.5 4.5', 'M12 2.5v6.5m0 0-2-2m2 2 2-2'] },
+  deal: { b: ['M8 22h8c4.02 0 4.74-1.61 4.95-3.57l.75-8C21.97 7.99 21.27 6 17 6H7c-4.27 0-4.97 1.99-4.7 4.43l.75 8C3.26 20.39 3.98 22 8 22Z'], d: ['M8 6v-.8C8 3.43 8 2 11.2 2h1.6C16 2 16 3.43 16 5.2V6', 'M21.65 11A16.4 16.4 0 0 1 14 13.6', 'M2.62 11.27A16.4 16.4 0 0 0 10 13.6', 'M12 15.5v-2.5'] },
+  company: { b: ['M3.5 22V6.5C3.5 4 4.8 2.5 7.3 2.5h9.4c2.5 0 3.8 1.5 3.8 4V22Z'], d: ['M2 22h20', 'M8.5 7h2', 'M13.5 7h2', 'M8.5 11h2', 'M13.5 11h2', 'M10 22v-4.5h4V22'] },
+  person: { b: [C(9, 7.5, 4), 'M2.5 20.5c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6Z'], d: ['M16.4 3.6a3.9 3.9 0 0 1 0 7.6', 'M18.4 14.6c2 .5 3.1 1.9 3.1 4.2'] },
+  event: { b: ['M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5Z'], d: ['M8 2v3', 'M16 2v3', 'M3.5 9.09h17', 'M15.7 13.7h.01|dot', 'M15.7 16.7h.01|dot', 'M12 13.7h.01|dot', 'M12 16.7h.01|dot', 'M8.3 13.7h.01|dot', 'M8.3 16.7h.01|dot'] },
+  agent: { b: [R(3, 8.5, 18, 13, 5)], d: ['M12 8.5V5.6', C(12, 4, 1.6), 'M9 14.2v1.6', 'M15 14.2v1.6', 'M1 13.5v2.5', 'M23 13.5v2.5'] },
+  flow: { b: [R(2.5, 2.5, 7.5, 7.5, 2.2), R(14, 14, 7.5, 7.5, 2.2)], d: ['M10 6.25h4.5a3.25 3.25 0 0 1 3.25 3.25V14'] },
+  knowledge: { b: ['M22 16.74V4.67c0-1.2-.98-2.09-2.17-1.99h-.06c-2.1.18-5.29 1.25-7.07 2.37l-.17.11c-.29.18-.77.18-1.06 0l-.25-.15C9.44 3.9 6.26 2.84 4.16 2.67 2.97 2.57 2 3.47 2 4.66v12.08c0 .96.78 1.86 1.74 1.98l.29.04c2.17.29 5.52 1.39 7.44 2.44l.04.02c.27.15.7.15.96 0 1.92-1.06 5.28-2.17 7.46-2.46l.33-.04c.96-.12 1.74-1.02 1.74-1.98Z'], d: ['M12 5.49v15', 'M7.75 8.5H5.5', 'M8.5 11.5h-3'] },
+  artifact: { b: ['M21 7v10c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V7c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5Z'], d: ['M14.5 4.5v2c0 1.1.9 2 2 2h2', 'M8 13h4', 'M8 17h8'] },
+  chat: { b: ['M8.5 19H8c-4 0-6-1-6-6V8c0-4 2-6 6-6h8c4 0 6 2 6 6v5c0 4-2 6-6 6h-.5c-.31 0-.61.15-.8.4l-1.5 2c-.66.88-1.74.88-2.4 0l-1.5-2c-.16-.22-.53-.4-.8-.4Z'], d: ['M7 8h10', 'M7 13h6'] },
+  connector: { b: ['M6 7.5h12V11a6 6 0 0 1-12 0V7.5Z'], d: ['M9 2.5v5', 'M15 2.5v5', 'M12 17v4.5'] },
+  settings: { b: ['M2 12.88v-1.76c0-1.04.85-1.9 1.9-1.9 1.81 0 2.55-1.28 1.64-2.85-.52-.9-.21-2.07.7-2.59l1.73-.99c.79-.47 1.81-.19 2.28.6l.11.19c.9 1.57 2.38 1.57 3.29 0l.11-.19c.47-.79 1.49-1.07 2.28-.6l1.73.99c.91.52 1.22 1.69.7 2.59-.91 1.57-.17 2.85 1.64 2.85 1.04 0 1.9.85 1.9 1.9v1.76c0 1.04-.85 1.9-1.9 1.9-1.81 0-2.55 1.28-1.64 2.85.52.91.21 2.07-.7 2.59l-1.73.99c-.79.47-1.81.19-2.28-.6l-.11-.19c-.9-1.57-2.38-1.57-3.29 0l-.11.19c-.47.79-1.49 1.07-2.28.6l-1.73-.99a1.9 1.9 0 0 1-.7-2.59c.91-1.57.17-2.85-1.64-2.85-1.05 0-1.9-.86-1.9-1.9Z'], d: [C(12, 12, 3)] },
+  sidebar: { b: [R(2, 3, 20, 18, 5)], d: ['M9 3v18'] },
+  star: { b: ['M13.73 3.51l1.76 3.52c.24.49.88.96 1.42 1.05l3.19.53c2.04.34 2.52 1.82 1.05 3.28l-2.48 2.48c-.42.42-.65 1.23-.52 1.81l.71 3.07c.56 2.43-.73 3.37-2.88 2.1l-2.99-1.77c-.54-.32-1.43-.32-1.98 0l-2.99 1.77c-2.14 1.27-3.44.32-2.88-2.1l.71-3.07c.13-.58-.1-1.39-.52-1.81l-2.48-2.48c-1.46-1.46-.99-2.94 1.05-3.28l3.19-.53c.53-.09 1.17-.56 1.41-1.05l1.76-3.52c.96-1.91 2.52-1.91 3.47 0Z'], d: [] },
+  back: { d: ['M9.57 5.93 3.5 12l6.07 6.07', 'M20.5 12H3.67'] },
+  right: { d: ['M8.91 19.92 15.43 13.4c.77-.77.77-2.03 0-2.8L8.91 4.08'] },
+  down: { d: ['M19.92 8.95 13.4 15.47c-.77.77-2.03.77-2.8 0L4.08 8.95'] },
+  up: { d: ['M19.92 15.05 13.4 8.53c-.77-.77-2.03-.77-2.8 0l-6.52 6.52'] },
+  left: { d: ['M15 19.92 8.48 13.4c-.77-.77-.77-2.03 0-2.8L15 4.08'] },
+  more: { d: [C(12, 5, 1.7), C(12, 12, 1.7), C(12, 19, 1.7)] },
+  plus: { d: ['M6 12h12', 'M12 18V6'] },
+  tick: { d: ['M4.5 12.5 9.25 17.2 19.5 7'] },
+  logout: { d: ['M8.9 7.56c.31-3.6 2.16-5.07 6.21-5.07h.13c4.47 0 6.26 1.79 6.26 6.26v6.52c0 4.47-1.79 6.26-6.26 6.26h-.13c-4.02 0-5.87-1.45-6.2-4.99', 'M15 12H3.62', 'M5.85 8.65 2.5 12l3.35 3.35'] },
+  moon: { b: ['M2.03 12.42c.36 5.15 4.73 9.34 9.96 9.57 3.69.16 6.99-1.56 8.97-4.27.82-1.12.38-1.87-.99-1.62-.67.12-1.36.17-2.08.14-4.89-.2-8.89-4.29-8.91-9.12-.01-1.3.26-2.53.75-3.65.54-1.24-.11-1.83-1.36-1.3C4.41 3.86 1.7 7.85 2.03 12.42Z'], d: [] },
+  sun: { b: [C(12, 12, 4.5)], d: ['M12 2v1.5', 'M12 20.5V22', 'M4.93 4.93l1.06 1.06', 'M18.01 18.01l1.06 1.06', 'M2 12h1.5', 'M20.5 12H22', 'M4.93 19.07l1.06-1.06', 'M18.01 5.99l1.06-1.06'] },
+  monitor: { b: [R(2, 3, 20, 14, 4)], d: ['M12 17v4', 'M8 21h8'] },
+  keyboard: { b: [R(2, 5, 20, 14, 4)], d: ['M6.5 9.5h.01|dot', 'M10.5 9.5h.01|dot', 'M14.5 9.5h.01|dot', 'M18 9.5h.01|dot', 'M7.5 14.5h9'] },
+  ai: { b: ['M11 3.5l1.65 4.46c.25.68.8 1.22 1.47 1.47L18.6 11l-4.47 1.64c-.68.25-1.22.8-1.47 1.47L11 18.6l-1.65-4.47a2.5 2.5 0 0 0-1.47-1.47L3.4 11l4.47-1.65c.68-.25 1.22-.79 1.47-1.47Z'], d: ['M19 2.5v4', 'M17 4.5h4', 'M18.5 17v3.5', 'M16.75 18.75h3.5'] },
+  link: { d: ['M13.06 10.94a5.74 5.74 0 0 1 0 8.13c-2.25 2.24-5.89 2.25-8.13 0-2.24-2.25-2.25-5.89 0-8.13', 'M10.59 13.41c-2.34-2.34-2.34-6.14 0-8.49 2.34-2.34 6.14-2.34 8.49 0 2.34 2.34 2.34 6.14 0 8.49'] },
+  newtab: { d: ['M13 11 21.2 2.8', 'M22 6.8V2h-4.8', 'M11 2H9C4 2 2 4 2 9v6c0 5 2 7 7 7h6c5 0 7-2 7-7v-2'] },
+  eyeslash: { d: ['M14.53 9.47 9.47 14.53a3.58 3.58 0 1 1 5.06-5.06Z', 'M17.82 5.77C16.07 4.45 14.07 3.73 12 3.73c-3.53 0-6.82 2.08-9.11 5.68-.9 1.41-.9 3.78 0 5.19.79 1.24 1.71 2.31 2.71 3.17', 'M8.42 19.53c1.14.48 2.35.74 3.58.74 3.53 0 6.82-2.08 9.11-5.68.9-1.41.9-3.78 0-5.19-.33-.52-.69-1.01-1.06-1.47', 'M9.47 14.53 2 22', 'M22 2l-7.47 7.47'] },
+  trash: { b: ['M18.85 9.14l-.65 10.07C18.09 20.78 18 22 15.21 22H8.79C6 22 5.91 20.78 5.8 19.21L5.15 9.14Z'], d: ['M21 5.98c-3.33-.33-6.68-.5-10.02-.5-1.98 0-3.96.1-5.94.3L3 5.98', 'M8.5 4.97l.22-1.31C8.88 2.71 9 2 10.69 2h2.62c1.69 0 1.82.75 1.97 1.67l.22 1.3', 'M10.33 16.5h3.33', 'M9.5 12.5h5'] },
+  arrowup: { d: ['M18.07 9.57 12 3.5 5.93 9.57', 'M12 20.5V3.67'] },
+  arrowdown: { d: ['M18.07 14.43 12 20.5l-6.07-6.07', 'M12 3.5v16.83'] },
+  lock: { b: ['M17 22H7c-4 0-5-1-5-5v-2c0-4 1-5 5-5h10c4 0 5 1 5 5v2c0 4-1 5-5 5Z'], d: ['M6 10V8c0-3.31 1-6 6-6s6 2.69 6 6v2', 'M12 16.5v-1'] },
+  pause: { b: [R(4, 3, 5.6, 18, 2), R(14.4, 3, 5.6, 18, 2)], d: [] },
+  play: { b: ['M5 12V8.44c0-4.42 3.13-6.23 6.96-4.02l3.09 1.78 3.09 1.78c3.83 2.21 3.83 5.83 0 8.04l-3.09 1.78-3.09 1.78C8.13 21.79 5 19.98 5 15.56V12Z'], d: [] },
+  warning: { b: ['M21.08 8.58v6.84c0 1.12-.6 2.16-1.57 2.73l-5.94 3.43c-.97.56-2.17.56-3.15 0l-5.94-3.43a3.15 3.15 0 0 1-1.57-2.73V8.58c0-1.12.6-2.16 1.57-2.73l5.94-3.43c.97-.56 2.17-.56 3.15 0l5.94 3.43c.97.57 1.57 1.6 1.57 2.73Z'], d: ['M12 7.75V13', 'M12 16.2v.1|dot'] },
+  danger: { b: ['M12 3.2c.72 0 1.43.37 1.84 1.1l7.32 12.9c.84 1.48-.23 3.3-1.93 3.3H4.77c-1.7 0-2.77-1.82-1.93-3.3l7.32-12.9c.41-.73 1.12-1.1 1.84-1.1Z'], d: ['M12 9v4.5', 'M12 16.8v.1|dot'] },
+  video: { b: ['M12.53 20.42H6.21c-3.16 0-4.21-2.1-4.21-4.21V7.79c0-3.16 1.05-4.21 4.21-4.21h6.32c3.16 0 4.21 1.05 4.21 4.21v8.42c0 3.16-1.06 4.21-4.21 4.21Z'], d: ['M19.52 17.1 16.74 15.15V8.84l2.78-1.95c1.36-.95 2.48-.37 2.48 1.3v7.62c0 1.67-1.12 2.25-2.48 1.29Z'] },
+  sync: { d: ['M22 12c0 5.52-4.48 10-10 10s-8.89-5.56-8.89-5.56', 'M3.11 16.44h4.52', 'M3.11 16.44v5', 'M2 12C2 6.48 6.44 2 12 2c6.67 0 10 5.56 10 5.56', 'M22 7.56v-5', 'M22 7.56h-4.44'] },
+  user: { b: [C(12, 7, 5)], d: ['M20.59 22c0-3.87-3.85-7-8.59-7s-8.59 3.13-8.59 7'] },
+  help: { b: ['M17 18.43h-4l-4.45 2.96A1 1 0 0 1 7 20.56v-2.13c-3 0-5-2-5-5v-6c0-3 2-5 5-5h10c3 0 5 2 5 5v6c0 3-2 5-5 5Z'], d: ['M12 11.36v-.21c0-.68.42-1.04.84-1.33.41-.28.82-.64.82-1.3 0-.92-.74-1.66-1.66-1.66s-1.66.74-1.66 1.66', 'M12 13.75h.01|dot'] },
+  useradd: { b: [C(12, 7, 5)], d: ['M3.41 22c0-3.87 3.85-7 8.59-7 .96 0 1.89.13 2.76.37', 'M18 15v6', 'M15 18h6'] },
+  wallet: { b: ['M18.04 13.55c-.42.41-.66 1-.6 1.63.09 1.08 1.08 1.87 2.16 1.87h1.9v1.19c0 2.07-1.69 3.76-3.76 3.76H6.26c-2.07 0-3.76-1.69-3.76-3.76v-6.73c0-2.07 1.69-3.76 3.76-3.76h11.48c2.07 0 3.76 1.69 3.76 3.76v1.44h-2.02c-.56 0-1.07.22-1.44.6Z'], d: ['M2.5 12.41V7.84c0-1.19.73-2.25 1.84-2.67l7.94-3c1.24-.47 2.57.45 2.57 1.78v3.8', 'M7 12h7'] },
+  drag: { d: ['M9 6h.01|dot', 'M15 6h.01|dot', 'M9 12h.01|dot', 'M15 12h.01|dot', 'M9 18h.01|dot', 'M15 18h.01|dot'] },
+  command: { d: ['M9 9V6a3 3 0 1 0-3 3h3Zm0 0v6m0-6h6m-6 6H6a3 3 0 1 0 3 3v-3Zm0 0h6m0 0v3a3 3 0 1 0 3-3h-3Zm0 0V9m0 0h3a3 3 0 1 0-3-3v3Z'] },
+  clock: { b: [C(12, 12, 10)], d: ['M15.71 15.18l-3.1-1.85c-.54-.32-.98-1.09-.98-1.72V7.51'] },
+  searchout: { b: [C(11.5, 11.5, 9.5)], d: ['M22 22l-2-2', 'M8.5 11.5h6'] },
+  edit: { d: ['M13.26 3.6 5.05 12.29c-.31.33-.61.98-.67 1.43l-.37 3.24c-.13 1.17.71 1.97 1.87 1.77l3.22-.55c.45-.08 1.08-.41 1.39-.75l8.21-8.69c1.42-1.5 2.06-3.21-.15-5.3-2.2-2.07-3.87-1.34-5.29.16Z', 'M11.89 5.05a6.13 6.13 0 0 0 5.45 5.15', 'M3 22h18'] },
+  docdown: { d: ['M9 11v6l2-2', 'M9 17l-2-2', 'M22 10v5c0 5-2 7-7 7H9c-5 0-7-2-7-7V9c0-5 2-7 7-7h5', 'M22 10h-4c-3 0-4-1-4-4V2l8 8Z'] },
+  filter: { b: ['M5.4 2.1h13.2c1.1 0 2 .9 2 2v2.2c0 .8-.5 1.8-1 2.3l-4.3 3.8c-.6.5-1 1.5-1 2.3v4.3c0 .6-.4 1.4-.9 1.7l-1.4.9c-1.3.8-3.1-.1-3.1-1.7v-5.3c0-.7-.4-1.6-.8-2.1L4.3 8.6c-.5-.5-.9-1.4-.9-2V4.2c0-1.2.9-2.1 2-2.1Z'], d: [] },
+  sort: { d: ['M3 7h18', 'M6 12h12', 'M10 17h4'] },
+  task: { b: [R(2, 2, 20, 20, 6)], d: ['M7.5 12l3 3 6-6'] },
+  spark: { b: ['M12 2.5c.5 4.9 4.6 9 9.5 9.5-4.9.5-9 4.6-9.5 9.5-.5-4.9-4.6-9-9.5-9.5 4.9-.5 9-4.6 9.5-9.5Z'], d: [] },
+  x: { d: ['M6 6l12 12', 'M18 6 6 18'] },
+  tickc: { b: [C(12, 12, 10)], d: ['M7.75 12l2.83 2.83 5.67-5.66'] },
+  closec: { b: [C(12, 12, 10)], d: ['M9.17 14.83l5.66-5.66', 'M14.83 14.83 9.17 9.17'] },
+  undo: { d: ['M7.13 18.31h8c2.76 0 5-2.24 5-5s-2.24-5-5-5h-11', 'M6.43 10.81 3.87 8.25l2.56-2.56'] },
+  folder: { b: ['M22 11v6c0 4-1 5-5 5H7c-4 0-5-1-5-5V7c0-4 1-5 5-5h1.5c1.5 0 1.83.44 2.4 1.2l1.5 2c.38.5.6.8 1.6.8h3c4 0 5 1 5 5Z'], d: ['M8 2h9c2 0 3 1 3 3v1.38'] },
+};
+function paths(arr, cls) {
+  return arr.map(p => { const [d, f] = p.split('|'); const c = [cls, f].filter(Boolean).join(' '); return `<path d="${d}"${c ? ` class="${c}"` : ''}/>`; }).join('');
+}
+function svg(n, m = 'l') {
+  const def = IC[n]; if (!def) return '';
+  const b = def.b || [], d = def.d || [];
+  const L = `<g class="l">${paths(b)}${paths(d)}</g>`;
+  const B = `<g class="b">${paths(b, 'fill')}${paths(d)}</g>`;
+  const BD = `<g class="bd">${paths(b, 'solid')}${paths(d, b.length ? 'cut' : '')}</g>`;
+  const inner = { l: L, b: B, bd: BD, lb: L + B, lbd: L + BD }[m] || L;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="m-${m}">${inner}</svg>`;
+}
+const ic = (n, m = 'l', s = 20, cls = '') => `<span class="ic s${s} ${cls}" data-icon="${n}" data-variant="${m}">${svg(n, m)}</span>`;
+const swap = (a, b, s = 16, on = 0, cls = '', am = 'l', bm = 'l') => `<span class="ic s${s} swap ${cls}" data-on="${on}">${svg(a, am)}${svg(b, bm)}</span>`;
+const kbd = (k) => `<kbd class="kbd${/[⌘⇧↵⌫⌥]/.test(k) ? ' sym' : ''}" data-k="${k.toLowerCase()}">${k}</kbd>`;
+const keys = (s) => `<span class="keys">${s.split(' ').map(k => k === 'then' ? '<span class="then">then</span>' : kbd(k)).join('')}</span>`;
+const roll = (v) => `<span class="roll"><span>${v}</span></span>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* =====================================================================
+   Data
+   ===================================================================== */
+const NAV = [
+  { id: 'home', label: 'Home', icon: 'home', keys: 'G H' },
+  { id: 'inbox', label: 'Inbox', icon: 'inbox', keys: 'G I', badge: 13 },
+  { grp: 'Records', rows: [
+    { id: 'deals', label: 'Deals', icon: 'deal', keys: 'G D' },
+    { id: 'companies', label: 'Companies', icon: 'company', keys: 'G C' },
+    { id: 'people', label: 'People', icon: 'person', keys: 'G P' },
+    { id: 'events', label: 'Events', icon: 'event', keys: 'G E' },
+  ] },
+  { grp: 'Raya', rows: [
+    { id: 'agents', label: 'Agents', icon: 'agent', keys: 'G A', count: 2 },
+    { id: 'automations', label: 'Automations', icon: 'flow', keys: 'G U' },
+    { id: 'knowledge', label: 'Knowledge', icon: 'knowledge', keys: 'G K' },
+    { id: 'artifacts', label: 'Artifacts', icon: 'artifact', keys: 'G R' },
+  ] },
+];
+const FAVS = [
+  { id: 'fav-closing', label: 'Closing this month', icon: 'deal', page: 'deals' },
+  { id: 'fav-tier1', label: 'Tier 1 accounts', icon: 'company', page: 'companies' },
+  { id: 'fav-champ', label: 'Champions', icon: 'person', page: 'people' },
+];
+const THREADS = [
+  { id: 'thr-acme', label: 'Acme renewal plan', meta: '2h' },
+  { id: 'thr-q1', label: 'Q1 forecast review', meta: 'Mon', unread: true },
+];
+const ALLROWS = [...NAV.flatMap(n => n.rows || [n]), { id: 'connectors', label: 'Connectors', icon: 'connector', keys: 'G O' }, { id: 'settings', label: 'Settings', icon: 'settings', keys: 'G ,' }];
+const BYID = Object.fromEntries(ALLROWS.map(r => [r.id, r]));
+const DEALS = [
+  ['Acme Corp, Platform expansion', 'Acme Corp', 'A', 'Negotiation', '$420,000', 'Dec 24'],
+  ['Northstar Bio, Pilot', 'Northstar Bio', 'N', 'Evaluation', '$180,000', 'Jan 7'],
+  ['Limon Industries, New logo', 'Limon Industries', 'L', 'Proposal', '$1,200,000', 'Jan 9'],
+  ['Brightline Health, Renewal', 'Brightline Health', 'B', 'Proposal', '$640,000', 'Dec 26'],
+  ['Helix Data, Enterprise', 'Helix Data', 'H', 'Discovery', '$260,000', 'Mar 16'],
+  ['Quarry Labs, Starter', 'Quarry Labs', 'Q', 'Discovery', '$45,000', 'Feb 8'],
+  ['Vantage Freight, Lead', 'Vantage Freight', 'V', 'Lead', '$6,400,000', 'May 25'],
+  ['Orbit Retail, Expansion', 'Orbit Retail', 'O', 'Negotiation', '$310,000', 'Dec 30'],
+  ['Cobalt Energy, Pilot', 'Cobalt Energy', 'C', 'Evaluation', '$92,000', 'Jan 21'],
+  ['Juniper Bank, New logo', 'Juniper Bank', 'J', 'Proposal', '$780,000', 'Feb 2'],
+  ['Pinecrest Media, Renewal', 'Pinecrest Media', 'P', 'Negotiation', '$150,000', 'Jan 14'],
+  ['Atlas Mobility, Starter', 'Atlas Mobility', 'A', 'Lead', '$38,000', 'Apr 3'],
+  ['Redwood Logistics, Expansion', 'Redwood Logistics', 'R', 'Proposal', '$515,000', 'Jan 30'],
+  ['Summit Dental, New logo', 'Summit Dental', 'S', 'Discovery', '$72,000', 'Feb 19'],
+  ['Kestrel Air, Renewal', 'Kestrel Air', 'K', 'Negotiation', '$890,000', 'Dec 28'],
+  ['Meridian Foods, Pilot', 'Meridian Foods', 'M', 'Evaluation', '$120,000', 'Jan 16'],
+  ['Tidewater Labs, Starter', 'Tidewater Labs', 'T', 'Lead', '$28,000', 'Mar 2'],
+  ['Granite Works, Expansion', 'Granite Works', 'G', 'Proposal', '$340,000', 'Feb 11'],
+  ['Halcyon Travel, New logo', 'Halcyon Travel', 'H', 'Discovery', '$210,000', 'Mar 28'],
+  ['Fable Studios, Renewal', 'Fable Studios', 'F', 'Negotiation', '$165,000', 'Jan 5'],
+  ['Ember Health, Pilot', 'Ember Health', 'E', 'Evaluation', '$98,000', 'Feb 24'],
+  ['Lumen Grid, Enterprise', 'Lumen Grid', 'L', 'Proposal', '$1,050,000', 'Apr 12'],
+  ['Copperline, Starter', 'Copperline', 'C', 'Lead', '$31,000', 'May 4'],
+  ['Sable Insurance, Expansion', 'Sable Insurance', 'S', 'Negotiation', '$455,000', 'Jan 22'],
+];
+const COMPANIES = [['Acme Corp', 'Industrial software', 'A', '3', '$420,000'], ['Northstar Bio', 'Biotech', 'N', '2', '$180,000'], ['Limon Industries', 'Manufacturing', 'L', '4', '$1,200,000'], ['Brightline Health', 'Healthcare', 'B', '5', '$640,000'], ['Helix Data', 'Data platform', 'H', '2', '$260,000']];
+const PEOPLE = [['Maya Reeves', 'Head of procurement', 'Northstar Bio'], ['Ron Blankfield', 'Chief revenue officer', 'Acme Corp'], ['Priya Natarajan', 'VP sales operations', 'Acme Corp'], ['Dan Okafor', 'CFO', 'Acme Corp'], ['Lena Park', 'Director of IT', 'Limon Industries']];
+
+/* =====================================================================
+   Builders
+   ===================================================================== */
+function navRow(r, o = {}) {
+  const st = o.state || '';
+  const cur = /\bon\b/.test(st);
+  const trail = o.trail != null ? o.trail
+    : r.badge != null ? `<span class="badge attn" aria-hidden="true">${roll(r.badge)}</span>`
+    : r.count != null ? `<span class="badge neutral" aria-hidden="true">${roll(r.count)}</span>` : '';
+  const sr = r.badge != null ? `, ${r.badge} new` : r.count != null ? `, ${r.count} need you` : '';
+  const tag = o.tag || 'a';
+  const href = tag === 'a' ? ` href="#${r.id}"` : '';
+  return `<${tag} class="nav-row ${st} ${o.cls || ''}"${href} data-id="${r.id}" ${cur ? 'aria-current="page"' : ''} ${o.attrs || ''} data-tip="${esc(r.label)}" data-tip-k="${r.keys || ''}" data-tip-side="right" data-tip-rail="1" aria-label="${esc(r.label)}${sr}${o.srExtra || ''}">`
+    + (o.handle ? `<span class="handle">${ic('drag', 'l', 16)}</span>` : '')
+    + ic(r.icon || 'chat', o.iconMode || 'lb', o.iconSize || 20)
+    + `<span class="nav-label ${o.labelCls || ''}"><span class="label-w" data-t="${esc(r.label)}">${esc(r.label)}</span></span>`
+    + `<span class="nav-trail">${trail}</span>`
+    + (o.dot ? `<span class="rail-dot ${o.dot}"></span>` : (r.badge != null ? '<span class="rail-dot"></span>' : r.count != null ? '<span class="rail-dot neutral"></span>' : ''))
+    + (o.after || '')
+    + `</${tag}>`;
+}
+function wsButton(o = {}) {
+  return `<button class="ws ${o.state || ''} ${o.switching ? 'switching' : ''}" ${o.attrs || ''} aria-haspopup="menu" aria-expanded="${o.open ? 'true' : 'false'}" aria-label="Workspace: ${o.name || 'Northwind sales'}" data-tip="Northwind sales" data-tip-side="right" data-tip-rail="1">
+    <span class="ws-tile ${o.tile || ''}">${o.switching ? '<span class="spin"></span>' : ''}${o.letter ? `<span class="ws-l">${o.letter}</span>` : svg('spark', 'bd')}</span>
+    <span class="ws-text"><span class="ws-name">${o.name || 'Northwind sales'}</span><span class="ws-plan">${o.plan || 'Growth plan, 6 seats'}</span></span>
+    ${ic('down', 'l', 16, 'chev')}
+  </button>`;
+}
+function userRow(o = {}) {
+  return `<button class="nav-row user-row ${o.state || ''}" aria-haspopup="menu" aria-expanded="${o.open ? 'true' : 'false'}" data-tip="Ben Morgan" data-tip-side="right" data-tip-rail="1" aria-label="Ben Morgan, account menu">
+    <span class="avatar" data-avatar="Ben Morgan">BM</span><span class="nav-label">Ben Morgan</span><span class="nav-trail">${ic('up', 'l', 16, 'chev')}</span></button>`;
+}
+/* Status card. One shell, four zones; every state is data so a live card can morph between them. */
+const JOB = { n: 18, total: 42 };
+const minsLeft = n => Math.max(1, Math.round((JOB.total - n) * 0.5));
+const SC_PRES = { working: 'working', paused: 'paused', needs: 'needs', done: 'done' };
+function scState(kind) {
+  const face = (k) => `<span class="sc-tile face" aria-hidden="true">DM<span class="pres ${SC_PRES[k]}"></span></span>`;
+  const tile = (icon) => `<span class="sc-tile" aria-hidden="true">${ic(icon, 'l', 16)}</span>`;
+  const progress = (k) => `<div class="sc-line"><b>${k === 'paused' ? 'Paused on emails' : 'Reading emails'}</b><span class="num"><span class="roll js-n"><span>${JOB.n}</span></span> / ${JOB.total}</span></div><div class="bar ${k === 'paused' ? 'paused' : 'ai'}"><i style="--p:${(JOB.n / JOB.total).toFixed(3)}"></i></div>`;
+  const pauseBtn = (on) => `<button class="btn xs ${on ? 'tonal' : 'outline'} js-pause" aria-label="${on ? 'Resume' : 'Pause'} Acme review">${swap('pause', 'play', 12, on ? 1 : 0, 'tp', 'bd', 'bd')}<span class="lbl">${on ? 'Resume' : 'Pause'}</span></button>`;
+  return {
+    working: { stroke: 'ai', tile: face('working'), title: 'Acme review', prov: 'Deal Manager', chip: '<span class="chip working"><span class="d"></span>Working</span>',
+      body: progress('working'), meta: `<span class="num"><span class="roll js-m"><span>${minsLeft(JOB.n)}</span></span></span> min left`, acts: pauseBtn(0), sr: 'working' },
+    paused: { stroke: 'none', tile: face('paused'), title: 'Acme review', prov: 'Deal Manager', chip: `<span class="chip paused">${ic('pause', 'bd', 12)}Paused</span>`,
+      body: progress('paused'), meta: 'Paused just now', acts: pauseBtn(1), sr: 'paused' },
+    needs: { stroke: 'needs', tile: face('needs'), title: 'Acme review', prov: 'Deal Manager', chip: `<span class="chip needs">${ic('help', 'b', 12)}Needs you</span>`,
+      body: `<p class="sc-quote">Ron or Priya: who owns the Acme renewal?</p>`, meta: 'Waiting <span class="num">4</span> min',
+      acts: `<button class="btn xs ghost js-later">Later</button><button class="btn xs tonal js-answer">Answer</button>`, sr: 'needs you' },
+    done: { stroke: 'none', tile: face('done'), title: 'Acme review', prov: 'Deal Manager', chip: `<span class="chip done">${ic('tickc', 'b', 12)}Done</span>`,
+      body: `<div class="sc-kv"><div class="sc-line">Changes to review<b class="num">3</b></div><div class="sc-line">Emails read<span class="num">${JOB.total}</span></div></div>`,
+      meta: 'Finished just now', acts: `<button class="btn xs outline js-review">Review${ic('right', 'l', 14)}</button>`, sr: 'done, 3 changes to review' },
+    meeting: { stroke: 'none', tile: tile('video'), title: 'Security review', prov: 'Calendar', chip: '<span class="chip soon">In 12 min</span>',
+      body: `<div class="sc-line">4 people<span class="num">16:00</span></div>`, meta: 'Brief ready',
+      acts: `<button class="btn xs ghost">Brief</button><button class="btn xs tonal">${ic('video', 'l', 14)}Join</button>`, sr: 'in 12 minutes' },
+    sync: { stroke: 'none', tile: tile('sync'), title: 'Syncing Gmail', prov: 'Connector', chip: '<span class="chip ready"><span class="d"></span><span class="num">64%</span></span>',
+      body: `<div class="sc-line">Emails<span class="num">1,204 / 1,880</span></div><div class="bar"><i style="--p:.64"></i></div>`, meta: 'About <span class="num">3</span> min',
+      acts: `<button class="btn xs ghost">Details</button>`, sr: 'syncing, 64 percent' },
+    error: { stroke: 'error', tile: tile('video'), title: 'Zoom', prov: 'Connector', chip: `<span class="chip error">${ic('closec', 'bd', 12)}Failed</span>`,
+      body: `<div class="sc-line">Call notes are<b class="num">2h old</b></div>`, meta: 'Since <span class="num">14:02</span>',
+      acts: `<button class="btn xs tonal js-reconnect">${ic('sync', 'l', 14)}Reconnect</button>`, sr: 'sync failed' },
+  }[kind];
+}
+let scUid = 0;
+function statusCard(kind, o = {}) {
+  const K = scState(kind), id = 'sc' + (++scUid), folded = !!o.folded;
+  return `<section class="card-shell status-card ${folded ? 'folded' : ''}" data-stroke="${K.stroke}" data-kind="${kind}" aria-labelledby="${id}-t">
+    <div class="sc-head">${K.tile}<div class="sc-tt"><span class="sc-title" id="${id}-t">${K.title}</span><span class="sc-sub"><span class="sc-prov">${K.prov}</span><span class="chip-swap">${K.chip}</span></span></div>
+      <div class="sc-tools"><button class="ibtn xs js-card-more" aria-label="More for ${esc(K.title)}" aria-haspopup="menu" data-tip="More">${ic('more', 'l', 16)}</button><button class="sc-fold js-fold-card" aria-expanded="${!folded}" aria-controls="${id}-b" aria-label="${folded ? 'Expand' : 'Collapse'} ${esc(K.title)}" data-tip="${folded ? 'Expand' : 'Collapse'}">${ic('down', 'l', 12)}</button></div></div>
+    <div class="sc-body" id="${id}-b">${K.body}</div>
+    <div class="sc-foot"><span class="sc-meta">${K.meta}</span><span class="sc-acts">${K.acts}</span></div>
+  </section>`;
+}
+function receiptHTML(n) { return `<div class="sc-receipt" role="status"><span class="grow">Hidden until it changes</span><button class="btn xs ghost js-undo-hide">${ic('undo', 'l', 14)}Undo<span class="num"><span class="roll js-cd"><span>${n}</span></span></span></button></div>`; }
+function crumbs(list, o = {}) {
+  return `<nav class="crumbs" aria-label="Breadcrumb"><ol>` + list.map((c, i) => {
+    const last = i === list.length - 1;
+    const sep = i ? `<span class="crumb-sep" aria-hidden="true">${ic('right', 'l', 12)}</span>` : '';
+    if (c.ellipsis) return `<li>${sep}<button class="crumb js-crumb-more" aria-label="Show 2 more" aria-haspopup="menu" data-tip="Show 2 more">${ic('more', 'l', 16)}</button></li>`;
+    if (c.skel) return `<li>${sep}<span class="crumb skel" aria-busy="true"><span class="skel-bar"></span></span></li>`;
+    if (last && c.switch) return `<li>${sep}<button class="crumb switch ${c.state || ''}" aria-current="page" aria-haspopup="menu" aria-expanded="${c.open ? 'true' : 'false'}"><span class="crumb-t">${esc(c.t)}</span>${ic('down', 'l', 16)}</button></li>`;
+    if (last) return `<li>${sep}<span class="crumb ${c.state || ''}" aria-current="page"><span class="crumb-t">${esc(c.t)}</span></span></li>`;
+    return `<li>${sep}<a class="crumb ${c.state || ''}" href="#${c.href || ''}" ${c.trunc ? `data-tip="${esc(c.full)}"` : ''}><span class="crumb-t">${esc(c.t)}</span></a></li>`;
+  }).join('') + `</ol></nav>`;
+}
+function backBtn(o = {}) {
+  return `<button class="ibtn sm back ${o.state || ''}" aria-label="${o.label || 'Back to Deals'}" data-tip="${o.label || 'Back to Deals'}">${ic('back', 'l', 16)}</button>`;
+}
+function ptabs(tabs, sel, o = {}) {
+  return `<div class="ptabs ${o.cls || ''}" role="tablist" aria-label="${o.label || 'Record sections'}">` + tabs.map((t, i) => {
+    const s = i === sel;
+    const c = t.c === 'skel' ? '<span class="tc skel" aria-hidden="true"></span>' : t.c != null ? `<span class="tc">${roll(t.c)}</span>` : '';
+    return `<button class="ptab ${t.state || ''}" role="tab" aria-selected="${s}" tabindex="${s ? 0 : -1}" ${t.dis ? 'aria-disabled="true"' : ''} data-tip="${t.tip || ''}"><span class="label-w" data-t="${esc(t.t)}">${esc(t.t)}</span>${c}${t.lock ? ic('lock', 'l', 14) : ''}</button>`;
+  }).join('') + `<span class="ind" aria-hidden="true"></span></div>`;
+}
+function vtabs(list, sel, o = {}) {
+  return `<div class="vtabs" role="tablist" aria-label="Saved views">` + list.map((v, i) => `<button class="vtab ${v.state || ''}" role="tab" aria-selected="${i === sel}" tabindex="${i === sel ? 0 : -1}">${esc(v.t)}${v.c != null ? `<span class="vc">${roll(v.c)}</span>` : ''}${v.edited ? '<span class="edited" aria-label="Edited"></span>' : ''}</button>`).join('')
+    + (o.add === false ? '' : `<button class="ibtn sm" aria-label="New view" data-tip="New view">${ic('plus', 'l', 16)}</button>`)
+    + `</div>`;
+}
+const isMenuAction = item => item?.action === true || /^(?:create new|add company|invite|manage options)\b/i.test(item?.label || '');
+function menuItems(items) {
+  return items.flatMap((item, index) => isMenuAction(item) && index && items[index - 1] !== '-' && !isMenuAction(items[index - 1]) ? ['-', item] : [item]);
+}
+function mi(it) {
+  if (it === '-') return '<div class="mi-sep" role="separator"></div>';
+  if (it.label && it.type === 'label') return `<div class="mi-lbl" role="presentation">${esc(it.label)}</div>`;
+  if (it.type === 'head') return `<div class="mi-head">${it.html}</div>`;
+  const role = it.check != null ? (it.radio ? 'menuitemradio' : 'menuitemcheckbox') : 'menuitem';
+  const lead = it.check != null ? `<span class="check">${it.check ? ic('tick', 'l', 16) : ''}</span>` : it.lead ? it.lead : it.icon ? (it.loading ? '<span class="ic s16" style="display:grid;place-items:center"><span class="spin"></span></span>' : it.morph ? swap(it.icon, 'tick', 16, it.ok ? 1 : 0, 'flat') : ic(it.icon, 'l', 16)) : '';
+  const right = it.sub ? ic('right', 'l', 16) : it.keys ? keys(it.keys) : it.meta ? `<span>${esc(it.meta)}</span>` : it.why ? `<span class="why">${esc(it.why)}</span>` : '';
+  return `<div class="mi ${it.danger ? 'danger' : ''} ${it.state || ''} ${it.ok ? 'ok' : ''}" role="${role}" tabindex="-1" ${isMenuAction(it) ? 'data-menu-action' : ''} ${it.check != null ? `aria-checked="${!!it.check}"` : ''} ${it.disabled ? 'aria-disabled="true"' : ''} ${it.sub ? 'aria-haspopup="menu" aria-expanded="' + (it.open ? 'true' : 'false') + '"' : ''} ${it.loading ? 'aria-busy="true"' : ''}>${lead}<span class="mi-t">${esc(it.okLabel && it.ok ? it.okLabel : it.label)}</span>${right ? `<span class="mi-r">${right}</span>` : ''}</div>`;
+}
+const menuHTML = (items, o = {}) => `<div class="menu ${o.static ? 'static-menu' : ''}" role="menu" style="width:${o.width || 240}px">${menuItems(items).map(mi).join('')}</div>`;
+
+/* Palette rows */
+function prow(r, i, active, q) {
+  const lead = r.lead || `<span class="lead ${r.ai ? 'ai' : ''}">${ic(r.icon, 'l', 16)}</span>`;
+  const t = q ? hl(r.t, q) : esc(r.t);
+  const right = r.keys ? `<span class="r hide-active">${keys(r.keys)}</span>` : r.meta ? `<span class="r">${r.meta}</span>` : '';
+  return `<div class="pr ${active ? 'active' : ''}" role="option" id="pr-${i}" aria-selected="${active}" data-i="${i}"><span class="lead-wrap">${lead}</span><span class="t">${t}${r.dim ? ` <span class="dim">${esc(r.dim)}</span>` : ''}</span>${right}<span class="r enter">${kbd('↵')}</span></div>`;
+}
+function hl(t, q) {
+  const i = t.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(t);
+  return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+}
+const LOGO = (l, c = '') => `<span class="lead logo ${c}">${l}</span>`;
+const AV = (l, c = '') => `<span class="lead av ${c}">${l}</span>`;
+function palette(o) {
+  const head = `<div class="pal-in">${ic('search', 'l', 20)}${o.scope ? `<span class="scope-chip">${ic('left', 'l', 12)}${esc(o.scope)}</span>` : ''}${o.input || `<span class="q ${o.q ? '' : 'qph'}">${o.q ? esc(o.q) + '<span class="caret"></span>' : 'Search or run a command'}</span>`}${o.loading ? '<span class="spin s16" style="color:var(--muted-fg)" aria-label="Searching"></span>' : ''}${kbd('esc')}</div>`;
+  let i = 0;
+  const list = o.groups.map(g => {
+    if (g.html) return g.html;
+    return `<div role="group" aria-label="${esc(g.t)}"><div class="pal-g">${esc(g.t)}${g.loading ? '<span class="spin"></span>' : ''}</div>${g.rows.map(r => { const a = i === (o.active ?? 0); return prow(r, i++, a, o.q); }).join('')}</div>`;
+  }).join('');
+  const foot = `<div class="pal-foot"><span class="ctx">${o.ctx || ''}</span>${(o.acts || [['Open', '↵'], ['Peek', '⇧ ↵'], ['New tab', '⌘ ↵']]).map(([t, k]) => `<span class="act">${t} ${keys(k)}</span>`).join('')}</div>`;
+  return `<div class="pal ${o.cls || ''}" role="dialog" aria-label="Command menu">${head}<div class="pal-list" role="listbox">${list}</div>${foot}</div>`;
+}
+
+/* =====================================================================
+   Page sections
+   ===================================================================== */
+const cell = (name, spec, stage, cls = '') => `<div class="cell"><div class="stage ${cls}">${stage}</div><div class="cap"><b>${name}</b>${spec ? `<span>${spec}</span>` : ''}</div></div>`;
+const sec = (no, title, lead, body) => `<section class="sec" id="s${no}"><div class="sec-head"><span class="sec-no">${String(no).padStart(2, '0')}</span><h2>${title}</h2><p>${lead}</p></div>${body}</section>`;
+const sub = t => `<h3 class="sub-h">${t}</h3>`;
+const row = (r, o) => `<div style="width:100%">${navRow(r, o)}</div>`;
+const D = BYID.deals, IN = BYID.inbox, AG = BYID.agents, CN = BYID.connectors;
+
+const html = [];
+html.push(`<div class="hero"><div><h1>Navigation</h1><p>Sidebar, rail, workspace and user menus, top bar, breadcrumbs, back, page and view tabs, command palette, menus, keys and pagination. Every state is drawn below and every control in the scene works.</p></div>
+<div class="hero-meta"><span class="tag">Manrope and Geist Mono</span><span class="tag">Iconsax, 1px stroke</span><span class="tag">Raya v4.2.1 palette</span><span class="tag">100 / 150 / 200 / 300ms</span></div></div>`);
+
+/* Scene */
+html.push(`<section class="sec" style="margin-top:8px" id="scene"><div class="sec-head"><span class="sec-no">00</span><h2>Scene: Deals, a working morning</h2><p>Live. Click rows, collapse with the trigger or the bracket key, open the palette, right click a favorite, drag favorites, pause the agent card, page the table.</p></div>
+<div style="margin-left:52px">
+<div class="scene" id="scene-app">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="side-head">${wsButton({ attrs: 'id="wsBtn"' })}</div>
+    <div class="side-search"><button class="nav-row search-row" id="searchRow" data-tip="Search" data-tip-k="⌘ K" data-tip-side="right" data-tip-rail="1" aria-label="Search" aria-keyshortcuts="Meta+K">${ic('search', 'l', 20)}<span class="nav-label">Search</span><span class="nav-trail">${keys('⌘ K')}</span></button></div>
+    <div class="side-scroll chipped" id="sideScroll">
+      <span class="nav-chip" id="navChip" aria-hidden="true"></span>
+      <nav aria-label="Main" id="mainNav">
+        <div class="grp">${NAV.filter(n => !n.grp).map(r => navRow(r)).join('')}</div>
+        ${NAV.filter(n => n.grp).map(g => `<div class="grp" role="group" aria-labelledby="g-${g.grp}"><div class="grp-h" id="g-${g.grp}"><span class="grp-t">${g.grp}</span><span class="grp-rule"></span></div>${g.rows.map(r => navRow(r)).join('')}</div>`).join('')}
+        <div class="grp fav-grp" role="group" aria-labelledby="g-fav"><button class="grp-h js-fold" id="g-fav" aria-expanded="true" aria-controls="fav-body"><span class="grp-t">Favorites</span>${ic('down', 'l', 12, 'chev')}<span class="grp-rule"></span></button>
+          <div class="grp-body fav-list" id="fav-body">${FAVS.map(f => navRow(f, { handle: true, cls: 'fav-row', attrs: `data-page="${f.page}" aria-roledescription="favorite. Press M to move"` })).join('')}</div></div>
+        <div class="grp thr-grp" role="group" aria-labelledby="g-thr"><div style="position:relative"><button class="grp-h js-fold" id="g-thr" aria-expanded="true" aria-controls="thr-body"><span class="grp-t">Threads</span>${ic('down', 'l', 12, 'chev')}<span class="grp-rule"></span></button><button class="ibtn xs grp-add" style="position:absolute;right:4px;top:2px" aria-label="New thread" data-tip="New thread">${ic('plus', 'l', 16)}</button></div>
+          <div class="grp-body" id="thr-body">${THREADS.map(t => navRow({ ...t, icon: 'chat' }, { cls: t.unread ? 'unread' : '', trail: (t.unread ? '<span class="unread-dot" aria-hidden="true"></span>' : '') + `<span class="meta hide-on-hover">${t.meta}</span>`, after: `<button class="ibtn xs hover-act js-row-more" aria-label="More for ${esc(t.label)}" tabindex="-1">${ic('more', 'l', 16)}</button>`, srExtra: t.unread ? ', unread' : '' })).join('')}</div></div>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div id="statusSlot">${statusCard('working')}</div>
+      <button class="status-mini" aria-label="Acme review, working" data-tip="Acme review, working" data-tip-side="right" data-tip-rail="1">${ic('agent', 'l', 20)}<span class="rail-dot working"></span></button>
+      ${navRow(CN)}
+      ${navRow(BYID.settings)}
+      <div id="userSlot">${userRow()}</div>
+    </div>
+  </aside>
+  <div class="inset" id="inset">
+    <header class="topbar">
+      <button class="ibtn" id="sideTrig" aria-label="Toggle sidebar" aria-keyshortcuts="[" data-tip="Toggle sidebar" data-tip-k="[" aria-expanded="true" aria-controls="side">${ic('sidebar', 'l', 20)}</button>
+      <span class="tb-sep"></span>
+      <div id="sceneCrumbs">${crumbs([{ t: 'Deals' }])}</div>
+      <span class="tb-title" id="tbTitle" aria-hidden="true">Deals <button class="btn sm primary" tabindex="-1">${ic('plus', 'l', 16)}New deal</button></span>
+      <span class="grow"></span>
+      <button class="search-trig" id="searchTrig" aria-keyshortcuts="Meta+K">${ic('search', 'l', 16)}<span class="label">Search</span>${keys('⌘ K')}</button>
+      <button class="btn ghost ask-btn" id="askBtn" aria-pressed="false" aria-keyshortcuts="Meta+J">${ic('ai', 'lb', 16)}Ask${keys('⌘ J')}</button>
+    </header>
+    <div id="page"></div>
+    <div class="seqchip" id="seqchip" aria-hidden="true">${kbd('G')}<span>then a page key</span></div>
+  </div>
+</div>
+<div class="scene-hint"><span>${keys('[')} collapse</span><span>${keys('⌘ K')} palette</span><span>${keys('G then D')} go to Deals</span><span>${keys('.')} row menu</span><span>${keys('M')} move a favorite</span><span>${keys('J')} ${keys('K')} record pager</span>
+<span class="sim"><button class="btn xs outline" id="simInbox">Inbox +1</button><button class="btn xs outline" id="simNeeds">Needs you</button><button class="btn xs outline" id="simError">Sync error</button><button class="btn xs outline" id="simReset">Reset card</button></span></div>
+</div></section>`);
+
+/* Record scene */
+html.push(`<section class="sec" id="scene2"><div class="sec-head"><span class="sec-no">00b</span><h2>Scene: a record, two levels down</h2><p>Back, canonical breadcrumbs with a sibling switcher, the record pager and in-page tabs with counts. Press J or K, or the arrows.</p></div>
+<div style="margin-left:52px"><div class="rec" id="rec">
+  <header class="topbar">
+    <button class="ibtn" aria-label="Toggle sidebar" data-tip="Toggle sidebar" data-tip-k="[">${ic('sidebar', 'l', 20)}</button><span class="tb-sep"></span>
+    ${backBtn()}
+    <div id="recCrumbs">${crumbs([{ t: 'Deals', href: 'deals' }, { t: 'Acme Corp, Platform expansion', switch: true }])}</div>
+    <span class="grow"></span>
+    <div class="pager" id="recPager"><span class="pos"><b>${roll(1)}</b> of 24</span><button class="ibtn sm" id="pgPrev" aria-label="Previous deal" aria-keyshortcuts="K" data-tip="Previous deal" data-tip-k="K">${ic('up', 'l', 16)}</button><button class="ibtn sm" id="pgNext" aria-label="Next deal" aria-keyshortcuts="J" data-tip="Next deal" data-tip-k="J">${ic('down', 'l', 16)}</button></div>
+    <span class="tb-sep"></span>
+    <button class="search-trig">${ic('search', 'l', 16)}<span class="label">Search</span>${keys('⌘ K')}</button>
+    <button class="btn ghost ask-btn" aria-pressed="false">${ic('ai', 'lb', 16)}Ask${keys('⌘ J')}</button>
+  </header>
+  <div class="rec-h"><span class="logo" id="recLogo">A</span><div><h2 id="recName">Acme Corp, Platform expansion</h2><div class="m"><span id="recStage">Negotiation</span><span class="num" id="recAmt">$420,000</span><span>Close <span id="recClose">Dec 24</span></span></div></div></div>
+  ${ptabs([{ t: 'Overview' }, { t: 'Emails', c: 3 }, { t: 'Meetings', c: 1 }, { t: 'Notes', c: 2 }, { t: 'Tasks', c: 1 }, { t: 'Files', c: 0 }], 0, { cls: 'js-ptabs' })}
+  <div class="rec-body" id="recBody" role="tabpanel">Overview panel. Content swaps instantly; only the indicator moves.</div>
+</div></div></section>`);
+
+/* 01 Sidebar rows */
+const S = (r, o, name, spec) => cell(name, spec, row(r, o), 'side-bg');
+html.push(sec(1, 'Sidebar row, expanded', 'Rows are links, 32 high, 8 radius, icon 20, label 14/20 500. Hover is a tint; the current page is a raised chip with a bulk icon and a 600 label, so current never relies on colour. The chip glides between rows (200ms, ease-enter) and the icon crossfades linear to bulk (150ms). Label width is reserved for 600, so nothing shifts.',
+`<div class="grid g4">
+${S(D, {}, 'Default', 'linear icon, sidebar-fg')}
+${S(D, { state: 'is-hover' }, 'Hover', 'tint opacity 0 to 1, 100ms')}
+${S(D, { state: 'is-hover is-press' }, 'Pressed', 'icon scale .94, deeper tint')}
+${S(D, { state: 'is-focus' }, 'Focus visible', '2px ring inside the row')}
+${S(D, { state: 'on' }, 'Current', 'raised chip, bulk, 600')}
+${S(D, { state: 'on is-hover' }, 'Current, hover', 'no extra tint; chip holds')}
+${S(IN, {}, 'Attention count', 'mono 12, primary on 13% fill')}
+${S(AG, {}, 'Needs you', 'neutral count, word in label for SR')}
+${S({ ...CN }, { trail: '<span class="spin" style="color:var(--muted-fg)"></span>', srExtra: ', syncing' }, 'Loading', 'spinner after 300ms, aria-busy')}
+${S({ ...CN }, { trail: `<span class="trail-amber">${ic('warning', 'l', 16)}</span>`, srExtra: ', 1 expires soon' }, 'Warning', 'warning-2, warning-solid, tooltip')}
+${S({ ...CN }, { trail: `<span class="trail-warn">${ic('closec', 'l', 16)}</span>`, srExtra: ', 1 failed' }, 'Error', 'close-circle, danger-solid, tooltip')}
+${S({ id: 'leads', label: 'Leads', icon: 'person' }, { state: 'is-disabled', attrs: 'aria-disabled="true"', trail: `<span class="meta">Growth</span>${ic('lock', 'l', 16)}` }, 'Locked', 'subtle text, lock, plan word')}
+${S({ id: 'po', label: 'Partner onboarding requests', icon: 'artifact' }, { labelCls: 'fade' }, 'Truncated', '24px fade mask, tooltip only if cut')}
+${S({ id: 'thr', label: 'Q1 forecast review', icon: 'chat' }, { cls: 'unread', trail: '<span class="unread-dot"></span><span class="meta">Mon</span>' }, 'Unread', '600 label + dot, not colour alone')}
+${S({ id: 'thr2', label: 'Acme renewal plan', icon: 'chat' }, { state: 'is-hover', trail: '<span class="meta hide-on-hover">2h</span>', after: `<span class="ibtn xs hover-act">${ic('more', 'l', 16)}</span>` }, 'Hover actions', 'time crossfades to More, 100ms')}
+${S({ id: 'nest', label: 'Renewals 2027', icon: 'deal' }, { cls: 'nested', iconSize: 16 }, 'Nested', 'icon 16 on the parent label edge')}
+</div>
+<p class="note">AI never colours a nav row (8.5 rule 5). Agent work appears in the status card at the foot of the sidebar, with the AI stroke.</p>`));
+
+/* 02 Groups, favorites, drag */
+html.push(sec(2, 'Groups, favorites and reorder', 'Group labels 12/16 600, sentence case, 12px between groups, no hairlines. Only Favorites and Threads fold; the chevron turns 90 degrees in 150ms and the rows below glide (FLIP, transform only). Drag lifts a row to scale 1.02 with a lift shadow; neighbours slide 32px in 150ms; drop settles on the spring in 200ms. Keyboard: M picks up, arrows move, Enter drops, Esc cancels.',
+`<div class="grid g4">
+${cell('Group label', 'text-meta 600, muted', `<div class="grp-h"><span class="grp-t">Records</span></div>${row(D)}`, 'side-bg')}
+${cell('Foldable, hover', 'chevron fades in, 100ms', `<button class="grp-h is-hover" aria-expanded="true"><span class="grp-t">Favorites</span>${ic('down', 'l', 12, 'chev')}</button>${row(FAVS[0])}`, 'side-bg')}
+${cell('Folded', 'chevron -90deg, rows hidden', `<button class="grp-h" aria-expanded="false"><span class="grp-t">Favorites</span>${ic('down', 'l', 12, 'chev')}</button><div style="height:32px"></div>`, 'side-bg')}
+${cell('Group action', 'plus appears on hover or focus', `<div style="position:relative"><button class="grp-h is-hover" aria-expanded="true"><span class="grp-t">Threads</span>${ic('down', 'l', 12, 'chev')}</button><span class="ibtn xs" style="position:absolute;right:4px;top:2px;opacity:1">${ic('plus', 'l', 16)}</span></div>${row({ id: 't', label: 'Acme renewal plan', icon: 'chat' }, { trail: '<span class="meta">2h</span>' })}`, 'side-bg')}
+${cell('Drag handle', 'drag glyph (custom), hover only', `<div class="fav-list">${row(FAVS[0], { state: 'is-hover', handle: true })}</div>`, 'side-bg')}
+${cell('Lifted', 'scale 1.02, lift shadow, raised', `<div class="fav-list" style="padding:4px 0">${navRow(FAVS[1], { state: 'lifted static-lift', handle: true })}</div>`, 'side-bg')}
+${cell('Drop target', '2px ring line + 8px node', `${row(FAVS[0])}<div class="drop-line"></div>${row(FAVS[2])}`, 'side-bg')}
+${cell('Keyboard move', 'announces position', `${row(FAVS[1], { state: 'lifted is-focus', handle: true })}<div style="font-size:11px;color:var(--muted-fg);padding:6px 8px 0;font-family:var(--mono)">Moved to 1 of 3</div>`, 'side-bg')}
+</div>`));
+
+/* 03 Rail */
+const RC = (inner, name, spec) => cell(name, spec, `<div class="rail-static">${inner}</div>`, 'side-bg center');
+html.push(sec(3, 'Collapsed rail', '56 wide, 36px targets, icons centred on the same x in both states so nothing jumps. Counts become 8px dots with a 2px sidebar ring; a fault is a hollow ring, a count a filled dot. Every icon has a tooltip with label and keys (300ms, then 150ms skip window). Collapse fades labels first (100ms), then width (200ms).',
+`<div class="grid g6">
+${RC(navRow(D), 'Default', 'icon 20, centred')}
+${RC(navRow(D, { state: 'is-hover' }), 'Hover', 'tint + tooltip right')}
+${RC(navRow(D, { state: 'on' }), 'Current', 'chip + bulk')}
+${RC(navRow(IN), 'Attention', 'filled dot, brand-solid')}
+${RC(navRow(CN, { dot: 'ring' }), 'Error', 'hollow ring, danger-solid')}
+${RC(navRow(D, { state: 'is-focus' }), 'Focus', 'ring + tooltip at once')}
+</div>
+<div class="grid g3" style="margin-top:12px">
+${cell('Tooltip, rail row', 'inverse, radius 6, 8px offset', `<div style="display:flex;align-items:center;gap:8px"><div class="rail-static">${navRow(D, { state: 'is-hover' })}</div><span class="tip static-tip">Deals ${keys('G then D')}</span></div>`, 'side-bg left')}
+${cell('Tooltip, count', 'count spelled out', `<div style="display:flex;align-items:center;gap:8px"><div class="rail-static">${navRow(IN, { state: 'is-hover' })}</div><span class="tip static-tip">Inbox <span class="sub">13 new</span> ${keys('G then I')}</span></div>`, 'side-bg left')}
+${cell('Rail status', 'agent icon + presence dot: working, needs you, done, paused', `<div class="rail-static" style="display:flex;gap:4px;width:auto">${['working', 'needs', 'done', 'paused'].map(k => `<button class="status-mini" style="display:grid" aria-label="Acme review, ${k}">${ic('agent', 'l', 20)}<span class="rail-dot ${k}"></span></button>`).join('')}</div>`, 'side-bg center')}
+</div>`));
+
+/* 04 Workspace switcher */
+const wsMenu = [
+  { type: 'label', label: 'Workspaces' },
+  { label: 'Northwind sales', lead: `<span class="tile">${svg('spark', 'bd')}</span>`, meta: '', check: undefined, keysX: '', },
+  { label: 'Acme partners', lead: '<span class="tile b" style="font-size:11px;font-weight:700">A</span>' },
+  { label: 'Sandbox', lead: '<span class="tile c" style="font-size:11px;font-weight:700">S</span>', meta: 'Test data' },
+  '-',
+  { label: 'Workspace settings', icon: 'settings' },
+  { label: 'Invite people', icon: 'useradd' },
+  { label: 'Plans and billing', icon: 'wallet', meta: '1,240 credits' },
+];
+function wsMenuHTML(staticMenu, cur = 0) {
+  const items = wsMenu.map((it, i) => (i >= 1 && i <= 3) ? { ...it, meta: undefined, after: true, state: i === 1 ? 'hl' : '' } : it);
+  return `<div class="menu ${staticMenu ? 'static-menu' : ''}" role="menu" style="width:260px">` + items.map((it, i) => {
+    if (i >= 1 && i <= 3) {
+      const on = (i - 1) === cur;
+      return `<div class="mi ${staticMenu && i === 1 ? 'hl' : ''}" role="menuitemradio" aria-checked="${on}" tabindex="-1" data-ws="${i - 1}">${it.lead}<span class="mi-t">${it.label}</span><span class="mi-r">${on ? ic('tick', 'l', 16) : (wsMenu[i].meta ? `<span>${wsMenu[i].meta}</span>` : '')}</span></div>`;
+    }
+    return mi(it);
+  }).join('') + '</div>';
+}
+html.push(sec(4, 'Workspace switcher', 'Header 56; trigger 40 high, tile 28 radius 8, name 14 600, plan line 12. The chevron turns 180 degrees while open (150ms). Switching shows a spinner inside the tile, never a page loader. Menu 260, radius 12, 4px inset, items 32 radius 8 (concentric).',
+`<div class="grid g4">
+${cell('Default', 'tile 28, chevron 16 subtle', wsButton(), 'side-bg')}
+${cell('Hover', 'tint, 100ms', wsButton({ state: 'is-hover' }), 'side-bg')}
+${cell('Open', 'chevron 180deg, tint holds', wsButton({ open: true }), 'side-bg')}
+${cell('Switching', 'mark fades, spinner in tile; name swaps on load', wsButton({ plan: 'Switching', switching: true }), 'side-bg')}
+</div>
+<div class="grid g3" style="margin-top:12px">
+${cell('Menu open', 'radio rows, tick on current', wsMenuHTML(true), 'side-bg left pad')}
+${cell('Focus visible', 'ring inset on the trigger', wsButton({ state: 'is-focus', attrs: 'style="outline:2px solid var(--ring);outline-offset:-2px"' }), 'side-bg')}
+${cell('Rail', 'tile alone, tooltip has name', `<div class="rail-static" style="padding:0 6px">${wsButton({ attrs: 'style="width:44px"' }).replace('class="ws-text"', 'class="ws-text" style="display:none"').replace('chev"', 'chev" style="display:none"')}</div>`, 'side-bg center')}
+</div>`));
+
+/* 05 User menu */
+const userMenuItems = (o = {}) => [
+  { type: 'head', html: `<span class="avatar lg">B</span><div><b>Ben Morgan</b><span>ben@northwind.co</span></div>` },
+  '-',
+  { label: 'Profile', icon: 'user' },
+  { label: 'Settings', icon: 'settings', keys: 'G ,' },
+  { label: 'Set up Raya', lead: `<svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="8" cy="8" r="6" fill="none" stroke="var(--brand-solid)" stroke-width="1" stroke-dasharray="15 38" stroke-linecap="round" transform="rotate(-90 8 8)"/></svg>`, meta: '2 / 5' },
+  '-',
+  { label: 'Theme', icon: 'moon', sub: true, open: o.themeOpen, state: o.themeOpen ? 'hl' : '' },
+  { label: 'Help', icon: 'help', sub: true },
+  { label: 'Keyboard shortcuts', icon: 'keyboard', keys: '?' },
+  '-',
+  { label: 'Log out', icon: 'logout' },
+];
+const themeItems = (cur) => [{ label: 'System', icon: 'monitor', check: cur === 'system', radio: true }, { label: 'Light', icon: 'sun', check: cur === 'light', radio: true }, { label: 'Dark', icon: 'moon', check: cur === 'dark', radio: true }];
+html.push(sec(5, 'User menu', 'Footer row 40 with a 24 avatar. One item lives in one menu only. Theme and Help are submenus that open on hover after 100ms intent or on the right arrow; the open parent keeps its highlight. Log out is last and neutral: it is not destructive.',
+`<div class="grid g4">
+${cell('Default', 'avatar 24, chevron up', userRow(), 'side-bg')}
+${cell('Hover', 'tint', userRow({ state: 'is-hover' }), 'side-bg')}
+${cell('Open', 'chevron turns, 150ms', userRow({ open: true }), 'side-bg')}
+${cell('Focus visible', 'inset ring', userRow({ state: 'is-focus' }), 'side-bg')}
+</div>
+<div class="grid g2" style="margin-top:12px">
+${cell('Menu with Theme submenu open', 'parent highlighted, child offset -4px to align rows', `<div style="display:flex;align-items:flex-start;gap:4px">${menuHTML(userMenuItems({ themeOpen: true }), { static: true, width: 248 })}<div style="margin-top:196px">${menuHTML(themeItems('system').map((t, i) => ({ ...t, state: i === 0 ? 'hl' : '' })), { static: true, width: 180 })}</div></div>`, 'side-bg left pad')}
+${cell('Help submenu', 'first item focused on open', `<div style="display:flex;align-items:flex-start;gap:4px">${menuHTML(userMenuItems().map(x => x.label === 'Help' ? { ...x, open: true, state: 'hl' } : x), { static: true, width: 248 })}<div style="margin-top:228px">${menuHTML([{ label: 'Help center', icon: 'help', state: 'hl' }, { label: 'What\'s new', icon: 'spark', meta: 'New' }, { label: 'Report a problem', icon: 'danger' }], { static: true, width: 200 })}</div></div>`, 'side-bg left pad')}
+</div>`));
+
+/* 06 Status card */
+html.push(sec(6, 'Sidebar status card', 'The one card in the sidebar, on the Raya card shell. Shell: 1px stroke, the AI gradient while an agent works (with a soft AI band behind the header), neutral when paused, done or plain, a state stroke for needs you and failed. Header: face or domain tile, title, provenance and status on one line, More and a collapse tile. Body: one block from the kit. Footer: meta left, at most two tonal, outline or ghost actions right. In the scene the job counts up live, finishes into Done, pauses, asks, collapses to its header and hides with an Undo countdown.',
+`<div class="grid g3">
+${cell('Working (AI)', 'gradient stroke + AI band, dot pulse, count rolls', `<div class="w232">${statusCard('working')}</div>`, 'side-bg center')}
+${cell('Paused', 'stroke fades to neutral 200ms, pause morphs to play', `<div class="w232">${statusCard('paused')}</div>`, 'side-bg center')}
+${cell('Needs you', 'warning stroke, question as an evidence quote', `<div class="w232">${statusCard('needs')}</div>`, 'side-bg center')}
+${cell('Done', 'settles neutral, tick pops on the spring, Review outline', `<div class="w232">${statusCard('done')}</div>`, 'side-bg center')}
+${cell('Meeting soon', 'neutral, Brief ghost + Join tonal', `<div class="w232">${statusCard('meeting')}</div>`, 'side-bg center')}
+${cell('Syncing', 'determinate, words + numbers', `<div class="w232">${statusCard('sync')}</div>`, 'side-bg center')}
+${cell('Failed', 'danger stroke, close-circle chip, Reconnect tonal', `<div class="w232">${statusCard('error')}</div>`, 'side-bg center')}
+${cell('Collapsed', 'header only, chip still says the state', `<div class="w232">${statusCard('working', { folded: true })}</div>`, 'side-bg center')}
+${cell('Hidden, with Undo', 'receipt line, 5s countdown rolls', `<div class="w232">${receiptHTML(4)}</div>`, 'side-bg center')}
+</div>
+<div class="legend"><div><b>Shell</b>Radius 12, 1px stroke as masked layers so the AI gradient, neutral and state strokes crossfade (200ms). AI band: ai-bg-subtle fading to the card over the header only.</div><div><b>Header</b>Tile 24 (agent face or domain icon), title 13/16 600, provenance 11/16 and a 18 chip on one line, More 24, collapse tile 22.</div><div><b>Body</b>One block: progress metric, key value, evidence quote. Numbers in Geist Mono and they roll, never tween.</div><div><b>Footer</b>40 high, meta left, at most two actions right: tonal to commit, outline to go, ghost to defer. Never solid.</div></div>`));
+
+/* 07 Top bar, breadcrumbs, back */
+html.push(sec(7, 'Top bar, breadcrumbs and back', 'Top bar 48: trigger, separator, back (pages below an index), crumbs, flexible gap, condensed title once the page header scrolls away, Search and Ask. Crumbs are canonical (where it lives), back is personal (where you came from). The current crumb can switch siblings. The back arrow nudges 2px left on hover (100ms) and the label says where it goes.',
+`<div class="grid g1" style="grid-template-columns:1fr">
+${cell('List page', 'one crumb, no back', `<div class="topbar" style="border:1px solid var(--border);border-radius:10px"><span class="ibtn">${ic('sidebar', 'l', 20)}</span><span class="tb-sep"></span>${crumbs([{ t: 'Deals' }])}<span class="grow"></span><span class="search-trig">${ic('search', 'l', 16)}<span class="label">Search</span>${keys('⌘ K')}</span><span class="btn ghost ask-btn">${ic('ai', 'l', 16)}Ask${keys('⌘ J')}</span></div>`, 'pad')}
+${cell('Record page, scrolled', 'back + crumbs + switcher + pager + condensed title', `<div class="topbar" style="border:1px solid var(--border);border-radius:10px"><span class="ibtn">${ic('sidebar', 'l', 20)}</span><span class="tb-sep"></span>${backBtn()}${crumbs([{ t: 'Deals', href: 'deals' }, { t: 'Acme Corp, Platform expansion', switch: true }])}<span class="grow"></span><span class="tb-title show" style="margin-right:12px"><button class="btn sm outline">${ic('task', 'l', 16)}Review<span class="badge ai">3</span></button></span><div class="pager"><span class="pos"><b>3</b> of 12</span><span class="ibtn sm">${ic('up', 'l', 16)}</span><span class="ibtn sm">${ic('down', 'l', 16)}</span></div><span class="tb-sep"></span><span class="btn ghost ask-btn" aria-pressed="true">${ic('ai', 'lb', 16)}Ask${keys('⌘ J')}</span></div>`, 'pad')}
+</div>
+<div class="grid g5" style="margin-top:12px">
+${cell('Crumb, default', '14/20 500 muted', crumbs([{ t: 'Companies', href: 'c' }, { t: 'Acme Corp' }]), 'pad left')}
+${cell('Crumb, hover', 'fg + accent pill, 100ms', crumbs([{ t: 'Companies', href: 'c', state: 'is-hover' }, { t: 'Acme Corp' }]), 'pad left')}
+${cell('Crumb, focus', 'ring offset 2', crumbs([{ t: 'Companies', href: 'c', state: 'is-focus' }, { t: 'Acme Corp' }]), 'pad left')}
+${cell('Current, switcher open', 'chevron 180deg, siblings menu', crumbs([{ t: 'Companies', href: 'c' }, { t: 'Acme Corp', switch: true, open: true }]), 'pad left')}
+${cell('Collapsed middle', 'more than 3 levels', crumbs([{ t: 'Settings', href: 's' }, { ellipsis: true }, { t: 'Stages' }]), 'pad left')}
+${cell('Truncated', 'max 240, tooltip when cut', crumbs([{ t: 'Deals', href: 'd' }, { t: 'Brightline Health, Renewal and upsell for 2027' }]), 'pad left')}
+${cell('Loading', 'skeleton after 300ms', crumbs([{ t: 'Meetings', href: 'm' }, { skel: true }]), 'pad left')}
+${cell('Back, default', 'arrow-left 16, ghost 28', `<div style="display:flex;gap:8px;align-items:center">${backBtn()}<span style="font-size:12px;color:var(--muted-fg)">Back to Deals</span></div>`, 'pad left')}
+${cell('Back, hover', 'icon -2px x, 100ms', `<div style="display:flex;gap:8px;align-items:center">${backBtn({ state: 'is-hover' })}<span class="tip static-tip">Back to Deals</span></div>`, 'pad left')}
+${cell('Back, pressed', 'icon scale .94', backBtn({ state: 'is-hover is-press' }), 'pad left')}
+${cell('Up (deep link)', 'no history: goes to parent', `<div style="display:flex;gap:8px;align-items:center">${backBtn({ label: 'Up to Deals' })}<span class="tip static-tip">Up to Deals</span></div>`, 'pad left')}
+${cell('Settings exit', 'sidebar header row', `<button class="nav-row" style="width:200px">${ic('back', 'l', 16)}<span class="nav-label">Back to app</span></button>`, 'side-bg')}
+${cell('Back, focus', 'ring, tooltip at once', `<div style="display:flex;gap:8px;align-items:center">${backBtn({ state: 'is-focus' })}<span class="tip static-tip">Back to Deals</span></div>`, 'pad left')}
+${cell('Ask, pressed', 'aria-pressed, AI icon bulk', `<span class="btn ghost ask-btn" aria-pressed="true" style="background:var(--accent);color:var(--fg)">${ic('ai', 'lb', 16)}Ask${keys('⌘ J')}</span>`, 'pad left')}
+${cell('Search trigger', 'ghost, kbd hint', `<span class="search-trig">${ic('search', 'l', 16)}<span class="label">Search</span>${keys('⌘ K')}</span>`, 'pad left')}
+</div>`));
+
+/* 08 Tabs */
+const PT = (tabs, sel, name, spec) => cell(name, spec, `<div style="width:100%">${ptabs(tabs, sel, { cls: 'static-ptabs' })}</div>`, '');
+html.push(sec(8, 'Page tabs and view tabs', 'Page tabs: 40 row, 20 gap, 14 500 muted, 600 selected with the width reserved, count pill after every label including 0, a 2px foreground indicator that slides (transform, 150ms). View tabs are 28 pills in the toolbar; the selected pill is a raised chip that crossfades in (150ms) instead of a moving thumb, so no width animates.',
+`<div class="grid g2">
+${PT([{ t: 'Overview' }, { t: 'Emails', c: 3 }, { t: 'Meetings', c: 1 }, { t: 'Notes', c: 2 }], 0, 'Default and selected', 'indicator 2px fg')}
+${PT([{ t: 'Overview' }, { t: 'Emails', c: 3, state: 'is-hover' }, { t: 'Meetings', c: 1 }, { t: 'Notes', c: 2 }], 0, 'Hover', 'fg + soft pill 70%, 100ms')}
+${PT([{ t: 'Overview' }, { t: 'Emails', c: 3, state: 'is-focus' }, { t: 'Meetings', c: 1 }, { t: 'Notes', c: 2 }], 0, 'Focus visible', 'inset ring, roving tabindex')}
+${PT([{ t: 'Overview' }, { t: 'Emails', c: 'skel' }, { t: 'Meetings', c: 'skel' }, { t: 'Files', dis: true, lock: true }], 0, 'Loading count, disabled', 'count pulses; locked tab')}
+</div>
+<div class="grid g4" style="margin-top:12px">
+${cell('View tabs', 'raised chip on selected', vtabs([{ t: 'All', c: 12 }, { t: 'Open', c: 9 }, { t: 'Closing 30d', c: 3 }], 0), 'pad left')}
+${cell('Hover', 'accent pill, 100ms', vtabs([{ t: 'All', c: 12 }, { t: 'Open', c: 9, state: 'is-hover' }, { t: 'Closing 30d', c: 3 }], 0, { add: false }), 'pad left')}
+${cell('Edited view', 'warning dot + word for SR', `<div style="display:flex;align-items:center;gap:8px">${vtabs([{ t: 'All', c: 12 }, { t: 'Open', c: 9, edited: true }], 1, { add: false })}<button class="btn xs ghost">Save view</button></div>`, 'pad left')}
+${cell('Star a view', 'star linear to bold, spring pop', `<div style="display:flex;align-items:center;gap:6px">${vtabs([{ t: 'Closing 30d', c: 3 }], 0, { add: false })}<button class="star-btn" aria-pressed="false" aria-label="Add to favorites">${ic('star', 'lbd', 16)}</button><button class="star-btn" aria-pressed="true" aria-label="Remove from favorites">${ic('star', 'lbd', 16)}</button></div>`, 'pad left')}
+</div>`));
+
+/* 09 Palette */
+const goRows = [{ t: 'Home', icon: 'home', keys: 'G then H' }, { t: 'Inbox', icon: 'inbox', keys: 'G then I' }, { t: 'Deals', icon: 'deal', keys: 'G then D' }];
+html.push(sec(9, 'Command palette', '640 wide, 12vh from the top, radius 16. Input 52, rows 40 with a 24 lead tile, groups 12/16 600. The active row shows the Enter key (fade 100ms); the footer names the selection and its actions, like Raycast\'s action bar. Opens with opacity and scale .98 (150ms); closes instantly because the choice is made. Records search shows its own spinner after 300ms while pages and commands answer at once.',
+`<div class="grid g2">
+${cell('Empty query', 'On this page, Go to, Recent', palette({ groups: [{ t: 'On this page', rows: [{ t: 'New deal', icon: 'plus', keys: 'N' }, { t: 'Switch to board', icon: 'command', keys: '⇧ B' }] }, { t: 'Go to', rows: goRows }, { t: 'Recent', rows: [{ t: 'Acme Corp, Platform expansion', lead: LOGO('A'), meta: 'Deal' }] }], active: 0, ctx: `${ic('plus', 'l', 14)}New deal`, acts: [['Run', '↵']] }), 'pad')}
+${cell('Results, record active', 'match bold, type on the right', palette({ q: 'acme', groups: [{ t: 'Deals', rows: [{ t: 'Acme Corp, Platform expansion', lead: LOGO('A'), meta: 'Negotiation · <span class="num">$420,000</span>' }] }, { t: 'Companies', rows: [{ t: 'Acme Corp', lead: LOGO('A', ''), meta: 'Industrial software' }] }, { t: 'People', rows: [{ t: 'Ron Blankfield', lead: AV('R', 'b'), meta: 'CRO, Acme Corp' }, { t: 'Priya Natarajan', lead: AV('P', 'c'), meta: 'VP sales ops, Acme Corp' }] }, { t: 'Raya', rows: [{ t: 'Ask Raya: acme', icon: 'ai', ai: true, keys: '⌘ J' }] }], active: 0, ctx: `${LOGO('A').replace('lead', 'lead" style="width:16px;height:16px;font-size:9px;border-radius:4px')}Acme Corp, Platform expansion` }), 'pad')}
+${cell('Loading records', 'spinner in input and group after 300ms', palette({ q: 'north', loading: true, groups: [{ t: 'Go to', rows: [{ t: 'Northstar Bio, Pilot', lead: LOGO('N'), meta: 'Recent deal' }] }, { t: 'Companies', loading: true, rows: [] }, { t: 'Raya', rows: [{ t: 'Ask Raya: north', icon: 'ai', ai: true, keys: '⌘ J' }] }], active: 0, ctx: 'Searching companies and people' }), 'pad')}
+${cell('No results', 'name the cause, keep Ask Raya', palette({ q: 'zebra', groups: [{ html: `<div class="pal-empty"><span class="tile40">${ic('searchout', 'l', 20)}</span><div><b>No matches for zebra</b><span>Records, pages and commands checked.</span></div></div>` }, { t: 'Raya', rows: [{ t: 'Ask Raya: zebra', icon: 'ai', ai: true, keys: '⌘ J' }] }], active: 0, ctx: 'Try a company, person or deal name', acts: [['Ask', '↵']] }), 'pad')}
+${cell('Error', 'what failed, what still works', palette({ q: 'acme', groups: [{ html: `<div class="pal-banner">${ic('closec', 'l', 16)}<span class="grow">Record search is offline. Pages and commands still work.</span><button class="btn xs ghost">Try again</button></div>` }, { t: 'Go to', rows: [{ t: 'Companies', icon: 'company', keys: 'G then C' }] }, { t: 'Raya', rows: [{ t: 'Ask Raya: acme', icon: 'ai', ai: true, keys: '⌘ J' }] }], active: 0, ctx: '' }), 'pad')}
+${cell('Nested page', 'scope chip, Backspace goes back', palette({ scope: 'Move to stage', input: '<span class="q qph">Filter stages</span>', groups: [{ t: 'Stages', rows: [{ t: 'Evaluation', icon: 'right' }, { t: 'Proposal', icon: 'right' }, { t: 'Negotiation', icon: 'tick', meta: 'Current' }, { t: 'Closed won', icon: 'right' }] }], active: 1, ctx: `${ic('deal', 'l', 14)}Acme Corp, Platform expansion`, acts: [['Move', '↵'], ['Back', '⌫']] }), 'pad')}
+</div>`));
+
+/* 10 Menus */
+const ddItems = [
+  { label: 'Open in new tab', icon: 'newtab', keys: '⌘ ↵' },
+  { label: 'Copy link', icon: 'link', keys: '⌘ L', state: 'hl' },
+  { label: 'Rename', icon: 'edit', keys: 'R' },
+  '-',
+  { type: 'label', label: 'Sidebar' },
+  { label: 'Show in sidebar', check: true },
+  { label: 'Move to', icon: 'folder', sub: true },
+  '-',
+  { label: 'Export CSV', icon: 'docdown', disabled: true, why: 'Admins only' },
+  { label: 'Delete view', icon: 'trash', danger: true, keys: '⌫' },
+];
+const stateItem = (it, name, spec) => cell(name, spec, menuHTML([it], { static: true, width: 236 }), 'pad');
+html.push(sec(10, 'Dropdown and context menus', 'Radius 12, 4px inset, items 32 radius 8, icon 16 linear (muted, foreground when highlighted), label 13/20 500, keys right. Highlight follows pointer and arrows instantly; the icon presses to .94. Open: opacity and scale .97 plus 4px travel from the trigger side, 150ms; close: opacity, 100ms. A context menu opens at the pointer with its origin there.',
+`<div class="grid g3">
+${cell('Dropdown, all item kinds', 'icons, keys, check, submenu, disabled with reason, destructive', menuHTML(ddItems, { static: true, width: 260 }), 'pad left')}
+${cell('Submenu open', 'parent holds highlight, safe triangle', `<div style="display:flex;align-items:flex-start;gap:4px">${menuHTML(ddItems.slice(0, 7).map((x, i) => i === 6 ? { ...x, open: true, state: 'hl' } : (x.state ? { ...x, state: '' } : x)), { static: true, width: 220 })}<div style="margin-top:196px">${menuHTML([{ label: 'Favorites', icon: 'star', state: 'hl' }, { label: 'Records', icon: 'deal' }, { label: 'Raya', icon: 'agent' }], { static: true, width: 160 })}</div></div>`, 'pad left')}
+${cell('Context menu, favorite row', 'opens at the pointer, . on a focused row', `<div style="position:relative;width:100%;height:100%"><div style="width:220px;background:var(--sidebar);border-radius:10px;padding:6px">${navRow(FAVS[0], { state: 'is-hover' })}</div><div style="position:absolute;left:120px;top:30px">${menuHTML([{ label: 'Open in new tab', icon: 'newtab', keys: '⌘ ↵' }, { label: 'Copy link', icon: 'link' }, '-', { label: 'Move up', icon: 'arrowup', disabled: true, why: 'First' }, { label: 'Move down', icon: 'arrowdown', state: 'hl' }, '-', { label: 'Remove from favorites', icon: 'star' }, { label: 'Customize sidebar', icon: 'sidebar' }], { static: true, width: 236 })}</div></div>`, 'pad left" style="min-height:330px;align-items:flex-start;justify-content:flex-start')}
+</div>
+<div class="grid g4" style="margin-top:12px">
+${stateItem({ label: 'Copy link', icon: 'link', keys: '⌘ L' }, 'Item, default', 'fg label, muted icon')}
+${stateItem({ label: 'Copy link', icon: 'link', keys: '⌘ L', state: 'hl' }, 'Highlighted', 'menu-hl, instant')}
+${stateItem({ label: 'Copy link', icon: 'link', keys: '⌘ L', state: 'hl is-press' }, 'Pressed', 'deeper fill, icon .94')}
+${stateItem({ label: 'Copy link', okLabel: 'Copied', icon: 'link', morph: true, ok: true }, 'Success', 'link morphs to tick, 150ms, then closes')}
+${stateItem({ label: 'Exporting', icon: 'docdown', loading: true }, 'Loading', 'spinner replaces icon, aria-busy')}
+${stateItem({ label: 'Export CSV', icon: 'docdown', disabled: true, why: 'Admins only', state: 'hl' }, 'Disabled, focused', 'stays focusable; reason shown')}
+${stateItem({ label: 'Delete view', icon: 'trash', danger: true, state: 'hl', keys: '⌫' }, 'Destructive', 'danger-soft fill, danger text')}
+${stateItem({ label: 'Show in sidebar', check: true, state: 'hl' }, 'Checked', 'tick 16, role menuitemcheckbox')}
+</div>`));
+
+/* 11 Keys and tooltips */
+html.push(sec(11, 'Keys and tooltips', 'Key caps are Geist Mono 11/16, 20 high, radius 4, a hairline and a 1px base so they read as keys. When the real key is pressed anywhere on the page, every matching cap sinks 1px for 100ms: the hint confirms itself. Tooltips are inverse, radius 6, label plus keys, 300ms delay then a 150ms skip window, instant on keyboard focus.',
+`<div class="grid g6">
+${cell('Single', 'min 20, mono 11', keys('N'), 'center')}
+${cell('Chord', '3px gap', keys('⌘ K'), 'center')}
+${cell('Sequence', 'G then D', keys('G then D'), 'center')}
+${cell('Pressed', 'down 1px, base gone', `<span class="keys">${kbd('J').replace('class="kbd"', 'class="kbd is-press"')}</span>`, 'center')}
+${cell('On inverse', 'in tooltips', `<span class="tip static-tip">Search ${keys('⌘ K')}</span>`, 'center')}
+${cell('Sequence chip', 'after G, 1000ms window', `<span class="seqchip static-chip">${kbd('G')}<span>then a page key</span></span>`, 'center')}
+</div>
+<div class="grid g4" style="margin-top:12px">
+${cell('Tooltip, label', 'max 6 words', `<span class="tip static-tip">Toggle sidebar ${keys('[')}</span>`, 'center')}
+${cell('Tooltip, reason', 'disabled controls explain', `<span class="tip static-tip">Only admins can export</span>`, 'center')}
+${cell('Tooltip, count', 'sub text inverse-muted', `<span class="tip static-tip">Agents <span class="sub">2 need you</span></span>`, 'center')}
+${cell('Tooltip, truncated text', 'full value', `<span class="tip static-tip">Brightline Health, Renewal and upsell for 2027</span>`, 'center')}
+</div>`));
+
+/* 12 Pagination */
+const tp = (o) => `<div class="tpager" style="width:100%;border:1px solid var(--border);border-radius:10px"><span class="range"><b>${o.r}</b> of 312</span><span class="grow"></span><button class="ibtn sm" ${o.first ? 'aria-disabled="true"' : ''} aria-label="Previous page">${ic('left', 'l', 16)}</button>${o.pages}<button class="ibtn sm ${o.nextState || ''}" ${o.last ? 'aria-disabled="true"' : ''} aria-label="Next page">${o.loading ? '<span class="spin" style="color:var(--muted-fg)"></span>' : ic('right', 'l', 16)}</button></div>`;
+const pgs = (cur, list) => list.map(p => p === '…' ? '<span class="pg gap">…</span>' : `<button class="pg" ${p === cur ? 'aria-current="page"' : ''}>${p}</button>`).join('');
+html.push(sec(12, 'Pagination and record pager', 'Record pager: position in Geist Mono, previous and next 28, J and K. At an end the button disables and the live region says "Last deal in this view". Table pager for remote lists over 500 rows: range left, pages right, the current page a raised chip like the sidebar. Numbers roll 4px on change (150ms); rows never animate.',
+`<div class="grid g4">
+${cell('Record pager', 'middle of list', `<div class="pager"><span class="pos"><b>3</b> of 12</span><span class="ibtn sm">${ic('up', 'l', 16)}</span><span class="ibtn sm">${ic('down', 'l', 16)}</span></div>`, 'center')}
+${cell('Record pager, hover', 'tooltip with key', `<div style="display:flex;align-items:center;gap:8px"><div class="pager"><span class="pos"><b>3</b> of 12</span><span class="ibtn sm">${ic('up', 'l', 16)}</span><span class="ibtn sm is-hover">${ic('down', 'l', 16)}</span></div><span class="tip static-tip">Next deal ${keys('J')}</span></div>`, 'center')}
+${cell('Record pager, end', 'next disabled, announced', `<div class="pager"><span class="pos"><b>12</b> of 12</span><span class="ibtn sm">${ic('up', 'l', 16)}</span><span class="ibtn sm" aria-disabled="true">${ic('down', 'l', 16)}</span></div>`, 'center')}
+${cell('No list context', 'pager hides on deep links', `<span style="font-size:12px;color:var(--muted-fg)">Hidden. Never falls back to all records.</span>`, 'center')}
+</div>
+<div class="grid g2" style="margin-top:12px">
+${cell('Table pager, first page', 'previous disabled', tp({ r: '1–50', first: true, pages: pgs(1, [1, 2, 3, '…', 7]) }), 'pad')}
+${cell('Table pager, middle', 'current is a raised chip', tp({ r: '151–200', pages: pgs(4, [1, '…', 3, 4, 5, '…', 7]) }), 'pad')}
+${cell('Table pager, loading next', 'spinner in the button after 300ms; rows stay', tp({ r: '151–200', pages: pgs(4, [1, '…', 3, 4, 5, '…', 7]), loading: true }), 'pad')}
+${cell('Table pager, last page', 'next disabled', tp({ r: '301–312', last: true, pages: pgs(7, [1, '…', 5, 6, 7]) }), 'pad')}
+</div>`));
+
+document.getElementById('doc').innerHTML = html.join('');
+document.getElementById('docMark').innerHTML = svg('spark', 'bd');
+
+/* =====================================================================
+   Behaviour
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const reduce = () => root.dataset.motion === 'reduce';
+const live = $('#live');
+const announce = (m) => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 30); };
+let toastT;
+function toast(msg, icon = 'tick') { const t = $('#toast'); t.innerHTML = ic(icon, 'l', 16) + esc(msg); t.classList.add('open'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('open'), 2400); }
+
+/* Theme and motion toggles */
+function syncSeg() {
+  $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === root.dataset.theme));
+  $$('[data-motion-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motionSet === root.dataset.motion));
+}
+function setParam(k, v) { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, '', u); }
+$$('[data-theme-set]').forEach(b => b.onclick = () => { root.dataset.theme = b.dataset.themeSet; setParam('theme', b.dataset.themeSet); syncSeg(); });
+$$('[data-motion-set]').forEach(b => b.onclick = () => { root.dataset.motion = b.dataset.motionSet; setParam('motion', b.dataset.motionSet); syncSeg(); });
+syncSeg();
+
+/* Count roll */
+function setRoll(el, v) {
+  if (!el) return;
+  const cur = el.lastElementChild; const old = cur ? cur.textContent : '';
+  if (String(v) === old) return;
+  const up = Number(v) >= Number(old);
+  const n = document.createElement('span'); n.textContent = v; n.className = up ? 'from-below' : 'from-above';
+  el.appendChild(n);
+  if (cur) { cur.className = up ? 'from-above' : 'from-below'; setTimeout(() => cur.remove(), 200); }
+  requestAnimationFrame(() => requestAnimationFrame(() => { n.className = ''; }));
+}
+
+/* Tooltips */
+let tipEl = null, tipT = null, tipLast = 0, tipFor = null;
+function tipShow(t, now) {
+  const label = t.dataset.tip; if (!label) return;
+  if (t.dataset.tipRail && !t.closest('.side.rail')) return;
+  if (t.closest('.static, .cell')) return;
+  clearTimeout(tipT);
+  const go = () => {
+    tipHide(true);
+    const el = document.createElement('div'); el.className = 'tip'; el.setAttribute('role', 'tooltip');
+    el.innerHTML = esc(label) + (t.dataset.tipK ? ' ' + keys(t.dataset.tipK.replace(/^G /, 'G then ')) : '');
+    document.body.appendChild(el);
+    const r = t.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    const side = t.dataset.tipSide || 'bottom';
+    let x, y;
+    if (side === 'right') { x = r.right + 8; y = r.top + r.height / 2 - h / 2; el.style.setProperty('--tx', 'calc(var(--shift) * -1)'); }
+    else { x = r.left + r.width / 2 - w / 2; y = r.bottom + 8; el.style.setProperty('--ty', 'calc(var(--shift) * -1)'); }
+    x = Math.max(8, Math.min(innerWidth - w - 8, x));
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    requestAnimationFrame(() => el.classList.add('open'));
+    tipEl = el; tipFor = t;
+  };
+  if (now || Date.now() - tipLast < 150) go(); else tipT = setTimeout(go, 300);
+}
+function tipHide(silent) {
+  clearTimeout(tipT);
+  if (tipEl) { const e = tipEl; e.classList.add('closing'); setTimeout(() => e.remove(), 80); tipEl = null; tipFor = null; if (!silent) tipLast = Date.now(); }
+}
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (t && t !== tipFor) tipShow(t); else if (!t) tipHide(); });
+document.addEventListener('pointerdown', () => tipHide());
+document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t && e.target.matches(':focus-visible')) tipShow(t, true); else tipHide(); });
+document.addEventListener('scroll', () => tipHide(true), true);
+
+/* Menus */
+const menus = [];
+function openMenu(anchor, items, o = {}) {
+  closeMenusFrom(o.level || 0);
+  const el = document.createElement('div');
+  el.className = 'menu pop'; el.setAttribute('role', 'menu'); el.style.width = (o.width || 240) + 'px'; el.tabIndex = -1;
+  el.innerHTML = menuItems(items).map(mi).join('');
+  document.body.appendChild(el);
+  const its = $$('.mi', el);
+  let k = 0;
+  items.forEach(it => { if (it !== '-' && it.type !== 'label' && it.type !== 'head') { its[k]._it = it; k++; } });
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x, y, side = o.side || 'bottom';
+  if (o.at) { x = o.at.x; y = o.at.y; el.style.transformOrigin = 'top left'; }
+  else {
+    const r = anchor.getBoundingClientRect();
+    if (side === 'right') { x = r.right + 4; y = r.top - 4; el.style.setProperty('--tx', 'calc(var(--shift) * -1)'); el.style.transformOrigin = 'left top'; }
+    else if (side === 'top') { x = o.align === 'end' ? r.right - w : r.left; y = r.top - h - 6; el.style.setProperty('--ty', 'var(--shift)'); el.style.transformOrigin = 'bottom left'; }
+    else { x = o.align === 'end' ? r.right - w : r.left; y = r.bottom + 6; el.style.setProperty('--ty', 'calc(var(--shift) * -1)'); el.style.transformOrigin = 'top left'; }
+  }
+  if (x + w > innerWidth - 8) x = innerWidth - w - 8;
+  if (y + h > innerHeight - 8) { y = Math.max(8, (o.at ? o.at.y : anchor.getBoundingClientRect().top) - h - 6); el.style.setProperty('--ty', 'var(--shift)'); }
+  el.style.left = Math.max(8, x) + 'px'; el.style.top = Math.max(8, y) + 'px';
+  requestAnimationFrame(() => el.classList.add('open'));
+  const m = { el, anchor, its, level: o.level || 0, o };
+  menus.push(m);
+  if (anchor && anchor.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'true');
+  const first = its.find(i => i.getAttribute('aria-checked') === 'true' && i.getAttribute('role') === 'menuitemradio') || its[0];
+  if (first && !o.noFocus) first.focus({ preventScroll: true });
+  let subT;
+  its.forEach(i => {
+    i.addEventListener('pointerenter', () => {
+      i.focus({ preventScroll: true });
+      clearTimeout(subT);
+      if (i._it && i._it.sub) subT = setTimeout(() => openSub(m, i), 100);
+      else if (menus.length > m.level + 1) subT = setTimeout(() => closeMenusFrom(m.level + 1), 150);
+    });
+    i.addEventListener('click', e => { e.stopPropagation(); activate(m, i); });
+  });
+  el.addEventListener('keydown', e => menuKey(e, m));
+  return m;
+}
+function openSub(m, i) {
+  if (i.getAttribute('aria-expanded') === 'true') return;
+  const items = typeof i._it.sub === 'function' ? i._it.sub() : i._it.sub;
+  const s = openMenu(i, items, { side: 'right', level: m.level + 1, width: i._it.subWidth || 200, noFocus: !i._kbd });
+  i.setAttribute('aria-expanded', 'true');
+  s.parentItem = i;
+}
+function closeMenusFrom(level, restore) {
+  while (menus.length > level) {
+    const m = menus.pop();
+    m.el.classList.add('closing');
+    setTimeout(() => m.el.remove(), 110);
+    if (m.anchor && m.anchor.hasAttribute('aria-expanded')) m.anchor.setAttribute('aria-expanded', 'false');
+    if (m.parentItem) m.parentItem.setAttribute('aria-expanded', 'false');
+    if (restore && m.level === level) (m.parentItem || m.anchor)?.focus?.({ preventScroll: true });
+    m.o.onClose && m.o.onClose();
+  }
+}
+function activate(m, i) {
+  const it = i._it; if (!it) return;
+  if (i.getAttribute('aria-disabled') === 'true') { toast(it.why ? it.why : 'Not available', 'lock'); return; }
+  if (it.sub) { i._kbd = true; openSub(m, i); const s = menus[menus.length - 1]; s.its[0]?.focus(); return; }
+  if (it.morph) {
+    const sw = $('.swap', i); sw.dataset.on = '1'; i.classList.add('ok'); $('.mi-t', i).textContent = it.okLabel || 'Done';
+    announce(it.okLabel || 'Done');
+    setTimeout(() => closeMenusFrom(0, true), 650); return;
+  }
+  if (it.async) {
+    const lead = i.querySelector('.ic'); const was = lead.outerHTML; let shown = false;
+    const sp = setTimeout(() => { shown = true; lead.outerHTML = '<span class="ic s16" style="display:grid;place-items:center"><span class="spin"></span></span>'; i.setAttribute('aria-busy', 'true'); $('.mi-t', i).textContent = it.busyLabel; }, 300);
+    setTimeout(() => { clearTimeout(sp); closeMenusFrom(0, true); toast(it.doneLabel); }, 1100);
+    return;
+  }
+  const keep = it.check != null && !it.radio;
+  if (keep) { const v = i.getAttribute('aria-checked') !== 'true'; i.setAttribute('aria-checked', v); $('.check', i).innerHTML = v ? ic('tick', 'l', 16) : ''; it.onSelect && it.onSelect(v); return; }
+  closeMenusFrom(0, true);
+  it.onSelect && it.onSelect();
+}
+function menuKey(e, m) {
+  const its = m.its, i = its.indexOf(document.activeElement), n = its.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1; its[(i + d + n) % n].focus(); }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); its[e.key === 'Home' ? 0 : n - 1].focus(); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) activate(m, its[i]); }
+  else if (e.key === 'ArrowRight') { if (i >= 0 && its[i]._it?.sub) { e.preventDefault(); its[i]._kbd = true; openSub(m, its[i]); menus[menus.length - 1].its[0]?.focus(); } }
+  else if (e.key === 'ArrowLeft') { if (m.level > 0) { e.preventDefault(); closeMenusFrom(m.level, true); } }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenusFrom(m.level, true); }
+  else if (e.key === 'Tab') { closeMenusFrom(0); }
+  else if (e.key.length === 1 && /\S/.test(e.key) && !e.metaKey && !e.ctrlKey) {
+    const ch = e.key.toLowerCase(); const start = i + 1;
+    for (let j = 0; j < n; j++) { const c = its[(start + j) % n]; if ($('.mi-t', c).textContent.trim().toLowerCase().startsWith(ch)) { c.focus(); break; } }
+  }
+}
+document.addEventListener('pointerdown', e => { if (menus.length && !e.target.closest('.menu') && !menus.some(m => m.anchor && m.anchor.contains(e.target))) closeMenusFrom(0); });
+
+/* ---------------- Scene: sidebar navigation ---------------- */
+const side = $('#side'), sideScroll = $('#sideScroll'), chip = $('#navChip');
+let current = 'deals';
+function placeChip(animate = true) {
+  const r = $(`#mainNav .nav-row[data-id="${current}"]`);
+  if (!r || r.offsetParent === null) { chip.style.opacity = '0'; return; }
+  chip.style.opacity = '1';
+  const y = r.getBoundingClientRect().top - sideScroll.getBoundingClientRect().top + sideScroll.scrollTop;
+  if (!animate) { chip.style.transition = 'none'; chip.style.transform = `translateY(${y}px)`; chip.offsetHeight; chip.style.transition = ''; }
+  else chip.style.transform = `translateY(${y}px)`;
+}
+function go(id, o = {}) {
+  const r = BYID[id] || FAVS.find(f => f.id === id);
+  if (!r) return;
+  current = id;
+  $$('#scene-app .nav-row[data-id]').forEach(n => { const on = n.dataset.id === id; n.classList.toggle('on', on); on ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'); });
+  const inNav = $(`#mainNav .nav-row[data-id="${id}"]`);
+  sideScroll.classList.toggle('chipped', !!inNav);
+  placeChip(!o.instant);
+  renderPage(r);
+  if (!o.instant) { const h = $('#page h1'); h && h.focus({ preventScroll: true }); announce(r.label); }
+}
+$('#scene-app').addEventListener('click', e => {
+  const a = e.target.closest('.nav-row[data-id]');
+  if (!a || e.target.closest('.hover-act')) return;
+  if (a.closest('.fav-list') && a._dragged) { a._dragged = false; e.preventDefault(); return; }
+  e.preventDefault();
+  if (a.getAttribute('aria-disabled') === 'true') return;
+  go(a.dataset.id);
+});
+
+/* Page content */
+let dealPage = 1, viewSel = 0;
+const VIEWS = [{ t: 'All', c: 24 }, { t: 'Open', c: 19 }, { t: 'Closing 30d', c: 9 }];
+function renderPage(r) {
+  const P = $('#page');
+  $('#sceneCrumbs').innerHTML = crumbs([{ t: r.label }]);
+  const ttl = $('#tbTitle'); ttl.firstChild.textContent = r.label + ' ';
+  const head = (count, meta, acts) => `<div class="ph"><h1 tabindex="-1">${esc(r.label)}</h1>${count != null ? `<span class="cnt">${count}</span>` : ''}${meta ? `<span class="meta">${meta}</span>` : ''}<div class="acts">${acts || ''}</div></div>`;
+  const more = `<button class="ibtn js-more" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" data-tip="More">${ic('more', 'l', 20)}</button>`;
+  if (r.id === 'deals' || r.id === 'fav-closing') {
+    P.innerHTML = head(24, '9 close this month', `<button class="btn outline" id="reviewBtn">${ic('task', 'l', 16)}Review<span class="badge ai">${roll(9)}</span></button><button class="btn primary" aria-keyshortcuts="N">${ic('plus', 'l', 16)}New deal</button>${more}`)
+      + `<div class="toolbar">${vtabs(VIEWS, viewSel)}<button class="star-btn" id="starView" aria-pressed="false" aria-label="Add view to favorites" data-tip="Add to favorites">${ic('star', 'lbd', 16)}</button><div class="right"><button class="btn sm ghost">${ic('filter', 'l', 16)}Filter</button><button class="btn sm ghost">${ic('sort', 'l', 16)}Sort</button></div></div>`
+      + `<div class="tbl" id="tbl"></div><div class="tpager" id="tpager"></div>`;
+    renderDeals();
+    wireViews();
+  } else if (r.id === 'companies' || r.id === 'fav-tier1') {
+    P.innerHTML = head(5, null, `<button class="btn primary">${ic('plus', 'l', 16)}New company</button>${more}`) + `<div class="tbl"><table><thead><tr><th>Company</th><th>Industry</th><th class="n">Open deals</th><th class="n">Pipeline</th></tr></thead><tbody>${COMPANIES.map(c => `<tr><td class="name"><span class="co"><i>${c[2]}</i>${c[0]}</span></td><td>${c[1]}</td><td class="n">${c[3]}</td><td class="n">${c[4]}</td></tr>`).join('')}</tbody></table></div>`;
+  } else if (r.id === 'people' || r.id === 'fav-champ') {
+    P.innerHTML = head(5, null, `<button class="btn primary">${ic('plus', 'l', 16)}New person</button>${more}`) + `<div class="tbl"><table><thead><tr><th>Name</th><th>Title</th><th>Company</th></tr></thead><tbody>${PEOPLE.map(p => `<tr><td class="name"><span class="co"><i style="border-radius:50%">${p[0][0]}</i>${p[0]}</span></td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</tbody></table></div>`;
+  } else {
+    const icn = r.icon || 'chat';
+    P.innerHTML = head(null, null, more) + `<div class="empty"><span class="tile40">${ic(icn, 'l', 20)}</span><div><b>Nothing to show here</b><span>This scene fills Deals, Companies and People.</span><button class="btn outline sm">${ic('plus', 'l', 16)}New ${esc(r.label.toLowerCase().replace(/s$/, ''))}</button></div></div>`;
+  }
+  const mb = $('.js-more', P);
+  mb && mb.addEventListener('click', () => openMenu(mb, pageMenu(), { align: 'end', width: 248 }));
+  const rv = $('#reviewBtn'); rv && rv.addEventListener('click', () => toast('Inbox opened, scoped to deals', 'inbox'));
+  const sv = $('#starView'); sv && sv.addEventListener('click', () => {
+    const on = sv.getAttribute('aria-pressed') !== 'true'; sv.setAttribute('aria-pressed', on);
+    sv.classList.remove('pop'); void sv.offsetWidth; sv.classList.add('pop');
+    sv.dataset.tip = on ? 'Remove from favorites' : 'Add to favorites';
+    announce(on ? 'Added to favorites' : 'Removed from favorites');
+  });
+  $('.tbl', P)?.addEventListener('scroll', e => $('#tbTitle').classList.toggle('show', e.target.scrollTop > 24));
+}
+function pageMenu() {
+  return [
+    { label: 'Import', icon: 'docdown', keys: 'I', onSelect: () => toast('Import opened', 'docdown') },
+    { label: 'Copy link', okLabel: 'Copied', icon: 'link', keys: '⌘ L', morph: true },
+    { label: 'Export CSV', icon: 'docdown', async: true, busyLabel: 'Exporting', doneLabel: 'Exported 12 deals' },
+    '-',
+    { type: 'label', label: 'Display' },
+    { label: 'Show closed deals', check: false },
+    { label: 'Density', icon: 'sort', sub: [{ label: 'Compact', check: false, radio: true }, { label: 'Default', check: true, radio: true }, { label: 'Relaxed', check: false, radio: true }], subWidth: 180 },
+    '-',
+    { label: 'Sales cycle settings', icon: 'settings', disabled: true, why: 'Admins only' },
+    { label: 'Delete view', icon: 'trash', danger: true, keys: '⌫', onSelect: () => toast('View deleted. Undo with ⌘Z', 'trash') },
+  ];
+}
+function renderDeals() {
+  const per = 12, rows = DEALS.slice((dealPage - 1) * per, dealPage * per);
+  $('#tbl').innerHTML = `<table><thead><tr><th>Deal</th><th>Company</th><th>Stage</th><th class="n">Amount</th><th>Close date</th></tr></thead><tbody>${rows.map(d => `<tr><td class="name">${d[0]}</td><td><span class="co"><i>${d[2]}</i>${d[1]}</span></td><td><span class="stage-b"><span class="d"></span>${d[3]}</span></td><td class="n">${d[4]}</td><td>${d[5]}</td></tr>`).join('')}</tbody></table>`;
+  const total = DEALS.length, pages = Math.ceil(total / per);
+  const a = (dealPage - 1) * per + 1, b = Math.min(total, dealPage * per);
+  const tp = $('#tpager');
+  if (!tp.dataset.ready) {
+    tp.innerHTML = `<span class="range"><b>${roll(a + '–' + b)}</b> of ${total}</span><span class="grow"></span><button class="ibtn sm" id="tpPrev" aria-label="Previous page" data-tip="Previous page">${ic('left', 'l', 16)}</button>${Array.from({ length: pages }, (_, i) => `<button class="pg" data-p="${i + 1}">${i + 1}</button>`).join('')}<button class="ibtn sm" id="tpNext" aria-label="Next page" data-tip="Next page">${ic('right', 'l', 16)}</button>`;
+    tp.dataset.ready = 1;
+    $('#tpPrev').onclick = () => dealPage > 1 && (dealPage--, renderDeals());
+    $('#tpNext').onclick = () => dealPage < pages && pageNextLoading(pages);
+    $$('.pg', tp).forEach(p => p.onclick = () => { dealPage = +p.dataset.p; renderDeals(); });
+  } else setRoll($('.range .roll', tp), a + '–' + b);
+  $$('.pg', tp).forEach(p => p.dataset.p == dealPage ? p.setAttribute('aria-current', 'page') : p.removeAttribute('aria-current'));
+  $('#tpPrev').setAttribute('aria-disabled', dealPage === 1); $('#tpNext').setAttribute('aria-disabled', dealPage === pages);
+  announce(`Rows ${a} to ${b} of ${total}`);
+}
+function pageNextLoading(pages) {
+  const btn = $('#tpNext'); const was = btn.innerHTML;
+  const t = setTimeout(() => { btn.innerHTML = '<span class="spin" style="color:var(--muted-fg)"></span>'; btn.setAttribute('aria-busy', 'true'); }, 300);
+  setTimeout(() => { clearTimeout(t); btn.innerHTML = was; btn.removeAttribute('aria-busy'); dealPage++; renderDeals(); }, 700);
+}
+function wireViews() {
+  const tabs = $$('.toolbar .vtab');
+  tabs.forEach((t, i) => {
+    t.onclick = () => { viewSel = i; tabs.forEach((x, j) => { x.setAttribute('aria-selected', j === i); x.tabIndex = j === i ? 0 : -1; }); };
+    t.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; tabs[n].focus(); tabs[n].click(); } };
+  });
+}
+
+/* Collapse to rail */
+const trig = $('#sideTrig');
+function toggleRail() {
+  const rail = !side.classList.contains('rail');
+  tipHide(true);
+  if (rail) { side.classList.add('rail-pre'); }
+  side.classList.toggle('rail', rail);
+  trig.setAttribute('aria-expanded', !rail);
+  $('#scene-app').classList.toggle('is-rail', rail);
+  setTimeout(() => placeChip(false), reduce() ? 0 : 210);
+  placeChip(false);
+  announce(rail ? 'Sidebar collapsed' : 'Sidebar expanded');
+}
+trig.addEventListener('click', toggleRail);
+
+/* Group fold with FLIP on the rows below */
+$$('.js-fold').forEach(b => b.addEventListener('click', () => {
+  const body = document.getElementById(b.getAttribute('aria-controls'));
+  const open = b.getAttribute('aria-expanded') === 'true';
+  const after = $$('#mainNav .grp').filter(g => g.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING);
+  const before = after.map(g => g.getBoundingClientRect().top);
+  b.setAttribute('aria-expanded', !open);
+  if (open) { body.classList.add('hidden'); }
+  else { body.classList.remove('hidden'); [...body.children].forEach(c => { c.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = ''; })); }); }
+  after.forEach((g, i) => { const d = before[i] - g.getBoundingClientRect().top; if (!d || reduce()) return; g.style.transition = 'none'; g.style.transform = `translateY(${d}px)`; g.offsetHeight; g.style.transition = 'transform var(--dm-mod) var(--ease)'; g.style.transform = ''; setTimeout(() => { g.style.transition = ''; }, 220); });
+  placeChip(false);
+  announce(open ? 'Collapsed' : 'Expanded');
+}));
+
+/* Workspace switcher */
+let wsCur = 0;
+const WS = [{ name: 'Northwind sales', plan: 'Growth plan, 6 seats', tile: '' }, { name: 'Acme partners', plan: 'Starter plan, 2 seats', tile: 'b', letter: 'A' }, { name: 'Sandbox', plan: 'Test data', tile: 'c', letter: 'S' }];
+$('#wsBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (b.getAttribute('aria-expanded') === 'true') { closeMenusFrom(0, true); return; }
+  const items = [
+    { type: 'label', label: 'Workspaces' },
+    ...WS.map((w, i) => ({ label: w.name, check: i === wsCur, radio: true, onSelect: () => switchWs(i) })),
+    '-',
+    { label: 'Workspace settings', icon: 'settings', onSelect: () => go('settings') },
+    { label: 'Invite people', icon: 'useradd', onSelect: () => toast('Invite sent to the queue', 'useradd') },
+    { label: 'Plans and billing', icon: 'wallet', meta: '1,240 credits' },
+  ];
+  openMenu(b, items, { width: 260 });
+});
+function switchWs(i) {
+  if (i === wsCur) return;
+  const b = $('#wsBtn'); const w = WS[i];
+  b.classList.add('switching'); $('.ws-tile', b).insertAdjacentHTML('afterbegin', '<span class="spin"></span>'); $('.ws-plan', b).textContent = 'Switching';
+  setTimeout(() => {
+    wsCur = i; b.classList.remove('switching'); $('.spin', b)?.remove();
+    const tile = $('.ws-tile', b); tile.className = 'ws-tile ' + w.tile; tile.innerHTML = w.letter ? `<span class="ws-l tile-in">${w.letter}</span>` : svg('spark', 'bd').replace('class="m-bd"', 'class="m-bd tile-in"');
+    $('.ws-name', b).textContent = w.name; $('.ws-plan', b).textContent = w.plan; b.dataset.tip = w.name; b.setAttribute('aria-label', 'Workspace: ' + w.name);
+    announce('Switched to ' + w.name);
+  }, 700);
+}
+
+/* User menu */
+document.addEventListener('click', e => {
+  const u = e.target.closest('#userSlot .user-row'); if (!u) return;
+  if (u.getAttribute('aria-expanded') === 'true') { closeMenusFrom(0, true); return; }
+  const cur = root.dataset.theme;
+  openMenu(u, [
+    { type: 'head', html: `<span class="avatar lg">B</span><div><b>Ben Morgan</b><span>ben@northwind.co</span></div>` },
+    '-',
+    { label: 'Profile', icon: 'user' },
+    { label: 'Settings', icon: 'settings', keys: 'G ,', onSelect: () => go('settings') },
+    { label: 'Set up Raya', lead: `<svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--accent)" stroke-width="1"/><circle cx="8" cy="8" r="6" fill="none" stroke="var(--brand-solid)" stroke-width="1" stroke-dasharray="15 38" stroke-linecap="round" transform="rotate(-90 8 8)"/></svg>`, meta: '2 / 5' },
+    '-',
+    { label: 'Theme', icon: 'moon', sub: () => [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']].map(([v, l, i]) => ({ label: l, icon: i, check: root.dataset.theme === v, radio: true, onSelect: () => { root.dataset.theme = v; setParam('theme', v); syncSeg(); announce(l + ' theme'); } })), subWidth: 180 },
+    { label: 'Help', icon: 'help', sub: [{ label: 'Help center', icon: 'help' }, { label: "What's new", icon: 'spark', meta: 'New' }, { label: 'Report a problem', icon: 'danger' }], subWidth: 200 },
+    { label: 'Keyboard shortcuts', icon: 'keyboard', keys: '?' },
+    '-',
+    { label: 'Log out', icon: 'logout', onSelect: () => toast('Prototype: log out skipped', 'logout') },
+  ], { side: 'top', width: 248 });
+});
+
+/* Context menu and row menus */
+function rowMenu(row) {
+  const isFav = !!row.closest('.fav-list');
+  const list = isFav ? $$('.fav-list .nav-row') : null;
+  const idx = isFav ? list.indexOf(row) : -1;
+  return [
+    { label: 'Open in new tab', icon: 'newtab', keys: '⌘ ↵', onSelect: () => toast('Opened in a new tab', 'newtab') },
+    { label: 'Copy link', okLabel: 'Copied', icon: 'link', morph: true },
+    ...(isFav ? ['-', { label: 'Move up', icon: 'arrowup', disabled: idx === 0, why: idx === 0 ? 'First' : '', onSelect: () => moveFav(row, -1) }, { label: 'Move down', icon: 'arrowdown', disabled: idx === list.length - 1, why: idx === list.length - 1 ? 'Last' : '', onSelect: () => moveFav(row, 1) }, '-', { label: 'Remove from favorites', icon: 'star', onSelect: () => removeFav(row) }]
+      : ['-', { label: 'Hide from sidebar', icon: 'eyeslash', disabled: ['home', 'inbox', 'settings'].includes(row.dataset.id), why: 'Always shown', onSelect: () => toast('Hidden. Still in search and G keys', 'eyeslash') }]),
+    { label: 'Customize sidebar', icon: 'sidebar', onSelect: () => toast('Customize sidebar opened', 'sidebar') },
+  ];
+}
+$('#scene-app').addEventListener('contextmenu', e => {
+  const row = e.target.closest('#mainNav .nav-row[data-id], .side-foot .nav-row[data-id]'); if (!row) return;
+  e.preventDefault(); row.classList.add('is-hover');
+  openMenu(row, rowMenu(row), { at: { x: e.clientX, y: e.clientY }, width: 236, onClose: () => row.classList.remove('is-hover') });
+});
+$('#scene-app').addEventListener('click', e => {
+  const b = e.target.closest('.js-row-more'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  openMenu(b, [{ label: 'Rename', icon: 'edit', keys: 'R' }, { label: 'Add to favorites', icon: 'star' }, { label: 'Copy link', okLabel: 'Copied', icon: 'link', morph: true }, '-', { label: 'Delete thread', icon: 'trash', danger: true, onSelect: () => toast('Thread deleted. Undo with ⌘Z', 'trash') }], { width: 220 });
+});
+function moveFav(row, d) {
+  const list = $('.fav-list'); const rows = [...list.children]; const i = rows.indexOf(row), j = i + d;
+  if (j < 0 || j >= rows.length) return;
+  flipRows(list, () => { d < 0 ? list.insertBefore(row, rows[j]) : list.insertBefore(row, rows[j].nextSibling); });
+  announce(`Moved to ${j + 1} of ${rows.length}`); placeChip(false);
+}
+function removeFav(row) {
+  row.style.transition = 'opacity var(--d-exit) var(--ease-out)'; row.style.opacity = '0';
+  setTimeout(() => { flipRows(row.parentElement, () => row.remove()); toast('Removed from favorites. Undo with ⌘Z', 'star'); }, 110);
+}
+function flipRows(list, mutate) {
+  const els = [...list.parentElement.parentElement.querySelectorAll('.nav-row, .grp')];
+  const before = new Map(els.map(e => [e, e.getBoundingClientRect().top]));
+  mutate();
+  if (reduce()) return;
+  els.forEach(e => { if (!e.isConnected) return; const d = before.get(e) - e.getBoundingClientRect().top; if (!d) return; e.style.transition = 'none'; e.style.transform = `translateY(${d}px)`; e.offsetHeight; e.style.transition = 'transform var(--dm-mod) var(--ease)'; e.style.transform = ''; setTimeout(() => { e.style.transition = ''; }, 220); });
+}
+
+/* Drag to reorder favorites */
+(function () {
+  const list = $('.fav-list'); const H = 32;
+  let st = null;
+  list.addEventListener('dragstart', e => e.preventDefault());
+  window.addEventListener('pointercancel', () => { if (st && st.active) { [...list.children].forEach(r => { r.style.transform = ''; }); st.row.classList.remove('lifted'); } st = null; });
+  list.addEventListener('pointerdown', e => {
+    const row = e.target.closest('.nav-row'); if (!row || e.button !== 0) return;
+    st = { row, y0: e.clientY, from: [...list.children].indexOf(row), to: null, active: false, id: e.pointerId };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dy = e.clientY - st.y0;
+    if (!st.active) { if (Math.abs(dy) < 4) return; st.active = true; st.row.classList.add('lifted'); st.row._dragged = true; tipHide(true); }
+    const rows = [...list.children], n = rows.length;
+    const to = Math.max(0, Math.min(n - 1, st.from + Math.round(dy / H)));
+    st.row.style.transform = `translateY(${Math.max(-st.from * H - 6, Math.min((n - 1 - st.from) * H + 6, dy))}px) scale(var(--lift))`;
+    if (to !== st.to) { st.to = to; rows.forEach((r, i) => { if (r === st.row) return; let s = 0; if (st.from < to && i > st.from && i <= to) s = -H; if (st.from > to && i < st.from && i >= to) s = H; r.style.transform = s ? `translateY(${s}px)` : ''; }); }
+  });
+  window.addEventListener('pointerup', () => {
+    if (!st) return; const s = st; st = null;
+    if (!s.active) return;
+    const to = s.to ?? s.from;
+    s.row.classList.add('settle'); s.row.style.transform = `translateY(${(to - s.from) * H}px)`;
+    setTimeout(() => {
+      const rows = [...list.children];
+      [...rows].forEach(r => { r.style.transition = 'none'; r.style.transform = ''; });
+      rows.splice(s.from, 1); rows.splice(to, 0, s.row); rows.forEach(r => list.appendChild(r));
+      s.row.classList.remove('lifted', 'settle'); list.offsetHeight; rows.forEach(r => r.style.transition = '');
+      placeChip(false);
+      announce(`Moved to ${to + 1} of ${rows.length}`);
+    }, reduce() ? 0 : 210);
+  });
+})();
+
+/* Keyboard move mode (M) */
+let moving = null;
+function startMove(row) {
+  const list = $('.fav-list'); moving = { row, list, from: [...list.children].indexOf(row) }; moving.to = moving.from;
+  row.classList.add('lifted'); announce(`Picked up ${row.getAttribute('aria-label')}. Arrows to move, Enter to drop, Escape to cancel.`);
+}
+function stepMove(d) {
+  const { row, list } = moving; const rows = [...list.children]; const n = rows.length;
+  moving.to = Math.max(0, Math.min(n - 1, moving.to + d));
+  row.style.transform = `translateY(${(moving.to - moving.from) * 32}px) scale(var(--lift))`;
+  rows.forEach((r, i) => { if (r === row) return; let s = 0; if (moving.from < moving.to && i > moving.from && i <= moving.to) s = -32; if (moving.from > moving.to && i < moving.from && i >= moving.to) s = 32; r.style.transform = s ? `translateY(${s}px)` : ''; });
+  announce(`${moving.to + 1} of ${n}`);
+}
+function endMove(commit) {
+  const { row, list, from } = moving; const to = commit ? moving.to : from;
+  const rows = [...list.children];
+  rows.forEach(r => { r.style.transition = 'none'; r.style.transform = ''; });
+  if (commit) { rows.splice(from, 1); rows.splice(to, 0, row); rows.forEach(r => list.appendChild(r)); }
+  row.classList.remove('lifted'); list.offsetHeight; rows.forEach(r => r.style.transition = '');
+  row.focus(); announce(commit ? `Dropped at ${to + 1} of ${rows.length}` : 'Move cancelled'); moving = null; placeChip(false);
+}
+
+/* Status card: live job, morphs between states, collapse with FLIP, hide with an Undo countdown */
+const slot = $('#statusSlot'), mini = $('.status-mini');
+const rAF2 = f => requestAnimationFrame(() => requestAnimationFrame(f));
+const MINI = { working: 'working', paused: 'paused', needs: 'needs', done: 'done', error: 'ring' };
+function syncMini(kind) {
+  const K = scState(kind), d = $('.rail-dot', mini);
+  d.className = 'rail-dot ' + (MINI[kind] || 'neutral');
+  mini.setAttribute('aria-label', `${K.title}, ${K.sr}`); mini.dataset.tip = mini.getAttribute('aria-label');
+}
+function swapIn(el, html) { el.innerHTML = html; el.classList.remove('sc-swap-in'); void el.offsetWidth; el.classList.add('sc-swap-in'); }
+function rollChip(card, html) {
+  const cs = $('.chip-swap', card), old = cs.lastElementChild;
+  const t = document.createElement('span'); t.innerHTML = html; const nu = t.firstElementChild;
+  nu.classList.add('pre'); cs.appendChild(nu); old && old.classList.add('out');
+  rAF2(() => nu.classList.remove('pre')); setTimeout(() => old && old.remove(), 200);
+}
+function morphPause(b, paused) {
+  $('.swap', b).dataset.on = paused ? '1' : '0';
+  $('.lbl', b).textContent = paused ? 'Resume' : 'Pause';
+  b.className = 'btn xs js-pause ' + (paused ? 'tonal' : 'outline');
+  b.setAttribute('aria-label', (paused ? 'Resume' : 'Pause') + ' Acme review');
+}
+function morph(card, kind) {
+  const from = card.dataset.kind; if (from === kind) return;
+  const K = scState(kind), live = k => k === 'working' || k === 'paused';
+  card.dataset.kind = kind; card.dataset.stroke = K.stroke;
+  const pres = $('.sc-tile .pres', card);
+  if (pres && K.tile.includes('face')) { pres.className = 'pres ' + SC_PRES[kind]; if (kind === 'done' || kind === 'needs') { void pres.offsetWidth; pres.classList.add('pop'); } }
+  else $('.sc-tile', card).outerHTML = K.tile;
+  $('.sc-title', card).textContent = K.title; $('.sc-prov', card).textContent = K.prov;
+  rollChip(card, K.chip);
+  const body = $('.sc-body', card), acts = $('.sc-acts', card), pb = $('.js-pause', acts);
+  if (live(from) && live(kind)) {
+    $('.bar', body).className = 'bar ' + (kind === 'paused' ? 'paused' : 'ai');
+    $('.sc-line b', body).textContent = kind === 'paused' ? 'Paused on emails' : 'Reading emails';
+  } else swapIn(body, K.body);
+  swapIn($('.sc-meta', card), K.meta);
+  if (pb && live(kind)) morphPause(pb, kind === 'paused'); else swapIn(acts, K.acts);
+  $('.js-card-more', card).setAttribute('aria-label', 'More for ' + K.title);
+  syncMini(kind);
+  announce(`${K.title} ${K.sr}`);
+}
+let jobT = null;
+function startJob() {
+  clearInterval(jobT);
+  jobT = setInterval(() => {
+    const card = $('.status-card', slot); if (!card || card.dataset.kind !== 'working') return;
+    JOB.n = Math.min(JOB.total, JOB.n + 1);
+    setRoll($('.js-n', card), JOB.n); setRoll($('.js-m', card), minsLeft(JOB.n));
+    $('.bar > i', card).style.setProperty('--p', (JOB.n / JOB.total).toFixed(3));
+    if (JOB.n >= JOB.total) { clearInterval(jobT); setTimeout(() => morph(card, 'done'), 400); }
+  }, 650);
+}
+function foldCard(card, btn) {
+  const open = btn.getAttribute('aria-expanded') === 'true', head = $('.sc-head', card), title = $('.sc-title', card).textContent;
+  btn.setAttribute('aria-expanded', !open); btn.setAttribute('aria-label', (open ? 'Expand ' : 'Collapse ') + title); btn.dataset.tip = open ? 'Expand' : 'Collapse';
+  const flip = (mutate) => {
+    const before = head.getBoundingClientRect().top; mutate();
+    const d = before - head.getBoundingClientRect().top; if (!d || reduce()) return;
+    card.style.transition = 'none'; card.style.transform = `translateY(${d}px)`; card.offsetHeight;
+    card.style.transition = 'transform var(--dm-mod) var(--ease)'; card.style.transform = '';
+    setTimeout(() => { card.style.transition = ''; }, 220);
+  };
+  if (open) { card.classList.add('folding'); setTimeout(() => flip(() => { card.classList.add('folded'); card.classList.remove('folding'); }), reduce() ? 0 : 100); }
+  else { flip(() => { card.classList.add('folding'); card.classList.remove('folded'); }); rAF2(() => card.classList.remove('folding')); }
+  announce(open ? 'Card collapsed' : 'Card expanded');
+}
+let hideT = null, hiddenKind = 'working';
+function hideCard(card) {
+  hiddenKind = card.dataset.kind;
+  card.classList.add('leaving');
+  setTimeout(() => {
+    slot.innerHTML = receiptHTML(5); const r = $('.sc-receipt', slot); r.classList.add('sc-swap-in');
+    let n = 5; clearInterval(hideT);
+    hideT = setInterval(() => {
+      n--; if (n > 0) return setRoll($('.js-cd', r), n);
+      clearInterval(hideT); r.classList.remove('sc-swap-in'); r.classList.add('leaving'); setTimeout(() => r.remove(), 160);
+    }, 1000);
+    announce('Card hidden. Undo for 5 seconds');
+  }, 150);
+}
+function renderCard(kind, enter) {
+  clearInterval(hideT); slot.innerHTML = statusCard(kind);
+  if (enter) $('.status-card', slot).classList.add('sc-swap-in');
+  syncMini(kind); if (kind === 'working') startJob();
+}
+slot.addEventListener('click', e => {
+  const card = e.target.closest('.status-card'), t = e.target;
+  if (t.closest('.js-undo-hide')) { renderCard(hiddenKind, true); announce('Card restored'); return; }
+  if (!card) return;
+  if (t.closest('.js-pause')) return morph(card, card.dataset.kind === 'working' ? 'paused' : 'working');
+  if (t.closest('.js-fold-card')) return foldCard(card, t.closest('.js-fold-card'));
+  if (t.closest('.js-later')) { const f = $('.js-fold-card', card); if (f.getAttribute('aria-expanded') === 'true') foldCard(card, f); return; }
+  if (t.closest('.js-answer')) { toast('Question opened in Inbox', 'inbox'); return setTimeout(() => { morph(card, 'working'); startJob(); }, 400); }
+  if (t.closest('.js-review')) return toast('3 changes opened for review', 'task');
+  const rc = t.closest('.js-reconnect');
+  if (rc) { rc.innerHTML = '<span class="spin"></span>Reconnecting'; rc.setAttribute('aria-busy', 'true'); return setTimeout(() => { clearConnectorFault(); morph(card, 'working'); startJob(); }, 900); }
+  const m = t.closest('.js-card-more');
+  if (m) openMenu(m, [{ label: 'Open job', icon: 'agent' }, { label: 'Open in Inbox', icon: 'inbox' }, '-', { label: 'Hide until it changes', icon: 'eyeslash', onSelect: () => hideCard(card) }], { side: 'top', width: 220 });
+});
+function clearConnectorFault() {
+  const cn = $('.side-foot .nav-row[data-id="connectors"]'); $('.nav-trail', cn).innerHTML = ''; cn.setAttribute('aria-label', 'Connectors');
+  const d = $('.rail-dot', cn); d && d.remove();
+}
+startJob(); syncMini('working');
+$('#simReset').onclick = () => { JOB.n = 18; clearConnectorFault(); renderCard('working', true); };
+$('#simNeeds').onclick = () => { const c = $('.status-card', slot); if (!c) return renderCard('needs', true); const f = $('.js-fold-card', c); if (f.getAttribute('aria-expanded') === 'false') foldCard(c, f); morph(c, 'needs'); };
+$('#simError').onclick = () => {
+  const c = $('.status-card', slot); c ? morph(c, 'error') : renderCard('error', true);
+  const cn = $('.side-foot .nav-row[data-id="connectors"]'); $('.nav-trail', cn).innerHTML = `<span class="trail-warn">${ic('closec', 'l', 16)}</span>`; cn.setAttribute('aria-label', 'Connectors, 1 failed');
+  if (!$('.rail-dot', cn)) cn.insertAdjacentHTML('beforeend', '<span class="rail-dot ring"></span>'); else $('.rail-dot', cn).className = 'rail-dot ring';
+};
+let inboxN = 13;
+$('#simInbox').onclick = () => { inboxN++; const r = $('#mainNav .nav-row[data-id="inbox"]'); setRoll($('.badge .roll', r), inboxN); r.setAttribute('aria-label', `Inbox, ${inboxN} new`); };
+
+/* Palette */
+const PAL = {
+  page: [{ t: 'New deal', icon: 'plus', keys: 'N', run: () => toast('New deal form opened', 'plus') }, { t: 'Switch to board', icon: 'command', keys: '⇧ B', run: () => toast('Board view', 'command') }, { t: 'Move to stage', icon: 'command', page: 'stage' }],
+  go: [...ALLROWS.map(r => ({ t: r.label, icon: r.icon, keys: r.keys.replace(/^G /, 'G then '), run: () => go(r.id) }))],
+  recent: [{ t: 'Acme Corp, Platform expansion', lead: LOGO('A'), meta: 'Deal', run: () => toast('Opened Acme Corp, Platform expansion', 'deal') }, { t: 'Northstar Bio', lead: LOGO('N'), meta: 'Company', run: () => go('companies') }, { t: 'Maya Reeves', lead: AV('M'), meta: 'Person', run: () => go('people') }],
+  records: [
+    ...DEALS.map(d => ({ g: 'Deals', t: d[0], lead: LOGO(d[2]), meta: `${d[3]} · <span class="num">${d[4]}</span>`, run: () => go('deals') })),
+    ...COMPANIES.map(c => ({ g: 'Companies', t: c[0], lead: LOGO(c[2]), meta: c[1], run: () => go('companies') })),
+    ...PEOPLE.map((p, i) => ({ g: 'People', t: p[0], lead: AV(p[0][0], ['', 'b', 'c'][i % 3]), meta: `${p[1]}, ${p[2]}`, run: () => go('people') })),
+  ],
+  stage: ['Lead', 'Discovery', 'Evaluation', 'Proposal', 'Negotiation', 'Closed won'].map(s => ({ t: s, icon: s === 'Negotiation' ? 'tick' : 'right', meta: s === 'Negotiation' ? 'Current' : '', run: () => toast('Moved to ' + s + '. Undo with ⌘Z', 'tick') })),
+};
+let palEl = null, scrimEl = null, palOpener = null, palState = null, palQ = '', palLastClose = 0;
+function openPalette() {
+  if (palEl) return closePalette();
+  palOpener = document.activeElement;
+  scrimEl = document.createElement('div'); scrimEl.className = 'scrim'; document.body.appendChild(scrimEl);
+  palEl = document.createElement('div'); palEl.className = 'pal floating pop'; palEl.setAttribute('role', 'dialog'); palEl.setAttribute('aria-modal', 'true'); palEl.setAttribute('aria-label', 'Command menu');
+  palEl.innerHTML = `<div class="pal-in">${ic('search', 'l', 20)}<span id="palScope"></span><input id="palInput" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Search or run a command" autocomplete="off"><span id="palSpin"></span>${kbd('esc')}</div><div class="pal-list" id="palList" role="listbox"></div><div class="pal-foot" id="palFoot"></div>`;
+  document.body.appendChild(palEl);
+  requestAnimationFrame(() => { scrimEl.classList.add('open'); palEl.classList.add('open'); });
+  const inp = $('#palInput'); palState = { page: null, active: 0, rows: [] };
+  if (Date.now() - palLastClose < 30000) inp.value = palQ;
+  inp.focus(); renderPal();
+  inp.addEventListener('input', () => { palState.active = 0; renderPal(); });
+  inp.addEventListener('keydown', palKey);
+  scrimEl.addEventListener('pointerdown', closePalette);
+}
+function closePalette() {
+  if (!palEl) return;
+  palQ = $('#palInput').value; palLastClose = Date.now();
+  palEl.remove(); scrimEl.remove(); palEl = scrimEl = null; clearTimeout(palSearchT); clearTimeout(palSpinT);
+  palOpener && palOpener.focus && palOpener.focus({ preventScroll: true });
+}
+let palSearchT, palSpinT, palPending = '';
+function renderPal() {
+  const q = $('#palInput').value.trim(); const list = $('#palList'); let groups = [];
+  $('#palScope').innerHTML = palState.page ? `<span class="scope-chip">${ic('left', 'l', 12)}Move to stage</span>` : '';
+  if (palState.page) groups = [{ t: 'Stages', rows: PAL.stage.filter(r => !q || r.t.toLowerCase().includes(q.toLowerCase())) }];
+  else if (!q) groups = [{ t: 'On this page', rows: PAL.page }, { t: 'Go to', rows: PAL.go.slice(0, 6) }, { t: 'Recent', rows: PAL.recent }];
+  else {
+    const m = r => r.t.toLowerCase().includes(q.toLowerCase());
+    const cmds = [...PAL.page, ...PAL.go].filter(m);
+    const offline = /offline/i.test(q);
+    let recGroups = [];
+    if (q.length >= 2 && !offline) {
+      if (palPending !== q && palPending !== 'done:' + q) {
+        palPending = q; clearTimeout(palSearchT); clearTimeout(palSpinT);
+        palSpinT = setTimeout(() => { if (palEl) { $('#palSpin').innerHTML = '<span class="spin s16" style="color:var(--muted-fg)"></span>'; $('#palInput').setAttribute('aria-busy', 'true'); } }, 300);
+        palSearchT = setTimeout(() => { if (!palEl) return; clearTimeout(palSpinT); $('#palSpin').innerHTML = ''; $('#palInput').removeAttribute('aria-busy'); palPending = 'done:' + q; renderPal(); }, /slow/.test(q) ? 1400 : 420);
+      }
+      if (palPending === 'done:' + q) {
+        const hits = PAL.records.filter(m);
+        recGroups = ['Deals', 'Companies', 'People'].map(g => ({ t: g, rows: hits.filter(h => h.g === g).slice(0, 5) })).filter(g => g.rows.length);
+      } else recGroups = [{ t: 'Records', loading: true, rows: [] }];
+    }
+    groups = [...recGroups, ...(cmds.length ? [{ t: 'Commands', rows: cmds.slice(0, 5) }] : [])];
+    const found = groups.some(g => g.rows.length || g.loading);
+    if (offline) groups.unshift({ html: `<div class="pal-banner">${ic('closec', 'l', 16)}<span class="grow">Record search is offline. Pages and commands still work.</span><button class="btn xs ghost" tabindex="-1">Try again</button></div>` });
+    else if (!found) groups.unshift({ html: `<div class="pal-empty"><span class="tile40">${ic('searchout', 'l', 20)}</span><div><b>No matches for ${esc(q)}</b><span>Records, pages and commands checked.</span></div></div>` });
+    groups.push({ t: 'Raya', rows: [{ t: `Ask Raya: ${q}`, icon: 'ai', ai: true, keys: '⌘ J', run: () => { const a = $('#askBtn'); a.setAttribute('aria-pressed', 'true'); toast('Ask Raya opened with your question', 'ai'); } }] });
+  }
+  let i = 0; palState.rows = [];
+  list.innerHTML = groups.map(g => {
+    if (g.html) return g.html;
+    if (!g.rows.length && !g.loading) return '';
+    return `<div role="group" aria-label="${esc(g.t)}"><div class="pal-g">${esc(g.t)}${g.loading ? '<span class="spin"></span>' : ''}</div>${g.rows.map(r => { palState.rows.push(r); return prow(r, i, i++ === palState.active, q); }).join('')}</div>`;
+  }).join('');
+  palState.active = Math.min(palState.active, Math.max(0, palState.rows.length - 1));
+  $$('.pr', list).forEach(el => { el.addEventListener('pointermove', () => setPalActive(+el.dataset.i, false)); el.addEventListener('click', () => runPal()); });
+  setPalActive(palState.active, false);
+}
+function setPalActive(i, scroll = true) {
+  palState.active = i;
+  $$('#palList .pr').forEach(el => { const a = +el.dataset.i === i; el.classList.toggle('active', a); el.setAttribute('aria-selected', a); if (a && scroll) el.scrollIntoView({ block: 'nearest' }); });
+  $('#palInput').setAttribute('aria-activedescendant', 'pr-' + i);
+  const r = palState.rows[i];
+  $('#palFoot').innerHTML = `<span class="ctx">${r ? (r.lead ? '' : ic(r.icon, 'l', 14)) + esc(r.t) : ''}</span>` + (r && r.page ? `<span class="act">Open ${keys('↵')}</span>` : palState.page ? `<span class="act">Move ${keys('↵')}</span><span class="act">Back ${keys('⌫')}</span>` : `<span class="act">Open ${keys('↵')}</span><span class="act">Peek ${keys('⇧ ↵')}</span><span class="act">New tab ${keys('⌘ ↵')}</span>`);
+}
+function runPal() {
+  const r = palState.rows[palState.active]; if (!r) return;
+  if (r.page) { palState.page = r.page; palState.active = 0; $('#palInput').value = ''; renderPal(); $('#palList').classList.remove('pal-page'); void $('#palList').offsetWidth; $('#palList').classList.add('pal-page'); return; }
+  closePalette(); r.run && r.run();
+}
+function palKey(e) {
+  const n = palState.rows.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) setPalActive((palState.active + (e.key === 'ArrowDown' ? 1 : -1) + n) % n); }
+  else if (e.key === 'Enter') { e.preventDefault(); runPal(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (palState.page) { palState.page = null; renderPal(); } else closePalette(); }
+  else if (e.key === 'Backspace' && !e.target.value && palState.page) { e.preventDefault(); palState.page = null; palState.active = 0; renderPal(); }
+}
+$('#searchRow').addEventListener('click', openPalette);
+$('#searchTrig').addEventListener('click', openPalette);
+$('#askBtn').addEventListener('click', e => { const b = e.currentTarget; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); announce(on ? 'Ask Raya open' : 'Ask Raya closed'); });
+
+/* Record scene: pager and tabs */
+let recI = 0;
+function setRec(i) {
+  if (i < 0 || i >= DEALS.length) { announce(i < 0 ? 'First deal in this view' : 'Last deal in this view'); return; }
+  recI = i; const d = DEALS[i];
+  $('#recName').textContent = d[0]; $('#recLogo').textContent = d[2]; $('#recStage').textContent = d[3]; $('#recAmt').textContent = d[4]; $('#recClose').textContent = d[5];
+  $('#recCrumbs .crumb.switch .crumb-t').textContent = d[0];
+  setRoll($('#recPager .pos .roll'), i + 1);
+  $('#pgPrev').setAttribute('aria-disabled', i === 0); $('#pgNext').setAttribute('aria-disabled', i === DEALS.length - 1);
+  announce(`${d[0]}, ${i + 1} of ${DEALS.length}`);
+}
+$('#pgPrev').onclick = () => setRec(recI - 1);
+$('#pgNext').onclick = () => setRec(recI + 1);
+setRec(0);
+$('#recCrumbs').addEventListener('click', e => {
+  const b = e.target.closest('.crumb.switch'); if (!b) return;
+  if (b.getAttribute('aria-expanded') === 'true') return closeMenusFrom(0, true);
+  openMenu(b, [{ type: 'label', label: 'Deals in this view' }, ...DEALS.map((d, i) => ({ d, i })).slice(Math.max(0, Math.min(recI - 2, DEALS.length - 6)), Math.max(0, Math.min(recI - 2, DEALS.length - 6)) + 6).map(({ d, i }) => ({ label: d[0], check: i === recI, radio: true, onSelect: () => setRec(i) }))], { width: 280 });
+});
+$('#rec .back').addEventListener('click', () => toast('Back to Deals, scroll and selection restored', 'back'));
+function wireTabs(wrap) {
+  const tabs = $$('.ptab', wrap), ind = $('.ind', wrap);
+  const place = (t, anim) => { const r = t.getBoundingClientRect(), w = wrap.getBoundingClientRect(); if (!anim) ind.style.transition = 'none'; ind.style.transform = `translateX(${r.left - w.left}px) scaleX(${r.width / 100})`; if (!anim) { ind.offsetHeight; ind.style.transition = ''; } };
+  const sel = () => tabs.find(t => t.getAttribute('aria-selected') === 'true');
+  place(sel(), false);
+  if (!wrap.classList.contains('js-ptabs')) return;
+  tabs.forEach((t, i) => {
+    t.onclick = () => { if (t.getAttribute('aria-disabled') === 'true') return; tabs.forEach(x => { x.setAttribute('aria-selected', x === t); x.tabIndex = x === t ? 0 : -1; }); place(t, true); $('#recBody').textContent = `${t.querySelector('.label-w').dataset.t} panel. Content swaps instantly; only the indicator moves.`; };
+    t.onkeydown = e => { let n = null; if (e.key === 'ArrowRight') n = (i + 1) % tabs.length; if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length; if (e.key === 'Home') n = 0; if (e.key === 'End') n = tabs.length - 1; if (n != null) { e.preventDefault(); tabs[n].focus(); tabs[n].click(); } };
+  });
+}
+function placeAllTabs() { $$('.ptabs').forEach(wireTabs); }
+
+/* Global keys */
+let seq = null, seqT = null;
+const GMAP = { h: 'home', i: 'inbox', d: 'deals', c: 'companies', p: 'people', e: 'events', a: 'agents', u: 'automations', k: 'knowledge', r: 'artifacts', o: 'connectors', ',': 'settings' };
+const typing = el => el && (el.matches('input, textarea, select, [contenteditable]') || el.isContentEditable);
+document.addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  $$('.kbd').forEach(x => { const t = x.dataset.k; if (t === k || (t === '⌘' && e.metaKey) || (t === '⇧' && e.shiftKey) || (t === '↵' && k === 'Enter') || (t === 'esc' && k === 'Escape')) { x.classList.add('pressed'); setTimeout(() => x.classList.remove('pressed'), 140); } });
+  if ((e.metaKey || e.ctrlKey) && k === 'k') { e.preventDefault(); openPalette(); return; }
+  if ((e.metaKey || e.ctrlKey) && k === 'j') { e.preventDefault(); $('#askBtn').click(); return; }
+  if (palEl || menus.length) return;
+  if (moving) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); stepMove(k === 'ArrowDown' ? 1 : -1); } else if (k === 'Enter') { e.preventDefault(); endMove(true); } else if (k === 'Escape') { e.preventDefault(); endMove(false); } return; }
+  if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (seq) { clearTimeout(seqT); seq = null; $('#seqchip').classList.remove('open'); if (GMAP[k]) { e.preventDefault(); go(GMAP[k]); } return; }
+  if (k === 'g') { seq = 'g'; $('#seqchip').classList.add('open'); seqT = setTimeout(() => { seq = null; $('#seqchip').classList.remove('open'); }, 1000); return; }
+  if (k === '[') { e.preventDefault(); toggleRail(); return; }
+  if (k === 'j') { setRec(recI + 1); return; }
+  if (k === 'k') { setRec(recI - 1); return; }
+  const row = e.target.closest && e.target.closest('#scene-app .nav-row[data-id]');
+  if (row && k === '.') { e.preventDefault(); const r = row.getBoundingClientRect(); openMenu(row, rowMenu(row), { at: { x: r.left + 24, y: r.bottom + 2 }, width: 236 }); return; }
+  if (row && k === 'm' && row.closest('.fav-list')) { e.preventDefault(); startMove(row); return; }
+  const nav = e.target.closest && e.target.closest('#mainNav');
+  if (nav && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End')) {
+    const rows = $$('#mainNav .nav-row[data-id], #mainNav .grp-h.js-fold').filter(r => r.offsetParent !== null); const i = rows.indexOf(document.activeElement);
+    e.preventDefault(); const n = k === 'Home' ? 0 : k === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, i + (k === 'ArrowDown' ? 1 : -1))); rows[n].focus();
+  }
+});
+
+/* Init */
+go('deals', { instant: true });
+const settle = () => { placeAllTabs(); placeChip(false); };
+document.fonts && document.fonts.ready.then(settle);
+setTimeout(settle, 50);
+addEventListener('resize', settle);
+</script>
+</body>
+</html>

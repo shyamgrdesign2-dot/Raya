@@ -1,0 +1,14 @@
+{
+  "bundle": "index-Cg219eDI.js",
+  "configurations": 4,
+  "axeScans": 16,
+  "screenshots": 20,
+  "seriousOrCriticalAxeFindings": 0,
+  "consoleWarningsAndErrors": 0,
+  "uncaughtPageErrors": 0,
+  "failedLocalResponses": 0,
+  "sourceFocus": "1px title ring",
+  "residualAxe": [
+    "region on open portaled citation tooltip"
+  ]
+}

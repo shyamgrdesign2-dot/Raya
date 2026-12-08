@@ -1,0 +1,394 @@
+[
+  {
+    "key": "light-default-1440",
+    "checks": {
+      "pageFits": true,
+      "namedTooltip": true,
+      "source": {
+        "visible": true,
+        "sectionOutline": "none",
+        "titleFocus": "1px",
+        "focused": true
+      },
+      "emptyStates": [
+        "First run",
+        "Cleared",
+        "Filtered",
+        "Error",
+        "View only",
+        "Offline"
+      ],
+      "emptyTabsKeyboard": true,
+      "emptyRecovery": true,
+      "skeletons": [
+        {
+          "tab": "Table",
+          "static": true
+        },
+        {
+          "tab": "Record",
+          "static": true
+        },
+        {
+          "tab": "Board",
+          "static": true
+        },
+        {
+          "tab": "Settings",
+          "static": true
+        }
+      ],
+      "loaders": [
+        "working",
+        "waiting",
+        "paused",
+        "stopped",
+        "error",
+        "done"
+      ],
+      "reconnectDialog": {
+        "left": 520,
+        "top": 390,
+        "right": 920,
+        "bottom": 610,
+        "within": true
+      },
+      "bannerRecovery": true,
+      "dialog": {
+        "left": 480,
+        "top": 377,
+        "right": 960,
+        "bottom": 623,
+        "within": true
+      },
+      "sheet": {
+        "left": 800,
+        "top": 0,
+        "right": 1440,
+        "bottom": 1000,
+        "within": true
+      },
+      "sheetEscapeFocus": true
+    },
+    "axe": {
+      "citation": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "targets": [
+            [
+              "strong"
+            ],
+            [
+              "time"
+            ],
+            [
+              "blockquote"
+            ]
+          ]
+        }
+      ],
+      "gallery": [],
+      "dialog": [],
+      "sheet": []
+    },
+    "console": [],
+    "errors": [],
+    "http": [],
+    "bundle": "index-Cg219eDI.js"
+  },
+  {
+    "key": "light-compact-390",
+    "checks": {
+      "pageFits": true,
+      "namedTooltip": true,
+      "source": {
+        "visible": true,
+        "sectionOutline": "none",
+        "titleFocus": "1px",
+        "focused": true
+      },
+      "emptyStates": [
+        "First run",
+        "Cleared",
+        "Filtered",
+        "Error",
+        "View only",
+        "Offline"
+      ],
+      "emptyTabsKeyboard": true,
+      "emptyRecovery": true,
+      "skeletons": [
+        {
+          "tab": "Table",
+          "static": true
+        },
+        {
+          "tab": "Record",
+          "static": true
+        },
+        {
+          "tab": "Board",
+          "static": true
+        },
+        {
+          "tab": "Settings",
+          "static": true
+        }
+      ],
+      "loaders": [
+        "working",
+        "waiting",
+        "paused",
+        "stopped",
+        "error",
+        "done"
+      ],
+      "reconnectDialog": {
+        "left": 0,
+        "top": 628,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "bannerRecovery": true,
+      "dialog": {
+        "left": 0,
+        "top": 602,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "sheet": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "sheetEscapeFocus": true
+    },
+    "axe": {
+      "citation": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "targets": [
+            [
+              "strong"
+            ],
+            [
+              "time"
+            ],
+            [
+              "blockquote"
+            ]
+          ]
+        }
+      ],
+      "gallery": [],
+      "dialog": [],
+      "sheet": []
+    },
+    "console": [],
+    "errors": [],
+    "http": [],
+    "bundle": "index-Cg219eDI.js"
+  },
+  {
+    "key": "dark-compact-1440",
+    "checks": {
+      "pageFits": true,
+      "namedTooltip": true,
+      "source": {
+        "visible": true,
+        "sectionOutline": "none",
+        "titleFocus": "1px",
+        "focused": true
+      },
+      "emptyStates": [
+        "First run",
+        "Cleared",
+        "Filtered",
+        "Error",
+        "View only",
+        "Offline"
+      ],
+      "emptyTabsKeyboard": true,
+      "emptyRecovery": true,
+      "skeletons": [
+        {
+          "tab": "Table",
+          "static": true
+        },
+        {
+          "tab": "Record",
+          "static": true
+        },
+        {
+          "tab": "Board",
+          "static": true
+        },
+        {
+          "tab": "Settings",
+          "static": true
+        }
+      ],
+      "loaders": [
+        "working",
+        "waiting",
+        "paused",
+        "stopped",
+        "error",
+        "done"
+      ],
+      "reconnectDialog": {
+        "left": 520,
+        "top": 392,
+        "right": 920,
+        "bottom": 608,
+        "within": true
+      },
+      "bannerRecovery": true,
+      "dialog": {
+        "left": 480,
+        "top": 379,
+        "right": 960,
+        "bottom": 621,
+        "within": true
+      },
+      "sheet": {
+        "left": 800,
+        "top": 0,
+        "right": 1440,
+        "bottom": 1000,
+        "within": true
+      },
+      "sheetEscapeFocus": true
+    },
+    "axe": {
+      "citation": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "targets": [
+            [
+              "strong"
+            ],
+            [
+              "time"
+            ],
+            [
+              "blockquote"
+            ]
+          ]
+        }
+      ],
+      "gallery": [],
+      "dialog": [],
+      "sheet": []
+    },
+    "console": [],
+    "errors": [],
+    "http": [],
+    "bundle": "index-Cg219eDI.js"
+  },
+  {
+    "key": "dark-default-390",
+    "checks": {
+      "pageFits": true,
+      "namedTooltip": true,
+      "source": {
+        "visible": true,
+        "sectionOutline": "none",
+        "titleFocus": "1px",
+        "focused": true
+      },
+      "emptyStates": [
+        "First run",
+        "Cleared",
+        "Filtered",
+        "Error",
+        "View only",
+        "Offline"
+      ],
+      "emptyTabsKeyboard": true,
+      "emptyRecovery": true,
+      "skeletons": [
+        {
+          "tab": "Table",
+          "static": true
+        },
+        {
+          "tab": "Record",
+          "static": true
+        },
+        {
+          "tab": "Board",
+          "static": true
+        },
+        {
+          "tab": "Settings",
+          "static": true
+        }
+      ],
+      "loaders": [
+        "working",
+        "waiting",
+        "paused",
+        "stopped",
+        "error",
+        "done"
+      ],
+      "reconnectDialog": {
+        "left": 0,
+        "top": 624,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "bannerRecovery": true,
+      "dialog": {
+        "left": 0,
+        "top": 598,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "sheet": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "within": true
+      },
+      "sheetEscapeFocus": true
+    },
+    "axe": {
+      "citation": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "targets": [
+            [
+              "strong"
+            ],
+            [
+              "time"
+            ],
+            [
+              "blockquote"
+            ]
+          ]
+        }
+      ],
+      "gallery": [],
+      "dialog": [],
+      "sheet": []
+    },
+    "console": [],
+    "errors": [],
+    "http": [],
+    "bundle": "index-Cg219eDI.js"
+  }
+]

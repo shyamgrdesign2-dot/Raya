@@ -1,0 +1,25 @@
+PASS Repeatable: 11 recipes match the golden fingerprints
+PASS Repeatable: every recipe gives the same result twice on the same input
+PASS Traceable: no result moved under an unchanged version
+PASS Repeatable: the same input gives the same result 9 days later
+PASS Traceable: every artifact carries its recipe, version, input and result fingerprints, and its input
+PASS Replayable: every artifact replays to the same result after a save and load
+PASS Replayable: after the live data moves, the old artifact still replays the same, and a refresh is a new record
+PASS Replayable: a changed result or a changed input shows as different
+PASS Replayable: another recipe version, or no saved input, is refused with the reason
+PASS Fingerprints ignore key order and follow values and list order
+PASS capture keeps only what was read
+PASS Doubt: the threshold table (high, medium, low against high, medium, never)
+PASS Doubt: an Auto field is written alone only when the AI step clears the level; no level, or Never, goes to a person
+PASS Doubt: a fixed value on an Auto field needs no confidence; other fields always go to a person; a field not allowed is blocked
+PASS Agents: pause and Home are not a new version; a new prompt is version 2 with who and what; version 1 is kept
+PASS Agents: the version list keeps the last 20 and the number keeps counting
+PASS Artifact Details: the Record row names the recipe, its version and both fingerprints
+PASS Artifact Details: Replay says Same result
+PASS Run: the drawer shows a decision record with an id, the rule version, input and result
+PASS Run: it says the level it writes alone at, and how many items went to a person
+PASS Run: Replay says Same result
+PASS Settings: "When Raya is not sure" has the level control, and Always a person lists emails and new records
+PASS Run: each AI step states its confidence and why
+PASS Run: a sample run says it has no saved input to replay
+determinism: 24/24 passed, console errors 0

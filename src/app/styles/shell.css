@@ -1,0 +1,276 @@
+[data-raya-shell] {
+  --workspace-rail-width: 4rem;
+  --workspace-canvas: var(--background);
+  --sidebar: var(--card);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--raya-font-sans);
+}
+[data-raya-shell] [data-slot="sidebar-wrapper"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+[data-workspace-body] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+[data-raya-shell] [data-slot="sidebar-inset"] {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--workspace-canvas);
+}
+:where([data-raya-shell], [data-ui="v2"]) button:not([data-sidebar]):has(> [data-icon="more"]:only-child) {
+  inline-size: var(--button-sm);
+  min-inline-size: var(--button-sm);
+  max-inline-size: var(--button-sm);
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+:where([data-raya-shell], [data-ui="v2"]) button:not([data-sidebar]):has(> [data-icon="more"]:only-child):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: transparent;
+  color: var(--heading);
+}
+:is([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--button-lg);
+  /* Sixteenth review: roomier tabs. Each carries its own icon, tabs sit a full step apart, and icon, label and count breathe. */
+  gap: var(--space-inline-md);
+  padding: 0 var(--space-page-x);
+  overflow-x: auto;
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  scrollbar-width: thin;
+}
+:is([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([role="tab"], a) {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--button-lg);
+  padding: 0 var(--space-inline-sm);
+  border: 0;
+  border-block-end: var(--stroke-1) solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+:is([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([aria-selected="true"], [aria-current="page"]) {
+  background: transparent;
+  color: var(--heading);
+  border-block-end-color: var(--action-fg);
+}
+:is([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([role="tab"], a)::after { display: none; }
+:is([data-raya-shell], .raya-overlay-theme) :is(.tabs-line.page-tabs, .tabs-line.record-page-tabs, .tabs-line.crm-tabs, [data-workspace-tabs]) > :is([role="tab"], a):focus-visible {
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: -2px;
+}
+
+[data-shell-main] {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+[data-shell-main] > main { min-width: 0; flex: 1; overflow: auto; background: var(--workspace-canvas); }
+[data-shell-main] > main > .grok { background: var(--workspace-canvas); }
+[data-shell-main] > .side-chat { align-self: stretch; }
+@media (max-width: 79.99rem) {
+  [data-shell-main] > .side-chat {
+    position: fixed;
+    inset-block: var(--topbar-h) 0;
+    inset-inline-end: 0;
+    z-index: var(--z-sheet);
+  }
+}
+@media (max-width: 47.99rem) {
+  [data-shell-main] > .side-chat { width: 100%; }
+}
+
+[data-raya-shell] .record-hero-facts > li + li {
+  border-inline-start: var(--stroke-hairline) solid var(--border-strong);
+  padding-inline-start: var(--space-inline-sm);
+}
+[data-raya-shell] .record-hero-facts { color: var(--muted-foreground); }
+[data-shell-card-wrapper] { position: relative; min-width: 0; }
+[data-shell-card-wrapper] > [data-raya-card] { height: 100%; }
+
+/* Composer styles live in composer.css (8 Dec 2026). */
+
+[data-shell-offline] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-page-x);
+  color: var(--warning-soft-foreground);
+  background: var(--warning-soft);
+  border-block-end: var(--stroke-hairline) solid var(--warning-line);
+  font-size: var(--type-meta-size);
+}
+
+/* Light: 3 steps of surface. A cool grey canvas, a tinted chrome (top bar and rail), and the white masthead and cards on top. */
+[data-raya-shell]:not([data-theme="dark"]) { --workspace-canvas: var(--shell-canvas); }
+[data-raya-shell]:not([data-theme="dark"]) [data-slot="sidebar-inner"] { background: var(--card); background-image: var(--shell-chrome); }
+[data-raya-shell]:not([data-theme="dark"]) [data-shell-main] > main :is([data-overview-part="canvas"], [data-workspace-overview]) { background: var(--workspace-canvas); }
+
+[data-raya-shell][data-theme="dark"] {
+  --bg-subtle: var(--background);
+  --bg-surface: var(--card);
+  --bg-card: var(--card);
+  --bg-hover: var(--muted);
+}
+
+[data-shell-recovery] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  color: var(--info-soft-foreground);
+  background: var(--info-soft);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+}
+[data-raya-shell] .side-chat-context {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+  border-color: var(--info-line);
+}
+[data-raya-shell] .side-chat-context > span { overflow: hidden; text-overflow: ellipsis; }
+
+.raya-sheet[data-record-peek][data-side="right"] { inline-size: var(--sheet-peek); }
+/* On phones, the active record sheet takes precedence over earlier workspace feedback. */
+@media (max-width: 47.99rem) {
+  body:has([data-record-detail]):has([data-deal-overlay][data-state="open"]) .toast.show {
+    z-index: calc(var(--z-overlay, 50) - 1);
+    transition-property: opacity, transform;
+  }
+}
+
+[data-record-peek-fields] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-card);
+  margin: 0;
+  padding: var(--space-card);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--surface-sunken);
+}
+[data-record-peek-fields] > div { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
+[data-record-peek-footer] { justify-content: flex-end; }
+[data-record-peek-fields] dt { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-record-peek-fields] dd { color: var(--foreground); margin: 0; overflow-wrap: anywhere; }
+
+.raya-sheet[data-raya-inbox][data-side="right"] { inline-size: min(100%, var(--sheet-sm)); }
+[data-raya-inbox] .approvals-drawer-tabs {
+  flex: none;
+  min-block-size: var(--button-lg);
+  padding: 0 var(--overlay-padding);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+}
+[data-raya-inbox] .approvals-drawer-tabs [role="tab"] {
+  text-transform: none;
+  letter-spacing: normal;
+}
+[data-raya-inbox] .approvals-drawer-body {
+  min-inline-size: 0;
+  padding: 0;
+  overflow: visible;
+}
+[data-raya-inbox] .approval-feed-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-stack-sm);
+}
+[data-raya-inbox] .approval-feed-row > * { min-inline-size: 0; }
+[data-raya-inbox] .approval-feed-action { flex-wrap: wrap; justify-content: flex-end; }
+[data-raya-inbox] .approval-feed-why { overflow-wrap: anywhere; }
+[data-raya-inbox] [data-slot="sheet-footer"] > :first-child { margin-inline-end: auto; }
+@media (max-width: 47.99rem) {
+  [data-raya-inbox] [data-slot="sheet-footer"] { padding-inline: var(--space-inline-md); }
+  [data-raya-inbox] [data-slot="sheet-footer"] > button { padding-inline: var(--space-inline-sm); }
+}
+
+
+[data-composer-mic] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--raya-radius-lg);
+  background: var(--muted);
+}
+[data-composer-mic] [data-slot="button"] { border-radius: 0; }
+[data-composer-mic] [data-slot="button"]:last-child { border-inline-start: var(--stroke-hairline) solid var(--border); }
+[data-composer-mic] [data-slot="button"]:focus-visible { outline-offset: -2px; }
+[data-composer-helper] { font-size: var(--type-meta-size); }
+[data-teammate-option] { display: grid; min-width: 0; line-height: var(--type-meta-line); }
+[data-teammate-option] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+
+[data-record-peek-fields] a { color: var(--action-fg); }
+[data-peek-back] { padding-inline-start: 0; }
+[data-inbox-queue]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 1;
+}
+
+[data-raya-shell] .suggestion-icon {
+  padding: var(--space-stack-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--ai-gradient-fill);
+  color: var(--ai-fg);
+}
+[data-raya-shell] .record-table-suggestion {
+  background: var(--ai-gradient);
+}
+
+[data-raya-action-toast] .toast-button { color: inherit; }
+
+[data-raya-shell] .btn.primary:not(.danger),
+[data-ui="v2"].raya-overlay-theme .btn.primary:not(.danger) {
+  --btn-bg: var(--primary);
+  --btn-ink: var(--primary-foreground);
+  --btn-line: var(--primary);
+  --btn-bg-hover: var(--primary-hover);
+  --btn-line-hover: var(--primary-hover);
+  --btn-ink-hover: var(--primary-foreground);
+  --btn-bg-press: var(--primary-hover);
+}
+
+/* Ninth review (8 Dec 2026): the Reload action inherited a dark link ink and vanished on the amber strip. It now carries the
+   banner's own ink, underlined, so it reads as the one action in the message in both themes. */
+[data-shell-offline] .link-button {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: var(--stroke-hairline);
+  text-underline-offset: 3px;
+}
+[data-shell-offline] .link-button:hover { text-decoration-thickness: 2px; }

@@ -1,0 +1,35 @@
+/* Person avatars, everywhere (8 Dec 2026 review: "it looks like an avatar with an outer stroke, really bad"). One look: a tonal
+   tint picked from the name (data-person-tint, 8 tints), bold initials sized to sit inside the circle, no outer stroke in either
+   theme. In a stack, later faces are cut out of the earlier one with the surface colour instead of a drawn ring. Unlayered, so it
+   wins over the shadcn ring utilities. */
+[data-person-tint="7"] { --avatar-tone: var(--tonal-bg); --avatar-ink: var(--heading); }
+
+[data-people-stack] > [data-slot="avatar"] { --tw-ring-shadow: 0 0 transparent; box-shadow: none; }
+[data-people-stack] > [data-slot="avatar"] + [data-slot="avatar"] { box-shadow: 0 0 0 calc(var(--stroke-1) * 2) var(--avatar-gap, var(--card)); }
+[data-people-stack] [data-slot="avatar-fallback"] {
+  font-size: var(--type-micro-size);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.crm-field-owner { display: inline-flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+.crm-field-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--avatar-owner-size);
+  block-size: var(--avatar-owner-size);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--avatar-tone, var(--tonal-bg));
+  color: var(--avatar-ink, var(--heading));
+  font: normal 700 var(--type-micro-size) / 1 var(--raya-font-sans);
+  letter-spacing: 0.01em;
+}
+
+/* Sizes (8 Dec 2026, sixteenth review: "very small, the initials can't fit inside"). Owner chips are 24px; a 32px face (people rows
+   that stack name over title) sets its initials one step up. Two letters always sit inside the circle with room to spare. */
+.crm-field-owner, .crm-field-avatar { --avatar-owner-size: 1.5rem; }
+[data-people-stack] > .size-8 [data-slot="avatar-fallback"] { font-size: var(--type-meta-size); }
+[data-people-stack] > :is(.size-4, .size-5) [data-slot="avatar-fallback"] { font-size: var(--avatar-initials-xs); letter-spacing: 0; }

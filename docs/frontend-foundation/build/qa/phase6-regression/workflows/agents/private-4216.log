@@ -1,0 +1,4 @@
+PASS Other owners' private jobs stay out of roster and recent run output
+PASS Private jobs are excluded from My jobs and the Jobs count
+PASS Private job name is absent from its blocked direct link and document title
+PASS Agent Activity uses each charge bound by run ID when timestamps cross

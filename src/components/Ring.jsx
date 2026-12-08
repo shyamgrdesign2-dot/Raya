@@ -1,4 +1,3 @@
-import '../styles/guide.css'
 
 // The setup progress ring. Moved from pages/Guide.jsx (23 Oct 2026, performance pass): the sidebar shows it on every page.
 export function Ring({ n, total, size = 24 }) {

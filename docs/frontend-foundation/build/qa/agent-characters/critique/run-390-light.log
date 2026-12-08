@@ -1,0 +1,33 @@
+PASS 390 light Studio entry, stage and layout
+PASS 390 light No beveled, glossy or blurred styling on the main face
+PASS 390 light Studio has no axe A/AA result
+PASS 390 light Idle shows its own frozen pose
+PASS 390 light Thinking shows its own frozen pose
+PASS 390 light Wink shows its own frozen pose
+PASS 390 light Wide eyes shows its own frozen pose
+PASS 390 light Alert shows its own frozen pose
+PASS 390 light Notification shows its own frozen pose
+PASS 390 light Exclaim shows its own frozen pose
+PASS 390 light Writing shows its own frozen pose
+PASS 390 light Sleeping shows its own frozen pose
+PASS 390 light Egg shows its own frozen pose
+PASS 390 light Hexagon shows its own frozen pose
+PASS 390 light Play shows its own frozen pose
+PASS 390 light Orbit shows its own frozen pose
+PASS 390 light Burst shows its own frozen pose
+PASS 390 light Comet shows its own frozen pose
+PASS 390 light 15 sampled poses are distinct
+PASS 390 light Play and Pause respond to preference and remain controllable
+PASS 390 light 25 individually selectable eye expressions keep the same motion
+PASS 390 light Body, eye and accessory colors update independently from picker and hex
+PASS 390 light Six independent wardrobe controls, save and restore
+FAIL 390 light Agent picker produces distinct identities Renderer should retain each role identity
+
+12 !== 13
+
+PASS 390 light Global agent window on /home
+PASS 390 light Global agent window on /pipeline?layout=table
+PASS 390 light Global agent window on /settings
+PASS 390 light Global agent window on /threads
+PASS 390 light No browser exceptions
+28/29 character QA checks passed

@@ -1,5 +1,7 @@
 import Icon from '../icons'
-import '../styles/cards.css'
+import { flags } from '../app/flags'
+import { iconManifest } from './icons/index'
+import { CardShell } from './patterns/card-shell'
 
 /* Action card (design system, 10 Nov 2026, Mothi: "design like this section", the Automations templates). A grid of small cards,
    each 1 thing you can act on: a quiet eyebrow (icon and a word), a name, up to 2 lines of why, and a foot with quiet meta on the
@@ -12,7 +14,16 @@ export function CardGrid({ label, labelledBy, wide, children }) {
   return <ul className={'action-card-grid' + (wide ? ' wide' : '')} aria-label={label} aria-labelledby={labelledBy}>{children}</ul>
 }
 
-export function ActionCard({ icon, lead, eyebrow, title, onOpen, body, meta, action }) {
+export function ActionCard({ icon, lead, eyebrow, title, onOpen, body, meta, status, action }) {
+  if (flags.shell) return <li data-shell-card-wrapper="">
+    <CardShell title={onOpen ? <button className="action-card-title" title={typeof title === 'string' ? title : undefined} onClick={onOpen}>{title}</button> : title}
+      status={status}
+      icon={icon && Object.hasOwn(iconManifest, icon) ? icon : undefined} lead={lead ?? undefined}
+      facts={eyebrow ? [{ key: 'kind', text: eyebrow }] : undefined}
+      footerMeta={status ? undefined : meta} primaryAction={action}>
+      {body && <span className="action-card-body">{body}</span>}
+    </CardShell>
+  </li>
   return (
     <li className="action-card">
       {(eyebrow || lead) && <span className="action-card-eyebrow">{lead}{icon && <Icon name={icon} />}{eyebrow}</span>}
@@ -28,6 +39,13 @@ export function ActionCard({ icon, lead, eyebrow, title, onOpen, body, meta, act
    The whole card is 1 button. preview: a node drawn at half size on the stage (pages/Artifacts.jsx passes the artifact's own page).
    Use it in a CardGrid with wide. */
 export function PreviewCard({ preview, icon, title, sub, time, onOpen }) {
+  if (flags.shell) return <li data-shell-card-wrapper="">
+    <CardShell title={title} icon={icon && Object.hasOwn(iconManifest, icon) ? icon : 'artifact'}
+      facts={sub ? [{ key: 'context', text: sub }] : undefined} footerMeta={time}>
+      <div className="preview-card-stage" aria-hidden="true"><div className="preview-card-page">{preview}</div></div>
+    </CardShell>
+    <button className="preview-card-open" aria-label={`Open ${title}`} onClick={onOpen} />
+  </li>
   return (
     <li className="preview-card">
       <div className="preview-card-stage" aria-hidden="true"><div className="preview-card-page">{preview}</div></div>

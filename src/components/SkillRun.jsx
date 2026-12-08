@@ -7,7 +7,6 @@ import { recordPath } from './Suggestion'
 import { openApprovals } from './ReviewTable'
 import { accountName, skillOf, useSkills } from '../data/skills'
 import { rel } from '../time'
-import '../styles/skills.css'
 
 const srcLine = e => `${e.kind === 'email' ? 'Email' : 'Meeting'} from ${e.from}${e.title ? ', ' + e.title : ''} · ${rel(e.at)}`
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`

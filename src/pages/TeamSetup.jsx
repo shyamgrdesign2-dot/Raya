@@ -38,7 +38,7 @@ function Territories() {
   const { model, ctx } = useRevOps(), map = model.territories, tally = map.tally(ctx.subjects), placed = Object.values(tally).reduce((k, v) => k + v, 0)
   return <>
     <TeamChat scope="territories" />
-    <EntityList kind="territory" id="set-territories" title="Territories" why={`A lead falls in a territory when every rule holds. The most specific territory wins. ${placed} of ${n(ctx.subjects.length, 'lead')} fall in one.`}
+    <EntityList kind="territory" id="set-territories" title="Territories" why={<>A lead falls in a territory when every rule holds. The most specific territory wins. <strong data-emph="">{placed} of {n(ctx.subjects.length, 'lead')}</strong> fall in one.</>}
       empty="No territory yet. Name one and say which leads fall in it."
       extra={[{ k: 'cover', label: 'Covered by', w: 220, cell: t => { const c = map.cover(t.id); return c.members.length ? c.members.map(x => x.name).join(', ') + (c.via.id !== t.id ? `, through ${c.via.name}` : '') : none('Nobody covers it') } },
         { k: 'leads', label: 'Leads', w: 100, cell: t => n(tally[t.id] || 0, 'lead') }]} />
@@ -52,7 +52,7 @@ function Quotas() {
   const amount = v => v ? money(v) : none('No quota'), name = { k: 'name', label: 'Name', w: 220, cell: r => <span className="truncate">{r.name}</span> }
   return <>
     <TeamChat scope="quotas" />
-    <SettingsSection id="set-quotas" title="Quotas" why={`${members.filter(m => book.member(m.id, period)).length} of ${n(members.length, 'member')} have a quota for ${when}. A number that is not set stays empty: Raya does not split a year or guess.`}
+    <SettingsSection id="set-quotas" title="Quotas" why={<><strong data-emph="">{members.filter(m => book.member(m.id, period)).length} of {n(members.length, 'member')}</strong> have a quota for {when}. A number that is not set stays empty: Raya does not split a year or guess.</>}
       action={<Segmented label="Period" value={period} onChange={setPeriod} opts={periodsNear(now()).map(p => ({ id: p, label: periodLabel(p) }))} />}>
       <div className="stack16">
         <DataTable id="rev-quota-members" plain rows={members} rowKey={m => m.id} first={name} columns={[
@@ -97,7 +97,7 @@ function Routing() {
             detail={open && <Reasoning bare r={d} title="Who gets this lead" open />} /> })}
       </ListCard>
     </SettingsSection>
-    {routed.length > 0 && <SettingsSection id="set-routed" title="Routed" why={`${n(routed.length, 'lead')} routed. ${wrote} of them ${wrote === 1 ? 'has' : 'have'} the owner written to Salesforce. Each write is in the audit log, with Undo.`}>
+    {routed.length > 0 && <SettingsSection id="set-routed" title="Routed" why={<><strong data-emph="">{n(routed.length, 'lead')} routed</strong>. {wrote} of them {wrote === 1 ? 'has' : 'have'} the owner written to Salesforce. Each write is in the audit log, with Undo.</>}>
       <DataTable id="rev-routed" plain rows={routed} rowKey={x => x.id} first={{ k: 'name', label: 'Lead', w: 200, cell: x => <span className="truncate">{x.name}</span> }} columns={[
         { k: 'owner', label: 'Owner', w: 160, cell: x => <span className="truncate">{model.label(x.memberId) || none('Removed')}</span> },
         { k: 'why', label: 'Why', w: 360, cell: x => <span className="truncate" title={x.why}>{x.why}</span> },

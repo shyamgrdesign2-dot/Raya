@@ -6,7 +6,6 @@ import { Select } from '../components/ui'
 import { HUBSPOT_STAGES, SYNC_EVERY, conflicts, crmName, crmOn, duplicates, matchCounts, objectMap, outbound, syncOf, writeBackOn } from '../crmSync'
 import { adminNames, fieldLabel, isAdmin } from '../admin'
 import { fmtDate, fmtTime } from '../time'
-import '../styles/platform.css'
 
 const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 const val = (f, v) => v == null || v === '' ? 'Empty' : /Date$/.test(f) && /^\d{4}-\d\d-\d\d$/.test(v) ? fmtDate(v) : String(v)

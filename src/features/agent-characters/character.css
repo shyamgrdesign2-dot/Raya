@@ -1,0 +1,308 @@
+/* One soft "face" per teammate. Volume comes from light and a halftone texture, never outlines.
+   Teammates differ by colour and silhouette (shapes.ts: Raya's squircle, petal shapes for the rest; the old wide capsule
+   read as a snout). The face is eyes only: no mouth on any state or expression. */
+[data-agent-character] {
+  --character-slope: 0deg;
+  --character-lift: 0%;
+  --character-wide: 1;
+  --character-tall: 1;
+  --character-circle: 50%;
+  --character-face: calc(var(--z-raised) + 1);
+  --character-stroke: clamp(1px, calc(var(--character-size) * .022), 4px);
+  /* Material: a soft top-left key light, a deep core shadow and halftone dots that gather in the shadow. */
+  --character-light: rgb(255 255 255);
+  --character-deep: rgb(18 15 48);
+  --character-key-strength: .42;
+  --character-core-strength: .46;
+  --character-dot: color-mix(in oklab, var(--character-to) 45%, var(--character-deep));
+  /* Eye mood: lids are clip-path cuts measured from the top (outer and inner corner) and the bottom. */
+  --eye-lid-outer: 0%;
+  --eye-lid-inner: 0%;
+  --eye-lid-bottom: 0%;
+  --eye-sx: 1;
+  --eye-sy: 1;
+  --eye-look-x: 0%;
+  --eye-look-y: 0%;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--character-size);
+  block-size: var(--character-size);
+  vertical-align: middle;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+[data-theme="dark"] [data-agent-character] { --character-deep: rgb(8 7 26); --character-key-strength: .36; }
+
+[data-character-scene] {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+[data-character-figure] {
+  position: absolute;
+  z-index: var(--z-raised);
+  inset: 10%;
+  transform: translateY(var(--character-lift)) rotate(var(--character-slope)) scale(var(--character-wide), var(--character-tall));
+  transform-origin: 50% 80%;
+}
+
+[data-character-compact] [data-character-figure] { inset: 3%; }
+
+[data-character-body] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+[data-character-body] pattern circle { fill: var(--character-dot); }
+
+/* Clipped specular: a soft window of light on the upper shoulder, tinted so it never reads as plastic. */
+[data-character-specular] {
+  fill: color-mix(in srgb, var(--character-from) 25%, var(--character-light));
+  fill-opacity: .5;
+}
+
+/* Thin rim light on the shadow edge. It separates the body from dark pages without drawing an outline. */
+[data-character-rimlight] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--character-from) 40%, var(--character-light));
+  stroke-width: 2;
+  stroke-opacity: .5;
+}
+
+[data-character-compact] [data-character-texture] { display: none; }
+[data-character-tiny] :is([data-character-rimlight], [data-character-warm]) { display: none; }
+
+/* Contact shadow: grounds the volume. It stays under the figure, so tilts and hops read as lift. */
+[data-character-shadow] {
+  position: absolute;
+  z-index: 0;
+  inset: auto 20% 14% 20%;
+  block-size: 6%;
+  border-radius: var(--character-circle);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--character-to) 30%, var(--character-deep)), transparent);
+  opacity: .28;
+  filter: blur(calc(var(--character-size) * .03));
+}
+
+[data-character-compact] [data-character-shadow] { inset: auto 18% 10% 18%; opacity: .2; }
+[data-character-tiny] [data-character-shadow] { display: none; }
+
+/* Eyes: soft vertical ovals. The group follows the pointer (gaze.ts) and the mood's look offset. */
+[data-character-eyes] {
+  position: absolute;
+  z-index: var(--character-face);
+  inset: 36% 31% auto 31%;
+  block-size: 21%;
+  display: flex;
+  justify-content: space-between;
+  transform: translate(
+    calc(var(--eye-look-x) + var(--character-track-x, 0) * 18%),
+    calc(var(--eye-look-y) + var(--character-track-y, 0) * 24%)
+  );
+}
+
+[data-character-eyes] > i {
+  display: block;
+  position: relative;
+  inline-size: 24%;
+  block-size: 100%;
+  border-radius: var(--character-circle);
+  background: linear-gradient(to bottom, var(--character-ink) 45%, color-mix(in oklab, var(--character-ink) 84%, var(--character-to)));
+  outline: min(1px, calc(var(--character-size) * .02)) solid var(--character-eye-edge);
+  clip-path: polygon(0 var(--eye-lid-outer), 100% var(--eye-lid-inner), 100% calc(100% - var(--eye-lid-bottom)), 0 calc(100% - var(--eye-lid-bottom)));
+  transform: scale(var(--eye-sx), var(--eye-sy));
+}
+
+/* The right eye mirrors the lid line, so outer and inner corners stay outer and inner. */
+[data-character-eyes] > i + i {
+  clip-path: polygon(0 var(--eye-lid-inner), 100% var(--eye-lid-outer), 100% calc(100% - var(--eye-lid-bottom)), 0 calc(100% - var(--eye-lid-bottom)));
+}
+
+/* Glint: only on dark eyes, a small tint of the body colour. */
+[data-character-eyes] > i::before {
+  position: absolute;
+  inset: 14% auto auto 24%;
+  inline-size: 30%;
+  block-size: 20%;
+  border-radius: var(--character-circle);
+  background: var(--character-glint, transparent);
+  opacity: .8;
+  content: "";
+}
+
+[data-character-compact] [data-character-eyes] {
+  inset-inline: 29%;
+  block-size: 24%;
+}
+
+[data-character-compact] [data-character-eyes] > i { inline-size: 27%; }
+[data-character-tiny] [data-character-eyes] > i::before { content: none; }
+
+/* Mouth: only rendered when an expression (or the speaking hero) asks for one. */
+[data-character-mouth] {
+  position: absolute;
+  z-index: var(--character-face);
+  inset-block-start: 63%;
+  inset-inline-start: 50%;
+  display: block;
+  translate: calc(-50% + var(--character-track-x, 0) * 40%) calc(var(--character-track-y, 0) * 20%);
+}
+
+[data-character-mouth=""] { display: none; }
+
+[data-character-mouth="smile"] {
+  inline-size: 10%;
+  block-size: 4.5%;
+  border-block-end: var(--character-stroke) solid var(--character-ink);
+  border-radius: 0 0 calc(50%) calc(50%);
+}
+
+[data-character-mouth="grin"] {
+  inline-size: 11%;
+  block-size: 6%;
+  border-radius: 0 0 calc(50%) calc(50%);
+  background: var(--character-ink);
+}
+
+[data-character-mouth="open"] {
+  inline-size: 5%;
+  block-size: 6.5%;
+  border-radius: var(--character-circle);
+  background: var(--character-ink);
+}
+
+[data-character-mouth="small"] {
+  inline-size: 3.5%;
+  block-size: 3.5%;
+  border-radius: var(--character-circle);
+  background: var(--character-ink);
+}
+
+[data-character-mouth="flat"] {
+  inline-size: 7%;
+  block-size: 0;
+  border-block-end: var(--character-stroke) solid var(--character-ink);
+  border-radius: var(--character-stroke);
+}
+
+[data-character-mouth="frown"] {
+  inset-block-start: 65%;
+  inline-size: 9%;
+  block-size: 4%;
+  border-block-start: var(--character-stroke) solid var(--character-ink);
+  border-radius: calc(50%) calc(50%) 0 0;
+}
+
+/* Body poses per state. The face itself comes from data-character-mood (expressions.css). */
+[data-agent-character][data-character-state="thinking"] { --character-slope: -4deg; }
+[data-agent-character][data-character-state="wink"] { --character-slope: 4deg; }
+[data-agent-character][data-character-state="wide"] { --character-lift: -6%; }
+[data-agent-character][data-character-state="alert"] { --character-slope: -5deg; --character-wide: 1.03; }
+[data-agent-character][data-character-state="notification"] { --character-lift: -3%; }
+[data-agent-character][data-character-state="exclaim"] { --character-tall: 1.08; --character-wide: .97; --character-lift: -5%; }
+[data-agent-character][data-character-state="writing"] { --character-slope: 3deg; }
+[data-agent-character][data-character-state="sleeping"] { --character-tall: .92; --character-wide: 1.03; --character-slope: -4deg; }
+[data-agent-character][data-character-state="hexagon"] { --character-slope: -6deg; }
+[data-agent-character][data-character-state="play"] { --character-slope: 8deg; --character-lift: -8%; }
+[data-agent-character][data-character-state="orbit"] { --character-slope: -3deg; }
+[data-agent-character][data-character-state="burst"] { --character-wide: 1.04; --character-lift: -4%; }
+[data-agent-character][data-character-state="comet"] { --character-slope: 10deg; --character-lift: -8%; --character-wide: .94; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-character-animation="on"] [data-character-figure] {
+    transition: transform 560ms cubic-bezier(.25, .15, .25, 1);
+  }
+
+  [data-character-animation="on"] :is([data-character-eyes], [data-character-mouth]) {
+    transition: transform 320ms cubic-bezier(.22, .72, .25, 1), translate 320ms cubic-bezier(.22, .72, .25, 1);
+  }
+
+  [data-character-animation="on"] [data-character-eyes] > i {
+    transition: transform 280ms cubic-bezier(.22, .72, .25, 1), clip-path 280ms cubic-bezier(.22, .72, .25, 1);
+  }
+
+  [data-character-animation="on"]:is([data-character-state="wide"], [data-character-state="notification"], [data-character-state="exclaim"]) [data-character-figure] {
+    animation: character-rise 440ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  [data-character-animation="on"]:is([data-character-state="wink"], [data-character-state="alert"]) [data-character-figure] {
+    animation: character-nod 550ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  [data-character-animation="on"][data-character-state="sleeping"] [data-character-figure] {
+    animation: character-breathe 3.2s ease-in-out infinite;
+  }
+
+  [data-character-animation="on"][data-character-state="play"] [data-character-figure] {
+    animation: character-hop 880ms cubic-bezier(.22, .7, .25, 1) both;
+  }
+
+  /* Idle life: a slow breath and float on the whole figure; petal shapes also sway their body under a still face. */
+  [data-character-animation="on"]:is([data-character-state="idle"], [data-character-state="thinking"], [data-character-state="writing"], [data-character-state="orbit"]) [data-character-figure] {
+    animation: character-idle 4.6s ease-in-out infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+
+  [data-character-animation="on"][data-character-state="thinking"] [data-character-figure] { animation-duration: 2.4s; }
+
+  [data-character-animation="on"][data-character-sway] [data-character-body] {
+    transform-origin: 50% 50%;
+    animation: character-sway 7s ease-in-out infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+
+  [data-character-animation="on"][data-character-sway][data-character-state="thinking"] [data-character-body] { animation-duration: 2.8s; }
+}
+
+@keyframes character-idle {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -3%; scale: 1.025 .985; }
+}
+
+@keyframes character-sway {
+  0%, 100% { rotate: -7deg; }
+  50% { rotate: 7deg; }
+}
+
+@keyframes character-rise {
+  0% { translate: 0 7%; scale: .94 .86; }
+  63% { translate: 0 -3%; scale: .99 1.035; }
+  100% { translate: 0 0; scale: 1; }
+}
+
+@keyframes character-nod {
+  0% { rotate: 6deg; }
+  63% { rotate: -3deg; }
+  100% { rotate: 0deg; }
+}
+
+@keyframes character-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.02 1.05; }
+}
+
+@keyframes character-hop {
+  0% { translate: 0 6%; rotate: -8deg; scale: 1.05 .9; }
+  45% { translate: 0 -12%; rotate: 5deg; scale: .99 1.04; }
+  71% { translate: 0 6%; rotate: -4deg; scale: 1.04 .94; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+/* CharacterLoader (character-loader.tsx): while a reply is pending the body (not the eyes) turns slowly as it morphs, so the petal
+   rings read as a blooming flower. Searching turns faster; writing slows down as it settles. */
+[data-character-loading] { display: inline-grid; line-height: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-character-loading] [data-character-animation="on"] [data-character-body] {
+    transform-origin: 50% 50%;
+    animation: character-loader-turn 3.6s linear infinite;
+  }
+  [data-character-loading="searching"] [data-character-animation="on"] [data-character-body] { animation-duration: 2.2s; }
+  [data-character-loading="writing"] [data-character-animation="on"] [data-character-body] { animation-duration: 6s; }
+}
+@keyframes character-loader-turn { to { rotate: 360deg; } }

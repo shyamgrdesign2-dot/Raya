@@ -1,0 +1,10 @@
+PASS Decision aliases preserve status and search
+PASS Inbox Decided tab uses its canonical route
+PASS Agent run alias preserves query independently of Agents pilot
+PASS Signals keeps its old link and becomes an Automation section
+PASS New Automation closes onto the same filtered view and returns focus
+PASS Thread list aliases preserve search and section
+PASS Unified direct thread links respect ownership in page, recent navigation and title
+PASS New page flags keep legacy Routes available when disabled
+PASS Core navigation and overlays produced no runtime errors
+9/9 integration checks passed

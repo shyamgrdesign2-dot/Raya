@@ -1,0 +1,86 @@
+{
+ "artifacts-model": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 44,
+  "summary": "artifacts-model: 22/22 passed, console errors 0",
+  "fails": []
+ },
+ "build": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 165,
+  "summary": "build: 58/58 passed, console errors 0",
+  "fails": []
+ },
+ "determinism": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 90,
+  "summary": "determinism: 24/24 passed, console errors 0",
+  "fails": []
+ },
+ "model-map": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 383,
+  "summary": "model-map: 108/125 passed, console errors 0",
+  "fails": [
+   "FAIL find deal: a Records tab named Deals",
+   "FAIL find lead: search finds \"Arjun Mehta\" under Leads  Ask Raya | No matches for “Arjun Mehta”. /  / Ask Raya: Arjun Mehta / to move / Enter / to open / Esc / to close",
+   "FAIL read event: list shows records  0 rows",
+   "FAIL read event: its record page opens with its name   → Events",
+   "FAIL update event: a field edits on its page",
+   "FAIL delete event: its page can delete it",
+   "FAIL delete attendance: a trashed record is listed in Settings > Trash to restore  Kai Lindqvist at SaaS Sales Week Austin",
+   "FAIL delete renewal: a trashed record is listed in Settings > Trash to restore  Brightline Health 2027"
+  ]
+ },
+ "reasoning": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 22,
+  "summary": "reasoning: 31/31 passed, console errors 0",
+  "fails": []
+ },
+ "rbac-trace": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 111,
+  "summary": "rbac-trace: 49/49 passed, console errors 0",
+  "fails": []
+ },
+ "revops": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 76,
+  "summary": "revops: 46/46 passed, console errors 0",
+  "fails": []
+ },
+ "flows-work": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 173,
+  "summary": "flows-work: 75/81 passed, console errors 0",
+  "fails": [
+   "FAIL 2 both toggles persist after leaving and coming back  Record this meeting=false,Send brief by email at 8:00=true | card: undefined",
+   "FAIL 6 topic filter narrows",
+   "FAIL 6 open Deal review",
+   "FAIL skills: no exception  Error: no control matches /^Run on:/ in body",
+   "FAIL 7 Save opens the new skill, made by you  #/skills/list-every-seat-counseat-count-finder",
+   "FAIL 7 edit SKILL.md and save"
+  ]
+ },
+ "flows-data": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 98,
+  "summary": "flows-data: 68/72 passed, console errors 0",
+  "fails": [
+   "FAIL 6 rename a stage  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation",
+   "FAIL 6 reorder stages  Lead StagingFirst call, Discovery, Evaluation, Proposal, Negotiation",
+   "FAIL 6 add an entry rule",
+   "FAIL 6 rule chip shows"
+  ]
+ }
+}

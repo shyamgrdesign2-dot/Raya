@@ -2,6 +2,8 @@
 // ../mavis/tessy-ai-teammate-humans.html TEAM (draft v2). Faces are original drawings, not any real person's likeness.
 // A teammate is a person who owns jobs. A job is an Agent record (state.agents), unchanged. Agent.teammateId names the owner.
 // Pure module: imports data.js, connect.js, jobs.js, outbound.js and model.js only, never the store or a page.
+import { flags } from './app/flags'
+import { canAccessJob, visibleJobs } from './features/agents-pilot/job-access'
 import { NEEDS, RUN_COST, START_CREDITS, TEMPLATES } from './data'
 import { missingNeeds } from './connect'
 import { runBatches } from './jobs'
@@ -196,9 +198,18 @@ export const worst = states => states.reduce((w, s) => (RANK[s] || 0) > (RANK[w]
 
 /* Hired teammates: 1 entry per teammate who owns at least 1 job. { t, jobs, status: { state, words } }.
    Needs you first, then working, active, paused. Ties: the newest job first. */
+export const restrictJobVisibility = flags.shell && (flags.pages.agents || flags.pages.chat || flags.pages['job-settings'] || flags.pages.activity)
+export const jobsVisibleToUser = state => restrictJobVisibility ? visibleJobs(state) : state.agents || []
+export function canReadJobWork(state, entry) {
+  if (!restrictJobVisibility || !entry?.agentId) return true
+  const job = state.agents?.find(candidate => candidate.id === entry.agentId)
+  return !job || canAccessJob(job, state.user?.Id)
+}
+
+
 export function teamOf(state, pending = {}) {
   const by = new Map()
-  for (const a of state.agents || []) {
+  for (const a of jobsVisibleToUser(state)) {
     const id = teammateIdFor(a)
     if (!by.has(id)) by.set(id, [])
     by.get(id).push(a)
@@ -212,7 +223,7 @@ export function teamOf(state, pending = {}) {
   })
   return out.sort((x, y) => (RANK[y.status.state] || 0) - (RANK[x.status.state] || 0) || y.newest.localeCompare(x.newest))
 }
-export const jobsOf = (state, id) => (state.agents || []).filter(a => teammateIdFor(a) === id)
+export const jobsOf = (state, id) => jobsVisibleToUser(state).filter(a => teammateIdFor(a) === id)
 export const isHired = (state, id) => jobsOf(state, id).length > 0
 
 // '<Name>, needs you': the label every face and dot reads to a screen reader and in its tooltip.

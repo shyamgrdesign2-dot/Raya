@@ -8,7 +8,6 @@ import { downloadText } from './Files'
 import { CONF_LABEL, MENTIONABLE, ANSWER_MS, answeredCount, autofillOf, confWhy, pageOf, statusOf } from '../data/autofill'
 import { newId } from '../model'
 import { now, rel } from '../time'
-import '../styles/autofill.css'
 
 /* RFP autofill (Proposed, 18 Oct 2026, after Rox Autofill, 82KLSJ1IlEQ).
    - Board (@ 0:28): Processing (AI), Reviewing (Human), Completed. Who holds the work is in the column name.

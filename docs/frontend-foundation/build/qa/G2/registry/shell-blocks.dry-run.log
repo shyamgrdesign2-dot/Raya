@@ -1,0 +1,69 @@
+- Resolving items.
+┌ shadcn add sidebar-07, dashboard-01, login-02, signup-05 (dry run)
+│
+├ Files (39) +39 new
+│ + src/components/ui/button.tsx               create
+│ + src/components/ui/separator.tsx            create
+│ + src/components/ui/sheet.tsx                create
+│ + src/components/ui/tooltip.tsx              create
+│ + src/components/ui/input.tsx                create
+│ + src/hooks/use-mobile.ts                    create
+│ + src/components/ui/skeleton.tsx             create
+│ + src/components/ui/breadcrumb.tsx           create
+│ + src/components/ui/collapsible.tsx          create
+│ + src/components/ui/dropdown-menu.tsx        create
+│ + src/components/ui/avatar.tsx               create
+│ + src/components/ui/label.tsx                create
+│ + src/components/ui/card.tsx                 create
+│ + src/components/ui/select.tsx               create
+│ + src/components/ui/tabs.tsx                 create
+│ + src/components/ui/table.tsx                create
+│ + src/components/ui/toggle.tsx               create
+│ + src/components/ui/badge.tsx                create
+│ + src/components/ui/checkbox.tsx             create
+│ + src/components/ui/drawer.tsx               create
+│ + src/components/ui/sonner.tsx               create
+│ + src/components/ui/sidebar.tsx              create
+│ + src/components/signup-form.tsx             create
+│ + src/components/ui/field.tsx                create
+│ + src/components/ui/chart.tsx                create
+│ + src/components/ui/toggle-group.tsx         create
+│ + src/components/app-sidebar.tsx             create
+│ + src/components/nav-main.tsx                create
+│ + src/components/nav-projects.tsx            create
+│ + src/components/nav-user.tsx                create
+│ + src/components/team-switcher.tsx           create
+│ + src/components/login-form.tsx              create
+│ + src/app/dashboard/data.json                create
+│ + src/components/chart-area-interactive.tsx  create
+│ + src/components/data-table.tsx              create
+│ + src/components/nav-documents.tsx           create
+│ + src/components/nav-secondary.tsx           create
+│ + src/components/section-cards.tsx           create
+│ + src/components/site-header.tsx             create
+│
+├ Dependencies (15)
+│ + cn
+│ + radix-ui
+│ + vaul
+│ + sonner
+│ + next-themes
+│ + class-variance-authority
+│ + lucide-react
+│ + recharts@3.8.0
+│ + @dnd-kit/core
+│ + @dnd-kit/modifiers
+│ + @dnd-kit/sortable
+│ + @dnd-kit/utilities
+│ + @tabler/icons-react
+│ + @tanstack/react-table
+│ + zod
+│
+├ CSS
+│ + 16 CSS variables added to src/app/styles/index.css
+│
+│ 39 files, 15 deps, 16 CSS vars
+│
+│ Run with --diff to view changes.
+│ Run with --view to view file contents.
+└ Run without --dry-run to apply.

@@ -1,0 +1,32 @@
+PASS Grounded: 7 deal reads, every step cites facts that exist and name a source
+PASS Grounded: 3 draft reads
+PASS Grounded: the person read and the pipeline read
+PASS Stable: the same state gives the same read twice
+PASS Every read has a level, the reason for the level, and 1 next step
+PASS Honest: a draft that fails the send check is Low confidence and its next step is the fix (3 held)
+PASS Deal: the buyer's own email is a fact, and it raises the read to High
+PASS Deal: the close date step cites the CRM date and the buyer's words
+PASS Pipeline: no quota, no on-track call
+PASS Pipeline: a quota for 1 owner of several is still no call
+PASS Pipeline: a quota for every owner gives a call
+PASS Pipeline: the at-risk amount is the sum of its deals; at most 3 to watch and 3 actions
+PASS Chat: "Add Ross Taylor to the US mid-market sales team" is 1 command with name and team
+PASS Chat: an email and a quota that were not given stay empty
+PASS Chat: a full sentence fills email, role, team and quota
+PASS Chat: confirm saves the member and creates the new team
+PASS Guarded: a member cannot change the team; an admin can, and it is logged
+PASS Chat: a bare ask gets an example, and an unknown ask gets help
+PASS Home: the list is ranked, and every item has a reason, a creator and an assignee
+PASS Home: the emails that wait, per teammate, add up to the pending drafts
+PASS App, Home: From your team speaks in the first person and links the pipeline review
+PASS App, Home: 1 ranked list with a priority, a reason, "On" and "From" on each row
+PASS App, Review: each email card carries its read, level and next step
+PASS App, Review: "How Raya got here" opens the steps, each with its rule
+PASS App, person: a Summary of sourced facts, and a recommendation with points and Compose email
+PASS App, person: no percent anywhere in the read
+PASS App, pipeline review: a paragraph, things to watch, actions, and 3 groups with amounts
+PASS App, pipeline review: with no quota it makes no on-track call and offers to set one
+PASS App, settings chat: the sentence becomes a card that shows what will be saved and where each value came from
+PASS App, settings chat: Confirm saves it, shows it in the team list, and offers next steps
+PASS App, settings chat: the change is in the admin log
+reasoning: 31/31 passed, console errors 0

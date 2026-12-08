@@ -1,0 +1,26 @@
+[
+  {
+    "theme": "light",
+    "checks": [
+      "No axe WCAG 2.1 AA violations in Home",
+      "Review shortcut opens the needs queue and Escape closes it",
+      "Forecast Analyst opens Pipeline review",
+      "Today meeting recording preference persists after reload",
+      "Prep shortcut opens the next meeting brief",
+      "Today meeting row opens the same meeting brief"
+    ],
+    "console": []
+  },
+  {
+    "theme": "dark",
+    "checks": [
+      "No axe WCAG 2.1 AA violations in Home",
+      "Review shortcut opens the needs queue and Escape closes it",
+      "Forecast Analyst opens Pipeline review",
+      "Today meeting recording preference persists after reload",
+      "Prep shortcut opens the next meeting brief",
+      "Today meeting row opens the same meeting brief"
+    ],
+    "console": []
+  }
+]

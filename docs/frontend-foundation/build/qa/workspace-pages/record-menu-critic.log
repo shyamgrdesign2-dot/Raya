@@ -1,0 +1,12 @@
+view-menu 1097 light {"x":659,"right":842.90625,"top":148,"bottom":254,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":1097,"height":900}
+customize 1097 light {"x":578,"right":882,"top":197,"bottom":649,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":1097,"height":900}
+board-card-menu 1097 light {"x":398,"right":526,"top":304,"bottom":419,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":1097,"height":900}
+view-menu 1097 dark {"x":659,"right":842.90625,"top":148,"bottom":254,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":1097,"height":900}
+customize 1097 dark {"x":578,"right":882,"top":197,"bottom":649,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":1097,"height":900}
+board-card-menu 1097 dark {"x":398,"right":526,"top":304,"bottom":419,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":1097,"height":900}
+view-menu 390 light {"x":206,"right":389.90625,"top":180,"bottom":286,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":390,"height":844}
+customize 390 light {"x":70,"right":374,"top":227,"bottom":687,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":390,"height":844}
+board-card-menu 390 light {"x":134,"right":262,"top":329,"bottom":444,"surface":"rgb(255, 255, 255)","text":"rgb(69, 69, 81)","width":390,"height":844}
+view-menu 390 dark {"x":206,"right":389.90625,"top":180,"bottom":286,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":390,"height":844}
+customize 390 dark {"x":70,"right":374,"top":227,"bottom":687,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":390,"height":844}
+board-card-menu 390 dark {"x":134,"right":262,"top":329,"bottom":444,"surface":"rgb(23, 23, 23)","text":"rgb(229, 229, 229)","width":390,"height":844}

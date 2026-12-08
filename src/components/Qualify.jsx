@@ -4,7 +4,6 @@ import { displayName, personById } from '../model'
 import { ymd, now } from '../time'
 import { rowsOf, summaryOf } from '../qualify'
 import { isAdmin } from '../admin'
-import '../styles/qualify.css'
 
 /* Qualification tab (Proposed, 21 Oct 2026, docs/agentic-crm-vnext.md 3.1). Answers top down: whose move (the summary line), then the rows
    that need the rep, then what nobody has heard yet, then what is backed. Every value shows the sentence it came from. Raya never fills a

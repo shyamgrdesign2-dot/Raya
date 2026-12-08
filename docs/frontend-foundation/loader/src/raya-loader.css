@@ -1,0 +1,168 @@
+.raya-loader {
+  --loader-size: 24px;
+  --loader-cycle: calc(1400ms * var(--raya-loader-speed, 1));
+  --loader-ease: cubic-bezier(.45, 0, .28, 1);
+  --loader-pigment: var(--ai-gradient, var(--ai-fg, currentColor));
+  --loader-core-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M4.4 9.8a1.04 1.04 0 0 0 1.2 0c.18-.13.31-.31.39-.52l.45-1.37a2.34 2.34 0 0 1 1.48-1.48l1.39-.45a1.045 1.045 0 0 0-.05-1.98l-1.37-.45A2.34 2.34 0 0 1 6.4 2.08L5.95.69a1.044 1.044 0 0 0-1.97.02l-.46 1.4a2.34 2.34 0 0 1-1.44 1.45L.69 4a1.045 1.045 0 0 0 .02 1.98l1.37.44a2.33 2.33 0 0 1 1.48 1.49l.45 1.39c.08.2.21.38.39.5Z'/%3E%3C/svg%3E");
+  position: relative;
+  display: inline-grid;
+  inline-size: var(--loader-size);
+  block-size: var(--loader-size);
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.raya-loader[data-tone="current"] { --loader-pigment: currentColor; }
+.raya-loader[data-state="done"] { --loader-pigment: var(--success-soft-foreground, currentColor); }
+.raya-loader[data-state="error"] { --loader-pigment: var(--destructive-soft-foreground, currentColor); }
+.raya-loader[data-state="waiting"] { --loader-pigment: var(--warning-soft-foreground, currentColor); }
+.raya-loader[data-state="paused"], .raya-loader[data-state="stopped"] {
+  --loader-pigment: var(--muted-foreground, currentColor);
+}
+.raya-loader[data-tone="current"]:not([data-state="working"]) { --loader-pigment: currentColor; }
+
+.raya-loader__core,
+.raya-loader__satellite,
+.raya-loader__track,
+.raya-loader__orbit,
+.raya-loader__comet,
+.raya-loader__glint { position: absolute; display: block; pointer-events: none; }
+.raya-loader__core,
+.raya-loader__satellite,
+.raya-loader__glint { mask: var(--loader-core-mask) center / contain no-repeat; }
+.raya-loader__core,
+.raya-loader__satellite { background: var(--loader-pigment); }
+.raya-loader__core { inset: 23%; }
+.raya-loader__satellite { inset: 68% 10% 12% 70%; }
+.raya-loader__track, .raya-loader__orbit { inset: 0; }
+.raya-loader__track {
+  opacity: 0;
+  transform: scale(.55);
+  transition: transform 200ms var(--loader-ease), opacity 180ms ease-out;
+}
+.raya-loader__orbit { animation: raya-loader-orbit var(--loader-cycle) linear infinite paused; }
+.raya-loader__comet {
+  inset: 5% 44% auto auto;
+  inline-size: 28%;
+  block-size: 12%;
+  background: var(--loader-pigment);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12'%3E%3Cdefs%3E%3ClinearGradient id='a'%3E%3Cstop stop-opacity='0'/%3E%3Cstop offset='.7' stop-opacity='.75'/%3E%3Cstop offset='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 9C10 9 16 5 19 2a5.5 5.5 0 1 1 4 10C16 12 8 12 0 9Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.raya-loader[data-size="48"] .raya-loader__comet,
+.raya-loader[data-size="64"] .raya-loader__comet,
+.raya-loader[data-size="96"] .raya-loader__comet { inline-size: 33%; }
+.raya-loader__glint {
+  inset: 16%;
+  overflow: clip;
+}
+.raya-loader__glint-light {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: linear-gradient(118deg, transparent 40%, var(--card, white) 49%, transparent 58%) no-repeat;
+  opacity: 0;
+}
+.raya-loader[data-state="working"] .raya-loader__core { animation: raya-loader-gather var(--loader-cycle) var(--loader-ease) infinite; }
+.raya-loader[data-state="working"] .raya-loader__satellite { animation: raya-loader-satellite var(--loader-cycle) linear infinite; }
+.raya-loader[data-state="working"] .raya-loader__track { opacity: 1; transform: scale(1); }
+.raya-loader[data-state="working"] .raya-loader__orbit { animation-play-state: running; }
+.raya-loader[data-state="working"][data-micro] .raya-loader__glint-light { animation: raya-loader-glint var(--loader-cycle) var(--loader-ease) infinite; }
+.raya-loader[data-micro] .raya-loader__track { display: none; }
+.raya-loader[data-micro] .raya-loader__core { inset: 16%; }
+.raya-loader[data-micro] .raya-loader__satellite { inset: 70% 9% 12% 73%; }
+.raya-loader[data-micro][data-state="working"] .raya-loader__core,
+.raya-loader[data-micro][data-state="working"] .raya-loader__satellite { animation: none; }
+.raya-loader[data-state="done"] .raya-loader__core { animation: raya-loader-settle calc(240ms * var(--raya-loader-speed, 1)) var(--loader-ease) both; }
+
+@keyframes raya-loader-gather {
+  0%, 100% { transform: scale(1); }
+  16%, 42% { transform: rotate(8deg) scale(.88, .77); }
+  77% { transform: rotate(0) scale(.91); }
+  89% { transform: scale(.96); }
+}
+@keyframes raya-loader-orbit {
+  0% { opacity: 0; transform: rotate(-50deg) scale(.52); }
+  16% { opacity: 1; transform: rotate(-25deg) scale(.96); animation-timing-function: cubic-bezier(.56, .06, .29, .98); }
+  77% { opacity: 1; transform: rotate(310deg) scale(.96); animation-timing-function: cubic-bezier(.25, .7, .35, 1); }
+  89%, 100% { opacity: 0; transform: rotate(345deg) scale(.52); }
+}
+@keyframes raya-loader-satellite {
+  0%, 89%, 100% { opacity: 1; }
+  16%, 77% { opacity: 0; }
+}
+@keyframes raya-loader-glint {
+  0%, 42% { opacity: 0; transform: translateX(-100%); }
+  48%, 57% { opacity: .72; }
+  67%, 100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes raya-loader-settle {
+  from { transform: scale(.96); }
+  to { transform: scale(1); }
+}
+@keyframes raya-loader-pulse { 50% { opacity: .68; } }
+
+.raya-text-dots {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: baseline;
+  inline-size: 1.25em;
+  padding-inline-start: .1em;
+}
+.raya-text-dots > span { animation: raya-text-dot calc(1200ms * var(--raya-loader-speed, 1)) ease-in-out infinite; }
+.raya-text-dots > :nth-child(2) { animation-delay: calc(140ms * var(--raya-loader-speed, 1)); }
+.raya-text-dots > :nth-child(3) { animation-delay: calc(280ms * var(--raya-loader-speed, 1)); }
+@keyframes raya-text-dot { 0%, 62%, 100% { opacity: .38; } 30% { opacity: 1; } }
+
+.raya-label-sweep {
+  position: relative;
+  display: inline-grid;
+  color: var(--ai-fg, currentColor);
+  overflow: clip;
+}
+.raya-label-sweep__clip {
+  position: absolute;
+  inset: 0;
+  mask: linear-gradient(100deg, transparent 30%, #000 50%, transparent 70%);
+  animation: raya-label-window calc(2400ms * var(--raya-loader-speed, 1)) ease-in-out infinite;
+  pointer-events: none;
+}
+.raya-label-sweep__overlay {
+  display: block;
+  color: var(--ai-text-blue, currentColor);
+  animation: raya-label-window calc(2400ms * var(--raya-loader-speed, 1)) ease-in-out infinite;
+  animation-name: raya-label-text;
+}
+:is(.dark, [data-theme="dark"]) .raya-label-sweep__overlay { color: var(--ai-d-text-blue, currentColor); }
+@keyframes raya-label-window {
+  0% { transform: translateX(-100%); }
+  40%, 60% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes raya-label-text {
+  0% { transform: translateX(100%); }
+  40%, 60% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+.raya-status-roll { display: inline-grid; }
+.raya-status-roll > span { grid-area: 1 / 1; }
+.raya-status-roll__measure { visibility: hidden; }
+.raya-status-roll__value { animation: raya-status-enter 160ms ease-out both; }
+.raya-status-roll__previous { animation: raya-status-enter 160ms ease-out reverse both; }
+@keyframes raya-status-enter { from { opacity: 0; } to { opacity: 1; } }
+
+[data-motion="reduce"] :is(.raya-loader__core, .raya-loader__satellite, .raya-loader__orbit, .raya-text-dots > span, .raya-status-roll__value) { animation: none !important; }
+[data-motion="reduce"] :is(.raya-loader__track, .raya-loader__glint, .raya-label-sweep__clip, .raya-status-roll__previous) { display: none; }
+[data-motion="reduce"] .raya-loader[data-state="working"] .raya-loader__core { animation: raya-loader-pulse 1800ms ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.raya-loader__core, .raya-loader__satellite, .raya-loader__orbit, .raya-text-dots > span, .raya-status-roll__value) { animation: none !important; }
+  :root:not([data-motion="full"]) :is(.raya-loader__track, .raya-loader__glint, .raya-label-sweep__clip, .raya-status-roll__previous) { display: none; }
+  :root:not([data-motion="full"]) .raya-loader[data-state="working"] .raya-loader__core { animation: raya-loader-pulse 1800ms ease-in-out infinite !important; }
+}
+@media (forced-colors: active) {
+  .raya-loader { --loader-pigment: CanvasText !important; forced-color-adjust: none; }
+  .raya-label-sweep { color: CanvasText; }
+  .raya-label-sweep__clip { display: none; }
+}

@@ -1,0 +1,258 @@
+:where([data-ui="v2"]) {
+  --stroke-hairline: 0.5px; /* v4.2: hairline dividers; renders as 1 device pixel on 2x screens */
+  --stroke-1: 1px; /* v4.2: default border and the AI gradient stroke */
+  --background: #FAFAFB;
+  --foreground: #454551;
+  --card: #FFFFFF;
+  --card-foreground: #454551;
+  --popover: #FFFFFF;
+  --popover-foreground: #454551;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #F1F1F5;
+  --muted: #F1F1F5;
+  --muted-foreground: #545460;
+  --accent: #F1F1F5; /* Dec 2026: hover fill; #FAFAFB matched the page and vanished on white */
+  --accent-foreground: #171725;
+  --secondary: #F1F1F5;
+  --secondary-foreground: #454551;
+  --border: #E2E2EA;
+  --border-strong: #D0D5DD;
+  --input: #D0D5DD;
+  --control-line: #717179;
+  --foreground-subtle: #717179;
+  --sidebar: #FAFAFB;
+  --sidebar-foreground: #454551;
+  --sidebar-accent: #F1F1F5;
+  --sidebar-accent-foreground: #171725;
+  --sidebar-border: #E2E2EA;
+  --surface-inverse: #171725;
+  --surface-inverse-foreground: #FAFAFB;
+  --overlay: rgb(23 23 37 / 0.4);
+  --success: #047857;
+  --success-foreground: #FFFFFF;
+  --success-hover: #065F46;
+  --success-solid: #059669;
+  --success-soft: #E1F7EC; /* Dec 2026: one step stronger, so tonal fills read on white */
+  --success-soft-foreground: #047857;
+  --success-line: #A7F3D0;
+  --success-ring: #059669;
+  --warning: #FBBF24;
+  --warning-foreground: #171725;
+  --warning-hover: #FCD34D;
+  --warning-solid: #B45309;
+  --warning-soft: #FEF3D6;
+  --warning-soft-foreground: #92400E;
+  --warning-line: #FDE68A;
+  --warning-ring: #D97706;
+  --info: #3C3BB5;
+  --info-foreground: #FFFFFF;
+  --info-hover: #2E2D96;
+  --info-solid: #6C6BDE;
+  --info-soft: #E8E8FD;
+  --info-soft-foreground: #3C3BB5;
+  --info-line: #B5B4F2;
+  --info-ring: #4B4AD5;
+  --destructive: #C8102E;
+  --destructive-foreground: #FFFFFF;
+  --destructive-hover: #9F1239;
+  --destructive-solid: #E11D48;
+  --destructive-soft: #FFE8EB;
+  --destructive-soft-foreground: #C8102E;
+  --destructive-line: #FECDD3;
+  --destructive-ring: #E11D48;
+  --primary: #097028;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #075B22;
+  --ring: #097028;
+  --sidebar-primary: #097028;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #097028;
+  --brand: #04B049;
+  --brand-solid: #098630;
+  --brand-fg: #097028;
+  --brand-soft: #E7FCED;
+  --brand-line: #A3F1B0;
+  --ai-fg: #702E92; /* v4.2 */
+  --ai-solid: #863CC1; /* v4.2 */
+  --ai-fill: #8237B8; /* v4.2 */
+  --ai-on-fill: #FFFFFF;
+  --ai-bg-subtle: #F8F0FF; /* v4.2 */
+  --ai-bg-subtle-hover: #F4E7FF; /* v4.2 */
+  --ai-border: #E1C9F8; /* v4.2 */
+  --ai-ring: #863CC1; /* v4.2 */
+  --ai-gradient: linear-gradient(118deg in oklch, #B9417F 0%, #7F3CBA 46%, #437FD7 100%); /* v4.2 */
+  --state-ready: #098630;
+  --state-working: #863CC1; /* v4.2 */
+  --state-needs-you: #B45309;
+  --state-done: #059669;
+  --state-paused: #717179;
+  --state-failed: #E11D48;
+  --chart-1: #097028;
+  --chart-2: #356288;
+  --chart-3: #947100;
+  --chart-4: #2C686D;
+  --chart-5: #724639;
+  --chart-6: #775997;
+  --chart-7: #889453;
+  --chart-8: #5487A7;
+  --background-subtle: #F1F1F5;
+  --heading: #171725;
+  --foreground-tertiary: #717179;
+  --foreground-placeholder: #717179;
+  --disabled: #E2E2EA;
+  --muted-line: #E2E2EA;
+  --selected: #F1F1F5;
+  --selected-foreground: #171725;
+  --border-soft: #F1F1F5;
+  --border-solid: #E2E2EA;
+  --border-strong-solid: #D0D5DD;
+  --input-solid: #D0D5DD;
+  --success-border: #10B981;
+  --warning-border: #F59E0B;
+  --destructive-border: #E11D48;
+  --info-border: #4B4AD5;
+  --toast: #171725;
+  --toast-foreground: #FAFAFB;
+  --toast-border: #171725;
+  --toast-success-icon: #34D399;
+  --toast-warning-icon: #FBBF24;
+  --toast-destructive-icon: #FDA4AF;
+  --toast-info-icon: #FAFAFB;
+  --ai-fill-hover: #702D92; /* v4.2 */
+  --ai-gradient-fill: linear-gradient(118deg in oklch, #FFF0F6 0%, #F4F0FF 46%, #EBF3FF 100%); /* v4.2 */
+  --ai-gradient-text: linear-gradient(100deg in oklch, #952F74 0%, #652D91 46%, #5A33A3 100%); /* v4.2 */
+  --ai: var(--ai-fg); --ai-soft: var(--ai-bg-subtle); --ai-line: var(--ai-border); /* PLAN 4.2 aliases */
+}
+:where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"], [data-ui="v2"] .dark) {
+  --background: #0A0A0A;
+  --foreground: #E5E5E5;
+  --card: #171717;
+  --card-foreground: #E5E5E5;
+  --popover: #171717;
+  --popover-foreground: #E5E5E5;
+  --surface-raised: #262626;
+  --surface-sunken: #0A0A0A;
+  --muted: #262626;
+  --muted-foreground: #B7B7B7; /* v4.2.1: APCA Lc 60 */
+  --accent: #262626;
+  --accent-foreground: #FAFAFA;
+  --secondary: #262626;
+  --secondary-foreground: #FAFAFA;
+  --border: rgb(255 255 255 / 0.10);
+  --border-strong: rgb(255 255 255 / 0.15);
+  --input: rgb(255 255 255 / 0.15);
+  --control-line: #A1A1A1;
+  --foreground-subtle: #868686;
+  --sidebar: #0E0E0E;
+  --sidebar-foreground: #E5E5E5;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #FAFAFA;
+  --sidebar-border: rgb(255 255 255 / 0.10);
+  --surface-inverse: #FAFAFA;
+  --surface-inverse-foreground: #0A0A0A;
+  --overlay: rgb(0 0 0 / 0.6);
+  --success: #067553;
+  --success-foreground: #FAFAFA;
+  --success-hover: #006748;
+  --success-solid: #60D8A7;
+  --success-soft: #0E2E21;
+  --success-soft-foreground: #89E4BB;
+  --success-line: #18573F;
+  --success-ring: #60D8A7;
+  --warning: #FCA942;
+  --warning-foreground: #0A0A0A;
+  --warning-hover: #FFC07A;
+  --warning-solid: #F3AA36;
+  --warning-soft: #35220C;
+  --warning-soft-foreground: #F7C56D;
+  --warning-line: #664111;
+  --warning-ring: #F3AA36;
+  --info: #5255B6;
+  --info-foreground: #FAFAFA;
+  --info-hover: #4648A7;
+  --info-solid: #99A3F6;
+  --info-soft: #202344;
+  --info-soft-foreground: #BBC3F8;
+  --info-line: #3F437F;
+  --info-ring: #99A3F6;
+  --destructive: #AF283D;
+  --destructive-foreground: #FAFAFA;
+  --destructive-hover: #9F1430;
+  --destructive-solid: #F77D84;
+  --destructive-soft: #3F191C;
+  --destructive-soft-foreground: #FCABAF;
+  --destructive-line: #773035;
+  --destructive-ring: #F77D84;
+  --primary: #0D762F;
+  --primary-foreground: #FAFAFA;
+  --primary-hover: #166634;
+  --ring: #7BCA93;
+  --sidebar-primary: #0D762F;
+  --sidebar-primary-foreground: #FAFAFA;
+  --sidebar-ring: #7BCA93;
+  --brand: #7BCA93;
+  --brand-solid: #84D799;
+  --brand-fg: #95E3A8;
+  --brand-soft: #142C1A;
+  --brand-line: #2C4F31;
+  --ai-fg: #E7BCF1; /* v4.2 */
+  --ai-solid: #EF8ED4; /* v4.2 */
+  --ai-fill: #7D3A9C; /* v4.2 */
+  --ai-on-fill: #FAFAFA;
+  --ai-bg-subtle: #2F1E3A; /* v4.2 */
+  --ai-bg-subtle-hover: #3A2649; /* v4.2 */
+  --ai-border: #5E3B75; /* v4.2 */
+  --ai-ring: #EF8ED4; /* v4.2 */
+  --ai-gradient: linear-gradient(118deg in oklch, #F588BB 0%, #BB9FDB 46%, #8EB0E2 100%); /* v4.2 */
+  --state-ready: #84D799;
+  --state-working: #EF8ED4; /* v4.2 */
+  --state-needs-you: #F3AA36;
+  --state-done: #60D8A7;
+  --state-paused: #A1A1A1;
+  --state-failed: #F77D84;
+  --chart-1: #7BCA93;
+  --chart-2: #9FB9DE;
+  --chart-3: #F1CB8C;
+  --chart-4: #A7CECF;
+  --chart-5: #D9A7A0;
+  --chart-6: #AA8ED1;
+  --chart-7: #CBD596;
+  --chart-8: #87B9D7;
+  --background-subtle: #121212;
+  --heading: #FAFAFA;
+  --foreground-tertiary: #A1A1A1;
+  --foreground-placeholder: #A1A1A1;
+  --disabled: #262626;
+  --muted-line: #333333;
+  --selected: #2E2E2E;
+  --selected-foreground: #FAFAFA;
+  --border-soft: rgb(255 255 255 / 0.06);
+  --border-solid: #2E2E2E;
+  --border-strong-solid: #393939;
+  --input-solid: #393939;
+  --success-border: #60D8A7;
+  --warning-border: #F3AA36;
+  --destructive-border: #F77D84;
+  --info-border: #99A3F6;
+  --toast: #262626;
+  --toast-foreground: #FAFAFA;
+  --toast-border: #333333;
+  --toast-success-icon: #60D8A7;
+  --toast-warning-icon: #F3AA36;
+  --toast-destructive-icon: #FCABAF;
+  --toast-info-icon: #FAFAFA;
+  --ai-fill-hover: #67378D; /* v4.2 */
+  --ai-gradient-fill: linear-gradient(118deg in oklch, #3A1D2A 0%, #291E3E 46%, #112542 100%); /* v4.2 */
+  --ai-gradient-text: linear-gradient(100deg in oklch, #FEB0D1 0%, #CCB6FD 46%, #ABCDFF 100%); /* v4.2 */
+}
+/* Engines without gradient interpolation spaces: sRGB stops, same geometry */
+@supports not (background: linear-gradient(in oklch, red, blue)) {
+  :where([data-ui="v2"]) { --ai-gradient: linear-gradient(118deg, #B9417F 0%, #7F3CBA 46%, #437FD7 100%); --ai-gradient-fill: linear-gradient(118deg, #FFF0F6 0%, #F4F0FF 46%, #EBF3FF 100%); --ai-gradient-text: linear-gradient(100deg, #952F74 0%, #652D91 46%, #5A33A3 100%); }
+  :where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"], [data-ui="v2"] .dark) { --ai-gradient: linear-gradient(118deg, #F588BB 0%, #BB9FDB 46%, #8EB0E2 100%); --ai-gradient-fill: linear-gradient(118deg, #3A1D2A 0%, #291E3E 46%, #112542 100%); --ai-gradient-text: linear-gradient(100deg, #FEB0D1 0%, #CCB6FD 46%, #ABCDFF 100%); }
+}
+/* Gradient text helper: short AI labels only (12px/600 and up), solid fallback first */
+.ai-gradient-text { color: var(--ai-fg); }
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .ai-gradient-text { background: var(--ai-gradient-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@media (forced-colors: active) { .ai-gradient-text { background: none; color: CanvasText; } }

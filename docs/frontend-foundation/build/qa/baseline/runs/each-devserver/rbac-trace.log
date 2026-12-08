@@ -1,0 +1,50 @@
+PASS RBAC: who may approve (member, manager, admin against rep, manager, admin)
+PASS RBAC gate: open with no rule means the rep approves; a rule names the approver
+PASS RBAC gate: each closed door gives its own reason (no Salesforce, write-back off, object read-only, field read-only, paused)
+PASS RBAC write: a member's stage change is kept in Raya, waits in the Team queue for a manager, and writes nothing
+PASS RBAC write: the member cannot approve their own queued write, and neither can a peer
+PASS RBAC write: the manager approves it; it is written once, even if approved twice
+PASS RBAC write: a manager's own change under a manager rule is written at once; under an admin rule it waits for an admin
+PASS RBAC write: with writes paused, nothing is queued, nothing is written, and a queued write cannot be approved
+PASS RBAC write: a field the admin keeps read-only is never queued or written
+PASS RBAC write: Skip closes the request with who decided, and writes nothing
+PASS RBAC write: a peer cannot skip someone else's queued write
+PASS RBAC admin-only: a member cannot change roles, pause writes, change rules, privacy, access, mapping, the environment, or undo a write
+PASS RBAC admin-only: a manager cannot either
+PASS RBAC roles: an admin changes a role and it is on record; the last admin cannot step down
+PASS RBAC roles: "view as member" acts as a member (its write is queued) and the real role stays admin
+PASS Privacy: owner-and-manager shows a deal to the owner and their manager only
+PASS Privacy: the org chart rule adds the managers above, view only
+PASS Privacy: a team rule adds the team, view only, and nobody outside it
+PASS Privacy: private is the owner alone; the org chart rule still lets managers view
+PASS Privacy: view-only shows everyone the deal, and only the owner edits
+PASS Privacy: inheriting from a view-only company gives view, never edit
+PASS Privacy: no access says why, and Raya's reply never names the record
+PASS Privacy: the list filter and the trace agree, and a rep sees only their own deals
+PASS Privacy, enforced: an artifact reads only the deals its maker can see
+PASS Privacy, enforced: the CRM reader gives a rep only their deals, a hidden deal is not found by id, and the head of sales sees all
+PASS Stage approvals: a named manager decides; not someone unnamed, not the sender, not twice, not a member, not after the deal moved
+PASS Trace: an audit entry has every field, and says who asked and who approved, 2 different people
+PASS Trace: the entry's record, field, old and new values are the change that happened
+PASS Trace: Undo adds a reversing line by the admin, marks the first line, keeps its values, and puts the deal back
+PASS Trace: a write cannot be undone twice, an undo cannot be undone, a create cannot be undone, each with a reason
+PASS Trace: pause, resume, a rule change and a role change are each on record with who and when, newest first
+PASS Trace: record history has from, to, by and when; each change starts from the last value; the source and quote are kept
+PASS Trace: record history is append-only; a change to the same value adds nothing; the input is never edited
+PASS App, member: Review has no Team tab and no queue card for a member, even by its address; the write still waits
+PASS App, member: the admin pages (rules, access, audit, members, org) offer a member no control that changes anything
+PASS App, manager: Approve writes it; the audit line says the member asked and the manager approved
+PASS App, manager: the Team queue is empty afterwards
+PASS App, admin: the audit log shows the record, the field, old to new, and who approved
+PASS App, admin: the audit log also shows who asked for the write
+PASS App, admin: Undo adds a second line marked undo, and the first line is marked undone
+PASS App, another team's rep: the Deals list leaves out a deal they may not see, and its address says not found
+PASS AI change: the suggestion carried its source, the quote and the reason before anyone approved
+PASS AI change: approving it writes 1 change by Raya with from, to, when, the source and the quote
+PASS AI change: the approval is on record with when and who approved
+PASS AI change: the change points back at the suggestion that made it
+PASS AI change: Undo puts the old value back as a new change by you, and the approval stays on record
+PASS AI change: the record page shows both changes, Raya's and the undo
+PASS Automation: the change a run queues names the automation as its source
+PASS Automation: the change a run queues carries the run's decision record id
+rbac-trace: 49/49 passed, console errors 0

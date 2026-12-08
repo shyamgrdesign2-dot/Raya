@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import '../styles/composer-plus.css'
 import Icon from '../icons'
+import { Icon as RayaIcon } from './icons/index'
 import { useStore } from '../store'
 import { Menu, Modal } from './ui'
 import { fmtSize } from '../uploads'
@@ -16,7 +16,7 @@ import { SAMPLE_FILES, SEED_PROMPTS, SKILLS, fillPrompt, placeholdersOf, titleOf
 
 const promptsOf = s => Array.isArray(s.savedPrompts) ? s.savedPrompts : SEED_PROMPTS
 
-export function PlusMenu({ text, onInsert, files, onFiles, onUpload, full, tabIndex }) {
+export function PlusMenu({ text, onInsert, files, onFiles, onUpload, full, tabIndex, bare }) {
   const [open, setOpen] = useState(null) // 'files' | 'prompts' | 'skills' | 'save'
   const [fill, setFill] = useState(null) // a skill with [parts] to fill first
   const items = [
@@ -31,8 +31,8 @@ export function PlusMenu({ text, onInsert, files, onFiles, onUpload, full, tabIn
   const insert = t => { close(); onInsert(t) }
   return (
     <>
-      <Menu align="left up" width={220} items={items}
-        trigger={({ open: on, toggle }) => <button type="button" className="icon-button composer-plus-plus" aria-label="Add context" title="Add files, saved prompts or skills" aria-haspopup="menu" aria-expanded={on} tabIndex={tabIndex} onClick={toggle}><Icon name="plus" /></button>} />
+      <Menu align="right up" width={220} items={items}
+        trigger={({ open: on, toggle }) => <button type="button" className={bare ? undefined : 'icon-button composer-plus-plus'} data-composer-plus={bare ? '' : undefined} aria-label="Add context" title={bare ? 'Attach files, saved prompts or skills' : 'Add files, saved prompts or skills'} aria-haspopup="menu" aria-expanded={on} tabIndex={tabIndex} onClick={toggle}><RayaIcon name="composerPlus" size="sm" /></button>} />
       {open === 'files' && <FilePicker have={files} onAdd={f => { onFiles([...files, ...f.filter(x => !files.some(y => y.id === x.id))]); close() }} onClose={close} />}
       {open === 'prompts' && <SavedPrompts onUse={insert} onClose={close} />}
       {open === 'skills' && !fill && <Skills onUse={k => placeholdersOf(k.text).length ? setFill({ id: k.id, title: k.title, text: k.text }) : insert(k.text)} onClose={close} />}

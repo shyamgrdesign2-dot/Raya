@@ -5,8 +5,6 @@ import { useEffect, useState } from 'react'
 import Icon from '../icons'
 import { COLOR, Z, SHADOW } from '../tokens'
 import SCALES from '../tokens.generated.json'
-import '../styles/tokens-page.css'
-import '../styles/tokens-page.generated.css'
 
 // A computed colour (rgb(), or color(srgb …) from color-mix) as #RRGGBB. Read from the swatches the page already draws.
 const hexOf = css => { const m = css.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/), n = m ? m.slice(1, 4).map(v => v * 255) : (css.match(/[\d.]+/g) || []).slice(0, 3).map(Number)

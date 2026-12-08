@@ -1,0 +1,18 @@
+Vetted skill snapshots (exact copies, unmodified). Reviewed 2026-12-07. Nothing was executed.
+
+web-design-guidelines/
+  source: https://github.com/laguagu/claude-code-nextjs-skills/tree/5ca7f4a53bca1084af62502e3caa83f89d563134/skills/web-design-guidelines
+  references/command.md is byte-identical to vercel-labs/web-interface-guidelines@434b7f91364665f2f733b310ec54809bf8f37937/command.md
+  sha256(command.md) = d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234 (matches the hash pinned in SKILL.md)
+
+shadcn/
+  source: https://github.com/shadcn-ui/ui/tree/e4734c7c1a09272e5fad0713cee2b35979eedad4/skills/shadcn
+  HARDEN BEFORE INSTALL (see 09-skills-vetting-and-modern-web.md, Part A, item 8a):
+    1. SKILL.md line 5 `allowed-tools: Bash(npx shadcn@latest *) ...` pre-approves every shadcn CLI call,
+       including `add <any registry URL>`, `init --force`, `apply` and `--overwrite`. Delete the line
+       (or narrow it to `info`, `docs`, `search`, `view`, `add --dry-run`, `add --diff`).
+    2. SKILL.md line 17 `!`npx shadcn@latest info --json`` runs an unpinned npm package on every skill load.
+       Replace `@latest` with the version pinned in package.json, or replace the block with the
+       instruction "Run `npx shadcn@<pinned> info --json` and read the output".
+
+Installed 2026-12-07 with edits: removed allowed-tools pre-approval line; replaced the load-time !`npx shadcn@latest info --json` block with a plain instruction.

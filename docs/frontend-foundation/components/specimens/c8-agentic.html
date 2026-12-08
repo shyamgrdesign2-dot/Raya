@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="en" data-spec="c8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raya agentic and approval</title>
+<script>
+/* Theme and motion before first paint: ?theme=light|dark, ?motion=reduce, else the OS. */
+(function(){var q=new URLSearchParams(location.search),r=document.documentElement;
+var t=q.get('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=t;
+if(q.get('motion')==='reduce'||(q.get('motion')!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches))r.dataset.motion='reduce';})();
+</script>
+<style>
+/* ============================================================
+   TOKENS. One block per mode. Values: Jamun v2 (color/PALETTE.md,
+   provisional). Components read names only, so a palette change is a
+   value swap here and nowhere else.
+   ============================================================ */
+:root,:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#FFFFFF; --canvas:#FAF4F1; --card:#FFFFFF; --popover:#FFFFFF; --footer:#FCF9F7;
+  --foreground:#3B312C; --secondary-foreground:#524640; --muted-foreground:#685B54; --foreground-subtle:#82746C;
+  --secondary:#F2EBE6; --accent:#F2EBE6; --accent-press:#E9E0DA; --row-hover:#FBF7F4; --row-active:#F6F0EC;
+  --border:#E3DAD5; --border-soft:#EEE7E2; --border-strong:#D1C7C1; --control-line:#82746C;
+  --inverse:#3B312C; --inverse-fg:#FAF4F1; --inverse-muted:#D1C7C1;
+  --primary:#097028; --primary-hover:#075B22; --primary-press:#064D1D; --primary-foreground:#FFFFFF; --ring:#097028;
+  --brand-soft:#E7FCED; --brand-soft-hover:#D6F8E0; --brand-soft-press:#C3F3D1; --brand-fg:#097028; --brand-line:#A3F1B0;
+  --success-solid:#059669; --success-soft:#ECFDF5; --success-soft-fg:#047857; --success-line:#A7F3D0;
+  --warning-solid:#B45309; --warning-soft:#FFFBEB; --warning-soft-fg:#92400E; --warning-line:#FDE68A;
+  --destructive-solid:#E11D48; --destructive-soft:#FFF1F2; --destructive-soft-fg:#C8102E; --destructive-line:#FECDD3;
+  --state-working:#A62D98; --state-needs-you:#B45309; --state-done:#059669; --state-paused:#82746C; --state-failed:#E11D48;
+  --ai-fg:#823182; --ai-solid:#A62D98; --ai-bg-subtle:#FDEFFD; --ai-bg-subtle-hover:#FAE5FA; --ai-border:#EDC5ED; --ai-ring:#A62D98;
+  --ai-gradient: linear-gradient(118deg, #C0407C 0%, #A62D98 46%, #562972 100%);
+  --ai-gradient-fill: linear-gradient(118deg, #FFF0F6 0%, #FCEDFD 46%, #F4F0FF 100%);
+  --ai-gradient-text: linear-gradient(100deg, #952F74 0%, #7B3182 46%, #491E74 100%);
+  --ai-stroke: linear-gradient(118deg, #E0A3C2 0%, #D3A2CF 46%, #B4A3D4 100%);
+  --stroke-needs:#C2852A; --halo-needs:#FFF4D6; --stroke-error:#D9667A; --halo-error:#FFE6EA;
+  --changed:#E6F8EF;
+  --face-1:#A8432C; --face-2:#47586A; --face-3:#2C686D; --face-bg:#F2EBE6;
+  --kbd-bg:#FFFFFF; --kbd-fg:#685B54; --kbd-line:#E3DAD5; --kbd-base:#D1C7C1;
+  --track:rgb(59 49 44 / .12);
+  --shadow-xs:0 1px 2px 0 rgb(40 32 27 / .06);
+  --shadow-md:0 6px 16px -4px rgb(40 32 27 / .12), 0 2px 4px -2px rgb(40 32 27 / .06);
+  --shadow-lg:0 16px 36px -8px rgb(40 32 27 / .18), 0 4px 8px -4px rgb(40 32 27 / .06);
+  --solid-edge:inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(0 0 0 / .14);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#1B1410; --canvas:#160F0B; --card:#211A16; --popover:#27201C; --footer:#1E1713;
+  --foreground:#F0EAE6; --secondary-foreground:#DBD4D0; --muted-foreground:#C1B9B4; --foreground-subtle:#A99D96;
+  --secondary:#2E2722; --accent:#2E2722; --accent-press:#38302C; --row-hover:#262019; --row-active:#2B241F;
+  --border:#38302C; --border-soft:#2E2722; --border-strong:#473F3A; --control-line:#A99D96;
+  --inverse:#F0EAE6; --inverse-fg:#1B1410; --inverse-muted:#5C534E;
+  --primary:#0D762F; --primary-hover:#0B6829; --primary-press:#095A23; --primary-foreground:#F0EAE6; --ring:#7BCA93;
+  --brand-soft:#142C1A; --brand-soft-hover:#183620; --brand-soft-press:#1D4027; --brand-fg:#95E3A8; --brand-line:#2C4F31;
+  --success-solid:#60D8A7; --success-soft:#0E2E21; --success-soft-fg:#89E4BB; --success-line:#18573F;
+  --warning-solid:#F3AA36; --warning-soft:#35220C; --warning-soft-fg:#F7C56D; --warning-line:#664111;
+  --destructive-solid:#F0767E; --destructive-soft:#3F191C; --destructive-soft-fg:#FCABAF; --destructive-line:#773035;
+  --state-working:#EE89CF; --state-needs-you:#F3AA36; --state-done:#60D8A7; --state-paused:#A99D96; --state-failed:#F0767E;
+  --ai-fg:#EEB7E8; --ai-solid:#EE89CF; --ai-bg-subtle:#371E37; --ai-bg-subtle-hover:#432542; --ai-border:#663A67; --ai-ring:#EE89CF;
+  --ai-gradient: linear-gradient(118deg, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+  --ai-gradient-fill: linear-gradient(118deg, #3D1F2D 0%, #381E36 46%, #2C213E 100%);
+  --ai-gradient-text: linear-gradient(100deg, #FEB0D1 0%, #EEAFE4 46%, #CEBAF5 100%);
+  --ai-stroke: linear-gradient(118deg, #8E4A6D 0%, #84487F 46%, #5F4F87 100%);
+  --stroke-needs:#A97020; --halo-needs:#2B1C0B; --stroke-error:#B9535D; --halo-error:#33161A;
+  --changed:#123224;
+  --face-1:#EE9C86; --face-2:#AFC0D2; --face-3:#A7CECF; --face-bg:#2E2722;
+  --kbd-bg:#2E2722; --kbd-fg:#C1B9B4; --kbd-line:#473F3A; --kbd-base:#160F0B;
+  --track:rgb(240 234 230 / .14);
+  --shadow-xs:0 1px 2px 0 rgb(0 0 0 / .45);
+  --shadow-md:0 6px 16px -4px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .05);
+  --shadow-lg:0 16px 36px -8px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06);
+  --solid-edge:inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -1px 0 rgb(0 0 0 / .25);
+}
+@supports (background: linear-gradient(in oklch, red, blue)){
+  :root,:root[data-theme="light"]{
+    --ai-gradient: linear-gradient(118deg in oklch, #C0407C 0%, #A62D98 46%, #562972 100%);
+    --ai-gradient-fill: linear-gradient(118deg in oklch, #FFF0F6 0%, #FCEDFD 46%, #F4F0FF 100%);
+    --ai-gradient-text: linear-gradient(100deg in oklch, #952F74 0%, #7B3182 46%, #491E74 100%);
+    --ai-stroke: linear-gradient(118deg in oklch, #E0A3C2 0%, #D3A2CF 46%, #B4A3D4 100%);
+  }
+  :root[data-theme="dark"]{
+    --ai-gradient: linear-gradient(118deg in oklch, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+    --ai-gradient-fill: linear-gradient(118deg in oklch, #3D1F2D 0%, #381E36 46%, #2C213E 100%);
+    --ai-gradient-text: linear-gradient(100deg in oklch, #FEB0D1 0%, #EEAFE4 46%, #CEBAF5 100%);
+    --ai-stroke: linear-gradient(118deg in oklch, #8E4A6D 0%, #84487F 46%, #5F4F87 100%);
+  }
+}
+/* Motion tokens (PLAN 4.6, plus the C6 loop tokens) */
+:root{
+  --d-fast:100ms; --d-base:150ms; --d-mod:200ms; --d-slow:300ms; --d-loop:1200ms; --d-pulse:1600ms;
+  --e-std:cubic-bezier(0.2,0,0,1); --e-enter:cubic-bezier(0.16,1,0.3,1); --e-exit:cubic-bezier(0.4,0,1,1);
+  --e-breath:cubic-bezier(0.37,0,0.63,1);
+  --e-spring:linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --press:.98; --press-icon:.94; --shift:4px; --pop-scale:.97;
+  --sw-in-y:translateY(5px); --sw-out-y:translateY(-5px); --sw-in-s:scale(.6); --sw-out-s:scale(.6);
+  --sw-in-r:rotate(-90deg) scale(.4); --sw-out-r:rotate(90deg) scale(.4);
+}
+:root[data-motion="reduce"]{
+  --press:1; --press-icon:1; --shift:0px; --pop-scale:1; --d-slow:150ms; --d-mod:150ms;
+  --sw-in-y:none; --sw-out-y:none; --sw-in-s:none; --sw-out-s:none; --sw-in-r:none; --sw-out-r:none;
+  --e-spring:var(--e-std);
+}
+
+/* ============================================================ base */
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--foreground);font:400 14px/20px Manrope,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+p,h1,h2,h3,h4,dl,dd{margin:0}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums slashed-zero;letter-spacing:-.01em}
+.grow{flex:1 1 auto}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{display:block;flex:none;width:var(--is,16px);height:var(--is,16px)}
+.s10{--is:10px}.s12{--is:12px}.s14{--is:14px}.s16{--is:16px}.s18{--is:18px}.s20{--is:20px}
+.dotsep{display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;flex:none}
+
+/* ============================================================ swapper: every state morph is a crossfade stack (C1 rule) */
+.sw{display:inline-grid;place-items:center;flex:none}
+.sw>[data-s]{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:inherit;opacity:0;pointer-events:none;
+  transition:opacity var(--d-fast) var(--e-std),transform var(--d-base) var(--e-std)}
+.sw>[data-s].on{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--d-base) var(--e-std) 40ms,transform var(--d-mod) var(--e-enter) 40ms}
+.sw>[data-s].out{opacity:0;transition:opacity var(--d-fast) var(--e-exit),transform var(--d-base) var(--e-exit)}
+.sw-s>[data-s]{transform:var(--sw-in-s)} .sw-s>.out{transform:var(--sw-out-s)}
+.sw-s>[data-s].on.spring{transition:opacity var(--d-base) var(--e-std),transform var(--d-slow) var(--e-spring)}
+.sw-y{justify-items:start}.sw-y>[data-s]{transform:var(--sw-in-y);white-space:nowrap;justify-content:flex-start} .sw-y>.out{transform:var(--sw-out-y)}
+.sw-r>[data-s]{transform:var(--sw-in-r)} .sw-r>.out{transform:var(--sw-out-r)}
+.sw-x>[data-s]{transform:translateX(var(--shift))} .sw-x>.out{transform:translateX(calc(var(--shift) * -1))}
+.sw-blk{display:grid;place-items:stretch}.sw-blk>[data-s]{display:flex;justify-content:flex-start}
+
+/* spinner and pulse */
+.spin{display:block;animation:spin 800ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breath{0%,100%{transform:scaleY(.5);opacity:.35}50%{transform:scaleY(1);opacity:.9}}
+@keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes just{0%,40%{opacity:1}100%{opacity:0}}
+:root[data-motion="reduce"] .spin{animation:none}
+
+/* ============================================================ kbd */
+.kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;background:var(--kbd-bg);border:1px solid var(--kbd-line);box-shadow:0 1px 0 var(--kbd-base);
+  color:var(--kbd-fg);font:500 11px/16px "Geist Mono",ui-monospace,monospace;flex:none}
+.btn .kbd{height:16px;min-width:16px;padding:0 3px;background:transparent;box-shadow:none;border-color:color-mix(in oklab,currentColor 28%,transparent);color:inherit;opacity:.8}
+.btn.solid .kbd{border-color:rgb(255 255 255 / .35)}
+
+/* ============================================================ BUTTONS (C1 subset; C1 is the source of truth) */
+.btn{--h:32px;--px:12px;--bg:transparent;--bg-h:var(--bg);--bg-p:var(--bg-h);--fg:var(--foreground);--fg-h:var(--fg);--bd:transparent;--bd-h:var(--bd);
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;height:var(--h);padding:0 var(--px);border-radius:8px;border:1px solid var(--bd);
+  background:var(--bg);color:var(--fg);font:600 13px/20px Manrope,sans-serif;letter-spacing:-.003em;white-space:nowrap;user-select:none;
+  transition:background-color var(--d-fast) var(--e-std),border-color var(--d-fast) var(--e-std),color var(--d-fast) var(--e-std),transform var(--d-base) var(--e-spring)}
+.btn.sm{--h:28px;--px:10px;gap:5px}
+.btn.sm>.ic,.btn.sm .sw .ic{--is:14px}
+.btn.lead{padding-left:calc(var(--px) - 2px)}
+@media (hover:hover){.btn:hover{background:var(--bg-h);color:var(--fg-h);border-color:var(--bd-h)}}
+.btn.is-hover{background:var(--bg-h);color:var(--fg-h);border-color:var(--bd-h)}
+.btn:active,.btn.is-press{background:var(--bg-p);transform:scale(var(--press));transition-duration:var(--d-fast);transition-timing-function:var(--e-std)}
+.btn.solid{--bg:var(--primary);--bg-h:var(--primary-hover);--bg-p:var(--primary-press);--fg:var(--primary-foreground);box-shadow:var(--solid-edge)}
+.btn.tonal{--bg:var(--brand-soft);--bg-h:var(--brand-soft-hover);--bg-p:var(--brand-soft-press);--fg:var(--brand-fg);--bd:var(--brand-line)}
+.btn.outline{--bg:var(--card);--bg-h:var(--accent);--bg-p:var(--accent-press);--bd:var(--border-strong);box-shadow:var(--shadow-xs)}
+.btn.ghost{--fg:var(--muted-foreground);--fg-h:var(--foreground);--bg-h:var(--accent);--bg-p:var(--accent-press)}
+.btn[aria-disabled="true"]{--bg:var(--secondary);--bg-h:var(--secondary);--bg-p:var(--secondary);--fg:var(--foreground-subtle);--fg-h:var(--foreground-subtle);--bd:transparent;--bd-h:transparent;box-shadow:none;cursor:not-allowed;transform:none}
+.btn.ghost[aria-disabled="true"]{--bg:transparent;--bg-h:transparent;--bg-p:transparent}
+/* icon button */
+.ib{--sz:28px;--bg:transparent;--bg-h:var(--accent);--bg-p:var(--accent-press);--fg:var(--muted-foreground);--fg-h:var(--foreground);
+  display:inline-grid;place-items:center;flex:none;width:var(--sz);height:var(--sz);border-radius:8px;background:var(--bg);color:var(--fg);
+  transition:background-color var(--d-fast) var(--e-std),color var(--d-fast) var(--e-std),transform var(--d-base) var(--e-spring)}
+.ib.sm{--sz:24px;border-radius:6px}.ib.xs{--sz:22px;border-radius:6px}
+.ib .ic{--is:16px}.ib.sm .ic,.ib.xs .ic{--is:14px}
+@media (hover:hover){.ib:hover{background:var(--bg-h);color:var(--fg-h)}}
+.ib.is-hover{background:var(--bg-h);color:var(--fg-h)}
+.ib:active,.ib.is-press{background:var(--bg-p);transform:scale(var(--press-icon));transition-duration:var(--d-fast)}
+.ib.subtle{--fg:var(--foreground-subtle)}
+.ib.tile{--bg:var(--secondary);--bg-h:var(--accent-press)}
+.ib.tonal{--bg:var(--brand-soft);--bg-h:var(--brand-soft-hover);--bg-p:var(--brand-soft-press);--fg:var(--brand-fg);--fg-h:var(--brand-fg);box-shadow:inset 0 0 0 1px var(--brand-line)}
+.ib.outline{--bg:var(--card);box-shadow:inset 0 0 0 1px var(--border-strong),var(--shadow-xs)}
+.ib .chev{transition:transform var(--d-base) var(--e-std)}
+[aria-expanded="false"] .chev{transform:rotate(180deg)}
+.linkbtn{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px Manrope;color:var(--foreground);border-radius:4px;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px;
+  transition:text-decoration-color var(--d-fast) var(--e-std)}
+@media (hover:hover){.linkbtn:hover{text-decoration-color:currentColor}.linkbtn:hover .ic{transform:translate(1px,-1px)}}
+.linkbtn .ic{--is:12px;transition:transform var(--d-base) var(--e-spring)}
+
+/* checkbox (custom, 16) */
+.cbx{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;flex:none;cursor:pointer}
+.cbx input{position:absolute;inset:-6px;opacity:0;margin:0;cursor:pointer}
+.cbx .bx{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--control-line);background:var(--card);display:grid;place-items:center;color:var(--primary-foreground);
+  transition:background-color var(--d-fast) var(--e-std),box-shadow var(--d-fast) var(--e-std)}
+.cbx .bx .ic{--is:12px;transform:scale(.6);opacity:0;transition:transform var(--d-slow) var(--e-spring),opacity var(--d-fast)}
+.cbx input:checked+.bx,.cbx input:indeterminate+.bx{background:var(--primary);box-shadow:none}
+.cbx input:checked+.bx .ic.t,.cbx input:indeterminate+.bx .ic.m{transform:none;opacity:1}
+.cbx input:checked+.bx .ic.m{display:none}.cbx input:indeterminate+.bx .ic.t{display:none}
+.cbx input:focus-visible+.bx{outline:2px solid var(--ring);outline-offset:2px}
+
+/* ============================================================ FACES and avatars */
+.face,.av{--fs:20px;width:var(--fs);height:var(--fs);border-radius:50%;flex:none;display:inline-grid;place-items:center;overflow:hidden}
+.face{background:var(--face-bg);box-shadow:inset 0 0 0 1px var(--border-soft)}
+.face svg{width:78%;height:78%}
+.face.f1{color:var(--face-1)}.face.f2{color:var(--face-2)}.face.f3{color:var(--face-3)}
+.face.fr{background:var(--ai-bg-subtle);color:var(--ai-solid);box-shadow:inset 0 0 0 1px var(--ai-border)}
+.face.fr .ic{--is:calc(var(--fs) * .62)}
+.av{background:var(--secondary);color:var(--secondary-foreground);font:600 calc(var(--fs) * .42)/1 Manrope;letter-spacing:0}
+.av.you{background:var(--inverse);color:var(--inverse-fg)}
+
+/* ============================================================ TALLY (C6 working mark, counting mode) */
+.tally{--sw:.125em;position:relative;display:inline-block;width:1em;height:1em;flex:none;font-size:12px;color:var(--ai-solid)}
+.tally .st{position:absolute;top:.125em;height:.75em;width:var(--sw);border-radius:99px;background:currentColor;transform-origin:50% 0;transform:scaleY(0);transition:transform var(--d-base) var(--e-enter)}
+.tally .st:nth-child(1){left:.0625em}.tally .st:nth-child(2){left:.3125em}.tally .st:nth-child(3){left:.5625em}.tally .st:nth-child(4){left:.8125em}
+.tally .st.on{transform:scaleY(1)}
+.tally .st.slot{animation:breath var(--d-loop) var(--e-breath) infinite}
+:root[data-motion="reduce"] .tally .st.slot{animation:none;transform:scaleY(1);opacity:.45}
+
+/* ============================================================ CARD SHELL (shared grammar: stroke, header, body, footer) */
+.card{position:relative;border-radius:12px;background:var(--card);border:1px solid var(--border);isolation:isolate}
+.card::before,.card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;
+  transition:opacity var(--d-mod) var(--e-std)}
+.card::before{padding:1px;background:var(--ai-stroke);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card::after{box-shadow:inset 0 0 0 1px var(--state-stroke,transparent),0 0 0 3px var(--state-halo,transparent)}
+.card.ai::before{opacity:1}
+.card[data-tone="needs"]{--state-stroke:var(--stroke-needs);--state-halo:var(--halo-needs)}
+.card[data-tone="error"]{--state-stroke:var(--stroke-error);--state-halo:var(--halo-error)}
+.card[data-tone="needs"]::after,.card[data-tone="error"]::after{opacity:1}
+.card[data-tone="needs"]::before,.card[data-tone="error"]::before{opacity:0}
+.ch{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 8px 10px 12px;border-radius:11px 11px 0 0}
+.card.ai .ch::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ai-gradient-fill);z-index:-1;
+  -webkit-mask:linear-gradient(180deg,#000 0%,rgb(0 0 0 / .35) 70%,transparent 100%);mask:linear-gradient(180deg,#000 0%,rgb(0 0 0 / .35) 70%,transparent 100%);transition:opacity var(--d-mod) var(--e-std)}
+.card.ai[data-tone] .ch::before{opacity:0}
+.tile{width:28px;height:28px;border-radius:8px;background:var(--secondary);display:grid;place-items:center;flex:none;color:var(--foreground);box-shadow:inset 0 0 0 1px var(--border-soft)}
+.ch-t{min-width:0;flex:1 1 auto}
+.ch-t h3{font:600 14px/20px Manrope;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-t p{display:flex;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap;overflow:hidden}
+.ch .ch-r{display:flex;align-items:center;gap:6px;flex:none}
+.cbw{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--d-mod) var(--e-std)}
+.cbw>.cbi{min-height:0;overflow:hidden;transition:opacity var(--d-base) var(--e-std)}
+.card.collapsed .cbw{grid-template-rows:0fr}.card.collapsed .cbw>.cbi{opacity:0}
+:root[data-motion="reduce"] .cbw{transition:none}
+.cb{border-top:1px solid var(--border-soft);padding:12px;display:grid;gap:10px}
+.cb.flush{padding:0;gap:0}
+.cf{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 12px;border-top:1px solid var(--border-soft);background:var(--footer);border-radius:0 0 11px 11px}
+.cf-meta{display:flex;align-items:center;gap:6px;min-width:0;font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap}
+.cf-meta b{font-weight:600;color:var(--foreground)}
+.cf .sw-blk{flex:1 1 auto;min-width:0}
+.cf .sw-blk>[data-s]{align-items:center;gap:8px}
+
+/* the agent line outside and above a card */
+.agline{display:flex;gap:8px;align-items:flex-start;max-width:600px}
+.agline .face{margin-top:1px}
+.agline p{font:400 14px/22px Manrope;color:var(--foreground)}
+.agline b{font-weight:600}
+.under{padding-left:28px;display:grid;gap:8px}
+
+/* ============================================================ 1. APPROVAL ROW */
+.apr{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--d-mod) var(--e-std) 0ms}
+.apr.gone{grid-template-rows:0fr}
+.apr-in{position:relative;min-height:0;overflow:hidden}
+.apr+.apr .apr-in{box-shadow:inset 0 1px 0 var(--border-soft)}
+.apr-row{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:12px;padding:12px 12px 12px 12px;
+  transition:opacity var(--d-fast) var(--e-exit),transform var(--d-base) var(--e-exit)}
+.apr-row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:0 2px 2px 0;background:var(--foreground);transform:scaleY(0);transition:transform var(--d-base) var(--e-enter)}
+@media (hover:hover){.apr:hover .apr-in{background:var(--row-hover)}}
+.apr.is-hover .apr-in{background:var(--row-hover)}
+.apr.active .apr-in{background:var(--row-active)}
+.apr.active .apr-row::before{transform:scaleY(1)}
+.apr:focus-visible{outline:none}
+.apr:focus-visible .apr-in{box-shadow:inset 0 0 0 2px var(--ring)}
+.apr .cbx{margin-top:22px;opacity:0;transition:opacity var(--d-fast) var(--e-std)}
+@media (hover:hover){.apr:hover .cbx{opacity:1}}
+.apr.is-hover .cbx,.apr.active .cbx,.apr .cbx:has(input:checked),.selmode .apr .cbx,.apr .cbx:focus-within{opacity:1}
+@media (hover:none){.apr .cbx{opacity:1}}
+.apr.selected .apr-in{background:var(--row-active)}
+.apr-field{display:flex;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.diff{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:24px;margin-top:2px;font-size:13px;line-height:20px}
+.old{position:relative;color:var(--muted-foreground)}
+.old::after{content:"";position:absolute;left:-1px;right:-1px;top:54%;height:1px;background:currentColor;transform-origin:left center;transition:transform var(--d-mod) var(--e-std)}
+.old.empty{color:var(--foreground-subtle)}.old.empty::after{display:none}
+.darr{color:var(--foreground-subtle);transition:opacity var(--d-base) var(--e-std)}
+.new{display:inline-flex;align-items:center;height:24px;padding:0 7px;border-radius:6px;background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border);font-weight:600;color:var(--foreground);
+  transition:background-color var(--d-mod) var(--e-std),box-shadow var(--d-mod) var(--e-std),opacity var(--d-base) var(--e-std)}
+.ain{display:none;height:28px;min-width:180px;padding:0 8px;border-radius:8px;border:1px solid var(--ai-border);background:var(--card);font:600 13px/20px Manrope;color:var(--foreground);
+  outline:2px solid var(--ai-ring);outline-offset:0}
+.ehint{display:none;margin-top:6px;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.apr[data-state="editing"] .new{display:none}
+.apr[data-state="editing"] .ain{display:inline-block;animation:popin var(--d-base) var(--e-enter)}
+.apr[data-state="editing"] .ehint{display:flex}
+@keyframes popin{from{opacity:0;transform:scale(var(--pop-scale))}}
+.ev{margin-top:8px;padding-left:10px;border-left:2px solid var(--ai-border);min-width:0}
+.ev-q{display:block;max-width:100%;text-align:left;font:400 13px/18px Manrope;color:var(--secondary-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;
+  text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color var(--d-fast) var(--e-std),color var(--d-fast)}
+@media (hover:hover){.ev-q:hover{color:var(--foreground);text-decoration-color:var(--ai-border)}}
+.ev-m{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap}
+.apr-act{display:flex;align-items:center;gap:2px;align-self:start;margin-top:14px}
+.apr-act .ib{--fg:var(--foreground-subtle)}
+@media (hover:hover){.apr:hover .apr-act .ib{--fg:var(--muted-foreground)}}
+.apr.active .apr-act .ib,.apr.is-hover .apr-act .ib{--fg:var(--muted-foreground)}
+.apr-act .btn{margin-left:4px}
+.apr-act .btn[data-act="approve"]:not([aria-disabled="true"]){--bg:var(--card);--bg-h:var(--accent);--bg-p:var(--accent-press);--fg:var(--foreground);--bd:var(--border-strong);box-shadow:var(--shadow-xs)}
+.apr.active .apr-act .btn[data-act="approve"]:not([aria-disabled="true"]),.apr.is-hover .apr-act .btn[data-act="approve"]:not([aria-disabled="true"]){--bg:var(--brand-soft);--bg-h:var(--brand-soft-hover);--bg-p:var(--brand-soft-press);--fg:var(--brand-fg);--bd:var(--brand-line);box-shadow:none}
+@media (hover:hover){.apr:hover .apr-act .btn[data-act="approve"]:not([aria-disabled="true"]){--bg:var(--brand-soft);--bg-h:var(--brand-soft-hover);--bg-p:var(--brand-soft-press);--fg:var(--brand-fg);--bd:var(--brand-line);box-shadow:none}}
+.apr-note{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding:6px 8px;border-radius:8px;font:500 12px/16px Manrope}
+.apr-note .ic{--is:14px;margin-top:1px}
+.apr-note[data-tone="warn"]{background:var(--warning-soft);color:var(--warning-soft-fg)}
+.apr-note[data-tone="err"]{background:var(--destructive-soft);color:var(--destructive-soft-fg)}
+.apr-note[data-tone="muted"]{background:var(--secondary);color:var(--muted-foreground)}
+.apr-note b{font-weight:600;white-space:nowrap}
+.apr-row>.apr-note{grid-column:2/-1;justify-self:start}
+.apr[data-state="withdrawn"] .diff,.apr[data-state="withdrawn"] .ev{opacity:.55}
+.apr[data-state="withdrawn"] .new{background:transparent;box-shadow:inset 0 0 0 1px var(--border)}
+.apr[data-state="error"] .apr-in::after{content:"";position:absolute;inset:0;background:var(--destructive-soft);opacity:1;pointer-events:none;z-index:-1}
+.apr[data-state="error"] .apr-in{isolation:isolate}
+.apr.flash .apr-in::after{animation:just 2000ms var(--e-std) forwards}
+/* decided: the row content steps back, a one-line receipt rises in its place */
+.apr-rcpt{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 40px;opacity:0;transform:translateY(var(--shift));pointer-events:none;
+  transition:opacity var(--d-fast) var(--e-exit),transform var(--d-base) var(--e-exit)}
+.apr-rcpt>[data-r]{display:none;align-items:center;gap:8px;flex:1 1 auto;min-width:0;font:500 13px/20px Manrope;color:var(--foreground)}
+.apr-rcpt b{font-weight:600}
+.apr[data-state="approved"] .apr-rcpt>[data-r="approved"],.apr[data-state="rejected"] .apr-rcpt>[data-r="rejected"]{display:flex}
+.apr:is([data-state="approved"],[data-state="rejected"]) .apr-row{opacity:0;transform:translateY(calc(var(--shift) * -1));pointer-events:none}
+.apr:is([data-state="approved"],[data-state="rejected"]) .apr-rcpt{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--d-base) var(--e-std) 60ms,transform var(--d-mod) var(--e-enter) 60ms}
+.rc-ic{color:var(--success-solid)}
+.rc-ic.no{color:var(--foreground-subtle)}
+.apr:is([data-state="approved"]) .rc-ic .ic{animation:tickin var(--d-slow) var(--e-spring) 60ms both}
+@keyframes tickin{from{transform:scale(.6);opacity:0}}
+.rc-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-t .muted{color:var(--muted-foreground)}
+
+/* ============================================================ 2. CHANGE ROW (body block: field diff with evidence) */
+.chg{display:grid;grid-template-columns:16px 104px minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:40px;padding:6px 12px;border-radius:0;position:relative}
+.chg+.chg{box-shadow:inset 0 1px 0 var(--border-soft)}
+@media (hover:hover){.chg:hover{background:var(--row-hover)}}
+.chg.is-hover{background:var(--row-hover)}
+.chg .lbl{font:500 13px/20px Manrope;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chg .diff{margin:0;flex-wrap:nowrap;min-width:0}
+.chg .diff>*{min-width:0}
+.chg .new{white-space:nowrap}
+.chg .tail{display:flex;align-items:center;gap:2px}
+.chg .tail .ib{opacity:0;transition:opacity var(--d-fast) var(--e-std),background-color var(--d-fast),color var(--d-fast),transform var(--d-base) var(--e-spring)}
+@media (hover:hover){.chg:hover .tail .ib{opacity:1}}
+.chg.is-hover .tail .ib,.chg .tail .ib:focus-visible{opacity:1}
+@media (hover:none){.chg .tail .ib{opacity:1}}
+.chg.off .new{opacity:.45;background:transparent;box-shadow:inset 0 0 0 1px var(--border)}
+.chg.off .old{color:var(--foreground)}
+.chg.off .old::after{transform:scaleX(0);transform-origin:right center}
+.chg.off .darr{opacity:.35}
+.chg .keep{display:none;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.chg.off .keep{display:inline}
+.chg.applied .old,.chg.applied .darr{opacity:0;transform:translateX(calc(var(--shift) * -1));transition:opacity var(--d-fast) var(--e-exit),transform var(--d-base) var(--e-exit)}
+.chg.applied .old{position:absolute;pointer-events:none}
+.chg.applied .darr{display:none}
+.chg.applied .new{background:transparent;box-shadow:none;padding:0;font-weight:500}
+.chg .tick{color:var(--success-solid);display:none}
+.chg.applied .tick{display:block;animation:tickin var(--d-slow) var(--e-spring)}
+.chg .hlx{position:absolute;inset:0;background:var(--changed);opacity:0;pointer-events:none;z-index:-1}
+.chg.just .hlx{animation:just 2000ms var(--e-std) forwards}
+.chg-wrap{position:relative;isolation:isolate}
+.chg .mono{font-size:12.5px}
+.evq{margin:4px 12px 8px 40px;padding:6px 0 6px 10px;border-left:2px solid var(--ai-border);display:grid;gap:4px}
+.evq p{font:400 13px/18px Manrope;color:var(--secondary-foreground)}
+.evq .ev-m{margin:0}
+.cite{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:4px;background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border);color:var(--ai-fg);
+  font:600 11px/16px "Geist Mono",monospace;vertical-align:1px;transition:background-color var(--d-fast)}
+button.cite:hover,.cite.is-hover{background:var(--ai-bg-subtle-hover)}
+.nosrc{display:flex;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+
+/* ============================================================ 3. AI VALUE MARKER */
+.props{display:grid;grid-template-columns:112px minmax(0,1fr);row-gap:2px;column-gap:12px;align-items:start}
+.props .pl{font:500 13px/20px Manrope;color:var(--muted-foreground);padding:6px 0}
+.props .pv{padding:4px 0;min-height:32px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.aiv{position:relative;display:inline-flex;align-items:center;gap:4px;padding:2px 4px;margin:0 -4px;border-radius:4px;font:500 13px/20px Manrope;color:var(--foreground);
+  transition:background-color var(--d-fast) var(--e-std)}
+.aiv[tabindex]{cursor:default}
+@media (hover:hover){.aiv[tabindex]:hover{background:var(--accent)}}
+.aiv.is-hover{background:var(--accent)}
+.aiv .t{position:relative;display:inline-block}
+.aiv .t>span{display:inline-block}
+.aiv .t::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;opacity:0;
+  background:radial-gradient(circle,var(--ai-solid) 0 .8px,transparent 1.2px) 0 50%/4px 2px repeat-x;transition:opacity var(--d-mod) var(--e-std)}
+.aiv .mk{color:var(--ai-fg);--is:12px;opacity:0;transform:scale(.6);transition:opacity var(--d-base) var(--e-std),transform var(--d-slow) var(--e-spring)}
+.aiv[data-v="s2"] .t::after{opacity:1}
+.aiv[data-v="s2"] .mk{opacity:1;transform:none}
+.aiv .hl{position:absolute;inset:0;border-radius:inherit;background:var(--changed);opacity:0;pointer-events:none}
+.aiv.just .hl{animation:just 2000ms var(--e-std) forwards}
+.aiv>*:not(.hl){position:relative}
+.cellx{position:relative;display:flex;align-items:center;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);font:500 13px/20px Manrope;min-width:160px}
+.cellx .aidot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ai-solid);box-shadow:0 0 0 2px var(--card);transition:opacity var(--d-base),transform var(--d-mod) var(--e-spring)}
+.cellx.is-focus{box-shadow:inset 0 0 0 2px var(--ring)}
+.prov-line{display:flex;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+
+/* ============================================================ 4. AI SUGGESTION CHIPS */
+.sgc{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 3px 0 8px;border-radius:8px;isolation:isolate;color:var(--ai-fg);font:600 12px/16px Manrope;white-space:nowrap;
+  transition:opacity var(--d-base) var(--e-std),transform var(--d-mod) var(--e-enter)}
+.sgc::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ai-gradient-fill);box-shadow:inset 0 0 0 1px var(--ai-border);z-index:-1}
+.sgc .mk{--is:14px;color:var(--ai-solid)}
+.sgc-v{font:600 13px/20px Manrope;color:var(--foreground)}
+.sgc-v.mono{font-family:"Geist Mono",monospace;font-weight:500;font-size:12.5px}
+.sgc-d{width:1px;height:16px;background:var(--ai-border);margin:0 1px}
+.sgc .ib{--sz:22px;--fg:var(--ai-fg);--fg-h:var(--ai-fg);--bg-h:color-mix(in oklab,var(--ai-solid) 13%,transparent);--bg-p:color-mix(in oklab,var(--ai-solid) 20%,transparent);border-radius:6px}
+.sgc .ib.ok{--fg:var(--brand-fg);--fg-h:var(--brand-fg);--bg-h:var(--brand-soft-hover);--bg-p:var(--brand-soft-press)}
+.sgc.mid{opacity:.45;transform:translateY(-2px) scale(.985)}
+.sgc.leave{opacity:0;transform:translateY(calc(var(--shift) * -1)) scale(var(--pop-scale))}
+.sgc.low .lvl{color:var(--warning-soft-fg);font-weight:600}
+.sgc.busy{padding-right:10px}
+.sgc.busy .tally{font-size:12px}
+.sgc[aria-disabled="true"],.sgc.dis{opacity:.5}
+.sgc.dis .ib{cursor:not-allowed}
+.sgc.busy .wdot{color:var(--ai-solid)}
+.pch{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--border-strong);
+  font:600 13px/20px Manrope;color:var(--foreground);white-space:nowrap;
+  transition:background-color var(--d-fast) var(--e-std),box-shadow var(--d-fast) var(--e-std),transform var(--d-base) var(--e-spring),opacity var(--d-base)}
+.pch .mk{--is:14px;color:var(--ai-solid);transition:transform var(--d-slow) var(--e-spring)}
+@media (hover:hover){.pch:hover{background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border)}.pch:hover .mk{transform:rotate(18deg) scale(1.12)}}
+.pch.is-hover{background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border)}.pch.is-hover .mk{transform:rotate(18deg) scale(1.12)}
+.pch:active,.pch.is-press{transform:scale(var(--press));transition-duration:var(--d-fast)}
+.pch[aria-pressed="true"]{background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border);color:var(--ai-fg)}
+.pch[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.pch.fade{opacity:.4}
+.pch .sw{width:14px;height:14px}
+
+/* ============================================================ 5. DECISION CARD */
+.dcard{width:100%;max-width:480px}
+.kv{display:grid;grid-template-columns:64px minmax(0,1fr);row-gap:6px;column-gap:12px;font-size:13px;line-height:20px}
+.kv dt{color:var(--muted-foreground);font-weight:500}
+.kv dd{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--foreground)}
+.kv dd .muted{color:var(--muted-foreground)}
+.mail{display:grid;gap:10px}
+.mail-body{font:400 13px/20px Manrope;color:var(--foreground);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mail-body mark{background:none;color:inherit;box-shadow:inset 0 -1.5px 0 var(--ai-border)}
+.pager{display:flex;align-items:center;gap:2px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.pager .mono{margin:0 6px;color:var(--foreground);white-space:nowrap}
+.banner{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:start;gap:8px;padding:8px 10px;border-radius:8px;font:500 13px/20px Manrope}
+.banner .ic{margin-top:2px}
+.banner p{min-width:0}
+.banner p span{display:block;font:500 12px/16px Manrope;opacity:.9}
+.banner[data-tone="warn"]{background:var(--warning-soft);color:var(--warning-soft-fg);box-shadow:inset 0 0 0 1px var(--warning-line)}
+.banner[data-tone="err"]{background:var(--destructive-soft);color:var(--destructive-soft-fg);box-shadow:inset 0 0 0 1px var(--destructive-line)}
+.banner[data-tone="info"]{background:var(--secondary);color:var(--secondary-foreground)}
+.dcard .cb{gap:0}.dcard .cb>.mail,.dcard .cb>.sentline{margin:0}.dcard .cb>.banner{margin-bottom:10px}.dcard .reveal>div>.banner{margin-bottom:10px}.dcard .pager{margin-top:10px}
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d-mod) var(--e-std)}
+.reveal>div{min-height:0;overflow:hidden;opacity:0;transition:opacity var(--d-base) var(--e-std)}
+.reveal.open{grid-template-rows:1fr}.reveal.open>div{opacity:1;transition-delay:60ms}
+:root[data-motion="reduce"] .reveal{transition:none}
+.sentline{display:flex;align-items:center;gap:8px;font:500 13px/20px Manrope;color:var(--foreground)}
+.sentline .ic{color:var(--success-solid)}
+/* record list body block (sent receipt) */
+.rlist{list-style:none;margin:0;padding:0;display:grid}
+.rlist li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;font:500 13px/20px Manrope;color:var(--foreground)}
+.rlist li+li{box-shadow:inset 0 1px 0 var(--border-soft)}
+.rlist .muted{color:var(--muted-foreground)}
+.rlist .rl-t{font-size:12px;color:var(--muted-foreground);display:flex;align-items:center;gap:6px}
+.rlist .rl-t .ic{--is:12px;color:var(--success-solid)}
+.fadein{animation:popin var(--d-base) var(--e-enter)}
+
+/* countdown ring (transform only: two rotating half discs under a ring mask) */
+.cd{--sz:14px;position:relative;display:inline-block;width:var(--sz);height:var(--sz);flex:none;border-radius:50%;background:var(--track);color:var(--muted-foreground);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px))}
+.cd>span{position:absolute;inset:0}
+.cd .hr{clip-path:inset(0 0 0 50%)}.cd .hl{clip-path:inset(0 50% 0 0)}
+.cd i{position:absolute;inset:0;border-radius:50%;background:currentColor;transition:transform var(--d-fast) linear}
+.cd .hr i{clip-path:inset(0 50% 0 0)}.cd .hl i{clip-path:inset(0 0 0 50%)}
+:root[data-motion="reduce"] .cd i{transition:none}
+.cd.det{color:currentColor}
+
+/* ============================================================ 6. JOB PROGRESS ROW */
+.jobs{display:grid}
+.job{display:grid;grid-template-columns:32px minmax(0,1fr) 112px 96px 92px 24px;align-items:center;column-gap:12px;min-height:60px;padding:10px 8px 10px 12px;position:relative}
+.job+.job,.job-steps+.job{box-shadow:inset 0 1px 0 var(--border-soft)}
+@media (hover:hover){.job:hover{background:var(--row-hover)}}
+.job.is-hover{background:var(--row-hover)}
+.agav{position:relative;width:32px;height:32px;flex:none}
+.agav .face,.agav .av{--fs:32px}
+.agb{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.agb .sw{width:10px;height:10px}
+.agb .tally{font-size:9px}
+.agb .ic{--is:10px}
+/* critic: badge glyphs carry the state colour (were all ink, so needs, failed and done read the same) */
+.agb .sw>[data-s="working"]{color:var(--state-working)}.agb .sw>[data-s="paused"]{color:var(--state-paused)}.agb .sw>[data-s="needs"]{color:var(--state-needs-you)}
+.agb .sw>[data-s="failed"]{color:var(--state-failed)}.agb .sw>[data-s="done"]{color:var(--state-done)}.agb .sw>[data-s="queued"]{color:var(--foreground-subtle)}
+.agb .wdot{animation:none}
+.job-t{min-width:0}
+.job-n{display:flex;align-items:center;gap:6px;font:600 14px/20px Manrope;letter-spacing:-.01em;min-width:0}
+.job-n button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;text-align:left}
+.job-n .ic.chev{--is:12px;color:var(--foreground-subtle);transition:transform var(--d-base) var(--e-std)}
+.job[aria-expanded="false"] .job-n .ic.chev{transform:rotate(-90deg)}
+.job-s{display:flex;align-items:center;gap:6px;font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap;min-width:0}
+.job-s .sw-y{min-width:0;overflow:hidden}
+.job-s .sw-y>[data-s]{overflow:hidden;text-overflow:ellipsis}
+.job[data-state="needs"] .job-s .cur{color:var(--warning-soft-fg)}
+.job[data-state="failed"] .job-s .cur{color:var(--destructive-soft-fg)}
+.job[data-state="working"] .job-s .cur{color:var(--ai-fg)}
+.job-p{display:flex;align-items:center;gap:8px}
+.bar{position:relative;display:block;flex:1 1 auto;height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;inset:0;border-radius:inherit;background:var(--bar-c,var(--state-working));transform-origin:left center;transform:scaleX(0);
+  transition:transform var(--d-slow) var(--e-std),background-color var(--d-base) var(--e-std)}
+.job[data-state="working"]{--bar-c:var(--state-working)}
+.job[data-state="paused"]{--bar-c:var(--state-paused)}
+.job[data-state="needs"]{--bar-c:var(--state-needs-you)}
+.job[data-state="failed"]{--bar-c:var(--state-failed)}
+.job[data-state="done"]{--bar-c:var(--state-done)}
+.job[data-state="queued"]{--bar-c:var(--border-strong)}
+.job-c{font-size:12px;color:var(--muted-foreground);min-width:28px;text-align:right}
+.job-x{display:flex;justify-content:flex-end}
+.job>.ast{justify-self:start}
+.job-x .sw{justify-items:end}
+.job-steps{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d-mod) var(--e-std)}
+.job-steps>div{min-height:0;overflow:hidden}
+.job-steps.open{grid-template-rows:1fr}
+.steps{list-style:none;margin:0;padding:0 12px 12px 56px;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:16px max-content max-content;justify-content:start;align-items:center;gap:8px;min-height:28px;font:500 13px/20px Manrope;color:var(--muted-foreground)}
+.steps li .ic{--is:14px}
+.steps li.done .ic{color:var(--success-solid)}
+.steps li.cur{color:var(--ai-fg);font-weight:600}
+.steps li.next .ring0{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--control-line);margin-left:3px}
+.steps .mono{font-size:12px;color:var(--muted-foreground);font-weight:500;margin-left:2px}
+/* critic: running step node (C6), replaces the 12px Tally that read as a pause glyph */
+.rnode{display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-solid)}
+.rnode::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ai-solid);animation:core var(--d-loop) var(--e-breath) infinite}
+@keyframes core{0%,100%{transform:scale(.6);opacity:.55}50%{transform:scale(1);opacity:1}}
+:root[data-motion="reduce"] .rnode::after{animation:none}
+.job[aria-expanded="true"] .ast .wdot{animation:none}
+/* one morphing pause / resume button (C1 transport) */
+.jpr .sw-y{min-width:0}
+.jpr .sw-r{width:12px;height:12px}
+
+/* ============================================================ 7. AGENT STATUS */
+.ast{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 7px;border-radius:999px;background:var(--chip-bg,var(--secondary));color:var(--chip-fg,var(--foreground));
+  font:600 12px/16px Manrope;white-space:nowrap;transition:background-color var(--d-base) var(--e-std),color var(--d-base) var(--e-std)}
+.ast .ag{width:12px;height:12px;color:var(--chip-c,var(--muted-foreground))}
+.ast .ag .ic{--is:12px}
+.ast .sw-y{position:relative}.ast .sw-y>[data-s]{justify-content:flex-start}.ast .sw-y>[data-s]:not(.on){position:absolute;left:0;top:0}
+.ast[data-state="working"]{--chip-c:var(--state-working)}
+.ast[data-state="paused"]{--chip-c:var(--state-paused);--chip-fg:var(--muted-foreground)}
+.ast[data-state="needs"]{--chip-bg:var(--warning-soft);--chip-fg:var(--warning-soft-fg);--chip-c:var(--state-needs-you);box-shadow:inset 0 0 0 1px var(--warning-line)}
+.ast[data-state="failed"]{--chip-bg:var(--destructive-soft);--chip-fg:var(--destructive-soft-fg);--chip-c:var(--state-failed);box-shadow:inset 0 0 0 1px var(--destructive-line)}
+.ast[data-state="done"]{--chip-c:var(--state-done)}
+.ast[data-state="queued"]{--chip-c:var(--foreground-subtle);--chip-fg:var(--muted-foreground)}
+.ast[data-state="ready"]{--chip-c:var(--success-solid);--chip-fg:var(--muted-foreground)}
+.ast[data-state="sending"]{--chip-c:var(--foreground)}
+.ast[data-state="stopped"]{--chip-c:var(--state-paused);--chip-fg:var(--muted-foreground)}
+.hring{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor}
+.wdot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotpulse var(--d-pulse) ease-in-out infinite}
+:root[data-motion="reduce"] .wdot{animation:none}
+.abadge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--border)}
+.abadge .face{--fs:20px}
+.abadge .w{font:600 13px/20px Manrope}
+.abadge .d{font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap}
+.agstack{display:flex;align-items:center;gap:10px}
+
+/* ============================================================ 8. PROVENANCE TAG */
+.prv{position:relative;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 3px;border-radius:6px;isolation:isolate;
+  font:600 12px/16px Manrope;color:var(--ai-fg);white-space:nowrap;flex:none;transition:color var(--d-mod) var(--e-std)}
+.prv::before,.prv::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;transition:opacity var(--d-mod) var(--e-std)}
+.prv::before{background:var(--ai-bg-subtle);box-shadow:inset 0 0 0 1px var(--ai-border)}
+.prv::after{background:var(--secondary);box-shadow:inset 0 0 0 1px var(--border);opacity:0}
+.prv .sw .face,.prv .sw .av{--fs:14px}
+.prv .sw .ic{--is:12px}
+.prv .sw-y{position:relative}.prv .sw-y>[data-s]:not(.on){position:absolute;left:0;top:0}
+.prv[data-k="approved"],.prv[data-k="edited"]{color:var(--muted-foreground)}
+.prv[data-k="approved"]::before,.prv[data-k="edited"]::before{opacity:0}
+.prv[data-k="approved"]::after,.prv[data-k="edited"]::after{opacity:1}
+.prv.made{padding-left:6px}
+.prv.made .gt{background:var(--ai-gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.prv[tabindex]{cursor:default}
+.prv[tabindex]:focus-visible{outline-offset:1px}
+.prv.compact{padding:0 3px;width:20px;justify-content:center}
+.hcard{width:280px}
+.hc-b{padding:12px;display:grid;gap:10px}
+.hc-who{display:flex;align-items:center;gap:10px}
+.hc-who .face{--fs:32px}
+.hc-who b{display:block;font:600 14px/20px Manrope}
+.hc-who span{display:block;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.hc-kv{display:grid;grid-template-columns:72px 1fr;gap:4px 12px;font:500 12px/16px Manrope}
+.hc-kv dt{color:var(--muted-foreground)}.hc-kv dd{margin:0;color:var(--foreground)}
+
+/* ============================================================ 9. EVIDENCE / SOURCE CARD (popover 320) */
+.pop{position:absolute;z-index:80;width:320px;border-radius:12px;background:var(--popover);border:1px solid var(--border);box-shadow:var(--shadow-md);
+  opacity:0;transform:translateY(var(--shift)) scale(var(--pop-scale));transform-origin:top left;pointer-events:none;
+  transition:opacity var(--d-fast) var(--e-exit),transform var(--d-fast) var(--e-exit)}
+.pop.open{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--d-base) var(--e-std),transform var(--d-base) var(--e-enter)}
+.pop.static{position:relative;opacity:1;transform:none;pointer-events:auto;z-index:auto}
+.src-h{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px 0 12px;border-bottom:1px solid var(--border-soft)}
+.src-h .mk{--is:14px;color:var(--ai-solid)}
+.src-h b{font:600 13px/20px Manrope}
+.src-b{padding:12px;display:grid;gap:12px}
+.src-q{padding-left:10px;border-left:2px solid var(--ai-border);font:400 13px/20px Manrope;color:var(--foreground)}
+.src-q mark{background:var(--ai-bg-subtle);color:inherit;border-radius:3px;padding:0 2px;box-shadow:inset 0 -1px 0 var(--ai-border)}
+.src-q .sw-x{display:grid}
+.src-from{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px}
+.src-from .tile{width:24px;height:24px;border-radius:6px}
+.src-from .tile .ic{--is:14px}
+.src-from b{display:block;font:600 12px/16px Manrope}
+.src-from div>span{display:block;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.src-chg{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:var(--canvas);font:500 13px/20px Manrope;flex-wrap:wrap}
+.src-chg .lbl{color:var(--muted-foreground);margin-right:4px}
+.src-chg .ib{margin-left:auto}
+/* critic: the evidence card is an AI-authored surface, so it wears the AI stroke and header band until decided */
+.pop.src.ai::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--ai-stroke);pointer-events:none;z-index:3;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.src-h{position:relative;isolation:isolate;border-radius:11px 11px 0 0}
+.pop.src.ai .src-h::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ai-gradient-fill);z-index:-1;
+  -webkit-mask:linear-gradient(180deg,#000 0%,rgb(0 0 0 / .35) 70%,transparent 100%);mask:linear-gradient(180deg,#000 0%,rgb(0 0 0 / .35) 70%,transparent 100%)}
+.src-f{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px 0 12px;border-top:1px solid var(--border-soft);background:var(--footer);border-radius:0 0 11px 11px}
+.conf{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px 0 6px;border-radius:999px;background:var(--secondary);color:var(--secondary-foreground);font:600 12px/16px Manrope}
+.conf svg{width:12px;height:12px}
+.conf.low{background:var(--warning-soft);color:var(--warning-soft-fg);box-shadow:inset 0 0 0 1px var(--warning-line)}
+.src-none{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--secondary);font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.src-none .ic{--is:14px;margin-top:1px}
+
+/* ============================================================ 10. BATCH APPROVE BAR */
+.bab{position:relative;display:block;height:52px;border-radius:12px;background:var(--popover);border:1px solid var(--border);box-shadow:var(--shadow-lg);overflow:hidden}
+.bab>.lay{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;opacity:0;transform:translateY(var(--shift));pointer-events:none;
+  transition:opacity var(--d-fast) var(--e-exit),transform var(--d-base) var(--e-exit)}
+.bab>.lay.on{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--d-base) var(--e-std) 40ms,transform var(--d-mod) var(--e-enter) 40ms}
+.bab .cnt{display:flex;flex-direction:column;min-width:0}
+.bab .cnt b{display:flex;align-items:center;gap:4px;font:600 13px/20px Manrope;white-space:nowrap}
+.bab .cnt>span{font:500 12px/16px Manrope;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bab .num{display:inline-grid;overflow:hidden;height:20px}
+.bab .num>span{grid-area:1/1;transition:opacity var(--d-fast) var(--e-std),transform var(--d-base) var(--e-enter)}
+.bab .num>span.up{opacity:0;transform:translateY(-8px)}
+.bab .num>span.dn{opacity:0;transform:translateY(8px)}
+.bab .sep{width:1px;height:20px;background:var(--border)}
+.bab-float{position:sticky;bottom:12px;margin:0 12px;z-index:5;transition:opacity var(--d-mod) var(--e-std),transform var(--d-mod) var(--e-enter)}
+.bab-float.hide{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--d-base) var(--e-exit),transform var(--d-base) var(--e-exit)}
+
+/* ============================================================ tooltip */
+#tip{position:fixed;z-index:100;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border-radius:6px;background:var(--inverse);color:var(--inverse-fg);font:500 12px/16px Manrope;
+  pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity var(--d-fast) var(--e-exit),transform var(--d-fast) var(--e-exit);white-space:nowrap}
+#tip.open{opacity:1;transform:none;transition:opacity var(--d-base) var(--e-std),transform var(--d-base) var(--e-enter)}
+#tip .kbd{background:transparent;border-color:var(--inverse-muted);box-shadow:none;color:var(--inverse-fg);opacity:.85}
+#tip:not(:has(.kbd)){padding-right:8px}
+
+/* ============================================================ PAGE CHROME */
+.wrap{max-width:1440px;margin:0 auto;padding:28px 24px 96px}
+.top{display:flex;align-items:flex-end;gap:24px;padding-bottom:20px}
+.top h1{font:600 20px/28px Manrope;letter-spacing:-.02em}
+.top p{margin-top:4px;font:400 13px/20px Manrope;color:var(--muted-foreground);max-width:760px}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;height:32px;padding:2px;border-radius:8px;background:var(--secondary)}
+.seg button{height:28px;padding:0 10px;border-radius:6px;font:600 12px/16px Manrope;color:var(--muted-foreground);transition:background-color var(--d-fast),color var(--d-fast)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs),inset 0 0 0 1px var(--border-soft)}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:8px 0 14px}
+.sec-h h2{font:600 16px/24px Manrope;letter-spacing:-.015em}
+.sec-h span{font:500 12px/16px Manrope;color:var(--muted-foreground)}
+/* scene mini table */
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) 100px 108px 108px}
+.ptab>div{display:contents}
+.ptab .th,.ptab .td{position:relative;display:flex;align-items:center;min-width:0;height:40px;padding:0 12px;font:500 13px/20px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -1px 0 var(--border-soft)}
+.ptab .th{height:36px;font:600 12px/16px Manrope;color:var(--muted-foreground);background:var(--footer)}
+.ptab .th:first-child{border-radius:11px 0 0 0}.ptab .th:nth-child(4){border-radius:0 11px 0 0}
+.ptab>div:last-child .td{box-shadow:none}
+.ptab .td.num{justify-content:flex-end;overflow:visible;font-family:"Geist Mono",monospace;font-size:12.5px}
+.ptab .th.num{justify-content:flex-end}
+.ptab .td[tabindex]{cursor:default}
+.ptab .td[tabindex]:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ring)}
+.ptab .aidot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ai-solid);box-shadow:0 0 0 2px var(--card)}
+/* scene */
+.scene{border-radius:16px;background:var(--canvas);border:1px solid var(--border);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:16px;align-items:start}
+.scene-l{display:grid;gap:16px;min-width:0}
+.scene-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.panel-h{display:flex;align-items:center;gap:8px;margin:0 0 8px 2px;font:600 13px/20px Manrope;color:var(--muted-foreground)}
+.panel-h .cnt{font:500 12px/16px "Geist Mono",monospace;color:var(--foreground-subtle)}
+.sheet{border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-md);display:flex;flex-direction:column;height:932px;overflow:hidden}
+.sheet-h{display:flex;align-items:center;gap:8px;height:56px;padding:0 10px 0 16px;flex:none}
+.sheet-h h3{font:600 16px/24px Manrope;letter-spacing:-.015em}
+.cntb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--secondary);font:500 12px/16px "Geist Mono",monospace;color:var(--secondary-foreground)}
+.tabs{display:flex;gap:20px;height:40px;padding:0 16px;border-bottom:1px solid var(--border);flex:none;position:relative}
+.tabs button{position:relative;display:flex;align-items:center;gap:6px;font:500 14px/20px Manrope;color:var(--muted-foreground)}
+.tabs button[aria-selected="true"]{color:var(--foreground);font-weight:600}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--foreground)}
+.keys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px 0;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.keys .k{display:inline-flex;align-items:center;gap:4px;margin-right:6px}
+.sheet-b{flex:1 1 auto;overflow:auto;padding:12px 12px 0;display:flex;flex-direction:column;gap:12px}
+.sheet-b>.gcard{flex:none}
+.gwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--d-mod) var(--e-std)}
+.gwrap>div{min-height:0;overflow:hidden;padding:4px;margin:-4px}
+.gwrap.gone{grid-template-rows:0fr}
+.allclear{display:none;padding:32px 8px;text-align:left}
+.allclear.on{display:block;animation:popin var(--d-mod) var(--e-enter)}
+.allclear .tile{width:40px;height:40px;border-radius:12px;margin-bottom:12px}
+.allclear h4{font:600 16px/24px Manrope}
+.allclear p{font:400 13px/20px Manrope;color:var(--muted-foreground);margin-top:4px}
+/* spec blocks */
+.spec{display:grid;grid-template-columns:272px minmax(0,1fr);gap:32px;padding:32px 0;border-top:1px solid var(--border)}
+.spec-h h2{font:600 16px/24px Manrope;letter-spacing:-.015em}
+.spec-h h2 small{display:block;font:500 12px/16px "Geist Mono",monospace;color:var(--foreground-subtle);margin-bottom:4px}
+.spec-h>p{margin-top:6px;font:400 13px/20px Manrope;color:var(--muted-foreground)}
+.ilist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.ilist li{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:8px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.ilist li .g{display:grid;place-items:center;color:var(--foreground)}
+.ilist li .g.ai{color:var(--ai-solid)}
+.ilist code{font:500 12px/16px "Geist Mono",monospace;color:var(--foreground)}
+.klist{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 10px;font:500 12px/16px Manrope;color:var(--muted-foreground)}
+.klist span{display:inline-flex;gap:4px;align-items:center}
+.states{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(var(--cw,300px),1fr));align-items:start}
+.cell{display:grid;gap:8px;min-width:0}
+.cell-l{display:flex;align-items:center;gap:8px;font:600 12px/16px Manrope;color:var(--muted-foreground)}
+.cell-l i{font:500 11px/16px "Geist Mono",monospace;font-style:normal;color:var(--foreground-subtle);padding:0 5px;border-radius:4px;background:var(--secondary)}
+.stage{padding:16px;border-radius:12px;background:var(--canvas);border:1px solid var(--border-soft);min-width:0}
+.stage.tight{padding:12px}
+.stage.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:64px}
+.stage .card{box-shadow:none}
+.note{font:400 12px/16px Manrope;color:var(--muted-foreground)}
+.live-tag{font:600 11px/16px Manrope;color:var(--brand-fg);background:var(--brand-soft);padding:0 6px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--brand-line)}
+@media (max-width:1100px){.scene{grid-template-columns:1fr}.scene-row{grid-template-columns:1fr}.spec{grid-template-columns:1fr;gap:16px}}
+@media (max-width:640px){.wrap{padding:16px 16px 64px}.top{flex-direction:column;align-items:flex-start}.job{grid-template-columns:32px minmax(0,1fr) 92px 24px}.job-p,.job .job-x{display:none}}
+</style>
+<!-- Unification pass (README "Component grammar"): shared palette v4 tokens and grammar, loaded last so they win -->
+<link rel="stylesheet" href="shared/palette-v4.css">
+<link rel="stylesheet" href="shared/raya-system.css">
+<script src="shared/raya-system.js" defer></script>
+</head>
+<body>
+
+<!-- ============================================================ ICON SPRITE (Iconsax geometry, 24 grid, 1.5 stroke, round joins) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-magic-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M10.5 5.5C11 10.3 13.2 12.5 18 13C13.2 13.5 11 15.7 10.5 20.5C10 15.7 7.8 13.5 3 13C7.8 12.5 10 10.3 10.5 5.5Z"/><path d="M18.5 2.75C18.7 4.4 19.35 5.05 21 5.25C19.35 5.45 18.7 6.1 18.5 7.75C18.3 6.1 17.65 5.45 16 5.25C17.65 5.05 18.3 4.4 18.5 2.75Z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-tick-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4 9-9"/></symbol>
+  <symbol id="i-minus-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M6.5 12h11"/></symbol>
+  <symbol id="i-tick-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10Z"/><path d="M7.75 12l2.83 2.83 5.67-5.66"/></symbol>
+  <symbol id="i-tick-circle-bulk" viewBox="0 0 24 24"><path fill="currentColor" opacity=".4" d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10Z"/><path d="M7.75 12l2.83 2.83 5.67-5.66" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tick-circle-b" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm4.78 7.7-5.67 5.67a.75.75 0 0 1-1.06 0l-2.83-2.83a.75.75 0 1 1 1.06-1.06l2.3 2.3 5.14-5.14a.75.75 0 1 1 1.06 1.06Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-close-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10Z"/><path d="M9.17 14.83l5.66-5.66M14.83 14.83 9.17 9.17"/></symbol>
+  <symbol id="i-close-circle-b" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm3.36 12.3a.75.75 0 1 1-1.06 1.06L12 13.06l-2.3 2.3a.75.75 0 1 1-1.06-1.06L10.94 12l-2.3-2.3a.75.75 0 1 1 1.06-1.06l2.3 2.3 2.3-2.3a.75.75 0 1 1 1.06 1.06L13.06 12l2.3 2.3Z"/></symbol>
+  <symbol id="i-info-b" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2Zm-.75 6a.75.75 0 0 1 1.5 0v5a.75.75 0 0 1-1.5 0V8Zm1.67 8.38a1 1 0 0 1-.92.62 1 1 0 0 1-.71-.29 1 1 0 0 1-.29-.71 1 1 0 0 1 1.71-.71 1 1 0 0 1 .21 1.09Z"/></symbol>
+  <symbol id="i-pause-b" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1.6" fill="currentColor"/><rect x="14" y="4" width="4.5" height="16" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-play-b" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5.6c0-1.5 1.63-2.44 2.93-1.68l10.14 5.97c1.28.75 1.28 2.6 0 3.36L9.93 19.22C8.63 19.98 7 19.04 7 17.54V5.6Z"/></symbol>
+  <symbol id="i-stop-b" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+  <symbol id="i-edit-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.26 3.6 5.05 12.29c-.31.33-.61.98-.67 1.43l-.37 3.24c-.13 1.17.71 1.97 1.87 1.77l3.22-.55c.45-.08 1.08-.41 1.39-.75l8.21-8.69c1.42-1.5 2.06-3.21-.15-5.3-2.2-2.07-3.87-1.34-5.29.16Z"/><path d="M11.89 5.05a6.13 6.13 0 0 0 5.45 5.15M3 22h18"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.43 5.93 20.5 12l-6.07 6.07M3.5 12h16.83"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M18.07 9.57 12 3.5 5.93 9.57M12 20.5V3.67"/></symbol>
+  <symbol id="i-arrow-up-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.92 15.05 13.4 8.53c-.77-.77-2.03-.77-2.8 0l-6.52 6.52"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.92 8.95 13.4 15.47c-.77.77-2.03.77-2.8 0L4.08 8.95"/></symbol>
+  <symbol id="i-arrow-left-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19.92 8.48 13.4c-.77-.77-.77-2.03 0-2.8L15 4.08"/></symbol>
+  <symbol id="i-arrow-right-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.91 19.92l6.52-6.52c.77-.77.77-2.03 0-2.8L8.91 4.08"/></symbol>
+  <symbol id="i-export-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5H8c-3.5 0-5 1.5-5 5V16c0 3.5 1.5 5 5 5h6.5c3.5 0 5-1.5 5-5v-1.5"/><path d="M13 11l8-8M21 7.6V3h-4.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.13 18.31h8c2.76 0 5-2.24 5-5s-2.24-5-5-5h-11"/><path d="M6.43 10.81 3.87 8.25l2.56-2.56"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12c0 5.52-4.48 10-10 10s-8.89-5.56-8.89-5.56m0 0h4.52m-4.52 0v5M2 12C2 6.48 6.44 2 12 2c6.67 0 10 5.56 10 5.56m0 0v-5m0 5h-4.44"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5Z"/><path d="m17 9-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5Z"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8c4.02 0 4.74-1.61 4.95-3.57l.75-8C21.97 7.99 21.27 6 17 6H7c-4.27 0-4.97 1.99-4.7 4.43l.75 8C3.26 20.39 3.98 22 8 22Z"/><path d="M8 6v-.8C8 3.43 8 2 11.2 2h1.6C16 2 16 3.43 16 5.2V6M21.65 11A16.5 16.5 0 0 1 14 14.02M2.62 11.27A16.4 16.4 0 0 0 10 14.02"/><path d="M12 15.5v-1.5"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v5M12 21.41H5.94c-3.47 0-4.92-2.48-3.24-5.51l3.12-5.62L8.76 5c1.78-3.21 4.7-3.21 6.48 0l2.94 5.29 3.12 5.62c1.68 3.03.22 5.51-3.24 5.51H12Z"/><path d="M11.99 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10Z"/><path d="M12 8v5M11.99 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10Z"/><path d="M15.71 15.18l-3.1-1.85c-.54-.32-.98-1.09-.98-1.72v-4.1"/></symbol>
+  <symbol id="i-link-21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17.5h1.51c3.02 0 5.49-2.46 5.49-5.49 0-3.02-2.47-5.49-5.49-5.49H15M9 6.5H7.5C4.47 6.5 2 8.96 2 12c0 3.02 2.47 5.49 5.49 5.49H9M8 12h8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V8c0-3.31 1-6 6-6s6 2.69 6 6v2M17 22H7c-4 0-5-1-5-5v-2c0-4 1-5 5-5h10c4 0 5 1 5 5v2c0 4-1 5-5 5Z"/><path d="M15.996 16h.01M11.995 16h.01M7.995 16h.01"/></symbol>
+  <symbol id="i-task-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.37 8.88h5.25M6.38 8.88l.75.75 2.25-2.25M12.37 15.88h5.25M6.38 15.88l.75.75 2.25-2.25"/><path d="M9 22h6c5 0 7-2 7-7V9c0-5-2-7-7-7H9C4 2 2 4 2 9v6c0 5 2 7 7 7Z"/></symbol>
+  <symbol id="i-profile-2user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.16 10.87c-.1-.01-.22-.01-.33 0a4.42 4.42 0 0 1-4.27-4.43C4.56 3.99 6.54 2 9 2a4.43 4.43 0 0 1 .16 8.87ZM16.41 4c1.94 0 3.5 1.57 3.5 3.5 0 1.89-1.5 3.43-3.37 3.5a1.13 1.13 0 0 0-.26 0M4.16 14.56c-2.42 1.62-2.42 4.26 0 5.87 2.75 1.84 7.26 1.84 10.01 0 2.42-1.62 2.42-4.26 0-5.87-2.74-1.83-7.25-1.83-10.01 0ZM18.34 20c.72-.15 1.4-.44 1.96-.87 1.56-1.17 1.56-3.1 0-4.27-.55-.42-1.22-.7-1.93-.86"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.75 13.25c0 4.83-3.92 8.75-8.75 8.75s-8.75-3.92-8.75-8.75S7.17 4.5 12 4.5s8.75 3.92 8.75 8.75ZM12 8v5M9 2h6"/></symbol>
+  <!-- agent faces (stand-ins for Face.jsx patterns) -->
+  <symbol id="face-1" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8"/><rect x="6.5" y="6.5" width="11" height="11" rx="1.8" transform="rotate(45 12 12)" opacity=".55"/><circle cx="12" cy="12" r="2.2" fill="var(--face-bg)"/></symbol>
+  <symbol id="face-2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5H12Z"/><path d="M20.5 12A8.5 8.5 0 0 1 12 20.5V12Z" opacity=".55"/><path d="M12 20.5A8.5 8.5 0 0 1 3.5 12H12Z"/><path d="M3.5 12A8.5 8.5 0 0 1 12 3.5V12Z" opacity=".55"/></symbol>
+  <symbol id="face-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l4 4-4 4-4-4Z"/><path d="M12 13l4 4-4 4-4-4Z" opacity=".55"/><path d="M7 8l4 4-4 4-4-4Z" opacity=".55"/><path d="M17 8l4 4-4 4-4-4Z"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="grow">
+      <h1>C8 Agentic and approval</h1>
+      <p>Inbox approval row, change row, AI value marker, suggestion chips, decision card, job progress row, agent status, provenance tag, evidence card and batch approve bar. Every state below is live markup; the scene is interactive. Try J, K, A, E, R and X in the Inbox.</p>
+    </div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Theme"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+      <div class="seg" role="group" aria-label="Motion"><button data-motion-set="full">Full motion</button><button data-motion-set="reduce">Reduced</button></div>
+      <button class="btn outline sm lead" id="replay"><svg class="ic"><use href="#i-refresh"/></svg>Reset scene</button>
+    </div>
+  </header>
+
+  <div class="sec-h"><h2>Scene: Monday review</h2><span>Northstar Bio, three agents, one Inbox. Everything here works.</span></div>
+  <section class="scene" id="scene" aria-label="Scene">
+    <div class="scene-l">
+      <div>
+        <div class="panel-h">From your team <span class="cnt">3</span></div>
+        <div class="card" id="jobs-card"><div class="jobs" id="scene-jobs"></div></div>
+      </div>
+      <div class="scene-row">
+        <div>
+          <div class="panel-h">Northstar Bio, Pilot</div>
+          <div class="card" id="rec-card">
+            <header class="ch"><span class="tile"><svg class="ic"><use href="#i-briefcase"/></svg></span><div class="ch-t"><h3>Details</h3><p>Deal · <span class="mono">$180,000</span></p></div></header>
+            <div class="cb"><div class="props" id="scene-props"></div></div>
+          </div>
+          <div class="panel-h" style="margin-top:16px">Pipeline <span class="cnt">3</span></div>
+          <div class="card" id="pipe-card"><div class="ptab" role="table" aria-label="Pipeline" id="scene-pipe"></div></div>
+        </div>
+        <div>
+          <div class="panel-h">Chat with Sachin</div>
+          <div id="scene-chat" style="display:grid;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="sheet" aria-label="Inbox" id="inbox">
+      <div class="sheet-h"><h3>Inbox</h3><span class="cntb" id="ib-count">5</span><span class="grow"></span><button class="ib" aria-label="Close" data-tip="Close" data-key="Esc"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Needs you <span class="cntb" id="ib-tab">5</span></button><button role="tab" aria-selected="false">Updates <span class="cntb">2</span></button></div>
+      <div class="keys" aria-hidden="true"><span class="k"><span class="kbd">J</span><span class="kbd">K</span> move</span><span class="k"><span class="kbd">A</span> approve</span><span class="k"><span class="kbd">E</span> edit</span><span class="k"><span class="kbd">R</span> reject</span><span class="k"><span class="kbd">X</span> select</span></div>
+      <div class="sheet-b" id="ib-body" role="list" aria-label="Changes waiting for you"></div>
+    </aside>
+  </section>
+
+  <div id="specs"></div>
+</div>
+
+<div id="tip" role="tooltip"></div>
+<div id="pops"></div>
+<dialog class="citation-source" id="citationSource" aria-labelledby="citationTitle"></dialog>
+<div class="sr" aria-live="polite" id="announce"></div>
+
+<script>
+/* ============================================================ helpers */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const I=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const SPIN=(s=14)=>`<svg class="spin" width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/><path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>`;
+const K=k=>`<span class="kbd">${k}</span>`;
+const reduce=()=>document.documentElement.dataset.motion==='reduce';
+const say=t=>{const a=$('#announce');a.textContent='';setTimeout(()=>a.textContent=t,30)};
+function stack(cls,items,on){return `<span class="sw ${cls}">${items.map(([k,h])=>`<span data-s="${k}"${k===on?' class="on"':' aria-hidden="true"'}>${h}</span>`).join('')}</span>`}
+function setS(st,s){if(!st)return;$$(':scope>[data-s]',st).forEach(x=>{x.toggleAttribute('aria-hidden',x.dataset.s!==s);if(x.dataset.s===s){x.classList.remove('out');x.classList.add('on')}else if(x.classList.contains('on')){x.classList.remove('on');x.classList.add('out');setTimeout(()=>x.classList.remove('out'),220)}})}
+function tally(n,slot=true,sz=12){return `<span class="tally" style="font-size:${sz}px">${[0,1,2,3].map(i=>`<i class="st${i<n?' on':''}${slot&&i===n?' slot':''}"></i>`).join('')}</span>`}
+function ring(sz=14,cls=''){return `<span class="cd ${cls}" style="--sz:${sz}px" aria-hidden="true"><span class="hr"><i></i></span><span class="hl"><i></i></span></span>`}
+function setRing(el,p){if(!el)return;const a=Math.min(p,.5)*360,b=Math.max(p-.5,0)*360;el.querySelector('.hr i').style.transform=`rotate(${a}deg)`;el.querySelector('.hl i').style.transform=`rotate(${b}deg)`}
+function flash(el,cls='just'){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),2100)}
+
+/* ============================================================ people */
+const AG={sachin:{n:'Sachin',role:'Outbound Prospector',f:1},mira:{n:'Mira',role:'Forecast Analyst',f:2},theo:{n:'Theo',role:'Inbound Responder',f:3},raya:{n:'Raya',raya:1},
+  ben:{n:'Ben',ini:'B',you:1},maya:{n:'Maya Reeves',ini:'MR'},ron:{n:'Ron Blankfeld',ini:'RB'},lena:{n:'Lena Morris',ini:'LM'}};
+function face(id,s=20){const a=AG[id];if(a.f)return `<span class="face f${a.f}" style="--fs:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#face-${a.f}"/></svg></span>`;
+  if(a.raya)return `<span class="face fr" style="--fs:${s}px" aria-hidden="true">${I('magic-star')}</span>`;return `<span class="av${a.you?' you':''}" style="--fs:${s}px" aria-hidden="true">${a.ini}</span>`}
+
+/* ============================================================ 7. agent status */
+const SW={working:'Working',paused:'Paused',needs:'Needs you',failed:'Failed',done:'Done',queued:'Queued',ready:'Ready',sending:'Sending',sent:'Sent',stopped:'Stopped'};
+function sg(k,n=2){return {working:'<i class="wdot"></i>',paused:I('pause-b','s10'),needs:I('info-b'),failed:I('close-circle-b'),done:I('tick-circle-b'),sent:I('tick-circle-b'),queued:I('clock'),ready:'<i class="hring"></i>',sending:I('timer'),stopped:I('stop-b','s10')}[k]}
+function chip(k,set=[k],o={}){const words=o.words||SW;return `<span class="ast" data-state="${k==='sent'?'done':k}" role="status" ${o.id?`id="${o.id}"`:''}>${stack('sw-s ag',set.map(s=>[s,sg(s,o.n)]),k)}${stack('sw-y',set.map(s=>[s,words[s]||SW[s]]),k)}</span>`}
+function setChip(el,k){if(!el)return;el.dataset.state=k==='sent'?'done':k;$$(':scope>.sw',el).forEach(s=>setS(s,k))}
+
+/* ============================================================ 8. provenance */
+const PK={suggested:a=>[face(a,14),`Suggested by ${AG[a].n}`],applied:()=>[I('magic-star'),'Applied by Raya'],approved:()=>[face('ben',14),'Approved by you'],edited:()=>[I('edit-2'),'Edited by you'],by:a=>[face(a,14),AG[a].n]};
+function prv(k,a='sachin',o={}){const set=o.set||[k];return `<span class="prv${o.compact?' compact':''}" data-k="${k}" tabindex="0" data-hc="${a}" aria-label="${PK[k](a)[1]}">${stack('sw-s',set.map(s=>[s,PK[s](a)[0]]),k)}${o.compact?'':stack('sw-y',set.map(s=>[s,PK[s](a)[1]]),k)}</span>`}
+function setPrv(el,k){el.dataset.k=k;$$(':scope>.sw',el).forEach(s=>setS(s,k));el.setAttribute('aria-label',PK[k](el.dataset.hc)[1])}
+function made(){return `<span class="prv made" data-k="made">${I('magic-star','s12')}<span class="gt">Made by Raya</span></span>`}
+
+/* ============================================================ 1. approval row */
+function cbx(on){return `<label class="cbx"><input type="checkbox" aria-label="Select"${on?' checked':''}><span class="bx">${I('tick-b','t')}${I('minus-b','m')}</span></label>`}
+function diffH(o){return `<div class="diff">${o.old!=null?`<span class="old${o.mono?' mono':''}">${o.old}</span>${I('arrow-right','s14 darr')}`:`<span class="old empty">Empty</span>${I('arrow-right','s14 darr')}`}<span class="new${o.mono?' mono':''}">${o.nw}</span><input class="ain" value="${o.nw}" aria-label="New ${o.field}"></div>`}
+function evH(o){return `<div class="ev"><button class="ev-q" data-src="${o.src||''}" aria-label="Source: ${o.quote}">“${o.quote}”</button><p class="ev-m">${face(o.who,14)}<span>${AG[o.who].n}</span><span class="dotsep"></span><span>${o.via}</span><span class="dotsep"></span><span class="mono">${o.when}</span></p></div>`}
+function actH(o){const s=o.st||'pending';
+  if(s==='editing')return `<button class="btn sm ghost" data-act="cancel" data-tip="Back to Raya's value" data-key="Esc">Cancel</button><button class="btn sm tonal" data-act="save" data-tip="Save and approve" data-key="↵">Save</button>`;
+  if(s==='conflict')return `<button class="btn sm outline" data-act="keep">Keep mine</button><button class="btn sm tonal" data-act="approve">Use Raya's</button>`;
+  if(s==='error')return `<button class="btn sm outline lead" data-act="approve">${I('refresh')}Retry</button>`;
+  if(s==='withdrawn')return `<button class="btn sm ghost" data-act="dismiss">Dismiss</button>`;
+  const dis=s==='disabled';
+  return `<button class="ib sm rs-reject" data-act="reject" aria-label="Reject" aria-keyshortcuts="R" data-tip="Reject" data-key="R"${dis?' aria-disabled="true"':''}>${I('close')}</button><button class="ib sm" data-act="edit" aria-label="Edit" aria-keyshortcuts="E" data-tip="Edit" data-key="E"${dis?' aria-disabled="true"':''}>${I('edit-2')}</button><button class="btn sm tonal lead${o.press?' is-press':''}" data-act="approve" aria-keyshortcuts="A" data-tip="${dis?'View only. Ask Ben to approve.':'Approve'}" data-key="${dis?'':'A'}"${dis?' aria-disabled="true"':''}>${stack('sw-s',[['i',dis?I('lock'):I('tick')],['busy',SPIN(14)]],s==='applying'?'busy':'i')}Approve</button>`}
+function noteH(o){const s=o.st;
+  if(s==='conflict')return `<div class="apr-note" data-tone="warn">${I('danger')}<span>You changed this to <b>${o.mine}</b> ${o.mineWhen}, after Raya read it.</span></div>`;
+  if(s==='error')return `<div class="apr-note" data-tone="err">${I('danger')}<span>Couldn't update. Salesforce did not answer.</span></div>`;
+  if(s==='withdrawn')return `<div class="apr-note" data-tone="muted">${I('info')}<span>Raya withdrew this. Maya corrected the date in a later email.</span></div>`;
+  if(s==='disabled')return `<div class="apr-note" data-tone="muted">${I('lock')}<span>View only. Ben approves deal changes.</span></div>`;
+  return ''}
+function apr(o){const s=o.st||'pending';
+  return `<div class="apr${o.active?' active':''}${o.sel?' selected':''}${o.hover?' is-hover':''}" data-state="${s}" data-id="${o.id||''}" tabindex="${o.active?0:-1}" role="listitem" aria-label="${o.field}: ${o.old||'empty'} to ${o.nw}">
+  <div class="apr-in"><div class="apr-row">${cbx(o.sel)}
+    <div class="apr-main" style="min-width:0"><div class="apr-field">${o.field}${o.agentTag?prv('by',o.agentTag,{compact:1}):''}</div>${diffH(o)}
+      <p class="ehint">${K('↵')} save <span class="dotsep"></span> ${K('Esc')} back to Raya's value</p>
+      ${o.quote?evH(o):`<p class="nosrc" style="margin-top:8px">${I('info','s14')}No source. Raya inferred this from ${o.infer||'Stage'}.</p>`}</div>
+    <div class="apr-act">${actH(o)}</div>${noteH(o)}</div>
+  <div class="apr-rcpt"><div data-r="approved"><span class="rc-ic">${I('tick-circle-bulk')}</span><span class="rc-t">${o.field} set to <b>${o.nw}</b><span class="muted rc-x">${o.editedNote||''}</span></span><span class="grow"></span><button class="btn sm ghost lead" data-act="undo" data-tip="Undo" data-key="⌘Z">${I('undo')}Undo</button></div>
+    <div data-r="rejected"><span class="rc-ic no">${I('close-circle')}</span><span class="rc-t">Kept <b>${o.keepVal||o.old}</b></span><span class="grow"></span><button class="btn sm ghost" data-act="undo">Bring back</button></div></div></div></div>`}
+
+/* group card (feed card on the shell) */
+function gcard(g,o={}){const n=g.rows.filter(r=>(r.st||'pending')==='pending').length;
+  return `<div class="gwrap" data-g="${g.id}"><div><section class="card ai gcard" data-g="${g.id}" aria-label="${g.title}">
+  <header class="ch"><span class="tile">${I(g.icon)}</span><div class="ch-t"><h3>${g.title}</h3><p>${g.sub}</p></div>
+   <div class="ch-r"><button class="ib sm" aria-label="More" data-tip="More" data-key=".">${I('more')}</button><button class="ib sm tile" aria-expanded="true" aria-label="Collapse" data-act="collapse" data-tip="Collapse">${I('arrow-up-2','chev')}</button></div></header>
+  <div class="cbw"><div class="cbi"><div class="cb flush" role="list">${g.rows.map(apr).join('')}</div>
+  <footer class="cf"><span class="footer-provenance">${prv('suggested',g.agent,{set:['suggested','approved']})}</span><span class="cf-meta">${g.meta}</span><span class="grow"></span><button class="btn sm ghost" data-act="open">Open record${I('arrow-right','s14')}</button>${n>1?`<button class="btn sm tonal lead" data-act="all">${I('tick-circle')}Approve all <span class="mono g-n">${n}</span></button>`:''}</footer></div></div></section></div></div>`}
+
+/* ============================================================ 2. change row */
+function chg(o){return `<div class="chg-wrap"><div class="chg${o.off?' off':''}${o.applied?' applied':''}${o.hover?' is-hover':''}" data-id="${o.id||''}">
+ <span class="hlx"></span>${o.applied?`<span>${I('tick-circle-b','s14 tick')}</span>`:cbx(!o.off)}
+ <span class="lbl">${o.field}</span>
+ <span class="diff">${o.old!=null?`<span class="old${o.mono?' mono':''}">${o.old}</span>${I('arrow-right','s14 darr')}`:`<span class="old empty">Empty</span>${I('arrow-right','s14 darr')}`}<span class="new${o.mono?' mono':''}">${o.nw}</span><span class="keep">Keep</span></span>
+ <span class="tail">${o.cite ? citation(o.cite, o.src || 'n1') : ''}<button class="ib xs" aria-label="Edit ${o.field}" data-tip="Edit" data-key="E">${I('edit-2')}</button></span></div></div>`}
+
+/* ============================================================ 4. suggestion chips */
+function sgc(o){const st=o.st||'pending';
+  if(st==='busy')return `<span class="sgc busy" role="status"><i class="wdot"></i><span>Checking 12 emails</span></span>`;
+  return `<span class="sgc${o.low?' low':''}${o.leave?' leave':''}${o.dis?' dis':''}" role="group"${o.dis?' aria-disabled="true" data-tip="View only. Ask Ben to approve."':''} aria-label="Suggested ${o.field}: ${o.v}" data-src="${o.src||''}">${I('magic-star','mk')}<span>Suggested</span><span class="sgc-v${o.mono?' mono':''}">${o.v}</span>${o.low?'<span class="lvl">Low</span>':''}<span class="sgc-d"></span>
+   <button class="ib ok${o.hok?' is-hover':''}" data-act="sg-ok" aria-label="Accept" aria-keyshortcuts="A" data-tip="Accept" data-key="A"${o.dis?' aria-disabled="true"':''}>${I('tick')}</button><button class="ib no" data-act="sg-no" aria-label="Reject" aria-keyshortcuts="R" data-tip="Reject" data-key="R"${o.dis?' aria-disabled="true"':''}>${I('close')}</button></span>`}
+function pch(label,o={}){return `<button class="pch${o.cls?' '+o.cls:''}"${o.pressed?' aria-pressed="true"':''}${o.dis?' aria-disabled="true" data-tip="Raya is still working"':''} data-act="ask">${stack('sw-s',[['m',I('magic-star','mk')],['busy',SPIN(14)],['ok',I('tick')]],o.icon||'m')}<span>${label}</span></button>`}
+
+/* ============================================================ 3. AI value marker */
+function aiv(v,state,o={}){const tab=state==='s0'?'':' tabindex="0"';const tip=state==='s3'?` data-tip="Raya suggested. You approved Dec 3."`:state==='s4'?` data-tip="You edited Raya's suggestion Dec 4."`:'';
+  return `<span class="aiv${o.hover?' is-hover':''}" data-v="${state}"${tab}${tip}${state==='s2'?` data-src="${o.src||'amt'}"`:''}${o.id?` id="${o.id}"`:''}><span class="hl"></span><span class="t${o.mono?' mono':''}">${stack('sw-y',[['v',v]],'v')}</span>${I('magic-star','mk')}</span>`}
+
+/* ============================================================ 9. source card */
+const SRC={
+ n1:{agent:'sachin',conf:'High',q:['Thanks for the pilot readout. <mark>Procurement needs until 7 Jan</mark>, so signature moves to that week.','We also need the security review signed before procurement starts.'],who:'maya',via:'Email',at:'Dec 3, 14:02',subj:'Re: Pilot readout',field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027'},
+ n2:{agent:'sachin',conf:'High',q:['<mark>We are happy with the pilot.</mark> Please send pricing for the full rollout.'],who:'maya',via:'Email',at:'Dec 3, 14:02',subj:'Re: Pilot readout',field:'Stage',old:'Evaluation',nw:'Proposal'},
+ n3:{agent:'sachin',conf:'Medium',q:['<mark>Please send pricing for the full rollout</mark> before our Friday sync.'],who:'maya',via:'Email',at:'Dec 3, 14:02',subj:'Re: Pilot readout',field:'Next step',old:'Agree pilot success criteria',nw:'Send full-rollout pricing by Friday'},
+ a1:{agent:'sachin',conf:'High',q:['<mark>Procurement needs 2 more weeks</mark> after the security review.'],who:'ron',via:'Email',at:'Dec 2, 22:10',subj:'Security review',field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027'},
+ l1:{agent:'mira',conf:'Low',q:['The board <mark>might approve 1.35</mark> for year one, if Q1 lands.'],who:'lena',via:'Meeting',at:'Dec 2, 16:30',subj:'Limon budget call',field:'Amount',old:'$1,200,000',nw:'$1,350,000',mono:1},
+ amt:{agent:'raya',conf:'High',auto:1,q:['Agreed: <mark>$140,000 for 40 seats</mark>, invoiced annually.'],who:'maya',via:'Meeting',at:'Dec 4, 11:00',subj:'Pricing call',field:'Amount',old:'$120,000',nw:'$140,000',mono:1},
+ cd:{agent:'sachin',conf:'High',q:['Thanks for the pilot readout. <mark>Procurement needs until 7 Jan</mark>, so signature moves to that week.'],who:'maya',via:'Email',at:'Dec 3, 14:02',subj:'Re: Pilot readout',field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027'},
+};
+function citation(number, key) {
+  return `<button type="button" class="cite" aria-label="Source ${number}, ${SRC[key].subj}" aria-haspopup="dialog" aria-expanded="false" data-inline-ref data-src="${key}">${number}</button>`;
+}
+function sourceList(keys) {
+  return `<details class="citation-sources"><summary>Sources</summary><ol>${keys.map((key, index) => {
+    const item = SRC[key];
+    return `<li>${citation(index + 1, key)}<button type="button" class="source-label" data-open-source="${key}">${item.subj}</button><small>${item.via} / ${item.at}</small></li>`;
+  }).join('')}</ol></details>`;
+}
+function citationPreview(key) {
+  const item = SRC[key];
+  return `<div class="pop citation-preview" role="dialog" aria-label="Source preview"><strong>${I(item.via === 'Email' ? 'sms' : 'calendar')}${item.subj}</strong>
+    <small>${AG[item.who].n} / ${item.at}</small><blockquote>“${item.q[0]}”</blockquote><button type="button" data-open-source="${key}">Open source ${I('arrow-right-2')}</button></div>`;
+}
+function meter(c){const n={High:3,Medium:2,Low:1}[c];return `<svg viewBox="0 0 12 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${1+i*4}" y="${9-i*3}" width="2.4" height="${3+i*3}" rx="1" fill="currentColor" opacity="${i<n?1:.25}"/>`).join('')}</svg>`}
+function srcCard(k,o={}){const s=SRC[k];const many=s.q.length>1;const idx=o.i||0;
+  const head=`<div class="src-h">${I('magic-star','mk')}<b>${s.auto?'Raya applied this':'Why '+(AG[s.agent].n)+' suggests this'}</b><span class="grow"></span><span class="conf${s.conf==='Low'?' low':''}">${meter(s.conf)}${s.conf}</span></div>`;
+  let body;
+  if(o.none)body=`<div class="src-none">${I('info')}<span>No source. Raya inferred this from Stage and the last meeting date. Check before you approve.</span></div>`;
+  else if(o.gone)body=`<div class="src-none">${I('danger')}<span>Source no longer available. The email was deleted in Gmail on Dec 5.</span></div>`;
+  else body=`<div class="src-q">${stack('sw-x sw-blk',s.q.map((q,i)=>[String(i),`<span>“${q}”</span>`]),String(idx))}</div>
+   <div class="src-from"><span class="tile">${I(s.via==='Email'?'sms':'calendar')}</span><div style="min-width:0"><b>${s.via} from ${AG[s.who].n}</b><span><span class="mono">${s.at}</span> · ${s.subj}</span></div><button class="linkbtn" data-act="open-src">Open${I('export-3')}</button></div>`;
+  const chgL=`<div class="src-chg"><span class="lbl">${s.field}</span><span class="old${s.mono?' mono':''}">${s.old}</span>${I('arrow-right','s14 darr')}<b class="${s.mono?'mono':''}" style="font-weight:600">${s.nw}</b>${o.decided||s.auto?'':`<button class="ib xs" data-act="src-edit" aria-label="Edit ${s.field}" aria-keyshortcuts="E" data-tip="Edit" data-key="E">${I('edit-2')}</button>`}</div>`;
+  const pager=many?`<div class="pager" style="margin-left:-6px"><button class="ib xs" data-act="pg" data-d="-1" aria-label="Previous source">${I('arrow-left-2')}</button><span class="mono pg-n">${idx+1} of ${s.q.length}</span><button class="ib xs" data-act="pg" data-d="1" aria-label="Next source">${I('arrow-right-2')}</button></div>`:'';
+  let foot;
+  if(o.decided)foot=`<span class="sentline" style="font-size:12px">${I('tick-circle-bulk','s14')}Approved by you <span class="mono" style="color:var(--muted-foreground)">09:41</span></span>`;
+  else if(s.auto)foot=`${pager}<span class="grow"></span><button class="btn sm ghost lead" data-act="src-undo">${I('undo')}Undo</button><button class="btn sm tonal lead" data-act="src-ok">${I('tick')}Looks right</button>`;
+  else foot=`${pager}<span class="grow"></span><button class="btn sm ghost" data-act="src-no" data-tip="Reject" data-key="R">Reject</button><button class="btn sm tonal lead" data-act="src-ok" data-tip="Accept" data-key="A">${I('tick')}Accept</button>`;
+  return `<div class="pop ${o.static?'static':''} src${o.decided?'':' ai'}" role="dialog" aria-label="Source" data-k="${k}">${head}<div class="src-b">${body}${chgL}</div><div class="src-f">${foot}</div></div>`}
+function hcard(a,o={}){const g=AG[a];return `<div class="pop ${o.static?'static':''} hcard" role="dialog" aria-label="${g.n}"><div class="hc-b"><div class="hc-who">${face(a,32)}<div><b>${g.n}</b><span>${g.role||'Your assistant'}</span></div></div>
+  <dl class="hc-kv"><dt>Suggested</dt><dd><span class="mono">Dec 3, 14:02</span></dd><dt>From</dt><dd>Email from Maya Reeves</dd><dt>Autonomy</dt><dd>Asks before changing deals</dd></dl></div>
+  <div class="src-f"><button class="linkbtn" data-act="open-agent">Open ${g.n}${I('export-3')}</button></div></div>`}
+
+/* ============================================================ 5. decision card */
+const MAILS=[{to:'Aisha Rahman',co:'Lumen Labs',s:'A faster path to SOC 2 at Lumen',b:'Hi Aisha, <mark>congrats on the Series B last week.</mark> Teams at your stage usually lose a quarter to SOC 2 evidence. We cut that to 3 weeks for Quarry Labs. Worth 20 minutes Thursday?'},
+  {to:'Leo Brandt',co:'Northwind AI',s:'Your hiring post on platform engineers',b:'Hi Leo, <mark>saw you are hiring 4 platform engineers.</mark> Most of that backlog is usually compliance plumbing. Happy to show how Helix Data cleared theirs.'},
+  {to:'Priya Natarajan',co:'Acme Corp',s:'Following up on the security review',b:'Hi Priya, <mark>you mentioned procurement starts after the security review.</mark> I put our SOC 2 report and the CAIQ in one folder so it is ready the day you need it.'}];
+function sentList(){return `<ul class="rlist" aria-label="Sent to">${MAILS.map(m=>`<li><span class="av" style="--fs:20px" aria-hidden="true">${m.to.split(' ').map(w=>w[0]).join('')}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.to}<span class="muted"> · ${m.co}</span></span><span class="rl-t">${I('tick')}<span class="mono">16:21</span></span></li>`).join('')}</ul>`}
+function mailH(i){const m=MAILS[i];return `<dl class="kv"><dt>To</dt><dd>${m.to} <span class="muted">· ${m.co}</span></dd><dt>Subject</dt><dd>${m.s}</dd></dl><p class="mail-body">${m.b}</p>`}
+function dcard(st,o={}){
+  const tone={fix:'needs',partial:'needs',connecting:'needs',error:'error'}[st]||'';
+  const ai=['pending','fix','partial','connecting','error'].includes(st);
+  const chipK={pending:'needs',fix:'needs',partial:'needs',connecting:'needs',sending:'sending',sent:'sent',declined:'stopped',error:'failed'}[st];
+  const words={...SW,stopped:'Not sent',sent:'Sent',needs:'Needs you'};
+  const banner={fix:`<div class="banner" data-tone="warn">${I('danger')}<p>Gmail is not connected. Nothing can send.<span>Connect it and all 3 go out from ben@raya.ai.</span></p></div>`,
+    connecting:`<div class="banner" data-tone="warn">${I('danger')}<p>Gmail is not connected. Nothing can send.<span>Connect it and all 3 go out from ben@raya.ai.</span></p></div>`,
+    partial:`<div class="banner" data-tone="warn">${I('danger')}<p>1 of 3 held. No verified email for Leo Brandt.<span>The other 2 send on approve.</span></p></div>`,
+    error:`<div class="banner" data-tone="err">${I('danger')}<p>Gmail rejected 1 email. Priya's mailbox is full.<span>2 of 3 sent at 16:21.</span></p></div>`}[st]||'';
+  const pager=`<div class="pager"><button class="ib xs" data-act="mp" data-d="-1" aria-label="Previous email">${I('arrow-left-2')}</button><span class="mono mp-n">1 of 3</span><button class="ib xs" data-act="mp" data-d="1" aria-label="Next email">${I('arrow-right-2')}</button><span class="grow"></span><button class="linkbtn" data-act="signals" style="font-weight:500;color:var(--muted-foreground)">3 signals used</button></div>`;
+  let body=st==='sent'?sentList():`${banner}<div class="mail">${stack('sw-x sw-blk mailsw',MAILS.map((m,i)=>[String(i),`<div style="display:grid;gap:10px;width:100%">${mailH(i)}</div>`]),'0')}</div>${pager}`;
+  const F={
+    pending:[`<span class="cf-meta"><b class="mono">3</b> emails · from ben@raya.ai</span>`,`<button class="btn sm outline lead" data-act="edit-mail">${I('edit-2')}Edit</button><button class="btn sm tonal lead${o.press?' is-press':''}" data-act="send">Approve 3</button>`],
+    fix:[`<span class="cf-meta"><b class="mono">0 of 3</b> can send</span>`,`<button class="btn sm outline lead" data-act="edit-mail">${I('edit-2')}Edit</button><button class="btn sm tonal lead" data-act="connect">${I('link-21')}Connect Gmail</button>`],
+    connecting:[`<span class="cf-meta"><b class="mono">0 of 3</b> can send</span>`,`<button class="btn sm outline lead" aria-disabled="true">${I('edit-2')}Edit</button><button class="btn sm tonal lead" aria-disabled="true">${SPIN(14)}Connecting</button>`],
+    partial:[`<span class="cf-meta"><b class="mono">2 of 3</b> send</span>`,`<button class="btn sm outline" data-act="held">Review held</button><button class="btn sm tonal lead" data-act="send">Approve 2</button>`],
+    sending:[`<span class="cf-meta">${ring(14)}<b>Sending 3 emails</b></span>`,`<button class="btn sm ghost lead" data-act="unsend" data-tip="Undo" data-key="⌘Z">${I('undo')}Undo <span class="cta-tag cd-n">10s</span></button>`],
+    sent:[`<span class="cf-meta"><span style="color:var(--success-solid)">${I('tick-circle-bulk','s14')}</span><b>Sent 3 emails</b><span class="mono">16:21</span></span>`,`<button class="btn sm outline" data-act="thread">Open thread${I('arrow-right','s14')}</button>`],
+    declined:[`<span class="cf-meta">Declined. Nothing was sent.</span>`,`<button class="btn sm ghost lead" data-act="back">${I('undo')}Bring back</button>`],
+    error:[`<span class="cf-meta"><b class="mono">2</b> sent, <b class="mono">1</b> failed</span>`,`<button class="btn sm outline lead" data-act="edit-mail">${I('edit-2')}Edit</button><button class="btn sm tonal lead" data-act="retry">${I('refresh')}Retry 1</button>`]};
+  const FS=o.live?Object.keys(F):[st];
+  return `<section class="card dcard${ai?' ai':''}${st==='declined'?' collapsed':''}"${tone?` data-tone="${tone}"`:''} data-st="${st}" ${o.id?`id="${o.id}"`:''} aria-label="Send 3 emails">
+   <header class="ch"><span class="tile">${I('sms')}</span><div class="ch-t"><h3>Send 3 emails</h3><p>NY AI Startup CTOs</p></div>
+    <div class="ch-r">${chip(chipK,o.live?['needs','sending','sent','stopped','failed']:[chipK],{words})}<button class="ib sm" aria-label="More" data-tip="More" data-key=".">${I('more')}</button><button class="ib sm tile" aria-expanded="${st==='declined'?'false':'true'}" aria-label="Collapse" data-act="collapse">${I('arrow-up-2','chev')}</button></div></header>
+   <div class="cbw"><div class="cbi"><div class="cb">${o.live?`<div class="reveal${['fix','connecting','partial'].includes(st)?' open':''}" data-rv="fix"><div>${banner||`<div class="banner" data-tone="warn">${I('danger')}<p>Gmail is not connected. Nothing can send.<span>Connect it and all 3 go out from ben@raya.ai.</span></p></div>`}</div></div><div class="reveal open" data-rv="draft"><div><div class="mail">${stack('sw-x sw-blk mailsw',MAILS.map((m,i)=>[String(i),`<div style="display:grid;gap:10px;width:100%">${mailH(i)}</div>`]),'0')}</div>${pager}</div></div><div class="reveal" data-rv="sent"><div>${sentList()}</div></div>`:body}</div></div></div>
+   <footer class="cf"><span class="footer-provenance">${o.live?prv('by','sachin',{set:['by','approved']}):prv(['sending','sent'].includes(st)?'approved':'by','sachin')}</span>${stack('sw-blk fl',FS.map(k=>[k,F[k][0]]),st)}<span class="sw sw-blk fr" style="justify-items:end;flex:none">${FS.map(k=>`<span data-s="${k}"${k===st?' class="on"':' aria-hidden="true"'} style="gap:6px;justify-content:flex-end">${F[k][1]}</span>`).join('')}</span></footer></section>`}
+
+/* ============================================================ 6. job row */
+const JSTEP={sachin:['Finding 40 CTOs in New York','Reading their recent posts','Drafting first emails','3 drafts wait for you'],theo:['Reading the demo request','Checking the CRM for Northwind','Gmail did not answer at step 2','Replied to Northwind AI'],mira:['Weekly forecast ready']};
+const jxKey=st=>st==='working'||st==='paused'?'run':st;
+function prBtn(paused){const k=paused?'r':'p';return `<button class="btn sm ${paused?'tonal':'outline'} lead jpr" data-act="pr" aria-label="${paused?'Resume':'Pause'}" aria-keyshortcuts="P" data-tip="${paused?'Resume':'Pause'}" data-key="P">${stack('sw-r',[['p',I('pause-b','s12')],['r',I('play-b','s12')]],k)}${stack('sw-y',[['p','Pause'],['r','Resume']],k)}</button>`}
+function jobX(st){return stack('sw-s jx',[['run',prBtn(st==='paused')],
+   ['needs',`<button class="btn sm tonal" data-act="review">Review 3</button>`],['failed',`<button class="btn sm outline lead" data-act="retry">${I('refresh')}Retry</button>`],
+   ['done',`<button class="btn sm ghost" data-act="open">Open</button>`],['queued',`<button class="btn sm ghost" data-act="cancel">Cancel</button>`]],jxKey(st))}
+function job(o){const st=o.st;const steps=o.steps||[o.step];
+  return `<div class="job" data-state="${st}" data-job="${o.id||''}" aria-expanded="false" tabindex="${o.tab??-1}" ${o.hover?'data-h class="job is-hover"':''}>
+   <span class="agav">${face(o.agent,32)}<span class="agb">${stack('sw-s',['working','paused','needs','failed','done','queued'].map(k=>[k,sg(k)]),st)}</span></span>
+   <div class="job-t"><p class="job-n"><button data-act="expand" aria-label="Show steps">${o.name}</button>${I('arrow-down','chev')}</p>
+    <p class="job-s"><span>${AG[o.agent].role}</span><span class="dotsep"></span><span class="cur">${stack('sw-y job-step',steps.map((s,i)=>[String(i),s]),String(o.si||0))}</span>${o.el?`<span class="dotsep"></span><span class="mono">${o.el}</span>`:''}</p></div>
+   <div class="job-p"><span class="bar"><i style="transform:scaleX(${o.p})"></i></span><span class="mono job-c">${o.c}</span></div>
+   ${chip(st,['working','paused','needs','failed','done','queued'],{n:o.i||2})}
+   <div class="job-x">${jobX(st)}</div>
+   <button class="ib sm" aria-label="More" data-tip="More" data-key=".">${I('more')}</button></div>`}
+
+/* ============================================================ 10. batch bar */
+function bab(st,o={}){const L={
+  idle:`<div class="cnt"><b><span class="mono">5</span> waiting</b><span>1 conflict needs you first</span></div><span class="grow"></span><button class="btn solid lead" data-act="all" aria-keyshortcuts="Meta+Enter">${I('tick')}Approve all <span class="mono">4</span>${K('⌘↵')}</button>`,
+  sel:`${cbx(true).replace('<input','<input class="tri"')}<div class="cnt"><b><span class="num"><span class="mono">${o.n||3}</span></span> selected</b><span>${o.mix||'2 close dates, 1 stage'}</span></div><span class="grow"></span><button class="btn ghost" data-act="rejsel">Reject <span class="mono">${o.n||3}</span></button><button class="btn solid lead${o.press?' is-press':''}" data-act="appsel">${I('tick')}Approve <span class="mono">${o.n||3}</span>${K('⌘↵')}</button>`,
+  busy:`<div class="cnt"><b><span class="mono">3</span> selected</b><span>2 close dates, 1 stage</span></div><span class="grow"></span><button class="btn ghost" aria-disabled="true">Reject 3</button><button class="btn solid lead" aria-disabled="true" style="--bg:var(--primary);--fg:var(--primary-foreground);opacity:.85">${ring(14,'det')}Approving 3</button>`,
+  done:`<span style="color:var(--success-solid)">${I('tick-circle-bulk','s20')}</span><div class="cnt"><b>3 changes approved</b><span>Northstar Bio and Acme Corp</span></div><span class="grow"></span>${ring(14)}<span class="mono cd-n" style="font-size:12px;color:var(--muted-foreground)">8s</span><button class="btn ghost lead" data-act="undoall" data-tip="Undo" data-key="⌘Z">${I('undo')}Undo</button>`,
+  partial:`<span style="color:var(--warning-solid)">${I('danger','s20')}</span><div class="cnt"><b>2 approved. 1 failed.</b><span>Salesforce did not answer for Acme Corp</span></div><span class="grow"></span><button class="btn outline lead">${I('refresh')}Retry 1</button>`,
+  confirm:`<div class="cnt"><b>Approve 32 changes?</b><span>18 close dates, 14 stages on 21 deals</span></div><span class="grow"></span><button class="btn ghost">Cancel</button><button class="btn solid">Approve <span class="mono">32</span></button>`,
+  blocked:`<div class="cnt"><b>2 conflicts need you first</b><span>You edited these after Raya read them</span></div><span class="grow"></span><button class="btn ghost">Show</button><button class="btn solid lead" aria-disabled="true" data-tip="Resolve 2 conflicts first">${I('lock')}Approve all</button>`};
+  const ks=o.live?Object.keys(L):[st];
+  return `<div class="bab" role="region" aria-label="Batch actions" ${o.id?`id="${o.id}"`:''}>${ks.map(k=>`<div class="lay${k===st?' on':''}" data-l="${k}">${L[k]}</div>`).join('')}</div>`}
+
+/* ============================================================ SPEC SECTIONS (every state, labelled) */
+const cell=(label,code,html,cls='')=>`<div class="cell"><div class="cell-l">${label}${code?`<i>${code}</i>`:''}</div><div class="stage ${cls}">${html}</div></div>`;
+const icons=list=>`<ul class="ilist">${list.map(([n,name,ai])=>`<li><span class="g${ai?' ai':''}">${n.startsWith('<')?n:I(n)}</span><span><code>${name}</code></span></li>`).join('')}</ul>`;
+const keys=list=>`<div class="klist">${list.map(([k,t])=>`<span>${k.split(' ').map(K).join('')} ${t}</span>`).join('')}</div>`;
+function spec(id,num,title,lede,ic,ks,cw,cells){return `<section class="spec" id="${id}"><div class="spec-h"><h2><small>${num}</small>${title}</h2><p>${lede}</p>${icons(ic)}${ks?keys(ks):''}</div><div class="states" style="--cw:${cw}px">${cells}</div></section>`}
+const mini=(rows)=>`<div class="card"><div class="cb flush" role="list">${rows}</div></div>`;
+const NR={field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',quote:'Procurement needs until 7 Jan.',who:'maya',via:'Email',when:'14h',src:'n1'};
+
+function changesTable(rows) {
+  return `<div class="changes-scroll" role="region" aria-label="Scroll proposed changes" tabindex="0">
+    <table class="changes-table" aria-label="Proposed field changes">
+      <thead><tr><th scope="col">Include</th><th scope="col">Field</th><th scope="col">Current</th><th scope="col">Proposed</th><th scope="col">Source</th></tr></thead>
+      <tbody>${rows.map(row => `<tr class="chg" data-id="${row.id}">
+        <td>${cbx(true)}</td><th scope="row">${row.field}</th><td class="old${row.mono?' mono':''}">${row.old}</td>
+        <td><span class="new${row.mono?' mono':''}">${row.nw}</span></td>
+        <td>${citation(row.cite, row.src)}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+function chgLive(){
+  const rows = [
+    {id:'c1',field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',cite:1,src:'n1'},
+    {id:'c2',field:'Amount',old:'$120,000',nw:'$140,000',mono:1,cite:2,src:'amt'},
+  ];
+  return `<section class="card ai" id="chg-live" aria-label="Update Northstar Bio">
+    <header class="ch"><span class="tile">${I('briefcase')}</span><div class="ch-t"><h3>Update Northstar Bio</h3><p>Deal / <span class="mono">$180,000</span></p></div>
+      <div class="ch-r">${chip('needs',['needs','done'],{words:{...SW,done:'Applied'}})}<button class="ib sm" aria-label="More" data-tip="More" data-key=".">${I('more')}</button><button class="ib sm tile" aria-expanded="true" aria-label="Collapse" data-act="collapse">${I('arrow-up-2','chev')}</button></div>
+    </header>
+    <div class="cbw"><div class="cbi"><div class="cb">${changesTable(rows)}
+      <div class="evq"><p>Procurement needs until 7 Jan. ${citation(1,'n1')} The agreed amount is $140,000. ${citation(2,'amt')}</p></div>
+      ${sourceList(['n1','amt'])}
+    </div>
+    <footer class="cf"><span class="footer-provenance">${prv('suggested','sachin',{set:['suggested','approved']})}</span><span class="cf-meta" id="chg-meta"><b class="mono">2</b> fields</span><span class="grow"></span><span id="chg-r" style="display:flex;gap:6px"><button class="btn sm tonal" id="chg-apply" aria-keyshortcuts="A">Apply <span class="mono" id="chg-n">2</span></button></span></footer></div></div>
+  </section>`;
+}
+let chgTimer=null;
+let S='';
+S+=spec('s-apr','01 · ApprovalItem','Inbox approval row','One decision per row: what changes, the words behind it, three keys. Decided rows hold 600ms as a receipt, then leave the queue and focus moves to the next row.',
+ [['tick','tick (linear 14), Approve'],['close','close (linear 14), Reject'],['edit-2','edit-2 (linear 14), Edit'],['arrow-right','arrow-right (linear 14), diff'],['<span style="color:var(--success-solid)">'+I('tick-circle-bulk')+'</span>','tick-circle (bulk 16), approved receipt'],['close-circle','close-circle (linear 16), rejected receipt'],['undo','undo (linear 14), Undo'],['lock','lock (linear 14), view only']],
+ [['J K','move'],['A','approve'],['E','edit'],['R','reject'],['X','select'],['Enter','source'],['⌘Z','undo']],440,
+ cell('Default','pending',mini(apr({...NR})))+cell('Hover','hover',mini(apr({...NR,hover:1})))+cell('Active, keyboard','J / K',mini(apr({...NR,active:1})))+cell('Selected','X',mini(apr({...NR,sel:1,active:0})))
+ +cell('Pressed Approve','A down',mini(apr({...NR,active:1,press:1})))+cell('Applying, over 300ms','loading',mini(apr({...NR,st:'applying',active:1})))+cell('Approved, 600ms hold','success',mini(apr({...NR,st:'approved'})))+cell('Rejected','R',mini(apr({...NR,st:'rejected'})))
+ +cell('Editing','E',mini(apr({...NR,st:'editing',active:1})))+cell('Conflict','warning',mini(apr({...NR,st:'conflict',mine:'Jan 2, 2027',mineWhen:'2h ago',keepVal:'Jan 2, 2027'})))+cell('Apply failed','error',mini(apr({...NR,st:'error'})))+cell('View only','disabled',mini(apr({...NR,st:'disabled'})))
+ +cell('No source','inferred',mini(apr({field:'Stage',old:'Evaluation',nw:'Proposal',infer:'the last meeting date'})))+cell('Withdrawn by Raya','stale',mini(apr({...NR,st:'withdrawn'}))));
+
+S+=spec('s-chg','02 · ChangeRow','Change row','The field diff body block used inside cards (shown bare in the state cells; the live demo sits in its full card). Old value struck in muted ink, new value in a quiet AI pill, evidence quote under the rows with numbered citations. Per-field include, like a PR suggestion batch.',
+ [['arrow-right','arrow-right (linear 14)'],['edit-2','edit-2 (linear 14), reveals on hover'],['<span style="color:var(--success-solid)">'+I('tick-circle-b')+'</span>','tick-circle (bold 14), applied'],['<span class="cite">1</span>','citation chip, Geist Mono']],
+ [['Space','include or exclude'],['E','edit'],['Enter','open source']],440,
+ cell('Proposed, 3 fields','body block',`<div class="card">${chg({field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',cite:1,src:'n1'})}${chg({field:'Stage',old:'Evaluation',nw:'Proposal',cite:2,src:'n2'})}${chg({field:'Amount',old:'$120,000',nw:'$140,000',mono:1,cite:3,src:'amt'})}<div class="evq"><p>“Procurement needs until 7 Jan.” ${citation(1,'n1')}</p><p class="ev-m">${face('maya',14)}Maya Reeves<span class="dotsep"></span>Email<span class="dotsep"></span><span class="mono">Dec 3</span></p></div></div>`)
+ +cell('Hover','hover',`<div class="card">${chg({field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',cite:1,hover:1})}</div>`)
+ +cell('Excluded field','unchecked',`<div class="card">${chg({field:'Amount',old:'$120,000',nw:'$140,000',mono:1,off:1})}</div>`)
+ +cell('Applied','success',`<div class="card">${chg({field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',applied:1})}${chg({field:'Stage',old:'Evaluation',nw:'Proposal',applied:1})}</div>`)
+ +cell('Empty to value','new field',`<div class="card">${chg({field:'Champion',old:null,nw:'Maya Reeves',cite:1})}</div>`)
+ +cell('Live: in its card, toggle and apply','<span class="live-tag">Try it</span>',`<div>${chgLive()}</div>`));
+
+S+=spec('s-aiv','03 · AiValue','AI value marker','Four value states, told apart by shape and word, not hue alone. Pending keeps the current value plain and offers the chip under it. Auto-applied gets a dotted underline and the mark until someone looks. Confirmed values are plain forever; provenance lives on hover and in History.',
+ [['<span style="color:var(--ai-solid)">'+I('magic-star','s12')+'</span>','magic-star (linear 12), ai-mark'],['<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ai-solid)"></span>','6px dot, table cell pending'],['<span style="width:14px;height:2px;background:radial-gradient(circle,var(--ai-solid) 0 .8px,transparent 1.2px) 0 50%/4px 2px repeat-x"></span>','dotted underline, auto-applied']],
+ [['Enter','source card'],['A','accept'],['R','reject']],340,
+ cell('Human value','S0',`<div class="props"><span class="pl">Owner</span><span class="pv">${aiv('Ben Carter','s0')}</span></div>`)
+ +cell('Pending','S1',`<div class="props props-stacked"><span class="pl">Close date</span><span class="pv">${aiv('Dec 24, 2026','s0')}${sgc({field:'close date',v:'Jan 7, 2027',src:'cd'})}</span></div>`)
+ +cell('Auto-applied, unreviewed','S2',`<div class="props"><span class="pl">Amount</span><span class="pv">${aiv('$140,000','s2',{mono:1})}<span class="prov-line">${prv('applied')}</span></span></div>`)
+ +cell('Auto-applied, hover','S2 hover',`<div class="props"><span class="pl">Amount</span><span class="pv">${aiv('$140,000','s2',{mono:1,hover:1})}</span></div>`)
+ +cell('Accepted','S3',`<div class="props"><span class="pl">Stage</span><span class="pv">${aiv('Proposal','s3')}</span></div><p class="note" style="margin-top:8px">Hover: "Raya suggested. You approved Dec 3."</p>`)
+ +cell('Human-edited','S3 edited',`<div class="props"><span class="pl">Next step</span><span class="pv">${aiv('Send pricing Thursday','s4')}</span></div><p class="note" style="margin-top:8px">Hover: "You edited Raya's suggestion Dec 4."</p>`)
+ +cell('Table cell, pending','S1 cell',`<span class="cellx">Dec 24, 2026<i class="aidot" aria-label="Suggestion waiting"></i></span>`)
+ +cell('Table cell, focused','Enter opens',`<span class="cellx is-focus" tabindex="0">Dec 24, 2026<i class="aidot"></i></span>`)
+ +cell('Live: S2 to S3','<span class="live-tag">Try it</span>',`<div class="props"><span class="pl">Amount</span><span class="pv">${aiv('$140,000','s2',{mono:1,id:'aiv-live',src:'amt'})}</span></div><p class="note" style="margin-top:8px">Hover the value, then Looks right.</p>`));
+
+S+=spec('s-sgc','04 · AiSuggestion','AI suggestion chip','Two chips, one family. The value chip proposes a field value in place; the prompt chip offers the next ask under a card. Both carry the mark; neither carries the decision colour.',
+ [['<span style="color:var(--ai-solid)">'+I('magic-star','s14')+'</span>','magic-star (linear 14), twinkles 18deg on hover',1],['tick','tick (linear 14), Accept'],['close','close (linear 14), Reject'],['<i class="wdot" style="color:var(--ai-solid)"></i>','6px working dot (C1), preparing']],
+ [['A','accept'],['R','reject'],['Tab','next chip']],300,
+ cell('Value chip','default',sgc({field:'close date',v:'Jan 7, 2027'}),'flex')+cell('Accept hover','hover',sgc({field:'close date',v:'Jan 7, 2027',hok:1}),'flex')+cell('Low confidence','warning',sgc({field:'amount',v:'$1,350,000',mono:1,low:1}),'flex')
+ +cell('Preparing','loading',sgc({st:'busy'}),'flex')+cell('Disabled','view only',sgc({field:'close date',v:'Jan 7, 2027',dis:1}),'flex')+cell('Leaving after accept','exit, mid-frame',sgc({field:'close date',v:'Jan 7, 2027'}).replace('class="sgc','class="sgc mid')+'<span class="note">to opacity 0, 4px up, 150ms</span>','flex')
+ +cell('Prompt chips','default',pch('Draft a note to Maya')+pch('Show held emails'),'flex')+cell('Hover and pressed','hover · press',pch('Draft a note to Maya',{cls:'is-hover'})+pch('Show held emails',{cls:'is-press'}),'flex')
+ +cell('Asked','selected',pch('Draft a note to Maya',{pressed:1,icon:'busy'})+pch('Show held emails',{cls:'fade'}),'flex')+cell('Disabled','busy',pch('Draft a note to Maya',{dis:1}),'flex')
+ +cell('Live','<span class="live-tag">Try it</span>',`<div id="pch-live" style="display:flex;gap:8px;flex-wrap:wrap">${pch('Draft a note to Maya')}${pch('Show the deal')}</div>`,'flex'));
+
+S+=spec('s-dcd','05 · InlineDecisionCard','Decision card, fix-first','An agent proposal that needs one human decision. When nothing can run, the card leads with the fix: the stroke turns to Needs you, a banner names what is missing and the commit CTA becomes the fix. Never a solid primary inside a card.',
+ [['sms','sms (linear 16), domain tile'],['link-21','link-21 (linear 14), Connect fix'],['danger','danger (linear 16), banner'],['<span style="color:var(--success-solid)">'+I('tick-circle-bulk')+'</span>','tick-circle (bulk 14), sent'],['undo','undo (linear 14), Undo send'],['arrow-up-2','arrow-up-2 (linear 14), collapse']],
+ [['A','approve'],['E','edit'],['← →','page emails'],['⌘Z','undo send']],440,
+ cell('Awaiting decision','pending',dcard('pending'))+cell('Fix first: nothing can send','needs you',dcard('fix'))+cell('Fixing','loading',dcard('connecting'))+cell('Partly held','warning',dcard('partial'))
+ +cell('Sending window, 10s','undo',dcard('sending'))+cell('Sent, the receipt','success',dcard('sent'))+cell('Send failed','error',dcard('error'))+cell('Declined, collapsed','declined',dcard('declined')));
+
+S+=spec('s-job','06 · JobRow','Agent job progress row','One running job per row: who, what it is doing now in present tense, how far, the state in a word, and the one control that fits the state. The control slot never moves; its content morphs.',
+ [['<i class="wdot" style="color:var(--ai-solid)"></i>','6px working dot (C1), chip and badge'],['<i class="rnode"></i>','running step node (C6)'],['pause-b','pause (bold 12), Pause, rotates to'],['play-b','play (bold 12), Resume, same button'],['refresh','refresh (linear 14), Retry'],['arrow-down','arrow-down (linear 12), steps']],
+ [['Enter','open'],['P','pause or resume'],['→ ←','show or hide steps'],['.','actions']],720,
+ cell('Working','working',`<div class="card">${job({agent:'sachin',name:'NY AI Startup CTOs',st:'working',steps:JSTEP.sachin,si:1,p:.42,c:'17/40',i:2,el:'2:14'})}</div>`)
+ +cell('Hover','hover',`<div class="card">${job({agent:'sachin',name:'NY AI Startup CTOs',st:'working',steps:JSTEP.sachin,si:1,p:.42,c:'17/40',i:2,el:'2:14',hover:1})}</div>`)
+ +cell('Paused','paused',`<div class="card">${job({agent:'sachin',name:'NY AI Startup CTOs',st:'paused',steps:['Paused at drafting'],p:.42,c:'17/40',el:'2:14'})}</div>`)
+ +cell('Needs you','needs you',`<div class="card">${job({agent:'sachin',name:'NY AI Startup CTOs',st:'needs',steps:['3 drafts wait for you'],p:.75,c:'30/40'})}</div>`)
+ +cell('Failed','error',`<div class="card">${job({agent:'theo',name:'Northwind AI demo request',st:'failed',steps:['Gmail did not answer at step 2'],p:.5,c:'2/4'})}</div>`)
+ +cell('Done','success',`<div class="card">${job({agent:'mira',name:'Weekly forecast',st:'done',steps:['4 deals at risk, $2.3M'],p:1,c:'4/4',el:'4.3s'})}</div>`)
+ +cell('Queued','queued',`<div class="card">${job({agent:'theo',name:'Inbound follow-ups',st:'queued',steps:['Starts at 09:00'],p:0,c:'0/6'})}</div>`));
+
+S+=spec('s-ast','07 · AgentStatus','Agent status','Seven states, each a glyph plus a word. Only Working uses the AI hue. The chip width is locked to its widest word inside a column, so a state change never nudges the row.',
+ [['<i class="wdot" style="color:var(--ai-solid)"></i>','6px dot (C1), Working, pulses 1.6s',1],['pause-b','pause (bold 10), Paused'],['info-b','info-circle (bold 12), Needs you'],['close-circle-b','close-circle (bold 12), Failed'],['tick-circle-b','tick-circle (bold 12), Done'],['clock','clock (linear 12), Queued'],['timer','timer (linear 12), Sending window']],
+ null,300,
+ cell('Status chips','all states',['working','paused','needs','failed','done','queued','ready'].map(k=>chip(k)).join(''),'flex')
+ +cell('Avatar badge','in lists',['working','paused','needs','failed','done'].map(k=>`<span class="agav">${face(['sachin','mira','theo','sachin','mira'][['working','paused','needs','failed','done'].indexOf(k)],32)}<span class="agb">${stack('sw-s',[[k,sg(k)]],k)}</span></span>`).join(''),'flex')
+ +cell('Header badge','chat header',`<span class="abadge">${face('sachin',20)}<span class="w">Sachin</span><span class="dotsep" style="color:var(--muted-foreground)"></span>${chip('working',['working'],{n:2})}<span class="d">Drafting 3 emails</span></span>`,'flex')
+ +cell('Live: cycle states','<span class="live-tag">Try it</span>',`<div class="agstack"><span class="agav" id="ast-av">${face('sachin',32)}<span class="agb">${stack('sw-s',['working','paused','needs','failed','done'].map(k=>[k,sg(k)]),'working')}</span></span>${chip('working',['working','paused','needs','failed','done'],{id:'ast-live'})}<button class="btn sm outline" id="ast-next">Next state</button></div>`,'flex'));
+
+S+=spec('s-prv','08 · Provenance','"Suggested by" provenance tag','Who proposed this, as a tag, not a button: radius 6 so it never reads as a status pill. On hover or focus it opens the agent card. After a decision it settles to neutral and says who decided.',
+ [['<span style="color:var(--ai-solid)">'+I('magic-star','s12')+'</span>','magic-star (linear 12), Raya',1],['edit-2','edit-2 (linear 12), edited'],[face('sachin',14),'agent face 14']],
+ [['Tab','focus'],['Enter','agent card'],['Esc','close']],300,
+ cell('Suggested by agent','pending',prv('suggested','sachin'),'flex')+cell('Applied by Raya','auto',prv('applied','raya'),'flex')+cell('Approved','settled',prv('approved','sachin'),'flex')+cell('Edited by you','settled',prv('edited','sachin'),'flex')
+ +cell('Compact, dense rows','16px face',prv('by','sachin')+prv('by','mira')+prv('suggested','theo',{compact:1}),'flex')+cell('Made by Raya','artifact meta',made(),'flex')
+ +cell('Agent card on hover','300ms delay',hcard('sachin',{static:1}))+cell('Live: settle on approve','<span class="live-tag">Try it</span>',`<div style="display:flex;gap:8px;align-items:center">${prv('suggested','sachin',{set:['suggested','approved']}).replace('class="prv"','class="prv" id="prv-live"')}<button class="btn sm tonal" id="prv-btn">Approve</button></div>`,'flex'));
+
+S+=spec('s-src','09 · AiSourceCard','Evidence and source card','The why behind any AI value, in one popover: the buyer\'s own words with the deciding phrase marked, where they said it, what changes, and the three keys. Opens after 300ms hover or Enter; pages when there is more than one source.',
+ [['<span style="color:var(--ai-solid)">'+I('magic-star','s14')+'</span>','magic-star (linear 14), header',1],['sms','sms / calendar (linear 14), source kind'],['export-3','export-3 (linear 12), Open'],['<span>'+meter('High')+'</span>','3-bar meter (custom), confidence'],['arrow-left-2','arrow-left-2 / right-2 (linear 14), pager']],
+ [['Enter','open'],['A E R','decide'],['← →','page sources'],['Esc','close']],320,
+ cell('Suggestion, 2 sources','default',srcCard('n1',{static:1}))+cell('Auto-applied','S2',srcCard('amt',{static:1}))+cell('Low confidence','warning',srcCard('l1',{static:1}))
+ +cell('No source','inferred',srcCard('n2',{static:1,none:1}))+cell('Source gone','error',srcCard('n2',{static:1,gone:1}))+cell('Decided','receipt',srcCard('n2',{static:1,decided:1})));
+
+S+=spec('s-bab','10 · BatchBar','Batch approve bar','Floats over the Inbox list, never replaces it. Idle it offers Approve all as the view\'s one solid primary; with a selection it states the mix of fields, so a batch is never blind. After commit it becomes the Undo window.',
+ [['tick','tick (linear 16), Approve'],['<span style="color:var(--success-solid)">'+I('tick-circle-bulk','s20')+'</span>','tick-circle (bulk 20), done'],['undo','undo (linear 16), Undo'],['lock','lock (linear 16), blocked'],['danger','danger (linear 20), partial']],
+ [['X','select'],['⌘↵','approve selected'],['⌘Z','undo batch'],['Esc','clear']],440,
+ cell('Idle','approve all',bab('idle'))+cell('Selection','3 selected',bab('sel'))+cell('Pressed','⌘↵',bab('sel',{press:1}))+cell('Approving','loading',bab('busy'))
+ +cell('Approved, Undo window','success',bab('done'))+cell('Partly failed','error',bab('partial'))+cell('Over 25: confirm','warning',bab('confirm'))+cell('Blocked by conflicts','disabled',bab('blocked')));
+$('#specs').innerHTML=S;
+
+/* ============================================================ SCENE */
+const G0=()=>[
+ {id:'g1',title:'Northstar Bio, Pilot',icon:'briefcase',sub:'Deal · Negotiation · <span class="mono">$180,000</span>',agent:'sachin',meta:'From <b>2</b> emails · Maya Reeves',rows:[
+   {id:'n1',...NR,active:1},
+   {id:'n2',field:'Stage',old:'Evaluation',nw:'Proposal',quote:'We are happy with the pilot. Please send pricing for the full rollout.',who:'maya',via:'Email',when:'14h',src:'n2'},
+   {id:'n3',field:'Next step',old:'Agree pilot success criteria',nw:'Send full-rollout pricing by Friday',quote:'Please send pricing for the full rollout.',who:'maya',via:'Email',when:'14h',src:'n3'}]},
+ {id:'g2',title:'Acme Corp, Platform expansion',icon:'briefcase',sub:'Deal · Negotiation · <span class="mono">$420,000</span>',agent:'sachin',meta:'From <b>1</b> email · Ron Blankfeld',rows:[
+   {id:'a1',field:'Close date',old:'Dec 24, 2026',nw:'Jan 7, 2027',quote:'Procurement needs 2 more weeks after the security review.',who:'ron',via:'Email',when:'16h',src:'a1',st:'conflict',mine:'Jan 2, 2027',mineWhen:'2h ago',keepVal:'Jan 2, 2027'}]},
+ {id:'g3',title:'Limon Industries, New logo',icon:'briefcase',sub:'Deal · Proposal · <span class="mono">$1,200,000</span>',agent:'mira',meta:'From <b>1</b> meeting · Lena Morris',rows:[
+   {id:'l1',field:'Amount',old:'$1,200,000',nw:'$1,350,000',mono:1,quote:'The board might approve 1.35 for year one, if Q1 lands.',who:'lena',via:'Meeting',when:'1d',src:'l1'}]}];
+let jobTimers=[];
+function buildScene(){
+  jobTimers.forEach(clearInterval);jobTimers=[];
+  // inbox
+  const groups=G0();
+  $('#ib-body').innerHTML=groups.map(g=>gcard(g)).join('')+`<div class="allclear"><span class="tile">${I('task-square','s20')}</span><h4>Nothing waits on you</h4><p>New changes from email and meetings land here.</p></div>`
+    +`<div class="bab-float" id="bab-wrap">${bab('idle',{live:1,id:'bab-live'})}</div>`;
+  $('#ib-body').classList.remove('selmode');
+  // props
+  $('#scene-props').innerHTML=`<span class="pl">Stage</span><span class="pv">${aiv('Negotiation','s3')}</span>
+    <span class="pl">Close date</span><span class="pv" id="cd-pv">${aiv('Dec 24, 2026','s0',{id:'cd-val'})}${sgc({field:'close date',v:'Jan 7, 2027',src:'cd'})}</span>
+    <span class="pl">Amount</span><span class="pv">${aiv('$140,000','s2',{mono:1,id:'amt-val',src:'amt'})}</span>
+    <span class="pl">Next step</span><span class="pv">${aiv('Send pricing Thursday','s4')}</span>
+    <span class="pl">Owner</span><span class="pv">${aiv('Ben Carter','s0')}</span>`;
+  // pipeline table: a pending suggestion is a 6px dot; an auto-applied value keeps its underline
+  $('#scene-pipe').innerHTML=`<div role="row"><span class="th" role="columnheader">Deal</span><span class="th" role="columnheader">Stage</span><span class="th" role="columnheader">Close date</span><span class="th num" role="columnheader">Amount</span></div>
+    <div role="row"><span class="td" role="cell">Northstar</span><span class="td" role="cell">Negotiation</span><span class="td" role="cell" tabindex="0" data-src="cd" aria-label="Dec 24, 2026. Suggestion waiting">Dec 24, 2026<i class="aidot"></i></span><span class="td num" role="cell">${aiv('$140,000','s2',{mono:1,src:'amt'})}</span></div>
+    <div role="row"><span class="td" role="cell">Acme Corp</span><span class="td" role="cell">Negotiation</span><span class="td" role="cell" tabindex="0" data-src="a1" aria-label="Dec 24, 2026. Suggestion waiting">Dec 24, 2026<i class="aidot"></i></span><span class="td num" role="cell">$420,000</span></div>
+    <div role="row"><span class="td" role="cell">Limon</span><span class="td" role="cell">Proposal</span><span class="td" role="cell">Jan 9, 2027</span><span class="td num" role="cell" tabindex="0" data-src="l1" aria-label="$1,200,000. Suggestion waiting">$1,200,000<i class="aidot"></i></span></div>`;
+  // chat
+  $('#scene-chat').innerHTML=`<div class="agline">${face('sachin',20)}<p><b>Sachin</b> I drafted 3 first emails for NY AI Startup CTOs. Each opens with something they did this month.</p></div>
+    <div class="under">${dcard('pending',{live:1,id:'dc-live'})}<div style="display:flex;gap:8px;flex-wrap:wrap" id="chat-chips">${pch('Draft a note to Maya')}${pch('Show held emails')}</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span class="note">Scenario</span><div class="seg" role="group" aria-label="Gmail"><button aria-pressed="true" data-gm="on">Gmail connected</button><button aria-pressed="false" data-gm="off">Gmail missing</button></div></div></div>`;
+  // jobs
+  $('#scene-jobs').innerHTML=job({id:'j1',agent:'sachin',name:'NY AI Startup CTOs',st:'working',steps:JSTEP.sachin,si:0,p:.12,c:'5/40',i:1,tab:0})
+    +`<div class="job-steps" data-for="j1"><div><ol class="steps" id="j1-steps"></ol></div></div>`
+    +job({id:'j2',agent:'theo',name:'Northwind AI demo request',st:'failed',steps:JSTEP.theo,si:2,p:.5,c:'2/4'})
+    +job({id:'j3',agent:'mira',name:'Weekly forecast',st:'done',steps:['4 deals at risk, $2.3M','4 deals at risk, $2.3M'],p:1,c:'4/4',el:'4.3s'});
+  J1={st:'working',si:0,p:.12,n:5};renderSteps();
+  jobTimers.push(setInterval(tickJob,2400));
+  active='n1';counts();
+}
+/* ---------- job 1 state machine */
+let J1;
+const J1P=[[.12,5],[.42,17],[.75,30],[.75,30]];
+function renderSteps(){const L=JSTEP.sachin.slice(0,3);$('#j1-steps').innerHTML=L.map((s,i)=>{const c=i<J1.si?'done':i===J1.si&&J1.st==='working'?'cur':i===J1.si?'cur':'next';
+  const past=['Found 40 CTOs in New York','Read 38 recent posts','Drafted 3 first emails'][i];
+  return `<li class="${c}">${c==='done'?I('tick-circle-b'):c==='cur'?'<i class="rnode"></i>':'<i class="ring0"></i>'}<span>${c==='done'?past:s}</span><span class="mono">${c==='done'?['0:41','1:12','0:58'][i]:''}</span></li>`}).join('')}
+function setJob(row,st){row.dataset.state=st;setChip($('.ast',row),st);setS($('.agb>.sw',row),st);setS($('.jx',row),jxKey(st))}
+function tickJob(){const row=$('[data-job="j1"]');if(!row||J1.st!=='working')return;
+  if(J1.si<2){J1.si++;}else{J1.si=3;J1.st='needs';setJob(row,'needs');say('Sachin needs you. 3 drafts wait.');}
+  const [p,n]=J1P[J1.si];$('.bar i',row).style.transform=`scaleX(${p})`;$('.job-c',row).textContent=`${n}/40`;setS($('.job-step',row),String(J1.si));
+  const t=$('.agb .tally',row);if(t&&J1.st==='working'){$$('.st',t).forEach((s,i)=>{s.classList.toggle('on',i<=J1.si);s.classList.toggle('slot',i===J1.si+1)})}
+  renderSteps()}
+
+/* ---------- inbox */
+let active='n1';
+const rowsLive=()=>$$('#ib-body .apr').filter(r=>!r.classList.contains('gone'));
+function setActive(id,focus){active=id;$$('#ib-body .apr').forEach(r=>{const on=r.dataset.id===id;r.classList.toggle('active',on);r.tabIndex=on?0:-1;if(on&&focus)r.focus({preventScroll:false})})}
+function pendingRows(){return rowsLive().filter(r=>['pending','conflict','editing'].includes(r.dataset.state))}
+function counts(){const p=pendingRows();const n=p.length;$('#ib-count').textContent=n;$('#ib-tab').textContent=n;
+  $$('#ib-body .gcard').forEach(c=>{const rs=$$('.apr',c).filter(r=>!r.classList.contains('gone')&&['pending','editing'].includes(r.dataset.state));const b=$('.g-n',c);if(b)b.textContent=rs.length;const all=$('[data-act="all"]',c);if(all)all.style.display=rs.length>1?'':'none'});
+  const ok=p.filter(r=>r.dataset.state==='pending');const idle=$('#bab-live [data-l="idle"]');
+  if(idle){idle.querySelector('.cnt b').innerHTML=`<span class="mono">${n}</span> waiting`;const conf=p.filter(r=>r.dataset.state==='conflict').length;idle.querySelector('.cnt>span').textContent=conf?`${conf} conflict needs you first`:'Nothing changes until you approve';
+    idle.querySelector('[data-act="all"]').innerHTML=`${I('tick')}Approve all <span class="mono">${ok.length}</span>${K('⌘↵')}`;}
+  $('#bab-wrap')?.classList.toggle('hide',n===0&&barMode!=='done');
+  $('.allclear')?.classList.toggle('on',n===0);}
+let barMode='idle',barTimer=null;
+function barTo(m){const b=$('#bab-live');if(!b)return;barMode=m;$$('.lay',b).forEach(l=>l.classList.toggle('on',l.dataset.l===m))}
+function selected(){return rowsLive().filter(r=>$('input[type=checkbox]',r).checked&&['pending'].includes(r.dataset.state))}
+function syncSel(){const s=selected();$('#ib-body').classList.toggle('selmode',s.length>0);rowsLive().forEach(r=>r.classList.toggle('selected',$('input',r).checked));
+  if(barMode==='done'||barMode==='busy')return;
+  if(s.length){const lay=$('#bab-live [data-l="sel"]');const num=$('.num',lay);const old=num.firstElementChild;const nv=String(s.length);
+    if(old.textContent!==nv){const up=+nv>+old.textContent;const ne=document.createElement('span');ne.className='mono '+(up?'dn':'up');ne.textContent=nv;num.appendChild(ne);void ne.offsetWidth;ne.className='mono';old.className='mono '+(up?'up':'dn');setTimeout(()=>old.remove(),200)}
+    const f={};s.forEach(r=>{const k=$('.apr-field',r).textContent.trim().toLowerCase();f[k]=(f[k]||0)+1});
+    $('.cnt>span',lay).textContent=Object.entries(f).map(([k,v])=>`${v} ${k}${v>1?(k.endsWith('e')?'s':'s'):''}`).join(', ');
+    $$('[data-act="rejsel"] .mono,[data-act="appsel"] .mono',lay).forEach(m=>m.textContent=nv);
+    const all=pendingRows().filter(r=>r.dataset.state==='pending');const tri=$('input.tri',lay);tri.indeterminate=s.length<all.length;tri.checked=true;
+    barTo('sel')}else barTo('idle')}
+function decide(row,how,val){if(!row||!['pending','conflict','editing','error'].includes(row.dataset.state))return;
+  const id=row.dataset.id;const field=$('.apr-field',row).textContent.trim();
+  if(how==='approve'&&val!=null){$('.rc-t b',row).textContent=val;$('.rc-x',row).textContent=' · Edited by you'}
+  row.dataset.state=how==='approve'?'approved':'rejected';$('input',row).checked=false;
+  say(how==='approve'?`${field} approved. ${pendingRows().length} waiting.`:`${field} rejected. ${pendingRows().length} waiting.`);
+  const next=nextAfter(row);
+  setTimeout(()=>{row.classList.add('gone');if(next)setActive(next.dataset.id,document.activeElement&&document.activeElement.closest('#inbox'));
+    const card=row.closest('.gcard');const left=$$('.apr',card).filter(r=>!r.classList.contains('gone')).length;
+    if(!left){setPrv($('.prv',card),'approved');setTimeout(()=>card.closest('.gwrap').classList.add('gone'),reduce()?0:250)}
+    counts();syncSel();
+    if(how==='approve')receipt(`${field} approved`,[row])},600);}
+function nextAfter(row){const L=pendingRows().filter(r=>r!==row);const all=rowsLive();const i=all.indexOf(row);return L.find(r=>all.indexOf(r)>i)||L[L.length-1]}
+function restore(rows){rows.forEach(r=>{r.dataset.state=r.dataset.prev||'pending';r.classList.remove('gone');const c=r.closest('.gwrap');c.classList.remove('gone');setPrv($('.prv',c),'suggested')});setActive(rows[0].dataset.id);counts();say('Undone. Nothing changed.')}
+let undoRows=[];
+function receipt(text,rows){undoRows=rows;const lay=$('#bab-live [data-l="done"]');$('.cnt b',lay).textContent=text;$('.cnt>span',lay).textContent=rows.length>1?'Northstar Bio and Limon Industries':$('.ch-t h3',rows[0].closest('.gcard')).textContent;
+  barTo('done');$('#bab-wrap').classList.remove('hide');clearInterval(barTimer);let t=80;const r=$('.cd',lay),n=$('.cd-n',lay);setRing(r,1);n.textContent='8s';
+  const bar=$('#bab-live');let hold=false;bar.onmouseenter=()=>hold=true;bar.onmouseleave=()=>hold=false;
+  barTimer=setInterval(()=>{if(hold)return;t--;if(!reduce()||t%10===0){setRing(r,t/80)}n.textContent=Math.ceil(t/10)+'s';if(t<=0){clearInterval(barTimer);barMode='idle';syncSel();counts()}},100)}
+function approveMany(rows){if(!rows.length)return;barTo('busy');const r=$('#bab-live [data-l="busy"] .cd');setRing(r,0);let k=0;
+  const lbl=$('#bab-live [data-l="busy"] .btn.solid');lbl.lastChild.textContent=`Approving ${rows.length}`;
+  const t=setInterval(()=>{k++;setRing(r,Math.min(k/6,1));if(k>=6){clearInterval(t);
+    rows.forEach(row=>{row.dataset.state='approved';$('input',row).checked=false});say(`${rows.length} changes approved.`);
+    setTimeout(()=>{rows.forEach(row=>row.classList.add('gone'));$$('#ib-body .gcard').forEach(card=>{if(!$$('.apr',card).some(r=>!r.classList.contains('gone'))){setPrv($('.prv',card),'approved');setTimeout(()=>card.closest('.gwrap').classList.add('gone'),250)}});
+      const nx=pendingRows()[0];if(nx)setActive(nx.dataset.id);$('#ib-body').classList.remove('selmode');barMode='x';receipt(`${rows.length} changes approved`,rows);counts()},600)}},90)}
+function startEdit(row){if(row.dataset.state!=='pending')return;row.dataset.prev='pending';row.dataset.state='editing';$('.apr-act',row).innerHTML=actH({st:'editing'});const i=$('.ain',row);setTimeout(()=>{i.focus();i.select()},20)}
+function endEdit(row,save){const v=$('.ain',row).value;if(save){$('.apr-act',row).innerHTML=actH({st:'pending'});row.dataset.state='pending';decide(row,'approve',v)}else{row.dataset.state='pending';$('.apr-act',row).innerHTML=actH({st:'pending'});row.focus()}}
+
+/* ---------- decision card (live) */
+let dcState='pending',dcTimer=null,mailI=0;
+function dcTo(st){const c=$('#dc-live');if(!c)return;dcState=st;c.dataset.st=st;
+  const tone={fix:'needs',connecting:'needs'}[st];if(tone)c.dataset.tone=tone;else delete c.dataset.tone;
+  c.classList.toggle('ai',['pending','fix','connecting'].includes(st));
+  setS($('.fl',c),st);setS($('.fr',c),st);
+  const ck={pending:'needs',fix:'needs',connecting:'needs',sending:'sending',sent:'sent'}[st];setChip($('.ast',c),ck);
+  $('[data-rv="fix"]',c).classList.toggle('open',['fix','connecting'].includes(st));
+  setPrv($('.prv',c),['sending','sent'].includes(st)?'approved':'by');
+  $('[data-rv="draft"]',c).classList.toggle('open',st!=='sent');$('[data-rv="sent"]',c).classList.toggle('open',st==='sent')}
+function dcSend(){dcTo('sending');say('Sending 3 emails. Undo for 10 seconds.');let t=100;const r=$('#dc-live [data-s="sending"] .cd'),n=$('#dc-live .cd-n');setRing(r,1);n.textContent='10s';clearInterval(dcTimer);
+  const card=$('#dc-live');let hold=false;card.onmouseenter=()=>hold=true;card.onmouseleave=()=>hold=false;
+  dcTimer=setInterval(()=>{if(hold)return;t--;if(!reduce()||t%10===0)setRing(r,t/100);n.textContent=Math.ceil(t/10)+'s';if(t<=0){clearInterval(dcTimer);dcTo('sent');say('Sent 3 emails.')}},100)}
+
+/* ============================================================ EVENTS */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-theme-set],[data-motion-set],[data-gm]');if(!b)return;
+  if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();return}
+  if(b.dataset.themeSet){setTheme(b.dataset.themeSet);return}
+  if(b.dataset.motionSet){setMotion(b.dataset.motionSet);return}
+  if(b.dataset.gm){$$('[data-gm]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(dcState==='pending'||dcState==='fix')dcTo(b.dataset.gm==='off'?'fix':'pending');return}
+  const a=b.dataset.act,row=b.closest('.apr');
+  if(row&&b.closest('#inbox')){setActive(row.dataset.id);
+    if(a==='approve')decide(row,'approve');else if(a==='reject'||a==='keep')decide(row,'reject');else if(a==='edit')startEdit(row);else if(a==='save')endEdit(row,true);else if(a==='cancel')endEdit(row,false);
+    else if(a==='undo'){restore([row])}return}
+  if(a==='undoall'){clearInterval(barTimer);barMode='idle';restore(undoRows);syncSel();return}
+  if(a==='all'&&b.closest('#inbox')){const card=b.closest('.gcard');const rows=card?$$('.apr',card).filter(r=>!r.classList.contains('gone')&&r.dataset.state==='pending'):pendingRows().filter(r=>r.dataset.state==='pending');approveMany(rows);return}
+  if(a==='appsel'){approveMany(selected());return}
+  if(a==='rejsel'){selected().forEach(r=>decide(r,'reject'));return}
+  if(a==='collapse'){const c=b.closest('.card');const col=!c.classList.contains('collapsed');c.classList.toggle('collapsed',col);b.setAttribute('aria-expanded',col?'false':'true');return}
+  if(b.closest('#dc-live')){const c=$('#dc-live');
+    if(a==='send')dcSend();else if(a==='unsend'){clearInterval(dcTimer);dcTo($('[data-gm="off"]').getAttribute('aria-pressed')==='true'?'fix':'pending');say('Not sent. Back in review.')}
+    else if(a==='connect'){dcTo('connecting');setTimeout(()=>{$$('[data-gm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gm==='on'?'true':'false'));dcTo('pending');say('Gmail connected. All 3 can send.')},1400)}
+    else if(a==='mp'){mailI=(mailI+ +b.dataset.d+3)%3;setS($('.mailsw',c),String(mailI));$('.mp-n',c).textContent=`${mailI+1} of 3`}
+    else if(a==='thread'){say('Opening the thread in Gmail.')}
+    return}
+  if(a==='pr'){const row=b.closest('.job');const toPause=row.dataset.state==='working';const k=toPause?'r':'p';
+    $$(':scope>.sw',b).forEach(s=>setS(s,k));b.classList.toggle('outline',!toPause);b.classList.toggle('tonal',toPause);b.setAttribute('aria-label',toPause?'Resume':'Pause');b.dataset.tip=toPause?'Resume':'Pause';
+    if(row.dataset.job==='j1')J1.st=toPause?'paused':'working';setJob(row,toPause?'paused':'working');if(tip.classList.contains('open'))showTip(b);say(toPause?'Paused. Nothing new will send.':'Resumed.');return}
+  if(a==='review'){const row=b.closest('.job');$('#dc-live')?.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});setTimeout(()=>{flashCard($('#dc-live'))},300);return}
+  if(a==='retry'&&b.closest('.job')){const row=b.closest('.job');setJob(row,'working');setS($('.job-step',row),'1');$('.bar i',row).style.transform='scaleX(.62)';$('.job-c',row).textContent='3/4';
+    setTimeout(()=>{setJob(row,'done');setS($('.job-step',row),'3');$('.bar i',row).style.transform='scaleX(1)';$('.job-c',row).textContent='4/4';say('Replied to Northwind AI.')},2400);return}
+  if(a==='expand'){const row=b.closest('.job');if(row.dataset.job!=='j1')return;const o=row.getAttribute('aria-expanded')!=='true';row.setAttribute('aria-expanded',o);$('.job-steps[data-for="j1"]').classList.toggle('open',o);return}
+  if(a==='sg-ok'||a==='sg-no'){const ch=b.closest('.sgc');const pv=ch.closest('.pv');ch.classList.add('leave');closePop();
+    setTimeout(()=>{const v=pv&&$('.aiv',pv);ch.remove();if(a==='sg-ok'&&v){const st=$('.t .sw',v);st.insertAdjacentHTML('beforeend','<span data-s="n">Jan 7, 2027</span>');void st.offsetWidth;setS(st,'n');setTimeout(()=>$$(':scope>[data-s]:not(.on)',st).forEach(x=>x.remove()),320);v.dataset.v='s3';v.setAttribute('tabindex','0');v.dataset.tip='Raya suggested. You approved just now.';flash(v);say('Close date updated to Jan 7, 2027.')}else say('Suggestion rejected.')},reduce()?0:160);return}
+  if(a==='src-ok'||a==='src-undo'){const t=popAnchor;closePop();if(t&&t.classList.contains('aiv')){if(a==='src-ok'){t.dataset.v='s3';t.removeAttribute('data-src');t.dataset.tip='Raya applied this. You confirmed it.';flash(t);say('Confirmed.')}else{const st=$('.t .sw',t);st.insertAdjacentHTML('beforeend','<span data-s="o">$120,000</span>');void st.offsetWidth;setS(st,'o');setTimeout(()=>$$(':scope>[data-s]:not(.on)',st).forEach(x=>x.remove()),320);t.dataset.v='s0';t.removeAttribute('data-src');flash(t);say('Amount is back to $120,000.')}}
+    else if(t&&t.querySelector(':scope>.aidot')){cellDecide(t,a==='src-ok')}
+    else if(t&&t.closest('#inbox')){const row=t.closest('.apr');if(row)decide(row,a==='src-ok'?'approve':'reject')}return}
+  if(a==='src-no'){const t=popAnchor;closePop();if(t&&t.querySelector(':scope>.aidot')){cellDecide(t,false);return}const row=t&&t.closest('.apr');if(row)decide(row,'reject');return}
+  if(a==='src-edit'){const t=popAnchor;closePop();const row=t&&t.closest('.apr');if(row)startEdit(row);return}
+  if(a==='pg'){const p=b.closest('.pop');const s=SRC[p.dataset.k];const cur=+$('.src-q .sw>.on',p).dataset.s;const nx=(cur+ +b.dataset.d+s.q.length)%s.q.length;setS($('.src-q .sw',p),String(nx));$('.pg-n',p).textContent=`${nx+1} of ${s.q.length}`;return}
+  if(a==='ask'){const wrap=b.parentElement;setS($('.sw',b),'busy');b.setAttribute('aria-pressed','true');$$('.pch',wrap).forEach(x=>{if(x!==b)x.classList.add('fade')});
+    setTimeout(()=>{setS($('.sw',b),'ok')},1200);setTimeout(()=>{setS($('.sw',b),'m');b.removeAttribute('aria-pressed');$$('.pch',wrap).forEach(x=>x.classList.remove('fade'))},2600);return}
+});
+function cellDecide(td,ok){const d=$('.aidot',td);const k=td.dataset.src;d.style.opacity='0';d.style.transform='scale(.4)';td.removeAttribute('data-src');td.removeAttribute('tabindex');
+  setTimeout(()=>{d.remove();if(ok){td.firstChild.textContent=SRC[k].nw;td.insertAdjacentHTML('afterbegin','<span class="hl" style="position:absolute;inset:0;background:var(--changed);opacity:0;pointer-events:none;z-index:-1"></span>');const h=td.firstChild;td.style.isolation='isolate';h.style.animation='just 2000ms var(--e-std) forwards'}
+  say(ok?`${SRC[k].field} updated to ${SRC[k].nw}.`:'Suggestion rejected.')},reduce()?0:150)}
+function flashCard(c){c.animate?.([{transform:'scale(1)'},{transform:`scale(${reduce()?1:1.01})`},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(0.2,0,0,1)'})}
+document.addEventListener('change',e=>{if(e.target.closest('#ib-body .apr')){syncSel()}
+  if(e.target.matches('#bab-live input.tri')){if(!e.target.checked){rowsLive().forEach(r=>$('input',r).checked=false)}else pendingRows().filter(r=>r.dataset.state==='pending').forEach(r=>$('input',r).checked=true);syncSel()}
+  const c=e.target.closest('#chg-live .chg');if(c){c.classList.toggle('off',!e.target.checked);const n=$$('#chg-live .chg:not(.off):not(.applied)').length;$('#chg-n').textContent=n;$('#chg-meta').innerHTML=`<b class="mono">${n}</b> of 2 fields`;$('#chg-apply').setAttribute('aria-disabled',n?'false':'true')}});
+$('#specs').addEventListener('click',e=>{if(e.target.closest('#chg-apply')){const card=$('#chg-live');const on=$$('#chg-live .chg:not(.off):not(.applied)');if(!on.length)return;const ap=$('#chg-apply');flashPress(ap);
+    $$('#chg-live .chg.off input').forEach(i=>{i.disabled=true;i.closest('.cbx').style.opacity='.45'});
+    on.forEach(c=>{c.classList.add('applied');c.querySelector('.cbx').outerHTML=`<span>${I('tick-circle-b','s14 tick')}</span>`;flash(c)});
+    card.classList.remove('ai');setChip($('.ast',card),'done');setPrv($('.prv',card),'approved');const n=on.length,lbl=`Applied ${n} field${n===1?'':'s'}`;
+    $('#chg-meta').innerHTML=`<span class="fadein" style="display:flex;align-items:center;gap:6px"><span style="color:var(--success-solid)">${I('tick-circle-bulk','s14')}</span><b>${lbl}</b>${ring(14)}</span>`;
+    $('#chg-r').innerHTML=`<button class="btn sm ghost lead fadein" id="chg-undo" data-tip="Undo" data-key="⌘Z">${I('undo')}Undo <span class="cta-tag cd-n">8s</span></button>`;say(`${lbl}. Undo for 8 seconds.`);
+    let t=80,hold=false;const r=$('#chg-meta .cd'),cn=$('#chg-undo .cd-n');setRing(r,1);card.onmouseenter=()=>hold=true;card.onmouseleave=()=>hold=false;clearInterval(chgTimer);
+    chgTimer=setInterval(()=>{if(hold||card.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;t--;if(!reduce()||t%10===0)setRing(r,t/80);cn.textContent=Math.ceil(t/10)+'s';
+      if(t<=0){clearInterval(chgTimer);$('#chg-meta').innerHTML=`<span class="fadein" style="display:flex;align-items:center;gap:6px"><span style="color:var(--success-solid)">${I('tick-circle-bulk','s14')}</span><b>${lbl}</b><span class="mono">14:35</span></span>`;$('#chg-r').innerHTML=`<button class="btn sm outline fadein">Open record</button>`}},100)}
+  if(e.target.closest('#chg-undo')){clearInterval(chgTimer);const box=$('#chg-live').parentElement;box.innerHTML=chgLive();say('Undone. Nothing changed.')}
+  if(e.target.closest('#ast-next')){const L=['working','paused','needs','failed','done'];const c=$('#ast-live');const k=L[(L.indexOf(c.dataset.state)+1)%L.length];setChip(c,k);setS($('#ast-av .agb>.sw'),k);say(SW[k])}
+  if(e.target.closest('#prv-btn')){const p=$('#prv-live'),b=$('#prv-btn');const back=p.dataset.k==='approved';setPrv(p,back?'suggested':'approved');b.textContent=back?'Approve':'Undo';b.className=back?'btn sm tonal':'btn sm ghost'}});
+
+/* keyboard: review scope in the Inbox; bare keys never fire in text fields or on repeat */
+document.addEventListener('keydown',e=>{const t=e.target;const inField=t.matches('input:not([type=checkbox]),textarea,[contenteditable]');
+  if(t.classList.contains('ain')){const row=t.closest('.apr');if(e.key==='Enter'){e.preventDefault();endEdit(row,true)}if(e.key==='Escape'){e.preventDefault();endEdit(row,false)}return}
+  if(e.key==='Escape'){if(openPop){closePop(true);return}const s=selected();if(s.length){s.forEach(r=>$('input',r).checked=false);syncSel();return}}
+  if(inField||e.repeat)return;
+  if(e.key.toLowerCase()==='p'&&!e.metaKey&&!e.ctrlKey&&t.closest&&t.closest('.job')){const jb=$('.jx>.on .jpr',t.closest('.job'));if(jb){e.preventDefault();flashPress(jb);jb.click()}return}
+  const inInbox=t.closest&&t.closest('#inbox');const scope=inInbox||!t.closest||t===document.body;
+  if(!scope)return;
+  const rows=pendingRows();const cur=rows.find(r=>r.dataset.id===active)||rows[0];const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();const s=selected();approveMany(s.length?s:rows.filter(r=>r.dataset.state==='pending'));return}
+  if((e.metaKey||e.ctrlKey)&&k==='z'&&barMode==='done'){e.preventDefault();clearInterval(barTimer);barMode='idle';restore(undoRows);syncSel();return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(k==='j'||e.key==='ArrowDown'){if(!cur)return;e.preventDefault();const i=rows.indexOf(cur);setActive((rows[i+1]||cur).dataset.id,true)}
+  else if(k==='k'||e.key==='ArrowUp'){if(!cur)return;e.preventDefault();const i=rows.indexOf(cur);setActive((rows[i-1]||cur).dataset.id,true)}
+  else if(k==='a'&&cur){e.preventDefault();flashPress($('[data-act="approve"]',cur));decide(cur,'approve')}
+  else if(k==='r'&&cur){e.preventDefault();flashPress($('[data-act="reject"],[data-act="keep"]',cur));decide(cur,'reject')}
+  else if(k==='e'&&cur){e.preventDefault();startEdit(cur)}
+  else if(k==='x'&&cur){e.preventDefault();const c=$('input',cur);c.checked=!c.checked;syncSel()}
+  else if(e.key==='Enter'&&cur&&t===cur){e.preventDefault();const q=$('.ev-q',cur);if(q)openPopFor(q)}});
+function flashPress(b){if(!b)return;b.classList.add('is-press');setTimeout(()=>b.classList.remove('is-press'),110)}
+
+/* ============================================================ tooltips (300ms first, instant while warm) */
+const tip=$('#tip');let tipT=null,warm=0;
+function showTip(el){const txt=el.dataset.tip;if(!txt)return;tip.innerHTML=`<span>${txt}</span>${el.dataset.key?K(el.dataset.key):''}`;
+  const r=el.getBoundingClientRect();tip.classList.add('open');const w=tip.offsetWidth;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));
+  tip.style.left=x+'px';tip.style.top=(r.top-tip.offsetHeight-6)+'px';warm=Date.now()}
+function hideTip(){clearTimeout(tipT);tip.classList.remove('open');warm=Date.now()}
+document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(!el||el.contains(e.relatedTarget))return;clearTimeout(tipT);tipT=setTimeout(()=>showTip(el),Date.now()-warm<400?0:300)});
+document.addEventListener('pointerout',e=>{const el=e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el&&e.target.matches(':focus-visible'))showTip(el)});
+document.addEventListener('focusout',hideTip);
+
+/* ============================================================ source and agent popovers (hover 300ms, Enter, Esc) */
+let openPop=null,popAnchor=null,popT=null,popClose=null;
+function placePop(p,a){const r=a.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;let x=r.left+scrollX,y=r.bottom+scrollY+6;
+  if(r.left+pw>innerWidth-8)x=innerWidth-pw-8+scrollX;if(r.bottom+ph+6>innerHeight&&r.top-ph-6>0){y=r.top+scrollY-ph-6;p.style.transformOrigin='bottom left';p.dataset.side='above'}else{p.style.transformOrigin='top left';p.dataset.side='below'}
+  p.style.setProperty('--citation-arrow-x', Math.round(Math.max(10,Math.min(pw-10,r.left+r.width/2+scrollX-x)))+'px');
+  p.style.left=x+'px';p.style.top=y+'px'}
+function openPopFor(a){closePop();const host=$('#pops');popAnchor=a;
+  host.innerHTML=a.dataset.hc ? hcard(a.dataset.hc) : a.hasAttribute('data-inline-ref') ? citationPreview(a.dataset.src) : srcCard(a.dataset.src || 'n1');const p=host.firstElementChild;placePop(p,a);void p.offsetWidth;p.classList.add('open');openPop=p;
+  a.setAttribute('aria-expanded','true');p.addEventListener('pointerenter',()=>clearTimeout(popClose));p.addEventListener('pointerleave',()=>schedClose())}
+function closePop(refocus){if(!openPop)return;const p=openPop;openPop=null;p.classList.remove('open');popAnchor?.setAttribute('aria-expanded','false');if(refocus)popAnchor?.focus();setTimeout(()=>p.remove(),150)}
+function schedClose(){clearTimeout(popClose);popClose=setTimeout(()=>closePop(),150)}
+const popSel='[data-src]:not(.sgc):not([data-src=""]),.prv[data-hc]:not(.made),.sgc[data-src]:not([data-src=""]) .mk';
+document.addEventListener('pointerover',e=>{const a=e.target.closest('[data-src]:not([data-src=""]),.prv[tabindex]');if(!a||a.contains(e.relatedTarget))return;if(a.closest('.pop'))return;
+  clearTimeout(popT);clearTimeout(popClose);if(popAnchor===a&&openPop)return;popT=setTimeout(()=>openPopFor(a),300)});
+document.addEventListener('pointerout',e=>{const a=e.target.closest('[data-src]:not([data-src=""]),.prv[tabindex]');if(!a||a.contains(e.relatedTarget))return;clearTimeout(popT);if(openPop)schedClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-src]:not([data-src=""]):not(.apr):not([data-inline-ref]),.prv[tabindex]')){e.preventDefault();openPopFor(e.target)}});
+const citationSource = $('#citationSource');
+let currentCitation = null;
+document.addEventListener('focusin', event => {
+  const reference = event.target.closest('[data-inline-ref]');
+  if (!reference) return;
+  clearTimeout(popT);
+  popT = setTimeout(() => openPopFor(reference), 180);
+});
+document.addEventListener('focusout', event => {
+  if (!event.target.matches('[data-inline-ref]')) return;
+  clearTimeout(popT);
+  if (openPop && !openPop.contains(event.relatedTarget)) schedClose();
+});
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-inline-ref], [data-open-source]');
+  if (!trigger) return;
+  const source = SRC[trigger.dataset.openSource || trigger.dataset.src];
+  if (!source) return;
+  currentCitation = trigger.closest('.citation-preview') ? popAnchor : trigger;
+  clearTimeout(popT);
+  closePop();
+  citationSource.innerHTML = `<header><h3 id="citationTitle">${I(source.via === 'Email' ? 'sms' : 'calendar')}${source.subj}</h3><form method="dialog"><button type="submit" aria-label="Close source">Close</button></form></header><p>${AG[source.who].n} / ${source.via} / ${source.at}</p>${source.q.map(quote => `<blockquote>“${quote}”</blockquote>`).join('')}`;
+  if (!citationSource.open) citationSource.showModal();
+});
+citationSource.addEventListener('close', () => {
+  const trigger = currentCitation;
+  currentCitation = null;
+  if (trigger?.isConnected) trigger.focus();
+  clearTimeout(popT);
+});
+addEventListener('scroll',()=>{if(tip.classList.contains('open'))hideTip();if(openPop&&popAnchor)placePop(openPop,popAnchor)},{passive:true});
+
+/* ============================================================ theme and motion */
+function setTheme(t){document.documentElement.dataset.theme=t;$$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t));const u=new URL(location);u.searchParams.set('theme',t);history.replaceState(null,'',u)}
+function setMotion(m){if(m==='reduce')document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;$$('[data-motion-set]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.motionSet==='reduce')===(m==='reduce')))}
+setTheme(document.documentElement.dataset.theme);setMotion(document.documentElement.dataset.motion==='reduce'?'reduce':'full');
+$('#replay').addEventListener('click',()=>{clearInterval(barTimer);clearInterval(dcTimer);barMode='idle';dcState='pending';buildScene()});
+
+/* static rings in the grid show their resting value */
+$$('#specs .cd').forEach(r=>setRing(r,r.classList.contains('det')?.66:.62));
+buildScene();
+</script>
+</body>
+</html>

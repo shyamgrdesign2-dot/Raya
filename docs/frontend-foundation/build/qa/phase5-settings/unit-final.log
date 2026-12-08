@@ -1,0 +1,19 @@
+✔ revert includes only the pending drafts recorded for the run (1.433625ms)
+✔ revert rejects mixed pending and sent drafts or unlinked legacy runs (0.161083ms)
+✔ revert verifies ownership of the job, run, and every draft (0.26975ms)
+✔ navigation hints and sequences use the same stable keys (0.468042ms)
+✔ Ask uses the platform shortcut and ignores repeats and extra modifiers (0.106875ms)
+✔ core navigation keeps a stable order and unique IDs (0.903709ms)
+✔ eligibility, counts and scoped dynamic navigation are populated (0.186458ms)
+✔ deep links and filtered views light their closest eligible sidebar row (1.813292ms)
+✔ flagged Tasks and Meetings resolve to Home independently (0.352958ms)
+✔ workspace aliases preserve filters and keep unrelated modes independent (0.279667ms)
+✔ the canonical Threads list is selected across its tabs and former entry point (0.221917ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.394416

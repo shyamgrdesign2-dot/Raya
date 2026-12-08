@@ -1,0 +1,24 @@
+route coverage {"configs":[[390,844,"repeat"]],"routes":50}
+covered {"tables":0,"headers":0,"searches":7,"selects":6,"chips":0,"mores":6}
+PASS sortable headers sort both ways (0)
+PASS select all selects every row, clear empties
+PASS fields menu hides and shows a column
+FAIL search narrows and clearing restores (7)  390 repeat /agents/runs s0 rows -1>-1>-1 text 186>186
+390 repeat /knowledge s0 rows -1>-1>-1 text 409>409
+FAIL dropdowns open in view and show the pick (6)  390 repeat /settings/signin threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/connectors threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/notifications threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/org threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/mapping threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/pause threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/plans threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/usage threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/support threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /settings/sync threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /customers threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /today threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /for-review threw TimeoutError: Navigation timeout of 20000 ms exceeded
+390 repeat /activity?f=approved threw TimeoutError: Navigation timeout of 20000 ms exceeded
+PASS filter chips mark the pick (0)
+PASS more menus open and close (6)
+controls: 5/7 passed, console errors 0

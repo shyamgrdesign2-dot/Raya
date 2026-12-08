@@ -1,0 +1,314 @@
+[data-raya-card] {
+  --card-intent: var(--muted-foreground);
+  --card-tile: var(--muted);
+  --card-icon: var(--foreground);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: none;
+}
+[data-raya-card="ai"] { --card-intent: var(--ai-solid); --card-tile: var(--ai-bg-subtle); --card-icon: var(--ai-fg); }
+[data-raya-card="info"] { --card-intent: var(--info-solid); --card-tile: var(--info-soft); --card-icon: var(--info-soft-foreground); }
+[data-raya-card="success"] { --card-intent: var(--success-solid); --card-tile: var(--success-soft); --card-icon: var(--success-soft-foreground); }
+[data-raya-card="warning"] { --card-intent: var(--warning-solid); --card-tile: var(--warning-soft); --card-icon: var(--warning-soft-foreground); }
+[data-raya-card="error"] { --card-intent: var(--destructive-solid); --card-tile: var(--destructive-soft); --card-icon: var(--destructive-soft-foreground); }
+[data-raya-card]::before {
+  content: '';
+  position: absolute;
+  z-index: var(--z-raised);
+  inset: 0;
+  padding: var(--stroke-1);
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--border) 12%, transparent 30% 70%, var(--border) 88%);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+[data-raya-card] [data-card-zone] { padding: var(--space-card); }
+[data-shell-card-wrapper] [data-card-zone="body"] { flex: 1; }
+[data-raya-shell] .action-card-grid:not(.wide) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+[data-raya-card] [data-card-zone="header"] {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl) var(--raya-radius-xl) 0 0;
+}
+[data-raya-card] [data-card-zone="header"]::before {
+  content: '';
+  position: absolute;
+  z-index: calc(var(--z-base) - 1);
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse 54% 105% at 10% 0%, var(--card-intent), transparent 78%);
+  opacity: .06;
+}
+[data-raya-card="neutral"] [data-card-zone="header"]::before { opacity: .025; }
+[data-card-tile] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--button-md);
+  height: var(--button-md);
+  min-width: var(--space-section);
+  min-height: var(--space-section);
+  border: 0;
+  border-radius: var(--raya-radius-md);
+  background: var(--card-tile);
+  color: var(--card-icon);
+}
+[data-card-heading] { min-width: 0; flex: 1; }
+[data-raya-card] [data-card-title-line] { display: flex; align-items: baseline; gap: var(--space-inline-sm); }
+[data-card-title] {
+  min-width: 0;
+  margin: 0;
+  color: var(--heading);
+  font-size: var(--type-subheading-size);
+  line-height: var(--type-subheading-line);
+  font-weight: var(--type-subheading-weight);
+  letter-spacing: var(--type-subheading-tracking);
+  overflow-wrap: anywhere;
+}
+[data-raya-card] .action-card-title {
+  display: block;
+  max-width: 100%;
+  min-height: var(--button-sm);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-raya-card] [data-card-description] { margin-block-start: var(--space-stack-xs); }
+[data-header-facts] {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+[data-header-facts] > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-header-facts] > span + span {
+  border-inline-start: var(--stroke-hairline) solid var(--border-strong);
+  padding-inline-start: var(--space-inline-sm);
+}
+[data-header-status] {
+  --status-fg: var(--secondary-foreground);
+  --status-bg: var(--secondary);
+  --status-edge: var(--border);
+  height: var(--status-height);
+  flex: none;
+  color: var(--status-fg);
+  background: var(--status-bg);
+  border: var(--stroke-hairline) solid var(--status-edge);
+  border-radius: var(--raya-radius-md);
+}
+[data-header-status="info"] { --status-fg: var(--info-soft-foreground); --status-bg: var(--info-soft); --status-edge: var(--info-line); }
+[data-header-status="success"] { --status-fg: var(--success-soft-foreground); --status-bg: var(--success-soft); --status-edge: var(--success-line); }
+[data-header-status="warning"] { --status-fg: var(--warning-soft-foreground); --status-bg: var(--warning-soft); --status-edge: var(--warning-line); }
+[data-header-status="error"] { --status-fg: var(--destructive-soft-foreground); --status-bg: var(--destructive-soft); --status-edge: var(--destructive-line); }
+[data-card-header-actions] { display: flex; align-items: center; gap: var(--space-inline-sm); flex: none; }
+[data-raya-card] [data-card-zone="footer"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-stack-md);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+  border-radius: 0 0 var(--raya-radius-xl) var(--raya-radius-xl);
+}
+[data-card-meta] { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-card-actions] { display: flex; align-items: center; gap: var(--space-inline-sm); margin-inline-start: auto; }
+[data-card-action] {
+  --action-tone: var(--secondary);
+  --action-text: var(--secondary-foreground);
+  --action-edge: var(--input);
+  display: inline-flex;
+  min-height: var(--button-md);
+  height: var(--button-md);
+  align-items: center;
+  gap: var(--space-inline-xs);
+  border: var(--stroke-1) solid var(--action-edge);
+  background: var(--action-tone);
+  color: var(--action-text);
+  white-space: nowrap;
+  box-shadow: none;
+}
+[data-card-action="primary"] { --action-tone: var(--brand-soft); --action-text: var(--brand-fg); --action-edge: var(--brand-line); }
+[data-card-action="reject"] { --action-tone: var(--destructive-soft); --action-text: var(--destructive-soft-foreground); --action-edge: var(--destructive-line); }
+[data-card-action]:hover { background: color-mix(in oklch, var(--action-tone), var(--action-text) 8%); }
+[data-action-detail] {
+  color: inherit;
+  background: color-mix(in oklch, var(--action-tone), currentColor 12%);
+  border-radius: var(--raya-radius-sm);
+  padding-inline: var(--space-inline-xs);
+  font-family: var(--raya-font-mono);
+  font-size: var(--type-kbd-size);
+  line-height: var(--type-kbd-line);
+}
+@container (max-width: 26rem) {
+  [data-raya-card] [data-card-zone="footer"] { flex-wrap: wrap; }
+  [data-card-meta] { flex-basis: 100%; }
+}
+
+[data-citation-marker] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--space-stack-lg);
+  block-size: var(--space-stack-lg);
+  padding-inline: var(--space-inline-xs);
+  vertical-align: baseline;
+  border-radius: var(--raya-radius-full);
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+  text-decoration: none;
+}
+[data-citation-preview] {
+  color: var(--popover-foreground);
+  background: var(--popover);
+}
+[data-citation-heading] { display: flex; align-items: center; gap: var(--space-inline-sm); }
+[data-citation-preview] time {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+[data-citation-preview] blockquote { margin: var(--space-stack-sm) 0 0; }
+[data-citation-sources] ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-raya-ds] {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--raya-font-sans);
+}
+[data-ds-top] {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-inline-md);
+  padding: var(--space-inline-md) var(--space-page-x);
+  background: var(--background);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+[data-raya-ds] a { color: var(--action-fg); }
+[data-ds-top] > a:first-child {
+  color: var(--heading);
+  font-weight: var(--type-subheading-weight);
+  text-decoration: none;
+}
+[data-ds-top] > a, [data-ds-top] nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+}
+[data-ds-content] {
+  max-width: var(--width-settings);
+  margin-inline: auto;
+  padding: var(--space-section) var(--space-page-x);
+}
+[data-ds-content] section { margin-block-start: var(--space-section); }
+[data-ds-content] h1, [data-ds-content] h2 { color: var(--heading); font-weight: 600; }
+[data-ds-content] h1 { font-size: var(--type-title-lg-size); }
+[data-ds-content] h2 { font-size: var(--type-heading-size); margin-block-end: var(--space-stack-md); }
+[data-ds-actions] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
+[data-ds-context] { margin-block-end: var(--space-stack-md); }
+
+[data-raya-card] [data-slot="table"] { min-width: 0; }
+@container (max-width: 26rem) {
+  [data-raya-card] [data-slot="table"] { font-size: var(--type-meta-size); }
+  [data-raya-card] :is([data-slot="table-head"], [data-slot="table-cell"]) {
+    padding-inline: var(--space-inline-xs);
+  }
+}
+
+@container (max-width: 26rem) {
+  [data-raya-card] [data-field-changes] { table-layout: fixed; }
+  [data-raya-card] [data-field-changes] [data-slot="table-head"] { font-size: var(--type-kbd-size); }
+  [data-field-changes] [data-field-include] { width: var(--button-sm); }
+  [data-field-changes] [data-field-source] { width: calc(var(--button-lg) + var(--space-inline-md)); }
+}
+[data-card-title][tabindex="-1"]:focus-visible {
+  width: fit-content;
+  border-radius: var(--raya-radius-sm);
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+[data-virtual-record-table] { max-block-size: min(70dvh, 42rem); }
+[data-virtual-record-table] thead { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); }
+[data-virtual-record-table] .record-table-spacer td { height: var(--rt-spacer-size); padding: 0; border: 0; }
+
+/* Premium surface (8 Dec 2026 designer review: "a premium look for every card, light and dark"). Every Raya card gets the
+   frosted fill, a 1px inner highlight and a long soft drop, on top of the signature faded stroke. Tokens: tokens/layout.css. */
+[data-raya-shell] :is([data-raya-card], .raya-base-card) {
+  background: var(--surface-glass-strong);
+  /* No backdrop blur on cards (8 Dec 2026 scroll fix): cards sit on a flat canvas, so the blur showed nothing but gave every card
+     its own GPU layer, and long lists painted black tiles while scrolling. Blur stays on sticky chrome only. */
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+[data-raya-shell] :is([data-raya-card], .raya-base-card):is(:hover, :focus-within) { box-shadow: var(--shadow-card-hover); }
+
+/* AI surface (Dec 2026 review: "the AI feel of the Home suggestion chips"). Any AI-authored part inside a card (Why this, Raya's
+   read, a suggestion) uses this 1 treatment in both themes: the card's own quiet well, a faint agent gradient layer that is
+   blurred so it blends instead of banding and drifts slowly, the title in the agent gradient, the icon in agent ink. Body text
+   stays the normal foreground so it always reads. */
+[data-ai-surface] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--card-well);
+}
+[data-ai-surface]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ai-surface-blur) * -1);
+  z-index: var(--z-behind);
+  opacity: var(--ai-surface-strength);
+  background: var(--ai-chip-layer);
+  background-size: 300% 100%;
+  filter: blur(var(--ai-surface-blur));
+  animation: ai-surface-drift 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+[data-ai-surface-title] {
+  background: var(--ai-text-strong, var(--ai-chip-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+}
+[data-ai-surface] [data-ai-surface-icon] { color: var(--ai-chip-icon); }
+@keyframes ai-surface-drift { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { [data-ai-surface]::before { animation: none; } }
+
+/* Skip: a ghost action in warning ink (text and icon), warning soft on hover. Always the first action in a footer, far left. */
+[data-skip-action].raya-button { color: var(--warning-soft-foreground); }
+[data-skip-action].raya-button:hover:not(:disabled) { background: var(--warning-soft); color: var(--warning-soft-foreground); }

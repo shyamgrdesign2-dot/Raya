@@ -1,0 +1,16 @@
+PASS Active counts visible conversations and puts pinned rows first
+PASS Legacy route and query canonicalize without losing search
+PASS Search replaces history and J/K, Enter, Back restore the opening row
+FAIL Period opens a row menu and Escape restores the menu trigger: Expected values to be strictly equal:
++ actual - expected
+
++ null
+- 'Review the Acme opportunity: chat options'
+
+PASS Rename cancels cleanly with Escape and saves with Enter
+PASS Archive and Undo preserve the conversation and return a usable focus target
+PASS Restore and Delete with Undo retain lifecycle behavior
+PASS Team thread detail and long-standing aliases still open
+PASS Private titles stay out of direct chats, team routes, Home, and Ask history
+PASS Flag-off Threads stays on its existing route and presentation
+9/10 behavior checks. 26/26 layouts. 0 console errors.

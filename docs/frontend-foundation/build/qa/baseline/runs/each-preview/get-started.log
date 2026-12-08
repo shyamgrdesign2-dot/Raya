@@ -1,0 +1,34 @@
+PASS 1440 1 new user starts at 1 of 10, bar and line match guideOf
+PASS 1440 1 Up next is Connect your email, 1 primary button, no celebration yet
+PASS 1440 2 Not now closes the sheet, stays on Get started, nothing ticks
+PASS 1440 3 connecting Google ticks email and calendar; bar 3
+PASS 1440 3 the Up next card names what just got done, both rows tinted
+PASS 1440 3 Up next moved to Bring your deals
+PASS 1440 3 the celebration shows once: gone on the next visit
+PASS 1440 4 no CRM: 3 steps say they unlock with a CRM and offer Connect CRM
+PASS 1440 5 Skip moves Up next to the next ready step, not a blocked one
+PASS 1440 5 a skip lasts after leaving and coming back
+PASS 1440 5 after skipping every ready step, Skip for now is gone and 1 action stays
+PASS 1440 6 every open row opens a page or a sheet, and Back or Escape returns to Get started
+PASS 1440 7 with a CRM, approve and decide unblock (Start or Next); the CRM ticks Bring your deals
+PASS 1440 7 brief now waits on a first agent result and points to Agents
+PASS 1440 7 approving 1 change: guideOf, bar and profile ring all move by 1; the card says so
+PASS 1440 8 no sideways scroll, Up next action above the fold, no button under 32px
+PASS 390 1 new user starts at 1 of 10, bar and line match guideOf
+PASS 390 1 Up next is Connect your email, 1 primary button, no celebration yet
+PASS 390 2 Not now closes the sheet, stays on Get started, nothing ticks
+PASS 390 3 connecting Google ticks email and calendar; bar 3
+PASS 390 3 the Up next card names what just got done, both rows tinted
+PASS 390 3 Up next moved to Bring your deals
+PASS 390 3 the celebration shows once: gone on the next visit
+PASS 390 4 no CRM: 3 steps say they unlock with a CRM and offer Connect CRM
+PASS 390 5 Skip moves Up next to the next ready step, not a blocked one
+PASS 390 5 a skip lasts after leaving and coming back
+PASS 390 5 after skipping every ready step, Skip for now is gone and 1 action stays
+PASS 390 6 every open row opens a page or a sheet, and Back or Escape returns to Get started
+PASS 390 7 with a CRM, approve and decide unblock (Start or Next); the CRM ticks Bring your deals
+PASS 390 7 brief now waits on a first agent result and points to Agents
+PASS 390 7 approving 1 change: guideOf, bar and profile ring all move by 1; the card says so
+PASS 390 8 no sideways scroll, Up next action above the fold, no button under 32px
+PASS 9 all 10 done: finish card, Go to Home, no Skip, no Set up Raya in the menu
+get-started: 33/33 passed, console errors 0

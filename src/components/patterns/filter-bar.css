@@ -1,0 +1,36 @@
+/* Applied-filters bar (filter-bar.tsx). */
+[data-filter-bar] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+  margin-block-start: var(--space-stack-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border: var(--stroke-1) solid var(--filter-bar-edge);
+  border-radius: var(--raya-radius-lg);
+  background: var(--filter-bar-bg);
+}
+[data-filter-bar-lead] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-block-size: var(--button-sm);
+  padding-inline-end: var(--space-inline-md);
+  border-inline-end: var(--stroke-hairline) solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  white-space: nowrap;
+}
+[data-filter-bar-chips] { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+[data-filter-bar-chips] > * { flex: none; }
+[data-filter-bar-clear] { flex: none; color: var(--destructive-soft-foreground); }
+
+/* Fifteenth review (8 Dec 2026): a tonal band, not an outlined box. The chips inside keep their own tones. */
+[data-filter-bar] {
+  border-color: transparent;
+  background: var(--tonal-bg);
+}
+/* The lead, the chips and Clear all share 1 centre line (they sat on the top edge with flex-start). Wrapped rows still stack. */
+[data-filter-bar] { align-items: center; }
+[data-filter-bar] > *, [data-filter-bar-chips] { align-self: center; align-items: center; }

@@ -1,0 +1,25 @@
+PASS 1440-light Stage and wardrobe load within the viewport
+PASS 1440-light Body geometry interpolates through frames
+PASS 1440-light Comet uses three independent angular fragments
+PASS 1440-light All agents share the same idle outline, with different attire
+PASS 1440-light Reduced motion shows the steady original outline
+PASS 1440-light No runtime errors
+PASS 1440-dark Stage and wardrobe load within the viewport
+PASS 1440-dark Body geometry interpolates through frames
+PASS 1440-dark Comet uses three independent angular fragments
+PASS 1440-dark All agents share the same idle outline, with different attire
+PASS 1440-dark Reduced motion shows the steady original outline
+PASS 1440-dark No runtime errors
+PASS 390-light Stage and wardrobe load within the viewport
+PASS 390-light Body geometry interpolates through frames
+PASS 390-light Comet uses three independent angular fragments
+PASS 390-light All agents share the same idle outline, with different attire
+PASS 390-light Reduced motion shows the steady original outline
+PASS 390-light No runtime errors
+PASS 390-dark Stage and wardrobe load within the viewport
+PASS 390-dark Body geometry interpolates through frames
+PASS 390-dark Comet uses three independent angular fragments
+PASS 390-dark All agents share the same idle outline, with different attire
+PASS 390-dark Reduced motion shows the steady original outline
+PASS 390-dark No runtime errors
+24/24 avatar integration checks passed

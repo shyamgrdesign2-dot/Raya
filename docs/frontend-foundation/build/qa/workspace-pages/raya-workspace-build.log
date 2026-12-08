@@ -1,0 +1,88 @@
+
+> raya-app@1.0.0 build
+> vite build --outDir /private/tmp/raya-workspace-release-final --emptyOutDir
+
+vite v5.4.11 building for production...
+transforming...
+✓ 1901 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-phase4-work/src/pages/Build.jsx is dynamically imported by /private/tmp/raya-phase4-work/src/App.jsx but also statically imported by /private/tmp/raya-phase4-work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-phase4-work/src/pages/Today.jsx is dynamically imported by /private/tmp/raya-phase4-work/src/App.jsx but also statically imported by /private/tmp/raya-phase4-work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+../raya-workspace-release-final/index.html                                0.54 kB │ gzip:   0.32 kB
+../raya-workspace-release-final/assets/Signals-CxPrTR8n.css               2.16 kB │ gzip:   0.65 kB
+../raya-workspace-release-final/assets/Artifacts-BYnKUdX3.css             4.30 kB │ gzip:   0.99 kB
+../raya-workspace-release-final/assets/Automations-CBoDIVMj.css           4.62 kB │ gzip:   1.20 kB
+../raya-workspace-release-final/assets/Crm-Bz_XANxq.css                  10.98 kB │ gzip:   2.32 kB
+../raya-workspace-release-final/assets/AutomationMap-NzriU7XF.css        15.98 kB │ gzip:   2.71 kB
+../raya-workspace-release-final/assets/Events-D9Acaj2H.css               18.50 kB │ gzip:   3.60 kB
+../raya-workspace-release-final/assets/index-CkBwz_Nf.css               833.69 kB │ gzip: 126.19 kB
+../raya-workspace-release-final/assets/input-DN0spc17.js                  0.22 kB │ gzip:   0.17 kB
+../raya-workspace-release-final/assets/use-mobile-DoSp28J3.js             0.33 kB │ gzip:   0.24 kB
+../raya-workspace-release-final/assets/record-peek-AV9SgyvE.js            1.46 kB │ gzip:   0.78 kB
+../raya-workspace-release-final/assets/empty-BbBLmhNj.js                  1.49 kB │ gzip:   0.58 kB
+../raya-workspace-release-final/assets/AccountsHub-CRuzmQki.js            1.55 kB │ gzip:   0.84 kB
+../raya-workspace-release-final/assets/dialog-DQ0FsWPa.js                 1.75 kB │ gzip:   0.56 kB
+../raya-workspace-release-final/assets/signalPlays-DgMf_Ypp.js            2.18 kB │ gzip:   0.79 kB
+../raya-workspace-release-final/assets/with-selector-CuCQSA0M.js          2.18 kB │ gzip:   0.95 kB
+../raya-workspace-release-final/assets/records-list-B9DyLR2p.js           2.63 kB │ gzip:   1.37 kB
+../raya-workspace-release-final/assets/PipelineReview-BPSXfNOe.js         2.80 kB │ gzip:   1.07 kB
+../raya-workspace-release-final/assets/workspace-drawers-BEtzJk8t.js      3.31 kB │ gzip:   1.47 kB
+../raya-workspace-release-final/assets/Chats-CA7rSOF5.js                  3.59 kB │ gzip:   1.49 kB
+../raya-workspace-release-final/assets/Guide-YrZfv-ht.js                  4.29 kB │ gzip:   1.62 kB
+../raya-workspace-release-final/assets/tabs-DVeeBffp.js                   5.10 kB │ gzip:   1.88 kB
+../raya-workspace-release-final/assets/Cycle-_MEcO9EI.js                  5.26 kB │ gzip:   1.79 kB
+../raya-workspace-release-final/assets/Signals-Cpy-LW-b.js                6.25 kB │ gzip:   2.77 kB
+../raya-workspace-release-final/assets/field-extras-BQLS4O9Q.js           6.98 kB │ gzip:   2.93 kB
+../raya-workspace-release-final/assets/Autofill-B5LSfiap.js               8.18 kB │ gzip:   3.20 kB
+../raya-workspace-release-final/assets/DealWork-B-3qat5l.js               8.29 kB │ gzip:   3.24 kB
+../raya-workspace-release-final/assets/Customers-DFckeUin.js              8.59 kB │ gzip:   3.52 kB
+../raya-workspace-release-final/assets/Demo-CIZxFTYF.js                   8.64 kB │ gzip:   3.72 kB
+../raya-workspace-release-final/assets/TeamThread-DEEgL2FF.js             9.26 kB │ gzip:   3.53 kB
+../raya-workspace-release-final/assets/deals-pilot-izMpmnGu.js            9.62 kB │ gzip:   3.84 kB
+../raya-workspace-release-final/assets/Welcome-C4JaB70t.js               10.15 kB │ gzip:   3.86 kB
+../raya-workspace-release-final/assets/index-BbXHA0C7.js                 10.24 kB │ gzip:   4.21 kB
+../raya-workspace-release-final/assets/Files-CN8LX-3G.js                 10.40 kB │ gzip:   3.56 kB
+../raya-workspace-release-final/assets/Tokens-Bo-ofQq6.js                11.37 kB │ gzip:   3.84 kB
+../raya-workspace-release-final/assets/Preferences-Bhzrf2G9.js           13.13 kB │ gzip:   4.67 kB
+../raya-workspace-release-final/assets/command-BK28CxO5.js               13.60 kB │ gzip:   5.18 kB
+../raya-workspace-release-final/assets/index-s_C5YZFm.js                 14.39 kB │ gzip:   5.42 kB
+../raya-workspace-release-final/assets/app-shell-CVHgnTaP.js             14.47 kB │ gzip:   4.85 kB
+../raya-workspace-release-final/assets/command-palette-LpKFPaRF.js       15.25 kB │ gzip:   6.06 kB
+../raya-workspace-release-final/assets/d3-interpolate-DcMLAfRu.js        15.48 kB │ gzip:   6.27 kB
+../raya-workspace-release-final/assets/record-controls-DPzUl-vw.js       16.87 kB │ gzip:   5.73 kB
+../raya-workspace-release-final/assets/Plays-BzMO98aG.js                 18.59 kB │ gzip:   5.68 kB
+../raya-workspace-release-final/assets/deal-record-pilot-DWmimlb8.js     20.22 kB │ gzip:   7.37 kB
+../raya-workspace-release-final/assets/Brief-BXiwBj-K.js                 21.72 kB │ gzip:   7.06 kB
+../raya-workspace-release-final/assets/Vault-DSJt3W9k.js                 23.98 kB │ gzip:   7.85 kB
+../raya-workspace-release-final/assets/SignalPlays-DuY6on9D.js           25.25 kB │ gzip:   8.26 kB
+../raya-workspace-release-final/assets/Meetings-ulbWmut-.js              25.33 kB │ gzip:   6.90 kB
+../raya-workspace-release-final/assets/Review-uPVHNe1z.js                29.40 kB │ gzip:   9.47 kB
+../raya-workspace-release-final/assets/AgentChat-CITEo-8J.js             35.32 kB │ gzip:  12.05 kB
+../raya-workspace-release-final/assets/Skills-D1fSAyS9.js                36.31 kB │ gzip:  11.35 kB
+../raya-workspace-release-final/assets/Outbound-CGLYoeIV.js              38.45 kB │ gzip:  13.01 kB
+../raya-workspace-release-final/assets/Import-6dwxKYEc.js                38.61 kB │ gzip:  13.15 kB
+../raya-workspace-release-final/assets/Events-CE-3leW5.js                41.13 kB │ gzip:  12.93 kB
+../raya-workspace-release-final/assets/Agents-CMBpr6xv.js                45.62 kB │ gzip:  14.17 kB
+../raya-workspace-release-final/assets/core.esm-DmfDpoI9.js              54.38 kB │ gzip:  18.07 kB
+../raya-workspace-release-final/assets/Journeys-CqAzqeQ3.js              56.67 kB │ gzip:  16.71 kB
+../raya-workspace-release-final/assets/Artifacts-CUIk-5aP.js             62.66 kB │ gzip:  19.15 kB
+../raya-workspace-release-final/assets/Automations-Csu7Sq2c.js           73.26 kB │ gzip:  23.01 kB
+../raya-workspace-release-final/assets/hash-router-BC39fgcj.js           83.07 kB │ gzip:  29.66 kB
+../raya-workspace-release-final/assets/Settings-C56_jx0c.js             112.71 kB │ gzip:  33.17 kB
+../raya-workspace-release-final/assets/Crm-wypric0-.js                  172.52 kB │ gzip:  51.93 kB
+../raya-workspace-release-final/assets/AutomationMap-CPSuTlMP.js        176.13 kB │ gzip:  56.09 kB
+../raya-workspace-release-final/assets/design-system-1XAOG2pV.js        181.12 kB │ gzip:  52.43 kB
+../raya-workspace-release-final/assets/foundations-DlL0ipyE.js          244.11 kB │ gzip:  60.87 kB
+../raya-workspace-release-final/assets/CartesianChart-MFIvM03L.js       342.33 kB │ gzip:  99.14 kB
+../raya-workspace-release-final/assets/index-BqC1nkxf.js              1,952.09 kB │ gzip: 609.71 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.70s

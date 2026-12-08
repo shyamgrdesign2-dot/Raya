@@ -8,10 +8,10 @@ import { ShareDialog } from '../components/Share'
 import { PageHead } from '../components/PageHead'
 import { ListCard, ListRow } from '../components/List'
 import { ReportFoot } from '../components/Report'
+import { ArtifactsCollection, ArtifactDetailHeader, ArtifactUnavailable } from '../features/artifacts'
 import { roster, userName } from '../admin'
 import { rel } from '../time'
 import { ARTIFACT_VERSION, FRAME_CSS, FRAME_TOKENS, RECIPES, REFRESH, ROLES, WHY, accessLabel, accessOf, artifactOf, artifactsOf, audienceLine, kindLabel, generalOf, htmlOf, levelOf, logged, peopleOf, pipelineScorecard, recipeVer, replayPage, refreshDue, refreshPage, sharePatch, sourcePath, starterArtifacts, typeOf } from '../artifacts'
-import '../styles/artifact.css'
 
 /* Artifacts (10 Nov 2026, src/artifacts.js). What Raya produced that people keep and share: pages written from a conversation,
    scorecards, published briefs and reports.
@@ -29,11 +29,11 @@ const useArtifacts = () => {
   return { state, save }
 }
 
-export function Artifacts({ id }) {
-  return id ? <ArtifactPage id={id} /> : <ArtifactList />
+export function Artifacts({ id, modern = false }) {
+  return id ? <ArtifactPage id={id} modern={modern} /> : <ArtifactList modern={modern} />
 }
 
-function ArtifactList() {
+function ArtifactList({ modern }) {
   const { state, save } = useArtifacts()
   const { go, notify, newId, send, dispatch } = useStore()
   const [type, setType] = useState('')
@@ -62,6 +62,7 @@ function ArtifactList() {
   const item = ([, r]) => ({ label: r.title(state, { accountId: null }).replace(': Company', ''), sub: `Ask Raya: "${r.ask}"`, icon: r.icon, onClick: () => ask(r.ask) })
   const recipes = Object.entries(RECIPES)
   const items = [...recipes.map(item), '-', { label: 'Pipeline scorecard', sub: '6 numbers, fixed when it is made', icon: 'metrics', onClick: create }]
+  if (modern) return <ArtifactsCollection state={state} artifacts={all} items={items} />
   const add = <Menu align="right" width={320} items={items} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New artifact<Icon name="chev" /></button>} />
   return (
     <>
@@ -91,7 +92,7 @@ function pageDoc(a) {
   const faces = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules] } catch { return [] } }).filter(r => r.constructor.name === 'CSSFontFaceRule').map(r => r.cssText).join('')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${a.title.replace(/[<&]/g, '')}</title><style>${faces}:root{${vars}}${FRAME_CSS}</style></head><body>${a.html}</body></html>`
 }
-function ArtifactPage({ id }) {
+function ArtifactPage({ id, modern }) {
   const { state, save } = useArtifacts()
   const { go, notify, dispatch } = useStore()
   const [sharing, setSharing] = useState(false)
@@ -109,6 +110,7 @@ function ArtifactPage({ id }) {
   // The breadcrumb's last item is the page title (1 h1), so the body does not repeat it.
   const crumb = <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/artifacts')}>Artifacts</button><Icon name="right" /><h1 className="artifact-crumb-title truncate" aria-current="page">{acc.ok ? a.title : 'No access'}</h1></nav>
   // No access says why, and shows nothing of the artifact: not its title, not its owner.
+  if (!acc.ok && modern) return <ArtifactUnavailable reason={WHY[acc.why]} />
   if (!acc.ok) return (
     <>
       <div className="page-hero row gap8">{crumb}</div>
@@ -123,24 +125,27 @@ function ArtifactPage({ id }) {
   // The page as 1 HTML file: styles inside, no script. It is a copy; who can open the artifact does not travel with the file.
   const download = () => { const url = URL.createObjectURL(new Blob([pageDoc(a)], { type: 'text/html' })), link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w]+/g, '-').toLowerCase() + '.html'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); notify('Downloaded. The file is a copy: anyone you send it to can read it.') }
   const orgName = state.workspace?.name || `${(state.user?.Name || 'Your').split(' ')[0]}'s workspace`
+  // Each action shares the viewer's existing permission check in both layouts.
+  const actions = [
+    ...(isPage && canEdit ? [{ id: 'refresh', label: 'Refresh data', icon: 'refresh', onSelect: () => refresh(false) }] : []),
+    { id: 'copy', label: 'Copy link', icon: 'link', onSelect: copy },
+    ...(isPage && canEdit ? [{ id: 'download', label: 'Download as a page', icon: 'download', onSelect: download }] : []),
+    ...(isPage ? [{ id: 'details', label: 'Details', icon: 'info', onSelect: () => setDetails(true) }] : []),
+    ...(mine ? [{ id: 'delete', label: 'Delete', icon: 'trash', theme: 'error', separate: true, onSelect: remove }] : []),
+  ]
+  const legacyActions = actions.flatMap(({ separate, theme, onSelect, ...action }) => [
+    ...(separate ? ['-'] : []), { ...action, danger: theme === 'error', onClick: onSelect },
+  ])
   return (
     <>
-      <div className="page-hero row gap8">
-        {crumb}
-        <span className={'status ' + TONE[levelOf(a)]} title={audienceLine(state, a)}>{accessLabel(a)}</span>
-        {mine && <button className="btn primary" onClick={() => setSharing(true)}><Icon name="people" />Share</button>}
-        {/* 1 menu holds everything else (10 Nov 2026, Mothi: the lineage card is "not required for each artifact", and no Desktop and
-           Phone tabs). What you can do depends on your role: anyone copies the link and reads the details; an editor also refreshes
-           and downloads; the owner also deletes. */}
-        <MoreMenu label="More artifact actions" items={[
-          ...(isPage && canEdit ? [{ label: 'Refresh data', icon: 'refresh', onClick: () => refresh(false) }] : []),
-          { label: 'Copy link', icon: 'link', onClick: copy },
-          ...(isPage && canEdit ? [{ label: 'Download as a page', icon: 'download', onClick: download }] : []),
-          ...(isPage ? [{ label: 'Details', icon: 'info', onClick: () => setDetails(true) }] : []),
-          ...(mine ? ['-', { label: 'Delete', icon: 'trash', danger: true, onClick: remove }] : []),
-        ]} />
-      </div>
-      <div className="page-body narrow"><div className="stack16">
+      {modern ? <ArtifactDetailHeader artifact={a} state={state} actions={actions} onShare={mine ? () => setSharing(true) : undefined} />
+        : <div className="page-hero row gap8">
+          {crumb}
+          <span className={'status ' + TONE[levelOf(a)]} title={audienceLine(state, a)}>{accessLabel(a)}</span>
+          {mine && <button className="btn primary" onClick={() => setSharing(true)}><Icon name="people" />Share</button>}
+          <MoreMenu label="More artifact actions" items={legacyActions} />
+        </div>}
+      <div className={modern ? undefined : 'page-body narrow'} data-artifact-viewer-body={modern ? '' : undefined}><div className="stack16">
         {isDash && <Dashboard spec={recipe.view(a.data, filter)} filters={recipe.filters?.(a.data) || []} value={filter} onFilter={(k, v) => setFilter(f => ({ ...f, [k]: v }))} />}
         {isPage ? (isDash ? null : <p className="muted">This artifact was made by an older version of Raya. Refresh it from the menu to see it.</p>)
           : a.kind === 'scorecard' && a.data ? (

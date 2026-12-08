@@ -1,0 +1,9 @@
+PASS a first visit shows 11 starter artifacts as cards, not an empty page
+PASS 5 are interactive dashboards
+PASS each is private, owned by you, marked as a starter, and built from your own deals
+PASS a starter opens, and its Details say it is a starter, with no chat to open
+PASS a second visit makes no more
+PASS once deleted, starters do not come back
+PASS with 1 artifact of your own, a visit adds the 10 you lack, and yours stays the only Pipeline health
+PASS a new user with nothing connected gets no starters, only the empty page
+artifacts-starters: 8/8 passed, console errors 0

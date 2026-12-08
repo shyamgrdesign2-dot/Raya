@@ -10,7 +10,6 @@ import { CATEGORIES, categoryOf, docFromText, docFromUpload, docOf, isMine, know
 import { autofillOf, isIndexed } from '../data/autofill'
 import { MAX_BYTES, MAX_FILES, fmtSize, readUpload } from '../uploads'
 import { rel } from '../time'
-import '../styles/knowledge.css'
 
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 const statusOf = (state, d) => !readableDoc(d) ? ["Can't read yet", 'paused'] : isIndexed(state, d.id) ? ['Raya answers from it', 'running'] : ['Off', '']

@@ -1,0 +1,23 @@
+PASS shape: all 11 recipes give every field, the current version, private, and survive JSON
+PASS size: every page is under 20KB of HTML
+PASS safety: no script, handler, link, image or outside request in any page, even with hostile deal names
+PASS conversation: each recipe's own ask finds that recipe
+PASS conversation: ordinary lines make no artifact
+PASS empty workspace: every recipe still gives a valid page with no NaN or undefined
+PASS access: private lets in the owner only
+PASS access: a named viewer and a named editor get exactly their role; others are told they are not named
+PASS access: org gives every teammate the org role
+PASS access: a named editor keeps editor when the org is viewer
+PASS access: at every level, outside the org and signed out are refused, each with its own reason
+PASS org wall: a named editor who leaves the roster is refused; a missing or newer artifact has its own reason
+PASS sharePatch: the level follows the lists, and the org role is kept only for org
+PASS upgrade: version 1 people read as viewers, "workspace" reads as org, an unknown level reads as private
+PASS refresh: unchanged data says so, changed data moves the number, and the input is never edited
+PASS refresh: the history is capped at 20 while the run count keeps counting
+PASS refresh: a missing connector blocks with the app named; a non-recipe artifact cannot refresh
+PASS refresh due: manual never, daily only after 24h, weekly not at 6 days, no policy never
+PASS 1 number, 1 value: open pipeline agrees across the deals, pipeline page, forecast bands, stages and reps
+PASS 1 number, 1 value: deal counts and risk counts agree across scorecard, pipeline, forecast, reps and risk review
+PASS links: connectors match each recipe's needs; an account brief holds that account's deals only; an unknown account does not throw
+PASS lists: newest first; a brief published before versions reads as version 1, org level, with a page and a type
+artifacts-model: 22/22 passed, console errors 0

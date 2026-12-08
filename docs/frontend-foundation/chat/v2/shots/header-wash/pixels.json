@@ -1,0 +1,338 @@
+[
+  {
+    "state": "pending",
+    "theme": "light",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      402,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      242,
+      234,
+      248
+    ],
+    "afterRgb": [
+      248,
+      244,
+      251
+    ]
+  },
+  {
+    "state": "pending",
+    "theme": "light",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      213,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      242,
+      234,
+      249
+    ],
+    "afterRgb": [
+      249,
+      244,
+      252
+    ]
+  },
+  {
+    "state": "pending",
+    "theme": "dark",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      401,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      46,
+      36,
+      44
+    ],
+    "afterRgb": [
+      35,
+      30,
+      33
+    ]
+  },
+  {
+    "state": "pending",
+    "theme": "dark",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      212,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      47,
+      36,
+      44
+    ],
+    "afterRgb": [
+      35,
+      30,
+      34
+    ]
+  },
+  {
+    "state": "partial",
+    "theme": "light",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      402,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      247,
+      238,
+      230
+    ],
+    "afterRgb": [
+      251,
+      245,
+      241
+    ]
+  },
+  {
+    "state": "partial",
+    "theme": "light",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      212,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      248,
+      238,
+      231
+    ],
+    "afterRgb": [
+      251,
+      246,
+      242
+    ]
+  },
+  {
+    "state": "partial",
+    "theme": "dark",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      401,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      45,
+      38,
+      26
+    ],
+    "afterRgb": [
+      35,
+      31,
+      25
+    ]
+  },
+  {
+    "state": "partial",
+    "theme": "dark",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      212,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      45,
+      38,
+      26
+    ],
+    "afterRgb": [
+      36,
+      31,
+      25
+    ]
+  },
+  {
+    "state": "error",
+    "theme": "light",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      401,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      252,
+      233,
+      237
+    ],
+    "afterRgb": [
+      254,
+      243,
+      245
+    ]
+  },
+  {
+    "state": "error",
+    "theme": "light",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      212,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      252,
+      233,
+      237
+    ],
+    "afterRgb": [
+      254,
+      243,
+      245
+    ]
+  },
+  {
+    "state": "error",
+    "theme": "dark",
+    "width": 1440,
+    "headerChangeBounds": [
+      0,
+      0,
+      401,
+      48
+    ],
+    "headerWidth": 692,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      69,
+      3
+    ],
+    "beforeRgb": [
+      46,
+      34,
+      34
+    ],
+    "afterRgb": [
+      36,
+      29,
+      30
+    ]
+  },
+  {
+    "state": "error",
+    "theme": "dark",
+    "width": 390,
+    "headerChangeBounds": [
+      0,
+      0,
+      212,
+      48
+    ],
+    "headerWidth": 366,
+    "headerHeight": 60,
+    "visibleBodyPixelsChanged": 0,
+    "sampleLocationInHeader": [
+      37,
+      3
+    ],
+    "beforeRgb": [
+      46,
+      33,
+      34
+    ],
+    "afterRgb": [
+      36,
+      29,
+      29
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Face from './Face'
 import { TEAMMATE } from '../teammates'
 import Icon from '../icons'
@@ -12,14 +12,19 @@ import { fmtCount, recipientOf, runById, runLead } from '../model'
 import { fmtRange, rel, workdays, ymd } from '../time'
 import DataTable from './DataTable'
 import WeekCalendar from './WeekCalendar'
-import { Logo, useMedia } from './ui'
+import { Logo, Menu, useMedia } from './ui'
 import { sendCheck } from '../deliverability'
 import { capText, draftMailbox, primaryMailbox, sendCap, unsubLine } from './Sending'
-import '../styles/outbound-plan.css'
 // Signal-grounded drafts and the voice profile (Proposed, 18 Oct 2026, after Unify's drafts; signals.js, voice.js).
 import { DraftWhy } from './DraftWhy'
 import { GroundingBar, PersonalBody, PersonalizingLine, SuggestBody } from './Grounding'
 import { withEdit } from '../voice'
+import { RunHeadSlot, ShellReply } from './run-head-slot'
+import { flags } from '../app/flags'
+import { Button } from '@/components/ui/button'
+import { Icon as RayaIcon } from '@/components/icons'
+import '@/features/approvals/approval-card.css'
+import { WorkLogBlock, WorkLogNote, WorkLogTool } from '@/features/conversations/work-log'
 
 /* Outbound run in chat (Proposed), after the outbound SDR demo teardown: 1 prompt finds, qualifies and books.
    Every component here is presentational: values come in by props, so #/demo can replay the same run on its own clock.
@@ -205,6 +210,7 @@ const HINT = { email: 'Connect your email to approve', calendar: 'Connect your c
 export function ApprovalCard({ drafts, from, via, phase = 'awaiting', interactive = true, compact, note, needs = [], block, name, per = 'lead', onConnect, onApprove, onEdit, onRemove, onSkip }) {
   const [at, setAt] = useState(0)
   const [buf, setBuf] = useState(null) // {id, subject, body} while editing
+  const strip = useRef(null)
   const { state, dispatch, go, notify } = useStore()
   const i = Math.min(at, Math.max(0, drafts.length - 1)), d = drafts[i]
   if (!d) return null
@@ -229,9 +235,86 @@ export function ApprovalCard({ drafts, from, via, phase = 'awaiting', interactiv
     }
     setBuf(null)
   }
-  const move = j => { if (buf) done(); setAt(Math.max(0, Math.min(k - 1, i + j))) }
+  /* Dec 2026 review: a batch's emails sit in 1 horizontal strip, each about 80% wide so the next one peeks in (1.25 in view).
+     Scrolling picks the email on screen; the pager arrows scroll the strip. */
+  const slideTo = j => { const el = strip.current?.children[j]; el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }) }
+  const onStrip = e => { const el = e.currentTarget, w = el.children[0]?.getBoundingClientRect().width || 1; const j = Math.round(el.scrollLeft / w); if (j !== i) setAt(Math.max(0, Math.min(k - 1, j))) }
+  const move = j => { if (buf) done(); const to = Math.max(0, Math.min(k - 1, i + j)); setAt(to); slideTo(to) }
   // The next email slides into this place. An open edit is dropped with the email it belongs to.
   const remove = () => { setBuf(null); onRemove?.(d.id) }
+  const heldCount = live && open ? drafts.filter(x => sendCheck(state, x)).length : 0
+  const thisHeld = live && open ? (d.held || sendCheck(state, d)) : null
+  const editToggle = () => buf ? done() : setBuf({ id: d.id, subject: d.subject, body: d.body })
+  const copy = () => { navigator.clipboard?.writeText(`${d.subject}\n\n${d.body}`); notify('Email copied') }
+  if (flags.shell && interactive) return (
+    /* Shell (fourteenth review): the Today card anatomy. Header: what, which one, more. Body: 1 held banner, the email with Copy,
+       why (folded). Footer: the day's count and the decision, Skip, Edit (tonal), Approve. Nothing loose between them. */
+    <section data-raya-card={open ? (heldCount ? 'warning' : 'ai') : 'success'} data-approval-card={phase} aria-label={label}>
+      <header data-card-zone="header" data-approval-zone="head">
+        <span data-approval-tile={tone} aria-hidden="true"><Icon name={ic} /></span>
+        <div data-approval-title><h4>Send {n(k, 'email')}{name ? ` · ${name}` : ''}</h4><span>{label}</span></div>
+        {open && k > 1 && <div data-approval-pager="">
+          <Button variant="ghost" size="icon-sm" aria-label="Previous email" disabled={i === 0} onClick={() => move(-1)}><RayaIcon name="prev" size="sm" /></Button>
+          <span title={`Each written for its ${per}`}>{i + 1} of {k}</span>
+          <Button variant="ghost" size="icon-sm" aria-label="Next email" disabled={i >= k - 1} onClick={() => move(1)}><RayaIcon name="right" size="sm" /></Button>
+        </div>}
+        {open && <Menu align="right" width={220} items={[
+          { label: 'Copy email', icon: 'copy', onClick: copy },
+          ...(!noEmail ? [{ label: 'Send a test to me', icon: 'send', onClick: () => notify(`Test of the email to ${recipientOf(d).name} sent to ${state.user.Email}. Sending is simulated.`) }] : []),
+          ...(onRemove ? [{ label: 'Remove this email', icon: 'trash', onClick: remove }] : []),
+        ]} trigger={({ toggle, open: o }) => <Button variant="ghost" size="icon-sm" aria-label="More email actions" aria-haspopup="menu" aria-expanded={o} onClick={toggle}><RayaIcon name="more" size="sm" variant="bold" /></Button>} />}
+      </header>
+      <div data-card-zone="body" data-approval-zone="body">
+        {heldCount > 0 && <div data-approval-held="" role="note">
+          <RayaIcon name="warn" size="sm" variant="bulk" />
+          <p><b>{heldCount === k ? 'Nothing will send yet.' : `${heldCount} of ${k} will wait.`}</b> {heldCount === k ? (k === 1 ? 'This lead has' : `All ${k} leads have`) : `${heldCount} ${heldCount === 1 ? 'lead has' : 'leads have'}`} no verified email. {heldCount === k ? 'Approving sends nothing until you add one.' : 'The rest send on Approve.'}</p>
+        </div>}
+        {open && !buf && <PersonalizingLine drafts={drafts} />}
+        {buf ? <div className="stack16">
+          <label className="draft-field"><span className="small muted">Subject</span><input className="input" value={buf.subject} onChange={e => setBuf(b => ({ ...b, subject: e.target.value }))} /></label>
+          <label className="draft-field"><span className="small muted">Body</span><SuggestBody d={d} rows={8} value={buf.body} onChange={v => setBuf(b => ({ ...b, body: v }))} /></label>
+        </div> : k > 1 && !compact ? <>
+          <p data-approval-from="">{noEmail ? 'From: not connected' : <>From {fromBox} <span className="muted">via {via}</span></>}</p>
+          <div data-approval-strip="" ref={strip} onScroll={onStrip} tabIndex={0} aria-label={`${k} emails, each written for its ${per}`}>
+            {drafts.map((x, j) => {
+              const held = live && open ? (x.held || sendCheck(state, x)) : null
+              return <article key={x.id} data-approval-email="" data-approval-slide="" aria-current={j === i || undefined} onClick={() => j !== i && (setAt(j), slideTo(j))}>
+                <dl>
+                  <dt>To</dt><dd>{to(x)}{held && <span data-approval-flag="">{held}</span>}</dd>
+                  <dt>Subject</dt><dd>{x.subject}</dd>
+                </dl>
+                <div data-approval-body=""><PersonalBody d={x} flat /></div>
+              </article>
+            })}
+          </div>
+          {unsubLine(state) && <small className="muted">{unsubLine(state)}</small>}
+        </> : <div data-approval-email="">
+          <dl>
+            <dt>To</dt><dd>{to(d)}{thisHeld && <span data-approval-flag="">{thisHeld}</span>}</dd>
+            <dt>From</dt><dd>{noEmail ? <span className="muted">Not connected</span> : <>{fromBox} <span className="muted">via {via}</span></>}</dd>
+            <dt>Subject</dt><dd>{d.subject}{d.swap && d.swap.to === d.subject && <small className="muted">{d.swap.text}</small>}</dd>
+          </dl>
+          {!compact && <div data-approval-body=""><PersonalBody d={d} flat />{unsubLine(state) && <small className="muted">{unsubLine(state)}</small>}</div>}
+          <Button variant="ghost" size="icon-sm" data-approval-copy="" aria-label="Copy email" title="Copy email" onClick={copy}><RayaIcon name="copy" size="sm" /></Button>
+        </div>}
+        {open && needs.filter((x, j, all) => all.findIndex(y => y.app === x.app) === j).map(x => (
+          <div key={x.need} data-approval-need="">
+            <Logo name={x.app} size={20} /><span>{x.app} is not connected</span>
+            <Button variant="tonal" size="sm" onClick={() => onConnect?.(x.need)}>Connect</Button>
+          </div>
+        ))}
+        {!compact && open && !buf && <div data-approval-why=""><DraftWhy key={'why' + d.id} d={d} fold /><GroundingBar key={d.id} d={d} /></div>}
+      </div>
+      <footer data-card-zone="footer" data-approval-zone="foot">
+        {open && onSkip && <Button variant="ghost" theme="neutral" data-approval-skip="" data-skip-action="" onClick={() => { setBuf(null); onSkip() }}><RayaIcon name="x" size="sm" />Skip</Button>}
+        <span data-approval-meta="">{open && blocked ? hint : cap ? <button type="button" className={over ? 'over' : undefined} title="Daily limit, set in Settings > Sending" onClick={() => go('/settings/sending')}>{capText(cap)}</button> : note}</span>
+        {open && <Button variant="tonal" theme="neutral" onClick={editToggle}><RayaIcon name={buf ? 'check' : 'edit'} size="sm" />{buf ? 'Done' : 'Edit'}</Button>}
+        <Button variant="solid" theme="primary" disabled={!open || blocked || !onApprove} onClick={() => { if (buf) done(); onApprove?.() }}>
+          {open ? <><RayaIcon name="check" size="sm" />{k > 1 ? `Approve ${k}` : 'Approve'}</> : <><RayaIcon name="check" size="sm" />{label}</>}
+        </Button>
+      </footer>
+    </section>
+  )
   return (
     <section className={'outbound-approval' + (interactive ? '' : ' static')} aria-label={label}>
       <span className={'spill icon-only ' + tone} role="img" aria-label={label} title={label}><Icon name={ic} /></span>
@@ -334,22 +417,25 @@ function skipLine({ skippedDeal: d = 0, skippedEarlier: e = 0, skippedContact: c
   return `${namesList(parts)}, so I left ${them} out.`
 }
 
+/* The run's 3 tool calls: search, enrich, read the CRM (or the sample deals). doneAt is each call's beat. */
+const runTools = (ctx, beats) => [
+  { ic: 'globe', name: 'Search the web', detail: 'Open RevOps roles' },
+  { ic: 'spark', name: 'Enrich leads', detail: 'Headcount, buyer, verified email' },
+  ctx.sample ? { ic: 'record', name: 'Read sample deals', detail: 'No CRM connected' }
+    : { ic: <Logo name={ctx.crm} size={16} />, name: `Read ${ctx.crm}`, detail: ctx.expired ? 'Imported deals, not syncing' : 'Open deals and owners' },
+].map((r, i) => ({ ...r, doneAt: beats.toolDone[i] }))
+
 /* The run, block by block, on its beats. Each block rises in when it arrives, or shows still when it arrived more than 1s before mount.
    run: the stored run (its planRun snapshot flat on it: leads, skipped, postedAt, matched). nums: runNumbers. drafts: the batch drafts in fit order.
    ctx: { crm, sample, expired, via, from, cal, dest, needs, note, week }. needs: [{need, app}] still to connect before Approve.
    week: the calendar card's { days, events, account, compact } (calendar.js calendarEvents on the days from booking).
    bookings: the run's booked Event records, in reply order.
    Handlers: onEdit(id, patch), onApprove(), onRemove(draftId), onSkip(), onRestore(), onConnect(need), onConnectCrm(), onSeeWeek(). */
-export function OutboundRun({ run, nums, drafts = [], bookings = [], ctx, beats, t, mountT = -Infinity, interactive = true, head = true, chips = true, calCard = true, compact, reasoning, onEdit, onApprove, onRemove, onSkip, onRestore, onConnect, onConnectCrm, onSeeWeek }) {
+export function OutboundRun({ run, nums, drafts = [], bookings = [], ctx, beats, t, mountT = -Infinity, interactive = true, head = true, chips = true, calCard = true, compact, reasoning, log, onEdit, onApprove, onRemove, onSkip, onRestore, onConnect, onConnectCrm, onSeeWeek }) {
   const b = runBlocks(run, nums, drafts, beats, t, bookings)
   const rise = k => 'outbound-run-rise' + still(mountT, first(beats[k]))
   const where = ctx.sample ? 'the sample CRM data' : ctx.crm
-  const toolRows = [
-    { ic: 'globe', name: 'Search the web', detail: 'Open RevOps roles' },
-    { ic: 'spark', name: 'Enrich leads', detail: 'Headcount, buyer, verified email' },
-    ctx.sample ? { ic: 'record', name: 'Read sample deals', detail: 'No CRM connected' }
-      : { ic: <Logo name={ctx.crm} size={16} />, name: `Read ${ctx.crm}`, detail: ctx.expired ? 'Imported deals, not syncing' : 'Open deals and owners' },
-  ].map((r, i) => ({ ...r, doneAt: beats.toolDone[i] }))
+  const toolRows = runTools(ctx, beats)
   const skipped = run.skipped || []
   const leftOut = [...skipped.filter(x => x.why === 'deal').map(x => `${x.company} (${x.stage})`), ...skipped.filter(x => x.why === 'contact').map(x => `${x.company} (${x.sequenceName ? 'in ' + x.sequenceName : 'meeting booked'})`),
     ...(nums.skippedEarlier ? [`${nums.skippedEarlier} from an earlier run`] : [])]
@@ -362,9 +448,10 @@ export function OutboundRun({ run, nums, drafts = [], bookings = [], ctx, beats,
         <span className="muted grow min-width-0 truncate">{OUTBOUND_RUN.desc}</span>
       </div>}
       {chips && <ChapterChips active={Math.min(chapterAt(beats, t), b.chapterCap)} />}
+      {log}
       {b.ack && <p className={'outbound-run-say ' + rise('ack')}>On it. I'll search{ctx.prospects ? ` ${ctx.prospects}` : ''}, enrich and check {ctx.sample ? 'the sample deals' : ctx.crm} before anyone gets an email.</p>}
       {b.ack && reasoning}
-      {b.tools && <div className={rise('tools')}><ToolCard rows={toolRows} t={t} startAt={beats.tools} collapseAt={beats.collapse} interactive={interactive} /></div>}
+      {b.tools && !log && <div className={rise('tools')}><ToolCard rows={toolRows} t={t} startAt={beats.tools} collapseAt={beats.collapse} interactive={interactive} /></div>}
       {b.result && <div className={'outbound-run-block ' + rise('result')}>
         <p className="outbound-run-say">Found {nums.found} companies hiring RevOps. {skipLine(nums, where, ctx.sample, skipped)}</p>
         {leftOut.length > 0 && <p className="outbound-run-say muted">Left out: {namesList(leftOut)}.</p>}
@@ -439,6 +526,7 @@ function PostBlocks({ run, nums, bookings, b, ctx, beats, t, mountT, rise, calCa
 const SCROLL_ON = ['result', 'verdict', 'wrote', 'approval', 'sending', 'reply', 'saidYes', 'book', 'cal', 'closing', 'chips']
 const GLIDE_MS = 370
 export function OutboundRunLive({ chat, m }) {
+  const slot = useContext(RunHeadSlot), shell = useContext(ShellReply)
   const { state, dispatch, openConnect, approveOutbound, removeFromBatch, skipBatch, restoreBatch, showRun } = useStore()
   const run = runById(state, m.runId)
   const beats = useMemo(() => runBeats(run), [run?.startedAt, run?.approvedAt])
@@ -497,9 +585,13 @@ export function OutboundRunLive({ chat, m }) {
   }
   const onConnectCrm = has(state, 'crm') ? undefined
     : () => openConnect({ need: 'crm', job: 'outbound', reason: 'Connect your CRM so Raya checks your real deals before it emails anyone.' })
+  // Shell: the answer head already names the agent, so no run head and no chapter chips; the work log carries the steps,
+  // the reasoning and the tool calls, collapsed (chat structure review, 8 Dec 2026).
+  const log = shell ? <RunWorkLog run={run} nums={nums} drafts={drafts} bookings={bookings} ctx={ctx} beats={beats} t={t} slot={slot} /> : null
   return (
     <div ref={root} className="outbound-run-live">
-      <OutboundRun run={run} nums={nums} drafts={drafts} bookings={bookings} ctx={ctx} beats={beats} t={t} mountT={mountT} reasoning={<RunReasoning run={run} nums={nums} ctx={ctx} t={t} beats={beats} />}
+      <OutboundRun run={run} nums={nums} drafts={drafts} bookings={bookings} ctx={ctx} beats={beats} t={t} mountT={mountT} head={!shell} chips={!shell} log={log}
+        reasoning={shell ? null : <RunReasoning run={run} nums={nums} ctx={ctx} t={t} beats={beats} />}
         onEdit={(id, patch) => dispatch({ type: 'draftUpdate', id, patch })} onConnectCrm={onConnectCrm}
         onApprove={() => approveOutbound(run.id, 'chat')} onRemove={id => removeFromBatch(run.id, id)} onSkip={() => skipBatch(run.id)}
         onRestore={() => restoreBatch(run.id)} onConnect={need => openConnect(batchConnect(need, k))} />
@@ -510,8 +602,7 @@ export function OutboundRunLive({ chat, m }) {
 /* Reasoning for the run in chat (Proposed, 18 Oct 2026, after Rox's Reasoning panel, mKk4glxynss @ 1:00.0): the plan in plain words,
    the defaults the prompt left open and why, and the first person Raya drafts for once the fit check is in. Collapsed by default,
    so the run's own blocks stay in view. Every name and number reads the run (runNumbers, runLead), never a constant. */
-function RunReasoning({ run, nums, ctx, t, beats }) {
-  const [open, setOpen] = useState(false)
+function reasonLines(run, nums, ctx, t, beats) {
   const firstFit = (run.leads?.qualified || []).map(runLead).find(Boolean)
   const verdict = beats.verdict != null && t >= first(beats.verdict)
   const lines = [
@@ -521,10 +612,53 @@ function RunReasoning({ run, nums, ctx, t, beats }) {
     `No number of results was given, so I take every new lead the search finds (${nums.found} here). The count is not guaranteed.`,
     verdict ? (firstFit ? `I draft for each lead that fits. The first is ${firstFit.name}, ${firstFit.title} at ${firstFit.company}, fit ${firstFit.fit}.` : 'Nobody fits, so I draft for nobody.') : 'I pick who to draft for once the fit check is done.',
   ]
+  return lines
+}
+function RunReasoning({ run, nums, ctx, t, beats }) {
+  const [open, setOpen] = useState(false)
+  const lines = reasonLines(run, nums, ctx, t, beats)
   return (
     <section className="outbound-run-reason" aria-label="Reasoning">
       <button type="button" className="tool-call-head" aria-expanded={open} onClick={() => setOpen(o => !o)}><Icon name="spark" />Reasoning<Icon name="chev" className={open ? 'flip' : ''} /></button>
       {open && <ol className="outbound-run-reason-lines small">{lines.map(l => <li key={l}>{l}</li>)}</ol>}
     </section>
   )
+}
+
+/* The outbound run as a work log (chat structure review, 8 Dec 2026). The 3 chapters are the steps, 1 below another; each carries
+   its reasoning and its tool calls, so the reply body keeps only what Raya found and what needs you. Collapsed by default.
+   Where it stands: working on a step, waiting on your approval, waiting for replies, or done (including a run that ended early
+   because nothing was new or nothing fit; those steps read 'Not needed'). Every line reads the run, never a constant. */
+function RunWorkLog({ run, nums, drafts, bookings, ctx, beats, t, slot }) {
+  const b = runBlocks(run, nums, drafts, beats, t, bookings)
+  const chapters = OUTBOUND_RUN.chapters, active = Math.min(chapterAt(beats, t), b.chapterCap)
+  const ended = b.closing || b.chips || b.skipped || b.heldOff || (b.result && !b.fresh) || (b.verdict && !b.fits)
+  const phase = phaseAt(run, beats, t), awaiting = b.approval && phase === 'awaiting' && !b.skipped
+  const waitingReplies = phase === 'sent' && !b.closing && !b.noReply
+  const lines = reasonLines(run, nums, ctx, t, beats)
+  const toolState = r => t >= r.doneAt ? 'done' : 'run'
+  const tools = b.tools ? runTools(ctx, beats).map(r => <WorkLogTool key={r.name} icon={typeof r.ic === 'string' ? <Icon name={r.ic} /> : r.ic}
+    name={r.name} detail={r.detail} state={toolState(r)} />) : []
+  const items = [
+    [lines[0] && <WorkLogNote key="plan">{lines[0]}</WorkLogNote>, lines[3] && <WorkLogNote key="count">{lines[3]}</WorkLogNote>, ...tools,
+      b.result && <WorkLogNote key="found">Found {nums.found} {nums.found === 1 ? 'company' : 'companies'}, {nums.fresh} new.</WorkLogNote>],
+    [<WorkLogNote key="icp">{lines[1]}</WorkLogNote>,
+      b.verdict && <WorkLogNote key="fit">{nums.qualified} of {nums.fresh} fit. {lines[4]}</WorkLogNote>],
+    [<WorkLogNote key="cadence">{lines[2]}</WorkLogNote>,
+      b.wrote && <WorkLogNote key="wrote">Wrote {n(nums.batch || (run.draftIds || []).length, 'email')}.</WorkLogNote>,
+      awaiting && <WorkLogNote key="wait">Waiting for your approval. Nothing sends before it.</WorkLogNote>,
+      b.skipped && <WorkLogNote key="skip">You skipped the batch. Nothing was sent.</WorkLogNote>,
+      phase === 'sent' && <WorkLogNote key="sent">Sent {n(nums.emailed || 0, 'email')}.</WorkLogNote>,
+      b.closing && <WorkLogNote key="booked">Booked {n(bookings.length, 'meeting')}.</WorkLogNote>],
+  ].map(x => x.filter(Boolean))
+  const stepState = k => k > b.chapterCap && ended ? 'skipped' : k < active || (k === active && ended) ? 'done'
+    : k === active ? (awaiting ? 'you' : 'run') : 'wait'
+  const steps = chapters.map((label, i) => {
+    const st = stepState(i + 1)
+    return { label, state: st, meta: st === 'skipped' ? 'Not needed' : undefined, items: st === 'wait' || st === 'skipped' ? [] : items[i] }
+  })
+  const label = ended ? `Worked through ${active} of ${chapters.length} steps`.replace(`${chapters.length} of ${chapters.length}`, `${chapters.length}`)
+    : awaiting ? 'Waiting for your approval' : waitingReplies ? 'Waiting for replies' : `${chapters[active - 1]}`
+  const state = ended ? 'done' : awaiting ? 'you' : 'run'
+  return <WorkLogBlock slot={slot} state={state} label={label} steps={steps} />
 }

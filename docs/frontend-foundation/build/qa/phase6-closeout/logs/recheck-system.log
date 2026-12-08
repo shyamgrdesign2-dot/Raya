@@ -1,0 +1,116 @@
+PASS collapsed sidebar centers its icons and labels inside the rail
+FAIL contrast >= 3:1 on every control (98 routes)  /opportunities raya-button raya-button--ton:Review 2.49
+/crm/deals raya-button raya-button--ton:Review 2.49
+FAIL every control >= 32px tall, every button 12px radius  /home raya-button raya-button--gho:Raya h28
+/home raya-button raya-button--ton:Dictation langua h24
+/home raya-button raya-button--gho:Open Inbox h28
+/home list-card-title truncate:Outbound Prospec h20
+/home list-card-title truncate:Record changes h20
+/home list-card-title truncate:Call Lena about  h20
+/home list-card-title truncate:Send security pa h20
+/home list-card-title truncate:Acme security re h20
+/home list-card-title truncate:Forecast Analyst h20
+/agents raya-button raya-button--gho:More actions for h28
+/agents/runs raya-button raya-button--gho:Open calendar fo h28
+/team/new raya-button raya-button--ton:Dictation langua h24
+FAIL every input shows the focus ring when clicked  /agents/runs raya-field-control raya-
+/team/sachin TEXTAREA
+/team/arjun TEXTAREA
+/chat TEXTAREA
+/activity raya-field-control raya-
+/activity?f=approved raya-field-control raya-
+FAIL every Tab stop shows a visible ring  /agents/runs raya-field-control raya-
+/team/arjun TEXTAREA
+/chat TEXTAREA
+/activity raya-field-control raya-
+/activity?f=approved raya-field-control raya-
+FAIL all text on the type scale  /home DIV:Tuesday, 8 Decem 13/18/400
+/home SPAN:Agent 13/20/500
+/home SPAN:Raya 13/20/600
+/home raya-button raya-button--gho:Open Inbox 13/20/600
+/home raya-tag raya-tag--info:3 emails 12/16/500
+/home raya-tag raya-tag--info:10 to approve 12/16/500
+/home raya-tag raya-tag--error:Urgent priority 12/16/500
+/home raya-tag raya-tag--warning:High priority 12/16/500
+/home raya-tag raya-tag--warning:4 at risk 12/16/500
+/review tab on:To review4 13/20/500
+/review tab-count:4 13/20/500
+/review tab:Team 13/20/500
+FAIL list tables start on the 16px table inset  /agents/jobs data-table-scroll x0
+/accounts record-table airtabl x25
+/contacts record-table airtabl x25
+/sequences data-table-scroll x0
+/sequences/new data-table-scroll x0
+/sequences/seq_0000000000RAYASEED00000001?tab=people data-table-scroll x-7
+/settings/team data-table-scroll x146
+/crm/companies record-table airtabl x25
+/crm/people record-table airtabl x25
+/crm/deals record-table airtabl x25
+/events data-table-scroll x25
+FAIL every padding, margin and gap on the 4px grid  /home raya-tag paddingRight 6
+/home raya-tag paddingLeft 6
+/review SPAN rowGap 27
+/review SPAN columnGap 27
+/agents SPAN rowGap 27
+/agents SPAN columnGap 27
+/agents raya-tag paddingRight 6
+/agents raya-tag paddingLeft 6
+/agents/explore SPAN rowGap 27
+/agents/explore SPAN columnGap 27
+/agents/jobs SPAN rowGap 27
+/agents/jobs SPAN columnGap 27
+FAIL every icon 16, 20 or 24px; 16 in every icon button  /brief icon-button 18px
+/brief diff 18px
+/brief approval-card-row 18px
+/review spill 18px
+/review approval-card-row 18px
+/review diff 18px
+/review?tab=saved example-dot 18px
+/review?tab=approved example-dot 18px
+/review?tab=skipped example-dot 18px
+/review?tab=team example-dot 18px
+/agents/jobs data-table-header-cell 18px
+/agents/explore?a=renewals explore-trust 18px
+FAIL at most 3 divider lines per screen outside data tables  /brief 8 lines: page-hero, brief-row, brief-row, brief-row, brief-row, brief-row, brief-row, report-foot
+/agents 5 lines: DIV, DIV, raya-base-card__header, raya-base-card__footer, raya-base-card__footer
+/accounts/001RAYA00000001YDA 9 lines: DL, DL, DIV, group/tabs-list, LI, LI, LI, LI, LI
+/opportunities?o=006RAYA00000001YDA 9 lines: DL, DL, DIV, tr, LI, LI, LI, LI, LI
+/opportunities/006RAYA00000001YDA 9 lines: DL, DL, DIV, tr, LI, LI, LI, LI, LI
+/knowledge 5 lines: DIV, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer
+/settings/memory 18 lines: ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, ARTICLE, tr, tr, tr, tr
+/settings 18 lines: LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI, LI
+/settings/profile 5 lines: DIV, DIV, DIV, tr, tr
+/settings/signin 5 lines: DIV, DIV, DIV, tr, tr
+/settings/team 6 lines: tr, tr, tr, tr, tr, tr
+/settings/connectors 32 lines: DIV, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer, raya-base-card__header, raya-base-card__footer
+FAIL every page body is full width (Home, Today and chats aside)  /review review-col L212
+/review stack16 L212
+/review?tab=saved review-col L212
+/review?tab=team review-col L212
+/settings/memory DIV L88
+/settings/memory HEADER L112
+/settings/memory DIV L112
+/settings DIV L88
+/settings HEADER L112
+/settings DIV L112
+/settings/profile DIV L88
+/settings/profile HEADER L112
+FAIL every text on every page >= 3:1  /opportunities DIV:Raya found 3 pos 1.18
+/opportunities DIV:100 automated em 2.81
+/opportunities raya-button raya-button--t:Review 2.49
+/crm/deals DIV:Raya found 3 pos 1.18
+/crm/deals DIV:100 automated em 2.81
+/crm/deals raya-button raya-button--t:Review 2.49
+/crm/deals crm-field-pill b:Negotiation 2.48
+/crm/deals crm-field-pill b:Proposal 2.48
+/crm/deals crm-field-pill :Evaluation 2.48
+/crm/deals crm-field-pill :Discovery 2.48
+/crm/deals crm-field-pill :Lead Staging 2.48
+PASS every text in every menu and popup >= 3:1
+FAIL every colour, type size, weight, radius, spacing and size in CSS rules is a token  chart.css radius: border-radius: 4px
+PASS every segmented control is <Segmented>
+FAIL only 2 radius tokens: --radius-12 and --radius-pill (checkbox 4px)  --radius-12, --radius-pill chart.css: 2px | chart.css: 4px | chart.css: 2px
+PASS no hard-coded colours in JS: components and data name a token
+FAIL zero inline styles: no style prop or style attribute in src  features/first-run-wave/index.jsx: style={{ width: `${100 * done / total}%` }} />
+PASS root tokens are defined in 1 block (styles.css Tokens)
+system: 5/19 passed, console errors 0

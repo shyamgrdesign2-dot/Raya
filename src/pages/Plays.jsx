@@ -9,7 +9,6 @@ import { knowledgeOf } from '../knowledge'
 import { SAMPLE_STRATEGY, TEAMS, accountsFor, cellOf, cellText, contactsAt, expired, fill, funnel, receivers, suggest, userName } from '../data/plays'
 import { newId } from '../model'
 import { fmtDate, now } from '../time'
-import '../styles/plays.css'
 import { SignalPlayPage } from './SignalPlays'
 
 /* Plays (Proposed, 18 Oct 2026, after Rox Plays, GefvL2XtDEI). A leader turns a strategy into something reps can work.

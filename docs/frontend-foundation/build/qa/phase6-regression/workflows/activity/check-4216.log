@@ -1,0 +1,18 @@
+PASS Default Agent Activity has no fabricated run rows
+PASS Existing job action creates a real Activity result with its recorded charge
+PASS Legacy Decisions link preserves the approved/rejected query
+PASS Existing Inbox approval and rejection populate Decisions with real evidence
+PASS agent-activity 1440 light
+PASS decisions 1440 light
+PASS agent-activity 390 light
+PASS decisions 390 light
+PASS agent-activity 1440 dark
+PASS decisions 1440 dark
+PASS agent-activity 390 dark
+PASS decisions 390 dark
+PASS Agent filter, title search, date range and result return focus
+PASS Decisions source evidence, status, search, and linked record focus
+PASS Approved CRM decision Undo and rejected CRM decision Bring back stay functional
+PASS Flag off retains original Decisions and Agent run entries
+PASS Private handoffs stay hidden and ledger gaps are distinct from known zero credits
+17/17 passed

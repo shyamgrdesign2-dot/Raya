@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
+import { readRecordScope } from '../app/router/surfaces'
 import { OBJECTS, display, titleOf } from '../crm'
 import { useStore } from '../store'
+import { agentById } from '../model'
+import { jobName } from '../teammates'
 import { sendCheck } from '../deliverability'
 import { rel } from '../time'
 import Icon from '../icons'
 import { FieldInput, FieldValue } from './CrmField'
 import { recordPath, updatesOf, useDecide } from './Suggestion'
 import { Tabs } from './ui'
+import { Icon as RayaIcon } from './icons'
+import { peekSummary } from '@/layouts/shell/record-summary'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetNavHeader, SheetTitle } from './ui/sheet'
 import { UpdatesList, feedOf, unreadOf, useSeen, markUpdatesSeen } from './Notifications'
 
 /* Approvals, built for fast decisions (22 Oct 2026, Mothi: "show only relevant info", "make it easy to take decisions").
@@ -77,39 +85,55 @@ export function NotificationsBell() {
 /* Notifications drawer (22 Oct 2026): the approvals drawer became the bell's drawer for everything. Needs you holds the approvals
    below, unchanged; Updates lists what happened (Notifications.jsx). It opens on Needs you, or on Updates when nothing waits and an
    update is unread. Opening Updates marks every update read; rows unread when the drawer opened keep their mark until it closes. */
-export function ApprovalsDrawer({ onClose }) {
+export function ApprovalsDrawer({ onClose, shell = false, initialTab, scope, onTabChange, detail, onRecord, onBack, renderJobQueue, renderInbox }) {
   const { state, go, dispatch, notify } = useStore()
   const { approve } = useDecide()
   const seen = useSeen()
   const [seenAtOpen] = useState(seen)
   const unread = unreadOf(feedOf(state), seenAtOpen)
-  const [tab, setTab] = useState(() => !pendingCount(state) && unread ? 'updates' : 'needs')
+  const [tab, setTab] = useState(() => initialTab || (!pendingCount(state) && unread ? 'updates' : 'needs'))
   useEffect(() => { if (tab === 'updates') markUpdatesSeen() }, [tab])
-  const updates = updatesOf(state)
+  const jobId = renderJobQueue && scope?.startsWith('batch:') ? scope.slice(6) : ''
+  const scopedJob = jobId ? agentById(state, jobId) : null
+  const target = readRecordScope(scope)
+  const scopedRecord = target && peekSummary(state, target)
+  const updates = target ? scopedRecord ? updatesOf(state, { object: target.object, recordId: target.id }) : []
+    : updatesOf(state).filter(update => !scope || scope === update.object)
   const groups = updates.reduce((m, u) => { const k = u.object + ':' + u.recordId; (m[k] = m[k] || []).push(u); return m }, {})
-  const drafts = (state.drafts || []).filter(d => d.status === 'pending' && !d.agentId && !d.runId)
-  const batched = (state.drafts || []).filter(d => d.status === 'pending' && (d.agentId || d.runId))
+  const pendingDrafts = scope ? [] : (state.drafts || []).filter(d => d.status === 'pending')
+  const drafts = pendingDrafts.filter(d => !d.agentId && !d.runId)
+  const batched = pendingDrafts.filter(d => d.agentId || d.runId)
   const n = updates.length + drafts.length
+  const pending = n + batched.length
+  const applicable = updates.filter(update => !update.conflict)
+  const detailModel = shell && detail ? peekSummary(state, detail) : null
+  // Decided lives only inside the drawer (the route keeps needs or updates, so the drawer stays open).
+  const choose = next => { setTab(next); if (next !== 'decided') onTabChange?.(next) }
+  // The Inbox drawer shows the Inbox page itself (same cards, same structure), for every scope but an agent's batch queue
+  // (drawer audit, 8 Dec 2026: the scoped drawer used older feed cards with outlined Reject/Approve and a Decisions footer).
+  const fullInbox = shell && !jobId && !detail && renderInbox
+  const navigate = path => {
+    if (shell) onClose(path)
+    else {
+      onClose()
+      go(path)
+    }
+  }
+  const tabs = <Tabs className="approvals-drawer-tabs" value={tab} onChange={choose} tabs={[{ id: 'needs', label: 'Needs you', count: pending }, { id: 'updates', label: 'Updates', count: unread || null }]} />
   // Bulk approve offers 1 Undo for every record change in the batch (crmUndo each). Other kinds are undone from Activity.
   const approveAll = list => { list.forEach(u => approve(u)); const back = list.filter(u => u.kind === 'crm'); notify(`${list.length} ${list.length === 1 ? 'change' : 'changes'} approved. See them in Activity.`, back.length ? { label: 'Undo', onClick: () => { back.forEach(u => dispatch({ type: 'crmUndo', id: u.key })); notify(`${back.length} ${back.length === 1 ? 'change' : 'changes'} put back.`) } } : undefined) }
-  return (
-    <div className="approvals-drawer-overlay" onMouseDown={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
-      <aside className="approvals-drawer" role="dialog" aria-modal="true" aria-labelledby="ap-h">
-        <header className="approvals-drawer-head">
-          <div className="grow min-width-0"><h2 id="ap-h">Notifications</h2><p>{tab === 'updates' ? 'What your agents and connected tools did. Nothing to decide here.'
-            : pendingCount(state) ? `${pendingCount(state)} waiting for you. Nothing changes until you approve.` : 'Nothing waiting.'}</p></div>
-          <button className="icon-button" aria-label="Close" onClick={onClose} autoFocus><Icon name="x" /></button>
-        </header>
-        <Tabs className="approvals-drawer-tabs" value={tab} onChange={setTab} tabs={[{ id: 'needs', label: 'Needs you', count: pendingCount(state) }, { id: 'updates', label: 'Updates', count: unread || null }]} />
+  const body = (
         <div className="approvals-drawer-body">
-          {tab === 'updates' ? <UpdatesList state={state} seen={seenAtOpen} onGo={to => { onClose(); go(to) }} /> : <>
+          {tab === 'updates' ? <UpdatesList state={state} seen={seenAtOpen} onGo={navigate} /> : jobId ? renderJobQueue(jobId) : <>
           {!n && !batched.length && <div className="empty"><h3>You are all caught up</h3><p>New suggestions from your inbox and meetings show up here.</p></div>}
           {/* 1 primary for the drawer (10 Nov 2026, Apple HIG hierarchy): Approve all record changes. Rows keep a default Approve. */}
-          {updates.filter(u => !u.conflict).length > 1 && <div className="row approvals-drawer-all"><span className="grow" /><button className="btn primary" onClick={() => approveAll(updates.filter(u => !u.conflict))}>Approve all {updates.filter(u => !u.conflict).length} changes</button></div>}
+          {!shell && updates.filter(u => !u.conflict).length > 1 && <div className="row approvals-drawer-all"><span className="grow" /><button className="btn primary" onClick={() => approveAll(updates.filter(u => !u.conflict))}>Approve all {updates.filter(u => !u.conflict).length} changes</button></div>}
           {Object.entries(groups).map(([k, list]) => (
             <section key={k} className="approval-feed-group ap-group" aria-label={titleOf(state, list[0].object, list[0].recordId)}>
               <header className="approval-feed-group-heading">
-                <button className="link-button approval-feed-rec" onClick={() => { onClose(); go(recordPath(list[0].object, list[0].recordId)) }}><Icon name={OBJECTS[list[0].object].icon} />{titleOf(state, list[0].object, list[0].recordId)}</button>
+                <button className="link-button approval-feed-rec" onClick={() => shell && onRecord
+                  ? onRecord({ object: list[0].object, id: list[0].recordId })
+                  : navigate(recordPath(list[0].object, list[0].recordId))}><Icon name={OBJECTS[list[0].object].icon} />{titleOf(state, list[0].object, list[0].recordId)}</button>
                 <span className="grow" />
                 {list.filter(u => !u.conflict).length > 1 && <button className="btn sm" onClick={() => approveAll(list.filter(u => !u.conflict))}>Approve all {list.filter(u => !u.conflict).length}</button>}
               </header>
@@ -127,9 +151,48 @@ export function ApprovalsDrawer({ onClose }) {
               </div>
             </li>)}</ul>
           </section>}
-          {batched.length > 0 && <button className="link-button approvals-drawer-batch" onClick={() => { onClose(); go('/review') }}><Icon name="people" />{batched.length} {batched.length === 1 ? 'email' : 'emails'} from agents wait in Review as a batch</button>}
+          {batched.length > 0 && <button className="link-button approvals-drawer-batch" onClick={() => navigate(shell ? '/inbox' : '/review')}><Icon name="people" />{batched.length} {batched.length === 1 ? 'email' : 'emails'} from agents wait in {shell ? 'Inbox' : 'Review'} as a batch</button>}
           </>}
         </div>
+  )
+  if (shell) return <Sheet open onOpenChange={open => { if (!open) detail ? onBack() : onClose() }}>
+    <SheetContent data-raya-inbox="" data-inbox-level={detail ? 2 : 1} data-inbox-full={fullInbox && !scope ? '' : undefined} data-inbox-embeds={fullInbox ? '' : undefined}
+      showCloseButton={false}>
+      <SheetNavHeader onBack={detail ? onBack : () => onClose()} backLabel={detail ? 'Back to Inbox' : 'Close Inbox'}
+        icon={detail ? undefined : 'inbox'} title={detail ? detailModel?.title || 'Record unavailable' : 'Inbox'}
+        description={detail ? detailModel?.object || 'The record could not be opened.'
+          : scopedRecord ? scopedRecord.title : scopedJob ? jobName(scopedJob) : scope && Object.hasOwn(OBJECTS, scope) ? OBJECTS[scope].label
+          : pending ? `${pending} waiting for you` : 'No pending changes'} />
+      {fullInbox ? <SheetBody data-inbox-embedded-body="">{renderInbox(tab, choose, scope)}</SheetBody>
+        : <div data-inbox-queue="" hidden={!!detail}>
+          {!jobId && tabs}
+          <SheetBody>{body}</SheetBody>
+        </div>}
+      {detailModel && <SheetBody>
+        <dl data-record-peek-fields="">{detailModel.fields.map(field => <div key={field.key}>
+          <dt>{field.label}</dt><dd>{field.value}</dd>
+        </div>)}</dl>
+      </SheetBody>}
+      <SheetFooter>
+        {!detail && <>
+            {!jobId && !fullInbox && <Button variant="ghost" onClick={() => onClose('/inbox?tab=decided')}>Decisions</Button>}
+            {tab === 'needs' && applicable.length > 1 && <Button variant="tonal" theme="primary" onClick={() => approveAll(applicable)}>
+              Approve all <Badge variant="count">{applicable.length}</Badge>
+            </Button>}
+          </>}
+      </SheetFooter>
+    </SheetContent>
+  </Sheet>
+  return (
+    <div className="approvals-drawer-overlay" onMouseDown={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
+      <aside className="approvals-drawer" role="dialog" aria-modal="true" aria-labelledby="ap-h">
+        <header className="approvals-drawer-head">
+          <div className="grow min-width-0"><h2 id="ap-h">Notifications</h2><p>{tab === 'updates' ? 'What your agents and connected tools did. Nothing to decide here.'
+            : pendingCount(state) ? `${pendingCount(state)} waiting for you. Nothing changes until you approve.` : 'Nothing waiting.'}</p></div>
+          <button className="icon-button" aria-label="Close" onClick={onClose} autoFocus><Icon name="x" /></button>
+        </header>
+        {tabs}
+        {body}
         <footer className="approvals-drawer-foot"><button className="btn ghost" onClick={() => { onClose(); go('/activity') }}><Icon name="history" />Activity log</button></footer>
       </aside>
     </div>
@@ -137,7 +200,14 @@ export function ApprovalsDrawer({ onClose }) {
 }
 
 /* ---------- Activity (#/activity): every decision and sent email, newest first, for future reference. ---------- */
-export function ActivityPage({ filter = 'all' }) {
+const DecisionActivity = lazy(() => import('../features/activity/decision-activity').then(module => ({ default: module.DecisionActivity })))
+
+export function ActivityPage({ filter = 'all', embedded = false, modern = false }) {
+  return modern ? <DecisionActivity filter={filter} embedded={embedded} onApprovals={openApprovals} />
+    : <LegacyActivityPage filter={filter} embedded={embedded} />
+}
+
+function LegacyActivityPage({ filter, embedded }) {
   const { state, go } = useStore()
   const { restore, undo } = useDecide()
   const decided = updatesOf(state, { status: 'done' }).map(u => ({ kind: 'update', at: u.decidedAt, u }))
@@ -149,11 +219,11 @@ export function ActivityPage({ filter = 'all' }) {
   const F = [['all', 'All'], ['approved', 'Approved'], ['rejected', 'Rejected']]
   return (
     <>
-      <div className="page-hero row gap8">
+      {!embedded && <div className="page-hero row gap8">
         <div className="grow min-width-0"><h1>Activity</h1><p className="approval-feed-summary">Every change you approved or rejected, and every email sent, with the words behind it.</p></div>
         <button className="btn" onClick={openApprovals}><Icon name="checkCircle" />Approvals{pendingCount(state) > 0 ? ` ${pendingCount(state)}` : ''}</button>
-      </div>
-      <div className="crm-bar row gap8"><div className="activity-filter" role="group" aria-label="Show">{F.map(([id, l]) => <button key={id} aria-pressed={filter === id} onClick={() => go('/activity' + (id === 'all' ? '' : '?f=' + id))}>{l}</button>)}</div></div>
+      </div>}
+      <div className="crm-bar row gap8"><div className="activity-filter" role="group" aria-label="Show">{F.map(([id, l]) => <button key={id} aria-pressed={filter === id} onClick={() => go((embedded ? '/inbox?tab=decided' : '/activity') + (id === 'all' ? '' : (embedded ? '&f=' : '?f=') + id))}>{l}</button>)}</div></div>
       <div className="crm-body approval-feed-body">
         {!shown.length && <div className="activity-empty"><h3>No activity yet</h3><p>Approvals, rejections and sent emails are logged here.</p></div>}
         {Object.entries(byDay).map(([d, list]) => (

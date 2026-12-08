@@ -1,0 +1,369 @@
+{
+  "results": [
+    {
+      "name": "connectors",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "All apps35",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-connected",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Connected5",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-attention",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Needs you1",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "artifacts",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Artifacts"
+      ],
+      "selected": "All11",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Facts0",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-files",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Files0",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-sources",
+      "width": 1440,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Sources5",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "All apps35",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-connected",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Connected5",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-attention",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Needs you1",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "artifacts",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Artifacts"
+      ],
+      "selected": "All11",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Facts0",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-files",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Files0",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-sources",
+      "width": 390,
+      "theme": "light",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Sources5",
+      "background": "rgb(250, 250, 251)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "All apps35",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-connected",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Connected5",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-attention",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Needs you1",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "artifacts",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Artifacts"
+      ],
+      "selected": "All11",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Facts0",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-files",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Files0",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-sources",
+      "width": 1440,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Sources5",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "All apps35",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-connected",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Connected5",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "connectors-attention",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Connectors"
+      ],
+      "selected": "Needs you1",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "artifacts",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Artifacts"
+      ],
+      "selected": "All11",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Facts0",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-files",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Files0",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    },
+    {
+      "name": "knowledge-sources",
+      "width": 390,
+      "theme": "dark",
+      "horizontalOverflow": 0,
+      "titles": [
+        "Knowledge base"
+      ],
+      "selected": "Sources5",
+      "background": "rgb(10, 10, 10)",
+      "iframeCount": 0,
+      "violation": []
+    }
+  ],
+  "errs": []
+}

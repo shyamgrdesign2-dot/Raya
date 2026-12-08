@@ -1,0 +1,47 @@
+/* Search field (search-field.tsx). One input, every state from tokens: rest, hover, focus, filled, disabled, loading, status. */
+[data-search-field] {
+  --search-field-h: var(--button-md);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--search-field-h);
+}
+[data-search-field][data-size="sm"] { --search-field-h: var(--button-sm); }
+[data-search-field] > svg {
+  position: absolute;
+  inset-inline-start: var(--space-inline-md);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+[data-search-field] > input {
+  inline-size: 100%;
+  block-size: var(--search-field-h);
+  min-block-size: var(--search-field-h);
+  padding-inline: var(--space-section);
+  border: var(--stroke-1) solid var(--tool-edge);
+  background: var(--tool-fill);
+  box-shadow: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+[data-search-field] > input::-webkit-search-cancel-button { display: none; }
+[data-search-field]:hover:not([data-disabled]) > input:not(:focus) { border-color: var(--tool-edge-hover); background: var(--tool-fill-hover); }
+/* Active (focus) lives in field-states.css: the shared accent stroke and halo. */
+[data-search-field]:focus-within > svg, [data-search-field][data-filled] > svg { color: var(--foreground); }
+[data-search-field] > :is([data-search-field-slot], [data-search-field-clear]) {
+  position: absolute;
+  inset-inline-end: var(--space-inline-xs);
+  display: inline-flex;
+  align-items: center;
+}
+[data-search-field] > [data-search-field-key] { pointer-events: none; }
+[data-search-field] > input:focus-visible ~ [data-search-field-key] { display: none; }
+[data-search-field][data-disabled] { cursor: not-allowed; opacity: 0.55; }
+[data-search-field][data-disabled] > input { background: var(--muted); }
+[data-search-field][data-status="error"] > input { border-color: var(--destructive); }
+[data-search-field][data-status="warning"] > input { border-color: var(--warning-line, var(--warning-soft-foreground)); }
+[data-search-field][data-status="success"] > input { border-color: var(--success-line, var(--success-soft-foreground)); }
+[data-search-field-status="error"] { color: var(--destructive); }
+[data-search-field-status="warning"] { color: var(--warning-soft-foreground); }
+[data-search-field-status="success"] { color: var(--success-soft-foreground); }
+@media (prefers-reduced-motion: reduce) { [data-search-field] > input { transition: none; } }

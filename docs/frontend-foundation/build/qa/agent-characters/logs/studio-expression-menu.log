@@ -1,0 +1,16 @@
+PASS 390 light menu stayed in bounds and both ends selected {
+  top: 480,
+  left: 178,
+  bottom: 752,
+  right: 356.890625,
+  height: 272,
+  scroll: 602
+}
+PASS 390 dark menu stayed in bounds and both ends selected {
+  top: 480,
+  left: 178,
+  bottom: 752,
+  right: 356.890625,
+  height: 272,
+  scroll: 602
+}

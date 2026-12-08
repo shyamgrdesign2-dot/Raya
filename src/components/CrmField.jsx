@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Select } from './ui'
 import { display, optionsOf, parse } from '../crm'
+import { tintFor } from './patterns/field-extras'
+
+const initialsOf = name => name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] ?? '').join('').toLocaleUpperCase()
 
 /* 1 display and 1 input per field type (crm.js OBJECTS), reused by the table, the record page and suggestion cards (after Twenty's
    display/input pairs). The input commits on Enter or blur, and Escape cancels. A select commits as soon as it changes. */
@@ -8,8 +11,8 @@ export function FieldValue({ f, v, empty = 'Empty' }) {
   const t = display(f, v)
   if (!t) return <span className="crm-field-empty">{empty}</span>
   if (f.type === 'url') return <span className="crm-field-url">{t}</span>
-  if (f.type === 'select') return <span className={'crm-field-pill ' + tone(t)}>{t}</span>
-  if (f.type === 'owner') return <span className="crm-field-owner"><i className="crm-field-avatar" aria-hidden="true">{t[0]}</i>{t}</span>
+  if (f.type === 'select') return <span className={'crm-field-pill ' + tone(t)} data-deal-stage={f.key === 'StageName' ? String(v) : undefined}>{t}</span>
+  if (f.type === 'owner') return <span className="crm-field-owner"><i className="crm-field-avatar" data-person-tint={tintFor(t)} aria-hidden="true">{initialsOf(t)}</i>{t}</span>
   return <span className="cf-text">{t}</span>
 }
 const tone = t => /won|champion|tier 1/i.test(t) ? 'g' : /lost|blocker/i.test(t) ? 'r' : /proposal|negotiation|supporter|tier 2/i.test(t) ? 'b' : ''

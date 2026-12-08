@@ -7,8 +7,6 @@ import { Meter } from '../components/ui'
 import { cycleSummary, dayWord } from '../cycle'
 import { recordPath } from '../components/Suggestion'
 import { STAGES } from '../data'
-import '../styles/crm.css'
-import '../styles/cycle.css'
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 

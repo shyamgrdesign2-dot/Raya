@@ -8,11 +8,17 @@
    Replies land as short bubbles, 1 or 2 sentences each, 1 after another; a reply that ends on a question offers Yes, No, Not now.
    All colours are tokens (styles/agent-state.css); every motion stops under prefers-reduced-motion. */
 import { useEffect, useRef, useState } from 'react'
+import { flags } from '@/app/flags'
+import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import Icon from '../icons'
+import { Icon as RayaIcon } from '@/components/icons'
+import { threadCast } from '@/features/conversations/thread-character'
+import { routedMate } from '../teammates'
 import { useStore } from '../store'
 import { Rich } from './ui'
+import { ShimmerStatus } from '@/components/ui/shimmer-status'
+import { CharacterLoader } from '@/features/agent-characters/character-loader'
 import { runStatus } from '../jobs'
-import '../styles/agent-state.css'
 
 const THINK_MS = 500 // thinking, then scaffolding, while a reply is pending
 const since = iso => { const s = Date.parse(iso); return Number.isFinite(s) ? Date.now() - s : Infinity }
@@ -83,15 +89,72 @@ export function TopicChip({ label, state = 'done' }) {
   )
 }
 
+/* Thread header status (8 Dec 2026 chat review): a small dot and the phase in words, in place of the floating badge.
+   Same phases as AgentBadge and the same live region, so screen readers still hear Thinking, Working, Done. */
+export function ThreadStatus({ chat }) {
+  const since0 = usePendingSince(chat), ph = phaseOf(chat, since0)
+  useTick(['thinking', 'scaffolding', 'working'].includes(ph.id))
+  const label = ph.id === 'scaffolding' ? 'Thinking' : ph.label
+  return (
+    <span data-thread-status={ph.id} role="status" aria-live="polite" title={ph.detail || undefined}>
+      <i aria-hidden="true" />{label}
+    </span>
+  )
+}
+
+/* Thinking state in the shell (8 Dec 2026 chat review): the thread's character in its thinking pose, a shimmering step label in the
+   agent colours, and the steps so far, revealed 1 by 1 while the reply is pending. The steps follow phaseOf: reading the ask, then
+   looking through the character's focus, then shaping the answer. Motion stops under prefers-reduced-motion (conversation.css). */
+// Each step holds about a third of the shell's 5 s think (store.jsx THINK_MS).
+const STEP_MS = 1650
+const PENDING_POSES = [{ step: 'thinking', label: 'Thinking' }, { step: 'searching', label: 'Searching' }, { step: 'writing', label: 'Writing' }]
+function ThinkingReply({ chat }) {
+  const since0 = usePendingSince(chat)
+  useTick(true, 140)
+  // The agent that answered last thinks the next reply (a multi-agent thread keeps its active face).
+  const who = threadCast(chat, routedMate).active
+  const steps = ['Reading your ask', `Checking your ${who.focus}`, 'Shaping the answer']
+  const elapsed = Date.now() - (since0 || Date.now())
+  const at = Math.min(steps.length - 1, Math.floor(elapsed / STEP_MS))
+  // Thirteenth review (8 Dec 2026): no name in the head. The character is the loader: its body morphs through petal shapes and
+  // turns while its eyes act out the step (up while thinking, scanning while searching, down while writing), beside a shimmering
+  // status with 3 pulsing dots.
+  const pose = PENDING_POSES[at]
+  return (
+    <div className="answer agent-state-pending" data-thread-answer="" data-thread-pending="" aria-live="polite" aria-label={steps[at]}>
+      <div data-answer-head="">
+        <span data-answer-avatar=""><CharacterLoader id={who.id} size={30} step={pose.step} /></span>
+        <ShimmerStatus label={pose.label} />
+      </div>
+      <div data-answer-body="">
+        <ol data-thinking-steps="">
+          {steps.slice(0, at + 1).map((step, i) => <li key={step} data-step-state={i < at ? 'done' : 'active'}>
+            {i < at ? <RayaIcon name="check" size="xs" /> : <i aria-hidden="true" />}
+            <span>{step}</span>
+          </li>)}
+        </ol>
+      </div>
+    </div>
+  )
+}
+
 /* While a reply is pending: the topic chip, then a thinking bubble, then the ghosted shape of the answer. */
 export function PendingReply({ chat }) {
+  if (flags.shell) return <ThinkingReply chat={chat} />
+  return <LegacyPendingReply chat={chat} />
+}
+
+function LegacyPendingReply({ chat }) {
   const since0 = usePendingSince(chat), ph = phaseOf(chat, since0)
   useTick(true)
   const ask = [...chat.messages].reverse().find(m => m.role === 'user')?.text || chat.title
   return (
     <div className="answer agent-state-pending" aria-live="polite" aria-label={ph.label}>
       <TopicChip label={ask.length > 48 ? ask.slice(0, 46) + '…' : ask} state={ph.id} />
-      {ph.id === 'thinking' ? <span className="agent-state-bubble agent-state-typing" aria-label="Thinking"><i /><i /><i /></span>
+      {flags.shell && flags.pages.agents ? <div data-character-loader="">
+        <WorkspaceCharacter size={36} state={ph.id === 'thinking' ? 'thinking' : 'writing'} animated />
+        <span>{ph.id === 'thinking' ? 'Thinking' : 'Writing'}</span>
+      </div> : ph.id === 'thinking' ? <span className="agent-state-bubble agent-state-typing" aria-label="Thinking"><i /><i /><i /></span>
         : <div className="agent-state-ghosts" aria-label="Shaping the answer"><span className="agent-state-bubble agent-state-ghost agent-state-ghost-long" /><span className="agent-state-bubble agent-state-ghost agent-state-ghost-short" /><span className="agent-state-bubble agent-state-typing"><i /><i /><i /></span></div>}
     </div>
   )

@@ -1,0 +1,4 @@
+
+> raya-app@1.0.0 lint
+> eslint "src/**/*.{ts,tsx}" && stylelint "src/{app,components,features,layouts}/**/*.css" --ignore-pattern "src/app/styles/{index,legacy,flow}.css"
+

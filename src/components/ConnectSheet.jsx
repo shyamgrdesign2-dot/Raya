@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { flags } from '../app/flags'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { APPS, CONSENT, NEEDS, TEMPLATES } from '../data'
 import { useStore } from '../store'
@@ -14,6 +15,8 @@ import { Logo, Modal, Toggle, Segmented } from './ui'
 import { ToolRow } from './OutboundRun'
 // Salesforce is connected once per workspace by an admin (Proposed, admin.js). Members ask their admin instead.
 import { isAdmin } from '../admin'
+import { Button } from './ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 const SF_TRUST = 'Raya runs as your integration user. It only reads the objects and fields you allow. Every write needs approval and is logged.'
 
 /* 1 connect flow for every entry point: why > replace (pick-1 groups) > consent > sync > result.
@@ -30,6 +33,7 @@ export const STATUS = { connected: ['running', 'Connected'], admin: ['paused', '
 export function ConnectSheet({ req, onClose }) {
   const { state, dispatch, getState, go, notify, track } = useStore()
   const need = req.need, N = NEEDS[need]
+  const trigger = useRef(document.activeElement)
   const reconnect = req.mode === 'reconnect'
   const email = state.user.Email
   const [app, setApp] = useState(req.app || null)
@@ -75,7 +79,9 @@ export function ConnectSheet({ req, onClose }) {
   const done = () => { onClose(); req.onDone?.(app) }
   const fallback = () => { onClose(); req.fallback.onClick() }
 
-  const title = req.title || (reconnect && app ? `Reconnect ${app}` : `Connect your ${needWord(need)}`)
+  const needLabel = needWord(need)
+  const target = flags.shell && app ? app : /^(a|an) /i.test(needLabel) ? needLabel : `your ${needLabel}`
+  const title = (!req.firstRun || step === 'why' ? req.title : null) || (reconnect && app ? `Reconnect ${app}` : `Connect ${target}`)
   const other = app && N.apps.find(a => a !== app && state.conn[a]?.status !== 'connected')
   // A CRM makes dozens of jobs ready to start: the count, then 2 by name.
   const unlocked = runnable(state).filter(id => !before.includes(id)).map(id => TEMPLATES.find(t => t.id === id).title)
@@ -127,10 +133,10 @@ export function ConnectSheet({ req, onClose }) {
           </dl>}
       {GOOGLE_APPS.includes(app) && <p className="google-note row gap6 mt12"><Icon name="info" />{GOOGLE_NOTE}</p>}
       {app === 'Salesforce' && <p className="small muted row top gap6 mt12"><Icon name="info" />{SF_TRUST} You connect it once for the whole team.</p>}
-      <div className="row gap8 sheet-sim">
+      {(!req.firstRun || (import.meta.env.DEV && new URLSearchParams(location.search).has('raya-dev'))) && <div className="row gap8 sheet-sim">
         <span className="small muted">Simulate:</span>
         <Segmented size="sm" label="Simulated sign-in outcome" value={sim} onChange={setSim} opts={SIM.map(([v, l]) => ({ id: v, label: l }))} />
-      </div>
+      </div>}
     </>
     foot = <><button className="btn" onClick={() => decide('cancelled')}>Cancel</button><button className="btn primary" onClick={() => decide(sim)}>{reconnect ? 'Reconnect' : 'Allow access'}</button></>
   } else if (step === 'sync') {
@@ -146,7 +152,7 @@ export function ConnectSheet({ req, onClose }) {
       {syncs(app) ? <p className="small mt16 row gap6"><Icon name="refresh" />Syncing now: {namesList(syncItems(app).map(i => i.label.replace(/ (processed|read|matched)$/, '')))}. Follow it on Home, or keep working.</p>
         : syncResult(app).length > 0 && <ul className="checks mt16">{syncResult(app).map(l => <li key={l}><Icon name="check" />{l}</li>)}</ul>}
       {/* Explore jobs only when the connect was not part of another flow, so it never skips req.onDone. */}
-      {count > 0 && <p className="mt16 sheet-ready">{unlockedLine}{!req.onDone && <> <button className="link-button" onClick={() => { onClose(); go('/agents/explore') }}>Explore jobs</button></>}</p>}
+      {!req.firstRun && count > 0 && <p className="mt16 sheet-ready">{unlockedLine}{!req.onDone && <> <button className="link-button" onClick={() => { onClose(); go('/agents/explore') }}>Explore jobs</button></>}</p>}
     </>
     foot = <button className="btn primary" onClick={done}>{req.doneLabel || 'Done'}</button>
   } else if (outcome === 'asked') {
@@ -167,6 +173,36 @@ export function ConnectSheet({ req, onClose }) {
       <p className="muted mt12">You closed the {app} sign-in. Nothing was shared.</p>
     </>
     foot = <><button className="btn primary" onClick={() => { setSim('connected'); setStep('consent') }}>Try again</button>{other && <button className="btn" onClick={() => choose(other)}>Use {other} instead</button>}<button className="btn" onClick={onClose}>Not now</button></>
+  }
+
+  if (req.firstRun) {
+    const retry = () => { setSim('connected'); setStep('consent') }
+    const waiting = step === 'result' && outcome === 'admin'
+    const cancelled = step === 'result' && outcome === 'cancelled'
+    const action = step === 'consent' && !(app === 'Salesforce' && !isAdmin(state)) ? <>
+      <Button type="button" variant="tonal" theme="neutral" onClick={() => decide('cancelled')}>Cancel</Button>
+      <Button type="button" onClick={() => decide(sim)}>Allow access</Button>
+    </> : waiting || cancelled ? <>
+      {req.fallback && <Button type="button" variant="tonal" theme="neutral" onClick={fallback}>{req.fallback.label}</Button>}
+      <Button type="button" onClick={waiting ? copyRequest : retry}>{waiting ? 'Copy request' : 'Try again'}</Button>
+    </> : step === 'result' && outcome === 'connected' ? <Button type="button" onClick={done}>{req.doneLabel || 'Done'}</Button>
+      : foot
+    return (
+      <Dialog open onOpenChange={open => { if (!open) onClose() }}>
+        <DialogContent className="raya-first-consent"
+          onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus() } }}>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>Preview connection. No information leaves this browser.</DialogDescription>
+          </DialogHeader>
+          <div className="raya-first-consent-body" data-slot="dialog-body">
+            {body}
+            {step === 'why' && req.need === 'crm' && <Button type="button" variant="ghost" onClick={() => { onClose(); go('/import?object=deal') }}>Import a spreadsheet</Button>}
+          </div>
+          {action && <DialogFooter>{action}</DialogFooter>}
+        </DialogContent>
+      </Dialog>
+    )
   }
 
   return (
@@ -215,7 +251,7 @@ export function AppDrawer({ name, onClose }) {
   return (
     <Modal onClose={onClose} size="medium"
       title={<div className="row gap12 min-width-0"><LogoDot name={name} size={36} state={chip ? (chip[0] === 'running' ? 'connected' : 'attention') : null} words={chip ? `${name}: ${chip[1]}` : undefined} /><h3 className="truncate">{name}</h3></div>}
-      foot={<><span className="grow" /><span className="modal-actions">{foot}<button className="btn" onClick={onClose}>Done</button></span></>}>
+      foot={<><span className="grow" /><span className="modal-actions">{foot}<button className={st === 'expired' ? 'btn' : 'btn primary'} onClick={onClose}>Done</button></span></>}>
       <p className="muted">{line}</p>
       {st === 'expired' && <p className="mt8">New data from {name} is not reaching Raya. Sign in again to resume.</p>}
       <h4 className="drawer-heading">What Raya can see</h4>

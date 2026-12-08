@@ -1,0 +1,207 @@
+[
+  {
+    "key": "light-390",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(9, 112, 40)",
+      "trailingColor": "rgb(9, 112, 40)",
+      "bodyCreate": 0,
+      "gaps": [
+        8,
+        8
+      ],
+      "centers": [
+        222,
+        222,
+        222
+      ],
+      "rightEdge": 0,
+      "screen": 390,
+      "searchWidth": 265.75
+    }
+  },
+  {
+    "key": "dark-390",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(13, 118, 47)",
+      "trailingColor": "rgb(13, 118, 47)",
+      "bodyCreate": 0,
+      "gaps": [
+        8,
+        8
+      ],
+      "centers": [
+        222,
+        222,
+        222
+      ],
+      "rightEdge": 0,
+      "screen": 390,
+      "searchWidth": 265.75
+    }
+  },
+  {
+    "key": "light-1097",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record",
+      "The unflagged Skills library still offers its legacy creation menu and upload"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(9, 112, 40)",
+      "trailingColor": "rgb(9, 112, 40)",
+      "bodyCreate": 0,
+      "gaps": [
+        452.75,
+        8
+      ],
+      "centers": [
+        193,
+        193,
+        193
+      ],
+      "rightEdge": 0,
+      "screen": 1097,
+      "searchWidth": 256
+    }
+  },
+  {
+    "key": "dark-1097",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(13, 118, 47)",
+      "trailingColor": "rgb(13, 118, 47)",
+      "bodyCreate": 0,
+      "gaps": [
+        452.75,
+        8
+      ],
+      "centers": [
+        193,
+        193,
+        193
+      ],
+      "rightEdge": 0,
+      "screen": 1097,
+      "searchWidth": 256
+    }
+  },
+  {
+    "key": "light-1440",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron",
+      "Uploading a real SKILL.md preserves source text in the existing store and opens the new record"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(9, 112, 40)",
+      "trailingColor": "rgb(9, 112, 40)",
+      "bodyCreate": 0,
+      "gaps": [
+        795.75,
+        8
+      ],
+      "centers": [
+        193,
+        193,
+        193
+      ],
+      "rightEdge": 0,
+      "screen": 1440,
+      "searchWidth": 256
+    }
+  },
+  {
+    "key": "dark-1440",
+    "checks": [
+      "One solid split create action and a single-line count, search, and filter toolbar with no overflow",
+      "Live search and Made by filtering update the count without hijacking N while typing",
+      "N and the main New skill action both reach the existing creation route",
+      "ArrowDown and Enter open the original upload, and Cancel restores focus to the chevron"
+    ],
+    "console": [],
+    "errors": [],
+    "geometry": {
+      "count": "23 skills",
+      "countLines": 1,
+      "adjacent": true,
+      "divider": "1px",
+      "leadHref": "#/skills/new",
+      "leadColor": "rgb(13, 118, 47)",
+      "trailingColor": "rgb(13, 118, 47)",
+      "bodyCreate": 0,
+      "gaps": [
+        795.75,
+        8
+      ],
+      "centers": [
+        193,
+        193,
+        193
+      ],
+      "rightEdge": 0,
+      "screen": 1440,
+      "searchWidth": 256
+    },
+    "failure": "Waiting for `FileChooser` failed: 12000ms exceeded"
+  }
+]

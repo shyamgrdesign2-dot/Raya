@@ -1,7 +1,7 @@
 import { Component, useEffect, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
-import '../styles/page-guard.css'
+import { PageShapeSkeleton, routeShape } from './patterns/page-skeletons'
 
 /* Page safety net (8 Nov 2026, "20 UX patterns" pass: graceful error recovery, a not-found page, skeleton loaders).
    PageError: 1 crash inside a page shows a way back instead of blanking the whole app. App.jsx keys it on the route,
@@ -10,6 +10,9 @@ export class PageError extends Component {
   state = { error: null }
   static getDerivedStateFromError(error) { return { error } }
   componentDidCatch(error, info) { console.error('Page crashed', error, info?.componentStack) }
+  componentDidUpdate(previous) {
+    if (this.state.error && previous.resetKey !== this.props.resetKey) this.setState({ error: null })
+  }
   render() {
     if (!this.state.error) return this.props.children
     return (
@@ -80,6 +83,9 @@ export function RouteHold() { throw never }
    shows at once. Screen readers hear "Loading". */
 export function PageSkeleton({ held }) {
   const [instant] = useState(!!held)
+  // Dec 2026 review: pages with a shape of their own (Inbox, the Deals board, record tables) load into a skeleton of that shape.
+  const shape = routeShape(window.location.hash)
+  if (shape) return <div className={'page-skeleton' + (instant ? ' is-instant' : '')}><PageShapeSkeleton shape={shape} /></div>
   return (
     <div className={'page-skeleton' + (instant ? ' is-instant' : '')} aria-busy="true" aria-label="Loading">
       <div className="page-skeleton-hero"><span className="sk sk-title" /><span className="grow" /><span className="sk sk-btn" /></div>

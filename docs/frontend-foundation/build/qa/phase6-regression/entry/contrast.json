@@ -1,0 +1,74 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "route": "/knowledge?tab=made",
+    "foreground": "rgb(4, 120, 87)",
+    "background": "rgb(241, 241, 245)",
+    "contrast": 4.87,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "route": "/settings/privacy",
+    "foreground": "rgb(200, 16, 46)",
+    "background": "rgb(255, 255, 255)",
+    "contrast": 5.88,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "route": "/knowledge?tab=made",
+    "foreground": "rgb(137, 228, 187)",
+    "background": "rgb(10, 10, 10)",
+    "contrast": 13.08,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "route": "/settings/privacy",
+    "foreground": "rgb(252, 171, 175)",
+    "background": "rgb(23, 23, 23)",
+    "contrast": 9.89,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "route": "/knowledge?tab=made",
+    "foreground": "rgb(4, 120, 87)",
+    "background": "rgb(241, 241, 245)",
+    "contrast": 4.87,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "route": "/settings/privacy",
+    "foreground": "rgb(200, 16, 46)",
+    "background": "rgb(255, 255, 255)",
+    "contrast": 5.88,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "route": "/knowledge?tab=made",
+    "foreground": "rgb(137, 228, 187)",
+    "background": "rgb(10, 10, 10)",
+    "contrast": 13.08,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "route": "/settings/privacy",
+    "foreground": "rgb(252, 171, 175)",
+    "background": "rgb(23, 23, 23)",
+    "contrast": 9.89,
+    "violations": []
+  }
+]

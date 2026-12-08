@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import '../styles/upsell.css'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { accountName } from '../model'

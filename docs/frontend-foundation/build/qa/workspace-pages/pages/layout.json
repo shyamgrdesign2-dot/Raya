@@ -1,0 +1,1090 @@
+[
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1280,
+    "height": 800,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "height": 768,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/home",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/inbox",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/agents",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/agents/skills",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/pipeline?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?tab=people",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/accounts?tab=leads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=table",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=board",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/events?tab=attendance&layout=form",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/events/ev-chicago?tab=invites",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "route": "/crm/deals/006RAYA00000003YDA",
+    "issues": [],
+    "errors": []
+  }
+]

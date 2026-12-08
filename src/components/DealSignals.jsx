@@ -38,7 +38,7 @@ export function RayaRead({ o }) {
 }
 
 // 'Champion' is Raya-only (raya.role), so roles are read with roleOf and set with withRole.
-export function DealRoles({ o }) {
+export function DealRoles({ o, onOpenPerson }) {
   const { state, dispatch, notify } = useStore()
   const list = o.contactRoles || []
   const pool = CONTACTS.filter(p => p.AccountId === o.AccountId && !list.some(r => r.ContactId === p.Id))
@@ -47,7 +47,9 @@ export function DealRoles({ o }) {
     <div className="stack16">
       {list.length ? <div className="table">{list.map(r => { const p = personById(r.ContactId), name = displayName(p); return (
         <div key={r.Id || r.ContactId} className="tr">
-          <Avatar name={name} /><span className="grow min-width-0"><b className="truncate">{name}</b><small className="muted">{p?.Title}</small></span>
+          <Avatar name={name} /><span className="grow min-width-0">{onOpenPerson
+            ? <button className="link-button truncate" type="button" onClick={() => onOpenPerson(r.ContactId)}>{name}</button>
+            : <b className="truncate">{name}</b>}<small className="muted">{p?.Title}</small></span>
           <Select className="pill-select" value={roleOf(r) || ''} aria-label={'Role for ' + name} onChange={e => set(list.map(x => x === r ? withRole(x, e.target.value) : x), `${name} set as ${e.target.value}`)}>{CONTACT_ROLES.map(x => <option key={x}>{x}</option>)}</Select>
           <button className={'icon-button sm' + (r.IsPrimary ? ' star' : '')} aria-label="Make primary" title={r.IsPrimary ? 'Primary contact' : 'Make primary'} onClick={() => set(list.map(x => ({ ...x, IsPrimary: x === r })))}><Icon name={r.IsPrimary ? 'verified' : 'user'} /></button>
           <button className="icon-button sm" aria-label={'Remove ' + name} onClick={() => set(list.filter(x => x !== r), `${name} removed`)}><Icon name="x" /></button>

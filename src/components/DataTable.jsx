@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Icon from '../icons'
+import { Icon as RayaIcon } from './icons'
+import { flags } from '../app/flags'
 import { useStore } from '../store'
 import { MoreMenu, Select, cssVars } from './ui'
 import { LEGACY_KEYS, colsKey, readKey } from '../model'
@@ -28,7 +30,7 @@ const fmt = n => n.toLocaleString('en-US')
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch { return d } }
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 
-export default function DataTable({ id, rows, rowKey = r => r.id, first, columns, defaultCols, initialSort, onRow, activeKey, rowClass, bulk, picked: pickedIn, onPicked, canPick = () => true, pickLabel = 'selected', actions, empty = 'Nothing matches these filters.', footRow, exportName, toolbar, plain = false, footText, noCount = false }) {
+export default function DataTable({ id, rows, rowKey = r => r.id, first, columns, defaultCols, initialSort, onRow, activeKey, rowClass, bulk, picked: pickedIn, onPicked, canPick = () => true, pickLabel = 'selected', actions, empty = 'Nothing matches these filters.', footRow, exportName, toolbar, plain = false, footText, noCount = false, actionsWidth = 56 }) {
   const { notify } = useStore()
   const store = colsKey(id)
   const [sort, setSort] = useState(initialSort || null)
@@ -59,10 +61,10 @@ export default function DataTable({ id, rows, rowKey = r => r.id, first, columns
   const toggle = k => setPicked(picked.includes(k) ? picked.filter(x => x !== k) : [...picked, k])
   const togglePage = () => { const ks = pagePick.map(rowKey); setPicked(pageOn ? picked.filter(k => !ks.includes(k)) : [...new Set([...picked, ...ks])]) }
   // The column template, set once on the table as a variable; every .data-table-row reads it (styles: .data-table-scroll).
-  const grid = { '--table-columns': `${plain ? '' : 'calc(var(--ds-table-x, 16px) + 32px) '}${first.w || 280}px ${vis.map(c => c.w + 'px').join(' ')}${actions ? ' 56px' : ''} minmax(16px, 1fr)` }
+  const grid = { '--table-columns': `${plain ? '' : 'calc(var(--ds-table-x, 16px) + 32px) '}${first.w || 280}px ${vis.map(c => c.w + 'px').join(' ')}${actions ? ` ${actionsWidth}px` : ''} minmax(16px, 1fr)` }
   const head = c => c.sort ? (
     <button className={'data-table-header-cell' + (c.num ? ' num' : '') + (sort?.k === c.k ? ' on' : '')} title={c.title} onClick={() => setSort(s => ({ k: c.k, dir: s?.k === c.k ? -s.dir : 1 }))}>
-      {c.icon && <Icon name={c.icon} />}<span className="truncate">{c.label}</span>{sort?.k === c.k && <Icon name={sort.dir > 0 ? 'up' : 'down'} />}
+      {c.icon && <Icon name={c.icon} />}<span className="truncate">{c.label}</span><RayaIcon name={sort?.k === c.k ? (sort.dir > 0 ? 'sortUp' : 'sortDown') : 'sort'} size="sm" data-sort-icon={sort?.k === c.k ? 'on' : ''} aria-hidden="true" />
     </button>
   ) : <span className={'data-table-header-cell static' + (c.num ? ' num' : '')} title={c.title}>{c.icon && <Icon name={c.icon} />}<span className="truncate">{c.label}</span></span>
   // aria-sort sits on the columnheader cell, not on its button (WCAG 4.1.2).
@@ -101,7 +103,7 @@ export default function DataTable({ id, rows, rowKey = r => r.id, first, columns
       {/* Carbon's select-all across pages: shown once the whole page is picked and more rows match. */}
       {!plain && !pickedIn && pageOn && !everyOn && pages > 1 && <div className="data-table-select-all small" role="status">All {fmt(pagePick.length)} on this page are selected. <button className="link-button" onClick={() => setPicked(pickable.map(rowKey))}>Select all {fmt(pickable.length)}</button></div>}
       {!plain && !pickedIn && everyOn && pages > 1 && <div className="data-table-select-all small" role="status">All {fmt(pickable.length)} are selected. <button className="link-button" onClick={() => setPicked([])}>Clear selection</button></div>}
-      <div className="data-table-scroll" ref={cssVars(grid)} role="table" aria-label={first.label} aria-rowcount={list.length + 1}>
+      <div className="data-table-scroll" ref={cssVars(grid)} role="table" tabIndex={flags.shell ? 0 : undefined} aria-label={first.label} aria-rowcount={list.length + 1}>
         <div className="data-table-row data-table-head" role="row" aria-rowindex={1}>
           {!plain && <span className="data-cell data-table-selection" role="columnheader"><input type="checkbox" aria-label="Select all" checked={pageOn} disabled={!pagePick.length} onChange={togglePage} /></span>}
           <span className="data-cell dname" role="columnheader" aria-sort={ariaSort(first)}>{head(first)}</span>

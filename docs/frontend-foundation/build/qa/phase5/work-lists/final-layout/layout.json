@@ -1,0 +1,390 @@
+[
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "light",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(69, 69, 81)",
+      "declaredTheme": "light",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(250, 250, 251)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 1097,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "current": "Home",
+      "doc": 1097,
+      "main": 841,
+      "mainClient": 841,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-overdue",
+    "path": "/tasks?view=overdue",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "tasks-done",
+    "path": "/tasks?view=done",
+    "heading": "Tasks",
+    "marker": "[data-work-list=\"tasks\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Tasks"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meetings",
+    "path": "/meetings",
+    "heading": "Meetings",
+    "marker": "[data-work-list=\"meetings\"]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Meetings"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  },
+  {
+    "id": "meeting-detail",
+    "path": "/meetings/m1",
+    "marker": "[data-meeting-detail]",
+    "navy": "Home",
+    "theme": "dark",
+    "width": 390,
+    "details": {
+      "headings": [
+        "Northstar pilot check-in"
+      ],
+      "doc": 390,
+      "main": 390,
+      "mainClient": 390,
+      "contrast": "rgb(229, 229, 229)",
+      "declaredTheme": "dark",
+      "crowdedRows": 0,
+      "canvas": [
+        "rgb(10, 10, 10)"
+      ]
+    },
+    "issues": []
+  }
+]

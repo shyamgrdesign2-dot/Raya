@@ -1,0 +1,606 @@
+.raya-first-run-card,
+.raya-setup-summary,
+.raya-setup-focus,
+.raya-build-thread,
+.raya-entry,
+.raya-first-consent {
+  --setup-hairline: 1px;
+  --setup-space-2: 2px;
+  --setup-space-4: 4px;
+  --setup-space-6: 6px;
+  --setup-space-8: 8px;
+  --setup-space-10: 10px;
+  --setup-space-12: 12px;
+  --setup-space-14: 14px;
+  --setup-space-16: 16px;
+  --setup-space-20: 20px;
+  --setup-space-24: 24px;
+  --setup-space-28: 28px;
+  --setup-space-32: 32px;
+  --setup-space-40: 40px;
+  --setup-space-64: 64px;
+  --setup-text-sm: 13px;
+  --setup-text-base: 14px;
+  --setup-text-lg: 16px;
+  --setup-text-h1: 24px;
+}
+
+.raya-first-run-card,
+.raya-setup-summary {
+  width: 100%;
+  min-width: 0;
+}
+
+.raya-first-run-card [data-card-zone="header"] {
+  align-items: center;
+}
+
+.raya-first-run-card [data-card-zone="body"] {
+  padding: var(--setup-space-8) var(--setup-space-12);
+}
+
+.raya-first-run-card [data-card-zone="footer"] {
+  flex-wrap: wrap;
+  row-gap: var(--setup-space-8);
+}
+
+.raya-first-run-card [data-card-meta] {
+  flex-basis: auto;
+}
+
+.raya-source-list {
+  display: grid;
+}
+
+.raya-source-option.raya-button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+  gap: var(--setup-space-10);
+  padding-inline: var(--setup-space-12);
+  inline-size: 100%;
+  min-height: 40px;
+  height: auto;
+  text-align: start;
+  font-size: var(--setup-text-base);
+  color: var(--foreground);
+}
+
+.raya-source-option.raya-button:not(:last-child) {
+  box-shadow: 0 var(--setup-hairline) 0 var(--border);
+}
+
+.raya-source-option.raya-button:hover {
+  background: var(--secondary);
+}
+
+.raya-source-option.raya-button > svg:last-child {
+  color: var(--muted-foreground);
+}
+
+.raya-setup-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--setup-space-8);
+  margin-top: var(--setup-space-8);
+  padding: var(--setup-space-4) var(--setup-space-8);
+  border-radius: var(--raya-radius-sm);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: var(--setup-text-sm);
+}
+
+.raya-setup-resume[data-sample] {
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+}
+
+.raya-setup-resume > span {
+  flex: 1 1 12rem;
+}
+
+.raya-setup-summary {
+  display: flex;
+}
+
+.raya-setup-count {
+  border-radius: var(--raya-radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  padding: var(--setup-space-2) var(--setup-space-6);
+  font-family: var(--raya-font-mono);
+  font-size: var(--setup-text-sm);
+}
+
+.raya-setup-member {
+  display: grid;
+  gap: var(--setup-space-12);
+  padding: var(--setup-space-4);
+}
+
+.raya-setup-member-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--setup-space-10);
+  padding: var(--setup-space-8);
+}
+
+.raya-setup-member-row > span:nth-child(2) {
+  flex: 1 1 8rem;
+  display: grid;
+  gap: var(--setup-space-2);
+}
+
+.raya-setup-member-row small {
+  font-size: var(--setup-text-sm);
+  color: var(--muted-foreground);
+}
+
+.raya-setup-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--setup-space-8);
+  margin-inline: var(--setup-space-8);
+  padding-block-end: var(--setup-space-8);
+}
+
+.raya-setup-focus {
+  width: min(100%, calc(var(--width-read) + var(--setup-space-24) * 2));
+  margin-inline: auto;
+  padding: var(--setup-space-40) var(--setup-space-24) var(--setup-space-64);
+  color: var(--foreground);
+}
+
+.raya-setup-focus-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--setup-space-16);
+}
+
+.raya-setup-focus-header h1,
+.raya-entry h1 {
+  color: var(--heading);
+  font-size: var(--setup-text-h1);
+  font-weight: 650;
+  line-height: 1.33;
+  letter-spacing: var(--type-heading-tracking);
+}
+
+.raya-setup-focus-header p,
+.raya-entry-heading p {
+  color: var(--muted-foreground);
+  margin-block-start: var(--setup-space-4);
+  line-height: 1.5;
+}
+
+.raya-setup-progress {
+  padding-block: var(--setup-space-16) var(--setup-space-24);
+}
+
+.raya-setup-progress [role="progressbar"] {
+  display: flex;
+  height: 4px;
+  border-radius: var(--raya-radius-sm);
+  background: var(--secondary);
+  overflow: clip;
+}
+
+.raya-setup-progress [role="progressbar"] > span {
+  height: 100%;
+  border-radius: var(--raya-radius-sm);
+  background: var(--primary);
+}
+
+.raya-setup-checklist {
+  list-style: none;
+  display: grid;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+  margin-block-end: var(--setup-space-20);
+}
+
+.raya-setup-checklist > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 64px;
+  padding: var(--setup-space-12) var(--setup-space-16);
+  gap: var(--setup-space-12);
+}
+
+.raya-setup-checklist > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.raya-setup-checklist > li[data-state="next"] {
+  background: var(--secondary);
+  border-radius: var(--raya-radius-sm);
+}
+
+.raya-setup-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--raya-radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-family: var(--raya-font-mono);
+  font-size: var(--setup-text-sm);
+}
+
+.raya-setup-checklist [data-state="done"] .raya-setup-tile {
+  background: var(--success-soft);
+  color: var(--success-soft-foreground);
+}
+
+.raya-setup-checklist [data-state="next"] .raya-setup-tile {
+  background: var(--primary-soft);
+  color: var(--primary-soft-foreground);
+}
+
+.raya-setup-checklist h2 {
+  font-size: var(--setup-text-base);
+  font-weight: 650;
+}
+
+.raya-setup-checklist p,
+.raya-build-trust,
+.raya-build-mobile-note {
+  color: var(--muted-foreground);
+  font-size: var(--setup-text-sm);
+  line-height: 1.45;
+}
+
+.raya-setup-checklist p {
+  margin-block-start: var(--setup-space-4);
+}
+
+.raya-build-focus > .raya-build-start {
+  margin-block-start: var(--setup-space-24);
+}
+
+.raya-build-start {
+  display: grid;
+  gap: var(--setup-space-16);
+  padding: var(--setup-space-20);
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background-color: var(--card);
+  background-image: radial-gradient(24rem 8rem at left top, color-mix(in oklab, var(--ai) 6%, transparent), transparent);
+}
+
+.raya-build-start-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--setup-space-12);
+}
+
+.raya-build-tile,
+.raya-entry-brand svg {
+  color: var(--ai-fg);
+}
+
+.raya-build-tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: var(--raya-radius-sm);
+  background: var(--ai-soft);
+}
+
+.raya-build-start h2 {
+  font-size: var(--setup-text-lg);
+  font-weight: 650;
+}
+
+.raya-build-start-identity p {
+  font-size: var(--setup-text-sm);
+  color: var(--muted-foreground);
+  margin-block-start: var(--setup-space-4);
+}
+
+.raya-build-examples,
+.raya-build-trust {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--setup-space-8);
+}
+
+.raya-build-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.raya-build-thread .chat.grok {
+  background: var(--background);
+}
+
+.raya-build-thread .thread-col {
+  width: min(100%, 45rem);
+}
+
+.raya-build-thread .page-head [data-slot="button"] {
+  flex-shrink: 0;
+}
+
+.raya-build-mobile-note {
+  display: none;
+}
+
+.raya-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--setup-space-64) var(--setup-space-16) var(--setup-space-32);
+  gap: var(--setup-space-16);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.raya-entry-card {
+  display: grid;
+  width: min(100%, 400px);
+  gap: var(--setup-space-20);
+  padding: var(--setup-space-32);
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+}
+
+.raya-entry-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--setup-space-8);
+  font-size: var(--setup-text-lg);
+  font-weight: 700;
+}
+
+.raya-entry-tabs [data-slot="tabs-list"] {
+  inline-size: 100%;
+  height: 40px;
+  padding-inline: var(--setup-space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.raya-entry-tabs [data-slot="tabs-trigger"] {
+  justify-content: center;
+  padding-inline: var(--setup-space-12);
+}
+
+.raya-entry-tabs [data-slot="tabs-trigger"]::after {
+  bottom: -5px;
+  height: 1px;
+  background-color: var(--brand-fg);
+}
+
+.raya-entry-tabs [data-slot="tabs-content"]:not([hidden]) {
+  display: grid;
+  gap: var(--setup-space-20);
+  padding-block-start: var(--setup-space-8);
+}
+
+.raya-entry-actions {
+  display: grid;
+  gap: var(--setup-space-8);
+}
+
+.raya-entry-actions > .raya-button {
+  inline-size: 100%;
+}
+
+.raya-entry-logo {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--raya-radius-sm);
+  background: var(--surface-inverse-foreground);
+}
+
+.raya-entry-actions .raya-button--outline .raya-entry-logo {
+  background: transparent;
+}
+
+.raya-entry-trust,
+.raya-entry-note {
+  display: flex;
+  align-items: center;
+  gap: var(--setup-space-6);
+  color: var(--muted-foreground);
+  font-size: var(--setup-text-sm);
+  line-height: 1.5;
+}
+
+.raya-entry-trust {
+  justify-content: center;
+  max-width: 400px;
+  text-align: center;
+}
+
+.raya-entry-note {
+  padding: var(--setup-space-8) var(--setup-space-12);
+  border-radius: var(--raya-radius-sm);
+  background: var(--secondary);
+}
+
+.raya-entry-preview {
+  display: grid;
+  gap: var(--setup-space-8);
+  align-items: start;
+  justify-items: start;
+  padding: var(--setup-space-12);
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-sm);
+  font-size: var(--setup-text-sm);
+}
+
+.raya-entry-preview-title {
+  display: flex;
+  align-items: center;
+  gap: var(--setup-space-8);
+  font-weight: 650;
+}
+
+.raya-entry-preview p {
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 48rem) {
+  .raya-setup-focus {
+    padding-inline: var(--setup-space-16);
+    padding-block-start: var(--setup-space-24);
+  }
+
+  .raya-source-option.raya-button {
+    min-height: 48px;
+  }
+
+  .raya-setup-checklist > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-inline: var(--setup-space-12);
+  }
+
+  .raya-setup-checklist > li > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .raya-build-mobile-note {
+    display: block;
+    margin-block: var(--setup-space-12) 0;
+  }
+
+  .raya-build-thread .raya-build-mobile-note {
+    margin-inline: var(--setup-space-16);
+  }
+
+  .raya-build-start {
+    padding-inline: var(--setup-space-16);
+  }
+
+  .raya-entry {
+    padding-block-start: var(--setup-space-32);
+  }
+
+  .raya-entry-card {
+    padding: var(--setup-space-24);
+  }
+}
+
+.raya-first-consent-body {
+  padding: var(--setup-space-16) var(--setup-space-20);
+  overflow: auto;
+}
+
+.raya-first-consent-body .sheet-apps {
+  margin-block-start: var(--setup-space-12);
+}
+
+.raya-first-consent-body .sheet-app {
+  min-width: 0;
+}
+
+.raya-first-consent [data-slot="dialog-footer"] {
+  flex-wrap: wrap;
+}
+
+.raya-first-approval-copy {
+  margin: var(--setup-space-6) var(--setup-space-4);
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 48rem) {
+  body:has(.raya-first-consent[data-state="open"]) .toast {
+    top: var(--s-6);
+    bottom: auto;
+  }
+}
+
+[data-overview-part="home-start"]:has(.raya-setup-summary) .side-panel[aria-label="Syncing"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+[data-overview-part="home-start"]:has(.raya-setup-summary) .side-panel[aria-label="Syncing"] .muted {
+  color: var(--muted-foreground);
+}
+
+/* Setup drawer (8 Dec 2026, user): a summary line, the progress bar, then the steps as a vertical timeline.
+   Done steps are green ticks on the rail, the next step is a raised card with its action, later steps stay quiet. */
+.raya-setup-focus[data-embedded] { display: flex; flex-direction: column; gap: var(--space-stack-md); margin: 0; padding: 0; max-inline-size: 40rem; min-block-size: 0; }
+.raya-setup-focus[data-embedded] .raya-setup-summary p { margin: 0; color: var(--muted-foreground); font-size: var(--type-ui-size); }
+.raya-setup-focus[data-embedded] .raya-setup-progress { margin: 0; }
+.raya-setup-focus[data-embedded] .raya-setup-checklist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+.raya-setup-focus[data-embedded] .raya-setup-checklist > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--button-md) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-sm) var(--space-inline-md) var(--space-stack-sm) 0;
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--raya-radius-lg);
+  background: none;
+}
+/* The rail: a line from each step's marker down to the next one. */
+.raya-setup-focus[data-embedded] .raya-setup-checklist > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--space-stack-sm) + var(--button-md)) calc(var(--space-stack-sm) * -1 - var(--space-stack-sm));
+  inset-inline-start: calc(var(--button-md) / 2);
+  inline-size: var(--stroke-1);
+  background: var(--border);
+}
+.raya-setup-focus[data-embedded] .raya-setup-checklist > li[data-state="done"]:not(:last-child)::after { background: var(--success, var(--primary)); }
+.raya-setup-focus[data-embedded] .raya-setup-tile {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border: var(--stroke-1) solid var(--border-strong);
+  border-radius: var(--raya-radius-full);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+.raya-setup-focus[data-embedded] li[data-state="done"] .raya-setup-tile { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.raya-setup-focus[data-embedded] li[data-state="next"] {
+  padding-inline-start: var(--space-inline-md);
+  margin-inline-start: calc(var(--space-inline-md) * -1);
+  border-color: var(--border);
+  background: var(--card);
+}
+.raya-setup-focus[data-embedded] li[data-state="next"]::after { inset-inline-start: calc(var(--space-inline-md) + var(--button-md) / 2); }
+.raya-setup-focus[data-embedded] li[data-state="next"] .raya-setup-tile { border-color: var(--primary); color: var(--primary); }
+.raya-setup-focus[data-embedded] li h2 { margin: 0; font-size: var(--type-ui-size); font-weight: var(--type-ui-weight); line-height: var(--button-md); color: var(--heading); }
+.raya-setup-focus[data-embedded] li p { margin: 0; color: var(--muted-foreground); font-size: var(--type-meta-size); }
+.raya-setup-focus[data-embedded] li[data-state="done"] h2 { color: var(--muted-foreground); }
+.raya-setup-focus[data-embedded] li > .raya-button { align-self: center; }
+.raya-setup-focus[data-embedded] > .raya-button { align-self: flex-start; }

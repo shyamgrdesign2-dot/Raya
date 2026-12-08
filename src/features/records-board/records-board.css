@@ -1,0 +1,368 @@
+[data-records-board] {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-inline-md);
+  max-inline-size: 100%;
+  padding: var(--space-stack-xs) 0 var(--space-stack-sm);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+[data-records-board]:focus-visible {
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: -1px;
+}
+
+[data-record-board-lane] {
+  display: flex;
+  flex: 0 0 min(75vw, 16.5rem);
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: min(32dvh, 17rem);
+  max-block-size: min(58dvh, 35rem);
+  padding: var(--space-stack-xs);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--surface-sunken);
+}
+
+[data-record-board-lane][data-drop-target="true"] {
+  border-color: var(--info-line);
+  background: color-mix(in oklab, var(--info-soft) 40%, var(--surface-sunken));
+}
+
+[data-record-board-lane-header] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-block-size: var(--button-lg);
+  padding-inline: var(--space-inline-sm) var(--space-inline-xs);
+}
+
+[data-record-board-lane-header] h2 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-record-board-count] {
+  flex: none;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-record-board-lane-header] [aria-haspopup="menu"] { margin-inline-start: auto; }
+
+[data-record-board-lane][data-collapsed="true"] { flex-basis: var(--button-lg); }
+
+[data-record-board-strip] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-md) var(--space-inline-xs);
+  border-radius: var(--raya-radius-lg);
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+  writing-mode: vertical-rl;
+}
+
+[data-record-board-strip]:hover { background: var(--accent); }
+
+[data-record-board-cards] {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-xs);
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--space-stack-xs);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+[data-record-board-card] {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-xs);
+  min-inline-size: 0;
+  min-block-size: var(--s-22);
+  padding: var(--space-stack-sm) var(--space-inline-sm);
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--raya-radius-lg);
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(90deg, transparent, var(--border) 18%, var(--border) 82%, transparent) border-box;
+  color: var(--foreground);
+}
+
+[data-record-board-card][data-draggable="true"] { cursor: grab; }
+
+[data-record-board-card]:is(:hover, :focus-within) { border-color: var(--border); }
+
+[data-record-board-card][data-selected="true"] {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+}
+
+[data-record-board-card][data-dragging="true"] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  opacity: 0.55;
+  cursor: grabbing;
+}
+
+[data-record-board-card-top], [data-record-board-preview-title] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+}
+
+[data-record-board-link], [data-record-board-preview-title] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  border-radius: var(--raya-radius-sm);
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-ui-size)/var(--type-ui-line) var(--raya-font-sans);
+  text-decoration: none;
+}
+
+[data-record-board-link] > span:last-child,
+[data-record-board-primary-fact],
+[data-record-board-secondary-facts] > span:first-child {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-record-board-link]:hover { color: var(--action-fg); }
+
+[data-record-board-link]:focus-visible, [data-record-board-strip]:focus-visible {
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-record-board-identity] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--space-stack-xl);
+  block-size: var(--space-stack-xl);
+}
+
+[data-record-board-identity="company"] {
+  border-radius: var(--raya-radius-md);
+  background: var(--muted);
+  color: var(--heading);
+}
+
+[data-record-board-primary-fact], [data-record-board-secondary-facts] {
+  padding-inline: var(--space-section) var(--space-inline-xs);
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+}
+
+[data-record-board-secondary-facts] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+}
+
+[data-record-board-secondary-facts] > [data-header-status] { flex: none; }
+
+[data-record-board-preview] {
+  inline-size: min(75vw, 16rem);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+[data-record-board-empty] {
+  padding: var(--space-stack-md) var(--space-inline-sm);
+  border: var(--stroke-hairline) dashed var(--border-strong);
+  border-radius: var(--raya-radius-lg);
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+  text-align: center;
+}
+
+[data-records-board="all"] [data-record-board-lane] { flex: 1 1 100%; }
+
+[data-records-board="all"] [data-record-board-cards] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-stack-sm);
+}
+
+[data-record-board-moves] {
+  max-block-size: min(50dvh, 20rem);
+  overflow-y: auto;
+}
+
+/* Rich board cards (8 Dec 2026, sixteenth review). Shape, top to bottom: identity (32px logo or face, name over a muted subline),
+   tags, a scale, one-line facts with icons, and an owner footer under a hairline. 14px squircle corners, concentric with the
+   20px lane. Lanes are wider so tags and the meter sit on one line. */
+[data-record-board-lane] { flex-basis: min(80vw, var(--record-lane-w)); border-radius: var(--raya-radius-soft); corner-shape: squircle; }
+[data-record-board-card] {
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-md) var(--space-inline-md);
+  border-radius: var(--board-card-radius);
+  corner-shape: squircle;
+  box-shadow: var(--glass-shadow, var(--shadow-xs));
+}
+[data-record-board-card-top][data-rich] { align-items: flex-start; }
+[data-record-board-card-top][data-rich] [data-record-board-link] { align-items: flex-start; }
+[data-record-board-identity] { inline-size: var(--record-board-face); block-size: var(--record-board-face); }
+[data-record-board-identity="company"] { border-radius: var(--raya-radius-tile); background: var(--tonal-bg); }
+[data-record-board-name] { display: grid; min-inline-size: 0; }
+[data-record-board-name] > span,
+[data-record-board-name] > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-record-board-name] > small { color: var(--muted-foreground); font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans); }
+
+[data-record-board-tags] { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); min-inline-size: 0; }
+
+[data-record-board-scale] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+[data-record-board-scale] b { color: var(--heading); font-family: var(--raya-font-mono); font-variant-numeric: tabular-nums; }
+[data-record-board-scale-track] {
+  position: relative;
+  block-size: var(--record-board-meter);
+  overflow: hidden;
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+}
+[data-record-board-scale-track] > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--fill, 0%);
+  border-radius: inherit;
+  background: var(--record-board-meter-ink, var(--muted-foreground));
+}
+[data-record-board-scale][data-tone="success"] { --record-board-meter-ink: var(--success); }
+[data-record-board-scale][data-tone="warning"] { --record-board-meter-ink: var(--warning); }
+
+[data-record-board-footer] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-sm);
+  margin-inline: calc(var(--space-inline-md) * -1);
+  margin-block-end: calc(var(--space-stack-md) * -1);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  color: var(--muted-foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+}
+[data-record-board-card]:hover [data-record-board-footer] > svg { color: var(--action-fg); }
+/* Cards keep their full height inside the scrolling lane (rows were being squeezed to the lane's height). */
+[data-record-board-cards] { grid-auto-rows: max-content; }
+
+/* Lanes use the height the page gives them (sixteenth review: "utilise the space"), and the lane head matches the Deals lane: one
+   line, title, count pill, menu, on a faint wash with a faded rule. */
+[data-record-list] [data-record-board-lane] { max-block-size: max(20rem, calc(100dvh - var(--record-board-top))); }
+[data-record-board-lane-header] {
+  flex-wrap: nowrap;
+  margin: calc(var(--space-stack-xs) * -1) calc(var(--space-stack-xs) * -1) 0;
+  padding: var(--space-stack-xs) var(--space-inline-sm) var(--space-stack-xs) var(--space-inline-md);
+  border-radius: var(--raya-radius-soft) var(--raya-radius-soft) 0 0;
+  border-block-end: var(--stroke-hairline) solid transparent;
+  border-image: var(--masthead-rule-fade) 1;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 5%, var(--surface-sunken)), var(--surface-sunken));
+}
+[data-record-board-lane-header] h2 { font-weight: 600; }
+[data-record-board-lane-header] [data-record-board-count] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--space-5);
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--tab-count-bg);
+  color: var(--tab-count-ink);
+  font: var(--type-kbd-weight) var(--type-kbd-size)/var(--type-kbd-line) var(--raya-font-mono);
+}
+[data-record-board-empty] { border-radius: var(--board-card-radius); corner-shape: squircle; }
+[data-record-board-card] { transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, translate var(--duration-fast) ease; }
+@media (hover: hover) {
+  [data-record-board-card]:hover { translate: 0 calc(var(--stroke-1) * -1); box-shadow: var(--shadow-md); }
+}
+@media (prefers-reduced-motion: reduce) { [data-record-board-card] { transition: none; } [data-record-board-card]:hover { translate: none; } }
+
+/* Card body structure (sixteenth review, round 2: "the middle section is crunched; big content shouldn't truncate"). Sections sit
+   12px apart. Names and sublines wrap to 2 lines before they clamp. Facts are a list with 6px rows; each fact has a 20px icon
+   tile and wraps to 2 lines (emails and domains break anywhere). The next step is its own labelled callout on a tonal well,
+   clamped at 3 lines, so it never reads as just another fact. */
+[data-record-board-card] { gap: var(--space-stack-md); }
+[data-record-board-card-top][data-rich] { gap: var(--space-inline-sm); }
+[data-record-board-name] { gap: var(--space-stack-2xs, 2px); }
+[data-record-board-name] > span,
+[data-record-board-name] > small {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Card property list (8 Dec 2026, revised): a fixed label column and a value column, so tag, meter and text values all start on
+   the same edge and read like a spec sheet. Text wraps to 2 lines before it clamps. */
+[data-record-board-rows] {
+  display: grid;
+  grid-template-columns: var(--record-board-label-w) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-stack-sm) var(--space-inline-sm);
+  margin: 0;
+}
+[data-record-board-rows] > div { display: contents; }
+[data-record-board-rows] dt {
+  align-self: start;
+  padding-block-start: var(--stroke-1);
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-small-line) var(--raya-font-sans);
+}
+[data-record-board-rows] > div[data-kind="tag"] dt { align-self: center; padding: 0; }
+[data-record-board-rows] dd { display: flex; min-inline-size: 0; margin: 0; }
+[data-record-board-row-text] {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font: var(--type-small-weight) var(--type-small-size)/var(--type-small-line) var(--raya-font-sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-record-board-rows] [data-record-board-scale] { flex: 1; grid-template-columns: minmax(0, 1fr) auto; }
+
+/* Footer: owner avatar, then the next step (meta label over the text, 2 lines max) or the owner's name, then the open cue. */
+[data-record-board-footer] { justify-content: flex-start; }
+[data-record-board-footer] > svg { flex: none; margin-inline-start: auto; }
+[data-record-board-footer] > .crm-field-avatar { flex: none; }
+[data-record-board-next] { display: grid; min-inline-size: 0; }
+[data-record-board-next] > small { color: var(--muted-foreground); font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans); }
+[data-record-board-next] > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-record-board-owner-name] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

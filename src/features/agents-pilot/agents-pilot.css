@@ -1,0 +1,487 @@
+[data-agents-pilot] {
+  --agents-page-gutter: var(--space-page-x);
+  --agents-tag-h: 22px;
+  --agents-glow-shape: 90% 70%;
+  --agents-glow-strength: 26%;
+  --agents-edge-strength: 70%;
+  --agents-edge-low: color-mix(in oklab, var(--foreground) 5%, transparent);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 100%;
+  container: agents-pilot / inline-size;
+  color: var(--foreground);
+  background: var(--workspace-canvas, var(--background));
+}
+
+[data-agents-header] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-block-size: calc(var(--button-md) + var(--space-stack-md) * 2);
+  padding-inline: var(--agents-page-gutter);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+}
+
+[data-agents-header] [data-agents-title] {
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  padding: 0;
+  border-block-end: 0;
+}
+
+[data-agents-header-actions] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  flex: none;
+}
+
+[data-agents-create-split] { display: inline-flex; flex: none; }
+
+[data-agents-create-action="primary"] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+[data-agents-create-action="options"] {
+  position: relative;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+[data-agents-create-action="options"]::before {
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-start: 0;
+  inline-size: var(--stroke-1);
+  background: currentColor;
+  opacity: .45;
+  pointer-events: none;
+  content: '';
+}
+
+[data-agents-create-action="options"][aria-expanded="true"] > svg { transform: rotate(180deg); }
+[data-agents-create-action]:focus-visible { position: relative; z-index: var(--z-raised); }
+[data-agents-create-action]:active:not(:disabled, [aria-disabled="true"]) { transform: none; }
+
+[data-agents-sections] { min-inline-size: 0; }
+
+[data-agents-pilot] [data-agents-tabs][data-workspace-tabs] {
+  box-sizing: border-box;
+  padding-inline: calc(var(--agents-page-gutter) - var(--space-inline-sm));
+}
+
+[data-agents-tab-trigger] { cursor: pointer; }
+
+[data-agents-tab-count] {
+  color: var(--muted-foreground);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+}
+
+[data-agents-content] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: var(--space-stack-lg) var(--agents-page-gutter) var(--space-section);
+}
+
+[data-agents-content] [data-slot="tabs-content"] { min-inline-size: 0; }
+
+[data-agents-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-inline-lg);
+}
+
+[data-agents-card] { position: relative; min-inline-size: 0; }
+
+[data-agents-card] [data-slot="card"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 168px;
+  block-size: 100%;
+}
+
+[data-agents-card] [data-card-title] { min-inline-size: 0; }
+
+[data-agents-card] [data-card-title] a {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--heading);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-agents-card] [data-card-title] a::after { content: ''; position: absolute; inset: 0; }
+
+[data-agents-card]:has([data-agents-card-link]:focus-visible) {
+  outline: var(--stroke-1) solid var(--ring);
+  outline-offset: var(--stroke-1);
+  border-radius: var(--raya-radius-xl);
+}
+
+[data-agents-card] :is([data-card-header-actions], [data-card-actions], [data-card-tile]) { position: relative; z-index: var(--z-raised); }
+[data-agents-card] [data-card-tile] { pointer-events: none; }
+
+[data-agents-card] [data-raya-card] [data-card-zone="footer"] { flex-wrap: nowrap; }
+[data-agents-card] [data-card-meta] {
+  display: flex;
+  flex-basis: auto;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-agents-card] [data-card-meta] time { overflow: hidden; color: var(--muted-foreground); font-size: var(--type-small-size); text-overflow: ellipsis; }
+
+/* Sixteenth review: the job count is a tag, not loose mono text. */
+[data-agents-job-tag] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--agents-tag-h);
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font-size: var(--type-small-size);
+  line-height: 1;
+}
+
+/* Sixteenth review: each agent card carries its agent's own colour. A soft wash leaks down from the top (the Home day-card move),
+   the edge is a liquid-glass gradient that is brightest at the top in that colour and fades through the sides, and the corners
+   are a step rounder. --agent-tone comes from characterFor(id), so user-made agents get a stable colour too. */
+[data-agents-card] [data-raya-card] {
+  --card-intent: var(--agent-tone);
+  border-radius: var(--raya-radius-2xl);
+  background:
+    radial-gradient(var(--agents-glow-shape) at 50% 0%, color-mix(in oklab, var(--agent-tone) var(--agents-glow-strength), transparent), transparent 72%),
+    var(--card);
+}
+[data-agents-card] [data-raya-card]::before {
+  padding: var(--stroke-1);
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--agent-tone) var(--agents-edge-strength), transparent),
+    color-mix(in oklab, var(--agent-tone) 14%, var(--border)) 38%,
+    var(--agents-edge-low) 72%,
+    color-mix(in oklab, var(--foreground) 10%, transparent));
+}
+[data-agents-card] [data-raya-card] [data-card-zone="header"] {
+  border-block-end-color: transparent;
+  border-radius: var(--raya-radius-2xl) var(--raya-radius-2xl) 0 0;
+}
+[data-agents-card] [data-raya-card] [data-card-zone="header"]::before { content: none; }
+[data-agents-card] [data-raya-card] [data-card-zone="footer"] { border-block-start-color: color-mix(in oklab, var(--foreground) 6%, transparent); }
+[data-agents-card] [data-card-tile] { background: color-mix(in oklab, var(--agent-tone) 18%, transparent); }
+[data-agents-card]:has([data-agents-card-link]:focus-visible) { border-radius: var(--raya-radius-2xl); }
+
+[data-agent-state="working"] [data-header-status] {
+  --status-fg: var(--ai-fg);
+  --status-bg: var(--ai-bg-subtle);
+  --status-edge: var(--ai-line);
+}
+
+[data-agents-card-summary] {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-agents-add] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-stack-sm);
+  min-block-size: 168px;
+  padding: var(--space-stack-lg);
+  border: var(--stroke-1) solid var(--border);
+  border-radius: var(--raya-radius-2xl);
+  background: var(--card);
+  color: var(--heading);
+  font-size: var(--type-ui-size);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+[data-agents-add]:hover { background: var(--accent); }
+[data-agents-add]:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+
+[data-agents-add-icon] {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  aspect-ratio: 1;
+  border-radius: var(--raya-radius-lg);
+  background: var(--brand-soft);
+  color: var(--brand-fg);
+}
+
+[data-agents-activity] { display: none; }
+
+[data-agents-activity] ul { display: grid; gap: var(--space-stack-md); margin: 0; padding: 0; list-style: none; }
+[data-agents-activity] li { min-inline-size: 0; }
+
+[data-agents-activity] a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-stack-xs) var(--space-inline-sm);
+  color: var(--heading);
+  text-decoration: none;
+}
+
+[data-agents-recent-name] { font-weight: 600; }
+[data-agents-activity] time { color: var(--muted-foreground); font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono); }
+[data-agents-recent-line] { grid-column: 1 / -1; overflow: hidden; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+
+[data-agents-legacy] > .page-body { display: block; min-inline-size: 0; padding: 0; margin: 0; }
+[data-agents-legacy="jobs"] .search { max-inline-size: 100%; }
+[data-agents-legacy="jobs"] .table-wrap { max-inline-size: 100%; }
+[data-agents-legacy="library"] .explore-top { margin-block: 0 var(--space-stack-md); }
+[data-agents-legacy="skills"] > .page-body .skill-lib > .skill-lede,
+[data-agents-legacy] .empty > .empty-ghost { display: none; }
+
+@container agents-pilot (min-width: 768px) {
+  [data-agents-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container agents-pilot (min-width: 1140px) {
+  [data-agents-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container agents-pilot (min-width: 1140px) {
+  [data-agents-collection]:has([data-agents-activity]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+    gap: var(--space-inline-lg);
+    align-items: start;
+  }
+
+  [data-agents-collection]:has([data-agents-activity]) [data-agents-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-agents-activity] { display: block; }
+}
+
+@container agents-pilot (max-width: 440px) {
+  [data-agents-header-actions] { gap: var(--space-inline-xs); }
+  [data-agents-pilot] [data-agents-tabs][data-workspace-tabs] {
+    gap: var(--space-inline-xs);
+    padding-inline: calc(var(--agents-page-gutter) - var(--space-inline-xs));
+  }
+
+  [data-agents-pilot] [data-agents-tabs][data-workspace-tabs] > [data-agents-tab-trigger] {
+    padding-inline: var(--space-inline-xs);
+  }
+}
+
+[data-agents-template-sheet][data-slot="sheet-content"] { inline-size: min(100%, 560px); }
+
+[data-agents-template-heading] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+}
+
+[data-agents-template-lead] { flex: none; }
+[data-agents-template-heading] > :last-child { min-inline-size: 0; }
+[data-agents-template-footer] > :is(a, button) { white-space: nowrap; }
+
+/* Fourteenth review: the agent's character sits centred in a 40px tile (it was a 40px face in a 32px tile, so it spilled to the
+   bottom right). The presence dot anchors to the tile's corner, not the character's. */
+[data-agents-card] [data-card-tile] { inline-size: var(--button-lg); block-size: var(--button-lg); }
+[data-agents-card] [data-card-tile] .face { position: static; display: grid; place-items: center; }
+
+/* Hire an agent (8 Dec 2026, sixteenth review): an inviting add tile, not another card. A transparent info-blue wash, a dashed
+   info edge, a plain linear plus and the label in the same blue. Hover deepens the wash; the edge goes solid. */
+[data-agents-add] {
+  border: var(--stroke-1) dashed var(--info-line);
+  background: color-mix(in oklab, var(--info-soft) 45%, transparent);
+  color: var(--info-soft-foreground);
+}
+[data-agents-add]:hover {
+  border-style: solid;
+  background: var(--info-soft);
+}
+[data-agents-add-icon] {
+  background: color-mix(in oklab, var(--info-soft-foreground) 14%, transparent);
+  color: var(--info-soft-foreground);
+}
+
+/* Toolbars and tables (8 Dec 2026 pass, after the approved Inbox and Deals). Every tab's toolbar is the shared SectionToolbar: search
+   left, filters right, a page gutter under the tabs, 12px to what follows. The legacy page body must not scroll on its own, or the
+   toolbar pins to it instead of to the page. */
+[data-agents-pilot] {
+  --agents-head-h: 2.5rem;
+  --agents-row-h: 3rem;
+}
+[data-agents-legacy] > .page-body { overflow: visible; }
+[data-agents-content] [data-section-toolbar] { padding-block: 0; }
+[data-agents-content] [data-section-toolbar] + * { margin-block-start: var(--space-stack-md); }
+[data-agents-legacy="jobs"] > .page-body > .stack16 { gap: var(--space-stack-md); }
+
+/* Jobs table: the record-table look. A sunken 40px header that stays pinned, 48px rows on the card surface, hover a step darker,
+   Open as a tonal button up front and the rest in ⋯. The table's own ⋯ (export, row height, fields) sits in the header's empty
+   Actions cell instead of on a line of its own, and the summary floor keeps its sums without a row count. */
+[data-agents-legacy="jobs"] .data-table { position: relative; }
+[data-agents-legacy="jobs"] .data-table-toolbar:not(.batch) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: var(--z-sticky);
+  min-block-size: var(--agents-head-h);
+  margin: 0;
+  padding-inline-end: var(--space-inline-sm);
+  pointer-events: none;
+}
+[data-agents-legacy="jobs"] .data-table-toolbar:not(.batch) > * { pointer-events: auto; }
+[data-agents-legacy="jobs"] .data-table-toolbar.batch {
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-block-size: calc(var(--button-md) + var(--space-stack-sm) * 2);
+  margin: 0;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-xl) var(--raya-radius-xl) 0 0;
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+}
+[data-agents-legacy="jobs"] .data-table-toolbar.batch :is(b, .link-button, .icon-button) { color: var(--info-soft-foreground); }
+[data-agents-legacy="jobs"] .data-table-toolbar.batch .btn {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--info-soft-foreground) 12%, transparent);
+  color: var(--info-soft-foreground);
+}
+[data-agents-legacy="jobs"] .data-table-toolbar.batch + .data-table-scroll { border-start-start-radius: 0; border-start-end-radius: 0; }
+[data-agents-legacy="jobs"] .data-table-scroll {
+  max-block-size: calc(100dvh - var(--agents-table-offset, 20rem));
+  min-block-size: 0;
+  margin-inline: 0;
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+[data-agents-legacy="jobs"] .data-table-row { border-block-end: 0; }
+[data-agents-legacy="jobs"] .data-table-row > :is(.data-cell, span:last-child) {
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+[data-agents-legacy="jobs"] .data-table-row:not(.data-table-head, .data-table-foot) > .data-cell { block-size: var(--agents-row-h); }
+[data-agents-legacy="jobs"] .data-table-row:not(.data-table-head, .data-table-foot):hover > :is(.data-cell, span:last-child) { background: var(--muted); }
+[data-agents-legacy="jobs"] .data-table-row.picked > :is(.data-cell, span:last-child) { background: var(--info-soft); }
+[data-agents-legacy="jobs"] .data-table-head > :is(.data-cell, span:last-child) {
+  block-size: var(--agents-head-h);
+  background: var(--surface-sunken);
+}
+[data-agents-legacy="jobs"] .data-table-header-cell { color: var(--foreground); font-size: var(--type-meta-size); }
+[data-agents-legacy="jobs"] .data-table-header-cell:hover { background: transparent; color: var(--heading); }
+[data-agents-legacy="jobs"] .data-table-foot > :is(.data-cell, span:last-child) {
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  border-block-end: 0;
+  background: var(--surface-sunken);
+  color: var(--heading);
+}
+[data-agents-legacy="jobs"] .data-table-foot > .dname { font-size: 0; }
+[data-agents-legacy="jobs"] .data-table-actions { padding-inline: var(--space-inline-sm); }
+[data-agents-row-actions] { display: inline-flex; align-items: center; gap: var(--space-inline-sm); }
+[data-agents-legacy="jobs"] .data-table-row:is(:hover, .picked, :focus-within) .raya-button--tonal[data-tone="neutral"] {
+  background: var(--card);
+  box-shadow: var(--row-cta-ring);
+  color: var(--heading);
+}
+[data-agents-legacy="jobs"] .data-table-row .raya-button--tonal[data-tone="neutral"]:hover:not(:disabled) {
+  background: var(--tonal-bg-hover);
+  box-shadow: var(--row-cta-ring);
+}
+/* The row's trailing filler is an empty span: the row carries the fill so the filler never shows the canvas through. */
+[data-agents-legacy="jobs"] .data-table-row { --agents-row-fill: var(--card); background: var(--agents-row-fill); }
+[data-agents-legacy="jobs"] .data-table-head, [data-agents-legacy="jobs"] .data-table-foot { --agents-row-fill: var(--surface-sunken); }
+[data-agents-legacy="jobs"] .data-table-row:not(.data-table-head, .data-table-foot):hover { --agents-row-fill: var(--muted); }
+[data-agents-legacy="jobs"] .data-table-row.picked { --agents-row-fill: var(--info-soft); }
+[data-agents-legacy="jobs"] .data-table-row > :is(.data-cell, span:last-child) { border-inline: 0; background: var(--agents-row-fill); }
+[data-agents-legacy="jobs"] .data-table-row > span:last-child { align-self: stretch; }
+
+/* Skills: the shared card shell in a 12px grid. The name is the card's link and covers the card; the footer's tonal buttons sit
+   above that cover. */
+[data-agents-legacy="skills"] .skill-lib { display: grid; gap: var(--space-stack-md); overflow: visible; }
+[data-agents-legacy="skills"] .skill-lib > [data-filter-bar] { margin-block-start: 0; }
+[data-skill-entry-grid] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-stack-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-skill-entry-card] { position: relative; display: flex; min-inline-size: 0; }
+[data-skill-entry-card] > [data-raya-card] { flex: 1; min-inline-size: 0; }
+[data-skill-entry-card] [data-card-zone="body"] { flex: 1; }
+[data-skill-entry-card] [data-card-title] { min-inline-size: 0; }
+[data-skill-entry-link] {
+  display: block;
+  overflow: hidden;
+  color: var(--heading);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-skill-entry-link]::after { content: ''; position: absolute; inset: 0; border-radius: var(--raya-radius-xl); }
+[data-skill-entry-link]:focus-visible { outline: none; }
+[data-skill-entry-card]:has([data-skill-entry-link]:focus-visible) { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); border-radius: var(--raya-radius-xl); }
+[data-skill-entry-card] [data-card-actions] { position: relative; z-index: var(--z-raised); }
+[data-skill-entry-line] {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-skill-entry-card] [data-card-meta] { color: var(--muted-foreground); font-size: var(--type-small-size); }
+[data-skill-entry-card] [data-card-zone="footer"] { flex-wrap: nowrap; align-items: center; }
+[data-skill-entry-card] [data-card-meta] { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-skill-entry-card] [data-card-actions] { flex: none; gap: var(--space-inline-xs); }
+
+/* Library: the toolbar keeps the shared look but stays in flow (it has no measured pin). Section names read like the Inbox section
+   dividers: the name, then 1 hairline that fades out to the right. */
+[data-agents-library-toolbar] { position: relative; inset-block-start: auto; }
+[data-agents-library-toolbar] > [data-search-field] {
+  flex: 1 100 var(--section-search-max);
+  min-inline-size: var(--section-search-min);
+  max-inline-size: var(--section-search-max);
+}
+[data-agents-legacy="library"] .explore-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-block-size: var(--button-md);
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+  font-weight: 600;
+}
+[data-agents-legacy="library"] h2.explore-heading::after {
+  content: '';
+  flex: 1;
+  block-size: var(--stroke-1);
+  background: linear-gradient(to right, var(--section-tag-line), transparent);
+}
+[data-agents-legacy="library"] .explore-group { display: grid; gap: var(--space-stack-md); margin-block: var(--space-stack-lg) 0; }
+[data-agents-legacy="library"] .roster-div { display: none; }
+[data-agents-legacy="library"] .explore-spec-heading { align-items: center; }

@@ -1,0 +1,33 @@
+PASS tasks-overdue 1440 light
+PASS tasks-create 1440 light
+PASS meetings-all 1440 light
+PASS meeting-prep 1440 light
+PASS meeting-transcript 1440 light
+PASS Tasks and Meetings WCAG checks 1440 light
+PASS tasks-overdue 390 light
+PASS tasks-create 390 light
+PASS meetings-all 390 light
+PASS meeting-prep 390 light
+PASS meeting-transcript 390 light
+PASS Tasks and Meetings WCAG checks 390 light
+PASS tasks-overdue 1440 dark
+PASS tasks-create 1440 dark
+PASS meetings-all 1440 dark
+PASS meeting-prep 1440 dark
+PASS meeting-transcript 1440 dark
+PASS Tasks and Meetings WCAG checks 1440 dark
+PASS tasks-overdue 390 dark
+PASS tasks-create 390 dark
+PASS meetings-all 390 dark
+PASS meeting-prep 390 dark
+PASS meeting-transcript 390 dark
+PASS Tasks and Meetings WCAG checks 390 dark
+PASS Create a task and show it in My open, Today, Done, and Undo it
+PASS Task dates reject invalid text and save the confirmed date picked inline
+PASS Task search, no-results, and browser query restore
+PASS Meetings All, External only, approvals over list with focus, and brief Back
+PASS Recap deep links and transcript cites remain usable
+PASS Calendar event detail uses real participants and shares the record preference
+PASS Restricted deals and meetings stay out of search, table, and direct detail
+PASS Flags off keep original Tasks and Meetings list
+32/32 checks passed

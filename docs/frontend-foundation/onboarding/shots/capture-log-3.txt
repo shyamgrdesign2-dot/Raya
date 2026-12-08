@@ -1,0 +1,309 @@
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+click /Getting started/ true
+click /^Connect email$/ true
+shot 23-consent-1440 #/home
+SHEET CONSENT Connect your email
+Google Workspace
+Signed in as ben@raya.ai
+Raya can read
+Threads with people at your target companies. Meeting titles, times and attendees. Drive files, Docs and Sheets you can open.
+Raya can write
+Emails you approve, and autopilot steps you turn on. Meetings an agent books after you approve the emails.
+Raya never
+Delete or archive mail. Move or decline meetings you already have. Share, move or delete your files.
+
+Google will say it has not verified Raya yet. Tap Advanced, then Go to Raya.
+
+Simulate:
+Allow
+Admin approval needed
+Cancelled
+Cancel
+Allow access
+click /^Allow access$/ true
+shot 24-connect-result-1440 #/home
+SHEET RESULT Connect your email
+Google Workspace connected as ben@raya.ai.
+
+Syncing now: emails, people and calendar events. Follow it on Home, or keep working.
+
+Ready to start: 8 jobs, like Find, qualify and book and Fundraising Associate. Explore jobs
+
+Done
+RESULT BTNS RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Syncing Google Workspace6 emails read | BBen | Agent | Triage inbox | Build pipeline | Save a renewal | Check CRM deals | Explore jobs | Done
+shot 25-home-after-connect-1440 #/home
+HOME AFTER CONNECT Good afternoon, Ben.
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Triage inbox
+Build pipeline
+Save a renewal
+Check CRM deals
+Syncing (43%)
+You can keep working.
+Google Workspace Syncing
+
+7 emails read · 3 of 6 people matched · 0 of 10 calendar events processed
+click /Getting started/ false
+shot 25b-pill-after-connect-1440 #/home
+PILL AFTER Skip to main content
+Home
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+Syncing Google Workspace
+2 calendar events processed
+B
+Ben
+Good afternoon, Ben.
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Triage inbox
+Build pipeline
+Save a renewal
+Check CRM deals
+Syncing (65%)
+You can keep working.
+Google Workspace Syncing
+
+7 emails read · 6 people matched · 2 of 10 calendar events processed
+
+Syncing Google Workspace
+ben@raya.ai
+2 calendar events processed
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+shot 27-research-result-1440 #/chat/cht_01M97N5PCBHFM6NPT867A79E4C
+RESULT BTNS RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Threads | Research Acme Corp and draft | BBen | Repeat | Ran 4 steps | Read the email | Approve and send | Save for later | Decline | Edit | Copy | Agent
+RESULT BODY Research Acme Corp and draft
+Done
+Repeat
+Research Acme Corp and draft a first email
+Meeting Coordinator is on this
+Research Acme Corp and draft a first email
+Ran 4 steps
+A
+Acme Corp
+acme.com
+Industry
+Industrial software
+Employees
+1,200
+Signal
+Leadership change: Hired Ron Blankfield as CRO. (in February)
+Best contact
+Ron Blankfield, Chief Revenue Officer. Current CRO at Acme Corp, hired in February.
+Email to Ron Blankfield
+Acme Corp · Congrats on the new role
+Waits for you
+Read the email
+Approve and send
+Save for later
+Decline
+Edit
+Copy
+1 min ago
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+click /^Save draft$/ false
+shot 28-first-win-1440 #/chat/cht_01M97N5PCBHFM6NPT867A79E4C
+FIRST WIN Research Acme Corp and draft
+Done
+Repeat
+Research Acme Corp and draft a first email
+Meeting Coordinator is on this
+Research Acme Corp and draft a first email
+Ran 4 steps
+A
+Acme Corp
+acme.com
+Industry
+Industrial software
+Employees
+1,200
+Signal
+Leadership change: Hired Ron Blankfield as CRO. (in February)
+Best contact
+Ron Blankfield, Chief Revenue Officer. Current CRO at Acme Corp, hired in February.
+Email to Ron Blankfield
+Acme Corp · Congrats on the new role
+Waits for you
+Read the email
+Approve and send
+Save for later
+Decline
+Edit
+Copy
+1 min ago
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+click /^Send/ false
+shot 29-send-asks-email-1440 #/chat/cht_01M97N5PCBHFM6NPT867A79E4C
+SEND Skip to main content
+Research Acme Corp and draft
+Raya
+Search
+⌘K
+Home
+Notifications
+Deals
+Events
+Companies
+Agents
+Automations
+Knowledge
+Artifacts
+Connectors
+Show 1 more
+Threads
+Research Acme Corp and draft
+B
+Ben
+Research Acme Corp and draft
+Done
+Repeat
+Research Acme Corp and draft a first email
+Meeting Coordinator is on this
+Research Acme Corp and draft a first email
+Ran 4 steps
+A
+Acme Corp
+acme.com
+Industry
+Industrial software
+Employees
+1,200
+Signal
+Leadership change: Hired Ron Blankfield as CRO. (in February)
+Best contact
+Ron Blankfield, Chief Revenue Officer. Current CRO at Acme Corp, hired in February.
+Email to Ron Blankfield
+Acme Corp · Congrats on the new role
+Waits for you
+Read the email
+Approve and send
+Save for later
+Decline
+Edit
+Copy
+1 min ago
+Agent
+
+Raya can make mistakes. Check the sources before you approve. || RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Threads | Research Acme Corp and draft | BBen | Repeat | Ran 4 steps | Read the email | Approve and send | Save for later | Decline | Edit | Copy | Agent
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+click /^See Renewals Manager's jobs$/ true
+shot 30-library-detail-1440 #/agents/explore?q=Renewals%20Manager
+DETAIL RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | BBen | New job | Agents | Jobs | Activity | Library | Agents | Skills | All jobs | Warm Intro Finder | Founder Brand Manager | Lead Magnet Manager | Daily Industry News Brief | Company Planner | Company Intelligence Analyst | Pipeline Risk Report | Deal Strategist | Deal Risk Analyst | Pipeline Manager | Forecast Manager | Churn Risk Monitor | Expansion Manager | QBR Manager | Customer Onboarding Manager | Renewals Manager | Churn Prevention | Waitlist Manager | Build a custom job
+DETAIL BODY Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+Agents
+Skills
+All jobs
+
+18 jobs match
+
+Find pipeline
+1
+Warm Intro Finder
+Sell on social
+2
+Founder Brand Manager
+Lead Magnet Manager
+Research companies
+3
+Daily Industry News Brief
+Company Planner
+Company Intelligence Analyst
+Manage deals
+5
+Pipeline Risk Report
+Deal Strategist
+Deal Risk Analyst
+Pipeline Manager
+Forecast Manager
+Keep customers
+6
+Churn Risk Monitor
+Expansion Manager
+QBR Manager
+Customer Onboarding Manager
+Renewals Manager
+Churn Prevention
+Raise and find early users
+1
+Waitlist Manager
+Not quite it?
+Build a custom job
+click /^Add( to .*)?$/ false
+shot 31-first-meeting-1440 #/agents/explore?q=Renewals%20Manager
+MEET false Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+Agents
+Skills
+All jobs
+
+18 jobs match
+
+Find pipeline
+1
+Warm Intro Finder
+Sell on social
+2
+Founder Brand Manager
+Lead Magnet Manager
+Research companies
+3
+Daily Industry News Brief
+Company Planner
+Company Intelligence Analyst
+Manage deals
+5
+Pipeline Risk Report
+Deal Strategist
+Deal Risk Analyst
+Pipeline Manager
+Forecast Manager
+Keep customers
+6
+Churn Risk Monitor
+Expansion Manager
+QBR Manager
+Customer Onboarding Manager
+Renewals Manager
+Churn Prevention
+Raise and find early users
+1
+Waitlist Manager
+Not quite it?
+Build a custom job
+MEET BUTTONS RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | BBen | New job | Agents | Jobs | Activity | Library | Agents | Skills | All jobs | Warm Intro Finder | Founder Brand Manager | Lead Magnet Manager | Daily Industry News Brief | Company Planner | Company Intelligence Analyst | Pipeline Risk Report | Deal Strategist | Deal Risk Analyst | Pipeline Manager | Forecast Manager | Churn Risk Monitor | Expansion Manager | QBR Manager | Customer Onboarding Manager | Renewals Manager | Churn Prevention | Waitlist Manager | Build a custom job

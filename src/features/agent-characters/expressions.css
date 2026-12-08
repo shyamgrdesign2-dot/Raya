@@ -1,0 +1,104 @@
+/* Eye moods. Every mood is a lid line (clip-path), a scale, a look offset or a crescent mask on the same two eyes.
+   No props: expression lives only in the eyes and, when asked for, the mouth. */
+
+[data-character-mood="look"] {
+  --eye-look-x: 16%;
+  --eye-look-y: -26%;
+  --eye-lid-outer: 6%;
+  --eye-lid-inner: 6%;
+}
+
+[data-character-mood="down"] {
+  --eye-look-x: 4%;
+  --eye-look-y: 20%;
+  --eye-sy: .82;
+  --eye-lid-outer: 30%;
+  --eye-lid-inner: 26%;
+}
+
+[data-character-mood="wide"] {
+  --eye-sx: 1.24;
+  --eye-sy: 1.06;
+}
+
+[data-character-mood="squint"] {
+  --eye-sy: .64;
+  --eye-lid-outer: 14%;
+  --eye-lid-inner: 22%;
+}
+
+[data-character-mood="angry"] {
+  --eye-sy: .86;
+  --eye-lid-outer: 8%;
+  --eye-lid-inner: 40%;
+}
+
+[data-character-mood="sad"] {
+  --eye-lid-outer: 42%;
+  --eye-lid-inner: 6%;
+  --eye-look-y: 8%;
+}
+
+[data-character-mood="sleepy"] {
+  --eye-lid-outer: 50%;
+  --eye-lid-inner: 48%;
+  --eye-lid-bottom: 4%;
+}
+
+/* Happy: the lower part of each eye is masked away, leaving a calm upward arc. */
+[data-character-mood="happy"] [data-character-eyes] > i,
+[data-character-mood="wink"] [data-character-eyes] > i:first-child,
+[data-character-animation="on"][data-character-mood="open"][data-character-noticed] [data-character-eyes] > i {
+  mask: radial-gradient(ellipse 70% 58% at 50% 104%, transparent 96%, black 100%);
+  transform: scale(1.24, .92);
+}
+
+/* Closed: the upper part is masked away, leaving a downward arc. */
+[data-character-mood="closed"] [data-character-eyes] > i {
+  mask: radial-gradient(ellipse 70% 58% at 50% -4%, transparent 96%, black 100%);
+  transform: scale(1.2, .8) translateY(10%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Blink: open-eyed moods close briefly every few seconds. */
+  [data-character-animation="on"]:is([data-character-mood="open"], [data-character-mood="look"], [data-character-mood="wide"], [data-character-mood="scan"]):not([data-character-noticed]) [data-character-eyes] {
+    animation: character-blink 5.4s infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+
+  /* Thinking: a slow drift up and to the side, as if reading something in the air. */
+  [data-character-animation="on"][data-character-mood="look"] [data-character-eyes] {
+    animation: character-blink 5.4s infinite, character-drift 4.2s ease-in-out infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+
+  [data-character-animation="on"][data-character-mood="scan"] [data-character-eyes] {
+    animation: character-blink 5.4s infinite, character-scan 3s ease-in-out infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+
+  [data-character-animation="on"][data-character-mood="down"] [data-character-eyes] {
+    animation: character-read 2.6s ease-in-out infinite;
+    animation-delay: var(--character-blink-delay, 0s);
+  }
+}
+
+@keyframes character-blink {
+  0%, 44%, 50%, 100% { scale: 1; }
+  47% { scale: 1 .1; }
+}
+
+@keyframes character-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 10% -6%; }
+}
+
+@keyframes character-scan {
+  0%, 100% { translate: -14% 0; }
+  45%, 55% { translate: 14% 0; }
+}
+
+@keyframes character-read {
+  0%, 100% { translate: -8% 0; }
+  50% { translate: 8% 0; }
+}

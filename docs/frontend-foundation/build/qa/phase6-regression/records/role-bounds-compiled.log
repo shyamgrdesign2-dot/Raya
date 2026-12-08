@@ -1,0 +1,30 @@
+After light [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 325,
+    right: 357,
+    accessible: true
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 325,
+    right: 357,
+    accessible: true
+  }
+]
+PASS keyboard Remove on light
+After dark [
+  {
+    name: 'Remove Ron Blankfield',
+    left: 325,
+    right: 357,
+    accessible: true
+  },
+  {
+    name: 'Remove Priya Natarajan',
+    left: 325,
+    right: 357,
+    accessible: true
+  }
+]
+PASS keyboard Remove on dark

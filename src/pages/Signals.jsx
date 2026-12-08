@@ -1,5 +1,12 @@
 import { useStore } from '../store'
 import Icon from '../icons'
+import { Icon as RayaIcon } from '@/components/icons'
+import { HeaderStatusTag, HeadingFacts } from '@/components/patterns/card-shell'
+import { Button } from '@/components/ui/button'
+import { SectionToolbar } from '@/components/patterns/section-toolbar'
+import { SectionDivider } from '@/components/patterns/section-divider'
+import { WorkListEmpty } from '@/features/tasks/work-list'
+import { recordPath } from '@/components/Suggestion'
 import { PageHead } from '../components/PageHead'
 import { openApprovals } from '../components/ReviewTable'
 import { newId } from '../data/crmViews'
@@ -56,14 +63,18 @@ function reviveTo(sig) {
 }
 const lowerFirst = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : ''
 
-export function Signals() {
+export function Signals({ modern, query = {}, onFilter } = {}) {
   const { state, go, send, dispatch, notify } = useStore()
-  const [kind, setKind] = useState('all')
+  const [legacyKind, setKind] = useState('all')
+  const kind = modern ? (KINDS.some(item => item.id === query.kind) ? query.kind : 'all') : legacyKind
+  const search = String(query.q || '')
+  const text = search.trim().toLowerCase()
   const sources = NEEDS.signals.apps, live = sources.filter(a => state.conn?.[a]?.status === 'connected')
   const checked = live.map(a => state.conn[a].lastSyncAt || state.conn[a].connectedAt).filter(Boolean).sort().at(-1)
   const ask = (co, sig) => dispatch({ type: 'set', key: 'sideChat', value: send(`What should I send ${co} about this: ${sig.text}`) })
   const drafted = id => (state.drafts || []).find(d => d.origin === 'revive' && d.signalId === id)
   const revive = (co, sig) => {
+    if (modern && drafted(sig.id)) return
     const p = reviveTo(sig); if (!p) return notify(`No one at ${co} has an email on file yet.`)
     const first = p.FirstName || p.Name.split(' ')[0]
     dispatch({ type: 'draftCreate', draft: { id: newId('drf'), origin: 'revive', signalId: sig.id, whoId: p.Id, whatId: sig.whatId, toAddress: p.Email,
@@ -78,6 +89,63 @@ export function Signals() {
   const groups = KINDS.map(k => ({ k, list: newest.filter(s => k.types.includes(s.type)) }))
   const shown = kind === 'all' ? groups.filter(g => g.list.length) : groups.filter(g => g.k.id === kind)
   const empty = kind === 'all' ? groups.filter(g => !g.list.length) : []
+  if (modern) {
+    const org = id => accountById(id)?.Name || 'Company'
+    const filter = group => group.list.filter(signal => !text || [org(signal.whatId), signal.type, signal.text, signal.source, signal.nextStep]
+      .some(value => value?.toLowerCase().includes(text)))
+    const listings = (kind === 'all' ? groups : groups.filter(group => group.k.id === kind))
+      .map(group => ({ ...group, list: filter(group) })).filter(group => group.list.length)
+    const sourceCopy = live.length ? <HeadingFacts facts={[
+      { key: 'sources', text: `Live from ${live.join(' and ')}` },
+      ...(checked ? [{ key: 'sync', text: `Last checked ${signalWhen({ detectedAt: checked })}` }] : []),
+    ]} /> : 'Sample feed'
+    return <div data-auto-signals="">
+      {/* Toolbar (Inbox frame): search left, the signal type right. 6 types fold into 1 dropdown. */}
+      <SectionToolbar search={{ label: 'Search signals', value: search, onChange: value => onFilter({ q: value || null }) }}
+        segments={{ label: 'Signal type', value: kind, onChange: next => onFilter({ kind: next === 'all' ? null : next }),
+          options: [{ value: 'all', label: 'All signal types', count: newest.length },
+            ...groups.map(group => ({ value: group.k.id, label: group.k.short || group.k.title, icon: group.k.icon, count: group.list.length }))] }} />
+      <div data-auto-source-panel="">
+        <span data-auto-tile=""><RayaIcon name="connectors" size="sm" variant="bold" /></span>
+        <div><strong>Signal sources</strong><div>{sourceCopy}</div></div>
+        <Button asChild size="sm" variant="tonal" theme="neutral"><a href="#/connectors?cat=signals">{live.length ? 'Manage sources' : 'Connect a source'}<RayaIcon name="arrowR" size="sm" /></a></Button>
+      </div>
+      {listings.length ? listings.map(({ k, list }) => <section key={k.id} data-auto-signal-group="" aria-label={k.title}>
+        <SectionDivider icon={k.icon} aside={<span data-section-divider-count="">{list.length}</span>}>{k.title}</SectionDivider>
+        <ul data-auto-signal-list="">
+          {list.map(signal => {
+            const company = org(signal.whatId)
+            const draft = drafted(signal.id)
+            const recipient = reviveTo(signal)
+            const status = draft?.status === 'pending' ? { label: 'Email waiting', tone: 'warning' }
+              : draft?.status === 'sent' ? { label: 'Email sent', tone: 'success' }
+              : draft ? { label: 'Email rejected', tone: 'neutral' } : null
+            return <li key={signal.id}>
+              <span data-auto-tile=""><RayaIcon name={k.icon} variant="bold" size="sm" /></span>
+              <div data-auto-signal-copy="">
+                <div data-auto-signal-title="">
+                  <a href={'#' + recordPath('company', signal.whatId)}>{company}</a>
+                  {status && <HeaderStatusTag {...status} />}
+                </div>
+                <HeadingFacts facts={[{ key: 'time', text: signalWhen(signal) }, { key: 'source', text: signal.source }]} />
+                <p>{signal.text}</p>
+                {signal.nextStep && <p data-auto-signal-next=""><RayaIcon name="spark" size="sm" />{signal.nextStep}</p>}
+              </div>
+              <div data-auto-signal-actions="">
+                {!draft && <Button type="button" variant="tonal" theme="neutral" size="sm" disabled={!recipient}
+                  title={recipient ? `Draft an email to ${recipient.Name}` : 'No contact email is available'} onClick={() => revive(company, signal)}>
+                  <RayaIcon name="mail" size="sm" />Draft email
+                </Button>}
+                <Button type="button" variant="tonal" theme="ai" size="sm" aria-label={`Ask about ${company}: ${signal.text}`}
+                  onClick={() => ask(company, signal)}><RayaIcon name="spark" size="sm" />Ask Raya</Button>
+              </div>
+            </li>
+          })}
+        </ul>
+      </section>) : <div data-auto-table=""><WorkListEmpty icon="signals" title={text ? 'No signals match' : 'No signals in this view'}
+        description={text ? 'Change the search or clear the filters.' : kind !== 'all' ? emptyLine(groups.find(group => group.k.id === kind).k) : 'New signals appear here.'} /></div>}
+    </div>
+  }
   const row = s => { const co = accountById(s.whatId)?.Name || 'Company', d = drafted(s.id), to = reviveTo(s); return (
     <li key={s.id} className="signals-row">
       <div className="signals-main">

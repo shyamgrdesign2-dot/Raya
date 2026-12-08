@@ -1,0 +1,11 @@
+PASS today: Home offers Review N changes
+FAIL today: approved suggestion leaves the list, toast says updated  undefined toast=
+FAIL today: exactly 1 suggestion is applied in state  []
+file:///private/tmp/raya-cutover-qa/work/tests/flows-records.test.mjs:93
+  await go(p, `/crm/${SLUG[sug.object]}/${sug.recordId}`, 700)
+                               ^
+
+TypeError: Cannot read properties of undefined (reading 'object')
+    at file:///private/tmp/raya-cutover-qa/work/tests/flows-records.test.mjs:93:32
+
+Node.js v26.4.0

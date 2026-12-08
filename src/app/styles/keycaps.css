@@ -1,0 +1,28 @@
+/* Keycaps: see src/components/ui/keycaps.tsx. */
+  [data-keycaps] { display: inline-flex; flex: none; align-items: center; gap: var(--space-2xs); }
+  [data-keycap] {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: var(--kbd-key-size);
+    block-size: var(--kbd-key-size);
+    padding-inline: var(--space-1-5);
+    border: 1px solid var(--kbd-key-edge);
+    border-radius: var(--raya-radius-sm);
+    background: var(--kbd-key-bg);
+    box-shadow: var(--kbd-key-shadow);
+    color: var(--kbd-key-ink);
+    font-family: inherit;
+    font-size: var(--type-kbd-size);
+    font-weight: 600;
+    line-height: 1;
+  }
+  /* Inside a dark tooltip the keys invert. */
+  [data-slot="tooltip-content"] [data-keycap] {
+    border-color: var(--kbd-key-tip-edge);
+    background: var(--kbd-key-tip-bg);
+    box-shadow: none;
+    color: inherit;
+  }
+  [data-slot="tooltip-content"]:has([data-keycaps]) { display: inline-flex; align-items: center; gap: var(--space-1-5); }
+

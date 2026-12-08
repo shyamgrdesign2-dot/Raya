@@ -1,0 +1,31 @@
+PASS 1440 light returning sign-in preserves the filtered destination and workspace
+PASS 1440 light Start free rejects an external destination and shows owner onboarding once
+PASS 1440 light signed-in invite joins as Member and keeps the named workspace
+PASS 1440 light private job content stays out of the palette and scoped Inbox
+PASS 1440 light Notifications opens, dismisses and restores focus
+PASS 1440 light old For review link opens the scoped Inbox over Home
+PASS 1440 light old automation discovery link reaches Templates with its query
+PASS 1440 light automation canvas zoom controls stay visible and actionable
+PASS 1440 dark returning sign-in preserves the filtered destination and workspace
+PASS 1440 dark Start free rejects an external destination and shows owner onboarding once
+PASS 1440 dark signed-in invite joins as Member and keeps the named workspace
+PASS 1440 dark private job content stays out of the palette and scoped Inbox
+PASS 1440 dark Notifications opens, dismisses and restores focus
+PASS 1440 dark old For review link opens the scoped Inbox over Home
+PASS 1440 dark old automation discovery link reaches Templates with its query
+PASS 1440 dark automation canvas zoom controls stay visible and actionable
+PASS 390 light returning sign-in preserves the filtered destination and workspace
+PASS 390 light Start free rejects an external destination and shows owner onboarding once
+PASS 390 light signed-in invite joins as Member and keeps the named workspace
+PASS 390 light private job content stays out of the palette and scoped Inbox
+PASS 390 light Notifications opens, dismisses and restores focus
+PASS 390 light old For review link opens the scoped Inbox over Home
+PASS 390 light old automation discovery link reaches Templates with its query
+PASS 390 dark returning sign-in preserves the filtered destination and workspace
+PASS 390 dark Start free rejects an external destination and shows owner onboarding once
+PASS 390 dark signed-in invite joins as Member and keeps the named workspace
+PASS 390 dark private job content stays out of the palette and scoped Inbox
+PASS 390 dark Notifications opens, dismisses and restores focus
+PASS 390 dark old For review link opens the scoped Inbox over Home
+PASS 390 dark old automation discovery link reaches Templates with its query
+raya-cutover-actions: 30/30 passed, console errors 0

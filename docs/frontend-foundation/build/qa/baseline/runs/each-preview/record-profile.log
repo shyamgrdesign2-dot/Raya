@@ -1,0 +1,58 @@
+PASS C1 header: logo tile, name and type chip
+PASS C2 header: status chip (tier)
+PASS C3 header: at least 3 key facts in 1 line
+PASS C4 header: 4 stats, label over value
+PASS C5 header: ⋯ menu with delete
+PASS C6 header: 1 primary action (Intercom: Message company)
+PASS C7 name edits in place (Intercom: pencil by the name)
+PASS C8 Details column on the left of the work
+PASS C9 a detail edits in place
+PASS C10 details show 6, then See more (Intercom: See 35 more)
+PASS C11 tags (Intercom: Company tags, + Add tag)
+PASS C12 a note can be added without leaving the overview (Intercom: Add a note card)
+PASS C13 conversations: emails and meetings tabs with counts
+PASS C14 activity feed on the overview
+PASS C15 activity filter (Intercom: Their messages & conversations ▾)
+PASS C16 the company lists its people
+PASS C17 each person shows when they were last contacted (Intercom: Last seen, Last contacted)
+PASS C18 the company lists its deals with stage and amount
+PASS P1 header: avatar, name and type chip
+PASS P2 header: status chip (stance)
+PASS P3 header: at least 3 key facts in 1 line
+PASS P3a header: company links to its page
+PASS P3b header: local time, as Intercom shows
+PASS P3c header: owner, as Intercom shows
+PASS P4 header: 4 stats, label over value
+PASS P5 header: ⋯ menu with delete
+PASS P6 header: 1 primary action (Intercom: Send a message)
+PASS P7 name edits in place (Intercom: pencil by the name)
+PASS P8 Details column on the left of the work
+PASS P9 a detail edits in place
+PASS P10 details show 6, then See more (Intercom: See 35 more)
+PASS P11 tags (Intercom: User tags, + Add tag)
+PASS P12 a note can be added without leaving the overview (Intercom: Add a note card)
+PASS P13 conversations: emails and meetings tabs with counts
+PASS P14 activity feed on the overview
+PASS P15 activity filter (Intercom: Their messages & conversations ▾)
+PASS P16 role and company are on the overview
+PASS B1 rename: Enter saves the new name in the header and the breadcrumb
+PASS B2 tag: added, shown as a chip, kept after reload
+PASS B2 tag: still there after a reload
+PASS B3 note: added from Details, shown on the card and in Activity
+PASS B4 filter: Notes and tasks keeps the note, drops field changes and meetings
+PASS B5 message: saves a pending draft to the person, nothing sent
+PASS B6 See 2 more shows all 8 company fields, then Show less
+PASS D1 companies: the column divider runs the full length
+PASS D2 companies: every section is 1 card, no rule line inside
+PASS D1 people: the column divider runs the full length
+PASS D2 people: every section is 1 card, no rule line inside
+PASS T1 companies: the tab bar does not move when a tab is clicked
+PASS T1 people: the tab bar does not move when a tab is clicked
+PASS H1 no rule line under the header
+PASS H2 a tab's keyboard ring is whole inside the tab row
+PASS H3 every Details label sits on 1 line
+PASS M1 phone: no sideways scroll on the person page
+PASS M3 phone: the name and facts keep at least 220px beside the avatar
+PASS M2 phone: stats sit 2 by 2
+PASS 0 console errors
+record-profile: 57/57 passed, console errors 0

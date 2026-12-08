@@ -1,0 +1,8 @@
+PASS person: the list has records to sweep
+PASS person at 1440px: all 8 pages keep the layout rules
+PASS person at 375px: all 8 pages keep the layout rules
+PASS company: the list has records to sweep
+PASS company at 1440px: all 11 pages keep the layout rules
+PASS company at 375px: all 11 pages keep the layout rules
+PASS 0 console errors
+record-sweep: 7/7 passed, console errors 0

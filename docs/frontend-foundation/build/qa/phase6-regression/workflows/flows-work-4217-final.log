@@ -1,0 +1,87 @@
+PASS 1 Next up card shows the Acme call with a countdown and prep
+PASS 1 Waiting on you totals approvals and drafts from past calls
+PASS 1 rows grouped Upcoming then Past (the next call is in the card)
+PASS 1 status chips sit next to each name
+PASS 1 External only hides the internal meeting
+PASS 1 All shows the internal meeting
+PASS 1 Open For review opens the Approvals drawer
+PASS 1 Open brief opens the Acme prep
+PASS meetings-list: copy rules (no em dash, OK)
+PASS meetings-list: 0 console errors
+PASS 2 every brief line has a source next to it
+PASS 2 left column reads Before you join, Agenda, Where the deal stands
+PASS 2 deal facts come from the deal record
+PASS 2 opening a source shows the quote right under the line
+PASS 2 toggles flip
+PASS 2 Send agenda drafts an email that waits in For review
+PASS 2 Draft a note to the person not invited waits in For review
+PASS 2 both toggles persist after leaving and coming back
+PASS prep-brief: copy rules (no em dash, OK)
+PASS prep-brief: 0 console errors
+PASS 3 timestamp opens Transcript, matching turn highlighted and in view
+PASS 3 transcript search narrows
+PASS 3 Create task on 1, Create all for the rest
+PASS past-meeting: copy rules (no em dash, OK)
+PASS past-meeting: 0 console errors
+PASS 4 2 mapped meeting changes queued as pending suggestions
+PASS 4 approve 1 (record changes), skip 1
+PASS 4 the approved change is on the record
+PASS 4 the 2 meeting suggestions show in the Approvals drawer with the meeting as source
+PASS suggestions: copy rules (no em dash, OK)
+PASS suggestions: 0 console errors
+PASS 5 Edit and Save keep the change
+PASS 5 Send to For review creates a pending draft
+PASS 5 the Approvals drawer shows the draft under Emails to send
+PASS 5 Send it from the drawer
+PASS followup: copy rules (no em dash, OK)
+PASS followup: 0 console errors
+PASS 6 search "health" narrows
+PASS 6 topic filter narrows
+PASS 6 Made by Raya shows only Raya skills
+PASS 6 open Deal review
+PASS 6 cost preview shows
+PASS 6 result sections appear with sources
+PASS 6 the suggestion shows In Approvals
+PASS 6 suggestion is queued, nothing written
+PASS 6 run history gains a row
+PASS 6 the Approvals drawer has it with its source
+PASS skills: copy rules (no em dash, OK)
+PASS skills: 0 console errors
+PASS 7 Describe it fills the form
+PASS 7 Try a request says Raya would pick the draft
+PASS 7 Save opens the new skill, made by you
+PASS 7 edit SKILL.md and save
+PASS 7 duplicate a built-in skill
+PASS new-skill: copy rules (no em dash, OK)
+PASS new-skill: 0 console errors
+PASS 8 Turn on opens the editor as Draft
+PASS 8 Publish is blocked until a dry run: the primary action is Test draft
+PASS 8 dry run shows steps, For review, emails drafted and credits
+PASS 8 nothing written to state by the dry run
+PASS 8 Publish is enabled after the dry run
+PASS 8 Publish creates v1 live
+PASS 8 Run now queues items with origin automation
+PASS 8 the items show in the Approvals drawer, named as from the automation
+PASS automation: copy rules (no em dash, OK)
+PASS automation: 0 console errors
+PASS 9 Draft it writes the steps
+PASS 9 Open in editor shows the steps
+PASS 9 an unmatched description drafts plain steps
+PASS describe: copy rules (no em dash, OK)
+PASS describe: 0 console errors
+PASS 10 Pause all asks to confirm
+PASS 10 every running automation shows Paused under Pause all
+PASS 10 Resume all restores
+PASS pause-all: copy rules (no em dash, OK)
+PASS pause-all: 0 console errors
+PASS 390 /meetings: no horizontal scroll
+PASS 390 /meetings/m3: no horizontal scroll
+PASS 390 /meetings/m1: no horizontal scroll
+PASS 390 /skills: no horizontal scroll
+PASS 390 /skills/deal-review: no horizontal scroll
+PASS 390 /skills/new: no horizontal scroll
+PASS 390 /automations: no horizontal scroll
+PASS 390 /automations/a1: no horizontal scroll
+PASS 390 /automations/new: no horizontal scroll
+PASS 390 screens: 0 console errors
+flows-work: 86/86 passed, console errors 0

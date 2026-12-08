@@ -1,0 +1,642 @@
+:where([data-ui="v2"]) {
+  color-scheme: light;
+  --action-fg: var(--info-soft-foreground);
+  --action-hover: var(--info-soft);
+  /* Sidebar count badge: a solid indigo notification chip, the same in every nav state. Never black, never brand green
+     (it would vanish into the selected green tile). Its ring takes the colour of whatever sits behind it. */
+  --nav-count-bg: var(--info-ring);
+  --nav-count-fg: var(--info-foreground);
+  /* Field states, after the HMS reference InputBox: an idle stroke, a darker stroke on hover, and when active (focused or open)
+     an accent stroke plus a soft 3px halo of the same accent. The accent is the action indigo (the reference's blue-500).
+     Status fields keep their status stroke at rest and take a status halo when active. */
+  --field-edge: var(--input);
+  --field-edge-hover: color-mix(in oklab, var(--foreground) 32%, var(--input));
+  --field-accent: var(--ring); /* Fifteenth review: active fields take the product green, not the HMS blue. */
+  --field-halo-size: 3px;
+  --field-halo: color-mix(in oklab, var(--field-accent) 22%, transparent);
+  --field-error: var(--destructive);
+  --field-error-halo: color-mix(in oklab, var(--destructive) 20%, transparent);
+  --field-warning: var(--warning-border, var(--warning));
+  --field-warning-halo: color-mix(in oklab, var(--warning-border, var(--warning)) 22%, transparent);
+  --field-success: var(--success-border, var(--success));
+  --field-success-halo: color-mix(in oklab, var(--success-border, var(--success)) 20%, transparent);
+  /* Borderless table-cell editors: an inset accent ring and a faint accent fill instead of the halo. */
+  --field-cell-fill: color-mix(in oklab, var(--field-accent) 6%, transparent);
+  --field-cell-ring: inset 0 0 0 1.5px var(--field-accent);
+  --field-cell-ring-focus: inset 0 0 0 1.5px var(--field-accent), 0 0 0 var(--field-halo-size) var(--field-halo);
+  /* Drawer scrim (HMS reference rule): every open drawer dims and softly blurs the page behind it. */
+  --overlay-blur: blur(4px);
+  --stage-1: var(--info-100);
+  --stage-2: var(--info-200);
+  --stage-3: var(--info-300);
+  --stage-4: var(--info-400);
+  --stage-5: var(--info-500);
+  --stage-won: var(--success-solid);
+  --stage-lost: var(--destructive-soft-foreground);
+  --stage-hold: var(--foreground-subtle);
+  --button-sm: 28px;
+  --button-md: 32px;
+  --button-lg: 40px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+  --masthead-icon-lg: 24px;
+  --ring-size: 2px;
+  --ring-offset: 2px;
+  --table-row-h: 40px;
+  --table-head-h: 36px;
+  --table-cell-x: 12px;
+  --topbar-h: 48px;
+  --sidebar-width: 248px;
+  --sidebar-width-icon: 56px;
+  --card-stroke-fade: linear-gradient(to bottom, black 0% 12%, transparent 30% 70%, black 88% 100%);
+  --kbd-height: 16px;
+}
+:where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"]) {
+  color-scheme: dark;
+  --stage-1: var(--info-700);
+  --stage-2: var(--info-500);
+  --stage-3: var(--info-400);
+  --stage-4: var(--info-300);
+  --stage-5: var(--info-200);
+}
+:where([data-ui="v2"][data-density="compact"]) {
+  --button-sm: 24px;
+  --button-md: 28px;
+  --button-lg: 32px;
+  --table-row-h: 32px;
+  --table-head-h: 32px;
+  --table-cell-x: 8px;
+}
+
+/* 8 Dec 2026 designer review: Home, composer and premium surfaces. */
+:where([data-ui="v2"]) {
+  /* Agent palette (8 Dec 2026, seventh review): the FrameBorder "Aurora" pair the user chose, #5227FF into #FF9FFC, blended in
+     OKLCH (agent-2 is the true midpoint). Violet into soft pink, no blue. Used softly; strong only on Send, Done, the composer
+     frame and the wordmark. data-agent-palette="tatva", "aurora", "ember" or "pearl" swaps it. */
+  --agent-1: #5227FF;
+  --agent-2: #B167FF;
+  --agent-3: #FF9FFC;
+  --agent-glow-1: #9A82FF;
+  --agent-glow-2: #D3A8FF;
+  --agent-glow-3: #FFC6FD;
+  --agent-wash-1: #F1EDFF;
+  --agent-wash-2: #F7EFFF;
+  --agent-wash-3: #FFF0FE;
+  --agent-ink: #4A1FE0;
+  --on-agent: #FFFFFF;
+  /* Fifth review: tonal top bar ink, the profile ring and the composer icon ink (AA on the tonal fills). */
+  --topbar-tonal-ink: rgb(15 23 42 / 0.72);
+  --avatar-ring: linear-gradient(135deg, var(--brand), var(--brand-fg) 50%, var(--avatar-gold));
+  --avatar-gold: #E2B65B;
+  --avatar-ring-width: 1.5px;
+  --avatar-fill: var(--brand-soft);
+  /* Eighth review: the AI violet is only for AI features; links, avatars and CTAs use brand and neutral colours. */
+  --cta-link-ink: var(--brand-fg);
+  --avatar-ink: var(--brand-fg);
+  --composer-icon-ink: rgb(15 23 42 / 0.78);
+  /* States (8 Dec 2026, third review): tonal fills for quiet controls, the agent tonal for AI controls, the gradient for the 1
+     primary AI action. Rest, hover, pressed and disabled each have a defined value. */
+  --tonal-bg: rgb(15 23 42 / 0.065);
+  --tonal-bg-hover: rgb(15 23 42 / 0.1);
+  --agent-tonal: color-mix(in oklab, var(--agent-1) 14%, transparent);
+  --agent-tonal-hover: color-mix(in oklab, var(--agent-1) 22%, transparent);
+  --agent-gradient: linear-gradient(120deg in oklch, var(--agent-1) 0%, var(--agent-2) 60%, var(--agent-3) 120%);
+  --shadow-send-agent: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 6px 14px -8px color-mix(in oklab, var(--agent-2) 85%, transparent);
+  --seg-thumb-bg:
+    radial-gradient(120% 140% at 30% 0%, white, transparent 65%),
+    linear-gradient(135deg in oklab, color-mix(in oklab, var(--agent-1) 14%, white), color-mix(in oklab, var(--agent-3) 16%, white));
+  --seg-thumb-shadow: inset 0 1px 0 white, 0 0 0 1px color-mix(in oklab, var(--agent-1) 22%, transparent), 0 1px 2px rgb(15 23 42 / 0.08), 0 6px 16px -6px color-mix(in oklab, var(--agent-1) 45%, transparent);
+  --seg-on-ink: var(--agent-ink);
+  --seg-on-icon: var(--agent-ink);
+  --seg-track-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --seg-track-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px rgb(15 23 42 / 0.03);
+  --seg-off-ink: rgb(15 23 42 / 0.55);
+  /* Home day cards: the product primary (green) for every header (a wash leaking from the top, its icon tile), neutral leads below. */
+  --day-head-wash: color-mix(in oklab, var(--primary) 9%, transparent);
+  --day-head-tile: color-mix(in oklab, var(--primary) 12%, transparent);
+  --day-head-ink: var(--primary);
+  /* Field tiles: 1 colour per field kind (Inbox record changes). Teal is the 4th hue so people, links and text are not grey. */
+  /* Section tags (SectionDivider): a soft primary tag, a line that fades to the right. */
+  --card-head-wash: color-mix(in oklab, var(--foreground) 4%, transparent);
+  /* AI text: a gradient that stays readable end to end (no fade into pale pink), used by every AI title. */
+  --ai-text-strong: linear-gradient(90deg in oklab, var(--agent-ink), var(--agent-1) 60%, #B42ECF);
+  /* The AI tonal fill: the same stops as --ai-text-strong, washed into the card, so an AI button's fill and label share 1 gradient. */
+  --ai-tonal-fill: linear-gradient(90deg in oklab, color-mix(in oklab, var(--agent-1) 12%, var(--card)), color-mix(in oklab, #B42ECF 12%, var(--card)));
+  --ai-tonal-fill-hover: linear-gradient(90deg in oklab, color-mix(in oklab, var(--agent-1) 18%, var(--card)), color-mix(in oklab, #B42ECF 18%, var(--card)));
+  --ai-tile-edge: color-mix(in oklab, var(--agent-1) 22%, transparent);
+  --ai-tile-ring: inset 0 0 0 var(--stroke-hairline) var(--ai-tile-edge);
+  --section-tag-bg: color-mix(in oklab, var(--primary) 7%, var(--card));
+  --section-tag-edge: color-mix(in oklab, var(--primary) 18%, transparent);
+  --section-tag-ink: var(--primary);
+  --section-tag-line: color-mix(in oklab, var(--foreground) 22%, transparent);
+  /* Loading skeletons (page-skeletons.tsx): a soft bar and a stronger bar for titles; they pulse, never shimmer in colour. */
+  --skeleton-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --skeleton-fill-strong: color-mix(in oklab, var(--foreground) 11%, transparent);
+  /* Applied-filters bar (filter-bar.tsx): a quiet tonal card under the toolbar that holds every active filter as a chip. */
+  --filter-bar-bg: color-mix(in oklab, var(--foreground) 3%, var(--card));
+  --filter-bar-edge: color-mix(in oklab, var(--foreground) 9%, transparent);
+  /* Brand logos keep a light tile in both themes, so dark-ink logos stay readable on a dark card. */
+  --logo-tile-bg: var(--card);
+  /* Tonal fills for tiles and tonal buttons on cards (Dec 2026 review): the -soft fills are near white in light mode, so tiles and
+     the Skip button read a clear step stronger. Dark mode keeps the soft fills, which already carry enough weight. */
+  --tonal-warning-bg: #FDEBC4;
+  --tonal-warning-bg-hover: #FBDE9F;
+  --tonal-info-bg: #E2E2FB;
+  --tonal-success-bg: #D3F5E4;
+  --tonal-teal-bg: #CDEEEA;
+  --tonal-error-bg: #FDDDE1;
+  --tonal-ai-bg: color-mix(in oklab, var(--ai-chip-icon) 16%, var(--card));
+  --approval-slide-ring: inset 0 0 0 var(--stroke-1) color-mix(in oklab, var(--primary) 40%, transparent);
+  --tile-teal-bg: #E6F6F4;
+  --tile-teal-fg: #0F766E;
+  --card-foot-bg: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+  --card-foot-rule: color-mix(in oklab, var(--foreground) 12%, transparent);
+  /* Light home canvas: soft cool colour fields so the frosted cards have something to frost. */
+  --home-field-1: rgb(96 140 255 / 0.26);
+  --home-field-2: rgb(150 110 255 / 0.24);
+  --home-field-3: rgb(255 176 120 / 0.18);
+  /* The tinted base under those fields, shared by Home and the chat (thirteenth review). */
+  --ambient-canvas: color-mix(in oklab, var(--agent-glow-2) 5%, var(--background));
+  --composer-shadow: 0 1px 2px rgb(15 23 42 / 0.03);
+  /* AI suggestion chips (eleventh review): anything that starts or continues a chat with Raya. A soft agent wash and a gradient edge. */
+  /* Light parity (thirteenth review): the same violet-to-pink wash and edge as dark, strong enough to read on white, plus a glass lift. */
+  --ai-chip-bg: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 9%, white), color-mix(in oklab, var(--agent-3) 13%, white));
+  --ai-chip-bg-hover: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 14%, white), color-mix(in oklab, var(--agent-3) 19%, white));
+  --ai-chip-edge: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 62%, transparent), color-mix(in oklab, var(--agent-3) 72%, transparent));
+  --ai-chip-lift: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(82 39 255 / 0.08), 0 6px 14px -10px rgb(82 39 255 / 0.35);
+  --ai-chip-ink: var(--foreground);
+  --ai-chip-icon: var(--agent-ink);
+  --ai-chip-label: var(--agent-ink);
+  /* Primary tonal (thirteenth review): icon actions in the primary colour, clearly clickable in both themes. */
+  --primary-tonal-bg: color-mix(in oklab, var(--primary) 14%, transparent);
+  --primary-tonal-bg-hover: color-mix(in oklab, var(--primary) 22%, transparent);
+  --primary-tonal-ink: var(--primary);
+  /* Tab count tag (thirteenth review, after the HMS reference): a small pill. Neutral at rest, the active tab's ink when selected. */
+  --tab-count-bg: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --tab-count-ink: var(--muted-foreground);
+  --tab-count-on-bg: color-mix(in oklab, var(--action-fg) 14%, transparent);
+  --tab-count-on-ink: var(--action-fg);
+  /* Line tabs (thirteenth review): a visible baseline, and a selected tab whose text, icon and 3px rounded underline share 1 ink. */
+  --tab-line-rule: color-mix(in oklab, var(--foreground) 14%, transparent);
+  /* Section masthead (page-masthead.css): 1 plain shade, a clear step off the page and the tab strip. */
+  /* Light: the masthead is the brightest surface on the page (white glass), a clear step up from the cool grey canvas and from the
+     tinted top bar and rail, with a soft drop under the tab strip. Dark keeps its lifted shade. */
+  --masthead-bg: var(--card);
+  /* Board lane: a well a clear step below the canvas, so white cards and the lane both read (light #F1F1F5 lanes vanished on #F2F3F6). */
+  --deal-lane-bg: color-mix(in oklab, var(--foreground) 6%, var(--shell-canvas));
+  --deal-lane-edge: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --deal-card-bg: var(--card);
+  /* Connector clusters (Dec 2026): a board lane per section, washed by meaning. Cards sit on the card surface inside. */
+  --connector-cluster-bg: var(--deal-lane-bg);
+  --connector-cluster-edge: var(--deal-lane-edge);
+  --connector-cluster-info-bg: color-mix(in oklab, var(--info-soft) 70%, var(--shell-canvas));
+  --connector-cluster-info-edge: color-mix(in oklab, var(--info-line) 70%, transparent);
+  --connector-cluster-success-bg: color-mix(in oklab, var(--success-soft) 55%, var(--shell-canvas));
+  --connector-cluster-success-edge: color-mix(in oklab, var(--success-line) 60%, transparent);
+  --connector-cluster-warning-bg: color-mix(in oklab, var(--warning-soft) 70%, var(--shell-canvas));
+  --connector-cluster-warning-edge: color-mix(in oklab, var(--warning-line) 80%, transparent);
+  --connector-card-bg: var(--deal-card-bg);
+  --masthead-drop: 0 10px 24px -18px rgb(15 23 42 / 0.28);
+  --masthead-rule-fade: linear-gradient(to right, transparent, var(--masthead-rule) 18%, var(--masthead-rule) 82%, transparent);
+  --shell-canvas: #F2F3F6;
+  --shell-chrome: linear-gradient(to bottom, #FBFBFD, #F4F5F9);
+  /* Liquid glass band: the masthead shade at partial opacity over a blur, with a faint top sheen. */
+  --masthead-glass: color-mix(in oklab, var(--masthead-bg) 96%, transparent);
+  --masthead-blur: blur(18px) saturate(1.6);
+  --masthead-sheen: inset 0 var(--stroke-hairline) 0 rgb(255 255 255 / 0.7);
+  /* Toolbar controls (search, filters, date, segments). Light follows the HMS reference: a white field with a hairline outer
+     stroke, darker on hover, the ring on focus. Dark keeps the tonal fields. */
+  --tool-fill: var(--card);
+  --tool-fill-hover: var(--card);
+  --tool-edge: var(--input);
+  --tool-edge-hover: color-mix(in oklab, var(--foreground) 32%, var(--input));
+  --tool-ring: inset 0 0 0 var(--stroke-1) var(--tool-edge);
+  /* Segmented control as in the HMS reference: a tonal grey track, the chosen segment a white pill lifted by a soft shadow. */
+  --segmented-track: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  --segmented-thumb: var(--card);
+  --segmented-thumb-shadow: 0 1px 2px rgb(16 24 40 / 0.1), 0 0 0 0.5px rgb(16 24 40 / 0.06);
+  --masthead-rule: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --masthead-tile-bg: var(--primary-tonal-bg);
+  --masthead-tile-ink: var(--primary-tonal-ink);
+  --tab-line-on: var(--action-fg);
+  --tab-line-bar: 3px;
+  /* Work log (work-log.css): the step marker and the ring of a step not started yet. */
+  --work-log-marker: var(--space-5);
+  --work-log-ring: 1.5px;
+  /* CharacterStack: the background ring that separates overlapping faces. */
+  --character-stack-ring: 2px;
+  --character-stack-tint: 24%;
+  /* Inside a card, grouped content sits in a tonal well, never a second outline. */
+  --card-well: color-mix(in oklab, var(--foreground) 5.5%, var(--card));
+  --block-option-lift: 0 1px 2px rgb(15 23 42 / 0.07);
+  --card-well-rule: color-mix(in oklab, var(--foreground) 8%, transparent);
+  /* Agent blocks (features/agent-blocks). */
+  --block-tag-h: 22px;
+  --block-label-w: 4.5rem;
+  --block-indicator: 16px;
+  --block-indicator-dot: 5px;
+  --block-ring-w: 1.5px;
+  --block-choice-w: 26rem;
+  --block-slide-w: 26rem;
+  --block-slide-rest: 0.72;
+  --block-why-chip: color-mix(in oklab, var(--card) 82%, transparent);
+  --block-code-h: 32rem;
+  --block-meter-h: 6px;
+  --today-bar-max: 24rem;
+  --section-date-min: 9rem;
+  --section-date-max: 16rem;
+  --block-gallery-nav: 11rem;
+  --block-range-h: 10px;
+  --block-source-n: 18px;
+  --block-ring-band: inset 0 0 0 var(--block-ring-w) color-mix(in oklab, var(--primary) 45%, transparent);
+  --block-ring: inset 0 0 0 var(--block-ring-w) var(--block-indicator-ring);
+  --block-ring-on: inset 0 0 0 var(--block-indicator-dot) var(--primary);
+  --block-ring-run: inset 0 0 0 var(--block-ring-w) var(--ai-solid);
+  --block-indicator-ring: color-mix(in oklab, var(--foreground) 32%, transparent);
+  /* Conversation head divider (back | avatar): taller than the text, faded at both ends. */
+  --conversation-divider-ink: color-mix(in oklab, var(--foreground) 22%, transparent);
+  /* Toast (HMS reference): a solid dark surface; only the status icon carries colour. */
+  --toast-bg: #17171F;
+  --toast-ink: #FFFFFF;
+  --toast-ink-soft: rgb(255 255 255 / 0.72);
+  --toast-action-bg: rgb(255 255 255 / 0.12);
+  --toast-action-bg-hover: rgb(255 255 255 / 0.2);
+  --toast-shadow: 0 16px 40px -12px rgb(14 16 20 / 0.45), 0 4px 10px -4px rgb(14 16 20 / 0.2);
+  --toast-success: #4ADE80;
+  --toast-warning: #FBBF24;
+  --toast-error: #F87171;
+  --toast-info: #FFFFFF;
+  --ai-chip-text: linear-gradient(90deg in oklab, var(--agent-ink), var(--agent-1) 45%, color-mix(in oklab, var(--agent-3) 70%, var(--agent-1)));
+  --ai-chip-layer: linear-gradient(110deg in oklab, var(--agent-1), var(--agent-2), var(--agent-3), var(--agent-1));
+  --ai-chip-layer-strength: 0.08;
+  --ai-surface-strength: 0.2;
+  --ai-surface-blur: 18px;
+  --ai-edge-nested: 0.55;
+  --sticky-shade: rgb(20 18 48 / 0.08);
+  --sticky-strip-ink: rgb(20 18 48 / 0.12);
+  --sticky-strip-size: 14px;
+  --suggestion-chip: 20px;
+  --row-edit-rail: inset 2px 0 0 var(--primary);
+  --suggestion-cell-pad: 36px;
+  --row-focus-fill: color-mix(in oklab, var(--primary) 4%, var(--card));
+  --row-edit-fill: color-mix(in oklab, var(--primary) 9%, var(--card));
+  --row-cta-ring: inset 0 0 0 1px var(--border-strong);
+  --avatar-initials-xs: 0.5625rem;
+  --chrome-edge: rgb(15 23 42 / 0.09);
+  --chrome-glass: linear-gradient(to bottom, rgb(255 255 255 / 0.86), rgb(248 250 252 / 0.78));
+  --chrome-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 28px 56px -40px rgb(15 23 42 / 0.32);
+  --sticky-cast-left: -14px 0 14px -10px rgb(20 18 48 / 0.18);
+  --sticky-cast-right: 14px 0 14px -10px rgb(20 18 48 / 0.18);
+  --ai-tile-bg: linear-gradient(135deg in oklab, color-mix(in oklab, var(--agent-1) 62%, var(--card)), color-mix(in oklab, #B42ECF 52%, var(--card)));
+  /* The folded AI read: a subtle agent-tinted tonal row, so it is visible without shouting. */
+  --ai-rest-bg: color-mix(in oklab, var(--ai-chip-icon) 7%, var(--card-well));
+  --ai-chip-glass: inset 0 1px 0 white, 0 1px 2px rgb(20 18 48 / 0.05), 0 6px 16px -10px rgb(82 39 255 / 0.22);
+  --ai-chip-edge-flow: linear-gradient(110deg in oklab, color-mix(in oklab, var(--agent-1) 55%, transparent), color-mix(in oklab, var(--agent-3) 60%, transparent), color-mix(in oklab, var(--agent-2) 45%, transparent), color-mix(in oklab, var(--agent-1) 55%, transparent));
+  --ai-chip-text-flow: linear-gradient(90deg in oklab, var(--agent-ink), var(--agent-1), color-mix(in oklab, var(--agent-3) 70%, var(--agent-1)), var(--agent-1), var(--agent-ink));
+  --composer-lift: 0 1px 1px rgb(20 18 48 / 0.04), 0 10px 24px -12px rgb(20 18 48 / 0.1), 0 28px 56px -28px rgb(82 39 255 / 0.32);
+  /* Liquid glass (seventh review): the TatvaPractice Dr. Agent recipe (vrx-lg-surface, vrx-lg-sheen, vrx-agent-brand-tag).
+     A white gradient pane, a 1px white edge, inner highlights on every side and a bright top sheen line. */
+  /* Ninth review (8 Dec 2026): white-on-white edges made light mode flat. The pane is more see-through, the edge is a cool
+     hairline (white highlights moved inside), and the lift is 3 layers: a contact line, a near shadow and a faint violet drop. */
+  --glass-surface: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.52));
+  --glass-surface-hover: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.74));
+  --glass-surface-strong: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.84));
+  --glass-blur: 18px;
+  --glass-edge: rgb(20 18 48 / 0.075);
+  --glass-edge-hover: color-mix(in oklab, var(--agent-1) 22%, rgb(20 18 48 / 0.075));
+  /* Dec 2026 review: cards carry a barely-there lift only (no wide violet glow). The edge does the separating. */
+  --glass-shadow: 0 1px 2px rgb(20 18 48 / 0.04), inset 0 1px 0 white;
+  --glass-sheen: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95) 50%, transparent);
+  --glass-tint: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.18)),
+    linear-gradient(135deg, color-mix(in oklab, var(--agent-1) 10%, transparent), color-mix(in oklab, var(--agent-2) 8%, transparent) 55%, color-mix(in oklab, var(--agent-3) 10%, transparent));
+  --glass-tint-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px color-mix(in oklab, var(--agent-1) 12%, transparent);
+  /* Neutral content icons: accent belongs to header links and the 1 primary action only. */
+  --content-icon-ink: rgb(15 23 42 / 0.62);
+  --content-icon-bg: rgb(15 23 42 / 0.05);
+  /* Search field and keycaps (seventh review): a quiet field, no stroke; shortcut keys drawn as small keys. */
+  --search-field-bg: rgb(15 23 42 / 0.035);
+  --search-field-bg-hover: rgb(15 23 42 / 0.06);
+  --search-field-ink: rgb(15 23 42 / 0.55);
+  --kbd-key-bg: linear-gradient(180deg, white, #F3F4F7);
+  --kbd-key-edge: rgb(15 23 42 / 0.12);
+  --kbd-key-shadow: 0 1px 0 rgb(15 23 42 / 0.12);
+  --kbd-key-ink: rgb(15 23 42 / 0.6);
+  --kbd-key-size: 20px;
+  --kbd-key-tip-edge: rgb(255 255 255 / 0.16);
+  --kbd-key-tip-bg: rgb(255 255 255 / 0.1);
+  /* Wordmark: brand colour only (green, black or metallic black), never the agent palette. */
+  --wordmark-fill: linear-gradient(180deg, #4A4D55 0%, #1B1C20 45%, #0B0B0D 55%, #3A3C43 100%);
+  --wordmark-stroke: #111114;
+  --wordmark-glow: none;
+  /* The surface the composer frame light is drawn against (picks ink-on-light or glow-on-dark). */
+  --frame-surface: white;
+  --raya-radius-soft: 20px;
+  --board-card-radius: 14px;
+  --record-lane-w: 18.5rem;
+  --record-board-top: 15.5rem;
+  --record-board-face: 32px;
+  --record-board-meter: 6px;
+  --record-board-label-w: 4.25rem;
+  --type-home-title-size: 1.625rem;
+  --space-8: 32px;
+  --frost-bg: rgb(255 255 255 / 0.55);
+  --frost-bg-hover: rgb(255 255 255 / 0.72);
+  --frost-edge: rgb(255 255 255 / 0.8);
+  --divider-dot: rgb(15 23 42 / 0.18);
+  --suggest-edge: rgb(255 255 255 / 0.7);
+  --suggest-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.04), 0 14px 30px -22px rgb(15 23 42 / 0.35);
+  --suggest-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(15 23 42 / 0.05), 0 22px 40px -24px rgb(15 23 42 / 0.4);
+  --cluster-head-bg: rgb(15 23 42 / 0.02);
+  --space-2xs: 2px;
+  --space-1-5: 6px;
+  --space-2-5: 10px;
+  --space-3-5: 14px;
+  --space-5: 20px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --type-nano-size: 0.625rem;
+  --type-micro-size: 0.6875rem;
+  --type-lead-size: 0.9375rem;
+  --type-hero-size: 2.125rem;
+  --raya-radius-tile: 10px;
+  --raya-radius-cluster: 18px;
+  --raya-radius-composer: 22px;
+  --type-composer-size: 1rem;
+  --space-tray: 3px;
+  --composer-control: 32px;
+  --composer-action: 36px;
+  --tray-bg: rgb(15 23 42 / 0.045);
+  --tray-inset: inset 0 1px 2px rgb(15 23 42 / 0.08), inset 0 0 0 1px rgb(15 23 42 / 0.05);
+  --tactile-bg: linear-gradient(180deg, white, rgb(248 250 252));
+  --tactile-shadow: inset 0 1px 0 white, 0 1px 2px rgb(15 23 42 / 0.10), 0 3px 8px -4px rgb(15 23 42 / 0.18);
+  --tactile-ink: var(--foreground);
+  --voice-pill-bg: linear-gradient(110deg, var(--agent-1), var(--agent-2) 55%, var(--agent-3));
+  --voice-pill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 18px -10px color-mix(in oklab, var(--agent-2) 90%, transparent);
+  --z-behind: -1;
+  --shadow-card: var(--surface-edge), var(--shadow-premium);
+  --shadow-card-hover: var(--surface-edge), var(--shadow-premium-hover);
+  --shadow-ai-chip: 0 6px 16px -12px color-mix(in oklab, var(--agent-2) 70%, transparent);
+  --shadow-ai-tile: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 10px -6px color-mix(in oklab, var(--agent-2) 80%, transparent);
+  --shadow-send: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 14px -8px color-mix(in oklab, var(--primary) 80%, transparent);
+  --shadow-mascot: drop-shadow(0 12px 16px rgb(10 30 30 / 0.22));
+  --ai-conic: conic-gradient(from 200deg, var(--agent-1), var(--agent-2), var(--agent-3), var(--agent-1));
+  --ai-bar: linear-gradient(180deg, var(--agent-1), var(--agent-2) 55%, var(--agent-3));
+}
+
+:where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"]) {
+  --agent-wash-1: #19143A;
+  --agent-wash-2: #22163A;
+  --agent-wash-3: #2E1736;
+  --agent-ink: #BBA8FF;
+  --suggest-edge: rgb(255 255 255 / 0.08);
+  --suggest-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 18px 36px -24px rgb(0 0 0 / 0.8);
+  --suggest-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 24px 44px -24px rgb(0 0 0 / 0.9);
+  --cluster-head-bg: rgb(255 255 255 / 0.025);
+  --frost-bg: rgb(255 255 255 / 0.035);
+  --frost-bg-hover: rgb(255 255 255 / 0.06);
+  --frost-edge: rgb(255 255 255 / 0.07);
+  --divider-dot: rgb(255 255 255 / 0.18);
+  --tonal-bg: rgb(255 255 255 / 0.06);
+  --tonal-bg-hover: rgb(255 255 255 / 0.1);
+  --agent-tonal: color-mix(in oklab, var(--agent-glow-2) 18%, transparent);
+  --agent-tonal-hover: color-mix(in oklab, var(--agent-glow-2) 26%, transparent);
+  /* Thirteenth review: a recessed track and a liquid-glass thumb, so the picked option reads at a glance in dark mode. */
+  --seg-track-bg: rgb(0 0 0 / 0.32);
+  --seg-track-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --seg-off-ink: rgb(255 255 255 / 0.52);
+  --seg-thumb-bg:
+    radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / 0.2), transparent 60%),
+    linear-gradient(135deg in oklab, color-mix(in oklab, var(--agent-1) 30%, rgb(255 255 255 / 0.1)), color-mix(in oklab, var(--agent-3) 18%, rgb(255 255 255 / 0.06)));
+  --seg-thumb-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 8px rgb(0 0 0 / 0.5), 0 6px 18px -6px color-mix(in oklab, var(--agent-1) 70%, transparent);
+  --seg-on-ink: #FFFFFF;
+  --seg-on-icon: var(--agent-glow-2);
+  --day-head-wash: color-mix(in oklab, var(--primary) 9%, transparent);
+  --day-head-tile: color-mix(in oklab, var(--primary) 16%, transparent);
+  --day-head-ink: color-mix(in oklab, var(--primary) 70%, white);
+  --card-head-wash: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --ai-text-strong: linear-gradient(90deg in oklab, #B7A4FF, #D9A6FF 55%, #FF9ED8);
+  --ai-tonal-fill: linear-gradient(90deg in oklab, color-mix(in oklab, #B7A4FF 16%, var(--card)), color-mix(in oklab, #FF9ED8 14%, var(--card)));
+  --ai-tonal-fill-hover: linear-gradient(90deg in oklab, color-mix(in oklab, #B7A4FF 24%, var(--card)), color-mix(in oklab, #FF9ED8 20%, var(--card)));
+  --ai-tile-edge: color-mix(in oklab, var(--agent-glow-1) 30%, transparent);
+  --section-tag-bg: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --section-tag-edge: color-mix(in oklab, var(--primary) 30%, transparent);
+  --section-tag-ink: color-mix(in oklab, var(--primary) 70%, white);
+  --section-tag-line: rgb(255 255 255 / 0.24);
+  --skeleton-fill: rgb(255 255 255 / 0.06);
+  --skeleton-fill-strong: rgb(255 255 255 / 0.1);
+  --filter-bar-bg: rgb(255 255 255 / 0.035);
+  --filter-bar-edge: rgb(255 255 255 / 0.09);
+  --logo-tile-bg: rgb(255 255 255 / 0.92);
+  --tonal-warning-bg: var(--warning-soft);
+  --tonal-warning-bg-hover: color-mix(in oklab, var(--warning-soft-foreground) 14%, var(--warning-soft));
+  --tonal-info-bg: var(--info-soft);
+  --tonal-success-bg: var(--success-soft);
+  --tonal-teal-bg: var(--tile-teal-bg);
+  --tonal-error-bg: var(--destructive-soft);
+  --tonal-ai-bg: var(--ai-rest-bg);
+  --tile-teal-bg: #0C2B29;
+  --tile-teal-fg: #6EDCCB;
+  --card-foot-bg: color-mix(in oklab, var(--foreground) 3%, transparent);
+  --card-foot-rule: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --composer-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ai-chip-bg: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 14%, transparent), color-mix(in oklab, var(--agent-3) 10%, transparent));
+  --ai-chip-bg-hover: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 22%, transparent), color-mix(in oklab, var(--agent-3) 16%, transparent));
+  --ai-chip-edge: linear-gradient(120deg in oklab, color-mix(in oklab, var(--agent-1) 55%, transparent), color-mix(in oklab, var(--agent-3) 45%, transparent));
+  --ai-chip-ink: var(--foreground);
+  --ai-chip-icon: var(--agent-glow-2);
+  --ai-chip-label: color-mix(in oklab, var(--agent-glow-2) 80%, white);
+  --ai-chip-lift: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --primary-tonal-bg: color-mix(in oklab, var(--primary) 34%, transparent);
+  --primary-tonal-bg-hover: color-mix(in oklab, var(--primary) 46%, transparent);
+  --primary-tonal-ink: color-mix(in oklab, var(--primary) 45%, white);
+  --tab-count-bg: rgb(255 255 255 / 0.08);
+  --tab-count-on-bg: color-mix(in oklab, var(--action-fg) 20%, transparent);
+  --tab-line-rule: rgb(255 255 255 / 0.14);
+  --masthead-bg: color-mix(in oklab, white 7%, var(--background));
+  --deal-lane-bg: color-mix(in oklab, white 3.5%, var(--background));
+  --deal-lane-edge: rgb(255 255 255 / 0.07);
+  --deal-card-bg: color-mix(in oklab, white 7%, var(--card));
+  --connector-cluster-bg: var(--deal-lane-bg);
+  --connector-cluster-edge: var(--deal-lane-edge);
+  --connector-cluster-info-bg: color-mix(in oklab, var(--info-soft) 55%, var(--background));
+  --connector-cluster-info-edge: color-mix(in oklab, var(--info-line) 70%, transparent);
+  --connector-cluster-success-bg: color-mix(in oklab, var(--success-soft) 40%, var(--background));
+  --connector-cluster-success-edge: color-mix(in oklab, var(--success-line) 60%, transparent);
+  --connector-cluster-warning-bg: color-mix(in oklab, var(--warning-soft) 45%, var(--background));
+  --connector-cluster-warning-edge: color-mix(in oklab, var(--warning-line) 80%, transparent);
+  --connector-card-bg: var(--deal-card-bg);
+  --field-edge-hover: rgb(255 255 255 / 0.28);
+  --field-halo: color-mix(in oklab, var(--field-accent) 32%, transparent);
+  --field-error-halo: color-mix(in oklab, var(--destructive) 32%, transparent);
+  --field-cell-fill: color-mix(in oklab, var(--field-accent) 12%, transparent);
+  --field-cell-ring-focus: inset 0 0 0 1.5px var(--field-accent), 0 0 0 var(--field-halo-size) var(--field-halo);
+  --masthead-glass: color-mix(in oklab, var(--masthead-bg) 96%, transparent);
+  --masthead-drop: none;
+  --masthead-sheen: inset 0 var(--stroke-hairline) 0 rgb(255 255 255 / 0.06);
+  --segmented-track: var(--tonal-bg);
+  --segmented-thumb: color-mix(in oklab, white 14%, var(--card));
+  --segmented-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --tool-fill: var(--tonal-bg);
+  --tool-fill-hover: var(--tonal-bg-hover);
+  --tool-edge: transparent;
+  --tool-edge-hover: transparent;
+  --card-well: color-mix(in oklab, white 5%, var(--card));
+  --block-option-lift: none;
+  --card-well-rule: rgb(255 255 255 / 0.08);
+  --masthead-rule: rgb(255 255 255 / 0.1);
+  --toast-bg: #26262E;
+  --toast-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --ai-chip-text: linear-gradient(90deg in oklab, var(--agent-glow-1), var(--agent-glow-2) 50%, var(--agent-glow-3));
+  --ai-chip-layer-strength: 0.14;
+  --ai-surface-strength: 0.12;
+  --ai-edge-nested: 0.6;
+  --sticky-shade: rgb(0 0 0 / 0.45);
+  --sticky-strip-ink: rgb(0 0 0 / 0.45);
+  --sticky-strip-size: 16px;
+  --row-focus-fill: color-mix(in oklab, var(--primary) 6%, var(--card));
+  --row-edit-fill: color-mix(in oklab, var(--primary) 12%, var(--card));
+  --row-cta-ring: inset 0 0 0 1px var(--border-strong);
+  --chrome-edge: rgb(255 255 255 / 0.09);
+  --chrome-glass: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  --chrome-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 48px -36px rgb(0 0 0 / 0.8);
+  --sticky-cast-left: -16px 0 16px -10px rgb(0 0 0 / 0.7);
+  --sticky-cast-right: 16px 0 16px -10px rgb(0 0 0 / 0.7);
+  --ai-tile-bg: linear-gradient(135deg in oklab, color-mix(in oklab, var(--agent-1) 48%, var(--card)), color-mix(in oklab, #B42ECF 40%, var(--card)));
+  --ai-chip-glass: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+  --ai-chip-edge-flow: linear-gradient(110deg in oklab, color-mix(in oklab, var(--agent-1) 60%, transparent), color-mix(in oklab, var(--agent-3) 50%, transparent), color-mix(in oklab, var(--agent-2) 40%, transparent), color-mix(in oklab, var(--agent-1) 60%, transparent));
+  --ai-chip-text-flow: linear-gradient(90deg in oklab, var(--agent-glow-1), var(--agent-glow-2), var(--agent-glow-3), var(--agent-glow-2), var(--agent-glow-1));
+  --composer-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  --topbar-tonal-ink: rgb(255 255 255 / 0.82);
+  --composer-icon-ink: rgb(255 255 255 / 0.86);
+  --tray-bg: rgb(0 0 0 / 0.32);
+  --tray-inset: inset 0 1px 2px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --tactile-bg: linear-gradient(180deg, #34343A, #26262B);
+  --tactile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 1px rgb(0 0 0 / 0.5), 0 4px 10px -4px rgb(0 0 0 / 0.7);
+  --glass-surface: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.035));
+  --glass-surface-hover: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.05));
+  --glass-surface-strong: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.05));
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-edge-hover: rgb(255 255 255 / 0.18);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
+  --glass-sheen: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22) 50%, transparent);
+  --glass-tint: linear-gradient(135deg, color-mix(in oklab, var(--agent-glow-1) 12%, transparent), color-mix(in oklab, var(--agent-glow-3) 8%, transparent));
+  --glass-tint-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --content-icon-ink: rgb(255 255 255 / 0.72);
+  --content-icon-bg: rgb(255 255 255 / 0.06);
+  --search-field-bg: rgb(255 255 255 / 0.04);
+  --search-field-bg-hover: rgb(255 255 255 / 0.07);
+  --search-field-ink: rgb(255 255 255 / 0.6);
+  --kbd-key-bg: linear-gradient(180deg, #34343A, #2A2A2F);
+  --kbd-key-edge: rgb(255 255 255 / 0.1);
+  --kbd-key-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+  --kbd-key-ink: rgb(255 255 255 / 0.7);
+  /* Eleventh review: pearl white. Bright white on top easing into a cool lilac-grey at the foot, no stroke, a faint glow. The old
+     silver band (dark stripe at 50%) broke the pixel letters apart. */
+  --wordmark-fill: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 38%, #ECE9F5 66%, #C4BFD6 100%);
+  --wordmark-stroke: transparent;
+  --wordmark-glow: drop-shadow(0 0 10px rgb(255 255 255 / 0.14));
+  --frame-surface: #1C1C21;
+}
+
+:where([data-agent-palette="tatva"]) {
+  --agent-1: #D565EA;
+  --agent-2: #673AAC;
+  --agent-3: #1A1994;
+  --agent-glow-1: #E59BF2;
+  --agent-glow-2: #9B6FE0;
+  --agent-glow-3: #6B6BEB;
+  --agent-wash-1: #FBEFFD;
+  --agent-wash-2: #F2ECFB;
+  --agent-wash-3: #ECECFB;
+  --agent-ink: #5B2E9E;
+}
+
+:where([data-agent-palette="aurora"]) {
+  --agent-1: #0F9F7A;
+  --agent-2: #1A8FA6;
+  --agent-3: #D99A2B;
+  --agent-glow-1: #34D3A4;
+  --agent-glow-2: #3FB8CF;
+  --agent-glow-3: #F2C063;
+  --agent-wash-1: #E3F7EF;
+  --agent-wash-2: #E1F2F6;
+  --agent-wash-3: #FBF1DC;
+  --agent-ink: #0B6B55;
+}
+
+:where([data-theme="dark"] [data-agent-palette="aurora"], [data-agent-palette="aurora"][data-theme="dark"]) {
+  --agent-wash-1: #10261F;
+  --agent-wash-2: #0F2329;
+  --agent-wash-3: #2A2212;
+  --agent-ink: #7FE3C4;
+}
+
+:where([data-agent-palette="ember"]) {
+  --agent-1: #E07A2E;
+  --agent-2: #D2504B;
+  --agent-3: #E8B04A;
+  --agent-glow-1: #F59E5B;
+  --agent-glow-2: #EF7A72;
+  --agent-glow-3: #F6CC72;
+  --agent-wash-1: #FDF0E5;
+  --agent-wash-2: #FCE9E7;
+  --agent-wash-3: #FCF4E0;
+  --agent-ink: #A4461A;
+}
+
+:where([data-agent-palette="pearl"]) {
+  --agent-1: #5F7F73;
+  --agent-2: #6B7A86;
+  --agent-3: #9AA7B0;
+  --agent-glow-1: #B5CFC4;
+  --agent-glow-2: #C9D3DA;
+  --agent-glow-3: #E2E8EC;
+  --agent-wash-1: #EEF4F1;
+  --agent-wash-2: #F1F4F6;
+  --agent-wash-3: #F6F8F9;
+  --agent-ink: #3E4A53;
+}
+
+:where([data-theme="dark"] [data-agent-palette="ember"], [data-agent-palette="ember"][data-theme="dark"]) {
+  --agent-wash-1: #2B1A10;
+  --agent-wash-2: #2A1514;
+  --agent-wash-3: #2A2210;
+  --agent-ink: #F7B98A;
+}
+
+:where([data-theme="dark"] [data-agent-palette="pearl"], [data-agent-palette="pearl"][data-theme="dark"]) {
+  --agent-wash-1: #182220;
+  --agent-wash-2: #1A1E21;
+  --agent-wash-3: #1C2023;
+  --agent-ink: #D5DEE4;
+}
+
+/* Chat thread (8 Dec 2026 chat review): slim frosted bar, reading column, neutral user bubble, agent-tone follow-ups and thinking shimmer. */
+:where([data-ui="v2"]) {
+  --conversation-bar-h: 52px;
+  --conversation-bar-fill: color-mix(in oklab, var(--card) 80%, transparent);
+  --thread-col-max: 760px;
+  --thread-gap: 28px;
+  --thread-avatar: 32px;
+  /* Reply reading size (thirteenth review): a step up from body text so a reply reads as speech beside its character. */
+  --thread-reply-size: 0.9375rem;
+  --thread-reply-line: 1.5rem;
+  --thread-bubble-fill: color-mix(in oklab, var(--foreground) 8%, var(--card));
+  --thread-bubble-radius: 18px;
+  --thread-bubble-tail: 6px;
+  --thread-action-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --thread-shimmer: linear-gradient(90deg, var(--agent-ink) 0%, var(--agent-ink) 30%, var(--agent-glow-1) 42%, var(--agent-glow-2) 50%, var(--agent-3) 58%, var(--agent-ink) 70%, var(--agent-ink) 100%);
+  --thread-suggestion-fill: linear-gradient(100deg, var(--agent-wash-1), var(--agent-wash-2) 70%, var(--agent-wash-3));
+  --thread-suggestion-fill-hover: linear-gradient(100deg, color-mix(in oklab, var(--agent-wash-1), var(--agent-1) 12%), color-mix(in oklab, var(--agent-wash-2), var(--agent-2) 12%) 70%, color-mix(in oklab, var(--agent-wash-3), var(--agent-3) 12%));
+  --shadow-thread-suggestion: 0 8px 16px -12px color-mix(in oklab, var(--agent-2) 70%, transparent);
+  --shadow-thread-bar: 0 1px 0 var(--border), 0 8px 20px -18px rgb(15 23 42 / 0.35);
+  --shadow-thread-status: 0 0 0 3px color-mix(in oklab, var(--agent-2) 22%, transparent);
+}
+
+:where([data-ui="v2"][data-theme="dark"], .dark [data-ui="v2"]) {
+  --conversation-bar-fill: color-mix(in oklab, var(--card) 72%, transparent);
+  --thread-bubble-fill: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --thread-action-hover: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --shadow-thread-bar: 0 1px 0 var(--border), 0 10px 24px -18px rgb(0 0 0 / 0.8);
+}

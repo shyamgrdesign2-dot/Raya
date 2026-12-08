@@ -1,0 +1,16 @@
+PASS agents 1440 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS jobs 1440 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deals 1440 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deal 1440 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS agents 1440 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS jobs 1440 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deals 1440 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deal 1440 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS agents 390 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS jobs 390 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deals 390 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deal 390 light: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS agents 390 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS jobs 390 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deals 390 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar
+PASS deal 390 dark: one page heading, fixed global tools, clear navigation, fitting section toolbar

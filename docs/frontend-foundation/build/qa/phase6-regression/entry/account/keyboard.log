@@ -1,0 +1,4 @@
+PASS 1440 light: keyboard System, Light, Dark, choose Dark and return focus
+PASS 1440 dark: keyboard System, Light, Dark, choose Dark and return focus
+PASS 390 light: keyboard System, Light, Dark, choose Dark and return focus
+PASS 390 dark: keyboard System, Light, Dark, choose Dark and return focus

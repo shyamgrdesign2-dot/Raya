@@ -1,0 +1,2 @@
+PASS 1440 light: 150 deals, bounded rendering, focus through row 43, selection, search and no browser errors
+PASS 390 dark: 150 deals, bounded rendering, focus through row 43, selection, search and no browser errors

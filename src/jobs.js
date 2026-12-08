@@ -89,13 +89,14 @@ function signals() {
 
 // pipeline_risk: input { source: 'sample' | 'crm' }. Sample reads the seed deals and never counts as a first win.
 // CRM reads state.opps, which connectResult imported when the CRM connected. The rows are a snapshot of this run.
-function pipelineRisk({ source }, state) {
+function pipelineRisk({ source, mine }, state) {
   const crm = source === 'crm', app = crm ? appFor(state, 'crm') : null
   // The CRM's sign-in expired: the run starts, and its 1st step (reading the deals) fails with the reason and the fix.
   if (crm && state.conn?.[app]?.status === 'expired') return { kind: 'risks', source: 'crm', crm: app, rows: [],
     steps: [`Read your open deals in ${app}.`, 'Checked the activity behind each deal.', 'Ranked the deals at risk.'],
     fail: { at: 0, reason: `${app} sign-in expired, so Raya could not read your deals.`, need: 'crm', app } }
-  const deals = crm ? state.opps || [] : seedOpps(), open = deals.filter(o => !o.IsClosed)
+  const deals = crm ? state.opps || [] : seedOpps()
+  const open = deals.filter(o => !o.IsClosed && (!crm || !mine || o.OwnerId === state.user.Id))
   const risky = open.filter(o => risksOf(o).length), n = risky.reduce((t, o) => t + risksOf(o).length, 0)
   return {
     kind: 'risks', source: crm ? 'crm' : 'sample', crm: app,
@@ -930,3 +931,7 @@ export function reviewCounts(s) {
 
 // Raya is working in this chat: thinking about a reply, or a job is mid-run. The composer shows Stop while this is true.
 export const chatRunning = chat => !!chat && (!!chat.pending || (chat.messages || []).some(m => m.jobId && !m.stoppedAt && runStatus(m).state === 'running'))
+
+// Short chip labels for the jobs (VQA 15 Oct 2026), shared by the Home chips and the thread follow-ups (thirteenth review): 4 fit 1
+// row on a laptop, and a full set fits 2 lines under a reply. A chip still sends, and shows on hover, the job's full title.
+export const JOB_CHIP = { brief_email: 'Research a company', lookalike: 'Find lookalikes', signals: 'Buying signals', pipeline_risk: 'Deals at risk', outbound: 'Find and book leads' }

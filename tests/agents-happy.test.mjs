@@ -1,6 +1,6 @@
 // Agents, happy flows end to end (24 Oct 2026): hire, jobs list, job chat, settings (Monitor, Configure), runs, skills, connectors,
 // the template library and team threads. Each check is a user action followed by what the screen and the store show.
-import { launch, page, go, wt, st, fresh, suite, errs } from './lib.mjs'
+import { launch, page, go, wt, st, fresh, suite, errs, TEST_UI } from './lib.mjs'
 const { ok, done } = suite('agents-happy')
 const JOB = 'agt_0000000000RAYASEED00000007' // Weekly Forecast, Forecast Analyst
 const b = await launch()
@@ -14,27 +14,40 @@ const clickBtn = (re, scope = 'main') => p.evaluate((re, scope) => {
   el.click(); return true
 }, re.source, scope)
 const jobState = async id => (await st(p)).agents.find(a => a.id === id)
+const enabled = new Set((TEST_UI || '').split(','))
+const modernAgents = enabled.has('shell') && enabled.has('agents')
+const modernAutomations = enabled.has('shell') && enabled.has('automations')
+const modernThreads = enabled.has('shell') && enabled.has('threads')
+const tabLabel = '[role=tab][aria-selected="true"]'
+const isModernTab = name => p.$eval(tabLabel, (tab, text) => tab.querySelector('span')?.textContent === text, name).catch(() => false)
+const currentSidebar = label => p.evaluate(label => [...document.querySelectorAll('nav a[aria-current="page"], aside .nav-row.on')].some(element => (element.getAttribute('aria-label') || element.textContent).trim() === label), label)
 
 // 1. Roster
 await fresh(p, '/agents', 1000)
-ok('1 roster loads with the Agents tab selected', (await p.evaluate(() => document.querySelector('[role=tab][aria-selected="true"]')?.textContent)) === 'Agents')
-ok('1 New job is the one primary action', await clickBtn(/^New job/, '.page-hero'))
+ok('1 roster loads with the Agents tab selected', modernAgents ? await isModernTab('Agents') : (await text(tabLabel)) === 'Agents')
+if (modernAgents) {
+  const actions = await p.$$eval('[data-agents-create-action="primary"]', nodes => nodes.map(el => [el.textContent.trim(), el.getAttribute('href')]))
+  ok('1 New job is the one primary action', actions.length === 1 && actions[0][0] === 'New job' && actions[0][1] === '#/agents/new')
+  await p.click('[aria-label="New job options"]')
+} else ok('1 New job is the one primary action', await clickBtn(/^New job/, '.page-hero'))
 await wt(200)
-const menu = await p.evaluate(() => [...document.querySelectorAll('.menu [role=menuitem]')].map(x => x.textContent.trim()))
+const menu = await p.$$eval('[role=menu] [role=menuitem]', elements => elements.map(x => x.textContent.trim()))
 // 10 Nov 2026 (docs/ia-agents-automations-2026-11-10.md): a job is an outcome an agent owns. Step-built work moved to Automations.
-ok('1 New job menu offers the 3 agent paths', ['From the library', 'Outbound job', 'Inbound job'].every(l => menu.some(m => m.startsWith(l))) && menu.length === 3, menu.join(' | '))
+ok('1 New job menu offers the 3 agent paths', (modernAgents ? ['From the library', 'Run an outbound job in chat', 'Inbound job'] : ['From the library', 'Outbound job', 'Inbound job']).every(l => menu.some(m => m.startsWith(l))) && menu.length === 3, menu.join(' | '))
 await p.keyboard.press('Escape'); await wt(150)
 
 // 2. Jobs list: tabs, kind filter, search, template library
 await go(p, '/agents/jobs', 900)
-const kinds = await text('.jobs-kind')
+if (modernAgents) await p.click('[aria-label^="Job kind:"]')
+const kinds = await text(modernAgents ? '[role=menu]' : '.jobs-kind')
+if (modernAgents) await p.keyboard.press('Escape')
 ok('2 Jobs tab shows the kind filter with All, Outbound, Inbound and no Custom', ['All', 'Outbound', 'Inbound'].every(k => kinds.includes(k)) && !kinds.includes('Custom'), kinds)
 const rowNames = await p.evaluate(() => [...document.querySelectorAll('.data-row b, [role="row"] b')].map(b => b.textContent))
 ok('2 Jobs list holds agent jobs, Library jobs too, and no automations', rowNames.includes('Weekly Forecast') && !rowNames.includes('At-risk flag') && !rowNames.includes('Update Org Chart'), rowNames.join(' | '))
 await go(p, '/automations', 900)
-const autoNames = await p.evaluate(() => [...document.querySelectorAll('[aria-labelledby="au-yours"] .action-card .action-card-title')].map(b => b.textContent))
+const autoNames = await p.$$eval(modernAutomations ? '[data-auto-name] strong' : '[aria-labelledby="au-yours"] .action-card .action-card-title', nodes => nodes.map(b => b.textContent))
 ok('2 Automations lists automations and the step-built jobs moved in, not Library jobs', autoNames.includes('At-risk flag') && autoNames.includes('Update Org Chart') && !autoNames.includes('Weekly Forecast'), autoNames.join(' | '))
-ok('2 the sidebar lights Automations on its page', await p.evaluate(() => document.querySelector('aside .nav-row.on')?.textContent.trim() === 'Automations'))
+ok('2 the sidebar lights Automations on its page', await currentSidebar('Automations'))
 await go(p, '/agents/jobs', 900)
 ok('2 Jobs list has a trigger column', (await text('main')).includes('Trigger'))
 await p.click('input[aria-label="Search jobs"]'); await p.type('input[aria-label="Search jobs"]', 'CTOs')
@@ -56,8 +69,8 @@ ok('2 Jobs list carries no library: templates live in the Marketplace', !(await 
 const ORG = 'agt_0000000000RAYASEED00000003' // Update Org Chart
 await go(p, '/agents/a/' + ORG + '/settings', 900)
 ok('3 an old step-job link opens the automation', (await hash()) === '#/automations/' + ORG && /Update Org Chart/.test(await text('main')), await hash())
-ok('3 the sidebar lights Automations', await p.evaluate(() => document.querySelector('aside .nav-row.on')?.textContent.trim() === 'Automations'))
-ok('3 the automation has the editor tabs', await p.evaluate(() => ['Steps', 'Test', 'Runs', 'Settings', 'Versions'].every(t => [...document.querySelectorAll('[role=tab]')].some(x => x.textContent.trim().startsWith(t)))))
+ok('3 the sidebar lights Automations', await currentSidebar('Automations'))
+ok('3 the automation has the editor tabs', await p.evaluate(() => ['Steps', 'Test', 'Runs', 'Settings', 'Versions'].every(t => [...document.querySelectorAll('[role=tab], [data-auto-editor-tabs] nav a')].some(x => x.textContent.trim().startsWith(t)))))
 
 // 4. A Library job's page: Overview, Runs, Settings. No step builder: its moves are the agent's.
 await go(p, '/agents/a/' + JOB + '/settings', 900)
@@ -79,22 +92,33 @@ await clickHeader(/^Resume$/); await wt(300)
 // 7. Monitor: Run now produces a run
 await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].find(t => /Overview/.test(t.textContent))?.click()); await wt(400)
 const runs0 = (await st(p)).runs ? Object.keys((await st(p)).runs).length : 0
-await clickBtn(/^Run now$/, 'main'); await wt(2200)
-ok('7 Run now runs the job and it stays on its page', (await hash()) === '#/agents/a/' + JOB + '/settings')
+await clickBtn(/^Run now$/, 'main')
+const hasNewRun = await p.waitForFunction((job, count) => {
+  const state = JSON.parse(localStorage.getItem('raya_state_v1'))
+  return state.runs.length > count && state.runs.some(item => item.agentId === job)
+}, { timeout: 30000 }, JOB, runs0).then(() => true, () => false)
+ok('7 Run now runs the job and it stays on its page', hasNewRun && (await hash()) === '#/agents/a/' + JOB + '/settings')
 
 // 8. Runs and the library tabs
 await go(p, '/agents/runs', 900)
 ok('8 Runs tab loads with no error', !/went wrong|not found/i.test(await text('main')))
 await go(p, '/agents/marketplace', 900)
-ok('8 Library tab is selected and has 2 sections (Apps moved to Connectors, 10 Nov 2026)', (await p.evaluate(() => document.querySelector('[role=tab][aria-selected="true"]')?.textContent)) === 'Library' && (await p.evaluate(() => [...document.querySelectorAll('[role=radio]')].map(x => x.textContent).join('|'))) === 'Agents|Skills')
+ok('8 Library and Skills are separately reachable from Agents', modernAgents
+  ? await isModernTab('Library') && Boolean(await p.$('[data-agents-tabs] [id$="-trigger-skills"]'))
+  : (await text(tabLabel)) === 'Library' && (await p.$$eval('[role=radio]', nodes => nodes.map(el => el.textContent).join('|'))) === 'Agents|Skills')
 await go(p, '/agents/marketplace?sec=automations', 900)
-ok('8 the old Job ideas link opens Automations with its templates', await p.evaluate(() => location.hash === '#/automations' && !!document.querySelector('.auto-start')))
+ok('8 the old Job ideas link opens Automations with its templates', modernAutomations
+  ? (await hash()).startsWith('#/automations/templates') && Boolean(await p.$('[data-auto-templates]'))
+  : (await hash()) === '#/automations' && Boolean(await p.$('.auto-start')))
 await go(p, '/agents/skills', 900)
-ok('8 Skills section lists skills (old route still opens it)', /Skill|skill/.test(await text('main')) && (await p.evaluate(() => document.querySelector('[role=radio][aria-checked="true"]')?.textContent)) === 'Skills')
+ok('8 Skills section lists skills (old route still opens it)', /Skill|skill/.test(await text('main')) && (modernAgents
+  ? await isModernTab('Skills') : (await text('[role=radio][aria-checked="true"]')) === 'Skills'))
 await go(p, '/agents/connectors', 900)
 ok('8 Connectors section lists connections', /Connect|Connected|connector/i.test(await text('main')))
 await go(p, '/agents/explore?a=renewals', 900)
-ok('8 library opens a template with Add', (await p.evaluate(() => document.querySelector('.explore-panel h3')?.textContent)) === 'Renewals Manager' && (await p.evaluate(() => !!document.querySelector('.explore-panel button'))))
+ok('8 library opens a template with Add', modernAgents
+  ? /Renewals Manager/.test(await text('[data-agents-template-sheet] [data-slot="sheet-title"]')) && /Add/i.test(await text('[data-agents-template-footer]'))
+  : (await text('.explore-panel h3')) === 'Renewals Manager' && Boolean(await p.$('.explore-panel button')))
 
 // 9. Team threads: start one from a chat, then the list
 await go(p, '/team/arjun?job=' + JOB, 900)
@@ -108,7 +132,7 @@ await p.keyboard.press('Escape'); await wt(200)
 await go(p, '/team-thread/new', 900)
 ok('9 new team thread form loads', !/not found|went wrong/i.test(await text('main')))
 await go(p, '/team-thread', 900)
-ok('9 the old team threads list opens Threads', (await hash()) === '#/chats' && !/not found|went wrong/i.test(await text('main')))
+ok('9 the old team threads list opens Threads', (await hash()) === (modernThreads ? '#/threads' : '#/chats') && !/not found|went wrong/i.test(await text('main')))
 
 
 // 10. Lifecycle (10 Nov 2026, IA step 2): the old builder link opens New automation with the words; draft, open, dry run, publish, run
@@ -116,9 +140,12 @@ ok('9 the old team threads list opens Threads', (await hash()) === '#/chats' && 
 const A = () => p.evaluate(() => JSON.parse(localStorage.getItem('raya.automations.v1') || '{"autos":[]}').autos)
 await fresh(p, '/agents/new/custom?p=' + encodeURIComponent('Every Friday, list deals with no activity for 14 days and draft a nudge to each owner'))
 const n0 = (await st(p)).agents.length
-ok('10 the old builder link opens New automation with the words kept', (await hash()).startsWith('#/automations/new') && /no activity for 14 days/.test(await p.$eval('#automation-desc', e => e.value).catch(() => '')), await hash())
-await clickBtn(/^Draft it$/, 'main'); await wt(1900)
-await clickBtn(/^Open in editor$/, 'main'); await wt(900)
+const compose = modernAutomations ? '[data-auto-new]' : 'main'
+const promptField = modernAutomations ? '[data-auto-new] textarea' : '#automation-desc'
+const dialogScope = modernAutomations ? '[role=alertdialog]' : '[role=dialog]'
+ok('10 the old builder link opens New automation with the words kept', (await hash()).startsWith('#/automations/new') && /no activity for 14 days/.test(await p.$eval(promptField, e => e.value).catch(() => '')), await hash())
+await clickBtn(/^Draft it$/, compose); await wt(1900)
+await clickBtn(modernAutomations ? /^Open draft$/ : /^Open in editor$/, compose); await wt(900)
 const aid = (await hash()).split('/automations/')[1]
 ok('10 Open in editor makes the automation and opens it', !!aid && (await A()).some(x => x.id === aid) && (await st(p)).agents.length === n0, await hash())
 await clickBtn(/Test draft$/, 'main'); await wt(500)
@@ -127,12 +154,22 @@ await clickBtn(/^Publish v1$/, 'main'); await wt(400); await clickBtn(/^Publish$
 const pub = (await A()).find(x => x.id === aid)
 ok('10 a dry-run draft publishes as v1 and goes live', pub?.liveV === 1 && pub?.status === 'live', JSON.stringify({ v: pub?.liveV, s: pub?.status }))
 await clickBtn(/Run now$/, 'main'); await wt(500); await clickBtn(/^Run$/, '[role=dialog]'); await wt(2400)
-ok('10 Run now runs it once with no error', (await A()).find(x => x.id === aid)?.runsWeek === 1 && errs.length === 0, String((await A()).find(x => x.id === aid)?.runsWeek))
+const runCount = modernAutomations ? await p.evaluate(id => JSON.parse(localStorage.getItem('raya.automations.v1')).runs[id]?.filter(run => run.status === 'done').length || 0, aid) : (await A()).find(x => x.id === aid)?.runsWeek
+ok('10 Run now runs it once with no error', runCount === 1 && errs.length === 0, String(runCount))
 await go(p, '/automations', 900)
-await p.evaluate(name => { [...document.querySelectorAll('[aria-label$=" options"]')].find(x => x.getAttribute('aria-label').startsWith(name))?.click() }, pub?.name); await wt(250)
-await p.evaluate(() => [...document.querySelectorAll('[role=menuitem]')].find(x => /^Delete/.test(x.textContent))?.click()); await wt(400)
-ok('10 Delete on an Automations row asks first', /^Delete /.test(await p.evaluate(() => document.querySelector('[role=dialog]')?.innerText || '')) && (await A()).some(x => x.id === aid))
-await clickBtn(/^Delete automation$/, '[role=dialog]'); await wt(500)
+if (modernAutomations && pub) {
+  const action = await p.$('::-p-aria([role="button"][name="' + pub.name + ' options"])')
+  await action?.click()
+  await p.waitForSelector('[role="menu"]', { visible: true, timeout: 4000 }).catch(() => {})
+  const item = await p.$('::-p-aria([role="menuitem"][name="Delete automation"])')
+  await item?.click()
+} else {
+  await p.evaluate(name => { [...document.querySelectorAll('[aria-label$=" options"]')].find(x => x.getAttribute('aria-label').startsWith(name))?.click() }, pub?.name); await wt(250)
+  await p.evaluate(() => [...document.querySelectorAll('[role=menuitem]')].find(x => /^Delete/.test(x.textContent))?.click())
+}
+await wt(350)
+ok('10 Delete on an Automations row asks first', /^Delete /.test(await text(dialogScope)) && (await A()).some(x => x.id === aid))
+await clickBtn(/^Delete automation$/, dialogScope); await wt(500)
 ok('10 confirming removes the automation', !(await A()).some(x => x.id === aid))
 
 await done(b)

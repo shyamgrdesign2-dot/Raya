@@ -16,8 +16,19 @@
 .approval-card-row:hover { background: var(--bg-selected) }
 .approval-card-row .icon-glyph { color: var(--text-muted); transition: transform .15s } .approval-card-row .icon-glyph.flip { transform: rotate(180deg) }
 .approval-card-detail { display: flex; flex-direction: column; gap: var(--s-2); padding: 0 var(--s-1); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary) }
-.approval-card-actions { display: flex; flex-direction: column; gap: var(--s-2) }
-.approval-card-actions .btn { width: 100%; justify-content: center }
+.approval-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm) }
+.approval-card-actions > .grow { flex: 1 }
+/* Side links (Edit the value) read as neutral tonal buttons in the action row, not underlined text. */
+.approval-card-actions .approval-card-links .link-button {
+  min-height: var(--button-sm); padding: 0 var(--space-inline-md); border-radius: var(--raya-radius-md); background: var(--tonal-bg);
+  color: var(--foreground); font-size: var(--type-meta-size); font-weight: 600; text-decoration: none; gap: var(--space-inline-xs)
+}
+.approval-card-actions .approval-card-links .link-button:hover { background: var(--tonal-bg-hover) }
+.approval-card-actions .approval-card-links .link-button::after { content: none }
+/* The AI read: quiet tint while folded, gradient title, muted chevron (card-shell.css [data-ai-surface]). */
+.approval-card-row[data-ai-surface] { background: var(--ai-rest-bg) }
+.approval-card-row[data-ai-surface]:not([data-open])::before { content: none }
+.approval-card-row[data-ai-surface] > [data-ai-surface-icon] { display: inline-grid }
 .approval-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); font-size: var(--fs-body); line-height: var(--lh-body) }
 .approval-card-links .link-button { min-height: var(--s-8); display: inline-flex; align-items: center; gap: var(--s-1); --icon-size: var(--icon-sm) }
 

@@ -1,0 +1,18 @@
+[
+  {
+    "theme": "light",
+    "checks": [
+      "No WCAG 2.1 AA issues on the tonal notice",
+      "A newly eligible candidate restores the notice after prior batch dismissal",
+      "Flags-off legacy notice and review work with existing dismissal preference"
+    ]
+  },
+  {
+    "theme": "dark",
+    "checks": [
+      "No WCAG 2.1 AA issues on the tonal notice",
+      "A newly eligible candidate restores the notice after prior batch dismissal",
+      "Flags-off legacy notice and review work with existing dismissal preference"
+    ]
+  }
+]

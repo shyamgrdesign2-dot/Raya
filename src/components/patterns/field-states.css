@@ -1,0 +1,74 @@
+/* Field states (Dec 2026 review), after the HMS reference InputBox, Dropdown and DateRangePicker. Every field-like control in Raya
+   shares 1 set of states, all from the --field-* tokens:
+     rest     the field's own stroke
+     hover    a darker neutral stroke (never while active)
+     active   focused or open: the accent stroke plus a soft 3px halo of the same accent (no offset outline)
+     status   error, warning, success keep their stroke at rest and take their own halo when active
+     disabled no hover, no halo
+   Unlayered on purpose: it must win over the shadcn ring utilities and the generic :focus-visible outline. */
+
+/* 1. Hover. */
+:is(
+  .raya-field-control,
+  [data-slot="select-trigger"],
+  [data-slot="native-select"],
+  [data-slot="input-group"],
+  [data-date="field"],
+  .input, .set-input, .crm-field-input, .select-button, .crm-search, .search.row
+):hover:not(:focus, :focus-within, [data-state="open"], [aria-expanded="true"], :disabled, [data-disabled], [aria-invalid="true"], [data-invalid="true"]) {
+  border-color: var(--field-edge-hover);
+}
+[data-search-field]:hover:not([data-disabled], [data-status]) > input:not(:focus) { border-color: var(--field-edge-hover); }
+
+/* 2. Active: accent stroke and halo. */
+.raya-field-control:not([data-slot="input-group-control"]):focus,
+[data-slot="select-trigger"]:is(:focus-visible, [data-state="open"]),
+[data-slot="native-select"]:focus,
+[data-slot="input-group"]:focus-within,
+[data-slot="input-otp-slot"][data-active="true"],
+[data-search-field] > input:focus,
+[data-date="field"]:is(:focus-within, :has([aria-expanded="true"])),
+:is(.input, .crm-field-input):focus,
+.select-button:is(:focus-visible, [aria-expanded="true"]),
+:is(.set-input, .crm-search, .search.row):focus-within {
+  border-color: var(--field-accent);
+  outline: none;
+  box-shadow: 0 0 0 var(--field-halo-size) var(--field-halo);
+}
+/* A control inside a group draws nothing of its own; the group carries the state. */
+[data-slot="input-group"] :is(.raya-field-control, [data-slot="input-group-control"]):focus { border-color: transparent; box-shadow: none; outline: none; }
+[data-search-field] > input:focus { background: var(--card); }
+
+/* 3. Status: the stroke at rest, the status halo when active. */
+:is(.raya-field-control, [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="input-otp-slot"])[aria-invalid="true"],
+[data-slot="input-group"]:has([aria-invalid="true"]),
+[data-date="field"][data-invalid="true"],
+[data-search-field][data-status="error"] > input,
+:is(.input[aria-invalid="true"], .crm-field-input.bad, .input.bad) { border-color: var(--field-error); box-shadow: none; }
+:is(.raya-field-control:focus, [data-slot="select-trigger"]:is(:focus-visible, [data-state="open"]), [data-slot="native-select"]:focus, [data-slot="input-otp-slot"][data-active="true"])[aria-invalid="true"],
+[data-slot="input-group"]:focus-within:has([aria-invalid="true"]),
+[data-date="field"][data-invalid="true"]:focus-within,
+[data-search-field][data-status="error"] > input:focus,
+:is(.input[aria-invalid="true"], .crm-field-input.bad, .input.bad):focus { box-shadow: 0 0 0 var(--field-halo-size) var(--field-error-halo); }
+
+[data-search-field][data-status="warning"] > input { border-color: var(--field-warning); }
+[data-search-field][data-status="warning"] > input:focus { box-shadow: 0 0 0 var(--field-halo-size) var(--field-warning-halo); }
+[data-search-field][data-status="success"] > input { border-color: var(--field-success); }
+[data-search-field][data-status="success"] > input:focus { box-shadow: 0 0 0 var(--field-halo-size) var(--field-success-halo); }
+
+/* 4. Borderless table-cell editors (the reference's seamless input): no halo spilling into the next cell. An inset accent ring and
+   a faint accent fill mark the cell being edited. */
+.airtable-grid td :is(.crm-field-input, .select-button):is(:focus, :focus-visible, [aria-expanded="true"]) {
+  border-color: transparent;
+  background: var(--field-cell-fill);
+  box-shadow: var(--field-cell-ring);
+}
+
+/* 5. Disabled: no hover and no halo. */
+:is(.raya-field-control, [data-slot="select-trigger"], [data-slot="native-select"], .input, .crm-field-input, .select-button):disabled { box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.raya-field-control, [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="input-group"], [data-slot="input-otp-slot"], [data-date="field"], [data-search-field] > input) {
+    transition: border-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard);
+  }
+}

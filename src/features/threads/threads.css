@@ -1,0 +1,150 @@
+[data-threads-list] {
+  --thread-row-height: calc(var(--button-lg) + var(--space-stack-sm) * 2);
+  container: threads / inline-size;
+  min-inline-size: 0;
+  background: var(--workspace-canvas, var(--background));
+}
+
+[data-thread-rows] {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--stroke-1) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+
+[data-thread-row] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  min-block-size: var(--thread-row-height);
+  padding-inline: var(--space-inline-sm);
+}
+
+[data-thread-row] + [data-thread-row] { border-block-start: var(--stroke-hairline) solid var(--border); }
+[data-thread-row]:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+[data-thread-row]:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+[data-thread-row]:nth-child(n + 17) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--thread-row-height);
+}
+
+[data-thread-row][data-thread-unread="true"] {
+  background: color-mix(in oklab, var(--action-fg) 4%, var(--card));
+}
+
+[data-thread-row][data-thread-working="true"] {
+  background: linear-gradient(110deg, color-mix(in oklab, var(--ai-solid) 5%, var(--card)), var(--card) 50%);
+}
+
+[data-thread-row]:is(:hover, :focus-within) {
+  background: color-mix(in oklab, var(--action-fg) 5%, var(--card));
+}
+
+[data-thread-link] {
+  display: grid;
+  grid-template-columns: var(--button-lg) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+  min-block-size: var(--thread-row-height);
+  border-radius: var(--raya-radius-md);
+  padding: var(--space-stack-sm) var(--space-inline-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+[data-thread-link]:hover { color: inherit; text-decoration: none; }
+[data-thread-link]:focus-visible { outline-offset: calc(-1 * var(--ring-offset)); }
+
+[data-thread-avatar] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+[data-thread-avatar][data-thread-team] {
+  background: transparent;
+  inline-size: var(--button-lg);
+}
+
+[data-thread-avatar][data-thread-avatar-tone="ai"] {
+  background: var(--ai-bg-subtle);
+  color: var(--ai-fg);
+}
+
+[data-thread-copy] {
+  display: grid;
+  gap: var(--space-stack-xs);
+  min-inline-size: 0;
+}
+
+[data-thread-title] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+  min-inline-size: 0;
+  color: var(--heading);
+  font: var(--type-ui-weight) var(--type-ui-size) / var(--type-ui-line) var(--raya-font-sans);
+}
+
+[data-thread-name] {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-thread-row][data-thread-unread="true"] [data-thread-name] { font-weight: 600; }
+[data-thread-title] > svg { color: var(--muted-foreground); }
+
+[data-thread-description],
+[data-thread-time] {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size) / var(--type-meta-line) var(--raya-font-sans);
+}
+[data-thread-description] { overflow-wrap: anywhere; }
+[data-thread-time] { text-align: end; white-space: nowrap; }
+
+[data-thread-team-arrow] {
+  display: grid;
+  inline-size: var(--button-sm);
+  place-items: center;
+  color: var(--muted-foreground);
+}
+
+[data-thread-row][data-thread-editing="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+}
+
+[data-thread-row] [data-thread-overflow] { flex: none; }
+
+[data-thread-menu] [data-thread-destructive] > span { color: var(--destructive-soft-foreground); }
+
+[data-thread-menu] kbd {
+  margin-inline-start: auto;
+  border-radius: var(--raya-radius-sm);
+  padding-inline: var(--space-inline-xs);
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+}
+
+@container threads (max-width: 33rem) {
+  [data-thread-link] {
+    grid-template-columns: var(--button-md) minmax(0, 1fr);
+    column-gap: var(--space-inline-sm);
+    row-gap: var(--space-stack-xs);
+  }
+  [data-thread-time] { grid-column: 2; text-align: start; }
+  [data-thread-avatar][data-thread-team] { inline-size: var(--button-md); }
+}

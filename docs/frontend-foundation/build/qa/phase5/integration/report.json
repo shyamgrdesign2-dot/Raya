@@ -1,0 +1,34 @@
+[
+  {
+    "name": "G T and G M open canonical lists under Home",
+    "pass": true
+  },
+  {
+    "name": "Task and Meeting aliases preserve view queries",
+    "pass": true
+  },
+  {
+    "name": "Meetings flag off retains the Accounts tab",
+    "pass": true
+  },
+  {
+    "name": "Company and person aliases preserve selected record queries",
+    "pass": true
+  },
+  {
+    "name": "Scoped review drawer shows the requesting record only",
+    "pass": true
+  },
+  {
+    "name": "Artifact titles respect sharing in routing and workspace search",
+    "pass": true
+  },
+  {
+    "name": "Earlier feedback stays below the active phone conversion sheet",
+    "pass": true
+  },
+  {
+    "name": "Integration paths produce no runtime errors",
+    "pass": true
+  }
+]

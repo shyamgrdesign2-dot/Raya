@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat reference library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens. AI accent values come from color/PALETTE.md (Jamun). They live only in this block, so a palette change is one edit. */
+:root {
+  --background: #FFFFFF; --foreground: #3B312C; --card: #FFFFFF; --popover: #FFFFFF;
+  --surface-sunken: #FAF4F1; --muted: #FAF4F1; --muted-foreground: #685B54; --foreground-subtle: #82746C;
+  --accent: #F2EBE6; --border: #E3DAD5; --border-strong: #D1C7C1;
+  --primary: #097028; --primary-hover: #075B22; --primary-foreground: #FFFFFF;
+  --brand: #04B049; --brand-fg: #097028; --brand-soft: #E7FCED; --brand-line: #A3F1B0;
+  --ai-fg: #823182; --ai-solid: #A62D98; --ai-bg-subtle: #FDEFFD; --ai-bg-subtle-hover: #FAE5FA; --ai-border: #EDC5ED; --ai-ring: #A62D98;
+  --ai-gradient: linear-gradient(118deg, #C0407C 0%, #A62D98 46%, #562972 100%);
+  --info-soft: #EEEEFF; --info-soft-foreground: #3C3BB5; --info-line: #B5B4F2;
+  --warning-soft: #FFFBEB; --warning-soft-foreground: #92400E; --warning-line: #FDE68A; --warning-ring: #D97706;
+  --destructive-soft: #FFF1F2; --destructive-soft-foreground: #C8102E; --destructive-line: #FECDD3;
+  --state-done: #059669; --state-needs-you: #B45309;
+  --shadow-md: 0 4px 16px rgb(59 49 44 / 0.10), 0 1px 3px rgb(59 49 44 / 0.08);
+  --duration-fast: 100ms; --duration-base: 150ms; --duration-moderate: 200ms; --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2,0,0,1); --ease-enter: cubic-bezier(0.16,1,0.3,1); --ease-exit: cubic-bezier(0.4,0,1,1);
+  --ease-spring: linear(0, 0.058, 0.191, 0.353, 0.514, 0.658, 0.776, 0.867, 0.933, 0.978, 1.006, 1.021, 1.027, 1.028, 1.026, 1.021, 1);
+  --font-ui: "Manrope", system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #1B1410; --foreground: #F0EAE6; --card: #211A16; --popover: #27201C;
+    --surface-sunken: #160F0B; --muted: #211A16; --muted-foreground: #C1B9B4; --foreground-subtle: #A99D96;
+    --accent: #2E2722; --border: #38302C; --border-strong: #473F3A;
+    --primary: #0D762F; --primary-hover: #458450; --primary-foreground: #F0EAE6;
+    --brand: #7BCA93; --brand-fg: #95E3A8; --brand-soft: #142C1A; --brand-line: #2C4F31;
+    --ai-fg: #EEB7E8; --ai-solid: #EE89CF; --ai-bg-subtle: #371E37; --ai-bg-subtle-hover: #432542; --ai-border: #663A67; --ai-ring: #EE89CF;
+    --ai-gradient: linear-gradient(118deg, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+    --info-soft: #202344; --info-soft-foreground: #BBC3F8; --info-line: #3F437F;
+    --warning-soft: #35220C; --warning-soft-foreground: #F7C56D; --warning-line: #664111; --warning-ring: #F3AA36;
+    --destructive-soft: #3F191C; --destructive-soft-foreground: #FCABAF; --destructive-line: #773035;
+    --state-done: #60D8A7; --state-needs-you: #F3AA36;
+    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #1B1410; --foreground: #F0EAE6; --card: #211A16; --popover: #27201C;
+  --surface-sunken: #160F0B; --muted: #211A16; --muted-foreground: #C1B9B4; --foreground-subtle: #A99D96;
+  --accent: #2E2722; --border: #38302C; --border-strong: #473F3A;
+  --primary: #0D762F; --primary-hover: #458450; --primary-foreground: #F0EAE6;
+  --brand: #7BCA93; --brand-fg: #95E3A8; --brand-soft: #142C1A; --brand-line: #2C4F31;
+  --ai-fg: #EEB7E8; --ai-solid: #EE89CF; --ai-bg-subtle: #371E37; --ai-bg-subtle-hover: #432542; --ai-border: #663A67; --ai-ring: #EE89CF;
+  --ai-gradient: linear-gradient(118deg, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+  --info-soft: #202344; --info-soft-foreground: #BBC3F8; --info-line: #3F437F;
+  --warning-soft: #35220C; --warning-soft-foreground: #F7C56D; --warning-line: #664111; --warning-ring: #F3AA36;
+  --destructive-soft: #3F191C; --destructive-soft-foreground: #FCABAF; --destructive-line: #773035;
+  --state-done: #60D8A7; --state-needs-you: #F3AA36;
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--background); color: var(--foreground); font: 400 14px/1.55 var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 40px 16px 16px; }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { color: var(--muted-foreground); max-width: 760px; margin: 0 0 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted-foreground); font-size: 12px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; font: 500 11px/1 var(--font-mono); border: 1px solid var(--border-strong); background: var(--muted); color: var(--muted-foreground); }
+.tag.D { background: var(--info-soft); color: var(--info-soft-foreground); border-color: var(--info-line); }
+.tag.O { background: var(--warning-soft); color: var(--warning-soft-foreground); border-color: var(--warning-line); }
+.tag.I { background: var(--brand-soft); color: var(--brand-fg); border-color: var(--brand-line); }
+.toolbar { display: flex; gap: 8px; margin-left: auto; }
+button { font: inherit; color: inherit; }
+.btn { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card); cursor: pointer; font-weight: 600; font-size: 13px; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.btn:hover { background: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, a:focus-visible, .chip:focus-visible { outline: 2px solid var(--ai-ring); outline-offset: 2px; }
+nav.cats { position: sticky; top: 0; z-index: 5; background: var(--background); border-bottom: 1px solid var(--border); }
+nav.cats .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+nav.cats a { flex: none; text-decoration: none; height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+nav.cats a:hover { background: var(--accent); color: var(--foreground); }
+section.cat { padding: 36px 0 12px; border-bottom: 1px solid var(--border); scroll-margin-top: 56px; }
+section.cat h2 { font-size: 20px; margin: 0 0 4px; font-weight: 700; }
+section.cat .why { color: var(--muted-foreground); margin: 0 0 18px; max-width: 820px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ref { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; min-width: 0; }
+.ref .thumb { display: block; aspect-ratio: 16 / 10; background: var(--surface-sunken); border-bottom: 1px solid var(--border); overflow: hidden; }
+.ref .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform var(--duration-moderate) var(--ease-standard); }
+.ref .thumb:hover img { transform: scale(1.02); }
+.ref .thumb.none { display: grid; place-items: center; color: var(--foreground-subtle); font-size: 12px; }
+.ref .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.ref .name { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; font-weight: 700; font-size: 14px; line-height: 1.35; }
+.ref .name a { text-decoration: none; }
+.ref .name a:hover { text-decoration: underline; }
+.ref .url { font: 400 11px/1.4 var(--font-mono); color: var(--foreground-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref p { margin: 0; font-size: 13px; }
+.ref p b { font-weight: 700; }
+.ref .borrow { color: var(--ai-fg); }
+h3.adopt { margin: 28px 0 10px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.adopt-wrap { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 20px; }
+@media (max-width: 900px) { .adopt-wrap { grid-template-columns: minmax(0, 1fr); } }
+.stage { position: relative; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-sunken); padding: 16px 16px 50px; min-height: 200px; overflow: hidden; }
+.stage .replay { position: absolute; right: 10px; bottom: 10px; height: 26px; font-size: 12px; padding: 0 10px; z-index: 3; }
+.specs { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 640px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-weight: 700; background: var(--muted); font-size: 12px; color: var(--muted-foreground); }
+tr:last-child td { border-bottom: 0; }
+td.m { font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+footer { padding: 28px 16px 60px; color: var(--muted-foreground); font-size: 12px; }
+
+/* Shared demo atoms */
+.spark { width: 20px; height: 20px; color: var(--ai-solid); flex: none; overflow: visible; }
+.spark path { transform-box: fill-box; transform-origin: center; }
+.spark .orbit { transform-box: view-box; transform-origin: 8px 8.25px; }
+.face { width: 22px; height: 22px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-fg); display: inline-grid; place-items: center; font: 700 10px/1 var(--font-ui); border: 1px solid var(--brand-line); flex: none; }
+.line { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.status-text { display: inline-block; }
+.muted { color: var(--muted-foreground); }
+.subtle { color: var(--foreground-subtle); }
+.pbtn { height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--primary); color: var(--primary-foreground); font-weight: 700; font-size: 12.5px; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.pbtn:hover { background: var(--primary-hover); }
+.pbtn:active, .tbtn:active, .ubtn:active { transform: scale(0.97); }
+.tbtn { height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--ai-border); background: var(--ai-bg-subtle); color: var(--ai-fg); font-weight: 700; font-size: 12.5px; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.tbtn:hover { background: var(--ai-bg-subtle-hover); }
+.ubtn { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--brand-fg); font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+.linkbtn:hover { text-decoration: underline; }
+.sugg-tag { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 3px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-line); color: var(--brand-fg); font-size: 11.5px; font-weight: 700; }
+.sugg-tag .face { width: 18px; height: 18px; font-size: 9px; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 1. Spark states */
+.spark-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.spark-cell { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.spark-cell .spark { width: 28px; height: 28px; }
+.spark-cell small { font-size: 11.5px; color: var(--muted-foreground); }
+.sp-think .big { animation: spBig 1600ms cubic-bezier(0.45,0,0.55,1) infinite; }
+.sp-think .small { animation: spSmall 1600ms cubic-bezier(0.45,0,0.55,1) infinite; }
+@keyframes spBig { 0%,100% { transform: rotate(0) scale(1); } 50% { transform: rotate(45deg) scale(0.88); } }
+@keyframes spSmall { 0%,100% { transform: scale(1.15); opacity: 1; } 50% { transform: scale(0.7); opacity: 0.5; } }
+.sp-read .orbit { animation: spOrbit 1200ms linear infinite; }
+@keyframes spOrbit { to { transform: rotate(360deg); } }
+.sp-wait { position: relative; }
+.sp-wait::after { content: ""; position: absolute; top: 10px; left: 34px; width: 7px; height: 7px; border-radius: 999px; background: var(--state-needs-you); animation: popIn var(--duration-moderate) var(--ease-spring) both; }
+@keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sp-done .big, .sp-done .small { animation: settle var(--duration-moderate) var(--ease-spring) both; }
+@keyframes settle { from { transform: scale(1.12); } to { transform: scale(1); } }
+.live-status { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.live-status .status-text.out { animation: stOut var(--duration-fast) var(--ease-exit) both; }
+.live-status .status-text.in { animation: stIn var(--duration-base) var(--ease-enter) both; }
+@keyframes stOut { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes stIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.receipt { font-size: 12.5px; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.receipt .dot { color: var(--foreground-subtle); }
+
+/* 2. Steps */
+.steps { display: flex; flex-direction: column; gap: 2px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.step { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px; font-size: 13px; animation: stIn var(--duration-base) var(--ease-enter) both; }
+.step .ic { width: 16px; height: 16px; display: grid; place-items: center; position: relative; }
+.spin { width: 13px; height: 13px; border-radius: 999px; border: 2px solid var(--ai-border); border-top-color: var(--ai-solid); animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.check { color: var(--state-done); animation: popIn var(--duration-moderate) var(--ease-spring) both; }
+.step .count { margin-left: auto; font-size: 11.5px; color: var(--foreground-subtle); }
+
+/* 3. Streaming */
+.stream { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; min-height: 120px; }
+.stream .w { animation: wIn 150ms ease both; }
+@keyframes wIn { from { opacity: 0; } }
+.actions-row { display: flex; gap: 6px; margin-top: 10px; opacity: 0; }
+.actions-row.show { animation: wIn var(--duration-base) var(--ease-enter) 120ms both; opacity: 1; }
+.iconbtn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground); display: grid; place-items: center; cursor: pointer; }
+
+/* 4. Card system */
+.gcard { position: relative; border-radius: 14px; background: var(--card); isolation: isolate; }
+.gcard .ring { position: absolute; inset: 0; border-radius: inherit; padding: 1px; overflow: hidden; z-index: -1; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; background: var(--border); }
+.gcard .ring::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(from 0deg, #C0407C, #A62D98, #562972, #A62D98, #C0407C); opacity: 1; transition: opacity var(--duration-moderate) var(--ease-standard); }
+:root[data-theme="dark"] .gcard .ring::before { background: conic-gradient(from 0deg, #F78DBD, #EE89CF, #BA9DD7, #EE89CF, #F78DBD); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gcard .ring::before { background: conic-gradient(from 0deg, #F78DBD, #EE89CF, #BA9DD7, #EE89CF, #F78DBD); } }
+.gcard.composing .ring::before { animation: spin 2400ms linear infinite; }
+.gcard.settled .ring::before { opacity: 0; }
+.gcard.enter { animation: cardIn var(--duration-moderate) var(--ease-enter) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+.gcard .hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.gcard .hd .title { font-weight: 700; font-size: 13px; }
+.chip-status { margin-left: auto; font: 500 11px/1 var(--font-mono); padding: 4px 7px; border-radius: 999px; background: var(--ai-bg-subtle); color: var(--ai-fg); border: 1px solid var(--ai-border); }
+.chip-status.ok { background: var(--brand-soft); color: var(--brand-fg); border-color: var(--brand-line); }
+.gcard .bd { padding: 10px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
+.kv .k { color: var(--muted-foreground); }
+.kv .v { font-weight: 600; }
+.kv .v.fill { animation: wIn var(--duration-fast) var(--ease-standard) both; }
+.kv del { color: var(--foreground-subtle); font-weight: 400; margin-right: 6px; }
+.bar { height: 10px; border-radius: 4px; background: var(--accent); animation: pulse 1600ms ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+.gcard .ft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--ai-bg-subtle); border-radius: 0 0 13px 13px; min-height: 46px; }
+.gcard.settled .ft { background: var(--muted); }
+.ft .prov { white-space: nowrap; font-size: 11.5px; color: var(--muted-foreground); display: inline-flex; gap: 6px; align-items: center; }
+.ft .acts { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.ft .acts.in { animation: wIn var(--duration-base) var(--ease-enter) both; }
+
+/* 5. Approvals */
+.receipt-row { display: flex; align-items: center; gap: 8px; width: 100%; animation: stIn var(--duration-base) var(--ease-enter) both; font-size: 12.5px; }
+.receipt-row .check { width: 16px; height: 16px; }
+.undo-track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; border-radius: 0 0 13px 13px; }
+.undo-track span { display: block; height: 100%; background: var(--ai-solid); transform-origin: left; animation: drain 8000ms linear both; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.legend-btns { display: grid; gap: 8px; margin-top: 12px; font-size: 12px; }
+.legend-btns > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* 6. Citations */
+.cite { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px 0 4px; margin: 0 1px; border-radius: 6px; font: 500 11px/1 var(--font-mono); vertical-align: 1px; border: 1px solid; cursor: pointer; animation: citeIn var(--duration-base) var(--ease-spring) both; }
+@keyframes citeIn { from { opacity: 0; transform: scale(0.9); } }
+.cite svg { width: 12px; height: 12px; }
+.cite.crm { background: var(--brand-soft); color: var(--brand-fg); border-color: var(--brand-line); }
+.cite.mail { background: var(--info-soft); color: var(--info-soft-foreground); border-color: var(--info-line); }
+.cite.call { background: var(--warning-soft); color: var(--warning-soft-foreground); border-color: var(--warning-line); }
+.cite.web { background: var(--muted); color: var(--muted-foreground); border-color: var(--border-strong); }
+.hovercard { position: absolute; left: 0; top: calc(100% + 6px); width: 250px; z-index: 4; background: var(--popover); color: var(--foreground); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-md); padding: 10px 12px; font: 400 12px/1.45 var(--font-ui); white-space: normal; text-align: left; opacity: 0; transform: translateY(4px) scale(0.96); transform-origin: top left; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-exit), transform var(--duration-fast) var(--ease-exit); }
+.cite:hover .hovercard, .cite:focus-visible .hovercard { opacity: 1; transform: none; transition: opacity var(--duration-base) var(--ease-enter) 150ms, transform var(--duration-base) var(--ease-enter) 150ms; }
+.cite:focus-visible .hovercard { transition-delay: 0ms; }
+.hovercard b { display: block; font-size: 12.5px; margin-bottom: 2px; }
+.hovercard mark { background: var(--warning-soft); color: inherit; border-bottom: 1px solid var(--warning-ring); }
+.srcstack { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted-foreground); margin-top: 12px; cursor: default; }
+.srcstack .s { display: inline-flex; }
+.srcstack .s span { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--card); margin-left: -6px; transition: transform var(--duration-base) var(--ease-enter); }
+.srcstack .s span:first-child { margin-left: 0; }
+.srcstack:hover .s span:nth-child(2) { transform: translateX(6px); }
+.srcstack:hover .s span:nth-child(3) { transform: translateX(12px); }
+.srcstack:hover .s span:nth-child(4) { transform: translateX(18px); }
+.srcstack:hover .lbl { transform: translateX(18px); }
+.srcstack .lbl { transition: transform var(--duration-base) var(--ease-enter); }
+
+/* 7. Composer */
+.composer { position: relative; background: var(--card); border: 1px solid var(--border-strong); border-radius: 14px; padding: 8px; transition: border-color var(--duration-base) var(--ease-standard); }
+.composer::after { content: ""; position: absolute; inset: -4px; border-radius: 17px; border: 2px solid var(--ai-ring); opacity: 0; pointer-events: none; transition: opacity var(--duration-base) var(--ease-standard); }
+.composer:focus-within { border-color: var(--ai-solid); }
+.composer:focus-within::after { opacity: 0.35; }
+.ctx { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.ctxchip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px 0 7px; border-radius: 8px; background: var(--muted); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; animation: citeIn var(--duration-base) var(--ease-spring) both; }
+.ctxchip.rec { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand-fg); }
+.ctxchip button { border: 0; background: none; padding: 0; color: inherit; opacity: 0.7; cursor: pointer; display: grid; }
+.composer textarea { width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--foreground); font: 400 13.5px/1.5 var(--font-ui); padding: 4px 4px 6px; min-height: 44px; }
+.composer textarea::placeholder { color: var(--foreground-subtle); }
+.ctools { display: flex; align-items: center; gap: 6px; }
+.plus { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--ai-border); background: var(--ai-bg-subtle); color: var(--ai-fg); display: grid; place-items: center; cursor: pointer; }
+.plus svg { transition: transform var(--duration-base) var(--ease-standard); }
+.plus[aria-expanded="true"] svg { transform: rotate(45deg); }
+.modechip { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 7px; border-radius: 999px; border: 1px solid var(--ai-border); background: var(--ai-bg-subtle); color: var(--ai-fg); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.modechip .spark { width: 15px; height: 15px; }
+.modechip svg.i { width: 13px; height: 13px; transition: transform var(--duration-base) var(--ease-standard); }
+.modechip[aria-expanded="true"] svg.i { transform: rotate(180deg); }
+.ctools .right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mic { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--card); color: var(--foreground); display: grid; place-items: center; cursor: pointer; }
+.send { width: 30px; height: 30px; border-radius: 999px; border: 0; background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; cursor: pointer; }
+.menu { position: absolute; bottom: calc(100% + 6px); left: 8px; width: 240px; background: var(--popover); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md); padding: 6px; z-index: 5; transform-origin: bottom left; opacity: 0; transform: translateY(4px) scale(0.96); pointer-events: none; transition: opacity var(--duration-fast) var(--ease-exit), transform var(--duration-fast) var(--ease-exit); }
+.menu.open { opacity: 1; transform: none; pointer-events: auto; transition: opacity var(--duration-base) var(--ease-enter), transform var(--duration-base) var(--ease-enter); }
+.menu .mi { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; font-size: 12.5px; cursor: pointer; }
+.menu .mi:hover { background: var(--accent); }
+.menu .mi small { display: block; color: var(--muted-foreground); font-size: 11.5px; }
+.menu .mi kbd { margin-left: auto; font: 500 11px/1 var(--font-mono); color: var(--foreground-subtle); border: 1px solid var(--border); border-radius: 4px; padding: 3px 4px; }
+.menu .sep { height: 1px; background: var(--border); margin: 4px 2px; }
+.menu.mode { left: 44px; width: 220px; }
+
+/* 8. Voice */
+.vbar { display: flex; align-items: center; gap: 8px; height: 46px; background: var(--card); border: 1px solid var(--ai-solid); border-radius: 999px; padding: 0 6px 0 8px; position: relative; }
+.vbar .x { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--muted-foreground); }
+.recdot { width: 8px; height: 8px; border-radius: 999px; background: var(--destructive-soft-foreground); animation: recBlink 1200ms ease-in-out infinite; flex: none; }
+@keyframes recBlink { 50% { opacity: 0.4; } }
+.wave { flex: 1; height: 28px; display: flex; align-items: center; gap: 3px; overflow: hidden; transform-origin: right center; }
+.wave i { flex: 1; max-width: 3px; min-width: 2px; height: 100%; border-radius: 3px; background: var(--ai-gradient); transform: scaleY(0.08); }
+.vbar.paused .recdot { animation: none; opacity: 0.4; }
+.timer { font-size: 12px; color: var(--muted-foreground); min-width: 34px; }
+.vmode { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px; background: var(--card); }
+.seg button { height: 26px; border: 0; padding: 0 10px; border-radius: 999px; background: none; font-size: 12px; font-weight: 700; color: var(--muted-foreground); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ai-bg-subtle); color: var(--ai-fg); }
+.dictation { margin-top: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; min-height: 64px; }
+.dictation .interim { color: var(--foreground-subtle); }
+.ring-pulse { position: relative; }
+.ring-pulse::before { content: ""; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid var(--ai-solid); animation: ringOut 1800ms ease-out infinite; }
+@keyframes ringOut { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.6); opacity: 0; } }
+
+/* 9. Panel */
+.app { position: relative; height: 220px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); overflow: hidden; }
+.app .page { position: absolute; inset: 0; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.app .page .bar { animation: none; height: 9px; }
+.app .page .bar.w1 { width: 40%; } .app .page .bar.w2 { width: 70%; } .app .page .bar.w3 { width: 55%; }
+.dock { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; min-width: 0; background: var(--card); border-left: 1px solid var(--border); box-shadow: var(--shadow-md); display: flex; flex-direction: column; transform: translateX(105%); transform-origin: top left; }
+.dock.open { transform: none; }
+.dock.full { left: 0; width: auto; border-left: 0; }
+.dock .dh { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 12px; white-space: nowrap; min-width: 0; }
+.dock .dh .subtle { display: block; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dock .dh .spark { width: 16px; height: 16px; }
+.dock .db { flex: 1; padding: 10px; display: grid; gap: 6px; align-content: start; }
+.dock .db .msg { height: 9px; border-radius: 4px; background: var(--ai-bg-subtle); }
+.dock .db .msg.u { background: var(--accent); width: 60%; justify-self: end; }
+.dock .dc { margin: 8px; height: 30px; border-radius: 10px; border: 1px solid var(--border-strong); }
+.dock .inner { transition: opacity var(--duration-fast) var(--ease-exit); display: contents; }
+.panel-ctrls { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+/* 10. Empty */
+.empty { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: grid; gap: 10px; justify-items: start; }
+.empty .hello { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 16px; }
+.empty .hello .spark { width: 22px; height: 22px; }
+.empty .hello.go .spark path { animation: settle var(--duration-moderate) var(--ease-spring) both; }
+.empty .hello.go span { animation: wIn var(--duration-moderate) var(--ease-enter) both; }
+.sg { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.sg button { text-align: left; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 12.5px; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
+.sg button:hover { background: var(--ai-bg-subtle); }
+.sg button.go { animation: stIn var(--duration-base) var(--ease-enter) both; }
+.sg button svg.i { color: var(--ai-fg); }
+.limits { font-size: 11.5px; color: var(--muted-foreground); }
+
+/* 11. Errors */
+.errbox { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-height: 150px; align-content: start; }
+.errrow { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: 10px; background: var(--destructive-soft); border: 1px solid var(--destructive-line); color: var(--destructive-soft-foreground); font-size: 12.5px; animation: stIn var(--duration-base) var(--ease-enter) both; }
+.errrow .warn { animation: warnIn var(--duration-moderate) var(--ease-spring) both; flex: none; }
+@keyframes warnIn { from { transform: scale(0.8); opacity: 0; } }
+.errrow .acts { display: flex; gap: 6px; margin-top: 8px; }
+.stoprow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted-foreground); animation: stIn var(--duration-base) var(--ease-enter) both; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .sp-think .big, .sp-think .small, .sp-read .orbit, .bar, .recdot { animation: none !important; }
+  .sp-think .spark, .sp-read .spark { opacity: 0.7; }
+  .bar { opacity: 0.7; }
+  .wave { display: none; }
+  .level-dot { display: inline-block !important; }
+  .ring-pulse::before { animation: none !important; opacity: 0.4; }
+  .gcard.composing .ring::before { animation: none !important; }
+}
+.level-dot { display: none; width: 10px; height: 10px; border-radius: 999px; background: var(--ai-solid); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="spark-big" viewBox="0 0 20 20"><path d="M7.398 12.809a1.04 1.04 0 0 0 1.204-.003c.178-.13.313-.31.387-.518l.447-1.373a2.34 2.34 0 0 1 1.477-1.479l1.391-.45a1.045 1.045 0 0 0-.044-1.98l-1.375-.448a2.34 2.34 0 0 1-1.48-1.477l-.452-1.388a1.044 1.044 0 0 0-1.973.017l-.457 1.4a2.34 2.34 0 0 1-1.44 1.45l-1.39.447a1.045 1.045 0 0 0 .016 1.974l1.374.445a2.33 2.33 0 0 1 1.481 1.488l.452 1.391c.072.204.206.38.382.504"/></symbol>
+  </defs>
+</svg>
+
+<header class="top wrap">
+  <h1>Chat reference library</h1>
+  <p class="lede">Raya chat v2. References collected across AI products, design systems and motion galleries, grouped into 11 categories, each ending in patterns to adopt with live samples and motion specs (property, distance, duration, easing, reduced motion). Thumbnails are headless captures of public pages for internal study only. Full notes: <a href="../08-reference-library.md">08-reference-library.md</a>.</p>
+  <div class="legend">
+    <span class="tag D">D</span> documented in the linked source
+    <span class="tag O">O</span> observed in product, verify on a live account
+    <span class="tag I">I</span> in-house code
+    <div class="toolbar">
+      <button class="btn" id="themeBtn" type="button">Theme: system</button>
+    </div>
+  </div>
+</header>
+<nav class="cats" aria-label="Categories"><div class="wrap" id="catnav"></div></nav>
+<main class="wrap" id="main"></main>
+<footer class="wrap">Samples use only transform and opacity. With reduced motion on, loops stop and every change becomes a fade or an instant swap. Colours come from color/PALETTE.md (Jamun) in one token block at the top of this file.</footer>
+
+<script>
+const SPARK_SMALL = 'M13.535 16.851a.806.806 0 0 0 1.226-.398l.248-.762a1.1 1.1 0 0 1 .26-.42c.118-.12.262-.208.42-.26l.772-.252a.8.8 0 0 0-.023-1.52l-.764-.25a1.08 1.08 0 0 1-.68-.678l-.252-.773a.8.8 0 0 0-1.518.01l-.247.762a1.07 1.07 0 0 1-.665.679l-.773.252a.8.8 0 0 0 .008 1.518l.763.247c.16.054.304.143.422.261c.119.119.207.263.258.422l.253.774a.8.8 0 0 0 .292.388';
+const SPARK_BIG = document.querySelector('#spark-big path').getAttribute('d');
+const spark = (cls = '') => `<svg class="spark ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path class="big" fill="currentColor" d="${SPARK_BIG}"/><g class="orbit"><path class="small" fill="currentColor" d="${SPARK_SMALL}"/></g></svg>`;
+const I = {
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  undo: '<svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>',
+  arrow: '<svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  chev: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  send: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pause: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',
+  paper: '<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>',
+  at: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8"/></svg>',
+  slash: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8l-4 8"/></svg>',
+  layers: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  db: '<svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>',
+  call: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
+  globe: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9S14.5 18.3 12 21c-2.5-2.7-3.5-5.7-3.5-9S9.5 5.7 12 3"/></svg>',
+  warn: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  copy: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>',
+  retry: '<svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/></svg>',
+  thumb: '<svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 012 2.5L12.5 10H19a2 2 0 012 2.3l-1.2 6A2 2 0 0117.8 20H7"/></svg>',
+  expand: '<svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  collapse: '<svg class="i" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>'
+};
+
+/* Reference data. Short form of 08-reference-library.md. */
+const CATS = [
+ { id:'galleries', n:'0', title:'Galleries to keep hunting in', why:'Sources, not patterns. Most motion here is video or Lottie, so the still is the landing page.', refs:[
+  ['mobbin-ai-chat','Mobbin, web AI chat UI','https://mobbin.com/explore/web/screens/ai-chat-ui','D','Real screens of ChatGPT, Claude, Perplexity, Notion AI; flow view for send to answer and voice.','Use flows to verify state order before speccing.'],
+  ['pageflows','Page Flows','https://pageflows.com/','D','Recorded flows, frame-by-frame open, expand and voice transitions.','Timing references for panel and voice.'],
+  ['refero','Refero','https://refero.design/','D','Searchable screens; search agent, approval, citation.','Edge-case states.'],
+  ['aiuxplayground','AI UX Playground','https://aiuxplayground.com/','D','Teardowns of AI patterns (Perplexity citations, ChatGPT agent).','Most relevant gallery for this brief.'],
+  ['saasframe-ai-chat','SaaSFrame, AI chat','https://www.saasframe.io/patterns/ai-chat','D','AI chat states with prompt text.','Empty state and suggestion copy.'],
+  ['dribbble-ai-agent','Dribbble, ai agent chat','https://dribbble.com/search/ai-agent-chat','D','Motion shots of spark loaders, card entrances, voice orbs.','Mood only; most are not shipped.'],
+  ['behance-ai-chat','Behance, ai chat interface','https://www.behance.net/search/projects/ai%20chat%20interface','D','Case studies with full state sheets.','State coverage checks.'],
+  ['godly','Godly','https://godly.website/','D','Live web motion; gradient strokes and hero motion.','Too loud for chat; borrow only the stroke idea.'],
+  ['rive-marketplace','Rive marketplace','https://rive.app/marketplace/','D','State-machine loaders with idle, listening, thinking inputs.','The state contract, if the spark moves to Rive.'],
+  ['lottiefiles-ai','LottieFiles, ai load','https://lottiefiles.com/free-animations/ai-load','D','Free AI loaders, mostly orbiting sparkles.','Anti-reference: what generic looks like.']
+ ]},
+ { id:'thinking', n:'1', title:'Working and thinking indicators, brand marks in motion', why:'What moves while Raya works and how it says what it is doing. Answers feedback 2 (remove the tally, use the spark) and 7.', refs:[
+  ['claude-research','Claude.ai and desktop: brand mark as loader','https://claude.com/blog/research','O','The Claude mark animates under the turn and rests when done; thinking collapses to one line; Research shows source count and time.','The Raya spark is the working mark; it rests the frame work resolves.'],
+  ['gemini-visual-design','Gemini: gradient energy with a direction','https://design.google/library/gemini-ai-visual-design','D','Sharp leading edge, diffuse tail; every animation has a start and end that mirrors the action; anticipation then release.','Spark and stroke move one way, never a symmetric throb.'],
+  ['m365-copilot-redesign','Microsoft 365 Copilot: a different animation per phase','https://www.microsoft.com/en-us/microsoft-365/blog/2026/05/28/introducing-a-new-design-for-microsoft-365-copilot/','D','The mark animates differently for Thinking, Planning and Retrieval (Neowin, Windows Report); same gestures across apps.','3 spark states driven by real activity: think, read, act.'],
+  ['apple-intelligence','Apple Intelligence: Siri edge glow','https://www.apple.com/apple-intelligence/','D','Presence as a glow on the screen edge that follows the voice; content stays usable.','Voice and background jobs show on the composer edge, not as an orb.'],
+  ['elevenlabs-orb','ElevenLabs UI, Orb','https://ui.elevenlabs.io/docs/components/orb','D','Explicit agent states as props: idle, listening, thinking, talking.','State API for the spark; skip the 3D orb.'],
+  ['rive-orb-guide','Rive orb state machine guide','https://dev.to/uianimation/building-a-smart-orb-animation-for-ai-assistants-in-rive-3off','D','Inputs isListening, isThinking, audioLevel; the app owns transitions.','Keep the contract if moving to Rive.'],
+  ['lottie-ai-thinking','LottieFiles, simple AI thinking','https://lottiefiles.com/free-animation/simple-loading-ai-thinking-O283a21B9W','D','1.3 KB dot loader; the generic look v1 had.','Calibrate "generic" in reviews.'],
+  ['linear-agents','Linear agents','https://linear.app/agents','D','Plain presence; agents must acknowledge in 10s or are marked unresponsive.','First status inside 300ms, a real activity inside 10s.']
+ ], demo:'thinking', specs:[
+  ['Spark, thinking','rotate, scale (big); scale, opacity (small)','45deg, 1 to 0.88; 0.7 to 1.15','1600ms loop','cubic-bezier(.45,0,.55,1)','static, opacity 0.7'],
+  ['Spark, reading or tool','rotate on small-star group','360deg','1200ms loop','linear','static'],
+  ['Spark, step changed','rotate (big)','+90deg','300ms','--ease-spring','none'],
+  ['Spark, waiting on you','6px amber dot, scale','0.6 to 1','200ms','--ease-spring','no scale'],
+  ['Spark, done','scale settle','1.12 to 1','200ms','--ease-spring','none'],
+  ['Status text swap','opacity, translateY','out -4px, in 4px','100ms out, 150ms in','--ease-exit, --ease-enter','crossfade'],
+  ['Status hold','minimum time shown','n/a','600ms','n/a','same'],
+  ['Elapsed counter','opacity after 3s','0 to 1','150ms','--ease-enter','same'],
+  ['Thinking receipt','one line replaces status','crossfade','150ms','--ease-standard','instant']
+ ]},
+ { id:'steps', n:'2', title:'Step and tool progress', why:'Every step names a verb, an object and a count, changes tense when done, and stays one click away after the answer.', refs:[
+  ['ai-elements-chain-of-thought','AI Elements, Chain of Thought','https://elements.ai-sdk.dev/components/chain-of-thought','D','Labelled steps with search-result chips; collapsible header.','Anatomy for genui Steps.'],
+  ['ai-elements-tool','AI Elements, Tool','https://elements.ai-sdk.dev/components/tool','D','4 states as a word badge: pending, running, completed, error.','Status word plus colour on every tool row.'],
+  ['ai-elements-task','AI Elements, Task','https://elements.ai-sdk.dev/components/task','D','Task list with file chips, collapsed when done.','Plan checklist for multi-step jobs.'],
+  ['linear-agent-interaction','Linear agent interaction','https://linear.app/developers/agent-interaction','D','Actions post as Searching then Searched; thoughts can be ephemeral; plans replaced whole.','Tense change as the done signal.'],
+  ['codex-app-features','OpenAI Codex app','https://developers.openai.com/codex/app/features','D','Working for 2m 11s, current activity, diff pane with per-chunk revert.','Elapsed phrasing in Geist Mono; per-item revert.'],
+  ['cursor-agent','Cursor agent (now Grok Build docs)','https://cursor.com/docs/agent/overview','D','Queued messages under the task, Send now at the next tool call. Known failure: a status with no object or clock.','Queue and steer during runs; never a bare spinner.'],
+  ['perplexity-deep-research','Perplexity Deep Research','https://www.perplexity.ai/hub/blog/introducing-perplexity-deep-research','D','Named phases, live source counts, steps kept as a tab.','Running counts; keep steps after the answer.']
+ ], demo:'steps', specs:[
+  ['New step row','opacity, translateY','4px to 0','150ms','--ease-enter','opacity only'],
+  ['Running to done icon','spinner out; check scale in','0.6 to 1','100ms out, 200ms in','--ease-spring','crossfade'],
+  ['Label tense change','text crossfade','none','150ms','--ease-standard','instant'],
+  ['Count tick','translateY on new digit','3px to 0','100ms','--ease-enter','instant'],
+  ['Collapse on turn end','fade, snap height, FLIP siblings','to 0','100ms + 200ms','--ease-standard','instant'],
+  ['More than 5 steps','fold to "4 earlier steps"','n/a','as collapse','n/a','same']
+ ]},
+ { id:'streaming', n:'3', title:'Streaming text reveal and turn completion', why:'Words fade in as they arrive, re-paced to a steady rate; actions appear only when the turn is done.', refs:[
+  ['streamdown-animation','Streamdown, animation','https://streamdown.ai/docs/animation','D','Per-word fadeIn, 150ms, ease, no stagger; reduced motion keeps the fade.','Per-word opacity; off for history.'],
+  ['attio-ask-engineering','Attio, Ask Attio engineering','https://attio.com/engineering/blog/ask-attio-a-technical-look-at-our-new-agent','D','Irregular chunks re-paced to a steady rate; markdown only when valid; cards from partial JSON.','Display buffer and one schema per card.'],
+  ['flowtoken','FlowToken','https://github.com/Ephibbs/flowtoken','D','Fade, blur-in, drop-in and typewriter side by side.','Review aid: shows why fade wins.'],
+  ['antd-x-streaming','Ant Design X, streaming render','https://x.ant.design/x-markdowns/streaming','D','Fade option 200ms ease-in-out; handles tables and code mid-stream.','Reserve final size for tables and code.'],
+  ['ai-elements-reasoning','AI Elements, Reasoning','https://elements.ai-sdk.dev/components/reasoning','D','Opens while reasoning streams, closes when done, keeps the duration.','Merge into one receipt line (feedback 5).'],
+  ['librechat-smooth','LibreChat, smooth streaming','https://www.librechat.ai/docs/features/smooth_streaming','D','Smooths bursty chunks; user can turn it off.','Default on.']
+ ], demo:'streaming', specs:[
+  ['Each word','opacity','0 to 1','150ms','ease','same (not movement)'],
+  ['Display buffer','steady rate; drain faster past 600ms behind','n/a','n/a','n/a','same'],
+  ['Card or table placeholder','skeleton opacity pulse at final size','1 to 0.55','1600ms loop','ease-in-out','static 0.7'],
+  ['Actions row','opacity','0 to 1','150ms after 120ms','--ease-enter','instant'],
+  ['Follow-ups','opacity, translateY, 30ms stagger, cap 3','4px to 0','150ms','--ease-enter','no stagger'],
+  ['Jump to latest pill','translateY','8px to 0','150ms','--ease-enter','instant']
+ ]},
+ { id:'cards', n:'4', title:'Generated cards: entrance, update, collapse', why:'One card system for every generated output: stroke, header, dynamic body, structured footer. Answers feedback 1, 4 and the system ask in 7.', refs:[
+  ['a2ui-blog','Google A2UI','https://developers.googleblog.com/introducing-a2ui-an-open-project-for-agent-driven-interfaces/','D','Agent sends JSON; client renders only from its own approved catalog; flat list of components streams progressively.','A fixed catalog of typed shells the agent fills.'],
+  ['a2ui-github','A2UI repository and card gallery','https://github.com/google/A2UI','D','Rendered card compositions across renderers.','Catalog breadth check.'],
+  ['openai-apps-ui-guidelines','OpenAI Apps SDK, UI guidelines','https://developers.openai.com/apps-sdk/concepts/ui-guidelines','D','Max 2 actions at the bottom, no nested scroll, no tabs, Expand to fullscreen, Show more; brand colour on accents only.','Footer rule and Expand.'],
+  ['ai-sdk-generative-ui','Vercel AI SDK, generative UI','https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces','D','Components keyed to tool state: input-streaming, input-available, output-available, output-error.','4 lifecycle states for every card.'],
+  ['carbon-for-ai','IBM Carbon for AI','https://carbondesignsystem.com/guidelines/carbon-for-ai/','D','AI presence style (gradient border, edge glow, wash); drops to default after a human edit, with Revert to AI.','Gradient stroke means "made by Raya, not yet yours".'],
+  ['google-generative-ui','Google Research, generative UI','https://research.google/blog/generative-ui-a-rich-custom-visual-interactive-user-experience-for-any-prompt/','D','Generated UIs rated near expert pages, far above markdown; slow and sometimes wrong.','Generate data into fixed shells, not layout.'],
+  ['motion-app-store','Motion, App Store expand','https://motion.dev/examples/react-app-store','D','Shared-element morph from card to full view, radius and shadow corrected.','Card Expand to full page.']
+ ], demo:'cards', specs:[
+  ['Card enter','opacity, translateY, scale','8px to 0; 0.985 to 1','200ms','--ease-enter','opacity only'],
+  ['Footer actions','opacity when complete','0 to 1','150ms','--ease-enter','instant'],
+  ['Field fill','opacity per field','0 to 1','100ms','--ease-standard','same'],
+  ['Stroke sweep while composing','rotate a gradient layer under a 1px mask','0 to 360deg','2400ms loop, stops on ready','linear','static stroke'],
+  ['Settle after approve or edit','stroke opacity','1 to 0','200ms','--ease-standard','instant'],
+  ['Field updated later','tint opacity after 800ms hold','1 to 0','1200ms','--ease-standard','static 2s'],
+  ['Collapse to receipt','fade body, FLIP siblings','to 0','100ms + 200ms','--ease-exit, --ease-standard','instant'],
+  ['Expand to full page','FLIP translate, scale','rect to rect','300ms','--ease-enter','crossfade 150ms']
+ ]},
+ { id:'approvals', n:'5', title:'Approvals and accept or reject feedback', why:'Approval is a pause inside the stream. Actions are real buttons with roles, and every write has an Undo. Answers feedback 3.', refs:[
+  ['raycast-ai-extensions','Raycast, tool approval','https://manual.raycast.com/ai/ai-extensions','D','Chat pauses on a card; Allow (Return), Always allow (Cmd Return), Deny (Esc); Show command; Allow all.','Keys, exact-change disclosure, Approve all.'],
+  ['ai-elements-confirmation','AI Elements, Confirmation','https://elements.ai-sdk.dev/components/confirmation','D','Requested state shows Approve and Reject; then accepted or rejected content replaces the actions in place.','In-place swap to a receipt.'],
+  ['sonner','Sonner','https://sonner.emilkowal.ski/','D','Stacking toasts, swipe to dismiss, action button, promise states in place.','8s Undo window; toast only when the card is off screen.'],
+  ['cursor-agent-review','Cursor review (now Grok Build docs)','https://cursor.com/docs/agent/review','D','Keep and Undo after edits; removing global buttons drew complaints; applying before confirm eroded trust.','Never apply before approval; per-field accept.'],
+  ['linear-agent-best-practices','Linear, agent best practices','https://linear.app/developers/agent-best-practices','D','Elicitations with optional options; a typed reply dismisses them.','The composer answers questions too.'],
+  ['rox-human-agent','Rox, human and agent interaction','https://docs.rox.com/development/engineering/docs/agent-swarm-tm-layer/human-agent-interaction','D','Critical actions queued for human review.','Raya suggests, you approve.']
+ ], demo:'approvals', specs:[
+  ['Button press','scale','1 to 0.97','100ms','--ease-standard','none'],
+  ['Footer to receipt','actions out; receipt opacity, translateY','4px to 0','100ms out, 150ms in','--ease-exit, --ease-enter','crossfade'],
+  ['Check icon','scale','0.6 to 1','200ms','--ease-spring','none'],
+  ['Stroke settles','opacity','1 to 0','200ms','--ease-standard','instant'],
+  ['Undo window bar','scaleX','1 to 0','8000ms','linear','no bar'],
+  ['Keys','Return approve, Esc skip, Cmd Return approve all','','','','']
+ ]},
+ { id:'citations', n:'6', title:'Citations and source hover cards', why:'A citation is a typed chip, not a grey number: CRM, email, call and web each have a glyph and a tint. Answers feedback 6.', refs:[
+  ['perplexity-citations','Perplexity citations teardown','https://aiuxplayground.com/teardowns/perplexity/citations','D','Layers: inline chips, sources row, chip popovers with 1/N, sidebar, Links tab.','Layered depth; chips arrive with their sentence.'],
+  ['ai-elements-inline-citation','AI Elements, Inline citation','https://elements.ai-sdk.dev/components/inline-citation','D','Hover card with a source carousel and N/M paging.','Hover card anatomy.'],
+  ['ai-elements-sources','AI Elements, Sources','https://elements.ai-sdk.dev/components/sources','D','Collapsed "Used N sources" that expands.','Sources count in the card footer.'],
+  ['intercom-fin-copilot','Intercom Fin AI Copilot','https://www.intercom.com/help/en/articles/9121374-fin-ai-copilot-explained','D','Hover summary, click opens a preview in the sidebar, used passage highlighted.','Open source in the panel with a highlight.'],
+  ['carbon-ai-label','IBM Carbon, AI label','https://carbondesignsystem.com/components/ai-label/usage/','D','AI label opens an explainability popover; toggletip behaviour.','A "Why" popover on cards.'],
+  ['arxiv-citation-study','Citation presentation study','https://arxiv.org/html/2512.12207v1','D','394 people: hover cards, lists, footers and sidebars change how evidence is used.','Hover card plus panel, not a footer list alone.'],
+  ['shadcn-io-inline-citation','shadcn.io inline citation','https://www.shadcn.io/ai/inline-citation','D','shadcn-native chip with favicon and count.','Build path.']
+ ], demo:'citations', specs:[
+  ['Chip arrives','opacity, scale','0.9 to 1','150ms','--ease-spring','opacity only'],
+  ['Hover card open (150ms delay, instant on focus)','opacity, scale, translateY','0.96 to 1; 4px to 0','150ms','--ease-enter','opacity only'],
+  ['Hover card close','opacity','1 to 0','100ms','--ease-exit','same'],
+  ['Paging 1/N','translateX, opacity','8px','150ms','--ease-standard','crossfade'],
+  ['Sources stack fan on hover','translateX','0 to 6px each','150ms','--ease-enter','none'],
+  ['Source opened in panel','highlight opacity after 800ms','1 to 0','1200ms','--ease-standard','static 2s']
+ ]},
+ { id:'composer', n:'7', title:'Composer: focus, mode switch, plus menu, attachments', why:'A tonal plus with a real menu, a filled mode chip with a dropdown, typed context chips, and send that becomes stop. Answers feedback 8.', refs:[
+  ['ai-elements-prompt-input','AI Elements, Prompt input','https://elements.ai-sdk.dev/components/prompt-input','D','Header attachments, auto-grow textarea, footer tools, submit icon per state, speech button.','Anatomy and the 4 submit states.'],
+  ['ai-elements-model-selector','AI Elements, Model selector','https://elements.ai-sdk.dev/components/model-selector','D','Searchable palette with groups and keyboard support.','Mode chip dropdown with descriptions.'],
+  ['dia-browser','Dia browser','https://www.diabrowser.com/','D','Novelty budget spent on chat; @ tabs; animated context pile; skills via slash; page as default context.','@ records, / prompts and skills, context chip.'],
+  ['raycast-core-ai','Raycast AI','https://www.raycast.com/core-features/ai','D','Attach via plus, drag or paste; @ extensions, several per prompt.','3 ways into one attachment chip.'],
+  ['superhuman-write-ai','Superhuman, Write with AI','https://help.superhuman.com/hc/en-us/articles/38456855116307-Write-with-AI','D','Cmd J in a draft; presets plus describe-the-edit; hands off to Ask AI.','Cmd J entry and refine presets.'],
+  ['rox-chat','Rox chat','https://docs.rox.com/development/product/chat','D','@ accounts, emails, documents to ground answers.','@ record chip with type glyph.']
+ ], demo:'composer', specs:[
+  ['Focus','border colour; ring pseudo-element opacity','0 to 1','150ms','--ease-standard','same'],
+  ['Plus and mode menus open (upward)','opacity, scale, translateY','0.96 to 1; 4px to 0','150ms','--ease-enter','opacity only'],
+  ['Menus close','opacity','1 to 0','100ms','--ease-exit','same'],
+  ['Plus icon while open','rotate','45deg','150ms','--ease-standard','none'],
+  ['Chip added','opacity, scale','0.9 to 1','150ms','--ease-spring','opacity only'],
+  ['Chip removed','opacity, scale; FLIP siblings','1 to 0.9','100ms + 150ms','--ease-exit','instant'],
+  ['Send to stop','icon crossfade with rotate','90deg','150ms','--ease-standard','crossfade'],
+  ['Queued message chip','translateY','8px to 0','150ms','--ease-enter','opacity']
+ ]},
+ { id:'voice', n:'8', title:'Voice: recording, live waveform, transcription, pause', why:'The mic morphs in place into a recording bar driven by real audio; dictation fills the input live, interim words muted.', refs:[
+  ['elevenlabs-live-waveform','ElevenLabs UI, Live waveform','https://ui.elevenlabs.io/docs/components/live-waveform','D','Mic-fed canvas visualiser with listening and processing modes.','Real level data via AnalyserNode.'],
+  ['elevenlabs-voice-button','ElevenLabs UI, Voice button','https://ui.elevenlabs.io/docs/components/voice-button','D','One button: idle, recording with waveform, processing, result.','Mic morphs in place, no modal.'],
+  ['elevenlabs-conversation-bar','ElevenLabs UI, Conversation bar','https://ui.elevenlabs.io/docs/components/conversation-bar','D','Mic, text and waveform in one bar.','Recording inside the composer.'],
+  ['wispr-flow','Wispr Flow','https://wisprflow.ai/','D','Small capsule with bars moving to voice level; text lands on release.','Compact pill and push-to-talk.'],
+  ['claude-voice-dictation','Claude, voice mode versus dictation','https://claude.com/resources/tutorials/how-to-choose-between-voice-mode-and-dictation','D','Dictation from the mic, voice mode from a separate control; push-to-talk.','Explicit modes: Dictate, Voice note, Talk later.'],
+  ['chatgpt-voice-in-chat','ChatGPT voice inside chat','https://www.engadget.com/ai/now-you-can-use-chatgpt-voice-without-leaving-your-chat-195000538.html','D','Voice moved into the thread with a live transcript; orb screen opt-in.','Voice never leaves the thread.'],
+  ['gemini-live-visualizer','Gemini Live visualiser test','https://www.androidauthority.com/gemini-live-neural-expressive-audio-visualizer-redesign-3728666/','D','Circular control with dots; edges made sharper.','Crisp bars, no blur.'],
+  ['granola-transcription','Granola transcription','https://docs.granola.ai/help-center/taking-notes/transcription','D','Transcript colour coded by source; AI text grey until edited.','Interim words muted, final words default.']
+ ], demo:'voice', specs:[
+  ['Mic to recording bar','scaleX of the waveform from the mic; tools crossfade','0.2 to 1','200ms','--ease-enter','crossfade'],
+  ['Bars (24 to 32)','scaleY per bar from mic level','0.08 to 1','per frame; attack 0.55, release 0.22','driven','level dot opacity, 4 steps a second'],
+  ['Silence','bars to flat','to 0.08','200ms','--ease-standard','same'],
+  ['Recording dot','opacity','1 to 0.4','1200ms loop','ease-in-out','static'],
+  ['Interim to final words','colour swap muted to default','none','100ms','--ease-standard','same'],
+  ['Pause','bars freeze and flatten','to 0.08','200ms','--ease-standard','instant'],
+  ['Done or cancel','scaleX back into the mic','1 to 0.2','150ms','--ease-exit','crossfade']
+ ]},
+ { id:'panel', n:'9', title:'Chat panel: open, dock, expand to full page and back', why:'3 surfaces (inline card, docked panel, full page) with one thread, one draft and one live run across all of them.', refs:[
+  ['openai-design-guidelines','OpenAI Apps SDK, display modes','https://developers.openai.com/apps-sdk/concepts/design-guidelines','D','Inline, fullscreen (composer stays), picture-in-picture for live work; start small.','Inline card, dock and full page map 1:1.'],
+  ['dia-design-strategy','Dia design strategy','https://browsercompany.substack.com/p/the-strategy-behind-dias-design','D','Chat beside the page; brand animation on open; page is default context.','Spark settles once on open; record context chip.'],
+  ['notion-sidebar','Notion sidebar and AI chats','https://www.notion.com/help/sidebar','D','AI chats in the sidebar by recency; inline answers can move to the chat.','Continue in panel.'],
+  ['chatgpt-canvas','ChatGPT canvas','https://openai.com/index/introducing-canvas/','D','Chat becomes a left column, work surface on the right; users missed it when it folded back.','Full page with a right work surface for big cards.'],
+  ['claude-artifacts','Claude artifacts','https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them','D','Output opens beside the chat; the thread keeps a compact card.','Compact card plus side surface.'],
+  ['motion-layout-animations','Motion, layout animations','https://motion.dev/docs/react-layout-animations','D','layout and layoutId animate size and position with transforms.','Expand and collapse implementation.'],
+  ['vaul-drawer','Vaul drawer','https://vaul.emilkowal.ski/','D','Finger-tracking drawer with snap points.','Phone bottom sheet.'],
+  ['superhuman-ask-ai','Superhuman Ask AI sidebar','https://blog.superhuman.com/new-in-superhuman-ai-agentic-writing-ask-ai-android/','D','Sidebar on one key; search and Ask share a field.','Global search hands off to chat.']
+ ], demo:'panel', specs:[
+  ['Dock open (400px)','translateX','100% to 0','300ms','--ease-enter','opacity 150ms'],
+  ['Dock close','translateX','0 to 100%','200ms','--ease-exit','opacity 100ms'],
+  ['Expand to full page','FLIP translate and scale; inner fade out 100ms, in 150ms','rect to rect','300ms','--ease-enter','crossfade 150ms'],
+  ['Back to dock','reverse FLIP','rect to rect','200ms','--ease-exit','crossfade'],
+  ['Survives every switch','scroll anchor, draft, attachments, live run','','','',''],
+  ['Phone','bottom sheet, snap 50% and 100%','translateY','300ms','--ease-enter','instant snap'],
+  ['Keys','Cmd J dock, Cmd Shift J full page, Esc back to dock','','','','']
+ ]},
+ { id:'empty', n:'10', title:'Empty and first-run chat, suggestions', why:'A greeting, 3 suggestions from the page in view, and one line on what Raya can touch.', refs:[
+  ['shapeofai-wayfinders','Shape of AI, Wayfinders','https://shapeof.ai/pattern-types/wayfinders','D','First-run aids: gallery, suggestions, templates, follow-ups, nudges.','The family to pick from.'],
+  ['shapeofai-suggestions','Shape of AI, Suggestions','https://www.shapeof.ai/patterns/suggestions','D','Static, contextual, adaptive; 3 to 6 ranked; preview before costly actions.','3 contextual; writes fill, never run.'],
+  ['shapeofai-gallery','Shape of AI, Example gallery','https://www.shapeof.ai/patterns/gallery','D','Finished outcomes teach what is possible.','First run only, from the user\'s data.'],
+  ['shapeofai-nudges','Shape of AI, Nudges','https://www.shapeof.ai/patterns/nudges','D','Nudges depend on intent and content state.','Suggestions change with the page.'],
+  ['nngroup-prompt-suggestions','NN/g, Prompt suggestions','https://www.nngroup.com/articles/prompt-suggestions/','D','Specific, contextual, personal; generic ones get ignored.','Personalise with records.'],
+  ['nngroup-use-case-suggestions','NN/g, Use-case suggestions','https://www.nngroup.com/articles/designing-use-case-prompt-suggestions/','D','Teach capability, model good prompts; mistimed examples frustrate.','Model good prompts.'],
+  ['uxcollective-empty-state','UX Collective, empty state in AI','https://uxdesign.cc/the-death-of-the-empty-state-in-ai-products-2026-e11439fbb688','D','Worked example, a starting verb, and the limits, not just a box.','One line on limits.'],
+  ['raycast-ai-chat','Raycast AI chat presets','https://manual.raycast.com/ai/ai-chat','D','Presets start a chat in the right mode.','Saved prompts and skills as starts.']
+ ], demo:'empty', specs:[
+  ['Spark and greeting','scale settle; opacity','1.12 to 1','200ms','--ease-spring','none'],
+  ['Suggestions (max 4)','opacity, translateY, 30ms stagger','4px to 0','150ms','--ease-enter','opacity, no stagger'],
+  ['Suggestion hover','tint','n/a','100ms','--ease-standard','same'],
+  ['Suggestion click','fills composer, focus to end','n/a','100ms','--ease-standard','instant'],
+  ['Context change','crossfade suggestions','n/a','150ms','--ease-standard','instant']
+ ]},
+ { id:'errors', n:'11', title:'Error, retry and stopped states', why:'3 outcomes per turn (ok, stopped, failed), partial output always kept, stalls detected and named.', refs:[
+  ['trigger-error-handling','Trigger.dev, AI chat errors','https://trigger.dev/docs/ai-chat/error-handling','D','ok, stopped or errored; partials saved; rollback or resend.','3 terminal outcomes.'],
+  ['sap-ai-error-state','SAP Fiori, AI error state','https://www.sap.com/design-system/btp/patterns/generative-ai/ai-error-state/usage','D','Say what failed, keep the input, give the next action.','Error copy pattern.'],
+  ['mui-chat-errors','MUI X Chat, errors','https://mui.com/x/react-chat/behavior/error-handling/','D','Retry only when the error is retryable.','Show the fix for permanent errors.'],
+  ['devto-cancel-retry','Cancel and retry states, not a spinner','https://dev.to/babycat/streaming-chat-needs-cancel-and-retry-states-not-just-a-spinner-3d87','D','Silent stalls are the worst state; announce transitions; focus Retry.','Stall detection and live-region copy.'],
+  ['devto-model-fails','Error messages when the model fails','https://dev.to/multigrid/error-messages-when-the-model-fails-389a','D','Say what was observed; do not guess a cause.','Observed, not guessed.'],
+  ['linear-agent-signals','Linear agent signals, stop','https://linear.app/developers/agent-signals','D','Stop halts everything and posts a final state.','Stopped receipt with counts.'],
+  ['shapeofai-follow-up','Shape of AI, Follow up','https://www.shapeof.ai/patterns/follow-up','D','Specific next prompts after a partial result.','Continue, Retry with fewer.']
+ ], demo:'errors', specs:[
+  ['Stall at 8s','status adds "Still working. Last: ..." plus clock','crossfade','150ms','--ease-standard','instant'],
+  ['Stall at 30s','Stop and Retry appear','4px','150ms','--ease-enter','opacity'],
+  ['Stopped','spark rests; receipt with counts; Continue, Retry','crossfade','150ms','--ease-standard','instant'],
+  ['Error row','warning icon scale, no shake; focus to Retry','0.8 to 1','200ms','--ease-spring','instant'],
+  ['Retry pressed','error row out; spark resumes','n/a','100ms','--ease-exit','instant']
+ ]}
+];
+
+/* Render */
+const nav = document.getElementById('catnav'), main = document.getElementById('main');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+CATS.forEach(c => {
+  nav.insertAdjacentHTML('beforeend', `<a href="#${c.id}">${c.n}. ${esc(c.title.split(':')[0].split(',')[0])}</a>`);
+  const folder = { galleries:'00-galleries', thinking:'01-thinking', steps:'02-steps', streaming:'03-streaming', cards:'04-cards', approvals:'05-approvals', citations:'06-citations', composer:'07-composer', voice:'08-voice', panel:'09-panel', empty:'10-empty', errors:'11-errors' }[c.id];
+  const refs = c.refs.map(([slug, name, url, tag, good, borrow]) => `
+    <article class="ref">
+      <a class="thumb" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open ${esc(name)}"><img loading="lazy" src="${folder}/${slug}.png" alt="Still of ${esc(name)}" onerror="this.parentNode.classList.add('none');this.parentNode.textContent='No still'"></a>
+      <div class="body">
+        <div class="name"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a><span class="tag ${tag}">${tag}</span></div>
+        <div class="url">${esc(url.replace(/^https?:\/\//,''))}</div>
+        <p><b>Good:</b> ${esc(good)}</p>
+        <p class="borrow"><b>Raya borrows:</b> ${esc(borrow)}</p>
+      </div>
+    </article>`).join('');
+  const specs = c.specs ? `
+    <h3 class="adopt">${spark()} Patterns to adopt</h3>
+    <div class="adopt-wrap">
+      <div class="stage" id="demo-${c.id}"></div>
+      <div class="specs"><table><thead><tr><th>Element</th><th>Property</th><th>Distance</th><th>Duration</th><th>Easing</th><th>Reduced motion</th></tr></thead>
+      <tbody>${c.specs.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="m">${esc(r[2])}</td><td class="m">${esc(r[3])}</td><td class="m">${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}</tbody></table></div>
+    </div>` : '';
+  main.insertAdjacentHTML('beforeend', `<section class="cat" id="${c.id}"><h2>${c.n}. ${esc(c.title)}</h2><p class="why">${esc(c.why)}</p><div class="grid">${refs}</div>${specs}</section>`);
+});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const replayBtn = (stage, fn) => { const b = document.createElement('button'); b.className = 'btn replay'; b.type = 'button'; b.textContent = 'Replay'; b.onclick = fn; stage.appendChild(b); };
+const timers = {};
+const later = (key, ms, fn) => { (timers[key] ||= []).push(setTimeout(fn, ms)); };
+const clear = key => { (timers[key] || []).forEach(clearTimeout); timers[key] = []; };
+
+/* 1. Thinking */
+(() => {
+  const st = document.getElementById('demo-thinking');
+  st.innerHTML = `<div class="spark-row">
+    <div class="spark-cell sp-think">${spark()}<small>Thinking</small></div>
+    <div class="spark-cell sp-read">${spark()}<small>Reading or using a tool</small></div>
+    <div class="spark-cell sp-wait">${spark()}<small>Waiting on you</small></div>
+    <div class="spark-cell sp-done" id="spDone">${spark()}<small>Done (settles once)</small></div>
+  </div>
+  <div class="live-status"><div class="line"><span id="lsMark">${spark('')}</span><span class="status-text" id="lsText" aria-live="polite">Reading 4 deals</span><span class="mono subtle" id="lsClock" style="margin-left:auto;opacity:0">0s</span></div></div>`;
+  const statuses = [['think','Reading 4 deals'],['read','Checking Northstar Bio in HubSpot'],['read','Comparing 2 contacts'],['think','Drafting the update']];
+  const mark = st.querySelector('#lsMark'), text = st.querySelector('#lsText'), clock = st.querySelector('#lsClock');
+  const run = () => {
+    clear('t'); let i = 0, t0 = performance.now();
+    mark.className = 'sp-think'; text.className = 'status-text in'; text.textContent = statuses[0][1]; clock.style.opacity = 0;
+    const tick = () => { const s = (performance.now() - t0) / 1000; clock.textContent = s.toFixed(1) + 's'; if (s > 3) clock.style.cssText = 'margin-left:auto;opacity:1;transition:opacity 150ms var(--ease-enter)'; };
+    const iv = setInterval(tick, 100); (timers.t ||= []).push(iv);
+    const next = () => {
+      i++;
+      if (i >= statuses.length) {
+        clearInterval(iv);
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        text.className = 'status-text out';
+        later('t', 100, () => { mark.className = 'sp-done'; text.className = 'status-text in'; clock.style.opacity = 0; text.innerHTML = `<span class="receipt">Thought 0.9s <span class="dot">·</span> Updated Northstar Bio <span class="dot">·</span> <span class="mono">${secs}s</span></span>`; });
+        return;
+      }
+      text.className = 'status-text out';
+      later('t', 100, () => { mark.className = 'sp-' + statuses[i][0]; text.textContent = statuses[i][1]; text.className = 'status-text in'; later('t', 1500, next); });
+    };
+    later('t', 1500, next);
+  };
+  run(); replayBtn(st, () => { clear('t'); const d = st.querySelector('#spDone'); d.classList.remove('sp-done'); void d.offsetWidth; d.classList.add('sp-done'); run(); });
+})();
+
+/* 2. Steps */
+(() => {
+  const st = document.getElementById('demo-steps');
+  const rows = [['Read','Reading','4 deals in Pipeline','4'],['Searched','Searching','HubSpot for Northstar Bio','1'],['Checked','Checking','2 duplicate contacts','2'],['Drafted','Drafting','an update for the owner','']];
+  const run = () => {
+    clear('s'); st.querySelectorAll('.steps').forEach(n => n.remove());
+    const box = document.createElement('div'); box.className = 'steps'; box.setAttribute('aria-live','polite'); st.prepend(box);
+    rows.forEach((r, i) => later('s', i * 900, () => {
+      const prev = box.lastElementChild;
+      if (prev) { prev.querySelector('.ic').innerHTML = `<span class="check">${I.check}</span>`; const v = prev.querySelector('.verb'); v.textContent = prev.dataset.done; }
+      box.insertAdjacentHTML('beforeend', `<div class="step" data-done="${r[0]}"><span class="ic"><span class="spin"></span></span><span><b class="verb">${r[1]}</b> ${r[2]}</span><span class="count mono">${r[3]}</span></div>`);
+    }));
+    later('s', rows.length * 900, () => { const l = box.lastElementChild; l.querySelector('.ic').innerHTML = `<span class="check">${I.check}</span>`; l.querySelector('.verb').textContent = l.dataset.done; });
+  };
+  run(); replayBtn(st, run);
+})();
+
+/* 3. Streaming */
+(() => {
+  const st = document.getElementById('demo-streaming');
+  const words = 'Northstar Bio moved to Proposal. Priya Shah is the new owner, and the renewal date is 14 Feb. I left the 2 duplicate contacts alone until you pick one.'.split(' ');
+  st.innerHTML = `<div class="stream"><div class="line" style="margin-bottom:6px"><span class="sp-think" id="stMark">${spark()}</span><span class="muted" style="font-size:12px">Sachin</span></div><p style="margin:0" id="stP"></p><div class="actions-row" id="stAct"><button class="iconbtn" aria-label="Copy">${I.copy}</button><button class="iconbtn" aria-label="Retry">${I.retry}</button><button class="iconbtn" aria-label="Good reply">${I.thumb}</button></div></div>`;
+  const p = st.querySelector('#stP'), act = st.querySelector('#stAct'), mk = st.querySelector('#stMark');
+  const run = () => {
+    clear('w'); p.innerHTML = ''; act.className = 'actions-row'; mk.className = 'sp-think';
+    let t = 0; words.forEach((w, i) => { t += 60 + (i % 5 === 0 ? 120 : 0); later('w', t, () => p.insertAdjacentHTML('beforeend', `<span class="w">${w}</span> `)); });
+    later('w', t + 200, () => { mk.className = 'sp-done'; act.className = 'actions-row show'; });
+  };
+  run(); replayBtn(st, run);
+})();
+
+/* 4. Cards */
+const cardHTML = (id) => `<div class="gcard enter composing" id="${id}"><span class="ring" aria-hidden="true"></span>
+  <div class="hd">${spark()}<span class="title">Update Northstar Bio</span><span class="chip-status" data-s>Composing</span></div>
+  <div class="bd" data-b>
+    <div class="kv"><span class="k">Stage</span><span class="bar"></span></div>
+    <div class="kv"><span class="k">Owner</span><span class="bar"></span></div>
+    <div class="kv"><span class="k">Renewal</span><span class="bar"></span></div>
+  </div>
+  <div class="ft"><span class="prov"><span class="sugg-tag"><span class="face">SA</span>Suggested by Sachin</span><span class="mono">3</span> sources</span><span class="acts" data-a></span></div>
+</div>`;
+const fillCard = (card, key, done) => {
+  const vals = [['Stage','<del>Discovery</del>Proposal'],['Owner','Priya Shah'],['Renewal','<span class="mono">14 Feb 2027</span>']];
+  vals.forEach((v, i) => later(key, 500 + i * 350, () => { card.querySelectorAll('.kv')[i].innerHTML = `<span class="k">${v[0]}</span><span class="v fill">${v[1]}</span>`; }));
+  later(key, 1700, () => {
+    card.classList.remove('composing'); const s = card.querySelector('[data-s]'); s.textContent = 'Ready';
+    const a = card.querySelector('[data-a]'); a.className = 'acts in';
+    a.innerHTML = `<button class="tbtn" type="button">Edit</button><button class="pbtn" type="button" data-approve>Approve</button>`;
+    if (done) done(card);
+  });
+};
+(() => {
+  const st = document.getElementById('demo-cards');
+  const run = () => { clear('c'); st.querySelectorAll('.gcard').forEach(n => n.remove()); st.insertAdjacentHTML('afterbegin', cardHTML('cardA')); fillCard(st.querySelector('#cardA'), 'c'); };
+  run(); replayBtn(st, run);
+})();
+
+/* 5. Approvals */
+(() => {
+  const st = document.getElementById('demo-approvals');
+  const run = () => {
+    clear('a'); st.querySelectorAll('.gcard,.legend-btns').forEach(n => n.remove());
+    st.insertAdjacentHTML('afterbegin', cardHTML('cardB') + `<div class="legend-btns">
+      <div><button class="pbtn" type="button">Approve</button><span class="muted">primary, filled</span></div>
+      <div><button class="tbtn" type="button">Edit</button><span class="muted">secondary, tonal</span></div>
+      <div><button class="ubtn" type="button">${I.undo}Undo</button><button class="linkbtn" type="button">Open record ${I.arrow}</button><span class="muted">undo chip, link button</span></div>
+    </div>`);
+    const card = st.querySelector('#cardB');
+    fillCard(card, 'a', c => {
+      c.querySelector('[data-approve]').onclick = () => approve(c);
+      later('a', 1600, () => { if (c.querySelector('[data-approve]')) approve(c); });
+    });
+  };
+  const approve = (c) => {
+    clear('a');
+    c.classList.add('settled'); c.querySelector('[data-s]').textContent = 'Approved'; c.querySelector('[data-s]').classList.add('ok');
+    const ft = c.querySelector('.ft');
+    ft.innerHTML = `<div class="receipt-row"><span class="check">${I.check}</span><span>Updated Northstar Bio <span class="subtle">·</span> <span class="mono subtle">5.7s</span></span><span style="margin-left:auto;display:flex;gap:8px;align-items:center"><button class="ubtn" type="button" data-undo>${I.undo}Undo</button><button class="linkbtn" type="button">Open record ${I.arrow}</button></span></div><span class="undo-track"><span></span></span>`;
+    ft.querySelector('[data-undo]').onclick = run;
+    later('a', 8000, () => { const t = ft.querySelector('.undo-track'); if (t) t.remove(); const u = ft.querySelector('[data-undo]'); if (u) u.remove(); });
+  };
+  run(); replayBtn(st, run);
+})();
+
+/* 6. Citations */
+(() => {
+  const st = document.getElementById('demo-citations');
+  const chip = (cls, icon, label, title, body) => `<span class="cite ${cls}" tabindex="0" role="button" aria-label="${title}">${icon}${label}<span class="hovercard" role="tooltip"><b>${title}</b>${body}</span></span>`;
+  st.innerHTML = `<div class="stream" style="font-size:13.5px;line-height:1.9">
+    Northstar asked for a 2-year term ${chip('call', I.call, 'Call', 'Call with Dana Ruiz, 3 Dec', 'She said <mark>legal wants a 2-year term</mark> before signing. <span class="subtle mono">12:41</span>')}
+    and Priya now owns the deal ${chip('crm', I.db, 'Deal', 'Northstar Bio, Proposal', 'Owner changed to <mark>Priya Shah</mark> on 5 Dec. <span class="subtle">HubSpot</span>')}.
+    The last pricing email went out on Monday ${chip('mail', I.mail, 'Email', 'Re: pricing for 2027', 'Sent 2 Dec to <mark>dana@northstar.bio</mark>, no reply yet.')}
+    and their funding news is public ${chip('web', I.globe, 'Web', 'northstar.bio/news', 'Series B announced 28 Nov.')}.
+    <div class="srcstack"><span class="s"><span class="cite crm" style="padding:0;width:20px;justify-content:center">${I.db}</span><span class="cite mail" style="padding:0;width:20px;justify-content:center">${I.mail}</span><span class="cite call" style="padding:0;width:20px;justify-content:center">${I.call}</span><span class="cite web" style="padding:0;width:20px;justify-content:center">${I.globe}</span></span><span class="lbl"><span class="mono">4</span> sources</span></div>
+  </div><p class="muted" style="font-size:12px;margin:10px 0 0">Hover or focus a chip. Glyph carries the type, tint reinforces it.</p>`;
+})();
+
+/* 7. Composer */
+(() => {
+  const st = document.getElementById('demo-composer');
+  st.style.paddingTop = '230px';
+  st.innerHTML = `<div class="composer" id="cmp">
+    <div class="menu" id="plusMenu" role="menu">
+      <div class="mi" role="menuitem">${I.paper}<span>Attach files<small>PDF, CSV, images</small></span><kbd>Drop</kbd></div>
+      <div class="mi" role="menuitem">${I.at}<span>Mention a record<small>Deals, people, companies</small></span><kbd>@</kbd></div>
+      <div class="mi" role="menuitem">${I.layers}<span>Add context<small>This page, a list, a call</small></span></div>
+      <div class="sep"></div>
+      <div class="mi" role="menuitem">${I.slash}<span>Saved prompts and skills<small>Prep a call, Weekly review</small></span><kbd>/</kbd></div>
+    </div>
+    <div class="menu mode" id="modeMenu" role="menu">
+      <div class="mi" role="menuitemradio" aria-checked="true">${spark()}<span>Agent<small>Can propose changes for you to approve</small></span></div>
+      <div class="mi" role="menuitemradio">${I.globe}<span>Ask<small>Answers only, changes nothing</small></span></div>
+      <div class="mi" role="menuitemradio">${I.mail}<span>Draft<small>Writes emails and notes</small></span></div>
+    </div>
+    <div class="ctx" id="ctx"><span class="ctxchip rec">${I.db}Northstar Bio<button aria-label="Remove">${I.x}</button></span></div>
+    <textarea rows="2" placeholder="Ask Raya or give Sachin a task" aria-label="Message"></textarea>
+    <div class="ctools">
+      <button class="plus" type="button" aria-label="Add" aria-expanded="false" id="plusBtn">${I.plus}</button>
+      <button class="modechip" type="button" aria-expanded="false" id="modeBtn">${spark()}<span id="modeLbl">Agent</span>${I.chev}</button>
+      <span class="right"><button class="mic" type="button" aria-label="Dictate">${I.mic}</button><button class="send" type="button" aria-label="Send" id="sendBtn">${I.send}</button></span>
+    </div></div>`;
+  const pb = st.querySelector('#plusBtn'), pm = st.querySelector('#plusMenu'), mb = st.querySelector('#modeBtn'), mm = st.querySelector('#modeMenu');
+  const toggle = (btn, menu, other, otherBtn) => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); menu.classList.toggle('open', o); other.classList.remove('open'); otherBtn.setAttribute('aria-expanded', false); };
+  pb.onclick = () => toggle(pb, pm, mm, mb); mb.onclick = () => toggle(mb, mm, pm, pb);
+  setTimeout(() => pb.click(), 500);
+  mm.querySelectorAll('.mi').forEach(mi => mi.onclick = () => { st.querySelector('#modeLbl').textContent = mi.querySelector('span').firstChild.textContent; mm.classList.remove('open'); mb.setAttribute('aria-expanded', false); });
+  pm.querySelectorAll('.mi')[1].onclick = () => { st.querySelector('#ctx').insertAdjacentHTML('beforeend', `<span class="ctxchip rec">${I.db}Priya Shah<button aria-label="Remove">${I.x}</button></span>`); pm.classList.remove('open'); pb.setAttribute('aria-expanded', false); };
+  pm.querySelectorAll('.mi')[0].onclick = () => { st.querySelector('#ctx').insertAdjacentHTML('beforeend', `<span class="ctxchip">${I.paper}<span class="mono">q4-pricing.pdf</span><button aria-label="Remove">${I.x}</button></span>`); pm.classList.remove('open'); pb.setAttribute('aria-expanded', false); };
+  st.querySelector('#ctx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.parentNode.remove(); });
+  const sb = st.querySelector('#sendBtn'); let stop = false;
+  sb.onclick = () => { stop = !stop; sb.innerHTML = stop ? '<svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>' : I.send; sb.setAttribute('aria-label', stop ? 'Stop' : 'Send'); sb.animate([{ opacity: 0, transform: 'rotate(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: reduce.matches ? 1 : 150, easing: 'cubic-bezier(0.2,0,0,1)' }); };
+})();
+
+/* 8. Voice */
+(() => {
+  const st = document.getElementById('demo-voice');
+  const N = 28;
+  st.innerHTML = `<div class="vbar" id="vbar"><button class="x" type="button" aria-label="Cancel">${I.x}</button><span class="recdot" aria-hidden="true"></span><span class="level-dot" id="lvl" aria-hidden="true"></span><div class="wave" id="wave">${'<i></i>'.repeat(N)}</div><span class="timer mono" id="tmr">0:00</span><button class="x" type="button" id="pauseBtn" aria-label="Pause">${I.pause}</button><button class="send ring-pulse" type="button" id="doneBtn" aria-label="Done">${I.check}</button></div>
+  <div class="vmode"><div class="seg" role="group" aria-label="Voice mode"><button aria-pressed="true">Dictate</button><button aria-pressed="false">Voice note</button><button aria-pressed="false" disabled title="Later">Talk</button></div><span class="muted" style="font-size:12px;align-self:center">Simulated level. Real build uses AnalyserNode.</span></div>
+  <div class="dictation" id="dict" aria-live="polite"></div>`;
+  const bars = [...st.querySelectorAll('.wave i')], tmr = st.querySelector('#tmr'), vb = st.querySelector('#vbar'), dict = st.querySelector('#dict'), lvl = st.querySelector('#lvl');
+  st.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.disabled) return; st.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  const said = 'Move Northstar to proposal and make Priya the owner'.split(' ');
+  let paused = false, t0, acc = 0, level = 0, raf, wi = 0, lastWord = 0;
+  const vals = new Float32Array(N);
+  const frame = (now) => {
+    const el = acc + (paused ? 0 : now - t0);
+    const s = Math.floor(el / 1000); tmr.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const speaking = !paused && (Math.sin(el / 700) > -0.4);
+    const target = speaking ? 0.35 + 0.6 * Math.abs(Math.sin(el / 160) * Math.cos(el / 410)) : 0;
+    const a = target > level ? 0.55 : 0.22; level = level * (1 - a) + target * a;
+    for (let i = 0; i < N; i++) { const shape = 0.35 + 0.65 * Math.abs(Math.sin(i * 0.55 + el / 230)); const v = paused ? 0.08 : Math.max(0.08, level * shape); vals[i] += (v - vals[i]) * 0.35; bars[i].style.transform = `scaleY(${vals[i].toFixed(3)})`; }
+    lvl.style.opacity = (0.3 + Math.round(level * 4) / 4 * 0.7).toFixed(2);
+    if (!paused && speaking && el - lastWord > 380 && wi < said.length) {
+      lastWord = el; wi++;
+      dict.innerHTML = said.slice(0, Math.max(0, wi - 2)).join(' ') + ' <span class="interim">' + said.slice(Math.max(0, wi - 2), wi).join(' ') + '</span>';
+      if (wi === said.length) setTimeout(() => { dict.textContent = said.join(' '); }, 500);
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const start = () => { cancelAnimationFrame(raf); paused = false; acc = 0; wi = 0; lastWord = 0; dict.innerHTML = '<span class="subtle">Listening</span>'; vb.classList.remove('paused'); vb.querySelector('.wave').animate([{ transform: 'scaleX(0.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: reduce.matches ? 1 : 200, easing: 'cubic-bezier(0.16,1,0.3,1)' }); t0 = performance.now(); raf = requestAnimationFrame(frame); };
+  const pb = st.querySelector('#pauseBtn');
+  pb.onclick = () => { if (!paused) { acc += performance.now() - t0; paused = true; vb.classList.add('paused'); pb.innerHTML = I.play; pb.setAttribute('aria-label', 'Resume'); } else { t0 = performance.now(); paused = false; vb.classList.remove('paused'); pb.innerHTML = I.pause; pb.setAttribute('aria-label', 'Pause'); } };
+  st.querySelector('#doneBtn').onclick = () => { cancelAnimationFrame(raf); vb.querySelector('.wave').animate([{ transform: 'none' }, { transform: 'scaleX(0.2)', opacity: 0 }], { duration: reduce.matches ? 1 : 150, easing: 'cubic-bezier(0.4,0,1,1)', fill: 'forwards' }).onfinish = () => { dict.textContent = said.join(' '); }; };
+  start(); replayBtn(st, start);
+})();
+
+/* 9. Panel */
+(() => {
+  const st = document.getElementById('demo-panel');
+  st.innerHTML = `<div class="app" id="app"><div class="page"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div><div class="bar w2"></div><div class="bar w1"></div></div>
+    <aside class="dock" id="dock" aria-label="Chat"><div class="dh">${spark()}<span>Chat</span><span class="subtle" style="margin-left:auto;font-weight:500">Northstar Bio</span></div><div class="db" id="db"><div class="msg u"></div><div class="msg" style="width:85%"></div><div class="msg" style="width:70%"></div><div class="msg u" style="width:45%"></div><div class="msg" style="width:80%"></div></div><div class="dc"></div></aside></div>
+    <div class="panel-ctrls"><button class="btn" type="button" id="pOpen">Open dock</button><button class="btn" type="button" id="pFull">${I.expand} Full page</button><button class="btn" type="button" id="pDock">${I.collapse} Back to dock</button><button class="btn" type="button" id="pClose">Close</button></div>`;
+  const dock = st.querySelector('#dock'), inner = st.querySelector('#db');
+  const dur = ms => reduce.matches ? 1 : ms;
+  st.querySelector('#pOpen').onclick = () => { if (dock.classList.contains('open')) return; dock.classList.add('open'); dock.animate([{ transform: 'translateX(105%)' }, { transform: 'none' }], { duration: dur(300), easing: 'cubic-bezier(0.16,1,0.3,1)' }); };
+  st.querySelector('#pClose').onclick = () => { if (!dock.classList.contains('open')) return; dock.animate([{ transform: 'none' }, { transform: 'translateX(105%)' }], { duration: dur(200), easing: 'cubic-bezier(0.4,0,1,1)' }).onfinish = () => dock.classList.remove('open', 'full'); };
+  const flip = (toFull, ms, ease) => {
+    if (!dock.classList.contains('open')) return;
+    const a = dock.getBoundingClientRect();
+    inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur(100), fill: 'forwards' });
+    dock.classList.toggle('full', toFull);
+    const b = dock.getBoundingClientRect();
+    dock.animate([{ transformOrigin: 'top left', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin: 'top left', transform: 'none' }], { duration: dur(ms), easing: ease }).onfinish = () => inner.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(150), fill: 'forwards' });
+  };
+  st.querySelector('#pFull').onclick = () => { if (!dock.classList.contains('full')) flip(true, 300, 'cubic-bezier(0.16,1,0.3,1)'); };
+  st.querySelector('#pDock').onclick = () => { if (dock.classList.contains('full')) flip(false, 200, 'cubic-bezier(0.4,0,1,1)'); };
+  setTimeout(() => st.querySelector('#pOpen').click(), 400);
+})();
+
+/* 10. Empty */
+(() => {
+  const st = document.getElementById('demo-empty');
+  const run = () => {
+    st.querySelectorAll('.empty').forEach(n => n.remove());
+    st.insertAdjacentHTML('afterbegin', `<div class="empty"><div class="hello go">${spark()}<span>What should we move today, Ben?</span></div>
+      <div class="sg">${[['Prep me for the Northstar call', I.call], ['Which deals slipped this week?', I.db], ['Draft a follow-up to Dana', I.mail]].map((s, i) => `<button type="button" class="go" style="animation-delay:${reduce.matches ? 0 : 120 + i * 30}ms">${s[1]}${s[0]}</button>`).join('')}</div>
+      <div class="limits">Raya reads your CRM, inbox and calls. Changes wait for your approval.</div></div>`);
+  };
+  run(); replayBtn(st, run);
+})();
+
+/* 11. Errors */
+(() => {
+  const st = document.getElementById('demo-errors');
+  const run = () => {
+    clear('e'); st.querySelectorAll('.errbox').forEach(n => n.remove());
+    st.insertAdjacentHTML('afterbegin', `<div class="errbox" id="eb"><div class="line"><span class="sp-read" id="eMark">${spark()}</span><span class="status-text in" id="eTxt" aria-live="polite">Reading Acme deal</span><span class="mono subtle" id="eClk" style="margin-left:auto">0s</span></div></div>`);
+    const eb = st.querySelector('#eb'), tx = st.querySelector('#eTxt'), mk = st.querySelector('#eMark'), clk = st.querySelector('#eClk');
+    let s = 0; const iv = setInterval(() => { s++; clk.textContent = s + 's'; }, 330); (timers.e ||= []).push(iv);
+    later('e', 1300, () => { tx.className = 'status-text out'; later('e', 100, () => { tx.innerHTML = 'Still working. <span class="muted">Last: Reading Acme deal</span>'; tx.className = 'status-text in'; }); });
+    later('e', 2800, () => {
+      clearInterval(iv); mk.className = 'sp-done';
+      tx.className = 'status-text out';
+      later('e', 100, () => { tx.innerHTML = '<span class="receipt">Stopped <span class="dot">·</span> <span class="mono">3</span> of <span class="mono">6</span> steps done <span class="dot">·</span> Nothing was changed</span>'; tx.className = 'status-text in'; clk.textContent = ''; });
+      eb.insertAdjacentHTML('beforeend', `<div class="stoprow"><button class="tbtn" type="button">Continue</button><button class="ubtn" type="button">${I.retry}Retry</button></div>`);
+    });
+    later('e', 4300, () => {
+      eb.insertAdjacentHTML('beforeend', `<div class="errrow" role="alert"><span class="warn">${I.warn}</span><div>Raya could not reach HubSpot. Your draft is safe.<div class="acts"><button class="ubtn" type="button" id="eRetry">${I.retry}Retry</button><button class="linkbtn" type="button" style="color:inherit">Reconnect HubSpot ${I.arrow}</button></div></div></div>`);
+      const r = st.querySelector('#eRetry'); r.focus({ preventScroll: true }); r.onclick = run;
+    });
+  };
+  run(); replayBtn(st, run);
+})();
+
+/* Theme toggle: system, light, dark */
+(() => {
+  const b = document.getElementById('themeBtn'); const order = ['system', 'light', 'dark']; let i = 0;
+  try { const s = localStorage.getItem('raya-refs-theme'); if (s && order.includes(s)) i = order.indexOf(s); } catch (e) {}
+  const apply = () => { const m = order[i]; if (m === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', m); b.textContent = 'Theme: ' + m; try { localStorage.setItem('raya-refs-theme', m); } catch (e) {} };
+  b.onclick = () => { i = (i + 1) % 3; apply(); }; apply();
+})();
+</script>
+</body>
+</html>

@@ -9,20 +9,29 @@ import { useStore } from '../store'
 import Icon from '../icons'
 import { Modal, Select, Tabs, Toggle, Meter } from '../components/ui'
 import { recordPath } from '../components/Suggestion'
-import { OBJECTS, recordsOf, getPath, display, fieldOf, primaryOf, optionsOf, historyOf, localRecords, isTrashed } from '../crm'
+import { OBJECTS, recordsOf, getPath, display, fieldOf, primaryOf, optionsOf, historyOf, localRecords, isTrashed, recordOf } from '../crm'
 import { addRecord, newId, patchTraced, removeRecords } from '../data/crmViews'
 import { listPathOf } from '../ia'
 import { STAGES, CLOSED_WON, CLOSED_LOST, USERS } from '../data'
 import { rel } from '../time'
 import { tempId } from '../model'
-import '../styles/crm.css'
-import '../styles/dashboards.css'
-import '../styles/import.css'
+import { RayaThemeScope } from '../app/providers/raya-theme-provider'
+import { Icon as RayaIcon } from '../components/icons'
+import { PageHeader } from '../components/patterns/page-frames'
+import { Button } from '../components/ui/button'
+import { NativeSelect, NativeSelectOption } from '../components/ui/native-select'
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert'
+import { deleteImportDraft, readImportDraft, writeImportDraft } from '../features/focused-wave/import-draft'
 
 const SLUG = { company: 'companies', person: 'people', deal: 'deals' }
 const STEPS = ['Source', 'Map', 'Dry run', 'Import']
 const DAY = 864e5
 const ALL_STAGES = [...STAGES, CLOSED_WON, CLOSED_LOST]
+const assignField = (row, [field, value]) => {
+  const [root, ...nested] = field.split('.')
+  return { ...row, [root]: nested.length ? assignField(row[root] || {}, [nested.join('.'), value]) : value }
+}
+
 
 /* ---------- Reading files ---------- */
 function parseCsv(text) {
@@ -163,7 +172,7 @@ function proposeStage(v) {
   return hit ? { stage: hit[1], why: `'${v}' usually means ${hit[1]}.` } : { stage: '', why: 'No stage like this. Pick one.' }
 }
 
-function proposeMapping(object, table, state) {
+function proposeMapping(object, table, state, modern) {
   const used = new Set(), cols = table.headers.map((h, i) => ({ col: i, header: h, values: table.rows.map(r => r[i]).filter(Boolean) }))
   const companies = recordsOf(state, 'company').map(c => norm(c.Name))
   const sniff = (key, vals) => {
@@ -180,13 +189,13 @@ function proposeMapping(object, table, state) {
     return { ok: 1, note: 'values are text' }
   }
   return cols.map(c => {
-    const h = norm(c.header), syn = SYN[object]
+    const h = norm(c.header), syn = SYN[object] || Object.fromEntries(OBJECTS[object].fields.filter(f => f.type !== 'formula').map(f => [f.key, [norm(f.label), norm(f.key)]]))
     let key = Object.keys(syn).find(k => !used.has(k) && syn[k].includes(h)), how = 'exact'
     if (!key) { key = Object.keys(syn).find(k => !used.has(k) && syn[k].some(w => h.includes(w) && w.length > 3)); how = 'partial' }
     if (!key) { // No header match: try the values alone.
       const byVal = Object.keys(syn).filter(k => !used.has(k)).map(k => ({ k, ...sniff(k, c.values) })).filter(x => x.ok > .8 && ['email', 'url', 'currency', 'date', 'owner', 'relation'].includes(fieldOf(object, x.k)?.type)).sort((a, b) => b.ok - a.ok)[0]
       if (byVal) { used.add(byVal.k); return { ...c, field: byVal.k, conf: .62, reason: `No header match, but ${byVal.note}.` } }
-      return { ...c, field: '', conf: 0, reason: `No field like '${c.header}'. Create a custom field or skip it.` }
+      return { ...c, field: '', conf: 0, reason: modern ? `No field matches '${c.header}'. It will be skipped.` : `No field like '${c.header}'. Create a custom field or skip it.` }
     }
     used.add(key)
     const s = sniff(key, c.values), conf = Math.min(.99, (how === 'exact' ? .82 : .66) + .16 * s.ok)
@@ -198,13 +207,14 @@ const confLabel = c => c >= .9 ? 'High' : c >= .7 ? 'Medium' : c > 0 ? 'Low' : '
 /* ---------- Dry run ---------- */
 const SYSTEM = /(^|[._-])(no-?reply|noreply|notifications?|newsletter|mailer-daemon|calendar-notification|jira|bounce)([._@-]|$)/i
 const fp = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) }
-function dryRun(state, object, table, mapping, stageMap, overwrite, log) {
+function dryRun(state, object, table, mapping, stageMap, overwrite, log, modern) {
   const meta = OBJECTS[object], primary = primaryOf(object).key
   // A custom object (9 Nov 2026) also matches the records made in Raya, so a second import updates them instead of adding twins.
-  const existing = meta.custom ? [...localRecords(object), ...recordsOf(state, object)].filter(r => !isTrashed(r.Id)) : recordsOf(state, object)
+  const existing = modern || meta.custom ? [...localRecords(object), ...recordsOf(state, object)].filter(r => !isTrashed(r.Id)) : recordsOf(state, object)
   const prior = log.filter(x => !x.undone && x.object === object).flatMap(x => x.created)
   const companies = recordsOf(state, 'company')
-  const keyOf = v => object === 'person' ? norm(v.Email || v.Name) : object === 'company' ? norm(String(v.Website || '').replace(/^(https?:\/\/)?(www\.)?/, '') || v.Name) : norm(v.Name)
+  const keyOf = v => modern && meta.custom ? norm(getPath(v, primary)) : object === 'person' ? norm(v.Email || v.Name) : object === 'company' ? norm(String(v.Website || '').replace(/^(https?:\/\/)?(www\.)?/, '') || v.Name) : norm(v.Name)
+  const seen = new Set()
   const rows = table.rows.map((cells, i) => {
     const values = {}, errors = [], notes = [], custom = {}
     for (const m of mapping) {
@@ -212,6 +222,7 @@ function dryRun(state, object, table, mapping, stageMap, overwrite, log) {
       if (!m.field || !raw) continue
       if (m.field === '__custom') { custom[m.header] = raw; continue }
       const f = fieldOf(object, m.field)
+      if (!f || f.type === 'formula') continue
       if (f.type === 'currency' || f.type === 'number') { const n = parseMoney(raw); if (n == null) errors.push(`${m.header} '${raw}' is not a number`); else values[m.field] = n }
       else if (f.type === 'date') { const d = parseDateText(raw); if (!d) errors.push(`${m.header} '${raw}' is not a date`); else values[m.field] = d }
       else if (f.type === 'owner') { const u = ownerOf(raw); if (u) values[m.field] = u.Id; else notes.push(`Owner '${raw}' is not on your team. Left empty.`) }
@@ -224,7 +235,12 @@ function dryRun(state, object, table, mapping, stageMap, overwrite, log) {
     if (!values[primary]) errors.unshift(`${fieldOf(object, primary).label} is empty`)
     if (object === 'person' && values.Email && SYSTEM.test(values.Email.split('@')[0] + '@')) errors.unshift('System sender. Raya never makes these people')
     const k = keyOf(values)
-    const match = errors.length ? null : existing.find(r => keyOf(r) === k) || null
+    if (modern && !errors.length) {
+      if (seen.has(k)) errors.push('This record appears more than once in the file')
+      else seen.add(k)
+    }
+    const match = errors.length ? null : existing.find(r => keyOf(r) === k) ||
+      (modern && object === 'company' ? existing.find(r => norm(r.Name) === norm(values.Name)) : null)
     const again = !match && !errors.length ? prior.find(c => c.key === k) : null
     const base = match || again?.values || null
     const changes = [], kept = []
@@ -247,59 +263,177 @@ function dryRun(state, object, table, mapping, stageMap, overwrite, log) {
 
 /* ---------- Import history (kept in the browser until a backend exists) ---------- */
 const LOG_KEY = 'raya.imports.v1'
-const loadLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]') } catch { return [] } }
-const saveLog = l => { try { localStorage.setItem(LOG_KEY, JSON.stringify(l.slice(0, 20))) } catch { /* storage off */ } }
+const loadLog = key => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
+const saveLog = (key, log) => { try { localStorage.setItem(key, JSON.stringify(log.slice(0, 20))) } catch { /* storage off */ } }
+const allowedObject = object => OBJECTS[object] && !['event', 'attendance'].includes(object)
+const matchRule = object => object === 'person' ? 'email, then name' : object === 'company' ? 'domain, then name' : 'name'
 
 /* ---------- Page ---------- */
 const CRMS = [
   { id: 'salesforce', name: 'Salesforce', reads: 'Deals, companies and people' }, { id: 'hubspot', name: 'HubSpot', reads: 'Deals, companies and people' },
   { id: 'pipedrive', name: 'Pipedrive', reads: 'Deals, organizations and people' }, { id: 'zoho', name: 'Zoho CRM', reads: 'Deals, companies and people' },
 ]
-export function Import({ query = {} }) {
-  const { state, go, dispatch, notify } = useStore()
-  const [object, setObject] = useState(OBJECTS[query.object] ? query.object : 'deal')
-  const [step, setStep] = useState(0)
+export function Import({ query = {}, modern = false }) {
+  const { state } = useStore()
+  const object = allowedObject(query.object) ? query.object : 'deal'
+  return <ImportWorkflow key={modern ? `${state.user?.Id || 'preview'}:${object}` : 'legacy'} query={query} initialObject={object} modern={modern} />
+}
+
+function ImportWorkflow({ query, initialObject, modern }) {
+  const { state, go, dispatch, notify, track, getState } = useStore()
+  const [object, setObject] = useState(initialObject)
+  const [legacyStep, setLegacyStep] = useState(0)
   const [source, setSource] = useState(null) // { kind, name }
   const [table, setTable] = useState(null)
   const [mapping, setMapping] = useState([])
   const [stageMap, setStageMap] = useState({})
   const [overwrite, setOverwrite] = useState(false)
-  const [log, setLog] = useState(loadLog)
-  const [done, setDone] = useState(null) // the run just written
-  const live = useRef(state); live.current = state // Undo runs from a toast, after state has moved on
-  useEffect(() => { saveLog(log) }, [log])
+  const writing = useRef(false)
+  const owner = state.user?.Id || 'preview'
+  const logKey = modern ? `${LOG_KEY}:${owner}` : LOG_KEY
+  const draftKey = `${owner}:${object}`
+  const [log, setLog] = useState(() => loadLog(logKey))
+  const [completed, setCompleted] = useState(null)
+  const done = modern ? log.find(entry => entry.id === query.run && entry.object === object) || (query.step === '4' ? completed : null) : completed
+  const setDone = setCompleted
+  const [draft, setDraft] = useState(null)
+  const [draftAvailable, setDraftAvailable] = useState(true)
+  const [storageReady, setStorageReady] = useState(false)
+  const [storageNotice, setStorageNotice] = useState(false)
+  const selectedStep = /^[1-4]$/.test(query.step || '') ? Number(query.step) - 1 : 0
   const meta = OBJECTS[object]
+  const canMap = mapping.some(m => m.field === primaryOf(object).key)
+  const stageOpen = Object.values(stageMap).some(v => !v)
+  const step = modern ? done ? 3 : !table ? 0 : Math.min(selectedStep, canMap && !stageOpen ? 2 : 1) : legacyStep
+  const pathFor = (objectId, nextStep, runId) => {
+    const params = new URLSearchParams({ ...query, object: objectId, step: String(nextStep + 1) })
+    if (runId) params.set('run', runId)
+    else params.delete('run')
+    return '/import?' + params
+  }
+  const setStep = next => modern ? go(pathFor(object, next)) : setLegacyStep(next)
+
+  useEffect(() => { saveLog(logKey, log) }, [log, logKey])
+  useEffect(() => {
+    if (!modern) return
+    let active = true
+    readImportDraft(draftKey).then(entry => {
+      if (!active || !entry) return
+      setDraft(entry)
+      if (selectedStep === 1 || selectedStep === 2) {
+        setSource(entry.source)
+        setTable(entry.table)
+        setMapping(entry.mapping)
+        setStageMap(entry.stageMap)
+        setOverwrite(entry.overwrite)
+      }
+    }).catch(() => { if (active) setDraftAvailable(false) })
+      .finally(() => { if (active) setStorageReady(true) })
+    return () => { active = false }
+  }, [draftKey, modern])
+
+  useEffect(() => {
+    if (!modern || !storageReady || !draftAvailable || !table || done) return
+    writeImportDraft(draftKey, { table, source, mapping, stageMap, overwrite, step })
+      .catch(() => setStorageNotice(true))
+  }, [modern, storageReady, draftAvailable, table, source, mapping, stageMap, overwrite, draftKey, step, done])
+
+  const restore = () => {
+    setTable(draft.table)
+    setSource(draft.source)
+    setMapping(draft.mapping)
+    setStageMap(draft.stageMap)
+    setOverwrite(draft.overwrite)
+    setStep(draft.step || 1)
+  }
+
+  const clearDraft = () => {
+    setDraft(null)
+    if (modern && draftAvailable) deleteImportDraft(draftKey).catch(() => setStorageNotice(true))
+  }
 
   const load = (t, src) => {
     if (!t.headers.length || !t.rows.length) { notify('I found no rows in that table. The first row should be the column names.'); return }
     setTable(t); setSource(src)
-    const m = proposeMapping(object, t, state); setMapping(m)
+    const m = proposeMapping(object, t, state, modern); setMapping(m)
     const sc = m.find(x => x.field === 'StageName')
     setStageMap(sc ? Object.fromEntries([...new Set(t.rows.map(r => r[sc.col]).filter(Boolean))].map(v => [v, proposeStage(v).stage])) : {})
   }
-  const restart = () => { setStep(0); setTable(null); setSource(null); setMapping([]); setStageMap({}); setDone(null); setOverwrite(false) }
-  const pickObject = o => { setObject(o); restart(); go('/import?object=' + o) }
-  const plan = useMemo(() => table && step >= 2 ? dryRun(state, object, table, mapping, stageMap, overwrite, log) : null, [table, step, state, object, mapping, stageMap, overwrite, log])
+  const restart = () => {
+    writing.current = false
+    setTable(null); setSource(null); setMapping([]); setStageMap({}); setDone(null); setOverwrite(false)
+    clearDraft()
+    setStep(0)
+  }
+  const pickObject = o => {
+    if (modern) return go(pathFor(o, 0))
+    setObject(o); restart(); go('/import?object=' + o)
+  }
+  const updateMapping = fn => {
+    const result = fn(mapping)
+    const changed = modern && result.find(item => item.field && item.field !== mapping.find(previous => previous.col === item.col)?.field)
+    const next = changed ? result.map(item => item.col !== changed.col && item.field === changed.field
+      ? { ...item, field: '', conf: 0, reason: 'This field is mapped to another column.' } : item) : result
+    if (modern && next.find(m => m.field === 'StageName')?.col !== mapping.find(m => m.field === 'StageName')?.col) {
+      const stage = next.find(m => m.field === 'StageName')
+      setStageMap(stage ? Object.fromEntries([...new Set(table.rows.map(r => r[stage.col]).filter(Boolean))].map(v => [v, proposeStage(v).stage])) : {})
+    }
+    setMapping(next)
+  }
+  const plan = useMemo(() => table && step >= 2 ? dryRun(state, object, table, mapping, stageMap, overwrite, log, modern) : null, [table, step, state, object, mapping, stageMap, overwrite, log, modern])
 
   const undo = run => {
-    if (run.undone) return
-    // New deals the run created are removed first (by Id), then changed values go back. Companies and people are not created yet.
-    const made = new Set(run.created.map(c => c.id).filter(Boolean))
-    if (made.size && OBJECTS[run.object]?.custom) removeRecords(run.object, [...made])
-    else if (made.size) dispatch({ type: 'oppsSet', opps: live.current.opps.filter(o => !made.has(o.Id)) })
-    for (const u of [...run.updated].reverse()) writeValue(run.object, u.id, u.field, u.from)
-    setLog(l => l.map(x => x.id === run.id ? { ...x, undone: true } : x))
+    if (run.undone || loadLog(logKey).some(entry => entry.id === run.id && entry.undone)) return
+    const current = getState()
+    if (modern && current.user?.Id !== state.user?.Id) return
+    const made = new Set(run.created.filter(entry => {
+      if (!entry.id) return false
+      if (!modern) return true
+      const record = recordOf(current, run.object, entry.id)
+      return record && Object.entries(entry.values).every(([field, value]) => getPath(record, field) === value) &&
+        !historyOf(current, run.object, entry.id).some(change => change.by !== 'import')
+    }).map(entry => entry.id))
+    if (made.size && run.object !== 'deal') removeRecords(run.object, [...made])
+    else if (made.size) dispatch({ type: 'oppsSet', opps: current.opps.filter(o => !made.has(o.Id)) })
+    const changes = [...run.updated].reverse().filter(update => !modern || getPath(recordOf(current, run.object, update.id), update.field) === update.to)
+    for (const update of changes) writeValue(run.object, update.id, update.field, update.from)
+    const kept = run.updated.length - changes.length + run.created.length - made.size
+    const markUndone = entries => entries.map(entry => entry.id === run.id ? { ...entry, undone: true } : entry)
+    if (modern) saveLog(logKey, markUndone(loadLog(logKey)))
+    setLog(markUndone)
     setDone(d => d && d.id === run.id ? { ...d, undone: true } : d)
-    notify(`Import undone. ${run.updated.length} ${run.updated.length === 1 ? 'value' : 'values'} restored, ${run.created.length} new ${run.created.length === 1 ? 'record' : 'records'} removed.`)
+    notify(`Import undone. ${changes.length} values restored, ${made.size} new records removed.${modern && kept ? ' Later edits were kept.' : ''}`)
   }
   // A record made in Raya changes in the Records store; a synced one through crmEdit, the same path as your edits.
   const writeValue = (object, id, field, value) => localRecords(object).some(r => r.Id === id) ? patchTraced(dispatch, object, id, field, value, 'import') : dispatch({ type: 'crmEdit', object, id, field, value, by: 'import' })
   const write = () => {
+    if (modern) {
+      if (writing.current || !plan || !(plan.newRows.length || plan.updated.length)) return
+      writing.current = true
+    }
     const run = { id: 'imp_' + Math.random().toString(36).slice(2, 8), at: new Date().toISOString(), name: source?.name || 'Import', object, fp: plan.fp,
-      created: plan.newRows.map(r => ({ key: r.key, title: r.title, values: r.values, custom: r.custom, ...(object === 'deal' ? { id: tempId('Opportunity') } : meta.custom ? { id: newId(object) } : {}) })),
+      created: plan.newRows.map(r => ({ key: r.key, title: r.title, values: r.values, custom: r.custom, ...(object === 'deal' ? { id: tempId('Opportunity') } : modern || meta.custom ? { id: newId(object) } : {}) })),
       updated: plan.updated.flatMap(r => r.changes.map(c => ({ id: r.match.Id, title: r.title, ...c }))),
       counts: { new: plan.newRows.length, updated: plan.updated.length, unchanged: plan.unchanged.length, failing: plan.failing.length, kept: plan.kept } }
-    setDone({ ...run, progress: 0 }); setStep(3)
+    if (modern) {
+      for (const update of run.updated) writeValue(object, update.id, update.field, update.to)
+      for (const entry of run.created) {
+        const record = Object.entries(entry.values).reduce(assignField, { Id: entry.id })
+        if (object === 'deal') dispatch({ type: 'oppCreate', opp: { CloseDate: '', NextStep: '', StageName: STAGES[0], ...record } })
+        else addRecord(object, record)
+        dispatch({ type: 'crmLog', object, id: entry.id, by: 'import', text: 'Imported this record', icon: 'file' })
+      }
+      const completed = { ...run, progress: run.updated.length + run.created.length, finished: true }
+      setLog(items => [completed, ...items])
+      setDone(completed)
+      go(pathFor(object, 3, completed.id))
+      clearDraft()
+      if (object === 'deal') track('deals_import_completed', { sample: ['sample', 'crm'].includes(source?.kind) })
+      notify(`Imported ${run.counts.new + run.counts.updated} rows.`, { label: 'Undo', onClick: () => undo(completed) })
+    } else {
+      setDone({ ...run, progress: 0 })
+      setStep(3)
+    }
   }
   // Write the run 1 row at a time, so progress is real. Each value goes through crmEdit (the same path as your edits) as actor 'import'.
   useEffect(() => {
@@ -323,8 +457,51 @@ export function Import({ query = {} }) {
     return () => clearTimeout(t)
   }, [done])
 
-  const canMap = mapping.some(m => m.field === primaryOf(object).key)
-  const stageOpen = Object.values(stageMap).some(v => !v)
+  const history = useMemo(() => log.filter(entry => !modern || entry.object === object), [log, modern, object])
+  const content = <>
+    {step === 0 && <SourceStep modern={modern} object={object} table={table} source={source} log={history} onLoad={load} onUndo={undo} onNext={() => setStep(1)} onClear={restart}
+      sample={crm => load(sampleTable(state, object, crm), { kind: crm ? 'crm' : 'sample', name: crm ? CRMS.find(c => c.id === crm).name + ' sample' : `sample-${SLUG[object] || object}.csv` })} />}
+    {step === 1 && table && <MapStep modern={modern} object={object} table={table} mapping={mapping} setMapping={updateMapping} stageMap={stageMap} setStageMap={setStageMap}
+      canNext={canMap && !stageOpen} onBack={() => setStep(0)} onNext={() => setStep(2)} />}
+    {step === 2 && plan && <DryRun modern={modern} object={object} plan={plan} table={table} log={history} overwrite={overwrite} setOverwrite={setOverwrite} mapping={mapping} stageMap={stageMap} onBack={() => setStep(1)} onWrite={write} />}
+    {step === 3 && done && <Result modern={modern} run={done} object={object} onUndo={() => undo(done)} onAgain={restart} />}
+  </>
+  const flowSteps = <ol className="import-steps" aria-label="Import steps">
+    {STEPS.map((label, index) => <li key={label} className={index === step ? 'on' : index < step ? 'done' : ''} aria-current={index === step ? 'step' : undefined}>
+      {index < step && step < 3
+        ? <button type="button" className="import-step-button" onClick={() => setStep(index)}><span className="import-dot"><RayaIcon name="check" size="xs" /></span>{label}</button>
+        : <span className="import-step-button static"><span className="import-dot">{index < step ? <RayaIcon name="check" size="xs" /> : index + 1}</span>{label}</span>}
+    </li>)}
+  </ol>
+
+  if (modern) return <RayaThemeScope data-import-flow="" aria-labelledby="import-flow-title">
+    <PageHeader title={`Import ${meta.label.toLowerCase()}`} titleId="import-flow-title" icon="upload"
+      facts={[{ key: 'back', text: <a data-focus-back="" href={`#${listPathOf(object)}`}><RayaIcon name="left" size="xs" />{meta.label}</a> }]}
+      actions={step > 0 && step < 3 ? [{ id: 'restart', label: 'Start over', onSelect: restart }] : undefined} />
+    <div data-import-rail="">
+      <div data-import-object=""><label htmlFor="import-object">Import into</label>
+        <NativeSelect id="import-object" value={object} onChange={event => pickObject(event.target.value)}>
+          {Object.values(OBJECTS).filter(item => allowedObject(item.id)).map(item => <NativeSelectOption key={item.id} value={item.id}>{item.label}</NativeSelectOption>)}
+        </NativeSelect></div>
+      <nav aria-label="Import progress">{flowSteps}</nav>
+    </div>
+    <div className="crm-body import-body" data-import-step={STEPS[step].toLowerCase().replace(' ', '-')} onKeyDown={event => {
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.defaultPrevented) {
+        const button = event.currentTarget.querySelector('[data-import-continue]:enabled')
+        if (button) { event.preventDefault(); button.click() }
+      }
+    }}>
+      {storageReady && (!draftAvailable || storageNotice) && <p data-import-storage="" role="status">This browser could not save your draft. Keep this page open until you finish.</p>}
+      {!table && !done && draft && <Alert data-import-resume="">
+        <RayaIcon name="history" variant="bold" size="sm" /><AlertTitle>Resume import</AlertTitle>
+        <AlertDescription>{draft.source?.name || 'Saved source'} · {draft.mapping.filter(item => item.field).length} of {draft.mapping.length} columns mapped
+          <div><Button size="sm" variant="tonal" onClick={restore}>Resume draft</Button><Button size="sm" variant="ghost" onClick={clearDraft}>Discard draft</Button></div>
+        </AlertDescription>
+      </Alert>}
+      {content}
+    </div>
+  </RayaThemeScope>
+
   return (
     <>
       <div className="page-hero row gap8"><h1 className="grow">Import {meta.label.toLowerCase()}</h1>
@@ -334,25 +511,15 @@ export function Import({ query = {} }) {
         <Tabs value={object} onChange={o => step < 3 || done?.finished ? pickObject(o) : null} tabs={Object.values(OBJECTS).filter(o => !['event', 'attendance'].includes(o.id)).map(o => ({ id: o.id, label: o.label }))} />
       </div>
       <div className="crm-body import-body">
-        <ol className="import-steps" aria-label="Import steps">
-          {STEPS.map((s, i) => <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>
-            {i < step && step < 3 ? <button className="import-step-button" onClick={() => setStep(i)}><span className="import-dot"><Icon name="check" /></span>{s}</button>
-              : <span className="import-step-button static"><span className="import-dot">{i < step ? <Icon name="check" /> : i + 1}</span>{s}</span>}
-          </li>)}
-        </ol>
-        {step === 0 && <SourceStep object={object} table={table} source={source} log={log} onLoad={load} onUndo={undo} onNext={() => setStep(1)} onClear={restart}
-          sample={crm => load(sampleTable(state, object, crm), { kind: crm ? 'crm' : 'sample', name: crm ? CRMS.find(c => c.id === crm).name + ' ' + meta.label.toLowerCase() : `sample-${SLUG[object]}.csv` })} />}
-        {step === 1 && table && <MapStep object={object} table={table} mapping={mapping} setMapping={setMapping} stageMap={stageMap} setStageMap={setStageMap}
-          canNext={canMap && !stageOpen} onBack={() => setStep(0)} onNext={() => setStep(2)} />}
-        {step === 2 && plan && <DryRun object={object} plan={plan} table={table} log={log} overwrite={overwrite} setOverwrite={setOverwrite} mapping={mapping} stageMap={stageMap} onBack={() => setStep(1)} onWrite={write} />}
-        {step === 3 && done && <Result run={done} object={object} onUndo={() => undo(done)} onAgain={restart} />}
+        {flowSteps}
+        {content}
       </div>
     </>
   )
 }
 
 /* ---------- Step 1: Source ---------- */
-function SourceStep({ object, table, source, log, onLoad, onUndo, onNext, onClear, sample }) {
+function SourceStep({ modern, object, table, source, log, onLoad, onUndo, onNext, onClear, sample }) {
   const { notify } = useStore()
   const [mode, setMode] = useState(null) // 'paste'
   const [paste, setPaste] = useState('')
@@ -373,23 +540,23 @@ function SourceStep({ object, table, source, log, onLoad, onUndo, onNext, onClea
       {!table && <>
         <div className="import-sources">
           <label className={'import-card import-drop' + (over ? ' over' : '')} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); readFile(e.dataTransfer.files[0]) }}>
-            <Icon name="upload" /><span className="import-card-title">Upload a file</span><span className="import-card-subtitle">CSV or XLSX. The first row holds the column names.</span>
+            {modern ? <RayaIcon name="upload" variant="bold" /> : <Icon name="upload" />}<span className="import-card-title">Upload a file</span><span className="import-card-subtitle">CSV or XLSX. The first row holds the column names.</span>
             <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx" className="import-file" onChange={e => readFile(e.target.files[0])} aria-label="Upload a CSV or XLSX file" />
           </label>
-          <button className={'import-card' + (mode === 'crm' ? ' on' : '')} onClick={() => setMode(m => m === 'crm' ? null : 'crm')} aria-expanded={mode === 'crm'}><Icon name="sync" /><span className="import-card-title">From another CRM</span><span className="import-card-subtitle">Salesforce, HubSpot, Pipedrive or Zoho. Read only.</span></button>
-          <button className={'import-card' + (mode === 'paste' ? ' on' : '')} onClick={() => setMode(m => m === 'paste' ? null : 'paste')} aria-expanded={mode === 'paste'}><Icon name="column" /><span className="import-card-title">Paste a table</span><span className="import-card-subtitle">Copy rows from a sheet, headers included.</span></button>
+          {(!modern || !meta.custom) && <button className={'import-card' + (mode === 'crm' ? ' on' : '')} onClick={() => setMode(m => m === 'crm' ? null : 'crm')} aria-expanded={mode === 'crm'}>{modern ? <RayaIcon name="sync" variant="bold" /> : <Icon name="sync" />}<span className="import-card-title">{modern ? 'CRM samples' : 'From another CRM'}</span><span className="import-card-subtitle">{modern ? 'Try an example from Salesforce, HubSpot, Pipedrive, or Zoho.' : 'Salesforce, HubSpot, Pipedrive or Zoho. Read only.'}</span></button>}
+          <button className={'import-card' + (mode === 'paste' ? ' on' : '')} onClick={() => setMode(m => m === 'paste' ? null : 'paste')} aria-expanded={mode === 'paste'}>{modern ? <RayaIcon name="column" variant="bold" /> : <Icon name="column" />}<span className="import-card-title">Paste a table</span><span className="import-card-subtitle">Copy rows from a sheet, headers included.</span></button>
         </div>
-        {mode === 'crm' && <div className="import-crms">{CRMS.map(c => <button key={c.id} className="import-crm" onClick={() => setCrm(c)}><span className="import-crm-name">{c.name}</span><span className="crm-meta">{c.reads}</span><span className="grow" /><span className="btn sm">Connect</span></button>)}</div>}
+        {mode === 'crm' && <div className="import-crms">{CRMS.map(c => <button key={c.id} className="import-crm" onClick={() => modern ? sample(c.id) : setCrm(c)}><span className="import-crm-name">{c.name}</span><span className="crm-meta">{c.reads}</span><span className="grow" /><span className="btn sm">{modern ? 'Load sample' : 'Connect'}</span></button>)}</div>}
         {mode === 'paste' && <div className="import-paste">
           <textarea className="input" rows={6} value={paste} onChange={e => setPaste(e.target.value)} placeholder={'Deal Name\tCompany\tDeal Value\nAcme Corp, Platform expansion\tAcme Corp\t$450,000'} aria-label="Pasted table" />
           <button className="btn" disabled={!paste.trim()} onClick={() => onLoad(parseCsv(paste), { kind: 'paste', name: 'Pasted table' })}>Read table</button>
         </div>}
-        <p className="import-sample">No file to hand? <button className="link-button" onClick={() => sample(null)}>Use the sample file</button> with 12 {meta.label.toLowerCase()}.</p>
+        {(!modern || !meta.custom) && <p className="import-sample">No file to hand? <button className="link-button" onClick={() => sample(null)}>Use the sample file</button> {modern ? 'to practice without connecting a service.' : `with 12 ${meta.label.toLowerCase()}.`}</p>}
       </>}
       {table && <div className="import-loaded">
         <div className="import-loaded-head"><Icon name="file" /><span className="grow"><b>{source?.name}</b> <span className="crm-meta">{table.rows.length} rows, {table.headers.length} columns</span></span><button className="btn ghost sm" onClick={onClear}>Change source</button></div>
-        <Preview table={table} />
-        <div className="import-foot"><span className="grow crm-meta">Nothing is written until the last step.</span><button className="btn primary" onClick={onNext}>Map columns<Icon name="right" /></button></div>
+        <Preview table={table} modern={modern} />
+        <ImportFooter modern={modern} note="Nothing is written until the last step." action="Map columns" onNext={onNext} />
       </div>}
       {recent.length > 0 && <section className="import-history" aria-labelledby="im-hist">
         <h2 id="im-hist" className="record-page-heading">Recent imports</h2>
@@ -416,9 +583,9 @@ function ConnectModal({ crm, object, onClose, onDone }) {
     </Modal>
   )
 }
-function Preview({ table, rows = 5 }) {
+function Preview({ table, rows = 5, modern }) {
   return (
-    <div className="record-table-wrap import-preview"><table className="record-table">
+    <div className="record-table-wrap import-preview" role={modern ? 'region' : undefined} aria-label={modern ? 'Source preview' : undefined} tabIndex={modern ? 0 : undefined}><table className="record-table">
       <thead><tr>{table.headers.map((h, i) => <th key={i} scope="col"><span className="import-header-cell">{h}</span></th>)}</tr></thead>
       <tbody>{table.rows.slice(0, rows).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c || <span className="crm-field-empty">Empty</span>}</td>)}</tr>)}</tbody>
       {table.rows.length > rows && <tfoot><tr><td colSpan={table.headers.length}>{table.rows.length - rows} more rows</td></tr></tfoot>}
@@ -427,7 +594,7 @@ function Preview({ table, rows = 5 }) {
 }
 
 /* ---------- Step 2: Map ---------- */
-function MapStep({ object, table, mapping, setMapping, stageMap, setStageMap, canNext, onBack, onNext }) {
+function MapStep({ modern, object, table, mapping, setMapping, stageMap, setStageMap, canNext, onBack, onNext }) {
   const meta = OBJECTS[object], primary = primaryOf(object)
   const set = (col, field) => setMapping(ms => ms.map(m => m.col === col ? { ...m, field, conf: field ? Math.max(m.conf, .99) : 0, reason: field === '__custom' ? `New text field '${m.header}' on ${meta.label.toLowerCase()}.` : field ? 'Set by you.' : 'Skipped. This column is not imported.' } : m))
   const matched = mapping.filter(m => m.field && m.field !== '__custom').length, unsure = mapping.filter(m => m.field && m.conf < .9).length
@@ -435,19 +602,19 @@ function MapStep({ object, table, mapping, setMapping, stageMap, setStageMap, ca
   const stageCol = mapping.find(m => m.field === 'StageName')
   return (
     <div className="import-step">
-      <p className="raya-note import-raya"><Icon name="spark" />I matched {matched} of {mapping.length} columns{unsure ? `. Check the ${unsure} not marked High` : ''}. Change any field before the dry run.</p>
+      <p className="raya-note import-raya">{modern ? <RayaIcon name="ai-mark" variant="bold" size="sm" /> : <Icon name="spark" />}I matched {matched} of {mapping.length} columns{unsure ? `. Check the ${unsure} not marked High` : ''}. Change any field before the dry run.</p>
       <div className="import-map" role="table" aria-label="Column mapping">
-        <div className="import-map-row head" role="row"><span role="columnheader">Column in file</span><span role="columnheader">Raya field</span><span role="columnheader">Confidence</span></div>
+        <div className="import-map-row head" role="row"><span role="columnheader">Column in file</span><span role="columnheader">Raya field</span><span role="columnheader">Confidence</span>{modern && <span role="columnheader">Reason</span>}</div>
         {mapping.map(m => (
           <div key={m.col} className="import-map-row" role="row">
             <div role="cell" className="import-col"><b>{m.header}</b><span className="crm-meta truncate">{m.values.slice(0, 3).join(', ') || 'No values'}</span></div>
             <div role="cell" className="import-field">
               <Select value={m.field} onChange={e => set(m.col, e.target.value)} aria-label={`Field for ${m.header}`}>
                 <option value="">Skip column</option>
-                {meta.fields.map(f => <option key={f.key} value={f.key}>{f.label}{f.primary ? ' (required)' : ''}</option>)}
-                <option value="__custom">{`New field: ${m.header}`}</option>
+                {meta.fields.filter(f => !modern || f.type !== 'formula').map(f => <option key={f.key} value={f.key}>{f.label}{f.primary ? ' (required)' : ''}</option>)}
+                {!modern && <option value="__custom">{`New field: ${m.header}`}</option>}
               </Select>
-              {!m.field && <button className="btn ghost sm" onClick={() => set(m.col, '__custom')}><Icon name="plus" />Create custom field</button>}
+              {!modern && !m.field && <button className="btn ghost sm" onClick={() => set(m.col, '__custom')}><Icon name="plus" />Create custom field</button>}
               {m.field && taken[m.field] > 1 && <span className="import-warn">2 columns map here</span>}
             </div>
             <div role="cell" className="import-conf"><span className={'crm-field-pill ' + (m.conf >= .9 ? 'tone-good' : m.conf >= .7 ? 'tone-warning' : m.field ? 'tone-bad' : '')}>{m.field ? confLabel(m.conf) + ' ' + Math.round(m.conf * 100) + '%' : 'Not mapped'}</span></div>
@@ -463,13 +630,14 @@ function MapStep({ object, table, mapping, setMapping, stageMap, setStageMap, ca
           return <div key={v} className="import-stage-row"><span className="crm-field-pill">{v}</span><Icon name="arrowR" /><Select value={stageMap[v]} onChange={e => setStageMap(s => ({ ...s, [v]: e.target.value }))} aria-label={`Stage for ${v}`}><option value="">Pick a stage</option>{ALL_STAGES.map(s => <option key={s} value={s}>{s}</option>)}</Select><span className="crm-meta">{stageMap[v] === p.stage ? p.why : 'Set by you.'}</span></div>
         })}</div>
       </section>}
-      <div className="import-foot"><button className="btn ghost" onClick={onBack}>Back</button><span className="grow crm-meta">{!mapping.some(m => m.field === primary.key) ? `Map a column to ${primary.label} to continue.` : !canNext ? 'Pick a stage for every value.' : 'Nothing is written yet.'}</span><button className="btn primary" disabled={!canNext} onClick={onNext}>Dry run<Icon name="right" /></button></div>
+      <ImportFooter modern={modern} onBack={onBack} onNext={onNext} disabled={!canNext}
+        note={!mapping.some(m => m.field === primary.key) ? `Map a column to ${primary.label} to continue.` : !canNext ? 'Pick a stage for every value.' : 'Nothing is written yet.'} action="Dry run" />
     </div>
   )
 }
 
 /* ---------- Step 3: Dry run ---------- */
-function DryRun({ object, plan, table, log, overwrite, setOverwrite, mapping, stageMap, onBack, onWrite }) {
+function DryRun({ modern, object, plan, table, log, overwrite, setOverwrite, mapping, stageMap, onBack, onWrite }) {
   const meta = OBJECTS[object], again = log.find(x => x.fp === plan.fp && x.finished && !x.undone)
   const writes = plan.newRows.length + plan.updated.length
   const credits = writes // Demo pricing: 1 credit per row written. <TBD: source>
@@ -487,7 +655,7 @@ function DryRun({ object, plan, table, log, overwrite, setOverwrite, mapping, st
 
       {plan.dupes.length > 0 && <section className="import-sec" aria-labelledby="import-dupes">
         <h2 id="import-dupes" className="record-page-heading">Matched to records already in Raya <span className="record-page-count">{plan.rows.filter(r => r.match).length}</span></h2>
-        <p className="crm-meta import-lead">Matched by {object === 'person' ? 'email' : object === 'company' ? 'domain, then name' : 'deal name'}. These records were built from your email and meetings.</p>
+        <p className="crm-meta import-lead">Matched by {matchRule(object)}. Review differences before you import.</p>
         <div className="import-dupes">{plan.dupes.map(r => <Dupe key={r.i} r={r} object={object} />)}</div>
       </section>}
 
@@ -505,15 +673,28 @@ function DryRun({ object, plan, table, log, overwrite, setOverwrite, mapping, st
         <pre>{[`read ${table.rows.length} rows`,
           ...mapping.filter(m => m.field).map(m => m.field === '__custom' ? `column '${m.header}' -> new field '${m.header}'` : `column '${m.header}' -> ${fieldOf(object, m.field).label}`),
           ...Object.entries(stageMap).map(([v, s]) => `stage '${v}' -> ${s}`),
-          `match on ${object === 'person' ? 'email' : object === 'company' ? 'domain, then name' : 'deal name'}`,
+          `match on ${matchRule(object)}`,
           `skip rows that fail (${plan.failing.length})`, overwrite ? 'overwrite every differing value' : 'keep values you edited or approved, update the rest',
           `write ${plan.newRows.length} new, ${plan.updated.length} updated as actor 'import'`, 'log every change in history as Imported, undo open 24 hours'].join('\n')}</pre>
       </details>
 
-      <div className="import-foot"><button className="btn ghost" onClick={onBack}>Back</button><span className="grow crm-meta">{writes ? `Cost: ${credits} ${credits === 1 ? 'credit' : 'credits'}. Undo for 24 hours.` : 'Nothing to write. Every row is already in Raya or failing.'}</span>
-        <button className="btn primary" disabled={!writes} onClick={onWrite}>{writes ? `Import ${writes} ${writes === 1 ? 'row' : 'rows'}` : 'Nothing to import'}</button></div>
+      <ImportFooter modern={modern} onBack={onBack} onNext={onWrite} disabled={!writes} showArrow={false}
+        note={writes ? modern ? 'Undo available for 24 hours.' : `Cost: ${credits} ${credits === 1 ? 'credit' : 'credits'}. Undo for 24 hours.` : 'Nothing to write. Every row is already in Raya or failing.'}
+        action={writes ? `Import ${writes} ${writes === 1 ? 'row' : 'rows'}` : 'Nothing to import'} />
     </div>
   )
+}
+function ImportFooter({ modern, onBack, onNext, note, action, disabled, showArrow = true }) {
+  if (!modern) return <div className="import-foot">
+    {onBack && <button className="btn ghost" onClick={onBack}>Back</button>}
+    <span className="grow crm-meta">{note}</span>
+    <button className="btn primary" disabled={disabled} onClick={onNext}>{action}{showArrow && <Icon name="right" />}</button>
+  </div>
+  return <div className="import-foot" data-import-footer="">
+    {onBack && <Button type="button" variant="ghost" onClick={onBack}><RayaIcon name="left" size="sm" />Back</Button>}
+    <span data-import-foot-note="">{note}</span>
+    <Button data-import-continue="" type="button" variant="solid" theme="primary" disabled={disabled} onClick={onNext}>{action}{showArrow && <RayaIcon name="right" size="sm" />}</Button>
+  </div>
 }
 function Dupe({ r, object }) {
   const fields = OBJECTS[object].fields.filter(f => r.values[f.key] != null)
@@ -530,7 +711,7 @@ function Dupe({ r, object }) {
 }
 
 /* ---------- Step 4: Import ---------- */
-function Result({ run, object, onUndo, onAgain }) {
+function Result({ modern, run, object, onUndo, onAgain }) {
   const { go } = useStore()
   const total = run.updated.length + run.created.length, pct = total ? Math.round(Math.min(run.progress, total) / total * 100) : 100
   const meta = OBJECTS[object], live = !run.undone && Date.now() - Date.parse(run.at) < DAY
@@ -547,12 +728,17 @@ function Result({ run, object, onUndo, onAgain }) {
         <ul className="crm-list">{run.updated.map((u, i) => { const f = fieldOf(object, u.field); return <li key={i}><button className="crm-row" onClick={() => go(recordPath(object, u.id))}><Icon name="history" /><span className="grow truncate">{u.title} <span className="crm-meta">{f.label}: {u.from != null && u.from !== '' ? <><s>{display(f, u.from)}</s> to </> : ''}{display(f, u.to)}</span></span><Icon name="right" /></button></li> })}</ul>
       </section>}
       {run.created.length > 0 && <section className="import-sec" aria-labelledby="im-crt"><h2 id="im-crt" className="record-page-heading">New {meta.label.toLowerCase()} <span className="record-page-count">{run.created.length}</span></h2>
-        <ul className="crm-list">{run.created.map(c => <li key={c.key} className="crm-row static"><Icon name="plus" /><span className="grow truncate">{c.title}</span>{Object.keys(c.custom || {}).length > 0 && <span className="crm-meta">{Object.entries(c.custom).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}</li>)}</ul>
+        <ul className="crm-list">{run.created.map(c => <li key={c.key} className="crm-row static"><Icon name="plus" /><span className="grow truncate">{modern && c.id && !run.undone ? <a href={`#${recordPath(object, c.id)}`}>{c.title}</a> : c.title}</span>{Object.keys(c.custom || {}).length > 0 && <span className="crm-meta">{Object.entries(c.custom).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}</li>)}</ul>
       </section>}
-      <div className="import-foot">
-        {live ? <button className="btn ghost" onClick={onUndo}><Icon name="undo" />Undo import</button> : <span className="crm-meta">{run.undone ? 'Undone.' : 'Undo closed after 24 hours.'}</span>}
-        <span className="grow" /><button className="btn" onClick={onAgain}>Import another</button>
-        <button className="btn primary" onClick={() => go(listPathOf(object))}>View {meta.label.toLowerCase()}</button>
+      <div className="import-foot" data-import-footer={modern ? '' : undefined}>
+        {live ? modern ? <Button variant="ghost" onClick={onUndo}><RayaIcon name="undo" size="sm" />Undo import</Button> : <button className="btn ghost" onClick={onUndo}><Icon name="undo" />Undo import</button> : <span className="crm-meta">{run.undone ? 'Undone.' : 'Undo closed after 24 hours.'}</span>}
+        <span className="grow" />{modern ? <>
+          <Button variant="outline" onClick={onAgain}>Import another</Button>
+          <Button variant="solid" theme="primary" onClick={() => go(listPathOf(object))}>View {meta.label.toLowerCase()}<RayaIcon name="right" size="sm" /></Button>
+        </> : <>
+          <button className="btn" onClick={onAgain}>Import another</button>
+          <button className="btn primary" onClick={() => go(listPathOf(object))}>View {meta.label.toLowerCase()}</button>
+        </>}
       </div>
     </div>
   )

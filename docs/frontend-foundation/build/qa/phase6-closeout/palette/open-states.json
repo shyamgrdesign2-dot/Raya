@@ -1,0 +1,2178 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "name": "active-nav",
+    "colors": [
+      {
+        "name": "Home",
+        "foreground": "rgb(9, 112, 40)",
+        "background": "rgb(231, 252, 237)",
+        "image": "none",
+        "border": "rgb(9, 112, 40)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "name": "profile-menu",
+    "colors": [
+      {
+        "name": "BBenben@raya.aiSet up Raya2 / 5SettingsPlans ",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "BBenben@raya.ai",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Setup, 2 of 5 done",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Settings",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Plans and billing100 credits",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "System",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(247, 250, 254)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Light",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Dark",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "What's newNew",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Keyboard shortcuts?",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Help",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Report a problem",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Start as new user",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Switch to repeat user",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Log out",
+        "foreground": "rgb(177, 1, 27)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(177, 1, 27)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "name": "search",
+    "colors": [
+      {
+        "name": "Search Raya",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(226, 226, 234)"
+      },
+      {
+        "name": "Search",
+        "foreground": "rgb(23, 23, 37)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(23, 23, 37)"
+      },
+      {
+        "name": "Go to",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Actions",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Run a command",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Find a person or agent",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Find a record",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Close",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "name": "notifications",
+    "colors": [
+      {
+        "name": "Inbox13 waiting for youNeeds you13Updates2Lim",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Needs you13",
+        "foreground": "rgb(0, 101, 43)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgb(5, 166, 77)"
+      },
+      {
+        "name": "Updates2",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "name": "Limon Industries",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“The board meets on the 4th. I will know abou",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Northstar Bio, Pilot",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Approve all 3",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“Please send pricing for the full rollout.”",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“Procurement needs until 8 Jan.”",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Stage",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“We are happy with the pilot. Please send pri",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Acme Corp, Platform expansion",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "name": "settings",
+    "colors": [
+      {
+        "name": "SettingsManage your workspace and account.Ope",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(69, 69, 81) rgb(69, 69, 81) rgb(69, 69, 81) rgb(226, 226, 234)"
+      },
+      {
+        "name": "Open full page",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(113, 113, 121)"
+      },
+      {
+        "name": "Search settings",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(113, 113, 121)"
+      },
+      {
+        "name": "GeneralWorkspace identity, currency and regio",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Members6 members",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "TerritoriesDefine which accounts your teams c",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "QuotasSet sales targets for your team.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Lead routingAssign new leads to the right tea",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Write rulesDefault approvals",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Pause writesWrites on",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Audit log0 writes",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Mail and calendarChoose what Raya can capture",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Data modelManage records, fields and stages.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Field mappingSuggested by Raya",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Salesforce orgProduction",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "AccessRead only (default)",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Access traceSee why a person can access a rec",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Trash and duplicatesRestore deleted records a",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Developer toolsManage API keys and webhooks.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "PlanStarter",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Credits and usage100 credits left",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "ProfileBen · Asia/Kolkata",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "NotificationsSlack · check-in 8:00",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Writing styleIn your tone",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "name": "active-nav",
+    "colors": [
+      {
+        "name": "Home",
+        "foreground": "rgb(149, 227, 168)",
+        "background": "rgb(20, 44, 26)",
+        "image": "none",
+        "border": "rgb(149, 227, 168)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "name": "profile-menu",
+    "colors": [
+      {
+        "name": "BBenben@raya.aiSet up Raya2 / 5SettingsPlans ",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "BBenben@raya.ai",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Setup, 2 of 5 done",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Settings",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Plans and billing100 credits",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "System",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(13, 16, 20)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Light",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Dark",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "What's newNew",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Keyboard shortcuts?",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Help",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Report a problem",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Start as new user",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Switch to repeat user",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Log out",
+        "foreground": "rgb(255, 191, 185)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(255, 191, 185)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "name": "search",
+    "colors": [
+      {
+        "name": "Search Raya",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgba(255, 255, 255, 0.1)"
+      },
+      {
+        "name": "Search",
+        "foreground": "rgb(250, 250, 250)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(250, 250, 250)"
+      },
+      {
+        "name": "Go to",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Actions",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Run a command",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Find a person or agent",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Find a record",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Close",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "name": "notifications",
+    "colors": [
+      {
+        "name": "Inbox13 waiting for youNeeds you13Updates2Lim",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Needs you13",
+        "foreground": "rgb(149, 223, 165)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgb(2, 131, 59)"
+      },
+      {
+        "name": "Updates2",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "name": "Limon Industries",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“The board meets on the 4th. I will know abou",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Northstar Bio, Pilot",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Approve all 3",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“Please send pricing for the full rollout.”",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“Procurement needs until 8 Jan.”",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Stage",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“We are happy with the pilot. Please send pri",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Acme Corp, Platform expansion",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "name": "settings",
+    "colors": [
+      {
+        "name": "SettingsManage your workspace and account.Ope",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(229, 229, 229) rgb(229, 229, 229) rgb(229, 229, 229) rgba(255, 255, 255, 0.1)"
+      },
+      {
+        "name": "Open full page",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(161, 161, 161)"
+      },
+      {
+        "name": "Search settings",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(161, 161, 161)"
+      },
+      {
+        "name": "GeneralWorkspace identity, currency and regio",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Members6 members",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "TerritoriesDefine which accounts your teams c",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "QuotasSet sales targets for your team.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Lead routingAssign new leads to the right tea",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Write rulesDefault approvals",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Pause writesWrites on",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Audit log0 writes",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Mail and calendarChoose what Raya can capture",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Data modelManage records, fields and stages.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Field mappingSuggested by Raya",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Salesforce orgProduction",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "AccessRead only (default)",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Access traceSee why a person can access a rec",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Trash and duplicatesRestore deleted records a",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Developer toolsManage API keys and webhooks.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "PlanStarter",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Credits and usage100 credits left",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "ProfileBen · Asia/Kolkata",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "NotificationsSlack · check-in 8:00",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Writing styleIn your tone",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "name": "active-nav",
+    "colors": [
+      {
+        "name": "Home",
+        "foreground": "rgb(9, 112, 40)",
+        "background": "rgb(231, 252, 237)",
+        "image": "none",
+        "border": "rgb(9, 112, 40)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "name": "profile-menu",
+    "colors": [
+      {
+        "name": "BBenben@raya.aiSet up Raya2 / 5SettingsPlans ",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "BBenben@raya.ai",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Setup, 2 of 5 done",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Settings",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Plans and billing100 credits",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "System",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(247, 250, 254)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Light",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Dark",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "What's newNew",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Keyboard shortcuts?",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Help",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Report a problem",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Start as new user",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Switch to repeat user",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Log out",
+        "foreground": "rgb(177, 1, 27)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(177, 1, 27)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "name": "search",
+    "colors": [
+      {
+        "name": "Search Raya",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(226, 226, 234)"
+      },
+      {
+        "name": "Search",
+        "foreground": "rgb(23, 23, 37)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(23, 23, 37)"
+      },
+      {
+        "name": "Go to",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Actions",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Run a command",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Find a person or agent",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Find a record",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      },
+      {
+        "name": "Close",
+        "foreground": "rgb(84, 84, 96)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(84, 84, 96)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "name": "notifications",
+    "colors": [
+      {
+        "name": "Inbox13 waiting for youNeeds you13Updates2Lim",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Needs you13",
+        "foreground": "rgb(0, 101, 43)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgb(5, 166, 77)"
+      },
+      {
+        "name": "Updates2",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "name": "Limon Industries",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“The board meets on the 4th. I will know abou",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Northstar Bio, Pilot",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Approve all 3",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“Please send pricing for the full rollout.”",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“Procurement needs until 8 Jan.”",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Edit the suggested Stage",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      },
+      {
+        "name": "“We are happy with the pilot. Please send pri",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(224, 230, 239)"
+      },
+      {
+        "name": "Acme Corp, Platform expansion",
+        "foreground": "rgb(13, 16, 20)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(13, 16, 20)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(72, 88, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(72, 88, 111)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "name": "settings",
+    "colors": [
+      {
+        "name": "SettingsManage your workspace and account.Ope",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Open full page",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(113, 113, 121)"
+      },
+      {
+        "name": "Search settings",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgb(255, 255, 255)",
+        "image": "none",
+        "border": "rgb(113, 113, 121)"
+      },
+      {
+        "name": "GeneralWorkspace identity, currency and regio",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Members6 members",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "TerritoriesDefine which accounts your teams c",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "QuotasSet sales targets for your team.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Lead routingAssign new leads to the right tea",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Write rulesDefault approvals",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Pause writesWrites on",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Audit log0 writes",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Mail and calendarChoose what Raya can capture",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Data modelManage records, fields and stages.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Field mappingSuggested by Raya",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Salesforce orgProduction",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "AccessRead only (default)",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Access traceSee why a person can access a rec",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Trash and duplicatesRestore deleted records a",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Developer toolsManage API keys and webhooks.",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "PlanStarter",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Credits and usage100 credits left",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "ProfileBen · Asia/Kolkata",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "NotificationsSlack · check-in 8:00",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      },
+      {
+        "name": "Writing styleIn your tone",
+        "foreground": "rgb(69, 69, 81)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(69, 69, 81)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "name": "active-nav",
+    "colors": [
+      {
+        "name": "Home",
+        "foreground": "rgb(149, 227, 168)",
+        "background": "rgb(20, 44, 26)",
+        "image": "none",
+        "border": "rgb(149, 227, 168)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "name": "profile-menu",
+    "colors": [
+      {
+        "name": "BBenben@raya.aiSet up Raya2 / 5SettingsPlans ",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "BBenben@raya.ai",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Setup, 2 of 5 done",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Settings",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Plans and billing100 credits",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "System",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(13, 16, 20)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Light",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Dark",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "What's newNew",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Keyboard shortcuts?",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Help",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Report a problem",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Start as new user",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Switch to repeat user",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Log out",
+        "foreground": "rgb(255, 191, 185)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(255, 191, 185)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "name": "search",
+    "colors": [
+      {
+        "name": "Search Raya",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgba(255, 255, 255, 0.1)"
+      },
+      {
+        "name": "Search",
+        "foreground": "rgb(250, 250, 250)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(250, 250, 250)"
+      },
+      {
+        "name": "Go to",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Actions",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Run a command",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Find a person or agent",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Find a record",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      },
+      {
+        "name": "Close",
+        "foreground": "rgb(183, 183, 183)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(183, 183, 183)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "name": "notifications",
+    "colors": [
+      {
+        "name": "Inbox13 waiting for youNeeds you13Updates2Lim",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Needs you13",
+        "foreground": "rgb(149, 223, 165)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0) rgb(2, 131, 59)"
+      },
+      {
+        "name": "Updates2",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "name": "Limon Industries",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“The board meets on the 4th. I will know abou",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Northstar Bio, Pilot",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Approve all 3",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Next step",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“Please send pricing for the full rollout.”",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“Procurement needs until 8 Jan.”",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Edit the suggested Stage",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      },
+      {
+        "name": "“We are happy with the pilot. Please send pri",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Reject",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Approve",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgb(6, 8, 13)",
+        "image": "none",
+        "border": "rgb(51, 65, 86)"
+      },
+      {
+        "name": "Acme Corp, Platform expansion",
+        "foreground": "rgb(247, 250, 254)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(247, 250, 254)"
+      },
+      {
+        "name": "Edit the suggested Close date",
+        "foreground": "rgb(199, 207, 219)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(199, 207, 219)"
+      }
+    ],
+    "violations": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "name": "settings",
+    "colors": [
+      {
+        "name": "SettingsManage your workspace and account.Ope",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Open full page",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(161, 161, 161)"
+      },
+      {
+        "name": "Search settings",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgb(23, 23, 23)",
+        "image": "none",
+        "border": "rgb(161, 161, 161)"
+      },
+      {
+        "name": "GeneralWorkspace identity, currency and regio",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Members6 members",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "TerritoriesDefine which accounts your teams c",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "QuotasSet sales targets for your team.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Lead routingAssign new leads to the right tea",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Write rulesDefault approvals",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Pause writesWrites on",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Audit log0 writes",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Mail and calendarChoose what Raya can capture",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Data modelManage records, fields and stages.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Field mappingSuggested by Raya",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Salesforce orgProduction",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "AccessRead only (default)",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Access traceSee why a person can access a rec",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Trash and duplicatesRestore deleted records a",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Developer toolsManage API keys and webhooks.",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "PlanStarter",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Credits and usage100 credits left",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "ProfileBen · Asia/Kolkata",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "NotificationsSlack · check-in 8:00",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      },
+      {
+        "name": "Writing styleIn your tone",
+        "foreground": "rgb(229, 229, 229)",
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "none",
+        "border": "rgb(229, 229, 229)"
+      }
+    ],
+    "violations": []
+  }
+]

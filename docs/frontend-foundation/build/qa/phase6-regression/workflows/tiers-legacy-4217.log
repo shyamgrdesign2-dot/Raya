@@ -1,0 +1,22 @@
+PASS 1440 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 1440 10 specialists, leads not among them
+PASS 1440 roster sits above the job library
+PASS 1440 Find an agent opens the Library
+PASS 1440 specialist grid: 3 columns
+PASS 1440 Forecast Analyst's card links to the admin write rules
+PASS 1440 Team tab: Forecast Analyst (lead) first
+PASS sidebar has no Team section
+PASS 1440 routed ask shows "Outbound Prospector is on this"
+PASS 1440 Switch hands the ask to Forecast Analyst's chat
+PASS 1440 unrouted ask: no chip
+PASS 390 2 leads: Chief of Staff then Forecast Analyst, with badges
+PASS 390 10 specialists, leads not among them
+PASS 390 roster sits above the job library
+PASS 390 Find an agent opens the Library
+PASS 390 specialist grid: 1 columns
+PASS 390 Forecast Analyst's card links to the admin write rules
+PASS 390 Team tab: Forecast Analyst (lead) first
+PASS 390 routed ask shows "Outbound Prospector is on this"
+PASS 390 Switch hands the ask to Forecast Analyst's chat
+PASS 390 unrouted ask: no chip
+tiers: 21/21 passed, console errors 0

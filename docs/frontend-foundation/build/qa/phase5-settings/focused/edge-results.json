@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Dark phone Import mapping WCAG check",
+    "passed": true,
+    "note": []
+  },
+  {
+    "name": "Duplicate company row gets a visible validation failure",
+    "passed": true
+  },
+  {
+    "name": "Exactly one real company was created",
+    "passed": true
+  },
+  {
+    "name": "Global Undo outside Import records Undone in history",
+    "passed": true
+  },
+  {
+    "name": "Dark phone Journey run WCAG check",
+    "passed": true,
+    "note": []
+  },
+  {
+    "name": "Escape leaves the run open and restores action focus",
+    "passed": true
+  },
+  {
+    "name": "Leaving unsaved journey instructions opens the guard",
+    "passed": true
+  },
+  {
+    "name": "Journey instruction save uses the existing controller",
+    "passed": true
+  },
+  {
+    "name": "Dark phone attendee sheet WCAG check",
+    "passed": true,
+    "note": []
+  },
+  {
+    "name": "Invalid attendee email is announced and blocks creation",
+    "passed": true
+  },
+  {
+    "name": "Dismissing a changed attendance sheet opens discard confirmation",
+    "passed": true
+  },
+  {
+    "name": "Discard keeps attendance unchanged",
+    "passed": true
+  }
+]

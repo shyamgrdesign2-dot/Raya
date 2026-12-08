@@ -1,0 +1,143 @@
+/* Record table edges and summary (8 Dec 2026 review). Unlayered: it replaces the legacy crm.css edge (a 1px stroke plus a faint
+   gradient) and the layered records-list rules.
+   Sticky columns: when rows scroll under a pinned column, the pinned column casts a soft fade onto them (no drawn stroke). The
+   Name column's fade sits on its right edge once the table has scrolled sideways; the Actions column's fade sits on its left
+   edge while there is more table hidden behind it. */
+.record-table-wrap.scrolled-x .record-table-primary::after { content: none; }
+.record-table-wrap.scrolled-x :is(th, td).record-table-primary { box-shadow: var(--sticky-cast-right); }
+[data-record-integrated-table] [data-record-actions-column]::before { content: none; }
+/* Integrated tables: no per-cell casts (they broke at every row). One strip per pinned edge, drawn by RecordTableFrame. */
+[data-record-integrated-table].scrolled-x :is(th, td).record-table-primary { box-shadow: none; }
+[data-record-table-frame] { position: relative; min-inline-size: 0; }
+[data-record-sticky-edge] {
+  position: absolute;
+  inset-block: var(--stroke-hairline);
+  z-index: var(--z-sticky);
+  inline-size: var(--sticky-strip-size);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast, 150ms) ease;
+}
+[data-record-sticky-edge="start"] {
+  inset-inline-start: calc(var(--record-leading-width) + var(--stroke-hairline));
+  background: linear-gradient(to right, var(--sticky-strip-ink), transparent);
+}
+[data-record-sticky-edge="end"] {
+  inset-inline-end: calc(var(--record-actions-width) + var(--stroke-hairline));
+  background: linear-gradient(to left, var(--sticky-strip-ink), transparent);
+}
+[data-record-table-frame]:has(> .scrolled-x) > [data-record-sticky-edge="start"],
+[data-record-table-frame]:has(> .scrolled-right) > [data-record-sticky-edge="end"] { opacity: 1; }
+[data-record-list-body] .record-view-bulk + [data-record-table-frame] > .record-table-wrap { border-start-start-radius: 0; border-start-end-radius: 0; }
+
+/* The summary row reads as the table's floor: the header's sunken fill, no divider stroke, figures in heading ink. It stays
+   pinned to the bottom of the table's scroll area. */
+[data-record-list] [data-record-integrated-table] .record-table tfoot tr:not(.rt-add-row) > td {
+  border-block-start: 0;
+  background: var(--surface-sunken);
+}
+[data-record-list] [data-record-integrated-table] .record-table tfoot tr:first-child td { border-block-start: var(--stroke-hairline) solid var(--border-subtle, var(--border)); }
+[data-record-list] [data-record-integrated-table] .record-table tfoot b { color: var(--heading); font-weight: 600; }
+
+/* Selection bar (8 Dec 2026 review): when rows are picked, an info-tonal band docks onto the top of the table (or board), like the
+   composer's warning strip on Home: same width, top corners only, no gap, so the actions read as belonging to the selection. Its
+   actions are tonal buttons in the info ink; Clear is a quiet ghost at the far end. */
+[data-record-list-body] .record-view-bulk {
+  margin: 0;
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border: 0;
+  border-radius: var(--raya-radius-lg) var(--raya-radius-lg) 0 0;
+  background: var(--info-soft);
+  color: var(--info-soft-foreground);
+}
+[data-record-list-body] .record-view-bulk .record-view-count { color: var(--info-soft-foreground); font-weight: 600; }
+[data-record-list-body] .record-view-bulk .btn:not(.ghost) {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--info-soft-foreground) 12%, transparent);
+  color: var(--info-soft-foreground);
+}
+[data-record-list-body] .record-view-bulk .btn:not(.ghost):hover:not(:disabled) { background: color-mix(in oklab, var(--info-soft-foreground) 20%, transparent); }
+[data-record-list-body] .record-view-bulk .btn:disabled { opacity: 0.5; }
+[data-record-list-body] .record-view-bulk + * { border-start-start-radius: 0; border-start-end-radius: 0; }
+[data-record-list-body] .record-view-bulk + * :is(thead th:first-child, thead th:last-child) { border-radius: 0; }
+[data-record-list-body] .record-view-bulk .btn.ghost { color: var(--info-soft-foreground); }
+/* Colour roles in the selection bar: the count is an info pill, everyday actions are info-tonal, Move to trash is destructive
+   tonal, Clear is a neutral ghost with an x. Everything sits on 1 centre line. */
+[data-record-list-body] .record-view-bulk { align-items: center; gap: var(--space-inline-sm); min-block-size: calc(var(--button-md) + var(--space-stack-sm) * 2); }
+[data-record-list-body] .record-view-bulk > * { align-self: center; }
+[data-record-list-body] .record-view-bulk .btn { block-size: var(--button-md); min-block-size: var(--button-md); }
+[data-record-list-body] .record-view-bulk .record-view-count {
+  display: inline-grid;
+  place-items: center;
+  block-size: var(--button-sm);
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: color-mix(in oklab, var(--info-soft-foreground) 16%, transparent);
+  font-size: var(--type-meta-size);
+}
+[data-record-list-body] .record-view-bulk .btn.record-view-danger:not(:disabled) {
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+}
+[data-record-list-body] .record-view-bulk .btn.record-view-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--destructive-soft-foreground) 18%, var(--destructive-soft));
+}
+[data-record-list-body] .record-view-bulk .btn.ghost { color: var(--muted-foreground); }
+[data-record-list-body] .record-view-bulk .btn.ghost:hover { color: var(--heading); background: var(--tonal-bg); }
+
+/* Active cell (8 Dec 2026 review). The grid keeps a roving cursor on the first cell so arrow keys work, but it is invisible until
+   the person is actually in the table: no cell looks selected after switching views or tabs. Once the table has focus, the
+   active cell is a field in waiting, in the product green (--field-cell-*). */
+[data-record-list] .record-table td.on { background: var(--record-row-fill, transparent); box-shadow: none; outline: none; }
+[data-record-list] .record-table:focus-within td.on { background: var(--field-cell-fill); box-shadow: var(--field-cell-ring); }
+[data-record-list] .record-table:focus-within td.on:focus-visible { box-shadow: var(--field-cell-ring-focus); }
+
+/* Sticky Actions column: Open (tonal) then ⋯, on 1 line, with room for both. */
+[data-record-integrated-table] .record-table [data-record-actions-column] { padding-inline: var(--space-inline-sm); text-align: start; }
+[data-record-row-action-set] { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
+
+/* Open on a hovered row (8 Dec 2026 review: "the hover colour and the Open CTA colour are camouflaging"). The row's hover fill and
+   the neutral tonal fill were the same grey, so a hovered or picked row lifts its Open button: the card surface plus a hairline,
+   then the stronger tonal on the button's own hover. Any tonal control inside a hovered row follows the same rule. */
+[data-record-integrated-table] .record-table tbody tr:is(:hover, .picked, :focus-within) .raya-button--tonal[data-tone="neutral"] {
+  background: var(--card);
+  box-shadow: var(--row-cta-ring);
+  color: var(--heading);
+}
+[data-record-integrated-table] .record-table tbody tr .raya-button--tonal[data-tone="neutral"]:hover:not(:disabled) {
+  background: var(--tonal-bg-hover);
+  box-shadow: var(--row-cta-ring);
+}
+[data-record-row-open] svg { margin-inline-start: calc(var(--space-inline-xs) * -0.5); }
+[data-record-integrated-table] .record-table [data-record-actions-column] { padding-inline: var(--space-inline-md); text-overflow: clip; overflow: visible; }
+[data-record-integrated-table] [data-record-row-action-set] { gap: var(--space-inline-sm); }
+
+/* Pending Raya suggestion chip (sixteenth review): replaces the 6px corner dot. A 20px AI-tonal chip with a spark at the cell's
+   end, vertically centred; the cell reserves room for it so the value never runs under it. Hover/focus show the value. */
+[data-record-integrated-table] .record-table td:has(> [data-record-suggestion]) { position: relative; padding-inline-end: var(--suggestion-cell-pad); }
+[data-record-integrated-table] .record-table td.record-table-primary:has(> [data-record-suggestion]),
+[data-record-integrated-table] .record-table td[data-record-actions-column]:has(> [data-record-suggestion]) { position: sticky; }
+[data-record-suggestion] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-inline-sm);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--suggestion-chip);
+  block-size: var(--suggestion-chip);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-ai-bg);
+  color: var(--ai-chip-icon);
+  cursor: pointer;
+  translate: 0 -50%;
+}
+[data-record-suggestion]:hover { background: var(--agent-tonal-hover); }
+[data-record-suggestion]:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+
+/* Editing a cell (sixteenth review: "keep the whole row slightly colour-changed while editing"). The row takes a soft primary
+   tint and a primary rail on its leading edge; the edited cell keeps its green ring. A row whose cell is merely focused gets a
+   fainter version of the same tint. */
+[data-record-integrated-table] .record-table tbody tr:has(> td.on):focus-within { --record-row-fill: var(--row-focus-fill); }
+[data-record-integrated-table] .record-table tbody tr:has(> td.editing) { --record-row-fill: var(--row-edit-fill); }
+[data-record-integrated-table] .record-table tbody tr:has(> td.editing) > td.record-table-check { box-shadow: var(--row-edit-rail); }

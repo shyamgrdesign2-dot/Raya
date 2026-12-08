@@ -1,0 +1,77 @@
+PASS deals-table 1440-light
+PASS deals-open 1440-light
+PASS deals-closing 1440-light
+PASS companies 1440-light
+PASS people 1440-light
+PASS leads 1440-light
+PASS renewals 1440-light
+PASS events 1440-light
+PASS attendance 1440-light
+PASS event-detail 1440-light
+PASS deal-detail 1440-light
+PASS company-detail 1440-light
+PASS data-model 1440-light
+PASS import 1440-light
+PASS Saved views, same-route state and record navigation 1440-light
+PASS Filters, cancel, reload, removal, amounts and summary 1440-light
+PASS Scoped approval, edit and history alias 1440-light
+PASS Create record and guarded discard 1440-light
+PASS Import review, commit, reload and Undo 1440-light
+PASS deals-table 1440-dark
+PASS deals-open 1440-dark
+PASS deals-closing 1440-dark
+PASS companies 1440-dark
+PASS people 1440-dark
+PASS leads 1440-dark
+PASS renewals 1440-dark
+PASS events 1440-dark
+PASS attendance 1440-dark
+PASS event-detail 1440-dark
+PASS deal-detail 1440-dark
+PASS company-detail 1440-dark
+PASS data-model 1440-dark
+PASS import 1440-dark
+PASS Saved views, same-route state and record navigation 1440-dark
+PASS Filters, cancel, reload, removal, amounts and summary 1440-dark
+PASS Scoped approval, edit and history alias 1440-dark
+PASS Create record and guarded discard 1440-dark
+PASS Import review, commit, reload and Undo 1440-dark
+PASS deals-table 390-light
+PASS deals-open 390-light
+PASS deals-closing 390-light
+PASS companies 390-light
+PASS people 390-light
+PASS leads 390-light
+PASS renewals 390-light
+PASS events 390-light
+PASS attendance 390-light
+PASS event-detail 390-light
+PASS deal-detail 390-light
+PASS company-detail 390-light
+PASS data-model 390-light
+PASS import 390-light
+PASS Saved views, same-route state and record navigation 390-light
+PASS Filters, cancel, reload, removal, amounts and summary 390-light
+PASS Scoped approval, edit and history alias 390-light
+PASS Create record and guarded discard 390-light
+PASS Import review, commit, reload and Undo 390-light
+PASS deals-table 390-dark
+PASS deals-open 390-dark
+PASS deals-closing 390-dark
+PASS companies 390-dark
+PASS people 390-dark
+PASS leads 390-dark
+PASS renewals 390-dark
+PASS events 390-dark
+PASS attendance 390-dark
+PASS event-detail 390-dark
+PASS deal-detail 390-dark
+PASS company-detail 390-dark
+PASS data-model 390-dark
+PASS import 390-dark
+PASS Saved views, same-route state and record navigation 390-dark
+PASS Filters, cancel, reload, removal, amounts and summary 390-dark
+PASS Scoped approval, edit and history alias 390-dark
+PASS Create record and guarded discard 390-dark
+PASS Import review, commit, reload and Undo 390-dark
+Record cutover: 76/76 cases passed, console errors 0

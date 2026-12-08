@@ -1,0 +1,86 @@
+- Resolving items.
+┌ shadcn add button-group, input, input-group, textarea, label, field, select, command, dropdown-menu, context-menu, hover-card, tooltip, dialog, alert-dialog, sheet, drawer, tabs, toggle, toggle-group, switch, checkbox, radio-group, badge, avatar, card, item, separator, scroll-area, skeleton, spinner, progress, table, breadcrumb, sidebar, kbd, empty, collapsible, accordion, resizable, sonner, chart, alert, aspect-ratio, attachment, bubble, carousel, direction, input-otp, marker, menubar, message, message-scroller, native-select, navigation-menu, pagination, slider (dry run)
+│
+├ Files (58) +58 new
+│ + src/components/ui/input.tsx             create
+│ + src/components/ui/textarea.tsx          create
+│ + src/components/ui/label.tsx             create
+│ + src/components/ui/select.tsx            create
+│ + src/components/ui/dropdown-menu.tsx     create
+│ + src/components/ui/context-menu.tsx      create
+│ + src/components/ui/hover-card.tsx        create
+│ + src/components/ui/tooltip.tsx           create
+│ + src/components/ui/dialog.tsx            create
+│ + src/components/ui/sheet.tsx             create
+│ + src/components/ui/drawer.tsx            create
+│ + src/components/ui/tabs.tsx              create
+│ + src/components/ui/toggle.tsx            create
+│ + src/components/ui/switch.tsx            create
+│ + src/components/ui/checkbox.tsx          create
+│ + src/components/ui/radio-group.tsx       create
+│ + src/components/ui/badge.tsx             create
+│ + src/components/ui/avatar.tsx            create
+│ + src/components/ui/card.tsx              create
+│ + src/components/ui/separator.tsx         create
+│ + src/components/ui/scroll-area.tsx       create
+│ + src/components/ui/skeleton.tsx          create
+│ + src/components/ui/spinner.tsx           create
+│ + src/components/ui/progress.tsx          create
+│ + src/components/ui/table.tsx             create
+│ + src/components/ui/breadcrumb.tsx        create
+│ + src/components/ui/kbd.tsx               create
+│ + src/components/ui/empty.tsx             create
+│ + src/components/ui/collapsible.tsx       create
+│ + src/components/ui/accordion.tsx         create
+│ + src/components/ui/resizable.tsx         create
+│ + src/components/ui/sonner.tsx            create
+│ + src/components/ui/alert.tsx             create
+│ + src/components/ui/aspect-ratio.tsx      create
+│ + src/components/ui/bubble.tsx            create
+│ + src/components/ui/direction.tsx         create
+│ + src/components/ui/input-otp.tsx         create
+│ + src/components/ui/marker.tsx            create
+│ + src/components/ui/menubar.tsx           create
+│ + src/components/ui/message.tsx           create
+│ + src/components/ui/native-select.tsx     create
+│ + src/components/ui/navigation-menu.tsx   create
+│ + src/components/ui/slider.tsx            create
+│ + src/components/ui/button.tsx            create
+│ + src/hooks/use-mobile.ts                 create
+│ + src/components/ui/command.tsx           create
+│ + src/components/ui/toggle-group.tsx      create
+│ + src/components/ui/chart.tsx             create
+│ + src/components/ui/field.tsx             create
+│ + src/components/ui/item.tsx              create
+│ + src/components/ui/button-group.tsx      create
+│ + src/components/ui/input-group.tsx       create
+│ + src/components/ui/alert-dialog.tsx      create
+│ + src/components/ui/attachment.tsx        create
+│ + src/components/ui/carousel.tsx          create
+│ + src/components/ui/message-scroller.tsx  create
+│ + src/components/ui/pagination.tsx        create
+│ + src/components/ui/sidebar.tsx           create
+│
+├ Dependencies (13)
+│ + cn
+│ + radix-ui
+│ + vaul
+│ + class-variance-authority
+│ + react-resizable-panels@^4
+│ + sonner
+│ + next-themes
+│ + input-otp
+│ + cmdk
+│ + recharts@3.8.0
+│ + lucide-react
+│ + embla-carousel-react
+│ + @shadcn/react
+│
+├ CSS
+│ + 16 CSS variables added to src/app/styles/index.css
+│
+│ 58 files, 13 deps, 16 CSS vars
+│
+│ Run with --diff to view changes.
+│ Run with --view to view file contents.
+└ Run without --dry-run to apply.

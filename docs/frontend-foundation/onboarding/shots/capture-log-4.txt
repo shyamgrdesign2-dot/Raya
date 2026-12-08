@@ -1,0 +1,192 @@
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+click /^Approve and send$/ true
+shot 33-approve-needs-email-1440 #/chat/cht_01M97N82CM03MYXHJAX61M3N88
+APPROVE NO EMAIL Send from your inbox
+
+Connect your email so Raya can send this draft from your address and track the reply.
+
+Google Workspace
+Mail, calendar and docs in 1 sign-in
+Connect
+Gmail
+Read and send email from your inbox
+Connect
+Outlook
+Your Microsoft email and calendar
+Connect
+Not now || RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Threads | Research Acme Corp and draft | BBen | Repeat | Ran 4 steps | Read the email | Approve and send | Save for later | Decline | Edit | Copy | Agent | Connect | Connect | Connect | Not now
+click /^Allow access$/ true
+AFTER ALLOW Send from your inbox
+Google Workspace connected as ben@raya.ai.
+
+Syncing now: emails, people and calendar events. Follow it on Home, or keep working.
+
+Ready to start: 8 jobs, like Find, qualify and book and Fundraising Associate.
+
+Back to your draft || RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Threads | Research Acme Corp and draft | Syncing Google Workspace6 emails read | BBen | Repeat | Ran 4 steps | Read the email | Approve and send | Save for later | Decline | Edit | Copy | Agent | Back to your draft
+shot 34-after-allow-1440 #/chat/cht_01M97N82CM03MYXHJAX61M3N88
+click /^(Send it|Send now|Send|Approve and send|Done)$/ true
+shot 35-after-send-1440 #/chat/cht_01M97N82CM03MYXHJAX61M3N88
+AFTER SEND RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Threads | Research Acme Corp and draft | Syncing Google Workspace3 calendar events processed | BBen | Repeat | Ran 4 steps | Read the email | Research another company | Do this every Monday for new companies | Account executive | SDR or BDR | Sales leader | RevOps | Founder | Agent | Back to your draft
+click /^(Send|Confirm|Send email)$/ false
+shot 36-first-approval-toast-1440 #/chat/cht_01M97N82CM03MYXHJAX61M3N88
+FIRST APPROVAL on the new role
+Sent 12:37
+Read the email
+Sending is simulated.
+First result kept. 23 s from start.
+Next:
+Research another company
+Do this every Monday for new companies
+
+Your role helps Raya pick your next jobs.
+
+Account executive
+SDR or BDR
+Sales leader
+RevOps
+Founder
+1 min ago
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Send from your inbox
+Google Workspace connected as ben@raya.ai.
+
+Syncing now: emails, people and calendar events. Follow it on Home, or keep working.
+
+Ready to start: 8 jobs, like Find, qualify and book and Fundraising Associate.
+
+Back to your draft
+shot 37-home-after-first-approval-1440 #/home
+HOME AFTER APPROVAL Good afternoon, Ben.
+
+Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.
+
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+
+Build pipeline
+Find, qualify and email new leads
+Save a renewal
+Plan the save with your agents
+Check CRM deals
+Deals likely to slip, and why
+Getting started
+2 of 5 done
+Raya works better with your team. Invite a teammate.
+Invite your team
+EVENTS stage_start, signup_started, stage_start, signed_in, signup_completed, job_run_start, job_output_shown, connect_prompt_shown, connect_success, output_kept, first_win:22660, draft_sent, invite_prompt_shown
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+shot 30-library-detail-1440 #/agents/explore?a=renewals
+DETAIL RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | BBen | New job | Agents | Jobs | Activity | Library | Agents | Skills | All jobs | Chief of Staff | Forecast Analyst | Write rules | Find an agent | Deal ManagerAccount Manager | Meeting CoordinatorSales Coordinator | Inbound ResponderInbound SDR | Outbound ProspectorSDR | Renewals ManagerCustomer Success Manager | Deal Desk AnalystDeal Desk | Demo EngineerSales Engineer | Collections ManagerCollections | Content ScoutCall Coach | List BuilderLead Scorer | Outbound ProspectorPipelineFind, qualify and book+2 | Renewals ManagerRenewalsRenewals Manager+1 | Forecast AnalystThe CRMCRM Admin+1 | List BuilderLookalike Companies+1 | Find pipeline13 | Run events2 | Sell on social6 | Research companies6 | Manage deals12 | Run meetings5 | Keep customers6 | Clean the CRM5 | Raise and find early users4 | Connect | Try on sample data | Connect and add
+click /^Add( to .*)?$/ false
+shot 31-first-meeting-1440 #/agents/explore?a=renewals
+MEET false Agents
+New job
+AGENTS
+JOBS
+ACTIVITY
+LIBRARY
+Agents
+Skills
+All jobs
+Lead agents
+Chief of Staff
+Team lead
+Routes each ask to the right agent.
+Forecast Analyst
+RevOps lead
+Sets the rules every agent follows.
+Write rules
+Specialists
+Find an agent
+Deal Manager
+Account Manager
+Meeting Coordinator
+Sales Coordinator
+Inbound Responder
+Inbound SDR
+Outbound Prospector
+SDR
+Renewals Manager
+Customer Success Manager
+Deal Desk Analyst
+Deal Desk
+Demo Engineer
+Sales Engineer
+Collections Manager
+Collections
+Content Scout
+Call Coach
+List Builder
+Lead Scorer
+Recommended for you
+Outbound Prospector
+Pipeline
+Find, qualify and book
++2
+Renewals Manager
+Renewals
+Renewals Manager
++1
+Forecast Analyst
+The CRM
+CRM Admin
++1
+List Builder
+Lookalike Companies
++1
+Browse jobs by goal
+Find pipeline
+13
+Run events
+2
+Sell on social
+6
+Research companies
+6
+Manage deals
+12
+Run meetings
+5
+Keep customers
+6
+Clean the CRM
+5
+Raise and find early users
+4
+Renewals Manager
+Renewals Manager, Customer Success Manager
+
+Preps every renewal 120 days out, with outreach to approve.
+
+1
+Lists renewals in the next 120 days
+2
+Checks usage and open risks
+3
+Scores readiness per company
+4
+Drafts renewal outreach and waits for your approval
+CRM: Not connected
+Connect
+Plus
+Product usage
+Email
+
+Every Monday at 8:00
+
+Drafts emails
+
+Nothing sends or writes without your approval.
+
+Try on sample data
+Connect and add
+MEET BUTTONS RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | BBen | New job | Agents | Jobs | Activity | Library | Agents | Skills | All jobs | Chief of Staff | Forecast Analyst | Write rules | Find an agent | Deal ManagerAccount Manager | Meeting CoordinatorSales Coordinator | Inbound ResponderInbound SDR | Outbound ProspectorSDR | Renewals ManagerCustomer Success Manager | Deal Desk AnalystDeal Desk | Demo EngineerSales Engineer | Collections ManagerCollections | Content ScoutCall Coach | List BuilderLead Scorer | Outbound ProspectorPipelineFind, qualify and book+2 | Renewals ManagerRenewalsRenewals Manager+1 | Forecast AnalystThe CRMCRM Admin+1 | List BuilderLookalike Companies+1 | Find pipeline13 | Run events2 | Sell on social6 | Research companies6 | Manage deals12 | Run meetings5 | Keep customers6 | Clean the CRM5 | Raise and find early users4 | Connect | Try on sample data | Connect and add

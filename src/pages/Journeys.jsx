@@ -2,7 +2,18 @@
    #/journeys/<id> (1 journey: Board, Rhythm, Writing, People, Settings), #/journeys/r/<runId> (1 run: next action and the activity record).
    Old #/journeys and #/sequences links redirect here (App.jsx).
    Every run is simulated on seed data. Nothing is sent. */
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { Tabs as TabsPrimitive } from 'radix-ui'
+import { RayaThemeScope } from '../app/providers/raya-theme-provider'
+import { Icon as RayaIcon } from '../components/icons'
+import { PageHeader } from '../components/patterns/page-frames'
+import { CardShell, HeaderStatusTag } from '../components/patterns/card-shell'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Textarea } from '../components/ui/textarea'
+import { useUnsavedChanges } from '../lib/unsaved'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog'
+import { filterVisible } from '../access'
 import { rel } from '../time'
 import Icon from '../icons'
 import { useStore } from '../store'
@@ -19,21 +30,28 @@ import { planOf } from '../billing'
 import DataTable from '../components/DataTable'
 import { PageHead } from '../components/PageHead'
 import { money } from '../components/ui'
-import '../styles/cadence.css'
-import '../styles/journeys.css'
 // Sequencing inside a journey, and New journey (19 Oct 2026).
 import { JourneySequence, NewJourney, RunPeople } from '../components/JourneySequence'
 import { BlockedNote, TurnOnConfirm, startBlocker } from '../components/TurnOn'
 import { contactsAt } from '../journey'
 import { peopleByIds, planEnroll } from '../outbound'
-import '../styles/journey-sequence.css'
 // Rhythm, Writing, People and Settings reuse the sequence sections (Sequences.jsx) and Cadence.jsx (journeys refactor, 19 Oct 2026).
 import { RunConfirm as SeqRunConfirm, SeqSettings, Tuning as SeqTuning } from './Sequences'
 import SeqTrigger from '../components/SeqTrigger'
 import CallScreen from '../components/CallScreen'
 import { DueNow, Replies } from '../components/Cadence'
 import { repliesOf } from '../cadence'
-import '../styles/journeys-page.css'
+
+function JourneyBack({ href, children }) {
+  return <a href={href} data-focus-back=""><RayaIcon name="left" size="xs" />{children}</a>
+}
+
+function JourneyFrame({ modern, view, children }) {
+  return modern ? <RayaThemeScope data-journey-flow={view}>{children}</RayaThemeScope> : <>{children}</>
+}
+
+const statusTone = run => run.status === 'waiting' ? 'warning' : ['lost', 'churned', 'unsubscribed'].includes(run.outcome?.kind)
+  ? 'error' : run.status === 'done' ? 'success' : run.status === 'active' ? 'info' : 'neutral'
 
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`
 const TONE = { active: 'active', waiting: 'paused', parked: '', done: 'running', ended: '' }
@@ -145,39 +163,70 @@ function StartModal({ j, onClose }) {
    Old ?tab=rhythm and ?tab=writing links open Instructions. */
 const PLAY_TABS = [['board', 'Companies'], ['people', 'People'], ['settings', 'Instructions']]
 const TAB_ALIAS = { rhythm: 'settings', writing: 'settings' }
-export function PlayPage({ id, tab: t }) {
-  const { state, dispatch, go, notify } = useStore()
+export function PlayPage({ id, tab: t, modern = false }) {
+  const { state, dispatch, go, notify, route } = useStore()
+  const contentId = useId()
   const j = journeyById(state, id)
   const [starting, setStarting] = useState(false), [calling, setCalling] = useState(null), [running, setRunning] = useState(false), [resuming, setResuming] = useState(false)
   // Board or List (19 Oct 2026): the board for a glance at the funnel, the list (sortable, scales to many accounts) for working it.
   const [view, setView] = useState(() => { try { return localStorage.getItem('raya_journey_view') || 'board' } catch { return 'board' } })
-  if (!j) return <PageHead back="/journeys" title="Journey not found" />
+  if (!j) return modern ? <JourneyFrame modern view="record"><PageHeader title="Journey not found" facts={[{ key: 'back', text: <JourneyBack href="#/agents/jobs">Jobs</JourneyBack> }]} /></JourneyFrame> : <PageHead back="/journeys" title="Journey not found" />
   const q = j.sequenceId && (state.sequences || []).find(x => x.id === j.sequenceId)
   const tabs = PLAY_TABS
   const tab = tabs.some(([k]) => k === (TAB_ALIAS[t] || t)) ? (TAB_ALIAS[t] || t) : 'board'
-  const mine = runsFor(state, j.id)
+  const mine = runsFor(state, j.id).filter(run => !modern || canSeeRun(state, run))
+  const activeView = modern && ['board', 'list'].includes(route.query.view) ? route.query.view : view
   const people = journeyPeople(state, j, mine)
   const callQueue = people.map(x => ({ whoId: x.whoId || x.id, name: x.name }))
   const autoLive = q && q.steps.some(s => s.mode === 'auto' && (q.autoOn ?? !!q.active) && q.stepOn?.[s.id] !== false)
+  const pickTab = value => {
+    if (!modern) return go('/journeys/' + j.id + (value === 'board' ? '' : '?tab=' + value))
+    const params = new URLSearchParams(route.query)
+    if (value === 'board') params.delete('tab')
+    else params.set('tab', value)
+    go('/journeys/' + j.id + (params.size ? '?' + params : ''))
+  }
+  const pickView = value => {
+    setView(value)
+    if (modern) go('/journeys/' + j.id + '?' + new URLSearchParams({ ...route.query, view: value }))
+    else try { localStorage.setItem('raya_journey_view', value) } catch {}
+  }
+  const toggle = () => {
+    if (j.status !== 'live') { setResuming(true); return }
+    dispatch({ type: 'journeyToggle', id: j.id })
+    notify(`${j.name} paused. Runs stop moving and automatic steps are off.`, { label: 'Undo', onClick: () => dispatch({ type: 'journeyToggle', id: j.id }) })
+  }
+  const label = j.status === 'live' ? 'Pause' : 'Resume'
+  const glyph = j.status === 'live' ? 'pause' : 'play'
   return (
-    <>
-      <PageHead back="/journeys" title={j.name}>
-        {/* Pause is safe, so it acts at once with Undo. Resume restarts sending, so it confirms who continues (TurnOn.jsx). */}
-        <button className="btn" onClick={() => { if (j.status !== 'live') { setResuming(true); return } dispatch({ type: 'journeyToggle', id: j.id }); notify(`${j.name} paused. Runs stop moving and automatic steps are off.`, { label: 'Undo', onClick: () => dispatch({ type: 'journeyToggle', id: j.id }) }) }}><Icon name={j.status === 'live' ? 'pause' : 'play'} />{j.status === 'live' ? 'Pause' : 'Resume'}</button>
-        <button className="btn primary" onClick={() => setStarting(true)}><Icon name="plus" />Add companies</button>
-      </PageHead>
-      <Tabs tabs={tabs.map(([id, label]) => ({ id, label: id === 'people' ? `People (${people.length})` : label }))} value={tab} onChange={x => go('/journeys/' + j.id + (x === 'board' ? '' : '?tab=' + x))} className="page-tabs" />
-      <div className={'page-body' + (tab === 'board' ? '' : ' narrow')}>
+    <JourneyFrame modern={modern} view="record">
+      {modern ? <PageHeader title={j.name} icon="journey" status={{ label: j.status === 'live' ? 'Live' : 'Paused', tone: j.status === 'live' ? 'success' : 'neutral' }}
+        facts={[{ key: 'back', text: <JourneyBack href="#/agents/jobs">Jobs</JourneyBack> }]}
+        actions={[{ id: 'toggle', label, icon: glyph, onSelect: toggle }]}
+        primary={{ id: 'add', label: 'Add companies', icon: 'plus', variant: 'solid', onSelect: () => setStarting(true) }} />
+        : <PageHead back="/journeys" title={j.name}>
+          <button className="btn" onClick={toggle}><Icon name={glyph} />{label}</button>
+          <button className="btn primary" onClick={() => setStarting(true)}><Icon name="plus" />Add companies</button>
+        </PageHead>}
+      {modern ? <TabsPrimitive.Root value={tab} onValueChange={pickTab} activationMode="manual">
+        <TabsPrimitive.List className="page-tabs" data-workspace-tabs="" data-journey-tabs="" aria-label="Journey sections">
+          {tabs.map(([id, label]) => <TabsPrimitive.Trigger key={id} value={id} className={tab === id ? 'tab on' : 'tab'} aria-controls={contentId}>
+            <RayaIcon name={id === 'board' ? 'building' : id === 'people' ? 'people' : 'gear'} size="sm" active={tab === id} />
+            {label}{id === 'people' && <span data-journey-tab-count="">{people.length}</span>}
+          </TabsPrimitive.Trigger>)}
+        </TabsPrimitive.List>
+      </TabsPrimitive.Root> : <Tabs tabs={tabs.map(([id, label]) => ({ id, label: id === 'people' ? `People (${people.length})` : label }))} value={tab} onChange={pickTab} className="page-tabs" />}
+      <div id={modern ? contentId : undefined} role={modern ? 'tabpanel' : undefined} aria-label={modern ? tabs.find(([key]) => key === tab)?.[1] : undefined} tabIndex={modern ? 0 : undefined} className={'page-body' + (tab === 'board' ? '' : ' narrow')}>
         {tab === 'board' && <div className="stack16">
           {q && <DueNow q={q} />}
           {q && repliesOf(state, q.id).length > 0 && <Replies q={q} />}
-          <BoardHead j={j} runs={mine} view={view} setView={v => { setView(v); try { localStorage.setItem("raya_journey_view", v) } catch {} }} />
-          {view === 'list' ? <RunList j={j} runs={mine} /> : <Board j={j} runs={mine} onList={() => setView('list')} />}
+          <BoardHead j={j} runs={mine} view={activeView} setView={pickView} modern={modern} />
+          {activeView === 'list' ? <RunList j={j} runs={mine} modern={modern} /> : <Board j={j} runs={mine} onList={() => pickView('list')} modern={modern} />}
           {mine.some(r => !isOpen(r)) && <details className="journey-board-watch-list"><summary className="small">What won and lost runs had in common</summary><WinLoss journeyId={j.id} /></details>}
         </div>}
         {tab === 'people' && <PeopleList j={j} rows={people} onCall={whoId => q && setCalling({ queue: callQueue, start: Math.max(0, callQueue.findIndex(x => x.whoId === whoId)) })} />}
         {tab === 'settings' && <div className="stack16">
-          <PlayGoal j={j} />
+          <PlayGoal j={j} modern={modern} />
           <section className="card"><h4 className="sub">How it works</h4>
             <p className="small muted">You set the goal and the limits. The agents decide each next move per company, and say why.</p>
             {/* Who owns which part, as people with jobs, not stages to configure. Wording comes from the current template. */}
@@ -206,25 +255,31 @@ export function PlayPage({ id, tab: t }) {
         onConfirm={() => { dispatch({ type: 'journeyToggle', id: j.id }); notify(`${j.name} is live again.`); setResuming(false) }} />}
       {running && q && <SeqRunConfirm q={q} autos={q.steps.filter(s => s.mode === 'auto').length} onClose={() => setRunning(false)} />}
       {calling && q && <CallScreen queue={calling.queue} start={calling.start} sequenceId={q.id} onClose={() => setCalling(null)} />}
-    </>
+    </JourneyFrame>
   )
 }
 
 // Above the board: the goal in 1 line, 4 counts, and the Board or List switch.
-function BoardHead({ j, runs, view, setView }) {
-  const pick = v => { setView(v); try { localStorage.setItem('raya_journey_view', v) } catch {} }
+function BoardHead({ j, runs, view, setView, modern }) {
   const open = runs.filter(isOpen), need = open.filter(r => r.status === 'waiting').length, won = runs.filter(r => bucketOf(r) === 'won').length, lost = runs.filter(r => bucketOf(r) === 'lost').length
+  if (modern) return <section data-journey-summary="" aria-label="Journey overview">
+    <div><h2>Goal</h2><p>{j.goal.text}</p></div>
+    <dl>
+      {[[open.length, 'Open'], [need, 'Need you'], [won, j.template === 'renewal' ? 'Renewed' : j.template === 'outreach' ? 'Replied' : 'Won'], [lost, 'Ended']].map(([count, label]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+    </dl>
+    <Segmented label="Company view" mode="pressed" value={view} onChange={setView} opts={[{ id: 'board', label: 'Board' }, { id: 'list', label: 'List' }]} />
+  </section>
   return (
     <div className="journey-board-head row gap12 wrap">
       <p className="small grow min-width-0"><span className="muted">Goal:</span> {j.goal.text}</p>
       <span className="journey-board-stats small" aria-label="Counts"><b>{open.length}</b> open · <b className={need ? 'warn-text' : ''}>{need}</b> need you · <b>{won}</b> {j.template === 'renewal' ? 'renewed' : j.template === 'outreach' ? 'replied' : 'won'} · <b>{lost}</b> ended</span>
-      <Segmented label="View" value={view} onChange={pick} opts={[{ id: 'board', label: 'Board' }, { id: 'list', label: 'List' }]} />
+      <Segmented label="View" value={view} onChange={setView} opts={[{ id: 'board', label: 'Board' }, { id: 'list', label: 'List' }]} />
     </div>
   )
 }
 
 // The board: 1 column per open stage, cards that need you first. Closed accounts are 1 line under it, so the funnel fits the screen.
-function Board({ j, runs, onList }) {
+function Board({ j, runs, onList, modern }) {
   const { state, go } = useStore()
   const open = runs.filter(isOpen), closed = runs.filter(r => !isOpen(r))
   const first = (a, b) => (a.status === 'waiting' ? 0 : 1) - (b.status === 'waiting' ? 0 : 1)
@@ -233,7 +288,10 @@ function Board({ j, runs, onList }) {
   return (<>
     <div className="journey-board-board" role="list" aria-label="Board" tabIndex={0} ref={cssVars({ '--board-column-count': cols.length })}>{cols.map(c => <section key={c.id} className="journey-board-col" role="listitem" aria-label={`${c.name}, ${c.rows.length}`}>
       <header className="row gap6">{c.teammateId && <Mate id={c.teammateId} size={20} />}<b className="small grow truncate">{c.name}</b><span className="small muted">{c.rows.length}</span></header>
-      {c.rows.length ? c.rows.map(r => <button key={r.id} className={'journey-board-card' + (r.status === 'waiting' ? ' you' : '')} onClick={() => go('/journeys/r/' + r.id)}>
+      {c.rows.length ? c.rows.map(r => modern ? <a key={r.id} className="journey-board-card" href={`#/journeys/r/${r.id}`} data-journey-board-card={statusTone(r)}>
+        <span><b className="small journey-board-name">{accountName(r.accountId)}</b><HeaderStatusTag label={STATUS[r.status]} tone={statusTone(r)} /></span>
+        <small className="muted journey-board-next">{nextLine(r, state)}</small>
+      </a> : <button key={r.id} className={'journey-board-card' + (r.status === 'waiting' ? ' you' : '')} onClick={() => go('/journeys/r/' + r.id)}>
         <b className="small journey-board-name">{accountName(r.accountId)}</b>
         <small className="muted journey-board-next">{nextLine(r, state)}</small>
         {r.status === 'waiting' && <small className="journey-board-you">Needs you</small>}</button>) : <p className="small journey-board-empty">No companies</p>}
@@ -243,13 +301,13 @@ function Board({ j, runs, onList }) {
 }
 
 // The list: every run in 1 sortable table (DataTable), for working through many accounts.
-function RunList({ j, runs }) {
+function RunList({ j, runs, modern }) {
   const { state, go } = useStore()
   return <DataTable id="journey-runs" rows={runs} rowKey={r => r.id} onRow={r => go('/journeys/r/' + r.id)} exportName={j.name + ' runs'}
     first={{ k: 'acct', label: 'Company', icon: 'building', w: 220, sort: r => accountName(r.accountId), cell: r => <b className="truncate">{accountName(r.accountId)}</b> }}
     columns={[
       { k: 'stage', label: 'Stage', icon: 'flag', w: 140, sort: r => stageIndex(j, r.stageId), cell: r => <span className="row gap6 min-width-0"><Mate id={stageOf(j, r.stageId)?.teammateId} size={20} />{stageOf(j, r.stageId)?.name}</span> },
-      { k: 'status', label: 'Status', icon: 'checkCircle', w: 140, sort: r => r.status, cell: r => <Status r={r} /> },
+      { k: 'status', label: 'Status', icon: 'checkCircle', w: 140, sort: r => r.status, cell: r => modern ? <HeaderStatusTag label={r.outcome ? OUTCOME[r.outcome.kind] : STATUS[r.status]} tone={statusTone(r)} /> : <Status r={r} /> },
       { k: 'next', label: 'Next', icon: 'right', w: 320, sort: r => nextLine(r, state), cell: r => <span className="truncate muted">{nextLine(r, state)}</span> },
     ]} defaultCols={['stage', 'status', 'next']} empty="No companies in this journey yet." />
 }
@@ -279,10 +337,30 @@ function PeopleList({ j, rows, onCall }) {
 }
 
 // Goal: edit the words. Done when and the end rules come from the template.
-function PlayGoal({ j }) {
+function PlayGoal({ j, modern }) {
   const { dispatch, notify } = useStore()
   const [text, setText] = useState(j.goal.text), [name, setName] = useState(j.name)
   const dirty = text.trim() !== j.goal.text || name.trim() !== j.name
+  const complete = Boolean(text.trim() && name.trim())
+  const save = () => {
+    if (!complete) return false
+    dispatch({ type: 'journeySet', id: j.id, patch: { name: name.trim(), goal: { ...j.goal, text: text.trim() } } })
+    notify('Journey saved.')
+    return true
+  }
+  useUnsavedChanges(`journey-goal:${j.id}`, modern ? {
+    label: 'journey instructions', scope: 'page', dirty: () => dirty, save,
+    discard: () => { setName(j.name); setText(j.goal.text) },
+  } : null)
+  if (modern) return <section className="card" data-journey-section="" aria-labelledby="journey-goal">
+    <h2 id="journey-goal">Goal</h2>
+    <form data-journey-goal="" onSubmit={event => { event.preventDefault(); save() }}>
+      <label>Name<Input value={name} aria-label="Journey name" required onChange={event => setName(event.target.value)} /></label>
+      <label>Goal<Textarea value={text} aria-label="Journey goal" rows={2} required onChange={event => setText(event.target.value)} /></label>
+      <p className="small muted">Done when: {j.goal.done} Ends on: {j.goal.ends.join(', ')}.</p>
+      <div><Button type="submit" variant="solid" theme="primary" disabled={!dirty || !complete}>Save</Button></div>
+    </form>
+  </section>
   return (
     <section className="card stack8"><h4 className="sub">Goal</h4>
       <label className="stack8"><b className="small">Name</b><input className="input" value={name} aria-label="Journey name" onChange={e => setName(e.target.value)} /></label>
@@ -298,31 +376,79 @@ function PlayGoal({ j }) {
    2. Where is it? A stepper: done, now, next, with the date each stage was reached and who owns it.
    3. What happened? The story, newest first: the last 4 moments, the rest behind Show all. Rules sit behind each line as a quiet "Why".
    End run moves to the ⋯ menu: it is rare and should not compete with the task. */
-export function RunPage({ id }) {
-  const { state, go, dispatch, notify } = useStore()
+function canSeeRun(state, run) {
+  const deal = run.dealId && state.opps.find(item => item.Id === run.dealId)
+  const account = accountById(run.accountId)
+  return (deal ? filterVisible(state, [deal]).length > 0 : true) && (account ? filterVisible(state, [account]).length > 0 : true)
+}
+
+export function RunPage({ id, modern = false }) {
+  const { state, go, dispatch, notify, getState, newId } = useStore()
+  const [ending, setEnding] = useState(null)
+  const frame = useRef(null)
   const r = runById(state, id)
-  if (!r) return <PageHead back="/journeys" title="Run not found" />
+  if (!r || (modern && !canSeeRun(state, r))) return modern ? <JourneyFrame modern view="run"><PageHeader title="Run not found" facts={[{ key: 'back', text: <JourneyBack href="#/agents/jobs">Jobs</JourneyBack> }]} /></JourneyFrame> : <PageHead back="/journeys" title="Run not found" />
   const j = journeyById(state, r.journeyId), deal = r.dealId && opportunityById(state, r.dealId)
   const ends = j?.template === 'renewal' ? [['renewed', 'Mark renewed'], ['churned', 'Mark churned']] : [['won', 'Mark won'], ['lost', 'Mark lost']]
   const sub = [j?.name, deal?.Name?.replace(accountName(r.accountId) + ', ', ''), deal?.Amount && money(deal.Amount)].filter(Boolean).join(' · ')
+  const closeRun = () => {
+    const previous = runById(getState(), r.id)
+    if (!previous || !isOpen(previous)) return
+    dispatch({ type: 'journeyEnd', id: r.id, kind: ending })
+    const outcome = ending
+    notify(`${accountName(r.accountId)}: ${OUTCOME[outcome]}.`, { label: 'Undo', onClick: () => {
+      const current = getState()
+      const finished = runById(current, r.id)
+      const last = finished?.log?.at(-1)
+      if (finished?.outcome?.kind !== outcome || last?.rule !== 'Marked by you' || finished.log.length !== previous.log.length + 1 ||
+          current.user?.Id !== state.user?.Id || runsFor(current, r.journeyId).some(other => other.id !== r.id && other.accountId === r.accountId && isOpen(other))) {
+        notify('This run has changed. Its outcome was kept.')
+        return
+      }
+      const restored = { ...previous, log: [...finished.log, { id: newId('jlg'), at: new Date().toISOString(), stageId: previous.stageId, by: 'you', kind: 'action', text: 'Undid the outcome and reopened this run.' }] }
+      dispatch({ type: 'set', key: 'journeyRuns', value: current.journeyRuns.map(item => item.id === r.id ? restored : item) })
+      notify('Run reopened.')
+    } })
+    setEnding(null)
+  }
+  const title = accountName(r.accountId)
   return (
-    <>
-      <PageHead back={'/journeys/' + r.journeyId} title={accountName(r.accountId)}>
+    <JourneyFrame modern={modern} view="run">
+      {modern ? <PageHeader title={title} titleId="journey-run-title" icon="journey" status={{ label: r.outcome ? OUTCOME[r.outcome.kind] : STATUS[r.status], tone: statusTone(r) }}
+        facts={[
+          { key: 'journey', text: <JourneyBack href={`#/journeys/${r.journeyId}`}>{j?.name || 'Journey'}</JourneyBack> },
+          ...(deal?.Amount ? [{ key: 'amount', text: money(deal.Amount) }] : []),
+        ]}
+        actions={[{ id: 'company', label: 'Open company', icon: 'arrowR', href: `#/accounts/${r.accountId}`, variant: 'outline' }]}
+        moreLabel="Run actions" more={isOpen(r) ? ends.map(([kind, title]) => ({ id: kind, label: title, icon: 'flag', onSelect: () => setEnding(kind) })) : undefined} />
+      : <PageHead back={'/journeys/' + r.journeyId} title={title}>
         <span className="muted small journey-run-subtitle">{sub}</span>
         <button className="btn" onClick={() => go('/accounts/' + r.accountId)}>Open company</button>
         {isOpen(r) && <Menu align="right" items={ends.map(([k, l]) => ({ label: l, onClick: () => { dispatch({ type: 'journeyEnd', id: r.id, kind: k }); notify(`${accountName(r.accountId)}: ${OUTCOME[k]}.`) } }))}
           trigger={({ toggle }) => <button className="icon-button" aria-label="End run" title="End run" onClick={toggle}><Icon name="dotsH" /></button>} />}
-      </PageHead>
-      <div className="page-body narrow">
+      </PageHead>}
+      <div className="page-body narrow" data-journey-run-body={modern ? '' : undefined} ref={frame} tabIndex={modern ? -1 : undefined}>
         <div className="stack16">
-          <RunHero r={r} j={j} deal={deal} />
-          {j && <RunSteps j={j} r={r} />}
+          <RunHero r={r} j={j} deal={deal} modern={modern} />
+          {j && (modern ? <section data-journey-section="" aria-label="Milestones"><h2>Milestones</h2><RunSteps j={j} r={r} modern /></section> : <RunSteps j={j} r={r} />)}
           <RunPeople r={r} />
-          <RunStory r={r} j={j} />
-          <ClockBar />
+          <RunStory r={r} j={j} modern={modern} />
+          {!modern && <ClockBar />}
         </div>
       </div>
-    </>
+      {modern && <AlertDialog open={Boolean(ending)} onOpenChange={open => !open && setEnding(null)}>
+        <AlertDialogContent size="sm" onCloseAutoFocus={event => {
+          event.preventDefault()
+          const actions = frame.current?.previousElementSibling?.querySelector('button[aria-label="Run actions"]')
+          const target = actions || frame.current
+          target?.focus({ preventScroll: true })
+        }}>
+          <AlertDialogHeader><AlertDialogTitle>{ends.find(([kind]) => kind === ending)?.[1] || 'End this run'}?</AlertDialogTitle>
+            <AlertDialogDescription>Close this journey run for {title} and record the outcome in its history.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={closeRun}>Save outcome</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>}
+    </JourneyFrame>
   )
 }
 
@@ -330,11 +456,37 @@ export function RunPage({ id }) {
 const whyOf = r => [...(r.log || [])].reverse().find(x => x.kind === 'signal')
 const daysBetween = (a, b) => a && b ? Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86400000)) : null
 
-function RunHero({ r, j, deal }) {
+function RunHero({ r, j, deal, modern }) {
   const { state, go, dispatch, notify } = useStore()
   const st = stageOf(j, r.stageId), mate = TEAMMATE[st?.teammateId], who = mate ? nameOf(state, mate) : 'Raya'
   const task = r.due?.kind === 'task', draft = r.due?.kind === 'draft', why = whyOf(r)
   const w = winLoss(state, r.journeyId), mine = w?.open.find(x => x.r.id === r.id)
+  const onTask = skip => {
+    dispatch({ type: 'journeyTask', id: r.id, skip })
+    notify(skip ? `Skipped. ${who} picks the next step.` : `Done. ${who} takes the next step.`)
+  }
+  if (modern && !isOpen(r)) {
+    const elapsed = daysBetween(r.startedAt, r.endedAt)
+    return <CardShell titleElement="h2" title="Run outcome" icon="flag" tone={statusTone(r)}
+      facts={elapsed != null ? [{ key: 'elapsed', text: `${plural(elapsed, 'day')} from first touch to outcome` }] : undefined}>
+      <p>{r.outcome?.line || OUTCOME[r.outcome?.kind] || 'This run has ended.'}</p>
+    </CardShell>
+  }
+  if (modern) {
+    const waiting = task || draft
+    const title = waiting ? r.due.text : nextLine(r, state)
+    const facts = waiting
+      ? [{ key: 'lead', text: 'Your move' }, { key: 'owner', text: `${who} continues after this` }, ...(r.due?.since ? [{ key: 'since', text: `Waiting ${rel(r.due.since)}` }] : [])]
+      : [{ key: 'lead', text: `${who} is on it` }]
+    return <CardShell titleElement="h2" title={title} icon={waiting ? 'checklist' : 'ai-mark'} tone={waiting ? 'warning' : 'ai'} facts={facts}
+      secondaryAction={task ? <Button variant="outline" onClick={() => onTask(true)}>Skip</Button> : undefined}
+      primaryAction={task ? <Button variant="solid" theme="primary" onClick={() => onTask(false)}><RayaIcon name="check" size="sm" />Mark done</Button>
+        : draft ? <Button asChild variant="solid" theme="primary"><a href="#/inbox">Review the draft<RayaIcon name="right" size="sm" /></a></Button> : undefined}>
+      {waiting && why && <p className="journey-run-why">{why.text} <span className="muted">{whenOf(why)}</span></p>}
+      {!waiting && <p className="small muted">You’ll be notified if this run needs your input.</p>}
+      <Plan st={st} who={who} />
+    </CardShell>
+  }
   if (!isOpen(r)) {
     const lost = ['lost', 'churned', 'no_reply', 'unsubscribed'].includes(r.outcome?.kind), d = daysBetween(r.startedAt, r.endedAt)
     return (
@@ -389,17 +541,17 @@ const MILESTONE_JOB = { reach: 'Reaches out', engage: 'Answers replies', meet: '
 /* Milestones, not stages (19 Oct 2026, docs/adr-agentic-journeys.md): each stage reads as the outcome reached ("Replied", "Meeting held"),
    with its date and the teammate who owns that part. Nothing here is a step to configure. The hover title says what moved it. */
 const MILESTONE = { reach: 'First contact', engage: 'Replied', meet: 'Meeting held', commit: 'Deal decided', health: 'Health checked', recap: 'Value shared', commercials: 'Quote sent', signed: 'Signed' }
-function RunSteps({ j, r }) {
+function RunSteps({ j, r, modern }) {
   const { state } = useStore()
   const at = stageIndex(j, r.stageId), closed = !isOpen(r)
   const reached = id => r.log.find(x => x.stageId === id)
   return (
     <ol className="journey-run-steps" aria-label="Milestones">{j.stages.map((st, i) => {
-      const k = closed || i < at ? 'done' : i === at ? 'now' : 'next', hit = k !== 'next' && reached(st.id)
+      const k = (!modern && closed) || i < at || (modern && closed && i === at) ? 'done' : i === at ? 'now' : 'next', hit = k !== 'next' && reached(st.id)
       return <li key={st.id} className={'journey-run-step ' + k} aria-current={k === 'now' ? 'step' : undefined} title={hit?.rule || undefined}>
         <span className="journey-run-dot">{k === 'done' ? <Icon name="check" /> : i + 1}</span>
         <b>{MILESTONE[st.id] || st.name}</b>
-        <small className="muted">{k === 'next' ? 'Not yet' : k === 'now' ? 'Working on it' : hit ? whenOf(hit).replace(/, \d\d:\d\d$/, '') : 'Done'}</small>
+        <small className="muted">{k === 'next' ? 'Not yet' : k === 'now' ? 'Working on it' : modern && closed && i === at ? 'Ended here' : hit ? whenOf(hit).replace(/, \d\d:\d\d$/, '') : 'Done'}</small>
         <span className="row gap4 small muted"><Mate id={st.teammateId} size={16} />{TEAMMATE[st.teammateId] ? nameOf(state, TEAMMATE[st.teammateId]) : 'Rules'}</span>
       </li>
     })}</ol>
@@ -407,15 +559,15 @@ function RunSteps({ j, r }) {
 }
 
 // The story. Stage changes show as a divider ("Moved to Commit"), not a log line. Rule names are the quiet "Why" on each line.
-function RunStory({ r, j }) {
+function RunStory({ r, j, modern }) {
   const { state } = useStore()
   const [all, setAll] = useState(false)
   // The line that set today's task repeats the hero, so it is left out while the task is open.
   const due = isOpen(r) && r.due?.text?.toLowerCase()
   const log = [...r.log].reverse().filter(x => !due || !x.text.toLowerCase().includes(due)), shown = all ? log : log.slice(0, 4)
   return (
-    <section className="card" aria-label="What happened">
-      <h4 className="sub">What happened</h4>
+    <section className="card" data-journey-section={modern ? '' : undefined} aria-label="What happened">
+      {modern ? <h2>What happened</h2> : <h4 className="sub">What happened</h4>}
       <ol className="journey-run-story">{shown.map((x, i) => {
         const next = shown[i + 1], moved = next && next.stageId !== x.stageId && !/^Moved to/.test(x.text)
         return <li key={x.id}>
@@ -427,6 +579,7 @@ function RunStory({ r, j }) {
           {moved && <div className="journey-run-moved"><span>Moved to {stageOf(j, x.stageId)?.name}</span></div>}
         </li>
       })}</ol>
+      {!log.length && modern && <p className="small muted">No activity recorded yet.</p>}
       {log.length > 4 && <button className="btn tertiary sm mt8" onClick={() => setAll(x => !x)}>{all ? 'Show less' : `Show all ${log.length}`}</button>}
     </section>
   )

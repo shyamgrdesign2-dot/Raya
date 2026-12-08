@@ -9,7 +9,6 @@ import Face from './Face'
 import { rel } from '../time'
 import { teammateFor, teamPath, jobName } from '../teammates'
 import { threadsOf } from '../handoff'
-import '../styles/notifications.css'
 
 const SEEN_KEY = 'raya_notif_seen'
 const WEEK = 7 * 864e5
@@ -53,8 +52,10 @@ export function feedOf(state) {
 }
 export const unreadOf = (list, seen) => list.filter(u => ms(u.at) > ms(seen)).length
 
-export function UpdatesList({ state, seen, onGo }) {
-  const list = feedOf(state)
+export function UpdatesList({ state, seen, onGo, filter }) {
+  const all = feedOf(state)
+  const list = filter ? all.filter(filter) : all
+  if (all.length && !list.length) return <div className="empty"><h3>Nothing matches</h3><p>Try other words, another type or a wider date range.</p></div>
   if (!list.length) return <div className="empty"><h3>No updates yet</h3><p>Finished jobs, sync problems and your morning brief show up here.</p></div>
   return (
     <ul className="notification-list">

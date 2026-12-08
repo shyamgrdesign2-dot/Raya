@@ -16,7 +16,6 @@ import { STATUS_WORDS, chatStatus, conversationsOf, outputsOf, whenOf } from '..
 import { FaceStack } from './Face'
 import { outcomeOf, threadLine, threadMates, threadsOf } from '../handoff'
 import { loopWords, whenWords } from '../loop'
-import '../styles/recents.css'
 
 const FOLD_KEY = 'raya_recents_folded'
 const readFold = () => { try { return localStorage.getItem(FOLD_KEY) === '1' } catch { return false } }

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape Shifter Loader</title>
+<style>
+/* Fonts per USER-RULES §29: self-hosted in the app. This prototype makes no network calls,
+   so it uses a locally installed Manrope or Geist Mono when present and the system sans otherwise. */
+@font-face { font-family: "Manrope"; src: local("Manrope"), local("Manrope Variable"); }
+@font-face { font-family: "Geist Mono"; src: local("Geist Mono"), local("GeistMono-Regular"); }
+
+/* Tokens from color/palette.css (final values). Light is the default, .dark is a scope. */
+:root, .light {
+  --background: #FAFAFB; --foreground: #454551; --card: #FFFFFF; --muted: #F1F1F5;
+  --muted-foreground: #545460; --border: #E2E2EA; --border-strong: #D0D5DD;
+  --primary: #097028; --primary-foreground: #FFFFFF; --primary-hover: #075B22;
+  --ai-fg: #823182; --ai-solid: #A62D98; --ai-bg-subtle: #FDEFFD; --ai-border: #EDC5ED;
+  --ai-g1: #C0407C; --ai-g2: #A62D98; --ai-g3: #562972;
+  --ai-gradient: linear-gradient(118deg in oklch, #C0407C 0%, #A62D98 46%, #562972 100%);
+  --state-needs-you: #B45309; --state-failed: #E11D48; --state-done: #059669;
+  --warning-soft: #FFFBEB; --warning-line: #FDE68A; --warning-soft-foreground: #92400E;
+  --destructive-soft: #FFF1F2; --destructive-line: #FECDD3; --destructive-soft-foreground: #C8102E;
+  --loader-eye: #FFFFFF;
+  --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+.dark {
+  --background: #0A0A0A; --foreground: #E5E5E5; --card: #171717; --muted: #262626;
+  --muted-foreground: #B7B7B7; --border: rgb(255 255 255 / 0.10); --border-strong: rgb(255 255 255 / 0.15);
+  --primary: #0D762F; --primary-foreground: #FAFAFA; --primary-hover: #166634;
+  --ai-fg: #EEB7E8; --ai-solid: #EE89CF; --ai-bg-subtle: #371E37; --ai-border: #663A67;
+  --ai-g1: #F78DBD; --ai-g2: #EE89CF; --ai-g3: #BA9DD7;
+  --ai-gradient: linear-gradient(118deg in oklch, #F78DBD 0%, #EE89CF 46%, #BA9DD7 100%);
+  --state-needs-you: #F3AA36; --state-failed: #F77D84; --state-done: #60D8A7;
+  --warning-soft: #33230C; --warning-line: #5C3F12; --warning-soft-foreground: #F8C77A;
+  --destructive-soft: #3F191C; --destructive-line: #773035; --destructive-soft-foreground: #FCABAF;
+  --loader-eye: #171717;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chrome { --page: #0F0F0F; --page-fg: #E5E5E5; --page-muted: #B7B7B7; --page-line: rgb(255 255 255 / .10); --page-card: #171717; }
+}
+.chrome { --page: #F1F1F5; --page-fg: #171725; --page-muted: #545460; --page-line: #E2E2EA; --page-card: #FFFFFF; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font-sans); background: #F1F1F5; }
+.chrome { background: var(--page); color: var(--page-fg); min-height: 100vh; padding: 20px 24px 40px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--page-muted); font-size: 13px; line-height: 20px; margin: 2px 0 0; max-width: 860px; }
+.top { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--page-line); border-radius: 8px; background: var(--page-card); padding: 2px; }
+.seg button { font: 600 12px/16px var(--font-sans); color: var(--page-muted); background: transparent; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--page-fg); color: var(--page); }
+.seg button:focus-visible, .toggle input:focus-visible + span { outline: 2px solid #A62D98; outline-offset: 1px; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/16px var(--font-sans); color: var(--page-muted); border: 1px solid var(--page-line); background: var(--page-card); border-radius: 8px; padding: 7px 10px; cursor: pointer; user-select: none; }
+.toggle input { accent-color: #A62D98; margin: 0; }
+.clock { font: 500 12px/16px var(--font-mono); color: var(--page-muted); min-width: 120px; }
+
+/* Story strip */
+.story { margin-top: 16px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 10px; }
+.story-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.story-head b { font-size: 13px; }
+.story-head span { font: 500 11px/16px var(--font-mono); color: var(--page-muted); }
+.frames { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+.frame { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.frame .lbl { font: 700 11px/14px var(--font-sans); }
+.frame .ms { font: 500 10px/14px var(--font-mono); color: var(--page-muted); }
+.timeline { position: relative; height: 22px; margin-top: 8px; display: flex; border-radius: 6px; overflow: hidden; border: 1px solid var(--page-line); }
+.timeline div { font: 600 10px/20px var(--font-mono); color: var(--page-muted); text-align: center; white-space: nowrap; overflow: hidden; border-right: 1px solid var(--page-line); }
+.timeline div.mv { background: color-mix(in oklch, #A62D98 9%, transparent); color: #823182; }
+.timeline .head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: #A62D98; border: 0; will-change: transform; }
+.micro-row { display: flex; gap: 22px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--page-line); flex-wrap: wrap; }
+.micro-row .frame { grid-auto-flow: row; }
+
+/* Panels */
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.panel { background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 16px; min-width: 0; }
+.dark.panel { border-color: #262626; }
+.panel h2 { font: 700 12px/16px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); margin: 0 0 10px; }
+.sizes { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; align-items: end; gap: 8px; padding: 10px 12px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.size { display: grid; justify-items: center; gap: 6px; }
+.size small { font: 500 10px/12px var(--font-mono); color: var(--muted-foreground); white-space: nowrap; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+/* Contexts */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; border: 1px solid var(--ai-border); background: var(--ai-bg-subtle); color: var(--ai-fg); font: 600 12px/16px var(--font-sans); white-space: nowrap; }
+.chip.sm { height: 20px; gap: 4px; padding: 0 7px 0 5px; font-size: 11px; }
+.chip[data-tone="error"] { border-color: var(--destructive-line); background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.chip[data-tone="waiting"] { border-color: var(--warning-line); background: var(--warning-soft); color: var(--warning-soft-foreground); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; min-width: 128px; padding: 0 14px; border-radius: 8px; font: 600 13px/16px var(--font-sans); border: 1px solid transparent; cursor: default; white-space: nowrap; }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); }
+.btn.secondary { background: var(--card); color: var(--foreground); border-color: var(--border-strong); }
+
+.turn { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.turn-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.turn-head b { font: 700 13px/20px var(--font-sans); color: var(--foreground); }
+.turn-label { font: 500 13px/20px var(--font-sans); color: var(--muted-foreground); white-space: nowrap; }
+.turn-label[data-tone="error"] { color: var(--state-failed); }
+.turn-label[data-tone="waiting"] { color: var(--warning-soft-foreground); }
+.dots { display: inline-flex; gap: 2px; margin-left: 1px; }
+.dots i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; display: inline-block; transform: translateY(0); opacity: .25; will-change: transform, opacity; }
+.turn-body { margin: 6px 0 0 32px; font: 500 13px/20px var(--font-sans); color: var(--foreground); min-height: 20px; opacity: 0; will-change: transform, opacity; }
+
+.stage { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; height: 196px; display: grid; position: relative; overflow: hidden; }
+.stage > * { grid-area: 1 / 1; }
+.stage-loader { display: grid; justify-items: center; align-content: center; gap: 12px; will-change: opacity; }
+.stage-content { padding: 18px 20px; opacity: 0; will-change: transform, opacity; }
+.stage-content h3 { margin: 0; font: 700 15px/22px var(--font-sans); color: var(--foreground); }
+.stage-content p { margin: 6px 0 0; font: 500 13px/20px var(--font-sans); color: var(--muted-foreground); }
+.stage-content ul { margin: 10px 0 0; padding: 0 0 0 18px; font: 500 13px/22px var(--font-sans); color: var(--foreground); }
+.mono-label { font: 600 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+.mono-label[data-tone="error"] { color: var(--state-failed); }
+.mono-label[data-tone="waiting"] { color: var(--warning-soft-foreground); }
+
+/* Shimmer sweep, transform only: a window slides right, the copy inside slides left by the same amount. */
+.sweep { position: relative; display: inline-block; white-space: nowrap; }
+.sweep .win { position: absolute; left: 0; top: 0; bottom: 0; width: 3.4ch; overflow: hidden; pointer-events: none; will-change: transform;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent); mask-image: linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent); }
+.sweep .hi { position: absolute; left: 0; top: 0; color: var(--ai-solid); will-change: transform; }
+
+svg.rl { display: block; overflow: visible; flex: none; }
+@media (forced-colors: active) { svg.rl path, svg.rl ellipse { fill: CanvasText !important; } svg.rl .glow { display: none; } }
+@media (max-width: 980px) { .panels { grid-template-columns: 1fr; } .frames { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 560px) { .chrome { padding: 16px; } .sizes { grid-template-columns: repeat(3, auto); } }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <div class="top">
+    <div>
+      <h1>Direction C. Shape shifter</h1>
+      <p class="sub">One glyph, one story: it gathers as a square, turns into a diamond to focus, a comet whips round and pinches it into the Raya spark (the comet docks as the small spark, so the logo appears), then it exhales into a circle and gathers again. 2.2s loop, phase locked. Micro sizes run a 1.1s two beat version.</p>
+    </div>
+    <div class="clock" id="clock">t 0 ms</div>
+  </div>
+  <div class="controls" role="toolbar" aria-label="Loader controls">
+    <div class="seg" aria-label="Playback">
+      <button id="play" aria-pressed="true">Play</button>
+      <button id="pause" aria-pressed="false">Pause</button>
+    </div>
+    <div class="seg" aria-label="Speed">
+      <button data-speed="1" aria-pressed="true">1x</button>
+      <button data-speed="0.25" aria-pressed="false">0.25x</button>
+    </div>
+    <div class="seg" aria-label="State">
+      <button data-state="working" aria-pressed="true">Working</button>
+      <button data-state="done" aria-pressed="false">Done</button>
+      <button data-state="error" aria-pressed="false">Error</button>
+      <button data-state="waiting" aria-pressed="false">Waiting on you</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="rm"><span>Reduced motion</span></label>
+    <label class="toggle"><input type="checkbox" id="eyes" checked><span>Eyes at large sizes</span></label>
+  </div>
+
+  <section class="story light" aria-label="Story loop">
+    <div class="story-head"><b>The story, frozen at each beat (64px, large tier)</b><span>loop 2200ms, eased cubic-bezier(.65,0,.35,1)</span></div>
+    <div class="frames" id="frames"></div>
+    <div class="timeline" id="timeline" aria-hidden="true"></div>
+    <div class="micro-row" id="microrow">
+      <div style="font:700 11px/14px var(--font-sans)">Micro story<br><span style="font:500 10px/14px var(--font-mono);color:var(--page-muted)">1100ms, 2 beats, drawn at 48px to inspect</span></div>
+    </div>
+  </section>
+
+  <div class="panels">
+    <section class="panel light" data-theme="light" aria-label="Light surface"></section>
+    <section class="panel dark" data-theme="dark" aria-label="Dark surface"></section>
+  </div>
+</div>
+
+<template id="panel-tpl">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-ID" x1="0" y1="0.24" x2="1" y2="0.76">
+        <stop offset="0" style="stop-color:var(--ai-g1)"/>
+        <stop offset="0.46" style="stop-color:var(--ai-g2)"/>
+        <stop offset="1" style="stop-color:var(--ai-g3)"/>
+      </linearGradient>
+      <radialGradient id="glow-ID" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" style="stop-color:var(--ai-solid);stop-opacity:.34"/>
+        <stop offset="0.55" style="stop-color:var(--ai-solid);stop-opacity:.10"/>
+        <stop offset="1" style="stop-color:var(--ai-solid);stop-opacity:0"/>
+      </radialGradient>
+    </defs>
+  </svg>
+  <h2>SURFACE sizes, 12 to 96px</h2>
+  <div class="sizes">
+    <div class="size"><span data-loader data-size="12"></span><small>12 micro</small></div>
+    <div class="size"><span data-loader data-size="16"></span><small>16 micro</small></div>
+    <div class="size"><span data-loader data-size="24"></span><small>24 medium</small></div>
+    <div class="size"><span data-loader data-size="32"></span><small>32 medium</small></div>
+    <div class="size"><span data-loader data-size="64"></span><small>64 large</small></div>
+    <div class="size"><span data-loader data-size="96"></span><small>96 large</small></div>
+  </div>
+  <div class="row">
+    <span class="chip sm" data-chip><span data-loader data-size="12"></span><span data-text="chip">Working</span></span>
+    <span class="chip" data-chip><span data-loader data-size="14"></span><span data-text="chip">Working</span></span>
+    <span class="btn primary"><span data-loader data-size="16" data-mono></span><span data-text="btn">Applying</span></span>
+    <span class="btn secondary"><span data-loader data-size="16"></span><span data-text="btn">Applying</span></span>
+  </div>
+  <div class="turn">
+    <div class="turn-head">
+      <span data-loader data-size="24"></span>
+      <b>Raya</b>
+      <span class="turn-label" data-turn-label><span data-text="turn">Reading the Northstar deal</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+    </div>
+    <div class="turn-body" data-turn-body>Northstar is at risk: legal review has stalled for 9 days.</div>
+  </div>
+  <div class="stage" data-stage>
+    <div class="stage-loader">
+      <span data-loader data-size="96"></span>
+      <span class="mono-label" data-mono-label><span class="sweep"><span class="base" data-text="stage">Reading 21 emails</span><span class="win" aria-hidden="true"><span class="hi">Reading 21 emails</span></span></span></span>
+    </div>
+    <div class="stage-content">
+      <h3>3 risks on the Northstar deal</h3>
+      <p>From 21 emails and 4 calls since 12 Nov.</p>
+      <ul><li>Legal review stalled for 9 days</li><li>Champion moved to a new team</li><li>Budget sign off slipped to Q1</li></ul>
+    </div>
+  </div>
+  <div role="status" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-status>Working</div>
+</template>
+
+<script>
+(() => {
+'use strict';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const LOOP = 2200, MICRO = 1100;
+
+/* ---------- easing ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x; const d = dx(t); if (Math.abs(e) < 1e-5) break; if (Math.abs(d) < 1e-6) break; t -= e / d; }
+    if (t < 0 || t > 1) { let lo = 0, hi = 1; t = x; for (let i = 0; i < 24; i++) { const v = sx(t); if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; } }
+    return sy(t);
+  };
+}
+const E = {
+  io: bezier(0.65, 0, 0.35, 1),       /* morphs */
+  whip: bezier(0.7, 0, 0.25, 1),      /* the accelerator: slow start, fast middle, long glide in */
+  out: bezier(0.16, 1, 0.3, 1),       /* enter */
+  back: bezier(0.34, 1.56, 0.64, 1),  /* small overshoot, about 4 to 6 percent */
+  sine: t => 0.5 - 0.5 * Math.cos(Math.PI * t),
+  lin: t => t,
+};
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- shapes: one structure, 8 cubic segments, 24 points ---------- */
+/* Order per tip k (N, E, S, W): T-, cap c1, cap c2, T+, side s1, side s2. Same command list for every state, so any two interpolate. */
+function unit(x, y) { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; }
+function starLike({ rx, ry, w = null, cap, round, pull }) {
+  const P = [[0, -ry], [rx, 0], [0, ry], [-rx, 0]];
+  const W = [];
+  for (let k = 0; k < 4; k++) {
+    const a = P[k], b = P[(k + 1) % 4];
+    if (w == null) W.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+    else { const d = unit(a[0] + b[0], a[1] + b[1]); W.push([d[0] * w, d[1] * w]); }
+  }
+  const out = [];
+  for (let k = 0; k < 4; k++) {
+    const p = P[k], wPrev = W[(k + 3) % 4], wNext = W[k], pn = P[(k + 1) % 4];
+    const um = unit(wPrev[0] - p[0], wPrev[1] - p[1]), up = unit(wNext[0] - p[0], wNext[1] - p[1]);
+    const Tm = [p[0] + um[0] * cap, p[1] + um[1] * cap], Tp = [p[0] + up[0] * cap, p[1] + up[1] * cap];
+    const un = unit(wNext[0] - pn[0], wNext[1] - pn[1]);
+    const TmN = [pn[0] + un[0] * cap, pn[1] + un[1] * cap];
+    out.push(Tm, [lerp(Tm[0], p[0], round), lerp(Tm[1], p[1], round)], [lerp(Tp[0], p[0], round), lerp(Tp[1], p[1], round)], Tp,
+      [lerp(Tp[0], wNext[0], pull), lerp(Tp[1], wNext[1], pull)], [lerp(TmN[0], wNext[0], pull), lerp(TmN[1], wNext[1], pull)]);
+  }
+  return out;
+}
+function circle(r) {
+  const h = r * 4 / 3 * Math.tan(Math.PI / 16); /* 45 degree arcs */
+  const pt = a => [r * Math.cos(a), r * Math.sin(a)], tan = a => [-Math.sin(a), Math.cos(a)];
+  const out = [], q = Math.PI / 8;
+  for (let k = 0; k < 4; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 2, am = a - q, ap = a + q, an = a + 3 * q;
+    const A = pt(am), B = pt(ap), C = pt(an), ta = tan(am), tb = tan(ap), tc = tan(an);
+    out.push(A, [A[0] + ta[0] * h, A[1] + ta[1] * h], [B[0] - tb[0] * h, B[1] - tb[1] * h], B,
+      [B[0] + tb[0] * h, B[1] + tb[1] * h], [C[0] - tc[0] * h, C[1] - tc[1] * h]);
+  }
+  return out;
+}
+const S = {
+  /* medium and large tier, units of the 24 box, glyph centred at 12,12 */
+  square:  starLike({ rx: 6.4, ry: 6.4, cap: 2.1, round: 0.62, pull: 0.33 }),
+  diamond: starLike({ rx: 5.5, ry: 7.6, cap: 1.15, round: 0.5, pull: 0.33 }),
+  spark:   starLike({ rx: 7.9, ry: 7.9, w: 1.7, cap: 1.15, round: 0.6, pull: 0.78 }),
+  circle:  circle(5.0),
+  stop:    starLike({ rx: 6.3, ry: 6.3, cap: 1.9, round: 0.6, pull: 0.33 }),   /* error: rounded diamond */
+  /* comet head */
+  dot:     circle(1.25),
+  mini:    starLike({ rx: 2.9, ry: 2.9, w: 0.63, cap: 0.42, round: 0.6, pull: 0.78 }),
+  /* micro tier */
+  mSpark:  starLike({ rx: 7.7, ry: 7.7, w: 1.7, cap: 1.15, round: 0.6, pull: 0.78 }),
+  mSoft:   starLike({ rx: 7.0, ry: 7.0, cap: 2.5, round: 0.62, pull: 0.33 }),
+  mWait:   circle(5.7),
+  mStop:   starLike({ rx: 7.2, ry: 7.2, cap: 2.0, round: 0.6, pull: 0.33 }),
+  mDot:    circle(1.7),
+  mMini:   starLike({ rx: 3.4, ry: 3.4, w: 0.75, cap: 0.5, round: 0.6, pull: 0.78 }),
+};
+function mix(a, b, t) { const o = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = [lerp(a[i][0], b[i][0], t), lerp(a[i][1], b[i][1], t)]; return o; }
+function toD(pts, cx, cy, rotDeg, sc) {
+  const r = rotDeg * Math.PI / 180, c = Math.cos(r) * sc, s = Math.sin(r) * sc;
+  const f = p => ((p[0] * c - p[1] * s + cx).toFixed(3) + ' ' + (p[0] * s + p[1] * c + cy).toFixed(3));
+  let d = 'M' + f(pts[0]);
+  for (let k = 0; k < 4; k++) {
+    const i = k * 6, nx = (k + 1) % 4 * 6;
+    d += 'C' + f(pts[i + 1]) + ' ' + f(pts[i + 2]) + ' ' + f(pts[i + 3]);
+    d += 'C' + f(pts[i + 4]) + ' ' + f(pts[i + 5]) + ' ' + f(pts[nx]);
+  }
+  return d + 'Z';
+}
+
+/* ---------- the story: channels of keyframes, each [time, value, easing into this key] ---------- */
+function chan(keys, T) {
+  if (T <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (T <= keys[i][0]) {
+      const [t0, v0] = keys[i - 1], [t1, v1, e] = keys[i];
+      const p = t1 === t0 ? 1 : (E[e || 'io'])((T - t0) / (t1 - t0));
+      return Array.isArray(v0) ? mix(v0, v1, p) : lerp(v0, v1, p);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/* Beats (ms):   0 to 150 Gather hold (square) | 150 to 400 Focus (square turns 45 into a diamond)
+                 400 to 550 Aim hold (diamond) | 550 to 950 Whip (comet accelerates 180 degrees, diamond pinches into the spark, turns 90)
+                 950 to 1400 Spark (comet docks as the small spark: the Raya logo; settle overshoot) | 1400 to 1700 Exhale (spark softens to a circle)
+                 1700 to 1950 Breathe hold (circle; eyes at large) | 1950 to 2200 Gather (circle firms into the square) */
+const STORY = {
+  shape: [[0, S.square], [150, S.square], [400, S.diamond], [550, S.diamond], [950, S.spark, 'whip'], [1400, S.spark], [1700, S.circle], [1950, S.circle], [2200, S.square]],
+  rot:   [[0, -45], [150, -45], [400, 0], [550, 0], [950, 90, 'whip'], [1400, 90], [1700, 112], [1950, 112], [2200, 135]],
+  theta: [[0, 250], [150, 250], [400, 312], [550, 312], [950, 495, 'whip'], [1400, 495], [1700, 540, 'io'], [1950, 540], [2200, 610]],
+  cm:    [[0, 0], [820, 0], [1010, 1, 'out'], [1400, 1], [1560, 0, 'io'], [2200, 0]],
+  scale: [[0, 1], [150, 1], [400, 1], [550, 0.97], [950, 1.08, 'whip'], [1170, 1, 'out'], [1400, 1], [1700, 0.95], [1950, 0.95], [2200, 1]],
+  glow:  [[0, 0], [820, 0], [1000, 1, 'out'], [1250, 0.6], [1600, 0, 'io'], [2200, 0]],
+  eyes:  [[0, 0], [1560, 0], [1720, 1, 'out'], [1930, 1], [2040, 0, 'io'], [2200, 0]],
+  blink: [[0, 1], [1800, 1], [1840, 0.12, 'io'], [1885, 1, 'io'], [2200, 1]],
+};
+/* micro: Hold (0 to 400, spark lit) | Turn (400 to 1100: softens to a circle while it turns 90, the turn hides in the soft phase, re-sharpens with a 5 percent overshoot) */
+const MSTORY = {
+  shape: [[0, S.mSpark], [400, S.mSpark], [720, S.mSoft], [1100, S.mSpark, 'io']],
+  rot:   [[0, 0], [400, 0], [1100, 90, 'io']],
+  scale: [[0, 1], [400, 1], [720, 0.92], [980, 1.05, 'io'], [1100, 1, 'out']],
+  hs:    [[0, 1], [400, 1], [700, 0.55], [880, 0.55], [1000, 1.22, 'out'], [1100, 1, 'io']],
+  cop:   [[0, 1], [400, 1], [700, 0.5], [880, 0.5], [1000, 1, 'out'], [1100, 1]],
+};
+const mod = (a, n) => ((a % n) + n) % n;
+
+/* tier geometry */
+const GEO = {
+  micro:  { cx: 9.4, cy: 9.4, rho: Math.hypot(8.6, 8.6), dot: S.mDot, mini: S.mMini, spark: S.mSpark, soft: S.mSoft, wait: S.mWait, stop: S.mStop },
+  medium: { cx: 12, cy: 12, rho: 9.7, dot: S.dot, mini: S.mini, spark: S.spark, soft: S.circle, wait: S.circle, stop: S.stop },
+  large:  { cx: 12, cy: 12, rho: 9.7, dot: S.dot, mini: S.mini, spark: S.spark, soft: S.circle, wait: S.circle, stop: S.stop },
+};
+const tierOf = px => px <= 16 ? 'micro' : px <= 40 ? 'medium' : 'large';
+
+/* working sample (pure function of the document clock) */
+function sampleWorking(tier, T) {
+  const g = GEO[tier];
+  if (tier === 'micro') {
+    const t = mod(T, MICRO);
+    return { pts: chan(MSTORY.shape, t), rot: chan(MSTORY.rot, t), scale: chan(MSTORY.scale, t), theta: 135, cm: 1, hs: chan(MSTORY.hs, t),
+      cop: chan(MSTORY.cop, t), glow: 0, eyes: 0, blink: 1, look: 0, tint: 0, shake: 0, op: 1 };
+  }
+  const t = mod(T, LOOP), lap = Math.floor(T / LOOP);
+  return { pts: chan(STORY.shape, t), rot: chan(STORY.rot, t), scale: chan(STORY.scale, t), theta: chan(STORY.theta, t) + lap * 360,
+    cm: chan(STORY.cm, t), hs: 1, cop: 1, glow: chan(STORY.glow, t), eyes: chan(STORY.eyes, t), blink: chan(STORY.blink, t), look: 1, tint: 0, shake: 0, op: 1 };
+}
+/* reduced motion: no travel, no rotation, no morph. The logo holds, the small spark (or the whole micro mark) pulses opacity on the heartbeat. */
+function sampleReduced(tier, T) {
+  const g = GEO[tier], wave = 0.5 - 0.5 * Math.cos(2 * Math.PI * mod(T, LOOP) / LOOP);
+  return { pts: g.spark, rot: 0, scale: 1, theta: 135, cm: 1, hs: 1, cop: tier === 'micro' ? 1 : lerp(0.4, 1, wave), glow: 0, eyes: 0, blink: 1, look: 0, tint: 0, shake: 0,
+    op: tier === 'micro' ? lerp(0.55, 1, wave) : 1 };
+}
+/* final states */
+function target(tier, mode, from) {
+  const g = GEO[tier];
+  const near = (val, base, step) => base + Math.round((val - base) / step) * step;
+  if (mode === 'done') {
+    let th = from.theta + mod(135 - from.theta, 360); if (th - from.theta > 200) th -= 360;   /* shortest, forward biased */
+    return { pts: g.spark, rot: near(from.rot, 0, 90), scale: 1, theta: tier === 'micro' ? 135 : th, cm: 1, hs: 1, cop: 1, glow: 0, eyes: 0, blink: 1, look: 0, tint: 0, shake: 0, op: 1 };
+  }
+  if (mode === 'error') {
+    return { pts: g.stop, rot: near(from.rot, 0, 90), scale: 1, theta: from.theta, cm: from.cm, hs: from.hs, cop: 0, glow: 0, eyes: 0, blink: 1, look: 0, tint: 1, shake: 1, op: 1 };
+  }
+  /* waiting on you: circle, comet parks top right like a badge, tinted */
+  let th = from.theta + mod(45 - from.theta, 360); if (th - from.theta > 200) th -= 360;
+  return { pts: g.wait, rot: from.rot, scale: 1, theta: tier === 'micro' ? 135 : th, cm: 0, hs: tier === 'micro' ? 1 : 1.3, cop: 1, glow: 0, eyes: 1, blink: 1, look: 0, tint: 1, shake: 0, op: 1 };
+}
+function mixP(a, b, t) {
+  const o = {};
+  for (const k in a) o[k] = k === 'pts' ? mix(a.pts, b.pts, t) : lerp(a[k], b[k], t);
+  return o;
+}
+
+/* ---------- app state ---------- */
+const q = new URLSearchParams(location.search);
+let clock = +(q.get('t') || 0), speed = +(q.get('speed') || 1), playing = q.get('paused') == null;
+let mode = q.get('state') || 'working', modeAt = -1e9, reduced = q.get('rm') != null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let eyesOn = q.get('eyes') !== '0';
+const MORPH = 240, SETTLE = 150, TINT = 200, FADE = 150, SHAKE = 320, ARRIVE = 320;
+const instances = [];
+let snapshots = new Map();
+
+/* ---------- build an instance ---------- */
+function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function makeLoader(host, opts) {
+  const px = opts.size, tier = opts.tier || tierOf(px), mono = !!opts.mono, id = opts.theme;
+  const fill = mono ? 'currentColor' : `url(#g-${id})`;
+  const svg = el('svg', { class: 'rl', viewBox: '0 0 24 24', width: opts.draw || px, height: opts.draw || px, 'aria-hidden': 'true', focusable: 'false' });
+  const root = el('g', {}, svg);
+  const glow = tier === 'large' && !mono ? el('circle', { class: 'glow', cx: 12, cy: 12, r: 11.5, fill: `url(#glow-${id})`, opacity: 0 }, root) : null;
+  const tails = tier === 'micro' ? [] : [0.2, 0.3, 0.42].map(o => el('path', { fill, opacity: o }, root));
+  const glyph = el('path', { fill }, root);
+  const glyphT = el('path', { fill: 'var(--tint)', opacity: 0 }, root);
+  const head = el('path', { fill }, root);
+  const headT = el('path', { fill: 'var(--tint)', opacity: 0 }, root);
+  let eyes = null;
+  if (tier === 'large' && !mono) {
+    eyes = el('g', { opacity: 0 }, root);
+    eyes.L = el('ellipse', { rx: 0.62, ry: 1.0, fill: 'var(--loader-eye)' }, eyes);
+    eyes.R = el('ellipse', { rx: 0.62, ry: 1.0, fill: 'var(--loader-eye)' }, eyes);
+  }
+  host.appendChild(svg);
+  const inst = { host, svg, root, tier, px, mono, glow, tails, glyph, glyphT, head, headT, eyes, frozen: opts.frozen, live: !opts.frozen };
+  instances.push(inst);
+  return inst;
+}
+
+/* parameters for an instance at document time T */
+function paramsAt(inst, T) {
+  const tier = inst.tier;
+  if (inst.frozen != null) { const fm = inst.frozenMode || 'working'; return fm === 'working' ? sampleWorking(tier, inst.frozen) : target(tier, fm, sampleWorking(tier, 0)); }
+  const base = reduced ? sampleReduced : sampleWorking;
+  const dt = T - modeAt;
+  const from = snapshots.get(inst) || base(tier, T);
+  if (mode === 'working') {
+    if (dt >= ARRIVE || !snapshots.get(inst)) return base(tier, T);
+    if (reduced) { const p = base(tier, T); p.op *= clamp01(dt / FADE); return p; }
+    const to = base(tier, T); const f = { ...from };
+    f.rot = to.rot + mod(from.rot - to.rot + 45, 90) - 45;  /* finals are 4-fold symmetric, bring them next to the loop's angle */
+    if (tier !== 'micro') f.theta = to.theta - mod(to.theta - from.theta, 360);
+    const p = mixP(f, to, E.out(clamp01(dt / ARRIVE)));
+    p.tint = lerp(from.tint, 0, clamp01(dt / TINT));
+    return p;
+  }
+  const to = target(tier, mode, from);
+  if (reduced) { const p = { ...to, shake: 0 }; p.op = clamp01(dt / FADE); return p; }
+  const pm = clamp01(dt / MORPH);
+  const p = mixP(from, to, E.out(pm));
+  p.tint = lerp(from.tint, to.tint, E.sine(clamp01(dt / TINT)));
+  if (mode === 'error') p.cop = lerp(from.cop, 0, E.lin(clamp01(dt / FADE)));
+  if (mode === 'done') {
+    const ps = clamp01((dt - MORPH) / SETTLE);
+    p.scale = dt < MORPH ? lerp(from.scale, 0.96, E.out(pm)) : lerp(0.96, 1, E.back(ps));
+  }
+  if (mode === 'error' && tier !== 'micro') {
+    const ps = clamp01((dt - MORPH) / SHAKE);
+    p.shake = ps > 0 && ps < 1 ? Math.sin(ps * Math.PI * 6) * (1 - ps) * 0.75 : 0;
+  } else p.shake = 0;
+  if (mode === 'waiting') p.eyes = lerp(from.eyes, 1, E.out(clamp01((dt - 120) / 200)));
+  return p;
+}
+function thetaAt(inst, T) {
+  /* cheap path: while looping, only the theta channel is needed for the tail */
+  if (inst.frozen == null && mode === 'working' && !reduced && inst.tier !== 'micro' && T - modeAt >= ARRIVE) {
+    return chan(STORY.theta, mod(T, LOOP)) + Math.floor(T / LOOP) * 360;
+  }
+  if (inst.frozen != null && (inst.frozenMode || 'working') === 'working') return chan(STORY.theta, mod(T, LOOP)) + Math.floor(T / LOOP) * 360;
+  if (inst.frozen != null) return (inst.frozenMode || 'working') === 'working' ? sampleWorking(inst.tier, T).theta : paramsAt(inst, T).theta;
+  return paramsAt(inst, T).theta;
+}
+
+/* ---------- render ---------- */
+const TAIL_SAMPLES = 11, TAIL_DT = { medium: 13, large: 11 };
+function cometPos(g, th, rho) { const a = th * Math.PI / 180; return [g.cx + Math.sin(a) * rho, g.cy - Math.cos(a) * rho]; }
+function render(inst, T) {
+  const g = GEO[inst.tier];
+  const p = paramsAt(inst, T);
+  const sx = p.shake;
+  inst.root.setAttribute('transform', sx ? `translate(${sx.toFixed(3)} 0)` : '');
+  inst.root.setAttribute('opacity', p.op.toFixed(3));
+  const d = toD(p.pts, g.cx, g.cy, p.rot, p.scale);
+  inst.glyph.setAttribute('d', d);
+  inst.glyphT.setAttribute('d', d);
+  inst.glyphT.setAttribute('opacity', inst.mono ? 0 : p.tint.toFixed(3));
+  /* head: dot to mini spark */
+  const [hx, hy] = cometPos(g, p.theta, g.rho);
+  const hp = mix(g.dot, g.mini, clamp01(p.cm));
+  const hd = toD(hp, hx, hy, p.rot - 90 * Math.round(p.rot / 90), p.hs);   /* the small spark always lands upright, like the logo */
+  inst.head.setAttribute('d', hd);
+  inst.head.setAttribute('opacity', p.cop.toFixed(3));
+  inst.headT.setAttribute('d', hd);
+  inst.headT.setAttribute('opacity', inst.mono ? 0 : (p.tint * p.cop).toFixed(3));
+  /* tail: 3 nested tapered ribbons sampled from where the head was, so its length follows speed */
+  if (inst.tails.length) {
+    const step = TAIL_DT[inst.tier] / (inst.frozen != null ? 1 : 1);
+    const th = [];
+    for (let i = 0; i < TAIL_SAMPLES; i++) th.push(i === 0 ? p.theta : thetaAt(inst, T - i * step));
+    const span = Math.abs(th[0] - th[TAIL_SAMPLES - 1]);
+    const lens = [TAIL_SAMPLES, 7, 4];
+    const w0 = 1.05 * p.hs * (1 - 0.35 * clamp01(p.cm));
+    for (let j = 0; j < 3; j++) {
+      const n = lens[j];
+      if (span < 4 || p.cop < 0.02) { inst.tails[j].setAttribute('d', ''); continue; }
+      const outer = [], inner = [];
+      for (let i = 0; i < n; i++) {
+        const w = w0 * Math.pow(1 - i / (n - 1), 1.35);
+        const a = th[i] * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+        outer.push([g.cx + s * (g.rho + w), g.cy - c * (g.rho + w)]);
+        inner.push([g.cx + s * (g.rho - w), g.cy - c * (g.rho - w)]);
+      }
+      const ptsArr = outer.concat(inner.reverse());
+      let dd = 'M' + ptsArr.map(q2 => q2[0].toFixed(3) + ' ' + q2[1].toFixed(3)).join('L') + 'Z';
+      inst.tails[j].setAttribute('d', dd);
+      inst.tails[j].setAttribute('opacity', ([0.2, 0.3, 0.42][j] * p.cop * clamp01((span - 4) / 18)).toFixed(3));
+    }
+  }
+  if (inst.glow) inst.glow.setAttribute('opacity', (p.glow * 0.9).toFixed(3));
+  if (inst.eyes) {
+    const on = eyesOn ? p.eyes : 0;
+    inst.eyes.setAttribute('opacity', on.toFixed(3));
+    if (on > 0.001) {
+      /* eyes glance toward the comet while working, look straight at you while waiting */
+      let lx = 0, ly = 0;
+      if (p.look) { const a = p.theta * Math.PI / 180; lx = Math.sin(a) * 0.6; ly = -Math.cos(a) * 0.45; }
+      const sy = p.blink;
+      const cy = 11.7 + ly;
+      inst.eyes.L.setAttribute('cx', (10.35 + lx).toFixed(3)); inst.eyes.R.setAttribute('cx', (13.65 + lx).toFixed(3));
+      inst.eyes.L.setAttribute('cy', cy.toFixed(3)); inst.eyes.R.setAttribute('cy', cy.toFixed(3));
+      inst.eyes.L.setAttribute('ry', (1.0 * sy).toFixed(3)); inst.eyes.R.setAttribute('ry', (1.0 * sy).toFixed(3));
+    }
+  }
+}
+
+/* ---------- build page ---------- */
+const tpl = document.getElementById('panel-tpl');
+document.querySelectorAll('.panel').forEach(panel => {
+  const theme = panel.dataset.theme;
+  const frag = tpl.content.cloneNode(true);
+  frag.querySelectorAll('[id$="-ID"]').forEach(n => n.id = n.id.replace('ID', theme));
+  frag.querySelector('h2').textContent = (theme === 'light' ? 'Light' : 'Dark') + ' surface. Sizes 12 to 96px';
+  panel.appendChild(frag);
+  panel.querySelectorAll('[data-loader]').forEach(h => {
+    const inst = makeLoader(h, { size: +h.dataset.size, mono: h.hasAttribute('data-mono'), theme });
+    inst.panel = panel;
+  });
+  panel.style.setProperty('--tint', 'var(--ai-solid)');
+});
+
+/* story strip, rendered from the light panel gradient */
+const BEATS = [
+  { t: 0, name: 'Gather', ms: '0 to 150' }, { t: 290, name: 'Focus', ms: '150 to 400' }, { t: 470, name: 'Aim', ms: '400 to 550' },
+  { t: 790, name: 'Whip', ms: '550 to 950' }, { t: 1060, name: 'Spark', ms: '950 to 1400' }, { t: 1560, name: 'Exhale', ms: '1400 to 1700' },
+  { t: 1770, name: 'Breathe', ms: '1700 to 1950' }, { t: 2080, name: 'Gather', ms: '1950 to 2200' },
+];
+const framesEl = document.getElementById('frames');
+const stripTheme = document.querySelector('.panel.light');
+BEATS.forEach(b => {
+  const f = document.createElement('div'); f.className = 'frame light'; f.style.background = 'transparent';
+  const host = document.createElement('span'); f.appendChild(host);
+  f.insertAdjacentHTML('beforeend', `<span class="lbl">${b.name}</span><span class="ms">${b.ms}</span>`);
+  framesEl.appendChild(f);
+  const inst = makeLoader(host, { size: 64, theme: 'light', frozen: b.t }); inst.frozenClock = b.t; inst.panel = stripTheme;
+});
+const microRow = document.getElementById('microrow');
+[{ t: 200, n: 'Hold, lit' }, { t: 560, n: 'Soften' }, { t: 760, n: 'Turn, soft' }, { t: 990, n: 'Re-sharpen' }].forEach(b => {
+  const f = document.createElement('div'); f.className = 'frame light';
+  const host = document.createElement('span'); f.appendChild(host);
+  f.insertAdjacentHTML('beforeend', `<span class="lbl">${b.n}</span><span class="ms">${b.t}ms</span>`);
+  microRow.appendChild(f);
+  const inst = makeLoader(host, { size: 48, tier: 'micro', theme: 'light', frozen: b.t }); inst.frozenClock = b.t;
+});
+[['error', 'Error'], ['waiting', 'Waiting'], ['done', 'Done']].forEach(([m, n]) => {
+  [['large', 64], ['micro', 48]].forEach(([tier, px]) => {
+    const f = document.createElement('div'); f.className = 'frame light';
+    const host = document.createElement('span'); f.appendChild(host);
+    f.insertAdjacentHTML('beforeend', `<span class="lbl">${n}</span><span class="ms">${tier}</span>`);
+    microRow.appendChild(f);
+    const inst = makeLoader(host, { size: px, tier, theme: 'light', frozen: 0 }); inst.frozenClock = 0; inst.frozenMode = m;
+    f.style.setProperty('--tint', m === 'error' ? 'var(--state-failed)' : 'var(--state-needs-you)');
+  });
+});
+microRow.querySelectorAll('.frame').forEach((f, i) => { if (i === 4) f.style.marginLeft = '18px'; });
+
+/* timeline */
+const tl = document.getElementById('timeline');
+[[150, 'gather'], [250, 'focus', 1], [150, 'aim'], [400, 'whip', 1], [450, 'spark'], [300, 'exhale', 1], [250, 'breathe'], [250, 'gather', 1]].forEach(([w, n, mv]) => {
+  const d = document.createElement('div'); d.style.width = (w / LOOP * 100) + '%'; d.textContent = n; if (mv) d.className = 'mv'; tl.appendChild(d);
+});
+const playhead = document.createElement('div'); playhead.className = 'head'; tl.appendChild(playhead);
+
+/* ---------- copy per state ---------- */
+const COPY = {
+  working: { chip: 'Working', btn: 'Applying', turn: 'Reading the Northstar deal', stage: 'Reading 21 emails', status: 'Reading the Northstar deal' },
+  done:    { chip: 'Done', btn: 'Applied', turn: 'Read the Northstar deal in 4.2s', stage: 'Read 21 emails in 6.4s', status: 'Done. Read the Northstar deal in 4.2s' },
+  error:   { chip: 'Failed', btn: 'Not applied', turn: 'Could not read the Northstar deal', stage: 'Could not reach the inbox', status: 'Failed. Could not read the Northstar deal' },
+  waiting: { chip: 'Needs you', btn: 'Needs your OK', turn: 'Needs your OK to read 2 private notes', stage: 'Waiting on you', status: 'Needs you. Approve reading 2 private notes' },
+};
+function applyCopy() {
+  const c = COPY[mode], tone = mode === 'error' ? 'error' : mode === 'waiting' ? 'waiting' : '';
+  document.querySelectorAll('.panel').forEach(panel => {
+    panel.style.setProperty('--tint', mode === 'error' ? 'var(--state-failed)' : mode === 'waiting' ? 'var(--state-needs-you)' : 'var(--ai-solid)');
+    panel.querySelectorAll('[data-text]').forEach(n => { n.textContent = c[n.dataset.text]; });
+    panel.querySelectorAll('.sweep .hi').forEach(n => { n.textContent = c.stage; });
+    panel.querySelectorAll('[data-chip]').forEach(n => tone ? n.setAttribute('data-tone', tone) : n.removeAttribute('data-tone'));
+    panel.querySelectorAll('[data-turn-label],[data-mono-label]').forEach(n => tone ? n.setAttribute('data-tone', tone) : n.removeAttribute('data-tone'));
+    panel.querySelector('[data-status]').textContent = c.status;
+  });
+  sweeps.forEach(sw => { sw.W = null; });   /* re-measure the new label once */
+}
+function setMode(m) {
+  if (m === mode) return;
+  const T = clock;
+  snapshots = new Map(); instances.forEach(i => { if (i.live) snapshots.set(i, paramsAt(i, T)); });
+  mode = m; modeAt = T;
+  applyCopy();
+  document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === m)));
+}
+
+/* ---------- text loaders ---------- */
+const dotsSets = [...document.querySelectorAll('.dots')];
+const sweeps = [...document.querySelectorAll('.sweep')].map(s => ({ s, win: s.querySelector('.win'), hi: s.querySelector('.hi') }));
+function renderText(T) {
+  const working = mode === 'working';
+  const t = mod(T, MICRO);
+  dotsSets.forEach(set => {
+    set.style.visibility = working ? '' : 'hidden';
+    [...set.children].forEach((dot, i) => {
+      if (reduced) { dot.style.opacity = '0.6'; dot.style.transform = 'translateY(0)'; return; }
+      const ph = mod(t - i * 140, MICRO) / MICRO;            /* each dot rises in the first 48 percent of its cycle */
+      const b = ph < 0.48 ? Math.sin(Math.PI * ph / 0.48) : 0;
+      dot.style.opacity = (0.25 + 0.75 * b).toFixed(3);
+      dot.style.transform = `translateY(${(-1 * b).toFixed(2)}px)`;
+    });
+  });
+  sweeps.forEach(sw => {
+    const { win, hi } = sw;
+    if (sw.W == null) { sw.W = sw.s.offsetWidth; sw.w = win.offsetWidth; }   /* measured once per label, never per frame */
+    const W = sw.W, w = sw.w;
+    const ph = mod(T, LOOP);
+    const on = working && !reduced && ph < 900;
+    win.style.opacity = on ? '1' : '0';
+    const x = -w + (W + w) * (ph / 900);
+    win.style.transform = `translateX(${x.toFixed(2)}px)`;
+    hi.style.transform = `translateX(${(-x).toFixed(2)}px)`;
+  });
+}
+/* handoff: loader fades out (100ms), content fades in and rises 4px (150ms) */
+function renderStages(T) {
+  const dt = T - modeAt;
+  document.querySelectorAll('[data-stage]').forEach(st => {
+    const L = st.querySelector('.stage-loader'), C = st.querySelector('.stage-content');
+    if (mode === 'done') {
+      const hold = reduced ? 150 : MORPH + SETTLE + 250;
+      const pOut = clamp01((dt - hold) / 100), pIn = clamp01((dt - hold - 60) / 150);
+      L.style.opacity = (1 - pOut).toFixed(3);
+      C.style.opacity = E.out(pIn).toFixed(3);
+      C.style.transform = `translateY(${(4 * (1 - E.out(pIn))).toFixed(2)}px)`;
+    } else { L.style.opacity = '1'; C.style.opacity = '0'; C.style.transform = 'translateY(4px)'; }
+  });
+  document.querySelectorAll('[data-turn-body]').forEach(b => {
+    if (mode === 'done') { const p = E.out(clamp01((dt - (reduced ? 0 : MORPH)) / 150)); b.style.opacity = p.toFixed(3); b.style.transform = `translateY(${(4 * (1 - p)).toFixed(2)}px)`; }
+    else { b.style.opacity = '0'; b.style.transform = 'translateY(4px)'; }
+  });
+}
+
+/* ---------- loop ---------- */
+const clockEl = document.getElementById('clock');
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(200, now - last); last = now;   /* a long gap (hidden tab, virtual time) is capped */
+  if (playing) clock += dt * speed;
+  instances.forEach(i => { if (i.frozen == null) render(i, clock); else if (i.dirty !== false) { render(i, i.frozen); i.dirty = false; } });
+  renderText(clock); renderStages(clock);
+  playhead.style.transform = `translateX(${(mod(clock, LOOP) / LOOP * tl.clientWidth).toFixed(1)}px)`;
+  clockEl.textContent = `t ${Math.round(clock)} ms, beat ${Math.round(mod(clock, LOOP))}`;
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+const setPressed = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(fn(b))));
+document.getElementById('play').onclick = () => { playing = true; setPressed('#play,#pause', b => b.id === 'play'); };
+document.getElementById('pause').onclick = () => { playing = false; setPressed('#play,#pause', b => b.id === 'pause'); };
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { speed = +b.dataset.speed; setPressed('[data-speed]', x => x === b); });
+document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => setMode(b.dataset.state));
+const rmEl = document.getElementById('rm'); rmEl.checked = reduced; rmEl.onchange = () => { reduced = rmEl.checked; snapshots = new Map(); modeAt = clock - 1e6; };
+const eyEl = document.getElementById('eyes'); eyEl.checked = eyesOn; eyEl.onchange = () => { eyesOn = eyEl.checked; instances.forEach(i => { i.dirty = true; }); };
+setPressed('#play,#pause', b => b.id === (playing ? 'play' : 'pause'));
+setPressed('[data-speed]', b => +b.dataset.speed === speed);
+
+/* initial state from the URL (for frozen screenshots): ?state=done&t=1200&paused&rm&speed=0.25&at=300 */
+if (mode !== 'working') { const m = mode; mode = 'working'; setMode(m); modeAt = clock - +(q.get('at') || 2000); }
+else applyCopy();
+setPressed('[data-state]', b => b.dataset.state === mode);
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+axe rules violated: 2 color-contrast(695), scrollable-region-focusable(2)
+FAIL axe: 0 WCAG 2.2 AA violations on 98 routes x 2 users x 2 widths + 3 signed-out  color-contrast serious 695: 1440 repeat /home: .min-w-0[data-slot="sidebar-group"][data-sidebar="group"]:nth-child(2) > .text-xs.text-sidebar-foreground\/70.transition-\[margin\,opacity\] ::   Element has insufficient color contrast of 4.08 (foreground color: #7d7d85, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+scrollable-region-focusable serious 2: 390 repeat /settings/team: div[aria-rowcount="1"] ::   Element should have focusable content
+FAIL dark mode: 0 contrast violations on 98 routes  /knowledge?tab=made: .files-slide > small ::   Element has insufficient color contrast of 1.52 (foreground color: #78e38b, background color: #f7fafe, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+/settings/privacy: #set-delete ::   Element has insufficient color contrast of 2.72 (foreground color: #af283d, background color: #171717, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+PASS every view: skip link to #main, 1 main, nav, 1 h1, lang en, title ends with Raya
+FAIL page titles unique per view  Settings · Raya: /settings, /settings/developers
+PASS route change announced (aria-live)
+PASS first Tab is the skip link; it moves focus to main
+PASS keyboard focus always shows a ring and stays in view
+file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/util/assert.js:15
+        throw new Error(message);
+              ^
+
+Error: No element found for selector: .page-hero .btn.primary
+    at assert (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/util/assert.js:15:15)
+    at CdpFrame.focus (file:///Users/shyamsundar/Documents/work-tp/raya-app/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:775:17)
+    at async file:///private/tmp/raya-cutover-qa/work/tests/a11y.test.mjs:95:3
+
+Node.js v26.4.0

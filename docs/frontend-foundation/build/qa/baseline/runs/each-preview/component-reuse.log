@@ -1,0 +1,8 @@
+PASS 0 hand-rolled tab strips: role=tablist only in ui.jsx (Tabs, Segmented)
+PASS 0 hand-rolled switches: role=switch only in ui.jsx (Toggle)
+PASS 0 native <select>: Select in ui.jsx
+PASS ratchet: buttons with no design-system class <= 130 of 1083 (now 128)
+PASS ratchet: radio groups outside Segmented <= 10 (now 10)
+PASS ratchet: dialogs outside Modal <= 11 (now 11)
+PASS ratchet: menus outside Menu <= 2 (now 2)
+component-reuse: 7/7 passed

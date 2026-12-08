@@ -17,6 +17,8 @@ import { openApprovals } from './ReviewTable'
 import { newId } from '../data/crmViews'
 import { recordPath } from './Suggestion'
 import '../styles/record-hero.css'
+import { flags } from '../app/flags'
+import { HeaderStatusTag } from './patterns/card-shell'
 
 const host = url => String(url || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
 // Local time (Intercom shows it by the name): the time zone of the person's state or city. Only places Raya knows are mapped; any other
@@ -72,6 +74,15 @@ function heroOf(state, object, row) {
   }
 }
 
+export function saveRecordDraft(dispatch, object, row, { id, person, subject, body }) {
+  dispatch({ type: 'draftCreate', draft: { id, origin: 'record', status: 'pending', whoId: person.Id,
+    whatId: person.AccountId || null, toAddress: person.Email, subject, body } })
+  const text = `drafted an email “${subject}” to ${person.Name}. It waits in Approvals.`
+  const source = { kind: 'draft', from: 'You', at: new Date().toISOString() }
+  dispatch({ type: 'crmLog', object, id: row.Id, text, icon: 'mail', source })
+  if (object === 'company') dispatch({ type: 'crmLog', object: 'person', id: person.Id, text, icon: 'mail', source })
+}
+
 /* Message (Intercom: "Message company", "Send a message"). Raya never sends on its own: the email is saved as a draft that waits in
    Approvals, like every other email. A company picks 1 of its people with an email; a person is the recipient. */
 function MessageModal({ object, row, title, onClose }) {
@@ -82,12 +93,7 @@ function MessageModal({ object, row, title, onClose }) {
   const first = String(who?.FirstName || who?.Name || '').split(' ')[0]
   useEffect(() => { if (first && !body) setBody(`Hi ${first},\n\n\n\n${state.user?.Name?.split(' ')[0] || 'Ben'}`) }, [to])
   const save = () => {
-    const id = newId('drf')
-    dispatch({ type: 'draftCreate', draft: { id, origin: 'record', status: 'pending', whoId: who.Id, whatId: who.AccountId || null, toAddress: who.Email, subject: subject.trim(), body } })
-    // Traced on the record it was written from, and on the person when that is a company (crmLog).
-    const text = `drafted an email “${subject.trim()}” to ${who.Name}. It waits in Approvals.`
-    dispatch({ type: 'crmLog', object, id: row.Id, text, icon: 'mail', source: { kind: 'draft', from: 'You', at: new Date().toISOString() } })
-    if (object === 'company') dispatch({ type: 'crmLog', object: 'person', id: who.Id, text, icon: 'mail', source: { kind: 'draft', from: 'You', at: new Date().toISOString() } })
+    saveRecordDraft(dispatch, object, row, { id: newId('drf'), person: who, subject: subject.trim(), body })
     onClose(); notify(`Draft to ${who.Name} waits in Approvals.`, { label: 'Open', onClick: openApprovals })
   }
   return (
@@ -126,10 +132,15 @@ export default function RecordHero({ object, row, title, one, actions, onRename 
         {object === 'company' ? <span className="record-hero-logo" aria-hidden="true">{String(title || '?').trim()[0]?.toUpperCase()}</span>
           : <span className="record-hero-avatar" aria-hidden="true"><Avatar name={title} /></span>}
         <div className="record-hero-who">
-          <div className="record-hero-name"><Name title={title} onRename={onRename} /><span className="chip record-hero-kind">{one}</span>{h.chip && <span className="chip record-hero-chip">{h.chip}</span>}</div>
+          <div className="record-hero-name">
+            <Name title={title} onRename={onRename} />
+            {!flags.shell && <span className="chip record-hero-kind">{one}</span>}
+            {h.chip && (flags.shell ? <HeaderStatusTag label={h.chip} /> : <span className="chip record-hero-chip">{h.chip}</span>)}
+          </div>
           <ul className="record-hero-facts" aria-label="Key facts">
-            {h.company && <li><button className="record-page-subtitle link-button" onClick={() => go(recordPath('company', h.company.id))}><Icon name="building" />{h.company.name}</button></li>}
-            {h.facts.map(f => <li key={f.icon + f.text} title={f.label}>{f.href ? <a className="record-hero-link" href={f.href} target={f.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"><Icon name={f.icon} />{f.text}</a> : <><Icon name={f.icon} /><span>{f.text}</span></>}</li>)}
+            {flags.shell && one && <li><span>{one}</span></li>}
+            {h.company && <li><button className="record-page-subtitle link-button" onClick={() => go(recordPath('company', h.company.id))}>{!flags.shell && <Icon name="building" />}{h.company.name}</button></li>}
+            {h.facts.map(f => <li key={f.icon + f.text} title={f.label}>{f.href ? <a className="record-hero-link" href={f.href} target={f.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{!flags.shell && <Icon name={f.icon} />}{f.text}</a> : <>{!flags.shell && <Icon name={f.icon} />}<span>{f.text}</span></>}</li>)}
           </ul>
         </div>
         <div className="record-hero-actions">{actions}

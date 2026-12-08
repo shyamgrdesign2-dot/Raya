@@ -1,0 +1,20 @@
+- Resolving items.
+┌ shadcn add button, calendar, popover, utils (dry run)
+│
+├ Files (4) +4 new
+│ + src/components/ui/button.tsx    create
+│ + src/components/ui/popover.tsx   create
+│ + src/lib/utils.ts                create
+│ + src/components/ui/calendar.tsx  create
+│
+├ Dependencies (4)
+│ + cn
+│ + radix-ui
+│ + react-day-picker@latest
+│ + date-fns
+│
+│ 4 files, 4 deps
+│
+│ Run with --diff to view changes.
+│ Run with --view to view file contents.
+└ Run without --dry-run to apply.

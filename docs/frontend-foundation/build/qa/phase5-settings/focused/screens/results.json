@@ -1,0 +1,971 @@
+[
+  {
+    "name": "import-source 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-loaded 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-mapping 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Last stage mapping is visible above the sticky footer when scrolled",
+    "passed": true
+  },
+  {
+    "name": "Map uses step 2 in the URL",
+    "passed": true
+  },
+  {
+    "name": "Mapping survived reload",
+    "passed": true
+  },
+  {
+    "name": "import-dry-run 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-result 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Sample dry run wrote real deal rows and has an addressable result",
+    "passed": true
+  },
+  {
+    "name": "Sample imports emit the first-run completion event",
+    "passed": true
+  },
+  {
+    "name": "Undo restores prior deal count",
+    "passed": true
+  },
+  {
+    "name": "journey-board 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-list 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "List view updates the URL",
+    "passed": true
+  },
+  {
+    "name": "journey-instructions 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-run 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome-confirmation 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Journey outcome recorded",
+    "passed": true
+  },
+  {
+    "name": "Outcome undo reopens the run and adds an audit entry",
+    "passed": true
+  },
+  {
+    "name": "event-overview 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-people 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-attendee-sheet 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Add attendee writes to the active event",
+    "passed": true
+  },
+  {
+    "name": "attendance-table 1440 light",
+    "passed": true,
+    "info": {
+      "heading": "Events",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Attendance row is present on the shared list",
+    "passed": true
+  },
+  {
+    "name": "import-source 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-loaded 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-mapping 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Last stage mapping is visible above the sticky footer when scrolled",
+    "passed": true
+  },
+  {
+    "name": "Map uses step 2 in the URL",
+    "passed": true
+  },
+  {
+    "name": "Mapping survived reload",
+    "passed": true
+  },
+  {
+    "name": "import-dry-run 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-result 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Sample dry run wrote real deal rows and has an addressable result",
+    "passed": true
+  },
+  {
+    "name": "Sample imports emit the first-run completion event",
+    "passed": true
+  },
+  {
+    "name": "Undo restores prior deal count",
+    "passed": true
+  },
+  {
+    "name": "journey-board 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-list 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "List view updates the URL",
+    "passed": true
+  },
+  {
+    "name": "journey-instructions 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-run 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome-confirmation 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Journey outcome recorded",
+    "passed": true
+  },
+  {
+    "name": "Outcome undo reopens the run and adds an audit entry",
+    "passed": true
+  },
+  {
+    "name": "event-overview 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-people 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-attendee-sheet 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Add attendee writes to the active event",
+    "passed": true
+  },
+  {
+    "name": "attendance-table 1440 dark",
+    "passed": true,
+    "info": {
+      "heading": "Events",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 1184,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Attendance row is present on the shared list",
+    "passed": true
+  },
+  {
+    "name": "import-source 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-loaded 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-mapping 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Last stage mapping is visible above the sticky footer when scrolled",
+    "passed": true
+  },
+  {
+    "name": "Map uses step 2 in the URL",
+    "passed": true
+  },
+  {
+    "name": "Mapping survived reload",
+    "passed": true
+  },
+  {
+    "name": "import-dry-run 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-result 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Sample dry run wrote real deal rows and has an addressable result",
+    "passed": true
+  },
+  {
+    "name": "Sample imports emit the first-run completion event",
+    "passed": true
+  },
+  {
+    "name": "Undo restores prior deal count",
+    "passed": true
+  },
+  {
+    "name": "journey-board 390 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Phone journey board uses fully visible stacked lanes",
+    "passed": true
+  },
+  {
+    "name": "journey-list 390 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "List view updates the URL",
+    "passed": true
+  },
+  {
+    "name": "journey-instructions 390 light",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-run 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome-confirmation 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Journey outcome recorded",
+    "passed": true
+  },
+  {
+    "name": "Outcome undo reopens the run and adds an audit entry",
+    "passed": true
+  },
+  {
+    "name": "event-overview 390 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-people 390 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-attendee-sheet 390 light",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Add attendee writes to the active event",
+    "passed": true
+  },
+  {
+    "name": "attendance-table 390 light",
+    "passed": true,
+    "info": {
+      "heading": "Events",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "light",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Attendance row is present on the shared list",
+    "passed": true
+  },
+  {
+    "name": "import-source 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-loaded 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-mapping 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Last stage mapping is visible above the sticky footer when scrolled",
+    "passed": true
+  },
+  {
+    "name": "Map uses step 2 in the URL",
+    "passed": true
+  },
+  {
+    "name": "Mapping survived reload",
+    "passed": true
+  },
+  {
+    "name": "import-dry-run 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "import-result 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Import deals",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Sample dry run wrote real deal rows and has an addressable result",
+    "passed": true
+  },
+  {
+    "name": "Sample imports emit the first-run completion event",
+    "passed": true
+  },
+  {
+    "name": "Undo restores prior deal count",
+    "passed": true
+  },
+  {
+    "name": "journey-board 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Phone journey board uses fully visible stacked lanes",
+    "passed": true
+  },
+  {
+    "name": "journey-list 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "List view updates the URL",
+    "passed": true
+  },
+  {
+    "name": "journey-instructions 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "New logo",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-run 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome-confirmation 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "journey-outcome 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Acme Corp",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Journey outcome recorded",
+    "passed": true
+  },
+  {
+    "name": "Outcome undo reopens the run and adds an audit entry",
+    "passed": true
+  },
+  {
+    "name": "event-overview 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-people 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "event-attendee-sheet 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "RevOps Summit Chicago",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Add attendee writes to the active event",
+    "passed": true
+  },
+  {
+    "name": "attendance-table 390 dark",
+    "passed": true,
+    "info": {
+      "heading": "Events",
+      "mainOverflow": false,
+      "pageOverflow": false,
+      "mainWidth": 390,
+      "clippedFacts": 0,
+      "surface": "dark",
+      "inputOverflow": false
+    }
+  },
+  {
+    "name": "Attendance row is present on the shared list",
+    "passed": true
+  },
+  {
+    "name": "No unhandled browser errors",
+    "passed": true,
+    "info": []
+  }
+]

@@ -1,0 +1,142 @@
+/* Section toolbar (docs/prd/inbox-rework-spec.md, Step 1). A container of its own under the tabs: compact search on the left,
+   filters on the right. Every control is tonal (neutral, no stroke); icons are linear at rest and bulk only when selected. */
+[data-section-toolbar] {
+  --section-search-max: 22rem;
+  --section-search-min: 10rem;
+  position: sticky;
+  inset-block-start: calc(var(--section-toolbar-top, 0px) - var(--stroke-hairline));
+  z-index: calc(var(--z-sticky) - 1);
+  isolation: isolate;
+  container: section-toolbar / inline-size;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-inline-size: 0;
+  padding-block: var(--space-inline-sm);
+}
+/* At rest the bar has no surface. Pinned, a full-bleed glass band (the masthead's) slides in behind it, edge to edge. */
+[data-section-toolbar]::before {
+  content: '';
+  position: absolute;
+  z-index: calc(var(--z-base) - 1);
+  inset-block: 0;
+  inset-inline: calc(var(--space-page-x) * -1);
+  border-block-end: var(--stroke-hairline) solid var(--masthead-rule);
+  border-image: var(--masthead-rule-fade) 1;
+  background: var(--masthead-glass);
+  -webkit-backdrop-filter: var(--masthead-blur);
+  backdrop-filter: var(--masthead-blur);
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+/* Pinned, the bar is the lowest band, so the drop shadow moves from the tab strip to it (the tabs lose theirs via --tabs-drop). */
+[data-section-toolbar][data-stuck]::before { opacity: 1; box-shadow: var(--masthead-drop); }
+#main:has([data-section-toolbar][data-stuck]) { --tabs-drop: none; }
+
+[data-section-toolbar] > [data-search-field] {
+  flex: 1 100 var(--section-search-max);
+  min-inline-size: var(--section-search-min);
+  max-inline-size: var(--section-search-max);
+}
+/* Shared toolbar controls (this bar and the records toolbar): 1 look per theme from the --tool-* tokens. */
+/* The search's own states live in search-field.css; the date field matches them here. */
+[data-section-facets] [data-date="root"] > [data-date="field"] {
+  border: var(--stroke-1) solid var(--tool-edge);
+  background: var(--tool-fill);
+  box-shadow: none;
+}
+[data-section-facets] [data-date="root"] > [data-date="field"]:hover { border-color: var(--tool-edge-hover); background: var(--tool-fill-hover); }
+[data-section-facets] [data-date="root"] > [data-date="field"]:focus-within { border-color: var(--ring); background: var(--card); box-shadow: none; }
+:is([data-section-toolbar], [data-record-table-toolbar]) .raya-button--tonal[data-tone="neutral"] {
+  border: var(--stroke-1) solid var(--tool-edge);
+  background: var(--tool-fill);
+}
+:is([data-section-toolbar], [data-record-table-toolbar]) .raya-button--tonal[data-tone="neutral"]:hover:not(:disabled) { border-color: var(--tool-edge-hover); background: var(--tool-fill-hover); }
+:is([data-section-toolbar], [data-record-table-toolbar]) .raya-button--tonal[data-tone="neutral"]:is([aria-expanded="true"], [aria-pressed="true"]) { border-color: var(--tool-edge-hover); background: var(--segmented-thumb); }
+
+[data-section-facets] {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  margin-inline-start: auto;
+}
+/* The date field hugs its text (placeholder or the picked range) between a min and a max, and truncates past the max. */
+[data-section-facets] [data-date="root"] { flex: none; inline-size: auto; min-inline-size: var(--section-date-min); max-inline-size: var(--section-date-max); }
+[data-section-facets] [data-date="input"] { field-sizing: content; min-inline-size: 0; text-overflow: ellipsis; }
+/* Every control in the bar is the same flat tonal field: no stroke, no darker bottom edge, no lift. */
+[data-section-facets] [data-date="root"] > [data-date="field"] { inline-size: 100%; min-block-size: var(--button-md); block-size: var(--button-md); }
+[data-segment-wide], [data-segment-narrow] { display: contents; }
+[data-segment-narrow] { display: none; }
+[data-segment-menu] > svg:last-child { color: var(--muted-foreground); }
+[data-menu-count] { margin-inline-start: auto; }
+[data-section-facets] [data-date="label"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-section-facets] [data-date="input"] { block-size: 100%; border: 0; background: transparent; box-shadow: none; }
+
+/* Segmented control (HMS reference): a tonal track with no stroke; the chosen segment is a white pill with a soft shadow.
+   Filters stay neutral, never agent or AI ink. */
+[data-segmented] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  block-size: var(--button-md);
+  padding: var(--space-2xs);
+  border-radius: var(--raya-radius-lg);
+  background: var(--segmented-track);
+}
+[data-segmented] > button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-xs);
+  block-size: 100%;
+  padding: 0 var(--space-inline-md);
+  border: 0;
+  border-radius: var(--raya-radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: var(--type-ui-weight) var(--type-meta-size) / 1 var(--raya-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+[data-segmented] > button:hover:not([aria-checked="true"], :disabled) { color: var(--foreground); }
+[data-segmented] > button[aria-checked="true"] {
+  background: var(--segmented-thumb);
+  box-shadow: var(--segmented-thumb-shadow);
+  color: var(--heading);
+  font-weight: 600;
+}
+[data-segmented] > button:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-segmented] > button:disabled { opacity: 0.5; cursor: not-allowed; }
+[data-segmented-count] {
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--raya-radius-sm);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font: var(--type-kbd-weight) var(--type-kbd-size) / var(--type-kbd-line) var(--raya-font-mono);
+}
+@media (prefers-reduced-motion: reduce) { [data-segmented] > button { transition: none; } }
+
+/* Still 1 line when the page narrows: the segments fold into the dropdown first, then the date field shrinks to its icon. */
+@container section-toolbar (max-width: 46rem) {
+  [data-segment-wide] { display: none; }
+  [data-segment-narrow] { display: contents; }
+}
+@container section-toolbar (max-width: 30rem) {
+  [data-section-facets] [data-date="root"] { inline-size: var(--button-md); }
+  [data-section-facets] [data-date="input"] { position: absolute; inline-size: 1px; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { [data-section-toolbar]::before { transition: none; } }

@@ -1,0 +1,183 @@
+click /^Continue with Google$/ true
+click /^Skip for now$/ true
+click /^Skip for now\. Raya asks/ true
+click /^Connect and add$/ true
+shot 38-connect-and-add-1440 #/agents/explore?a=renewals
+C&A Renewals Manager
+Renewals Manager, Customer Success Manager
+
+Preps every renewal 120 days out, with outreach to approve.
+
+1
+Lists renewals in the next 120 days
+2
+Checks usage and open risks
+3
+Scores readiness per company
+4
+Drafts renewal outreach and waits for your approval
+CRM: Not connected
+Connect
+Plus
+Product usage
+Email
+
+Every Monday at 8:00
+
+Drafts emails
+
+Nothing sends or writes without your approval.
+
+Try on sample data
+Connect and add
+shot 39-consent-crm-1440 #/agents/explore?a=renewals
+CRM CONSENT Renewals Manager
+Renewals Manager, Customer Success Manager
+
+Preps every renewal 120 days out, with outreach to approve.
+
+1
+Lists renewals in the next 120 days
+2
+Checks usage and open risks
+3
+Scores readiness per company
+4
+Drafts renewal outreach and waits for your approval
+CRM: Not connected
+Connect
+Plus
+Product usage
+Email
+
+Every Monday at 8:00
+
+Drafts emails
+
+Nothing sends or writes without your approval.
+
+Try on sample data
+Connect and add
+click /^Allow access$/ true
+CRM RESULT Renewals Manager
+Renewals Manager, Customer Success Manager
+
+Preps every renewal 120 days out, with outreach to approve.
+
+1
+Lists renewals in the next 120 days
+2
+Checks usage and open risks
+3
+Scores readiness per company
+4
+Drafts renewal outreach and waits for your approval
+CRM: HubSpot
+Plus
+Product usage
+Email
+
+Every Monday at 8:00
+
+Drafts emails
+
+Nothing sends or writes without your approval.
+
+Try on sample data
+Add || RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Syncing HubSpot6 accounts | BBen | New job | Agents | Jobs | Activity | Library | Agents | Skills | All jobs | Chief of Staff | Forecast Analyst | Write rules | Find an agent | Deal ManagerAccount Manager | Meeting CoordinatorSales Coordinator | Inbound ResponderInbound SDR | Outbound ProspectorSDR | Renewals ManagerCustomer Success Manager | Deal Desk AnalystDeal Desk | Demo EngineerSales Engineer | Collections ManagerCollections | Content ScoutCall Coach | List BuilderLead Scorer | Set it up | Outbound ProspectorPipelineFind, qualify and book+2 | Renewals ManagerRenewalsRenewals Manager | Forecast AnalystThe CRMCRM Admin | List BuilderLookalike Companies | Find pipeline13 | Run events2 | Sell on social6 | Research companies6 | Manage deals12 | Run meetings5 | Keep customers6 | Clean the CRM5 | Raise and find early users4 | Try on sample data | Add | Start the job
+shot 40-crm-result-1440 #/agents/explore?a=renewals
+shot 41-first-meeting-1440 #/team/isha?job=agt_01M97NC3V7T9KEC6HV4K5XX1W0
+MEET #/team/isha?job=agt_01M97NC3V7T9KEC6HV4K5XX1W0 Renewals Manager
+Settings
+Run now
+
+Hey Ben. Good to meet you.
+
+Want to call me something else?
+
+A
+Omar
+B
+Noor
+C
+Keep Renewals Manager
+Letter, then Enter
+Submit
+Agent
+
+Raya can make mistakes. Check the sources before you approve.
+MEET BUTTONS RayaBen's workspace | Search⌘K | Home | Notifications | Deals | Events | Companies | Agents | Automations | Knowledge | Artifacts | Connectors | Show 1 more | Syncing HubSpot0 deals | BBen | Settings | Run now | AOmar | BNoor | CKeep Renewals Manager | Submit | Agent | Start the job
+shot 42-brief-after-crm-1440 #/brief
+BRIEF Morning brief
+Delivery
+Your first brief
+Keep a first result
+Pick a job
+Connect your CRM
+Priorities
+3
+1
+Limon Industries, New logo
+$720K
+at stake
+Proposal, 60% probability. Idle 21 days, longer than usual. Risk: Sponsor has gone quiet.
+Re-engage Lena with the forecasting case study
+2
+Vantage Freight, Lead
+$640K
+at stake
+Lead Staging, 10% probability. New in the last 7 days.
+Add next step
+3
+Brightline Health, Renewal + upsell
+$384K
+at stake
+Proposal, 60% probability. Risk: Champion changed roles.
+Confirm new budget owner after Ines promotion
+Meetings today
+Connect calendar
+Deals going quiet
+2
+Quarry Labs, Starter
+Discovery · $45K
+8 days over usual
+20 days quiet · usual 12
+Limon Industries, New logo
+Proposal · $1.2M
+7 days over usual
+21 days quiet · usual 14
+
+Lead Staging: not checked, 2/3 past deals. Vantage Freight, Lead.
+
+6 of 7 checked · 4 on pace
+Show
+How it works
+Updates Raya found
+Connect email
+Connect calendar
+Pipeline movements
+3
+
+1 stage move · 1 amount change · 1 new deal
+
+Helix Data, Enterprise
+Stage
+Lead Staging
+Discovery
+Casey Nolan · 10h ago
+Vantage Freight, Lead
+Created at Lead Staging
+Riley Parker · 13h ago
+Brightline Health, Renewal + upsell
+Amount
+$520K
+$640K
+Taylor Reed · 14h ago
+shot 43-review-after-crm-1440 #/review
+REVIEW Review
+TO REVIEW
+TEAM
+SAVED
+APPROVED
+SKIPPED
+All clear

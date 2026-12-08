@@ -1,0 +1,1010 @@
+[
+  {
+    "name": "baseline",
+    "route": "/home",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "home-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline?layout=table",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline_layout_table-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/agents",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "agents-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "automations-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/knowledge",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "knowledge-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/artifacts",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "artifacts-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/connectors",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "connectors-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/settings",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "settings-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "crm_deals_006RAYA00000001YDA-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts_001RAYA00000001YDA-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations/a1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "automations_a1-1440x900-light.png",
+    "overflow": false,
+    "controls": [
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(51, 65, 86)",
+        "0px"
+      ]
+    ]
+  },
+  {
+    "name": "baseline",
+    "route": "/home",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "home-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline?layout=table",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline_layout_table-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/agents",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "agents-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "automations-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/knowledge",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "knowledge-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/artifacts",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "artifacts-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/connectors",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "connectors-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/settings",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "settings-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "crm_deals_006RAYA00000001YDA-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts_001RAYA00000001YDA-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations/a1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "automations_a1-1440x900-dark.png",
+    "overflow": false,
+    "controls": [
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(224, 230, 239)",
+        "0px"
+      ]
+    ]
+  },
+  {
+    "name": "baseline",
+    "route": "/home",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "home-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline?layout=table",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline_layout_table-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "accounts-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/agents",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "agents-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "automations-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/knowledge",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "knowledge-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/artifacts",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "artifacts-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/connectors",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "connectors-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/settings",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "settings-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "crm_deals_006RAYA00000001YDA-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "accounts_001RAYA00000001YDA-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations/a1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "automations_a1-390x844-light.png",
+    "overflow": false,
+    "controls": []
+  },
+  {
+    "name": "baseline",
+    "route": "/home",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "home-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/pipeline?layout=table",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline_layout_table-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "accounts-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/agents",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "agents-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "automations-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/knowledge",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "knowledge-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/artifacts",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "artifacts-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/connectors",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "connectors-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/settings",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "settings-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "crm_deals_006RAYA00000001YDA-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "accounts_001RAYA00000001YDA-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "baseline",
+    "route": "/automations/a1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "automations_a1-390x844-dark.png",
+    "overflow": false,
+    "controls": []
+  },
+  {
+    "name": "phase0",
+    "route": "/home",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "home-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline?layout=table",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline_layout_table-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/agents",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "agents-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "automations-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/knowledge",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "knowledge-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/artifacts",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "artifacts-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/connectors",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "connectors-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/settings",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "settings-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "crm_deals_006RAYA00000001YDA-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts_001RAYA00000001YDA-1440x900-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations/a1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "automations_a1-1440x900-light.png",
+    "overflow": false,
+    "controls": [
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(51, 65, 86)",
+        "0px"
+      ]
+    ]
+  },
+  {
+    "name": "phase0",
+    "route": "/home",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "home-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline?layout=table",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "pipeline_layout_table-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/agents",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "agents-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "automations-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/knowledge",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "knowledge-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/artifacts",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "artifacts-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/connectors",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "connectors-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/settings",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "settings-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "crm_deals_006RAYA00000001YDA-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "accounts_001RAYA00000001YDA-1440x900-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations/a1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "automations_a1-1440x900-dark.png",
+    "overflow": false,
+    "controls": [
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(238, 238, 238)",
+        "1px"
+      ],
+      [
+        "rgb(254, 254, 254)",
+        "rgb(224, 230, 239)",
+        "0px"
+      ]
+    ]
+  },
+  {
+    "name": "phase0",
+    "route": "/home",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "home-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline?layout=table",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline_layout_table-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "accounts-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/agents",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "agents-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "automations-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/knowledge",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "knowledge-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/artifacts",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "artifacts-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/connectors",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "connectors-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/settings",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "settings-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "crm_deals_006RAYA00000001YDA-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "accounts_001RAYA00000001YDA-390x844-light.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations/a1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "automations_a1-390x844-light.png",
+    "overflow": false,
+    "controls": []
+  },
+  {
+    "name": "phase0",
+    "route": "/home",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "home-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/pipeline?layout=table",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "pipeline_layout_table-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "accounts-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/agents",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "agents-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "automations-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/knowledge",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "knowledge-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/artifacts",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "artifacts-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/connectors",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "connectors-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/settings",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "settings-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/crm/deals/006RAYA00000001YDA",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "crm_deals_006RAYA00000001YDA-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/accounts/001RAYA00000001YDA",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "accounts_001RAYA00000001YDA-390x844-dark.png",
+    "overflow": false
+  },
+  {
+    "name": "phase0",
+    "route": "/automations/a1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "automations_a1-390x844-dark.png",
+    "overflow": false,
+    "controls": []
+  }
+]

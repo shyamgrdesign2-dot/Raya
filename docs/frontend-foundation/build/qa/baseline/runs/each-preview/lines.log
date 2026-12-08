@@ -1,0 +1,4 @@
+PASS CSS: no border is wider than 1px
+PASS CSS: no rule rings its own border, which would read as 2px
+PASS Drawn: on 95 routes no line is thicker than 1px
+lines: 3/3 passed, console errors 0

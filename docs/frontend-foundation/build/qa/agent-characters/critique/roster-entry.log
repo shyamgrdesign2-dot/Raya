@@ -1,0 +1,5 @@
+PASS 1440 light roster appearance menu opens the Forecast Analyst
+PASS 1440 dark roster appearance menu opens the Forecast Analyst
+PASS 390 light roster appearance menu opens the Forecast Analyst
+PASS 390 dark roster appearance menu opens the Forecast Analyst
+4/4 roster appearance links passed

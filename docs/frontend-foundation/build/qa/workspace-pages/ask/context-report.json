@@ -1,0 +1,16 @@
+[
+  {
+    "width": 1440,
+    "theme": "light",
+    "record": "Acme Corp, Platform expansion",
+    "scopeRemoved": true,
+    "focusRestored": true
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "record": "Acme Corp, Platform expansion",
+    "scopeRemoved": true,
+    "focusRestored": true
+  }
+]

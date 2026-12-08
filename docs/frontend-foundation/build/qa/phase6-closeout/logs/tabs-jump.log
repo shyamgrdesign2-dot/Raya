@@ -1,0 +1,15 @@
+ok   1280 Agents -> Agents: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Library: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Jobs: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Agents -> Activity: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 852->852, scrollY 0
+ok   1280 Accounts -> Companies: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   1280 Accounts -> People: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   1280 Accounts -> Meetings: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 684->684, scrollY 0
+ok   390 Agents -> Agents: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Library: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Jobs: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Agents -> Activity: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 823->823, scrollY 0
+ok   390 Accounts -> Companies: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+ok   390 Accounts -> People: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+ok   390 Accounts -> Meetings: strip top undefined->undefined, left undefined->undefined, hero undefined->undefined, body h 634->634, scrollY 0
+PASS no tab switch moved the layout

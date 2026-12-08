@@ -1,0 +1,2040 @@
+[
+  {
+    "width": 390,
+    "theme": "light",
+    "settings": {
+      "list": {
+        "left": 0,
+        "top": 48,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 0,
+          "top": 678,
+          "right": 390,
+          "bottom": 844,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 0,
+        "top": 48,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 16,
+          "top": 198.5,
+          "right": 374,
+          "bottom": 645.5,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 16,
+          "top": 190,
+          "right": 374,
+          "bottom": 654,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 97.3125,
+          "right": 202,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 206,
+          "right": 238,
+          "w": 32,
+          "background": "rgb(255, 251, 235)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 242,
+          "right": 274,
+          "w": 32,
+          "background": "rgb(236, 253, 245)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 278,
+          "right": 310,
+          "w": 32,
+          "background": "rgb(238, 238, 255)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 314,
+          "right": 346,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 350,
+          "right": 382,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [],
+      "topHeight": 48,
+      "mainWidth": 390
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 349,
+        "cardRight": 366
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 0,
+          "top": 48,
+          "right": 390,
+          "bottom": 844,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "settings": {
+      "list": {
+        "left": 0,
+        "top": 48,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 0,
+          "top": 678,
+          "right": 390,
+          "bottom": 844,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 0,
+        "top": 48,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 16,
+          "top": 198.5,
+          "right": 374,
+          "bottom": 645.5,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 19.580001831054688,
+          "top": 202.63999938964844,
+          "right": 370.4199676513672,
+          "bottom": 657.3599700927734,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 97.3125,
+          "right": 202,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 206,
+          "right": 238,
+          "w": 32,
+          "background": "rgb(53, 34, 12)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 242,
+          "right": 274,
+          "w": 32,
+          "background": "rgb(14, 46, 33)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 278,
+          "right": 310,
+          "w": 32,
+          "background": "rgb(32, 35, 68)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 314,
+          "right": 346,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 350,
+          "right": 382,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [],
+      "topHeight": 48,
+      "mainWidth": 390
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "viewport": [
+          390,
+          844
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 349,
+        "cardRight": 366
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 0,
+          "top": 48,
+          "right": 390,
+          "bottom": 844,
+          "viewport": [
+            390,
+            844
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 0,
+            "right": 390,
+            "width": 390
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 1097,
+    "theme": "light",
+    "settings": {
+      "list": {
+        "left": 617,
+        "top": 48,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 348.5,
+          "top": 367,
+          "right": 748.5,
+          "bottom": 533,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 617,
+        "top": 48,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 293.70001220703125,
+          "top": 272.28997802734375,
+          "right": 803.300048828125,
+          "bottom": 643.7099609375,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 293.70001220703125,
+          "top": 292.3800048828125,
+          "right": 803.300048828125,
+          "bottom": 623.6199951171875,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 599.890625,
+          "right": 704.578125,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 712.578125,
+          "right": 744.578125,
+          "w": 32,
+          "background": "rgb(255, 251, 235)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 752.578125,
+          "right": 784.578125,
+          "w": 32,
+          "background": "rgb(236, 253, 245)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 792.578125,
+          "right": 824.578125,
+          "w": 32,
+          "background": "rgb(238, 238, 255)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 832.578125,
+          "right": 1041,
+          "w": 208.421875,
+          "background": "rgb(250, 250, 251)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 1049,
+          "right": 1081,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [
+        "home",
+        "inbox",
+        "deal",
+        "company",
+        "person",
+        "personAdd",
+        "calendar",
+        "agent",
+        "flow",
+        "knowledge",
+        "artifact",
+        "chat"
+      ],
+      "topHeight": 48,
+      "mainWidth": 841
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 617,
+        "top": 0,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 1056,
+        "cardRight": 1073
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 697,
+          "top": 48,
+          "right": 1097,
+          "bottom": 900,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 1097,
+    "theme": "dark",
+    "settings": {
+      "list": {
+        "left": 617,
+        "top": 48,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 348.5,
+          "top": 367,
+          "right": 748.5,
+          "bottom": 533,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 617,
+        "top": 48,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 293.70001220703125,
+          "top": 272.28997802734375,
+          "right": 803.300048828125,
+          "bottom": 643.7099609375,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 288.5,
+          "top": 281,
+          "right": 808.5,
+          "bottom": 619,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 599.890625,
+          "right": 704.578125,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 712.578125,
+          "right": 744.578125,
+          "w": 32,
+          "background": "rgb(53, 34, 12)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 752.578125,
+          "right": 784.578125,
+          "w": 32,
+          "background": "rgb(14, 46, 33)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 792.578125,
+          "right": 824.578125,
+          "w": 32,
+          "background": "rgb(32, 35, 68)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 832.578125,
+          "right": 1041,
+          "w": 208.421875,
+          "background": "rgb(10, 10, 10)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 1049,
+          "right": 1081,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [
+        "home",
+        "inbox",
+        "deal",
+        "company",
+        "person",
+        "personAdd",
+        "calendar",
+        "agent",
+        "flow",
+        "knowledge",
+        "artifact",
+        "chat"
+      ],
+      "topHeight": 48,
+      "mainWidth": 841
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 617,
+        "top": 0,
+        "right": 1097,
+        "bottom": 900,
+        "viewport": [
+          1097,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 256,
+          "right": 1097,
+          "width": 841
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 1056,
+        "cardRight": 1073
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 697,
+          "top": 48,
+          "right": 1097,
+          "bottom": 900,
+          "viewport": [
+            1097,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 1097,
+            "width": 841
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "settings": {
+      "list": {
+        "left": 960,
+        "top": 48,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 960,
+          "width": 704
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 520,
+          "top": 367,
+          "right": 920,
+          "bottom": 533,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 960,
+        "top": 48,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 960,
+          "width": 704
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 465.20001220703125,
+          "top": 272.28997802734375,
+          "right": 974.800048828125,
+          "bottom": 643.7099609375,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 460,
+          "top": 281,
+          "right": 980,
+          "bottom": 619,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 879.3125,
+          "right": 984,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(255, 240, 246) 0%, rgb(244, 240, 255) 46%, rgb(235, 243, 255) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 992,
+          "right": 1024,
+          "w": 32,
+          "background": "rgb(255, 251, 235)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 1032,
+          "right": 1064,
+          "w": 32,
+          "background": "rgb(236, 253, 245)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 1072,
+          "right": 1104,
+          "w": 32,
+          "background": "rgb(238, 238, 255)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 1112,
+          "right": 1384,
+          "w": 272,
+          "background": "rgb(250, 250, 251)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 1392,
+          "right": 1424,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [
+        "home",
+        "inbox",
+        "deal",
+        "company",
+        "person",
+        "personAdd",
+        "calendar",
+        "agent",
+        "flow",
+        "knowledge",
+        "artifact",
+        "chat"
+      ],
+      "topHeight": 48,
+      "mainWidth": 1184
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 960,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 256,
+          "right": 1440,
+          "width": 1184
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 1399,
+        "cardRight": 1416
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 1040,
+          "top": 48,
+          "right": 1440,
+          "bottom": 900,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "auto",
+          "main": {
+            "left": 256,
+            "right": 1040,
+            "width": 784
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "settings": {
+      "list": {
+        "left": 960,
+        "top": 48,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 960,
+          "width": 704
+        }
+      },
+      "initialFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "profileFocus": {
+        "tag": "DIV",
+        "label": "Profile",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "sameRoute": true,
+      "clickGuard": {
+        "overlay": {
+          "left": 520,
+          "top": 367,
+          "right": 920,
+          "bottom": 533,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "70",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focused": {
+          "tag": "BUTTON",
+          "label": "Keep editing",
+          "inDrawer": false,
+          "inOverlay": true
+        }
+      },
+      "keepFocus": {
+        "tag": "BUTTON",
+        "label": "Close",
+        "inDrawer": true,
+        "inOverlay": false
+      },
+      "keepValue": true,
+      "escapeGuard": true,
+      "escapeTopOnly": true,
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Settings",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "returnRoute": true,
+      "discardRestored": true,
+      "backFocus": {
+        "tag": "INPUT",
+        "label": "Search settings",
+        "inDrawer": true,
+        "inOverlay": false
+      }
+    },
+    "connectors": {
+      "list": {
+        "left": 960,
+        "top": 48,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "50",
+        "main": {
+          "left": 256,
+          "right": 960,
+          "width": 704
+        }
+      },
+      "app": "Apollo",
+      "detail": {
+        "geometry": {
+          "left": 465.20001220703125,
+          "top": 272.28997802734375,
+          "right": 974.800048828125,
+          "bottom": 643.7099609375,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Close",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "closeGlyph": "close-square"
+      },
+      "detailEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        }
+      },
+      "consent": {
+        "geometry": {
+          "left": 465.20001220703125,
+          "top": 292.3800048828125,
+          "right": 974.800048828125,
+          "bottom": 623.6199951171875,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": 0,
+          "topmostAtCenter": true,
+          "z": "60",
+          "main": {
+            "left": 256,
+            "right": 960,
+            "width": 704
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Allow",
+          "inDrawer": false,
+          "inOverlay": true
+        },
+        "title": "Connect Apollo",
+        "closeGlyph": "close-square"
+      },
+      "consentEscape": {
+        "parentKept": true,
+        "focus": {
+          "tag": "BUTTON",
+          "label": "Connect Apollo",
+          "inDrawer": true,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "closeFocus": {
+        "tag": "BUTTON",
+        "label": "Connectors",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "shell": {
+      "pageOverflow": 0,
+      "buttons": [
+        {
+          "label": "Ask Raya",
+          "x": 879.3125,
+          "right": 984,
+          "w": 104.6875,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(118deg in oklch, rgb(58, 29, 42) 0%, rgb(41, 30, 62) 46%, rgb(17, 37, 66) 100%)",
+          "title": "Ask Raya"
+        },
+        {
+          "label": "Notifications",
+          "x": 992,
+          "right": 1024,
+          "w": 32,
+          "background": "rgb(53, 34, 12)",
+          "backgroundImage": "none",
+          "title": "Notifications"
+        },
+        {
+          "label": "Connectors",
+          "x": 1032,
+          "right": 1064,
+          "w": 32,
+          "background": "rgb(14, 46, 33)",
+          "backgroundImage": "none",
+          "title": "Connectors"
+        },
+        {
+          "label": "Settings",
+          "x": 1072,
+          "right": 1104,
+          "w": 32,
+          "background": "rgb(32, 35, 68)",
+          "backgroundImage": "none",
+          "title": "Settings"
+        },
+        {
+          "label": "Search",
+          "x": 1112,
+          "right": 1384,
+          "w": 272,
+          "background": "rgb(10, 10, 10)",
+          "backgroundImage": "none",
+          "title": null
+        },
+        {
+          "label": "Ben, profile menu",
+          "x": 1392,
+          "right": 1424,
+          "w": 32,
+          "background": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "title": null
+        }
+      ],
+      "icons": [
+        "home",
+        "inbox",
+        "deal",
+        "company",
+        "person",
+        "personAdd",
+        "calendar",
+        "agent",
+        "flow",
+        "knowledge",
+        "artifact",
+        "chat"
+      ],
+      "topHeight": 48,
+      "mainWidth": 1184
+    },
+    "auxiliary": {
+      "inbox": {
+        "left": 960,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "viewport": [
+          1440,
+          900
+        ],
+        "rootOverflow": 0,
+        "bodyOverflow": 0,
+        "topmostAtCenter": true,
+        "z": "60",
+        "main": {
+          "left": 256,
+          "right": 1440,
+          "width": 1184
+        }
+      },
+      "inboxPage": true,
+      "inboxContent": {
+        "tabs": 40,
+        "labels": [
+          "Needs you13",
+          "Updates2"
+        ],
+        "maxTabBottom": 111,
+        "bottom": 111,
+        "rowOverflow": 0,
+        "actionRight": 1399,
+        "cardRight": 1416
+      },
+      "updatesSelectable": true,
+      "inboxCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Notifications",
+        "inDrawer": false,
+        "inOverlay": false
+      },
+      "inboxReturn": true,
+      "ask": {
+        "geometry": {
+          "left": 1040,
+          "top": 48,
+          "right": 1440,
+          "bottom": 900,
+          "viewport": [
+            1440,
+            900
+          ],
+          "rootOverflow": 0,
+          "bodyOverflow": null,
+          "topmostAtCenter": true,
+          "z": "auto",
+          "main": {
+            "left": 256,
+            "right": 1040,
+            "width": 784
+          }
+        },
+        "focus": {
+          "tag": "TEXTAREA",
+          "label": "Message",
+          "inDrawer": false,
+          "inOverlay": false
+        },
+        "sameRoute": true
+      },
+      "askCloseFocus": {
+        "tag": "BUTTON",
+        "label": "Ask Raya",
+        "inDrawer": false,
+        "inOverlay": false
+      }
+    },
+    "errors": []
+  }
+]

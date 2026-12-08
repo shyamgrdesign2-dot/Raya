@@ -1,3 +1,4 @@
+@layer legacy {
 /* Company and person record pages (9 Nov 2026, Mothi: "like Intercom ... easy to scan, visual hierarchy ... same design system").
    Built only from existing tokens: 1px lines, radius 12, the 14/20 and 12/16 type pairs, the --s-* spacing scale.
    Order of reading: the header (who, facts, 4 numbers), then Details on the left and the work (tabs, suggestions, activity) on the right.
@@ -147,3 +148,4 @@
 .rp-profile .record-page-sec .related-row { border: 0; padding-inline: var(--s-2); margin-inline: calc(var(--s-2) * -1) }
 /* 7. Reachable: the floating Ask bar (about 64px with its gap) sits over the bottom of the page, so both columns end 24px above it. */
 .rp-profile .record-page-side, .rp-profile .record-page-main { padding-bottom: calc(var(--s-6) + var(--s-16)) }
+}

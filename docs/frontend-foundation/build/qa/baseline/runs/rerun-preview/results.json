@@ -1,0 +1,25 @@
+{
+ "e2e-ai-happy": {
+  "status": "FAIL",
+  "code": 1,
+  "secs": 97,
+  "summary": "e2e-ai-happy: 59/67 passed, console errors 0",
+  "fails": [
+   "FAIL 2 responsiveness: a status shows within 300ms of Enter  first 442ms",
+   "FAIL 2 responsiveness: the sample run shows a status within 300ms  first 408ms",
+   "FAIL 3 responsiveness: a status shows within 300ms of Enter  first 443ms",
+   "FAIL 4 trust: the approved change shows on the record, with who made it and who approved it  {\"close\":\"Close date\\nJan 7, 2027\\nRaya suggests\",\"act\":\"Raya changed Close date from Dec 24, 2026 to Jan 7, 2027, approved by you\"}",
+   "FAIL 5 responsiveness: a status shows within 300ms of Enter  443ms",
+   "FAIL 5 brief: opens within 300ms with what to answer, the agenda and the people  512ms #/meetings/m3",
+   "FAIL 7 undo: the AI change is gone (Close date back to Nov 26, 2026 in the data and on the page)  2026-12-24 | Close date Dec 24, 2026 Raya suggests",
+   "FAIL 7 trust: the record logs the undo  no activity line for the restore"
+  ]
+ },
+ "controls": {
+  "status": "PASS",
+  "code": 0,
+  "secs": 3263,
+  "summary": "controls: 7/7 passed, console errors 0",
+  "fails": []
+ }
+}

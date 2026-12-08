@@ -1,6 +1,5 @@
 // Multi-step sequences and replies (Proposed, 19 Oct 2026): cadence.js, components/Cadence.jsx.
 import { isMine, knowledgeOf } from '../knowledge'
-import '../styles/cadence.css'
 import { verifyOf } from '../mailguard'
 import { useState } from 'react'
 import Icon from '../icons'
@@ -10,8 +9,6 @@ import { whoName } from '../model'
 import { leadPeople, n } from '../outbound'
 import { Menu, Modal, Toggle, Select } from '../components/ui'
 import { WarmPill, capText, groupBoxes, groupRotation, groupsOf, mailboxCapText, mailboxList, sendCap, sendCheck, seqGroup, seqMailbox } from '../components/Sending'
-import '../styles/mailboxes.css'
-import '../styles/sequence-goal.css'
 
 // Starter rules (Rox's "Campaign-Level Instructions" chips, 26.7s and 28.4s). A chip adds its rules to the box; the user edits them.
 const RULES = [

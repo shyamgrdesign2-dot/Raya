@@ -6,10 +6,12 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store'
 import Icon from '../icons'
+import { Icon as RayaIcon } from '@/components/icons'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { flags } from '@/app/flags'
 import { Menu } from './ui'
 import { fmtAgo } from '../time'
 import { accountById } from '../model'
-import '../styles/replybar.css'
 
 const plain = v => v == null ? '' : typeof v === 'object' ? '' : String(v)
 // Rows of a run result as plain records: the company name first, then every simple field except ids.
@@ -63,6 +65,14 @@ export function FileCard({ name, rows }) {
 // The words of a reply, for Copy and Read aloud.
 const textOf = (m, extra) => [m.text, ...(m.lines || []), extra].filter(Boolean).join('\n')
 
+/* Shell reply actions (8 Dec 2026 chat review): the app's icon family, 32px targets with 16px icons, a tooltip on hover and focus,
+   linear by default and bulk when pressed. Legacy keeps its glyphs and native titles. */
+const Glyph = ({ name, on }) => flags.shell ? <RayaIcon name={name} size="sm" variant={on ? 'bulk' : 'linear'} /> : <Icon name={name} fill={on} />
+function Act({ label, children }) {
+  if (!flags.shell) return children
+  return <Tooltip><TooltipTrigger asChild>{children}</TooltipTrigger><TooltipContent side="bottom">{label}</TooltipContent></Tooltip>
+}
+
 export function ReplyBar({ chat, m, last, extra }) {
   const { dispatch, notify, track, send } = useStore()
   const [speaking, setSpeaking] = useState(false)
@@ -76,14 +86,16 @@ export function ReplyBar({ chat, m, last, extra }) {
     const u = new SpeechSynthesisUtterance(words); u.onend = () => setSpeaking(false); ss.cancel(); ss.speak(u); setSpeaking(true)
   }
   const rate = fb => { const v = m.fb === fb ? null : fb; dispatch({ type: 'chatMessageUpdate', chatId: chat.id, id: m.id, patch: { fb: v } }); if (v) { track('reply_feedback', { fb: v, kind: m.kind || 'text' }); notify(v === 'up' ? 'Thanks. Raya will do more like this.' : 'Thanks. Raya will learn from this.') } }
-  return (
+  const tip = label => flags.shell ? undefined : label
+  const bar = (
     <div className={'reply-bar' + (last ? ' last' : '')} role="toolbar" aria-label="Reply actions">
-      <button className="reply-bar-button" onClick={copy} aria-label="Copy" title="Copy" disabled={!words}><Icon name="copy" /></button>
-      <button className="reply-bar-button" onClick={speak} aria-label={speaking ? 'Stop reading' : 'Read aloud'} title={speaking ? 'Stop reading' : 'Read aloud'} aria-pressed={speaking} disabled={!words}><Icon name={speaking ? 'stop' : 'speaker'} /></button>
-      <button className={'reply-bar-button' + (m.fb === 'up' ? ' on' : '')} onClick={() => rate('up')} aria-label="Good reply" title="Good reply" aria-pressed={m.fb === 'up'}><Icon name="thumbUp" fill={m.fb === 'up'} /></button>
-      <button className={'reply-bar-button' + (m.fb === 'down' ? ' on' : '')} onClick={() => rate('down')} aria-label="Bad reply" title="Bad reply" aria-pressed={m.fb === 'down'}><Icon name="thumbDown" fill={m.fb === 'down'} /></button>
-      {ask && <button className="reply-bar-button" onClick={() => send(ask, chat.id)} disabled={chat.pending} aria-label="Try again" title="Try again"><Icon name="refresh" /></button>}
+      <Act label="Copy"><button className="reply-bar-button" onClick={copy} aria-label="Copy" title={tip('Copy')} disabled={!words}><Glyph name="copy" /></button></Act>
+      <Act label={speaking ? 'Stop reading' : 'Read aloud'}><button className={'reply-bar-button' + (speaking ? ' on' : '')} onClick={speak} aria-label={speaking ? 'Stop reading' : 'Read aloud'} title={tip(speaking ? 'Stop reading' : 'Read aloud')} aria-pressed={speaking} disabled={!words}><Glyph name={speaking ? 'stop' : 'speaker'} on={speaking} /></button></Act>
+      <Act label="Good reply"><button className={'reply-bar-button' + (m.fb === 'up' ? ' on' : '')} onClick={() => rate('up')} aria-label="Good reply" title={tip('Good reply')} aria-pressed={m.fb === 'up'}><Glyph name="thumbUp" on={m.fb === 'up'} /></button></Act>
+      <Act label="Bad reply"><button className={'reply-bar-button' + (m.fb === 'down' ? ' on' : '')} onClick={() => rate('down')} aria-label="Bad reply" title={tip('Bad reply')} aria-pressed={m.fb === 'down'}><Glyph name="thumbDown" on={m.fb === 'down'} /></button></Act>
+      {ask && <Act label="Try again"><button className="reply-bar-button" onClick={() => send(ask, chat.id)} disabled={chat.pending} aria-label="Try again" title={tip('Try again')}><Glyph name="refresh" /></button></Act>}
       {m.createdAt && <span className="reply-bar-when" title={new Date(m.createdAt).toLocaleString('en-GB')}>{fmtAgo(m.createdAt)}</span>}
     </div>
   )
+  return flags.shell ? <TooltipProvider delayDuration={300}>{bar}</TooltipProvider> : bar
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { guideOf } from '../guide'
 import { useStore } from '../store'
 import Icon from '../icons'
-import '../styles/guide.css'
+import { SetupChecklist } from '../features/first-run-wave'
 
 /* Setup (#/get-started, redesigned 22 Oct 2026 after growth.design onboarding case studies).
    - Goal gradient: a progress bar and "N steps left" up top; the bar fills step by step.
@@ -17,7 +17,11 @@ const read = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) ?? d
 const write = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const and = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]
 
-export function Guide() {
+export function Guide({ modern }) {
+  return modern ? <SetupChecklist /> : <LegacyGuide />
+}
+
+function LegacyGuide() {
   const { state, go, openConnect } = useStore()
   const g = guideOf(state)
   const first = state.onboarding?.doneAt && !state.onboarding.skipped ? (state.user?.Name || '').split(' ')[0] : ''

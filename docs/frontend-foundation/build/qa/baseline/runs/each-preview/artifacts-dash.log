@@ -1,0 +1,23 @@
+PASS New artifact is 1 list (every artifact is a dashboard), and each ask makes one
+PASS the chat says it made an interactive dashboard
+PASS marketing: a live dashboard, not a frame; open pipeline and top source match the deals
+PASS marketing: pipeline by source is ranked, 1 bar per source, each labelled with its amount
+PASS marketing: the won and lost chart has its legend; the by-source chart lists every source, A to Z
+PASS hover on a bar shows the category, the value first, and the row note
+PASS no Charts or Table switch; the dashboard has 4 charts of more than 1 kind (bars, columns, a heat grid)
+PASS inbound funnel: 3 steps on 1 baseline with the agents' own counts, and rates worked from them
+PASS outbound funnel: 3 steps on 1 baseline with the agents' own counts, and rates worked from them
+FAIL velocity: all deals first; the Lead source filter re-slices tiles and charts together  {"all":{"Velocity":"$80K a day","Open deals":"7","Win rate":"60%","Won cycle":"69 days"},"event":{"Velocity":"$10K a day","Open deals":"2","Win rate":"100%","Won cycle":"66 days"}}
+PASS colour follows the lead source: a deal keeps its colour when the filter changes
+PASS velocity: with no closed deals for a source it says so and gives no velocity
+PASS the filter is the viewer's own: the saved artifact did not change
+PASS velocity: the scatter has 1 dot per open deal, 10px wide, and a dot's readout names the deal with both measures
+PASS team: picking a rep narrows the tiles and keeps every rep in the chart, with that rep in the data colour and the rest quiet
+PASS chart rules: bars are painted only by Raya's green, blue, amber and quiet grey tokens, never red; bars are 20px; axis text is a text token at 12px
+PASS charts can be reached and read from the keyboard
+PASS Refresh re-reads the data and the dashboard follows
+PASS a Viewer gets the interactive dashboard and its filter, and cannot refresh
+PASS dark mode: the bars take the dark value of the same token and the values stay readable
+PASS phone: charts stack in 1 column with no sideways scroll
+PASS each dashboard's card shows its charts as bars, in the chart colours, with no script
+artifacts-dash: 21/22 passed, console errors 0

@@ -1,0 +1,9 @@
+PASS seed is 7 on a fresh blob (pending run)
+PASS seed 5 pending close date moves to Northstar Bio, Pilot
+PASS seed_refreshed logged once (pending)
+PASS seed is 7 on a fresh blob (approved run)
+PASS seed 5 approved item stays on Acme as decided
+PASS seed_refreshed logged once (approved)
+PASS seed 7 fills lead source, keeps the user's
+PASS null-size account and null amount: pages render
+migrate: 8/8 passed, console errors 0

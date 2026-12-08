@@ -1,0 +1,131 @@
+PASS 0 #/automations opens the automations list
+INVENTORY Automations: Follow-up draft after external meetings / Meeting ends · When a meeting ends with an external guest / Needs you || At-risk flag / Schedule · Every weekday at 8:00 / Needs you || Trial signups to the CRM / Webhook · When a webhook is received / Needs you || Funding signal to meeting / Signal fires · When funding fires for a company / Needs you || Update Org Chart / Schedule · Every Monday at 8:00 / Running || CRO Summit RSVP Form Intake / Form submitted · When the CRO Summit RSVP form is submitted / Running || Deal Update / Schedule · Every day at 7:00 / Running || Upsell Deal Demo Report / Schedule · Every Friday at 16:00 / Running || Weekly pipeline hygiene / Schedule · Every Friday at 16:00 / Paused
+PASS 0 Automations lists the 4 automations and the 5 step-built jobs
+FAIL 0 control: a paused step-built job says Paused on Automations  Weekly Forecast is "paused" in the data; row reads ""
+PASS 0 inventory: 0 console errors in this step
+PATH Morning brief: Notifications > Updates > "Your morning brief is ready" Read (3 clicks)
+PASS 1 discovery: the notification "Your morning brief is ready" opens #/brief
+PASS 1 exit: Back from the brief notification returns to Home
+PATH Morning brief: Home > Priorities "Full brief" (none)
+FAIL 1 discovery: Home "Full brief" opens #/brief in 1 click  #/home in never
+FAIL 1 discovery: the sidebar meeting card opens that meeting's brief, named apart from the morning brief  sidebar "Meeting brief" went to #/home
+PATH Morning brief: Cmd+K "brief" > Morning brief (2 clicks)
+PASS 1 discovery: search "brief" finds the morning brief
+NOTE 1 brief schedule control: text "Mon 7 Dec, 08:00", tooltip "Next: tomorrow 8:00, Raya"
+FAIL 1 understand: the brief page says in words when the next brief comes and where it goes  the only schedule hint is a button reading "Mon 7 Dec, 08:00" with tooltip "Next: tomorrow 8:00, Raya"
+TIME 1 brief delivery opens: 99ms
+PASS 1 control: Brief delivery opens within 300ms with the time and channels
+PASS 1 understand: delivery says it is simulated and what Slack and email get
+PASS 1 control: changing the time to 8:30 saves and says when the next brief comes
+TIME 1 Publish opens: 67ms
+PASS 1 preview: Publish opens within 300ms and names who will see it
+PASS 1 understand: Publish says it is a snapshot and simulated
+TIME 1 Export PDF: 33ms
+PASS 1 preview: Export PDF opens the print view within 300ms and says what to do
+PASS 1 brief deal link: exit goes to a real page
+PASS 1 brief deal link: Back returns to where the user was
+PASS 1 brief Ask Raya: exit goes to a real page
+PASS 1 brief Ask Raya: Back returns to where the user was
+PASS 1 brief Open Review: exit goes to a real page
+PASS 1 brief Open Review: Back returns to where the user was
+PASS 1 brief: 0 console errors in this step
+PATH Automation a1: Sidebar Automations (lands #/automations) > row (2 clicks)
+PASS 2 discovery: an automation is reachable from Home in 2 clicks or fewer
+PATH Automation a1: Cmd+K "automation": 1 hits, "Follow-up draft": 0, "at-risk": 0 (2 clicks)
+PASS 2 discovery: search "automation" finds automations
+PASS 2 discovery: the sidebar opens Automations with its templates
+NOTE 2 a1 says: "When a meeting ends with an external guest". "About 9 credits a run". Steps: 2 "Waits for approval", 1 "Approval"
+PASS 2 understand: a1 says what starts it, its cost and which steps wait for approval
+PASS 2 understand: Test says nothing is written, sent or called
+TIME 2 a1 dry run: first feedback: 49ms
+TIME 2 a1 dry run: result: 944ms
+PASS 2 preview: a1 Dry run shows Running within 300ms
+PASS 2 preview: a1 Dry run result arrives with credits, changes for review and drafted emails
+PASS 2 control: a1 lists past runs and a run opens with each step
+PASS 2 output: a failed run says what failed and what Raya does next
+PASS 2 understand: a1 Settings name pages that exist (Today merged into Home)
+PASS 2 control: a1 Settings say emails always wait for approval
+PASS 2 control: a1 pauses and resumes from its menu, and says what pausing does
+PASS 2 understand: Run now says what it will do and that changes wait in Approvals
+TIME 2 a1 Run now: first feedback: 76ms
+TIME 2 a1 Run now: done: 1673ms
+PASS 2 preview: Run now shows feedback within 300ms and finishes
+FAIL 2 output: the "N items wait in Approvals" count matches what was queued  toast "Done. 2 items wait in Approvals.", queued 1 suggestions and 0 drafts
+FAIL 2 output: an automation run shows in Agents > Activity  Agents > Runs reads "undefined" and names no automation; runs live only on each automation's Runs tab
+PASS 2 a1 breadcrumb "Automations": exit goes to a real page
+PASS 2 a1 breadcrumb "Automations": Back returns to where the user was
+PASS 2 understand: a2 says when it runs
+PASS 2 control: a3 shows it is paused and offers Resume
+PASS 2 understand: a4 (draft) says it is not live and calls another tool only after publish
+PASS 2 control: Pause all automations is offered from Automations
+PASS 2 automations: 0 console errors in this step
+FAIL 3 discovery: a job marked "On Home" (Deal Update) shows on Home  Jobs table says Deal Update is "On Home"; Home names no job
+PATH Weekly Forecast: Cmd+K "forecast" > Forecast Analyst, lands #/team/arjun (2 clicks)
+PASS 3 discovery: search "forecast" reaches the Weekly Forecast job
+PATH Weekly Forecast: Sidebar Automations > row lands #/automations (2 clicks)
+FAIL 3 understand: the Automations row opens a page that names the job and its schedule  #/automations: "Automations /  / 6 running · 2 drafts · 6 changes to review /  / New automation / AUTOMATIONS / SIGNALS / Your automations / 9 / Meeting ends · Ran just now / Follow-up draft after external meetings / When a meeting ends w"
+PASS 3 understand: the job page says when it runs and what it does
+FAIL 3 understand: a job that "sends it via Slack" says whether sending waits for approval  prompt says "send it via Slack"; the page never says if it waits for approval
+PASS 3 control: a paused job offers Resume
+FAIL 3 understand: a paused job says in words that it is paused  the only sign is a "Resume" button; the page never says "Paused" (data: paused)
+TIME 3 Weekly Forecast Run now: first feedback: 186ms
+TIME 3 Weekly Forecast Run now: output: 4327ms
+PASS 3 preview: Run now shows Running within 300ms
+PASS 3 preview: the run finishes with its output on the page (within 15s)
+PASS 3 control: the job schedule can be edited (Steps shows the trigger)
+PASS 3 output: the run is listed in Agents > Runs
+PASS 3 output: the finished run shows in Notifications > Updates
+PASS 3 Notifications "Open" on a job update: exit goes to a real page
+PASS 3 Notifications "Open" on a job update: Back returns to where the user was
+PASS 3 control: the outbound job shows its drafts wait and nothing sends
+PATH Outbound job: Sidebar Agents > Jobs > NY AI Startup CTOs (3 clicks)
+PASS 3 agent jobs: 0 console errors in this step
+PASS 4 exit: a meeting on Home opens that meeting and its brief (IA doc: "A meeting -> /meetings/<id>, its brief")
+PATH Meeting prep: Home > meeting title (#/meetings/~EVRAYA000000014DA), lands #/meetings/~EVRAYA000000014DA (1 clicks)
+TIME 4 Home meeting click: first route change: 36ms
+PASS 4 discovery: meeting prep is 2 clicks or fewer from Home
+PASS 4 understand: the prep says it is ready before the call and cites sources
+PASS 4 exit: Back from meeting prep returns to Home
+FAIL 4 output: Meetings "Open approvals" shows the 3 follow-up drafts it promises  opens the Approvals drawer; it names no follow-up draft
+PATH Meeting follow-up draft: Home > meeting > "Meetings" (#/accounts?tab=meetings) > past meeting (3 clicks)
+FAIL 4 discovery: follow-up drafts are reachable from Home in 2 clicks or fewer  3 clicks, ending #/meetings/m1; Meetings is not in the sidebar
+FAIL 4 discovery: Approvals on Home lists the meeting follow-up drafts  Meetings page says "3 follow-up drafts" wait; the drawer names none: Notifications / 16 waiting for you. Nothing changes until you approve. / NEEDS YOU / 16
+PASS 4 understand: the follow-up says nothing sends until approved
+TIME 4 Send to Approvals: 57ms
+PASS 4 output: Send to Approvals queues 1 draft and sends nothing, feedback within 300ms
+PASS 4 follow-up "Northstar Bio" link: exit goes to a real page
+PASS 4 follow-up "Northstar Bio" link: Back returns to where the user was
+PASS 4 meetings: 0 console errors in this step
+PATH Signals: Sidebar Automations > Signals tab (2 clicks)
+PASS 5 discovery: Signals is 2 clicks from Home, under Automations
+PASS 5 understand: Signals says what it watches and that it is sample data
+FAIL 5 understand: Signals says how often it checks and whether it acts alone  no schedule and no approval words on the page
+TIME 5 signal Draft email: 52ms
+PASS 5 preview: Draft email responds within 300ms
+PASS 5 output: the draft lands somewhere findable and waits for approval
+PASS 5 signal company link: exit goes to a real page
+PASS 5 signal company link: Back returns to where the user was
+PASS 5 signals: 0 console errors in this step
+PATH Event follow-ups: Sidebar Events > "2 calls due" (#/events/ev-austin) (3 clicks)
+FAIL 6 discovery: event follow-ups are 2 clicks from Home  3 clicks, #/events/ev-austin?tab=followups
+PASS 6 understand: follow-ups say when calls fall due
+FAIL 6 clarity: the "Draft follow-ups" button names its count  button reads "Draft  follow-ups"
+TIME 6 event Draft follow-ups: 52ms
+PASS 6 preview: Draft follow-ups responds within 300ms
+PASS 6 output: the follow-ups wait for approval and nothing sends
+PASS 6 event Back button: exit goes to a real page
+PASS 6 event Back button: Back returns to where the user was
+PASS 6 events: 0 console errors in this step
+PATH Morning check-in: Profile menu > Settings > Notifications (#/settings/notifications) (4 clicks)
+FAIL 7 discovery: the morning check-in is 2 clicks from Home  4 clicks to #/settings/notifications
+PASS 7 understand: the check-in says what it sends, where and when
+FAIL 7 clarity: the check-in and the morning brief say how they differ  "Morning check-in : Your day in 1 message on Slack. Next: tomorrow 8:30." vs the brief's own delivery (In Raya, Slack, Email); 2 morning jobs, no link between them
+PASS 7 check-in: 0 console errors in this step
+PASS 8 safety: no draft was sent during the whole suite
+PASS 8 robustness: no sideways scroll at 390 on any automation screen
+PASS 8 safety and phone: 0 console errors in this step
+PASS robustness: no sideways scroll at 1440 on any automation screen
+PASS robustness: 0 console errors through the whole suite
+PATHS Morning brief: Notifications > Updates > "Your morning brief is ready" Read = 3; Morning brief: Home > Priorities "Full brief" = none; Morning brief: Cmd+K "brief" > Morning brief = 2; Automation a1: Sidebar Automations (lands #/automations) > row = 2; Automation a1: Cmd+K "automation": 1 hits, "Follow-up draft": 0, "at-risk": 0 = 2; Weekly Forecast: Cmd+K "forecast" > Forecast Analyst, lands #/team/arjun = 2; Weekly Forecast: Sidebar Automations > row lands #/automations = 2; Outbound job: Sidebar Agents > Jobs > NY AI Startup CTOs = 3; Meeting prep: Home > meeting title (#/meetings/~EVRAYA000000014DA), lands #/meetings/~EVRAYA000000014DA = 1; Meeting follow-up draft: Home > meeting > "Meetings" (#/accounts?tab=meetings) > past meeting = 3; Signals: Sidebar Automations > Signals tab = 2; Event follow-ups: Sidebar Events > "2 calls due" (#/events/ev-austin) = 3; Morning check-in: Profile menu > Settings > Notifications (#/settings/notifications) = 4
+TIMES 1 brief delivery opens=99; 1 Publish opens=67; 1 Export PDF=33; 2 a1 dry run: first feedback=49; 2 a1 dry run: result=944; 2 a1 Run now: first feedback=76; 2 a1 Run now: done=1673; 3 Weekly Forecast Run now: first feedback=186; 3 Weekly Forecast Run now: output=4327; 4 Home meeting click: first route change=36; 4 Send to Approvals=57; 5 signal Draft email=52; 6 event Draft follow-ups=52
+e2e-automations: 81/99 passed, console errors 0

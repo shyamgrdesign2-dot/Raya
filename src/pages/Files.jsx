@@ -7,7 +7,6 @@ import { PageHead } from '../components/PageHead'
 import { LIBRARY_TYPES, SHARE, fileExt, fileSearchText, fileText, filesOf, libraryOf, nativeOf, shareOf, typeOf } from '../data/files'
 import { accountName } from '../model'
 import { rel } from '../time'
-import '../styles/files.css'
 
 /* Files (Proposed, 18 Oct 2026, after Rox Files, cdA0ywcHCrA). Since 19 Oct 2026 it lists only what you keep and share: decks,
    pages, docs and sheets (data/files.js libraryOf). Emails stay in Review, sequences and the account; run reports stay on the run.

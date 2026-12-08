@@ -1,0 +1,14 @@
+PASS Card aura, action pair, undo and citation at 1440 light
+PASS Project shell, sidebar and toolbar at 1440 light
+PASS Card aura, action pair, undo and citation at 390 light
+PASS Project shell, sidebar and toolbar at 390 light
+PASS Card aura, action pair, undo and citation at 1440 dark
+PASS Project shell, sidebar and toolbar at 1440 dark
+PASS Card aura, action pair, undo and citation at 390 dark
+PASS Project shell, sidebar and toolbar at 390 dark
+PASS One-hop legacy links and active sidebar rows
+PASS Profile guard blocks link navigation and preserves edit on Escape
+PASS Initialized record form protects the draft from browser Back
+PASS Inbox tabs and deep-linked record peek keep the current route context
+PASS Command palette opens and closes with focus returned
+13/13 shell behavior cases passed

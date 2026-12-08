@@ -5,6 +5,9 @@ import { stageGate } from '../data/crmViews'
 import { rel } from '../time'
 import { useStore } from '../store'
 import Icon from '../icons'
+import { WhyBody } from '@/components/patterns/why-body'
+import { Icon as RayaIcon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
 import { FieldInput, FieldValue } from './CrmField'
 import { StageGateModal } from './RecordViews'
 
@@ -63,41 +66,66 @@ export function useDecide() {
 const KIND = { email: 'Email', meeting: 'Meeting', skill: 'Skill', automation: 'Automation', import: 'Import', restore: 'Field history', draft: 'Saved as a draft' }
 export const sourceLine = s => !s ? '' : `${KIND[s.kind] || 'Meeting'}${s.from ? ' from ' + s.from : ''}${s.title ? ', ' + s.title : ''}${s.at ? ' · ' + rel(s.at) : ''}`
 
+/* The tile names the kind of field being changed, in neutral ink. AI is said once, by the Raya tag, not by a spark on every field. */
+const FIELD_ICON = { date: 'calendar', currency: 'amount', number: 'amount', owner: 'person', relation: 'link', email: 'mail', url: 'globe', yesno: 'check', select: 'pipeline' }
+/* Each field kind keeps 1 colour on its tile (Dec 2026 review: colour the icons, like Home's day cards): money green, stages and
+   stances amber, dates and next steps blue, people, links and text teal. Violet stays for AI only. */
+const FIELD_TONE = { pipeline: 'warning', flow: 'info', calendar: 'info', amount: 'success', check: 'success' }
+export const fieldTone = f => /stance/i.test(f?.label || '') ? 'warning' : FIELD_TONE[fieldIcon(f)] || 'teal'
+const fieldIcon = f => /stage/i.test(f?.label || '') ? 'pipeline' : /next step/i.test(f?.label || '') ? 'flow' : FIELD_ICON[f?.type] || 'edit'
+
 // 1 suggestion: field, current value struck through, proposed value, the quote it came from, and Approve, Edit, Skip.
 export function SuggestionCard({ u, showRecord, compact }) {
   const { state, go } = useStore()
   const { approve, skip, restore, keepMine } = useDecide()
   const [editing, setEditing] = useState(false)
+  const [why, setWhy] = useState(false)
   const pending = u.status === 'pending'
   return (
+    /* Dec 2026 review: 1 base card, 3 parts. Header on 1 line: field tile, field, the change (old struck, new), Raya tag at the end.
+       Body: the evidence in a tonal well, the quote then its source. Footer: Skip far left, Edit and Approve at the right. */
     <article className={'suggestion' + (compact ? ' compact' : '') + (pending ? '' : ' done')} aria-label={`${u.f.label}: ${display(u.f, u.value)}`}>
       <div className="suggestion-head">
-        <span className="suggestion-icon" aria-hidden="true"><Icon name="spark" /></span>
+        <span className="suggestion-icon" data-tone={fieldTone(u.f)} aria-hidden="true"><RayaIcon name={fieldIcon(u.f)} size="sm" /></span>
         {showRecord && <button className="suggestion-rec link-button" onClick={() => go(recordPath(u.object, u.recordId))}>{updateTitle(state, u)}</button>}
         <span className="suggestion-field">{u.f.label}</span>
+        <div className="suggestion-change">
+          {u.current != null && u.current !== '' && <span className="suggestion-from"><FieldValue f={u.f} v={u.current} /></span>}
+          {u.current != null && u.current !== '' && <Icon name="arrowR" className="suggestion-arrow" />}
+          {editing ? <FieldInput f={u.f} value={u.value} label={`New ${u.f.label}`} onCommit={v => { setEditing(false); approve(u, v) }} onCancel={() => setEditing(false)} />
+            : <span className="suggestion-to"><FieldValue f={u.f} v={u.appliedValue ?? u.value} /></span>}
+        </div>
         {!pending && <span className={'suggestion-state ' + u.status}>{u.status === 'applied' ? 'Approved' : 'Skipped'}</span>}
       </div>
-      <div className="suggestion-change">
-        {u.current != null && u.current !== '' && <span className="suggestion-from"><FieldValue f={u.f} v={u.current} /></span>}
-        {u.current != null && u.current !== '' && <Icon name="arrowR" className="suggestion-arrow" />}
-        {editing ? <FieldInput f={u.f} value={u.value} label={`New ${u.f.label}`} onCommit={v => { setEditing(false); approve(u, v) }} onCancel={() => setEditing(false)} />
-          : <span className="suggestion-to"><FieldValue f={u.f} v={u.appliedValue ?? u.value} /></span>}
-      </div>
+      {editing && <p data-suggestion-edit-hint="" role="note"><kbd>Enter</kbd> saves and approves. <kbd>Esc</kbd> cancels.</p>}
       {pending && u.conflict && <p className="suggestion-conflict" role="note"><Icon name="warn" />You changed this to {display(u.f, u.conflict.value) || 'empty'} {rel(u.conflict.at)}, after Raya read it. Your edit stays unless you approve over it.</p>}
-      {(u.quote || u.note) && !compact && <blockquote className="suggestion-quote">{u.quote ? `“${u.quote}”` : u.note}</blockquote>}
-      <div className="suggestion-foot">
-        <span className="suggestion-src">{sourceLine(u.source)}{u.why && !compact ? <> · <span className="suggestion-why">{u.why}</span></> : null}</span>
-        <span className="grow" />
-        {pending && !editing && (u.conflict ? <>
-          <button className="btn sm" onClick={() => approve(u, undefined, true)}>Approve over my edit</button>
-          <button className="btn primary sm" onClick={() => keepMine(u)}>Keep mine</button>
-        </> : <>
-          <button className="btn ghost sm" onClick={() => skip(u)}>Skip</button>
-          <button className="btn sm" onClick={() => setEditing(true)}>Edit</button>
-          <button className="btn primary sm" onClick={() => approve(u)}>Approve</button>
-        </>)}
-        {u.status === 'skipped' && <button className="btn ghost sm" onClick={() => restore(u)}>Restore</button>}
+      {/* The reason: the same quiet fold as "Why this email". Folded it names the source; open it shows the quote and Raya's read. */}
+      <div data-why-fold="" data-ai-surface="" data-open={why || undefined}>
+        <button type="button" data-why-head="" aria-expanded={why} onClick={() => setWhy(!why)}>
+          <span data-ai-surface-icon="" aria-hidden="true"><RayaIcon name="spark" size="sm" variant="bulk" /></span>
+          <b data-ai-surface-title="">Why this change</b>
+          <span data-why-src=""><RayaIcon name={u.source?.kind === 'email' ? 'mail' : 'meet'} size="xs" /><span data-why-src-text="">{sourceLine({ ...u.source, at: null })}</span>
+            {u.source?.at && <time data-why-when="" dateTime={u.source.at}>{rel(u.source.at)}</time>}</span>
+          <span className="grow" />
+          <span className={'read-chip read-' + (u.quote ? 'match' : u.note ? 'gaps' : 'risk')}>{u.quote ? 'Quoted' : u.note ? 'Inferred' : 'No quote'}</span>
+          <RayaIcon name="chev" size="sm" />
+        </button>
+        {why && <WhyBody source={{ kind: u.source?.kind, from: u.source?.from, title: u.source?.title, at: u.source?.at }}
+          quote={u.quote} note={!u.quote ? u.note : null} read={u.why} />}
       </div>
+      {(pending && !editing || u.status === 'skipped') && <div className="suggestion-foot">
+        {pending && !editing && (u.conflict ? <>
+          <span className="grow" />
+          <Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => approve(u, undefined, true)}>Approve over my edit</Button>
+          <Button type="button" size="sm" variant="solid" theme="primary" onClick={() => keepMine(u)}>Keep mine</Button>
+        </> : <>
+          <Button type="button" size="sm" variant="ghost" theme="neutral" data-skip-action="" onClick={() => skip(u)}><RayaIcon name="x" size="sm" />Skip</Button>
+          <span className="grow" />
+          <Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => setEditing(true)}><RayaIcon name="edit" size="sm" />Edit</Button>
+          <Button type="button" size="sm" variant="solid" theme="primary" onClick={() => approve(u)}><RayaIcon name="check" size="sm" />Approve</Button>
+        </>)}
+        {u.status === 'skipped' && <><span className="grow" /><Button type="button" size="sm" variant="ghost" theme="neutral" onClick={() => restore(u)}>Restore</Button></>}
+      </div>}
     </article>
   )
 }

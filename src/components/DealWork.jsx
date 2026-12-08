@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { flags } from '@/app/flags'
+import { useUnsavedChanges } from '@/lib/unsaved'
+import { useRef, useId, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Modal, Segmented, Select } from './ui'
@@ -8,7 +10,6 @@ import { editToast } from '../admin'
 import { fmtDate, now, ymd } from '../time'
 import { STATUS_LABEL, approvalsOf, canAct, decide, nameOf, namesOf, newRequest, pendingOf, phasesFor, ruleText, statusOf } from '../approvals'
 import { recordPath } from './Suggestion'
-import '../styles/approvals.css'
 
 /* Deal work that lived only on the old Opportunities page (retired 10 Nov 2026, cleanup step 1). Each piece now sits on the deal's own
    page or the Deals list, and writes through the same store actions as before:
@@ -108,18 +109,31 @@ export function StageApprovals({ o }) {
 export function NewDealModal({ preset = {}, onClose }) {
   const { dispatch, go, tempId, notify } = useStore()
   const in60 = ymd(new Date(Date.now() + 60 * 864e5).toISOString())
-  const [f, setF] = useState({ account: preset.account || '', name: preset.name || '', amount: preset.amount ?? '', close: in60, stage: preset.stage || STAGES[0], nextStep: preset.nextStep || '' })
+  const [baseline] = useState(() => ({ account: preset.account || '', name: preset.name || '', amount: preset.amount ?? '', close: in60, stage: preset.stage || STAGES[0], nextStep: preset.nextStep || '' }))
+  const [f, setF] = useState(baseline)
+  const formId = useId()
+  const committed = useRef(false)
   const [tried, setTried] = useState(false)
   const errs = { account: !f.account && 'Pick a company', name: !f.name.trim() && 'Add a name', amount: !(Number(f.amount) > 0) && 'Add an amount above 0', close: !f.close && 'Add a close date' }
   const set = (k, v) => setF(x => ({ ...x, [k]: v, ...(k === 'account' && !x.name ? { name: accountName(v) + ', New deal' } : {}) }))
   const create = () => {
-    setTried(true); if (Object.values(errs).some(Boolean)) return
+    setTried(true)
+    if (Object.values(errs).some(Boolean) || committed.current) return false
+    committed.current = true
     const id = tempId('Opportunity')
     dispatch({ type: 'oppCreate', opp: { Id: id, Name: f.name.trim(), AccountId: f.account, Amount: Number(f.amount), CloseDate: f.close, StageName: f.stage, NextStep: f.nextStep } })
     if (preset.from) dispatch({ type: 'oppActivity', id, item: { kind: 'system', text: 'Created from email. ' + preset.from } })
     preset.onCreated?.(id)
     notify('Deal created.'); onClose(); go(recordPath('deal', id))
+    return true
   }
+  useUnsavedChanges(formId, flags.shell ? {
+    label: 'New deal',
+    scope: `overlay:${formId}`,
+    dirty: () => !committed.current && Object.entries(f).some(([key, value]) => String(value ?? '').trim() !== String(baseline[key] ?? '').trim()),
+    discard: onClose,
+    invalidFields: Object.values(errs).filter(Boolean).length,
+  } : null)
   const E = k => tried && errs[k] && <small className="bad">{errs[k]}</small>
   return (
     <Modal title="New deal" onClose={onClose} size="medium" foot={<><span className="grow" /><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={create}>Create</button></>}>

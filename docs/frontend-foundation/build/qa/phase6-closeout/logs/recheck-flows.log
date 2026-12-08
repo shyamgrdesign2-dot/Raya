@@ -1,0 +1,62 @@
+PASS 1440 start free Google next=none
+PASS 1440 start free Google next=/agents/explore?a=renewals
+PASS 1440 start free Google next=https://evil.example/x
+PASS 1440 start free Slack next=none
+PASS 1440 start free Slack next=/agents/explore?a=renewals
+PASS 1440 start free Slack next=https://evil.example/x
+PASS 1440 start free Telegram next=none
+PASS 1440 start free Telegram next=/agents/explore?a=renewals
+PASS 1440 start free Telegram next=https://evil.example/x
+FAIL 1440 signed-out deep link, sign-in keeps data  #/signin?next=%2Fagents%2Fexplore%3Fa%3Dcrm-hygiene -> #/signin?next=%2Fagents%2Fexplore%3Fa%3Dcrm-hygiene
+FAIL 1440 invite joins as Member  {"005RAYA00000001YDA":"admin","005RAYA00000002YDA":"member","005RAYA00000003YDA":"manager","005RAYA00000004YDA":"member","005RAYA00000005YDA":"member","005RAYA00000006YDA":"member"}
+PASS 1440 landing prompt prefills Home once, unsent
+PASS 1440 prefill is once: reload starts empty
+FAIL 1440 new user: what do you use today
+FAIL 1440 new user: connect first
+FAIL 1440 getting started order
+FAIL 1440 Home suggestion cards
+PASS 1440 Ask Raya opens a chat with a reply
+FAIL 1440 hire a teammate from Explore  3 -> 3
+FAIL 1440 approve 2 changes in the drawer  10 pending before, 10 after
+FAIL 1440 first approval -> invite prompt once
+PASS 1440 team thread hands off
+FAIL 1440 write rules page
+PASS 1440 kill switch pauses and resumes
+PASS 1440 Starter = $267/month per workspace
+PASS 1440 plans show the founder's prices (Lightfield tiers), no TBD
+PASS 1440 no horizontal scroll on plans
+PASS 1440 top-up packs priced at $0.01 a credit ($1, $5, $20), no TBD
+PASS 1440 add credits
+FAIL 1440 Vault confirm
+FAIL 1440 connectors: connected rows, Manage opens  rows=0
+FAIL 1440 settings section picker on phones
+PASS 375 start free Google next=none
+PASS 375 start free Google next=/agents/explore?a=renewals
+PASS 375 start free Slack next=none
+PASS 375 start free Slack next=/agents/explore?a=renewals
+PASS 375 start free Telegram next=none
+PASS 375 start free Telegram next=/agents/explore?a=renewals
+FAIL 375 signed-out deep link, sign-in keeps data  #/signin?next=%2Fagents%2Fexplore%3Fa%3Dcrm-hygiene -> #/signin?next=%2Fagents%2Fexplore%3Fa%3Dcrm-hygiene
+FAIL 375 invite joins as Member  {"005RAYA00000001YDA":"admin","005RAYA00000002YDA":"member","005RAYA00000003YDA":"manager","005RAYA00000004YDA":"member","005RAYA00000005YDA":"member","005RAYA00000006YDA":"member"}
+PASS 375 landing prompt prefills Home once, unsent
+PASS 375 prefill is once: reload starts empty
+FAIL 375 new user: what do you use today
+FAIL 375 new user: connect first
+FAIL 375 getting started order
+FAIL 375 Home suggestion cards
+PASS 375 Ask Raya opens a chat with a reply
+FAIL 375 hire a teammate from Explore  3 -> 3
+FAIL 375 approve 2 changes in the drawer  10 pending before, 10 after
+FAIL 375 first approval -> invite prompt once
+PASS 375 team thread hands off
+FAIL 375 write rules page
+PASS 375 kill switch pauses and resumes
+PASS 375 Starter = $267/month per workspace
+PASS 375 plans show the founder's prices (Lightfield tiers), no TBD
+PASS 375 no horizontal scroll on plans
+PASS 375 top-up packs priced at $0.01 a credit ($1, $5, $20), no TBD
+PASS 375 add credits
+FAIL 375 Vault confirm
+FAIL 375 connectors: connected rows, Manage opens  rows=0
+FAIL 375 settings section picker on phones
+flows: 35/61 passed, console errors 0

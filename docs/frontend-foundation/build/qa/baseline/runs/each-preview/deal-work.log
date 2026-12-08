@@ -1,0 +1,19 @@
+PASS 0 the seed has an open deal with risks and roles
+PASS 1 Overview has Roles and Risks sections, and the tab row fits at 1440px
+PASS 1 the overview says where the deal came from and Raya's read
+PASS 2 Log a call saves a Call on the deal
+PASS 2 the call shows in Activity
+PASS 3 Roles lists the people and adds 1 from the company
+PASS 4 Risks shows every risk flag
+PASS 4 Create task adds a task on the deal
+PASS 5 a move out of Evaluation sends an approval request, the deal stays put
+PASS 5 the toast says it was sent for approval
+PASS 5 the Approvals tab shows the waiting request with its rule
+PASS 5 a 2nd move while one waits is refused
+PASS 6 Deals shows the Found in email line
+PASS 6 Create deal opens New deal with the email quote
+PASS 6 the deal is in the deal list and its page opens
+PASS 7 #/opportunities opens Deals
+PASS 7 #/contacts opens People
+PASS 0 console errors
+deal-work: 18/18 passed, console errors 0

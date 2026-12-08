@@ -1,0 +1,32 @@
+PASS 1440 automation list shows seeded rows and their triggers
+PASS 1440 each row keeps its actions inside the table and the page does not scroll sideways
+PASS 1440 New automation is the single labeled primary action on the list
+PASS 1440 the empty draft action is disabled and inside the dialog
+PASS 1440 a1: the bar shows the estimated cost per run
+PASS 1440 a1: the canvas is the steps view: trigger, 7 steps, 1 add button and the optional goal, no switch
+PASS 1440 a1: no step cards and no Add step button beside the canvas
+PASS 1440 a1: a click on a canvas node opens that step in the panel
+PASS 1440 a5: a journey opens on the canvas, with the goal beside the trigger
+PASS 1440 a5: each path is named on its first line
+PASS 1440 a5: + then Wait until adds the step and 2 paths, each with its own +
+PASS 1440 a5: the dry run reads the CRM at each branch and says why it took that path
+PASS 1440 a5 bound: Acme Corp gets its own outcome, with evidence
+PASS 1440 a5 bound: Northstar Bio gets its own outcome, with evidence
+PASS 1440 a5 bound: HarborGrid gets its own outcome, with evidence
+PASS 1440 a5 bound: Valeo Systems gets its own outcome, with evidence
+PASS 1440 a5 bound: Vantage Freight gets its own outcome, with evidence
+PASS 1440 a5 apps: the Slack step posts to your team in the dry run
+PASS 1440 apps: every connector with an action is offered, connected first
+PASS 1440 apps: an app that is not connected is blocked on the canvas and says how to fix it
+PASS 1440 data model: Runs on offers every object
+PASS 1440 data model: a split rule reads connector activity and every company field
+PASS 390 automation list shows seeded rows and their triggers
+PASS 390 each row keeps its actions inside the table and the page does not scroll sideways
+PASS 390 New automation is the single labeled primary action on the list
+PASS 390 the empty draft action is disabled and inside the dialog
+PASS 390 a1: no canvas on a phone, the step cards show
+PASS 390 a5: the step cards name each branch's paths in words
+PASS New automation offers three ways to start
+PASS the journey shape is a template: Funding signal to meeting
+PASS a blank automation offers a goal, takes one, and drops it again
+automations-ux: 31/31 passed, console errors 0

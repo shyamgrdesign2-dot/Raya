@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "name": "Connector category alias and search",
+      "passed": true
+    },
+    {
+      "name": "Connector modal and consent close return to the catalog control",
+      "passed": true
+    },
+    {
+      "name": "Needs you and connected role rows keep the canonical URL",
+      "passed": true
+    },
+    {
+      "name": "Artifact collection shows only accessible records and saved KPI previews",
+      "passed": true
+    },
+    {
+      "name": "Artifact detail and visible route announcement preserve access",
+      "passed": true
+    },
+    {
+      "name": "Artifact creation writes a private saved scorecard",
+      "passed": true
+    },
+    {
+      "name": "Artifact viewer keeps one title and authorized Details, Replay, Share and Refresh",
+      "passed": true
+    },
+    {
+      "name": "Knowledge fact edits and attributed searches use the existing store",
+      "passed": true
+    },
+    {
+      "name": "Knowledge file upload, remove, and Undo preserve an explicitly disabled Autofill entry",
+      "passed": true
+    },
+    {
+      "name": "Knowledge connectors stay in place and return focus",
+      "passed": true
+    },
+    {
+      "name": "Knowledge permission and generated-file legacy links",
+      "passed": true
+    },
+    {
+      "name": "Flag-off collections keep the legacy entry points",
+      "passed": true
+    }
+  ],
+  "errs": []
+}

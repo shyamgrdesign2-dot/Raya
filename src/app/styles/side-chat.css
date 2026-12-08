@@ -1,0 +1,348 @@
+/* Glass panel after the TatvaPractice Dr. Agent (8 Dec 2026): the page colour at 97.5% over the animated agent gradient, so the
+   texture only just moves behind the content, plus a soft agent wash at the top. Local custom properties are built from tokens. */
+[data-ask-panel] {
+  --ask-texture: url("/ask/chat-bg.gif");
+  --ask-veil: color-mix(in oklab, var(--background) 97.5%, transparent);
+  --ask-wash: linear-gradient(180deg, color-mix(in oklab, var(--agent-wash-1) 55%, transparent), transparent 38%);
+  --ask-hairline: color-mix(in oklab, var(--border) 60%, transparent);
+  --ask-card-edge: color-mix(in oklab, var(--border) 55%, transparent);
+  --ask-card-edge-hover: color-mix(in oklab, var(--agent-2) 28%, var(--ask-card-edge));
+  --ask-card-shadow: 0 1px 4px rgb(15 23 42 / 0.03);
+  --ask-card-shadow-hover: 0 3px 12px rgb(15 23 42 / 0.06);
+}
+
+[data-raya-shell] [data-ask-panel] {
+  position: relative;
+  isolation: isolate;
+  inline-size: var(--width-ask);
+  min-inline-size: 0;
+  border-inline-start: var(--stroke-hairline) solid var(--ask-hairline);
+  background: var(--ask-wash), linear-gradient(var(--ask-veil), var(--ask-veil)), var(--ask-texture) center / cover no-repeat, var(--background);
+  color: var(--foreground);
+}
+
+[data-ask-panel] .side-chat-head {
+  min-block-size: 3.25rem;
+  block-size: auto;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-inline-sm) var(--space-stack-sm) var(--space-inline-md);
+  border-block-end: var(--stroke-hairline) solid var(--ask-hairline);
+  background: transparent;
+}
+
+/* The agent mark: the 1 accent in the header, the agent gradient with a white spark and a glass top edge. */
+[data-ask-mark] {
+  position: relative;
+  display: grid;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--raya-radius-md);
+  background: var(--agent-gradient);
+  box-shadow: var(--shadow-send-agent);
+  color: var(--on-agent);
+}
+
+[data-ask-mark]::after {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline: 18%;
+  block-size: 1px;
+  border-radius: var(--raya-radius-full);
+  background: var(--glass-sheen);
+  content: "";
+}
+
+[data-ask-mark]:has([data-workspace-character]) {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+[data-ask-mark]:has([data-workspace-character])::after { content: none; }
+
+[data-ask-heading] { flex: 1; min-inline-size: 0; }
+
+[data-ask-heading] :is(h2, p) {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-ask-heading] h2 {
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-line) var(--raya-font-sans);
+  letter-spacing: var(--type-subheading-tracking);
+}
+
+[data-ask-heading] p {
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-ask-actions] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-inline-xs);
+}
+
+[data-ask-actions] [data-slot="button"] { color: var(--muted-foreground); }
+[data-ask-actions] [data-slot="button"]:is(:hover, [data-state="open"]) { color: var(--heading); }
+
+[data-ask-panel] .side-chat-thread {
+  padding: var(--space-stack-lg) var(--space-inline-lg);
+  overscroll-behavior: contain;
+}
+
+/* Empty panel: a centred welcome (character, greeting, 1 line), then a 2x2 grid of quick-action cards. */
+[data-ask-panel] [data-ask-starters] {
+  min-block-size: 0;
+  align-items: stretch;
+  justify-content: safe center;
+  gap: var(--space-stack-lg);
+  overflow: auto;
+  padding: var(--space-stack-xl) var(--space-inline-md);
+  overscroll-behavior: contain;
+}
+
+[data-ask-welcome] {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+[data-ask-welcome] [data-ask-character-lead] { margin-block-end: var(--space-stack-sm); }
+
+[data-ask-welcome-mark] {
+  display: grid;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-block-end: var(--space-stack-md);
+  place-items: center;
+  border-radius: var(--raya-radius-md);
+  background: var(--agent-gradient);
+  box-shadow: var(--shadow-send-agent);
+  color: var(--on-agent);
+}
+
+[data-ask-starters] h3 {
+  max-inline-size: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--heading);
+  font: var(--type-title-weight) var(--type-title-size)/var(--type-title-line) var(--raya-font-sans);
+  letter-spacing: var(--type-title-tracking);
+}
+
+[data-ask-welcome] p {
+  max-inline-size: 100%;
+  margin: var(--space-stack-xs) 0 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font: var(--type-body-weight) var(--type-body-size)/var(--type-body-line) var(--raya-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-ask-starters] ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-inline-size: 0;
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-ask-starters] li { display: flex; min-inline-size: 0; }
+
+/* Quick-action card: soft glass, the agent texture at 6%, a neutral icon on top, the title and 1 explanatory line. */
+[data-ask-card] {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-stack-xs);
+  overflow: hidden;
+  isolation: isolate;
+  padding: var(--space-stack-md) var(--space-inline-md) var(--space-stack-lg);
+  border: var(--stroke-1) solid var(--ask-card-edge);
+  border-radius: var(--raya-radius-xl);
+  background: var(--glass-surface);
+  box-shadow: var(--ask-card-shadow);
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: start;
+  transition: transform var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+[data-ask-card]::before {
+  position: absolute;
+  z-index: var(--z-base);
+  inset: 0;
+  background: var(--ask-texture) center / cover no-repeat;
+  content: "";
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+[data-ask-card] > * { position: relative; z-index: var(--z-raised); }
+
+[data-ask-card] > svg {
+  flex: none;
+  margin-block-end: var(--space-stack-xs);
+  color: var(--content-icon-ink, var(--muted-foreground));
+}
+
+[data-ask-card-title] {
+  color: var(--heading);
+  font: var(--type-subheading-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+  overflow-wrap: anywhere;
+}
+
+[data-ask-card-line] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted-foreground);
+  font: var(--type-body-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-ask-card]:hover {
+  border-color: var(--ask-card-edge-hover);
+  box-shadow: var(--ask-card-shadow-hover);
+  transform: translateY(-1px) scale(1.01);
+}
+
+[data-ask-card]:hover > svg { color: var(--foreground); }
+
+[data-ask-card]:active {
+  box-shadow: var(--ask-card-shadow);
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ask-card], [data-ask-card]:is(:hover, :active) { transform: none; transition: none; }
+}
+
+[data-ask-panel] .side-chat-foot {
+  gap: var(--space-stack-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md) max(var(--space-stack-md), env(safe-area-inset-bottom));
+  background: transparent;
+}
+
+[data-ask-panel] .side-chat-foot [data-raya-composer] {
+  min-inline-size: 0;
+  border-radius: var(--raya-radius-composer);
+}
+
+[data-raya-shell] [data-ask-panel] [data-raya-composer]:focus-within {
+  --border-default: transparent;
+  --shadow-1: 0 0 var(--space-inline-sm) color-mix(in srgb, var(--ai-fg) 12%, transparent);
+
+  outline: var(--stroke-1) solid transparent;
+}
+
+[data-ask-panel] :is([data-raya-composer-toolbar], [data-composer-output]) {
+  gap: var(--space-inline-xs);
+}
+
+[data-ask-panel] [data-composer-output] { padding-inline-start: var(--space-inline-xs); }
+
+[data-ask-panel] [data-raya-composer-toolbar] :is([data-slot="toggle-group-item"], [data-teammate-select]) {
+  padding-inline: var(--space-inline-xs);
+}
+
+[data-ask-panel] [data-composer-spacer] {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+[data-ask-panel] .side-chat-context {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--space-inline-xs);
+  border: var(--stroke-hairline) solid var(--info-line);
+  white-space: nowrap;
+}
+
+[data-ask-panel] .side-chat-context > span { text-overflow: ellipsis; }
+[data-ask-panel] .side-chat-context > button { flex: none; }
+
+[data-ask-history] { inline-size: min(19rem, calc(100vw - 24px)); }
+[data-ask-history-title] { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+[data-ask-history-time], [data-ask-history-empty] {
+  flex: none;
+  color: var(--muted-foreground);
+  font: var(--type-meta-weight) var(--type-meta-size)/var(--type-meta-line) var(--raya-font-sans);
+}
+
+[data-ask-history-empty] {
+  margin: 0;
+  padding: var(--space-stack-xs) var(--space-inline-sm);
+}
+
+@media (48rem <= width < 80rem) {
+  [data-raya-shell] [data-ask-panel] {
+    inset-inline-start: auto;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+@media (width < 48rem) {
+  [data-raya-shell] [data-ask-panel] {
+    inline-size: 100%;
+    border-inline-start: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-raya-shell] [data-ask-panel] [data-raya-composer]:focus-within {
+    --border-default: Highlight;
+
+    outline-color: var(--border-default);
+  }
+}
+
+[data-ask-character-lead] {
+  display: grid;
+  place-items: center;
+}
+
+[data-ask-character-lead] [data-workspace-character] {
+  display: grid;
+  place-items: center;
+}
+
+[data-character-loader] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+
+[data-workspace-character] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+/* Twelfth review (8 Dec 2026): the panel header matches the top bar's Ask Raya: the same animated Raya character (no spark tile),
+   the title in the same AI ink, tonal neutral icon buttons, and bulk icons on the starter cards. */
+[data-ask-heading] h2[data-ask-title="brand"] { color: var(--agent-ink); }
+[data-ask-actions] { gap: var(--space-1-5); }
+[data-ask-card] svg[data-variant="bulk"] { color: var(--agent-ink); }

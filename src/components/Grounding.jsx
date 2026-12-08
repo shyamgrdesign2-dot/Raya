@@ -2,7 +2,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { groundingOf, markedSpans, signalsLabel, suggestionsFor } from '../signals'
 import { voiceLabel } from '../voice'
-import '../styles/grounding.css'
 
 /* Signal-grounded drafts on the cards (Proposed, 18 Oct 2026, after Unify's drafting UI: personalised sentences marked apart
    from the template, "5 signals used" opening the list with source and date, "Written in your voice", "Personalizing email for

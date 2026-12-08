@@ -1,0 +1,170 @@
+[
+  {
+    "name": "tasks-overdue 1440 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 1440 light",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 1440 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 1440 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 1440 light",
+    "pass": true
+  },
+  {
+    "name": "Tasks and Meetings WCAG checks 1440 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-overdue 1097 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 1097 light",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 1097 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 1097 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 1097 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-overdue 390 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 390 light",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 390 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 390 light",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 390 light",
+    "pass": true
+  },
+  {
+    "name": "Tasks and Meetings WCAG checks 390 light",
+    "pass": true
+  },
+  {
+    "name": "tasks-overdue 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "Tasks and Meetings WCAG checks 1440 dark",
+    "pass": true
+  },
+  {
+    "name": "tasks-overdue 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 1097 dark",
+    "pass": true
+  },
+  {
+    "name": "tasks-overdue 390 dark",
+    "pass": true
+  },
+  {
+    "name": "tasks-create 390 dark",
+    "pass": true
+  },
+  {
+    "name": "meetings-all 390 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-prep 390 dark",
+    "pass": true
+  },
+  {
+    "name": "meeting-transcript 390 dark",
+    "pass": true
+  },
+  {
+    "name": "Tasks and Meetings WCAG checks 390 dark",
+    "pass": true
+  },
+  {
+    "name": "Create a task and show it in My open, Today, Done, and Undo it",
+    "pass": true
+  },
+  {
+    "name": "Task dates reject invalid text and save the confirmed date picked inline",
+    "pass": true
+  },
+  {
+    "name": "Task search, no-results, and browser query restore",
+    "pass": true
+  },
+  {
+    "name": "Meetings All, External only, approvals over list with focus, and brief Back",
+    "pass": true
+  },
+  {
+    "name": "Recap deep links and transcript cites remain usable",
+    "pass": true
+  },
+  {
+    "name": "Calendar event detail uses real participants and shares the record preference",
+    "pass": true
+  },
+  {
+    "name": "Restricted deals and meetings stay out of search, table, and direct detail",
+    "pass": true
+  },
+  {
+    "name": "Flags off keep original Tasks and Meetings list",
+    "pass": true
+  }
+]

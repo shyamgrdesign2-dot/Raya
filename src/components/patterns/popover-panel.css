@@ -1,0 +1,37 @@
+/* Popover panels (8 Dec 2026 review: "every popup follows the design system"). A panel that does more than list choices has 3
+   parts: a header band (icon + title, hairline under it), a structured body, and a footer band (sunken fill, hairline over it)
+   holding its CTAs at the end, primary last. Messages inside: an error or warning is a warning-tonal note with the warn icon;
+   a plain hint stays muted text. Unlayered so it applies to every panel the same way. */
+:is([data-record-filter-header], [data-popover-header]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-block-size: var(--button-lg);
+  margin: calc(var(--popover-pad, var(--space-stack-sm)) * -1) calc(var(--popover-pad, var(--space-stack-sm)) * -1) var(--space-stack-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+  color: var(--heading);
+  font-size: var(--type-ui-size);
+  font-weight: 600;
+}
+:is([data-record-filter-header], [data-popover-header]) > svg { color: var(--muted-foreground); }
+:is([data-record-filter-footer], [data-popover-footer]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-inline-sm);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  background: var(--surface-sunken);
+}
+[data-record-note][data-tone="warning"] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-xs);
+  padding: var(--space-stack-xs) var(--space-inline-sm);
+  border-radius: var(--raya-radius-md, var(--raya-radius-lg));
+  background: var(--warning-soft);
+  color: var(--warning-soft-foreground);
+}
+[data-record-note][data-tone="warning"] > svg { flex: none; margin-block-start: calc(var(--stroke-1) * 1); }

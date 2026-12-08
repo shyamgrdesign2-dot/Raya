@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Job tab routes and restores opener on Escape",
+    "pass": true
+  },
+  {
+    "name": "Revert removes pending drafts and preserves the credit entry and recorded audit",
+    "pass": true
+  },
+  {
+    "name": "Private job and chat deep links stay unavailable",
+    "pass": true
+  },
+  {
+    "name": "Chat composer sends to the same new conversation",
+    "pass": true
+  },
+  {
+    "name": "Direct custom list tab stays visible on phones and opens its linked company",
+    "pass": true
+  },
+  {
+    "name": "Direct job run requests a real controller run and links its charge",
+    "pass": true
+  },
+  {
+    "name": "Flag-off chat and job links retain their original views",
+    "pass": true
+  }
+]

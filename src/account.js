@@ -58,11 +58,11 @@ export const SIGNIN_METHODS = [
 export const methodLabel = id => SIGNIN_METHODS.find(m => m.id === id)?.label || channelLabel(id)
 /* ?next= from the website (#/signin?next=/agents/explore?a=renewals): where to land after sign-up or sign-in. App routes only:
    a path that starts with 1 '/', whose first part is a known page, with no scheme, no '//' and no backslash. Anything else is dropped. */
-const NEXT_ROOTS = ['home', 'brief', 'review', 'chat', 'agents', 'team', 'team-thread', 'accounts', 'contacts', 'people', 'sequences', 'meetings', 'opportunities', 'vault', 'settings', 'connectors', 'apps', 'demo']
+const NEXT_ROOTS = ['home', 'brief', 'review', 'inbox', 'activity', 'chat', 'chats', 'threads', 'agents', 'team', 'team-thread', 'automations', 'signals', 'accounts', 'contacts', 'people', 'sequences', 'meetings', 'opportunities', 'vault', 'settings', 'connectors', 'apps', 'demo', 'pipeline', 'events', 'crm', 'tasks', 'artifacts', 'knowledge', 'get-started', 'build', 'import', 'journeys', 'skills']
 export function safeNext(raw) {
   if (typeof raw !== 'string') return null
   let v = raw.trim()
-  try { if (/%2f|%3f|%3d/i.test(v)) v = decodeURIComponent(v) } catch { return null }
+  try { if (/^(?:%23)?%2f/i.test(v)) v = decodeURIComponent(v) } catch { return null }
   if (v.startsWith('#')) v = v.slice(1)
   if (!v.startsWith('/') || v.startsWith('//') || /[\\\s]|:\/\//.test(v) || v.length > 300) return null
   const root = v.slice(1).split(/[/?#]/)[0]

@@ -1,0 +1,34 @@
+/* CharacterStack (character-stack.tsx). Alone: the bare character. A cast: round tiles tinted with each agent's colour, the
+   character centred inside, overlapping from the left with a background ring between them. The lead pops in when the active
+   agent changes (keyed on its id). */
+[data-character-stack] { display: inline-flex; flex: none; align-items: center; }
+[data-character-stack-lead] { display: grid; place-items: center; line-height: 0; }
+
+[data-character-stack-tile] {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--stack-tile);
+  block-size: var(--stack-tile);
+  border-radius: var(--raya-radius-full);
+  background: color-mix(in oklab, var(--stack-tone, var(--muted)) var(--character-stack-tint), var(--background));
+  box-shadow: 0 0 0 var(--character-stack-ring) var(--background);
+  line-height: 0;
+}
+[data-character-stack-tile] + [data-character-stack-tile] { margin-inline-start: calc(var(--stack-tile) * -0.3); }
+/* The lead sits on top; the rest step back in order. */
+[data-character-stack-tile]:nth-child(1) { z-index: calc(var(--z-base) + 3); }
+[data-character-stack-tile]:nth-child(2) { z-index: calc(var(--z-base) + 2); }
+[data-character-stack-tile]:nth-child(3) { z-index: calc(var(--z-base) + 1); }
+
+[data-character-stack-more] {
+  background: var(--tab-count-bg);
+  color: var(--muted-foreground);
+  font: 600 var(--type-micro-size) / 1 var(--raya-font-sans);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-character-stack-lead] { animation: character-stack-in var(--duration-moderate) var(--ease-enter) both; }
+}
+@keyframes character-stack-in { from { opacity: 0; transform: scale(0.8); } }

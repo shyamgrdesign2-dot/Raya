@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
 import { Composer, Segmented, useMedia } from '../components/ui'
@@ -14,6 +14,10 @@ import { parseCsv } from '../contactImport'
 import { fmtSize } from '../uploads'
 import { useCs } from '../data/crmSettings'
 import { useAutos } from '../data/automations'
+import { isAdmin } from '../admin'
+import { BrandMark, Icon as RayaIcon } from '../components/icons'
+import { Button } from '../components/ui/button'
+import { BuildFocus } from '../features/first-run-wave'
 
 /* Build your CRM: the onboarding, as a conversation (11 Nov 2026). The history of the asks, all Mothi's, same day:
      "to make it liquid saas"                                    say how the business runs, Raya proposes the setup
@@ -40,13 +44,13 @@ const n = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`
 const isSheet = t => { const lines = t.trim().split('\n').filter(Boolean); return lines.length > 1 && lines.every(l => /[,\t]/.test(l)) }
 const STOP = /^(no|nope|nothing( else)?|none( of these)?|that is all|that's all|thats all|done|no more)\.?$/i
 
-export function Build({ home }) {
+export function Build({ home, modern = false }) {
   const { state, dispatch, go, notify } = useStore()
   useCs(); useAutos()
   const still = useMedia('(prefers-reduced-motion: reduce)'), end = useRef()
   const b = state.build || {}, put = patch => dispatch({ type: 'set', key: 'build', value: { ...b, ...patch } })
   const text = b.text || '', picked = b.picked || {}, turns = b.turns || [], done = b.done || {}
-  const role = ROLES[b.as] ? b.as : 'admin', R = ROLES[role], QS = questionsFor(role)
+  const role = !modern && ROLES[b.as] ? b.as : 'admin', R = ROLES[role], QS = questionsFor(role)
   const [busy, setBusy] = useState(null)
   const close = () => { put({ closed: true }); go('/home') }
   /* Files dropped, attached or pasted into the box (the composer reads them in the browser, uploads.js). 3 kinds:
@@ -68,10 +72,33 @@ export function Build({ home }) {
      (blueprint/research.js; a sample in this prototype, and marked so). 1 card asks if it is right. Yes: the facts become what
      Raya works from, each still tied to its page. Not quite: the 1-line start below. Only the admin seat, who sets up the business. */
   const email = state.user?.Email || '', found = role === 'admin' ? research(domainOf(email)) : null, src = b.src && found?.domain === b.src ? found : null
+  const mobileNote = 'Easier on a computer. Your place is saved.'
+  const backHome = () => go('/home')
+  if (modern && !isAdmin(state)) return <BuildFocus description="Workspace admins can set up the CRM." meta="" onBack={backHome}>
+    <p className="raya-build-mobile-note">Ask your admin about your workspace setup.</p>
+  </BuildFocus>
+  if (modern && !text && (!found || !b.showResearch || b.noResearch)) return (
+    <BuildFocus description="Describe how you sell. Raya proposes a setup you can review." meta={mobileNote} onBack={backHome}>
+      <section className="raya-build-start" aria-labelledby="raya-build-prompt">
+        <div className="raya-build-start-identity">
+          <span className="raya-build-tile"><BrandMark size="md" /></span>
+          <div><h2 id="raya-build-prompt">How does your business work?</h2><p>Tell Raya what you sell and how your team tracks deals.</p></div>
+        </div>
+        <Composer plain onSend={start} placeholder="Describe how your business runs" />
+        <div className="raya-build-examples" aria-label="Example descriptions">{R.examples.map(([label, example]) =>
+          <Button key={label} type="button" variant="outline" onClick={() => start(example)}><RayaIcon name="spark" size="sm" />{label}</Button>)}</div>
+        {found && !b.noResearch && <div><Button type="button" variant="ghost" onClick={() => put({ showResearch: true })}>Review sample research</Button></div>}
+        <p className="raya-build-trust"><RayaIcon name="shield" variant="bulk" size="sm" />Nothing is added until you approve it.</p>
+      </section>
+    </BuildFocus>
+  )
+  const ThreadFrame = modern ? 'div' : Fragment
+  const frameProps = modern ? { className: 'raya-build-thread' } : {}
   const seats = <Segmented size="sm" label="See it as" value={role} onChange={v => put({ as: v })} opts={Object.entries(ROLES).map(([id, r]) => ({ id, label: r.label }))} />
   if (!text && found && !b.noResearch) return (
-    <>
-      <PageHead title="Build your CRM" back={home ? undefined : '/home'}>{seats}{home && <button className="btn ghost sm" onClick={close}>Skip for now</button>}</PageHead>
+    <ThreadFrame {...frameProps}>
+      <PageHead title="Build your CRM" back={home ? undefined : '/home'}>{!modern && seats}{home && <button className="btn ghost sm" onClick={close}>Skip for now</button>}</PageHead>
+      {modern && <p className="raya-build-mobile-note">{mobileNote}</p>}
       <div className="chat grok">
         <div className="thread">
           <div className="thread-col agent-chat-thread" role="log" aria-live="polite" aria-label="You and Raya">
@@ -86,7 +113,7 @@ export function Build({ home }) {
           <p className="fallible">Nothing is added until you say Build it. Every build has Undo.</p>
         </div>
       </div>
-    </>
+    </ThreadFrame>
   )
 
   // The start has no page bar, like Home: the line is the page's 1 heading.
@@ -162,10 +189,11 @@ export function Build({ home }) {
   const reask = (b.reask || []).map(id => QS.find(q => q.id === id)).find(q => q && picked[q.id] == null), asking = ask || reask || null
 
   return (
-    <>
+    <ThreadFrame {...frameProps}>
       <PageHead title={role === 'admin' ? 'Build your CRM' : 'Set up Raya'} back={home ? undefined : '/home'}>
         <button className="btn ghost sm" onClick={() => start('')}>Start again</button>{home && <button className="btn ghost sm" onClick={close}>Skip for now</button>}
       </PageHead>
+      {modern && <p className="raya-build-mobile-note">{mobileNote}</p>}
       <div className="chat grok">
         <div className="thread">
           <div className="thread-col agent-chat-thread" role="log" aria-live="polite" aria-label="You and Raya">
@@ -195,6 +223,6 @@ export function Build({ home }) {
           <p className="fallible">Nothing is added until you say Build it. Every build has Undo.</p>
         </div>
       </div>
-    </>
+    </ThreadFrame>
   )
 }

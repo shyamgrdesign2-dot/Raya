@@ -10,12 +10,15 @@
 //   3. Everything else is Regular: actions, inputs, list rows, menus, empty states.
 //   fill={true|false} still forces 1 icon either way; use it only for rule 1 cases the CSS cannot see (e.g. a liked reply).
 import { ICONS, FILLED } from './icons.generated'
+import { flags } from './app/flags'
+import { Icon as RayaIcon } from './components/icons'
 
 const FILL_BY_DEFAULT = new Set(['warn', 'checkCircle', 'verified', 'play', 'pause', 'spark'])
 
 // title: a tooltip of 6 words or fewer. With title (or aria-label) the icon is read as an image with that label; else it is hidden.
 export default function Icon({ name, fill, className = '', title, 'aria-label': label }) {
   const named = label || title
+  if (flags.shell && (name === 'dotsH' || name === 'dots')) return <RayaIcon name="more" size="sm" className={className} label={named} />
   const key = ICONS[name] ? name : 'dotsH'
   const solid = fill ?? FILL_BY_DEFAULT.has(key)
   // data-icon names the glyph (9 Nov 2026) so tests/icon-ontology.test.mjs can check 1 icon per entity across the app.

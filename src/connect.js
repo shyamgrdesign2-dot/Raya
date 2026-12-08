@@ -77,7 +77,7 @@ export const evidenceText = (s, e) => evidenceLabel(e, appFor(s, 'crm'))
 // A section is live when its needs are met and, with anyOf, at least 1 of those needs is.
 export const sectionLive = (s, sec) => !missingNeeds(s, sec.needs).length && (!sec.anyOf || sec.anyOf.some(n => has(s, n)))
 // The first brief is prepared once a CRM with deals is in and the user has a result: a repeat user, or a first win this run.
-export const briefUnlocked = s => has(s, 'crm') && (s.opps || []).length > 0 && (s.stage === 'repeat' || !!current(s.analytics)?.events.some(e => e.name === 'first_win'))
+export const briefUnlocked = s => has(s, 'crm') && (s.opps || []).length > 0 && (s.stage === 'repeat' || !!s.firstApprovalAt || !!current(s.analytics)?.events.some(e => e.name === 'first_win'))
 // An expired or admin-pending CRM keeps the brief (and its reconnect asks) in view. Only a removed CRM hides it.
 export const briefUnread = s => !!s.brief?.issuedAt && onRecord(s, 'crm') && (!s.brief.readAt || Date.parse(s.brief.readAt) < Date.parse(s.brief.issuedAt))
 // What the brief stops showing if app goes: sections that are live now and would not be, plus a delivery channel it feeds.

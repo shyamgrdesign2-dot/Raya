@@ -1,0 +1,812 @@
+{
+  "baseline_surface_count": 107,
+  "candidate_surface_count": 98,
+  "shared_surface_count": 98,
+  "baseline_element_count": 32460,
+  "candidate_element_count": 34078,
+  "baseline_only_surfaces": [
+    "/home hover 0",
+    "/home hover 1",
+    "/home hover 2",
+    "/home menu 0 Workspace: Ben's workspace",
+    "/home menu 1 Ben, profile menu, new updates",
+    "/settings hover 0",
+    "/settings hover 1",
+    "/settings hover 2",
+    "/settings menu 0 Ben, profile menu, new updates"
+  ],
+  "candidate_only_surfaces": [],
+  "positional_path_counts": {
+    "shared_paths": 93,
+    "unchanged_at_shared_paths": 93,
+    "changed_at_shared_paths": 0,
+    "baseline_only_paths": 29602,
+    "candidate_only_paths": 33985
+  },
+  "routes": [
+    {
+      "route": "/accounts",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 754,
+      "candidate_only_paths": 788
+    },
+    {
+      "route": "/accounts/001RAYA00000001YDA",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 479,
+      "candidate_only_paths": 343
+    },
+    {
+      "route": "/activity",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 131,
+      "candidate_only_paths": 166
+    },
+    {
+      "route": "/activity?f=approved",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 131,
+      "candidate_only_paths": 166
+    },
+    {
+      "route": "/agents",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 197,
+      "candidate_only_paths": 285
+    },
+    {
+      "route": "/agents/explore",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 359,
+      "candidate_only_paths": 572
+    },
+    {
+      "route": "/agents/explore?a=crm-hygiene",
+      "shared_paths": 0,
+      "unchanged_at_shared_paths": 0,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 410,
+      "candidate_only_paths": 640
+    },
+    {
+      "route": "/agents/explore?a=outbound",
+      "shared_paths": 0,
+      "unchanged_at_shared_paths": 0,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 423,
+      "candidate_only_paths": 653
+    },
+    {
+      "route": "/agents/explore?a=renewals",
+      "shared_paths": 0,
+      "unchanged_at_shared_paths": 0,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 418,
+      "candidate_only_paths": 647
+    },
+    {
+      "route": "/agents/jobs",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 265,
+      "candidate_only_paths": 335
+    },
+    {
+      "route": "/agents/new/outbound",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 143,
+      "candidate_only_paths": 154
+    },
+    {
+      "route": "/agents/new/outbound?kind=inbound",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 143,
+      "candidate_only_paths": 154
+    },
+    {
+      "route": "/agents/runs",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 160,
+      "candidate_only_paths": 193
+    },
+    {
+      "route": "/artifacts",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 283,
+      "candidate_only_paths": 480
+    },
+    {
+      "route": "/automations",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 425,
+      "candidate_only_paths": 372
+    },
+    {
+      "route": "/automations/a1",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 433,
+      "candidate_only_paths": 440
+    },
+    {
+      "route": "/automations/new",
+      "shared_paths": 0,
+      "unchanged_at_shared_paths": 0,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 221,
+      "candidate_only_paths": 405
+    },
+    {
+      "route": "/brief",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 464,
+      "candidate_only_paths": 475
+    },
+    {
+      "route": "/chat",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 256,
+      "candidate_only_paths": 162
+    },
+    {
+      "route": "/chats",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 138,
+      "candidate_only_paths": 165
+    },
+    {
+      "route": "/connectors",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 631,
+      "candidate_only_paths": 848
+    },
+    {
+      "route": "/contacts",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 505,
+      "candidate_only_paths": 491
+    },
+    {
+      "route": "/crm/companies",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 754,
+      "candidate_only_paths": 788
+    },
+    {
+      "route": "/crm/deals",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 685,
+      "candidate_only_paths": 713
+    },
+    {
+      "route": "/crm/deals/006RAYA00000001YDA",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 507,
+      "candidate_only_paths": 446
+    },
+    {
+      "route": "/crm/deals/006RAYA00000001YDA?tab=emails",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 300,
+      "candidate_only_paths": 317
+    },
+    {
+      "route": "/crm/people",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 505,
+      "candidate_only_paths": 491
+    },
+    {
+      "route": "/customers",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 202,
+      "candidate_only_paths": 224
+    },
+    {
+      "route": "/events",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 329,
+      "candidate_only_paths": 272
+    },
+    {
+      "route": "/events/ev-austin",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 263,
+      "candidate_only_paths": 277
+    },
+    {
+      "route": "/events/ev-chicago",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 236,
+      "candidate_only_paths": 250
+    },
+    {
+      "route": "/events/ev-chicago?tab=draft",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 183,
+      "candidate_only_paths": 250
+    },
+    {
+      "route": "/events/ev-chicago?tab=invites",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 270,
+      "candidate_only_paths": 286
+    },
+    {
+      "route": "/for-review",
+      "shared_paths": 0,
+      "unchanged_at_shared_paths": 0,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 553,
+      "candidate_only_paths": 584
+    },
+    {
+      "route": "/home",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 256,
+      "candidate_only_paths": 286
+    },
+    {
+      "route": "/import",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 160,
+      "candidate_only_paths": 181
+    },
+    {
+      "route": "/import?object=deal",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 160,
+      "candidate_only_paths": 181
+    },
+    {
+      "route": "/knowledge",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 245,
+      "candidate_only_paths": 230
+    },
+    {
+      "route": "/knowledge?tab=made",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 292,
+      "candidate_only_paths": 295
+    },
+    {
+      "route": "/meetings",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 308,
+      "candidate_only_paths": 373
+    },
+    {
+      "route": "/meetings/m1",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 258,
+      "candidate_only_paths": 274
+    },
+    {
+      "route": "/meetings/m3",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 297,
+      "candidate_only_paths": 312
+    },
+    {
+      "route": "/opportunities",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 349,
+      "candidate_only_paths": 378
+    },
+    {
+      "route": "/opportunities/006RAYA00000001YDA",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 507,
+      "candidate_only_paths": 446
+    },
+    {
+      "route": "/opportunities?o=006RAYA00000001YDA",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 507,
+      "candidate_only_paths": 446
+    },
+    {
+      "route": "/review",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 325,
+      "candidate_only_paths": 351
+    },
+    {
+      "route": "/review?tab=approved",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 146,
+      "candidate_only_paths": 157
+    },
+    {
+      "route": "/review?tab=saved",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 147,
+      "candidate_only_paths": 158
+    },
+    {
+      "route": "/review?tab=skipped",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 146,
+      "candidate_only_paths": 157
+    },
+    {
+      "route": "/review?tab=team",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 147,
+      "candidate_only_paths": 158
+    },
+    {
+      "route": "/sequences",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 265,
+      "candidate_only_paths": 335
+    },
+    {
+      "route": "/sequences/new",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 265,
+      "candidate_only_paths": 335
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000001",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 467,
+      "candidate_only_paths": 532
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000001?tab=people",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 324,
+      "candidate_only_paths": 343
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000001?tab=settings",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 467,
+      "candidate_only_paths": 532
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000001?tab=trigger",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 467,
+      "candidate_only_paths": 532
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000001?tab=tuning",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 467,
+      "candidate_only_paths": 532
+    },
+    {
+      "route": "/sequences/seq_0000000000RAYASEED00000002",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 408,
+      "candidate_only_paths": 439
+    },
+    {
+      "route": "/settings",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 326,
+      "candidate_only_paths": 414
+    },
+    {
+      "route": "/settings/access",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 388,
+      "candidate_only_paths": 457
+    },
+    {
+      "route": "/settings/audit",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 143,
+      "candidate_only_paths": 222
+    },
+    {
+      "route": "/settings/billing",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 176,
+      "candidate_only_paths": 267
+    },
+    {
+      "route": "/settings/capture",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 273,
+      "candidate_only_paths": 348
+    },
+    {
+      "route": "/settings/connectors",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 631,
+      "candidate_only_paths": 848
+    },
+    {
+      "route": "/settings/data-model",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 217,
+      "candidate_only_paths": 326
+    },
+    {
+      "route": "/settings/data-model?object=deal",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 294,
+      "candidate_only_paths": 369
+    },
+    {
+      "route": "/settings/developers",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 326,
+      "candidate_only_paths": 342
+    },
+    {
+      "route": "/settings/mapping",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 358,
+      "candidate_only_paths": 433
+    },
+    {
+      "route": "/settings/memory",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 556,
+      "candidate_only_paths": 423
+    },
+    {
+      "route": "/settings/notifications",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 205,
+      "candidate_only_paths": 297
+    },
+    {
+      "route": "/settings/org",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 162,
+      "candidate_only_paths": 237
+    },
+    {
+      "route": "/settings/pause",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 134,
+      "candidate_only_paths": 210
+    },
+    {
+      "route": "/settings/plans",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 381,
+      "candidate_only_paths": 401
+    },
+    {
+      "route": "/settings/privacy",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 194,
+      "candidate_only_paths": 263
+    },
+    {
+      "route": "/settings/profile",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 207,
+      "candidate_only_paths": 284
+    },
+    {
+      "route": "/settings/rules",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 230,
+      "candidate_only_paths": 306
+    },
+    {
+      "route": "/settings/sending",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 283,
+      "candidate_only_paths": 366
+    },
+    {
+      "route": "/settings/signin",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 207,
+      "candidate_only_paths": 284
+    },
+    {
+      "route": "/settings/support",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 140,
+      "candidate_only_paths": 223
+    },
+    {
+      "route": "/settings/sync",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 184,
+      "candidate_only_paths": 267
+    },
+    {
+      "route": "/settings/team",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 456,
+      "candidate_only_paths": 467
+    },
+    {
+      "route": "/settings/trace",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 150,
+      "candidate_only_paths": 225
+    },
+    {
+      "route": "/settings/trash",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 187,
+      "candidate_only_paths": 262
+    },
+    {
+      "route": "/settings/usage",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 176,
+      "candidate_only_paths": 267
+    },
+    {
+      "route": "/settings/writing",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 143,
+      "candidate_only_paths": 228
+    },
+    {
+      "route": "/setup",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 226,
+      "candidate_only_paths": 152
+    },
+    {
+      "route": "/signals",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 279,
+      "candidate_only_paths": 279
+    },
+    {
+      "route": "/skills",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 487,
+      "candidate_only_paths": 460
+    },
+    {
+      "route": "/skills/deal-review",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 267,
+      "candidate_only_paths": 276
+    },
+    {
+      "route": "/skills/new",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 163,
+      "candidate_only_paths": 174
+    },
+    {
+      "route": "/team-thread/new",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 169,
+      "candidate_only_paths": 206
+    },
+    {
+      "route": "/team/arjun",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 194,
+      "candidate_only_paths": 203
+    },
+    {
+      "route": "/team/isha",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 125,
+      "candidate_only_paths": 140
+    },
+    {
+      "route": "/team/new",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 256,
+      "candidate_only_paths": 398
+    },
+    {
+      "route": "/team/sachin",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 256,
+      "candidate_only_paths": 268
+    },
+    {
+      "route": "/team/vad",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 125,
+      "candidate_only_paths": 141
+    },
+    {
+      "route": "/today",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 256,
+      "candidate_only_paths": 286
+    },
+    {
+      "route": "/today?tab=tasks",
+      "shared_paths": 1,
+      "unchanged_at_shared_paths": 1,
+      "changed_at_shared_paths": 0,
+      "baseline_only_paths": 136,
+      "candidate_only_paths": 171
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+}
+:where([data-ui="v2"]) {
+  --raya-font-sans: Manrope, 'Manrope Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --raya-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --type-display-size: 1.75rem;
+  --type-display-line: 2.25rem;
+  --type-display-weight: 600;
+  --type-display-tracking: -.025em;
+  --type-title-lg-size: 1.5rem;
+  --type-title-lg-line: 2rem;
+  --type-title-lg-weight: 600;
+  --type-title-lg-tracking: -.02em;
+  --type-title-size: 1.25rem;
+  --type-title-line: 1.75rem;
+  --type-title-weight: 600;
+  --type-title-tracking: -.02em;
+  --type-heading-size: 1rem;
+  --type-heading-line: 1.5rem;
+  --type-heading-weight: 600;
+  --type-heading-tracking: -.015em;
+  --type-subheading-size: 0.875rem;
+  --type-subheading-line: 1.25rem;
+  --type-subheading-weight: 600;
+  --type-subheading-tracking: -.01em;
+  --type-body-size: 0.875rem;
+  --type-body-line: 1.25rem;
+  --type-body-weight: 400;
+  --type-body-tracking: -.006em;
+  --type-ui-size: 0.8125rem;
+  --type-ui-line: 1.25rem;
+  --type-ui-weight: 500;
+  --type-ui-tracking: -.003em;
+  --type-small-size: 0.8125rem;
+  --type-small-line: 1.125rem;
+  --type-small-weight: 400;
+  --type-small-tracking: 0;
+  --type-meta-size: 0.75rem;
+  --type-meta-line: 1rem;
+  --type-meta-weight: 500;
+  --type-meta-tracking: .005em;
+  --type-kpi-size: 1.5rem;
+  --type-kpi-line: 2rem;
+  --type-kpi-weight: 500;
+  --type-kpi-tracking: -.02em;
+  --type-kbd-size: 0.6875rem;
+  --type-kbd-line: 1rem;
+  --type-kbd-weight: 500;
+  --type-kbd-tracking: 0;
+}

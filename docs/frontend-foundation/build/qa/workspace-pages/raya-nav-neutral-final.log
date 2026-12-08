@@ -1,0 +1,8 @@
+PASS 1440 light: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 1097 light: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 768 light: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 390 light: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 1440 dark: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 1097 dark: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 768 dark: first navigation control, focus and rail labels, chrome surfaces and compact overflow
+PASS 390 dark: first navigation control, focus and rail labels, chrome surfaces and compact overflow

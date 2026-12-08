@@ -1,12 +1,21 @@
+import { createFormRecovery } from '@/lib/persist'
+import { flags } from '@/app/flags'
+import { useUnsavedChanges } from '@/lib/unsaved'
 import { TeamChat } from '../components/TeamChat'
 import { TEAM_SETUP_IDS, TeamLists, TeamSetupPage } from './TeamSetup'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../icons'
 import { CONTACTS, LEADS, SUPPORT_TOPICS } from '../data'
 import { useStore } from '../store'
 import { Memory } from './Vault'
-import { CopyField, PillPicker, SectionSave, Segmented, Select, SettingsSection, Tabs } from '../components/ui'
-import { THEMES, getTheme, setTheme } from '../theme'
+import { CopyField, PillPicker, Segmented, Select, Tabs } from '../components/ui'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Icon as RayaIcon } from '@/components/icons'
+import { SettingsFrame } from '@/features/settings-wave/settings'
+import { SettingsRow, SettingsSection, TextSave, modernSettings, useDraftAction } from '@/features/settings-wave/settings-controls'
+import { THEMES, setTheme } from '../theme'
+import { useBrowserTheme } from '@/features/settings-wave/use-browser-theme'
 import { CHANNELS, INVITE_LIMIT, ZONES, channelOf, invitesLeft, prefsOf } from '../account'
 import { CURRENCIES, currencyOf, regionsOf } from '../locale'
 import { DataControls, Notifications, SignInCard, WritingStyle } from './Preferences'
@@ -21,7 +30,8 @@ import { Billing, PaymentHistory, Plans, Usage } from './Billing'
 import { backOf, creditsOf, lowOnCredits, planOf } from '../billing'
 import { dayMonth, fmtClock } from '../time'
 // Admin group (Proposed, Salesforce Admin console): sections live in Admin.jsx.
-import { ADMIN_IDS, AdminSection, TeamRoles } from './Admin'
+import { AdminSection, AskAdminNote, TeamRoles } from './Admin'
+import { ADMIN_IDS } from '@/features/settings-wave/admin-settings-nav'
 import { ICON, TITLE, groupsFor, nOf, pathOf } from '../components/SettingsNav'
 export { SettingsNav, TITLE } from '../components/SettingsNav'
 import { sectionOf, visiblePages } from '../components/SettingsNav'
@@ -55,23 +65,45 @@ const backTo = () => { try { return sessionStorage.getItem('raya_settings_back')
 
 // Short forms keep a narrow column (design system: forms keep their width). Lists, tables and grids use the full width.
 const SET_NARROW = ['workspace', 'profile', 'notifications', 'writing', 'org', 'pause', 'signin', 'support']
-export function Settings({ section, query }) {
-  const { state, go } = useStore()
-  // #/settings opens Workspace, the first page (Clay has no hub). Sign-in methods is Account's Security tab.
-  useEffect(() => { if (!section) window.location.replace('#/settings/workspace'); else if (section === 'signin') window.location.replace('#/settings/profile?tab=security') }, [section])
-  const known = section && TITLE[section]
-  // Connectors is a page of its own (#/connectors, 10 Nov 2026). Old settings links land there.
-  useEffect(() => { if (section === 'usage') go('/settings/billing'); else if (section === 'connectors') window.location.replace('#/connectors' + (query.cat ? '?cat=' + query.cat : '')); else if (section && !known) go('/settings/workspace') }, [section, known])
-  if (!known || section === 'signin') return null
-  const body = section === 'workspace' ? <WorkspaceSettings /> : section === 'profile' ? <Account tab={query.tab} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team /> : TEAM_SETUP_IDS.includes(section) ? <TeamSetupPage id={section} />
+export function Settings({ section, query = {}, embedded = false, onSectionChange }) {
+  const { state, go, navigation, setInviteOpen } = useStore()
+  const known = section && (TITLE[section] || (modernSettings && ['developers', 'usage'].includes(section)))
+  const [addCredits, setAddCredits] = useState(false)
+  const [addObject, setAddObject] = useState(false)
+  const replace = path => navigation ? navigation.replace(path) : window.location.replace('#' + path)
+  useEffect(() => {
+    if (embedded) return
+    if (!section && !modernSettings) replace('/settings/workspace')
+    else if (section === 'signin') replace('/settings/profile?' + new URLSearchParams({ ...query, tab: 'security' }))
+    else if (section === 'usage') replace('/settings/billing?' + new URLSearchParams(query))
+    else if (section === 'connectors') replace('/connectors' + (Object.keys(query).length ? '?' + new URLSearchParams(query) : ''))
+    else if (section && !known) replace(modernSettings ? '/settings' : '/settings/workspace')
+  }, [section, embedded, known, query.cat, query.tab])
+  if (!section && modernSettings) return <SettingsFrame />
+  if (!known || ['signin', 'usage', 'connectors'].includes(section)) return modernSettings ? <SettingsFrame /> : null
+  const body = section === 'workspace' ? <WorkspaceSettings embedded={embedded} /> : section === 'profile' ? <Account tab={query.tab} embedded={embedded} /> : section === 'memory' ? <Memory /> : section === 'team' ? <Team /> : TEAM_SETUP_IDS.includes(section) ? <TeamSetupPage id={section} />
     : section === 'sync' ? <CrmSync />
-    : section === 'data-model' ? <DataModel query={query} /> : section === 'capture' ? <Capture /> : section === 'developers' ? <Developers /> : section === 'trash' ? <Trash />
-    : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></>
-    : section === 'usage' ? <><Billing query={query} /><Usage embedded query={query} /><PaymentHistory /></> : section === 'privacy' ? <DataControls /> : ADMIN_IDS.includes(section) ? <AdminSection id={section} /> : <Support query={query} />
-  // Inside a section with more than one page, its pages show as tabs (SettingsNav SECTIONS).
+    : section === 'data-model' ? <DataModel query={query} openAdd={addObject} onAddClose={() => setAddObject(false)} /> : section === 'capture' ? <Capture /> : section === 'developers' ? (isAdmin(state) ? <Developers /> : <AskAdminNote />) : section === 'trash' ? <Trash />
+    : section === 'sending' ? <><Sending /><EmailCheck /></> : section === 'notifications' ? <Notifications /> : section === 'writing' ? <><WritingStyle /><VoiceProfile /></> : section === 'plans' ? <Plans query={query} /> : section === 'billing' ? <><Billing query={query} openAdd={addCredits} onAddClose={() => setAddCredits(false)} /><Usage embedded query={query} /><PaymentHistory /></>
+    : section === 'privacy' ? <DataControls /> : ADMIN_IDS.includes(section) ? <AdminSection id={section} /> : <Support query={query} />
+  if (modernSettings) {
+    const primary = section === 'team' ? { id: 'invite', label: 'Invite', icon: 'personAdd', variant: 'solid', onSelect: () => setInviteOpen(true) }
+      : section === 'billing' ? { id: 'add-credits', label: 'Add credits', icon: 'add', variant: 'solid', onSelect: () => setAddCredits(true) }
+      : section === 'data-model' && !query.object ? { id: 'new-object', label: 'New object', icon: 'add', variant: 'solid', onSelect: () => setAddObject(true) }
+      : undefined
+    const actions = section === 'data-model' && !query.object
+      ? [{ id: 'describe', label: 'Build from a description', icon: 'ai-mark', variant: 'tonal', theme: 'ai', onSelect: () => go('/build') }]
+      : undefined
+    return <SettingsFrame section={section} embedded={embedded} primary={primary} actions={actions}>{body}</SettingsFrame>
+  }
   const sec = sectionOf(section), tabs = sec && visiblePages(state, sec).length > 1 ? visiblePages(state, sec) : null
-  const tabsEl = tabs && <Tabs tabs={tabs.map(id => ({ id, label: TITLE[id] }))} value={section} onChange={id => go(pathOf(id))} className="settings-tabs" />
+  const tabsEl = tabs && <Tabs tabs={tabs.map(id => ({ id, label: TITLE[id] }))} value={section} onChange={id => onSectionChange ? onSectionChange(id) : go(pathOf(id))} className="settings-tabs" />
   const H1 = { workspace: 'Workspace settings', profile: 'Your profile' }
+  if (embedded) return <div data-embedded-settings="">
+    <h3>{TITLE[section]}</h3>
+    {tabsEl}
+    {body}
+  </div>
   return (
     <div className="set-page">
       {/* Top bar, as in Clay: back, Settings > this page, then Upgrade and Help on the right. */}
@@ -101,12 +133,19 @@ function Field({ label, hint, icon, required, children }) {
 // section's body. The image is kept small, as a data URL in this browser.
 function PictureRow({ src, initials, onPick, onDelete, square, label = 'picture' }) {
   const { notify } = useStore()
+  const picker = useRef(null)
   const pick = e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!/^image\//.test(f.type)) return notify('Pick an image file.'); if (f.size > 400 * 1024) return notify('Pick an image under 400 KB.'); const r = new FileReader(); r.onload = () => onPick(r.result); r.readAsDataURL(f) }
   return (
     <div className="set-pic-row">
       {src ? <img className={'set-avatar' + (square ? ' square' : '')} src={src} alt="" /> : <span className={'set-avatar' + (square ? ' square' : '')} aria-hidden="true">{initials}</span>}
-      <label className="btn sm"><input type="file" accept="image/*" hidden onChange={pick} /><Icon name="upload" />Upload {label}</label>
-      {src && <button className="icon-button" aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={onDelete}><Icon name="trash" /></button>}
+      {modernSettings ? <>
+        <input ref={picker} type="file" accept="image/*" hidden onChange={pick} />
+        <Button type="button" variant="outline" size="sm" onClick={() => picker.current?.click()}><RayaIcon name="upload" size="sm" />Upload {label}</Button>
+        {src && <Button type="button" size="icon-sm" variant="ghost" aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={onDelete}><RayaIcon name="trash" size="sm" /></Button>}
+      </> : <>
+        <label className="btn sm"><input type="file" accept="image/*" hidden onChange={pick} /><Icon name="upload" />Upload {label}</label>
+        {src && <button className="icon-button" aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={onDelete}><Icon name="trash" /></button>}
+      </>}
     </div>
   )
 }
@@ -127,20 +166,56 @@ function SetupSteps() {
     {steps.map(x => <div key={x.label} className="set-line"><Icon name={x.done ? 'checkCircle' : 'info'} className={x.done ? 'ok' : 'muted'} /><span className="grow min-width-0"><b>{x.label}</b>{x.note && !x.done && <small className="muted block">{x.note}</small>}</span>{!x.done && <button className="btn sm" onClick={() => go(pathOf(x.to))}>{x.act}</button>}</div>)}
   </SettingsSection>
 }
-function WorkspaceSettings() {
+function WorkspaceSettings({ embedded }) {
   const { state, dispatch, notify } = useStore()
   const ws = { name: ((state.user.Name || 'Your').split(' ')[0]) + "'s workspace", billingEmail: state.user.Email || '', logo: null, ...(state.workspace || {}) }
   const [f, setF] = useState({ name: ws.name, billingEmail: ws.billingEmail })
-  const put = (patch, msg) => { dispatch({ type: 'set', key: 'workspace', value: { ...(state.workspace || {}), ...patch } }); if (msg) notify(msg) }
-  const dirty = f.name !== ws.name || f.billingEmail !== ws.billingEmail
-  const ok = f.name.trim() && /^\S+@\S+\.\S+$/.test(f.billingEmail.trim())
+  const put = (patch, message) => {
+    dispatch(modernSettings ? { type: 'workspacePatch', patch } : { type: 'set', key: 'workspace', value: { ...(state.workspace || {}), ...patch } })
+    if (message) notify(message)
+  }
+  const dirty = f.name.trim() !== ws.name || f.billingEmail.trim() !== ws.billingEmail
+  const emailOk = /^\S+@\S+\.\S+$/.test(f.billingEmail.trim())
+  const ok = !!f.name.trim() && emailOk
   const needs = needsOf(state)
+  const discard = () => setF({ name: ws.name, billingEmail: ws.billingEmail })
+  const save = () => {
+    if (!dirty || !ok) return false
+    const patch = { name: f.name.trim(), billingEmail: f.billingEmail.trim() }
+    put(patch, 'Workspace saved')
+    setF(patch)
+    return true
+  }
+  useDraftAction({ id: 'workspace', dirty, ok, save, discard })
+  useUnsavedChanges(embedded ? 'drawer-workspace' : 'workspace-identity', embedded || modernSettings ? {
+    label: 'Workspace', scope: embedded ? 'overlay:workspace-settings' : 'page', dirty: () => dirty, discard, save,
+    invalidFields: Number(!f.name.trim()) + Number(!emailOk),
+  } : null)
+  if (modernSettings) return <>
+    <SettingsSection id="set-ws" title="Workspace identity">
+      <SettingsRow label="Workspace picture">
+        <PictureRow square label="workspace picture" src={ws.logo} initials={initialsOf(ws.name)} onPick={logo => put({ logo }, 'Workspace picture updated')} onDelete={() => put({ logo: null }, 'Workspace picture removed')} />
+      </SettingsRow>
+      <SettingsRow label="Workspace name" htmlFor="workspace-name">
+        <Input id="workspace-name" value={f.name} required onChange={e => setF({ ...f, name: e.target.value })}
+          aria-invalid={!f.name.trim() || undefined} aria-describedby={!f.name.trim() ? 'workspace-name-error' : undefined} />
+        {!f.name.trim() && <small data-setting-error="" role="alert" id="workspace-name-error">Add a workspace name.</small>}
+      </SettingsRow>
+      <SettingsRow label="Billing email" hint="Raya sends receipts here." htmlFor="billing-email">
+        <Input id="billing-email" type="email" autoComplete="email" required value={f.billingEmail} onChange={e => setF({ ...f, billingEmail: e.target.value })}
+          aria-invalid={!emailOk || undefined} aria-describedby={!emailOk ? 'billing-email-error' : undefined} />
+        {!emailOk && <small data-setting-error="" role="alert" id="billing-email-error">Add a valid billing email.</small>}
+      </SettingsRow>
+      <SettingsRow label="Your user ID" hint="Support may ask for this." inline><CopyField label="Your user ID" value={state.user.Id} notify={notify} /></SettingsRow>
+    </SettingsSection>
+    <WorkspaceLocale embedded={embedded} />
+  </>
   return (
     <>
       <SetupSteps />
       {needs.length > 0 && <section className="set-needs" aria-label="Needs you">{needs.map(n => <div key={n.k} className="row gap12 wrap"><Icon name={n.icon} className="warn" /><span className="grow min-width-0"><b>{n.text}</b><small className="muted block">{n.sub}</small></span><button className="btn sm" onClick={() => window.location.assign('#' + n.to)}>{n.act}</button></div>)}</section>}
       <SettingsSection id="set-ws" title="Workspace" why="How your team sees this workspace, and where receipts go."
-        action={<SectionSave dirty={dirty} ok={ok} onSave={() => put({ name: f.name.trim(), billingEmail: f.billingEmail.trim() }, 'Workspace saved')} onDiscard={() => setF({ name: ws.name, billingEmail: ws.billingEmail })} />}>
+        action={<TextSave dirty={dirty} ok={ok} onSave={() => put({ name: f.name.trim(), billingEmail: f.billingEmail.trim() }, 'Workspace saved')} onDiscard={() => setF({ name: ws.name, billingEmail: ws.billingEmail })} />}>
         <PictureRow square label="workspace picture" src={ws.logo} initials={initialsOf(ws.name)} onPick={logo => put({ logo }, 'Workspace picture updated')} onDelete={() => put({ logo: null }, 'Workspace picture removed')} />
         <div className="set-block-grid">
           <Field label="Workspace name" icon="orgs" required><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} aria-label="Workspace name" aria-invalid={!f.name.trim() || undefined} /></Field>
@@ -149,7 +224,7 @@ function WorkspaceSettings() {
         {!ok && <small className="bad block" role="alert">{!f.name.trim() ? 'Add a workspace name.' : 'Add a valid billing email.'}</small>}
         <CopyField label="Your user ID" hint="Support asks for this." value={state.user.Id} notify={notify} />
       </SettingsSection>
-      <WorkspaceLocale />
+      <WorkspaceLocale embedded={embedded} />
     </>
   )
 }
@@ -158,7 +233,7 @@ function WorkspaceSettings() {
    event cost and answer, and the regions Events uses: a region holds the places a rep can reach, so a new event's city picks its region
    and the invite list finds people who live there. Admins edit; members read. Stored in state.workspace (locale.js reads it). */
 const placesIn = regions => regions.flatMap(r => r.places.map(x => x.trim().toLowerCase()))
-function WorkspaceLocale() {
+function WorkspaceLocale({ embedded }) {
   const { state, dispatch, notify } = useStore()
   const admin = isAdmin(state)
   const saved = { currency: currencyOf(state), regions: regionsOf(state).map(r => ({ name: r.name, places: [...r.places] })) }
@@ -166,18 +241,69 @@ function WorkspaceLocale() {
   // Cities where people in the CRM live that no region covers yet: offered as pills, so regions match the data.
   const covered = new Set(placesIn(f.regions))
   const cities = [...new Set([...CONTACTS, ...LEADS].map(p => p.MailingCity || p.City).filter(Boolean))].filter(c => !covered.has(c.toLowerCase())).sort()
-  const dirty = JSON.stringify(f) !== JSON.stringify(saved)
+  const dirty = JSON.stringify(modernSettings ? f.regions : f) !== JSON.stringify(modernSettings ? saved.regions : saved)
   const names = f.regions.map(r => r.name.trim().toLowerCase())
   const bad = f.regions.findIndex((r, i) => !r.name.trim() || names.indexOf(r.name.trim().toLowerCase()) !== i)
   const ok = bad < 0
   const setRegion = (i, patch) => setF(x => ({ ...x, regions: x.regions.map((r, j) => j === i ? { ...r, ...patch } : r) }))
   const save = () => {
     const regions = f.regions.map(r => ({ name: r.name.trim(), places: r.places }))
-    dispatch({ type: 'set', key: 'workspace', value: { ...(state.workspace || {}), currency: f.currency, regions } }); notify('Currency and regions saved')
+    if (!ok) return false
+    if (modernSettings) {
+      dispatch({ type: 'workspacePatch', patch: { regions } })
+      setF(value => ({ ...value, regions }))
+      notify('Regions saved')
+    } else {
+      dispatch({ type: 'set', key: 'workspace', value: { ...(state.workspace || {}), currency: f.currency, regions } })
+      notify('Currency and regions saved')
+    }
+    return true
+  }
+  const discard = () => setF(saved)
+  useDraftAction({ id: 'workspace-locale', dirty: admin && dirty, ok, save, discard })
+  useUnsavedChanges(embedded ? 'drawer-workspace-locale' : 'workspace-locale', flags.shell && admin ? {
+    label: 'Currency and regions',
+    scope: embedded ? 'overlay:workspace-settings' : 'page',
+    dirty: () => dirty,
+    discard,
+    save,
+    invalidFields: Number(!ok),
+  } : null)
+  if (modernSettings) {
+    const selectCurrency = value => {
+      const old = saved.currency
+      dispatch({ type: 'workspacePatch', patch: { currency: value } })
+      notify(`Workspace currency is now ${value}`, { label: 'Undo', onClick: () => {
+        dispatch({ type: 'workspacePatch', patch: { currency: old } })
+        notify('Currency change undone')
+      } })
+    }
+    return <SettingsSection id="set-locale" title="Currency and regions" why={!admin ? 'Your workspace admin sets the currency and regions.' : undefined}>
+      <SettingsRow label="Currency" htmlFor="workspace-currency" hint="For deal amounts, event costs and Raya’s answers." inline>
+        <Select id="workspace-currency" className="input select" aria-label="Currency" value={saved.currency} disabled={!admin} onChange={e => selectCurrency(e.target.value)}>
+          {CURRENCIES.map(c => <option key={c}>{c}</option>)}
+        </Select>
+      </SettingsRow>
+      <SettingsRow label="Regions" hint="Raya uses these cities to find people to invite to an event.">
+        <ul className="locale-regions">{f.regions.map((r, i) => <li key={i} className="locale-region">
+          <Input aria-label={`Region ${i + 1} name`} placeholder="Region" value={r.name} disabled={!admin}
+            aria-invalid={i === bad || undefined} aria-describedby={i === bad ? 'regions-error' : undefined}
+            onChange={e => setRegion(i, { name: e.target.value })} />
+          <span><PillPicker values={r.places} disabled={!admin} limit={20} placeholder="Type a city, then Enter" suggest={cities}
+            onChange={places => setRegion(i, { places })} /></span>
+          {admin && <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${r.name || 'region'}`}
+            onClick={() => setF(x => ({ ...x, regions: x.regions.filter((_, j) => j !== i) }))}><RayaIcon name="trash" size="sm" /></Button>}
+        </li>)}</ul>
+        {admin && <Button type="button" variant="outline" size="sm" onClick={() => setF(x => ({ ...x, regions: [...x.regions, { name: '', places: [] }] }))}>
+          <RayaIcon name="add" size="sm" />Add region
+        </Button>}
+        {!ok && <small data-setting-error="" id="regions-error" role="alert">Each region needs its own name.</small>}
+      </SettingsRow>
+    </SettingsSection>
   }
   return (
     <SettingsSection id="set-locale" title="Currency and regions" why={admin ? 'Deal amounts and event costs show in this currency. Regions group the places your reps can reach.' : 'Set by an admin. Deal amounts and event costs show in this currency.'}
-      action={admin ? <SectionSave dirty={dirty} ok={ok} onSave={save} onDiscard={() => setF(saved)} /> : null}>
+      action={admin ? <TextSave dirty={dirty} ok={ok} onSave={save} onDiscard={discard} /> : null}>
       <label className="set-field"><b>Currency</b><small className="muted">For deal amounts, event costs and Raya's answers. Raya's own plans are billed in USD.</small>
         <Select className="input select" aria-label="Currency" value={f.currency} disabled={!admin} onChange={e => setF({ ...f, currency: e.target.value })}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</Select></label>
       <div className="set-field"><b>Regions</b><small className="muted">A new event picks its region from its city. Raya invites people who live in the event's region.</small>
@@ -201,37 +327,124 @@ function WorkspaceLocale() {
    not Workspace settings. Saves on change; the page repaints at once. */
 function Appearance() {
   const { notify } = useStore()
-  const [v, setV] = useState(getTheme)
-  const pick = t => { setV(t); setTheme(t); notify(t === 'system' ? 'Raya follows your computer' : `${t === 'dark' ? 'Dark' : 'Light'} mode is on`) }
-  return (
-    <SettingsSection id="set-appearance" title="Appearance" why="Light, dark, or the same as your computer. Only you see this, in this browser."
-      action={<Segmented label="Appearance" value={v} onChange={pick} opts={THEMES.map(([id, label]) => ({ id, label }))} />} />
-  )
+  const v = useBrowserTheme()
+  const pick = theme => {
+    const old = v
+    if (theme === old) return
+    setTheme(theme)
+    notify(theme === 'system' ? 'Raya follows your computer' : `${theme === 'dark' ? 'Dark' : 'Light'} mode is on`,
+      modernSettings ? { label: 'Undo', onClick: () => setTheme(old) } : undefined)
+  }
+  const control = <Segmented label="Appearance" value={v} onChange={pick} opts={THEMES.map(([id, label]) => ({ id, label }))} />
+  return modernSettings
+    ? <SettingsSection id="set-appearance" title="Appearance"><SettingsRow label="Color mode" hint="Sets the appearance in this browser." inline>{control}</SettingsRow></SettingsSection>
+    : <SettingsSection id="set-appearance" title="Appearance" why="Light, dark, or the same as your computer. Only you see this, in this browser." action={control} />
 }
 
-function Account({ tab }) {
-  const { go } = useStore()
-  useEffect(() => { if (tab === 'reach') go('/settings/notifications') }, [tab])
-  return <><Profile /><Appearance /><SignInCard />
+function Account({ tab, embedded }) {
+  const { go, navigation } = useStore()
+  useEffect(() => {
+    if (tab === 'reach') {
+      if (modernSettings && navigation) navigation.replace('/settings/notifications')
+      else go('/settings/notifications')
+    }
+    if (modernSettings && tab === 'security') {
+      const frame = requestAnimationFrame(() => document.getElementById('set-signin')?.scrollIntoView({ block: 'start' }))
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [tab])
+  return <><Profile embedded={embedded} /><Appearance /><SignInCard />
     {/* Account deletion was a whole card to say it lives elsewhere: 1 line now, at the foot of the page. */}
     <p className="muted small">To delete your account, go to <button className="link-button" onClick={() => go('/settings/privacy')}>Your data</button>.</p></>
 }
 
-function Profile() {
+function Profile({ embedded }) {
   const { state, dispatch, notify } = useStore()
   const p = prefsOf(state)
   // Currency moved to the workspace (Currency and regions, 9 Nov 2026): it was personal here and nothing used it.
   const saved = { name: state.user.Name || '', email: state.user.Email || '', timezone: p.timezone }
-  const [f, setF] = useState(saved)
-  const set = patch => setF(x => ({ ...x, ...patch }))
-  const dirty = JSON.stringify(f) !== JSON.stringify(saved)
+  const recovery = useMemo(() => {
+    if (!flags.shell || !state.user.Id) return null
+    try {
+      return createFormRecovery({ userId: state.user.Id, formKey: 'profile', recordId: state.user.Id, fields: ['name', 'email', 'timezone'] })
+    } catch {
+      return null
+    }
+  }, [state.user.Id])
+  const baselineAt = p.savedAt || new Date(0).toISOString()
+  const [restored, setRestored] = useState(() => {
+    try { return recovery?.read(baselineAt) ?? null } catch { return null }
+  })
+  const [f, setF] = useState(() => restored && !restored.stale ? { ...saved, ...restored.data } : saved)
+  const set = patch => {
+    const next = { ...f, ...patch }
+    setF(next)
+    try {
+      const clean = next.name.trim() === saved.name && next.email.trim() === saved.email && next.timezone === saved.timezone
+      if (clean) recovery?.clear()
+      else recovery?.write(next, { baselineAt, route: '/settings/profile', label: 'Profile' })
+    } catch {}
+  }
+  const dirty = f.name.trim() !== saved.name || f.email.trim() !== saved.email || f.timezone !== saved.timezone
   const emailOk = /^\S+@\S+\.\S+$/.test(f.email.trim())
   const valid = f.name.trim() && emailOk
-  const save = () => { if (!dirty || !valid) return; dispatch({ type: 'profileSave', name: f.name.trim(), email: f.email.trim(), timezone: f.timezone }); notify('Profile saved') }
+  const save = () => {
+    if (!dirty || !valid) return false
+    const normalized = { name: f.name.trim(), email: f.email.trim(), timezone: f.timezone }
+    dispatch({ type: 'profileSave', ...normalized })
+    setF(normalized)
+    setRestored(null)
+    try { recovery?.clear() } catch {}
+    notify('Profile saved')
+    return true
+  }
+  const discard = () => {
+    setF(saved)
+    setRestored(null)
+    try { recovery?.clear() } catch {}
+  }
+  useDraftAction({ id: 'profile', dirty, ok: !!valid, save, discard })
+  useUnsavedChanges(embedded ? 'drawer-profile' : 'profile', flags.shell ? {
+    label: 'Profile',
+    scope: embedded ? 'overlay:workspace-settings' : 'page',
+    dirty: () => f.name.trim() !== saved.name || f.email.trim() !== saved.email || f.timezone !== saved.timezone,
+    discard,
+    save,
+    invalidFields: Number(!f.name.trim()) + Number(!emailOk),
+  } : null)
+  const recoveryStrip = restored && <div data-shell-recovery="" role="status">
+        <span>{restored.stale ? 'These unsaved changes are older than your current profile.' : 'Unsaved changes restored.'}</span>
+        {restored.stale && <button className="link-button" onClick={() => {
+          set(restored.data)
+          setRestored({ ...restored, stale: false })
+        }}>Restore</button>}
+        <button className="link-button" onClick={discard}>Discard</button>
+      </div>
+  const picture = <PictureRow label="picture" src={state.avatar} initials={initialsOf(f.name)} onPick={v => { dispatch({ type: 'set', key: 'avatar', value: v }); notify('Picture updated') }} onDelete={() => { dispatch({ type: 'set', key: 'avatar', value: null }); notify('Picture removed') }} />
+  if (modernSettings) return <SettingsSection id="set-profile" title="Your details">
+    {recoveryStrip}
+    <SettingsRow label="Picture">{picture}</SettingsRow>
+    <SettingsRow label="Name" hint="Teammates and prospects see this name." htmlFor="profile-name">
+      <Input id="profile-name" autoComplete="name" value={f.name} required aria-invalid={!f.name.trim() || undefined}
+        aria-describedby={!f.name.trim() ? 'profile-name-error' : undefined} onChange={e => set({ name: e.target.value })} />
+      {!f.name.trim() && <small id="profile-name-error" data-setting-error="" role="alert">Add your name.</small>}
+    </SettingsRow>
+    <SettingsRow label="Email" hint="Use this email to sign in." htmlFor="profile-email">
+      <Input id="profile-email" autoComplete="email" type="email" value={f.email} required aria-invalid={!emailOk || undefined}
+        aria-describedby={!emailOk ? 'profile-email-error' : undefined} onChange={e => set({ email: e.target.value })} />
+      {!emailOk && <small id="profile-email-error" data-setting-error="" role="alert">Add a valid email.</small>}
+    </SettingsRow>
+    <SettingsRow label="Timezone" hint="For check-ins and quiet hours." htmlFor="profile-timezone" inline>
+      <Select id="profile-timezone" aria-label="Timezone" className="input select" value={f.timezone} onChange={e => set({ timezone: e.target.value })}>
+        {ZONES().map(z => <option key={z}>{z}</option>)}
+      </Select>
+    </SettingsRow>
+  </SettingsSection>
   return (
     <SettingsSection id="set-profile" title="Your details" why="Teammates and prospects see your name. You sign in with your email."
-      action={<SectionSave dirty={dirty} ok={!!valid} onSave={save} onDiscard={() => setF(saved)} />}>
-      <PictureRow label="picture" src={state.avatar} initials={initialsOf(f.name)} onPick={v => { dispatch({ type: 'set', key: 'avatar', value: v }); notify('Picture updated') }} onDelete={() => { dispatch({ type: 'set', key: 'avatar', value: null }); notify('Picture removed') }} />
+      action={<TextSave dirty={dirty} ok={!!valid} onSave={save} onDiscard={discard} />}>
+      {recoveryStrip}
+      {picture}
       <div className="set-block-grid">
         <Field label="Name" icon="user" required><input autoComplete="name" value={f.name} aria-label="Name" aria-invalid={!f.name.trim() || undefined} aria-describedby={!f.name.trim() ? 'profile-err' : undefined} onChange={e => set({ name: e.target.value })} /></Field>
         <Field label="Email" icon="mail" required><input type="email" autoComplete="email" value={f.email} aria-label="Email" aria-invalid={!emailOk || undefined} aria-describedby={!emailOk ? 'profile-err' : undefined} onChange={e => set({ email: e.target.value })} /></Field>
@@ -250,12 +463,13 @@ function Team() {
   // Roles (Proposed): Admin, Manager, Member. Admins change them (Admin.jsx TeamRoles).
   return (
     <>
-      <SettingsSection id="set-invite" title="Invite by email" why="They see shared jobs and plays. Org facts are for managers and admins."
-        action={<button className="btn primary sm" onClick={() => setInviteOpen(true)}><Icon name="personAdd" />Invite</button>} />
-      <TeamChat />
+      {!modernSettings && <SettingsSection id="set-invite" title="Invite by email" why="They see shared jobs and plays. Org facts are for managers and admins."
+        action={<button className="btn primary sm" onClick={() => setInviteOpen(true)}><Icon name="personAdd" />Invite</button>} />}
+      {!modernSettings && <TeamChat />}
+      {modernSettings && <TeamRoles />}
       <TeamLists />
-      <TeamRoles />
-      <SettingsSection id="set-links" title="Invite links" why={`Each link adds 1 person as a Member. ${left ? `${left} left.` : `All ${INVITE_LIMIT} used. Revoke 1 to add.`}`}><InviteLinks bare /></SettingsSection>
+      {!modernSettings && <TeamRoles />}
+      <SettingsSection id="set-links" title="Invite links" why={<>Each link adds 1 person as a Member. {left ? <><strong data-emph="">{left} left</strong>.</> : <><strong data-emph="">All {INVITE_LIMIT} used</strong>. Revoke 1 to add.</>}</>}><div data-settings-body-spacing={modernSettings || undefined}><InviteLinks bare /></div></SettingsSection>
     </>
   )
 }

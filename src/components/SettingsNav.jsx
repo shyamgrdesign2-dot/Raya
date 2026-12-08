@@ -7,7 +7,7 @@ import { memoryItems } from '../memory'
 import { maskedCount } from '../safety'
 import { conflicts, crmName, crmOn, syncOf } from '../crmSync'
 import { adminOf, envOf, isAdmin, paused, roster, sfOn } from '../admin'
-import { ADMIN_NAV } from '../pages/Admin'
+import { ADMIN_NAV } from '../features/settings-wave/admin-settings-nav'
 
 /* The Settings nav and its rows' values. Moved from pages/Settings.jsx (23 Oct 2026, performance pass): the sidebar shows the nav on
    every Settings route, so it must not pull in the whole Settings page and the 7 pages it imports. Settings.jsx re-exports TITLE. */
@@ -116,4 +116,68 @@ export function SettingsNav() {
       <button className="nav-row" onClick={() => signOut()}><Icon name="logout" />Sign out</button>
     </nav>
   )
+}
+
+const settingsGroups = [
+  ['Workspace', ['workspace', 'team', 'territories', 'quotas', 'routing']],
+  ['Approvals and safety', ['rules', 'pause', 'audit']],
+  ['CRM setup', ['capture', 'data-model', 'mapping', 'org', 'access', 'trace', 'trash', 'developers']],
+  ['Plan and credits', ['plans', 'billing']],
+  ['Your account', ['profile', 'notifications', 'writing', 'memory', 'privacy']],
+]
+const details = {
+  workspace: ['general', 'General', 'Workspace identity, currency and regions.', 'name logo billing email'],
+  team: ['people', 'Members', 'Invite teammates and manage their roles.', 'members invite team role link'],
+  territories: ['globe', 'Territories', 'Define which accounts your teams cover.', 'region state country industry territory coverage'],
+  quotas: ['amount', 'Quotas', 'Set sales targets for your team.', 'quota target year quarter attainment'],
+  routing: ['leadRouting', 'Lead routing', 'Assign new leads to the right teammate.', 'round robin fallback owner'],
+  rules: ['checklist', 'Write rules', 'Choose who can approve changes to Salesforce.'],
+  pause: ['pause', 'Pause writes', 'Stop approved writes to Salesforce.'],
+  audit: ['auditLog', 'Audit log', 'See the changes Raya wrote to Salesforce.'],
+  capture: ['mail', 'Mail and calendar', 'Choose what Raya can capture from email and meetings.', 'sync domains recording bots'],
+  'data-model': ['dataModel', 'Data model', 'Manage records, fields and stages.', 'objects schema fields custom suggest auto pipeline'],
+  mapping: ['fieldMapping', 'Field mapping', 'Match stages, owners and fields across systems.'],
+  org: ['connector', 'Salesforce org', 'Manage the connected org and sandbox.'],
+  access: ['lock', 'Access', 'Choose what Raya can read and write.'],
+  trace: ['search', 'Access trace', 'See why a person can access a record.'],
+  trash: ['trash', 'Trash and duplicates', 'Restore deleted records and merge duplicates.', 'deleted recover duplicate'],
+  plans: ['ribbon', 'Plan', 'Compare plans and manage your subscription.', 'pricing upgrade seats'],
+  billing: ['wallet', 'Credits and usage', 'Review credit balance, usage and payments.', 'usage top-up history payment agents jobs'],
+  profile: ['user', 'Profile', 'Manage your identity, timezone and sign-in methods.', 'name email timezone avatar picture security sign-in google appearance theme'],
+  notifications: ['bell', 'Notifications', 'Manage alerts, channels and quiet hours.', 'quiet hours check-in morning brief slack telegram alerts'],
+  writing: ['edit', 'Writing style', 'Choose how Raya writes your drafts.', 'tone drafts replies voice'],
+  memory: ['vault', 'Memory', 'Review or correct what Raya remembers.', 'memory what raya knows remember forget correct'],
+  privacy: ['shield', 'Data and privacy', 'Review data controls and manage your account.', 'delete account masking policy download export'],
+  developers: ['code', 'Developer tools', 'Manage API keys and webhooks.'],
+  sync: ['sync', 'CRM sync', 'Manage syncing and resolve conflicts.'],
+  sending: ['send', 'Sending', 'Manage mailboxes, limits and email validation.'],
+  support: ['help', 'Support', 'Send a support request.'],
+}
+export function settingDetails(id) {
+  const [icon, label, description, terms = ''] = details[id] || [ICON[id], TITLE[id], '']
+  return { id, label, icon: icon || 'gear', description, terms, href: pathOf(id) }
+}
+
+export function settingsGroupsFor(state) {
+  const admin = isAdmin(state)
+  return settingsGroups.map(([label, ids]) => ({
+    label,
+    items: ids.flatMap(id => {
+      const row = settingDetails(id)
+      if (id === 'org' && !admin) return [{ ...row, icon: 'lock', label: 'Salesforce admin', description: 'Managed by your workspace admin.' }]
+      if (!admin && (['territories', 'quotas', 'routing', 'developers'].includes(id) || ADMIN_NAV.some(([adminId]) => adminId === id))) return []
+      const { v: value, warn: attention } = valueOf(state, id)
+      return [{ ...row, value, attention }]
+    }),
+  })).filter(group => group.items.length)
+}
+
+export function settingsSidebar(state, back = '/home') {
+  return {
+    back: { id: 'exit-settings', label: 'Back to app', icon: 'left', href: back, group: 'workspace' },
+    groups: settingsGroupsFor(state).map(group => ({
+      ...group,
+      items: group.items.map(item => ({ ...item, group: 'workspace' })),
+    })),
+  }
 }

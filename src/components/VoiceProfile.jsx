@@ -3,7 +3,6 @@ import Icon from '../icons'
 import { useStore } from '../store'
 import { prefsOf } from '../account'
 import { voiceLines, voiceProfile, voiceReset } from '../voice'
-import '../styles/grounding.css'
 
 /* Settings > Writing style > Your voice (Proposed, 18 Oct 2026, after Unify's "Written in your voice": copy draws on the user's
    voice and past outreach. Reference capture from the build brief, no video id). Shows what Raya learned from the drafts you

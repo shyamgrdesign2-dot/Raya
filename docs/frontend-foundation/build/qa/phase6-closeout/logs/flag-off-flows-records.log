@@ -1,0 +1,112 @@
+PASS today: Home offers Review N changes
+PASS today: approved suggestion leaves the list, toast says updated
+PASS today: exactly 1 suggestion is applied in state
+PASS today: approved change is in the record history with the approved value
+PASS today: 0 console errors
+PASS today: copy has no em dash, OK
+PASS forreview: #/for-review opens Home with the Notifications drawer
+PASS forreview: bell count equals waiting items
+PASS forreview: each change shows field, suggested value and who said it
+PASS forreview: Escape closes the drawer, the bell opens it again
+FAIL forreview: edit then approve stores the edited value  [{"kind":"crm","status":"applied","id":"sug_07","object":"company","recordId":"001RAYA00000002YDA","field":"raya.nextStep","value":"Board decision on 4 Nov, Lena to confirm budget","quote":"The board meets on the 4th. I will know about budget after that.","source":{"kind":"email","from":"Lena Morris","at":"2026-12-07T21:16:48.554Z"},"why":"The buyer gave a date and an owner.","decidedAt":"2026-12-08T05:16:55.206Z","decidedBy":"005RAYA00000001YDA","appliedValue":"Board decision on 4 Nov, Lena to confirm bCall Lena on 5 Nov after the boardudget","edited":true,"prevValue":"Re-engage Lena after the board"}]
+FAIL forreview: the record shows the edited value  Board decision on 4 Nov, Lena to confirm bCall Lena on 5 Nov after the boardudget
+PASS forreview: clicking a quote expands it
+PASS forreview: Approve in the drawer applies it and removes the row
+PASS forreview: the approved change is in Activity, Approved filter
+PASS forreview: Reject keeps the value and leaves the drawer
+PASS forreview: the rejected change is in Activity, Rejected filter, with Bring back
+PASS forreview: Bring back sets it to pending
+PASS forreview: Bring back returns it to the drawer
+PASS forreview: Approve all N applies every change on that record
+PASS forreview: Send marks a draft with an address sent
+PASS forreview: Send on a draft with no address holds it and says why
+PASS forreview: Reject marks the held draft skipped
+PASS forreview: Activity lists the sent and the rejected email
+PASS forreview: 0 console errors
+PASS forreview: copy has no em dash, OK
+PASS deals: search narrows rows
+FAIL deals: Open deals view shows the open deals on a board  1 cards, 7 open
+FAIL deals: Closing in 30 days view  1 rows, 3 expected
+FAIL deals: Renewals in 120 days view
+FAIL deals: Cancel on the filter sheet changes nothing
+FAIL deals: filter chip shows and rows match  Stage is any of Proposal 
+FAIL deals: removing the chip shows every row
+FAIL deals: sort by Amount  ascending 420000
+FAIL deals: group by Stage  Negotiation1$420,000
+FAIL deals: footer shows Sum of Amount  Sum $420,000 vs 9145000
+PASS deals: 0 console errors
+PASS deals: copy has no em dash, OK
+PASS board: stage gate names the missing field
+PASS board: column counts change
+PASS board: the deal's Stage changed in state, toast shows
+PASS board: 0 console errors
+PASS board: copy has no em dash, OK
+PASS bulk: 2 selected
+PASS bulk: owner changes on both
+PASS bulk: merge keeps 1, trashes the other
+PASS bulk: Undo restores the merged company
+PASS bulk: 0 console errors
+PASS bulk: copy has no em dash, OK
+PASS newdeal: row appears with name and amount
+PASS newdeal: 0 console errors
+PASS newdeal: copy has no em dash, OK
+PASS record: every tab opens
+PASS record: add a note
+PASS record: add a task with a due date
+PASS record: check the task off
+PASS record: Emails marks an automated sender as skipped
+PASS record: Meetings row opens the meeting
+PASS record: 0 console errors
+PASS record: copy has no em dash, OK
+PASS history: confirm says nothing changes, and nothing does
+PASS history: Open shows the restore in the Approvals drawer, from field history
+PASS history: approving it writes the old value back
+PASS history: 0 console errors
+PASS history: copy has no em dash, OK
+PASS renewal: 3 reasons
+PASS renewal: reason 1 opens its source
+PASS renewal: reason 2 opens its source
+PASS renewal: reason 3 opens its source
+PASS renewal: 0 console errors
+PASS renewal: copy has no em dash, OK
+PASS prov: table shows Raya, Pinned and Imported marks
+PASS prov: mark has a 32px hit area and keeps the row height
+PASS prov: popover shows quote, source, reason, approval, History and Open source
+PASS prov: Open source opens the email thread
+PASS prov: after approval the value carries the Raya mark
+PASS prov: History opens the field's history on the record
+PASS prov: Properties panel shows the marks too
+PASS prov: 0 console errors
+PASS prov: copy has no em dash, OK
+PASS aicol: cost preview says about 1 credit a row
+PASS aicol: dry run shows 3 rows
+PASS aicol: header shows the question with ?
+PASS aicol: answers Yes (green), No (grey) and Unknown from evidence
+PASS aicol: an answer opens its reason and source
+PASS aicol: no record field was written
+PASS aicol: Remove column drops it
+PASS aicol: Deals offers Add AI column too
+PASS aicol: 0 console errors
+PASS aicol: copy has no em dash, OK
+PASS gate: move to Proposal is held and names the empty field
+PASS gate: Cancel leaves the stage
+PASS gate: Move is disabled until filled
+PASS gate: Move fills the field, then sends the move for approval
+PASS gate: Closed Lost asks for a loss reason
+PASS gate: deal is Closed Lost with reason Price
+PASS gate: 0 console errors
+PASS gate: copy has no em dash, OK
+PASS layout: Name stays visible after a 200px sideways scroll
+PASS layout: tab labels carry counts
+PASS layout: Properties panel is 320px
+PASS layout: suggestions pill scrolls to Suggested updates
+PASS layout: panel collapses and stays collapsed
+PASS layout: panel opens again
+PASS layout: Qualification tab renders the qualification rows
+PASS layout: 0 console errors
+PASS layout: copy has no em dash, OK
+PASS phone: no horizontal page scroll
+PASS phone: the top bar bell opens Approvals
+PASS phone: 0 console errors
+PASS editing a cell shows the cell ring only: the field draws no outline, shadow or border
+flows-records: 100/111 passed, console errors 0

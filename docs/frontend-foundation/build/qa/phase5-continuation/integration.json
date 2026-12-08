@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Decision aliases preserve status and search",
+    "pass": true
+  },
+  {
+    "name": "Inbox Decided tab uses its canonical route",
+    "pass": true
+  },
+  {
+    "name": "Agent run alias preserves query independently of Agents pilot",
+    "pass": true
+  },
+  {
+    "name": "Signals keeps its old link and becomes an Automation section",
+    "pass": true
+  },
+  {
+    "name": "New Automation closes onto the same filtered view and returns focus",
+    "pass": true
+  },
+  {
+    "name": "Thread list aliases preserve search and section",
+    "pass": true
+  },
+  {
+    "name": "Unified direct thread links respect ownership in page, recent navigation and title",
+    "pass": true
+  },
+  {
+    "name": "New page flags keep legacy Routes available when disabled",
+    "pass": true
+  },
+  {
+    "name": "Core navigation and overlays produced no runtime errors",
+    "pass": true
+  }
+]

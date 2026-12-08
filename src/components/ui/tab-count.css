@@ -1,0 +1,44 @@
+/* TabCount (tab-count.tsx) and the older tab-count markers, so every tab set draws its count as the same pill tag.
+   Tokens: --tab-count-* (components.css). Unlayered on purpose, so it wins over the per-feature count styles. */
+:where([data-ui="v2"]) :is(
+  [data-tab-count],
+  [data-collection-count],
+  [data-overview-part="tab-count"],
+  [data-agents-tab-count],
+  [data-deal-part="tab-count"],
+  [data-detail-tab-count],
+  [data-journey-tab-count],
+  [data-events-tab-count],
+  [role="tab"] .tab-count
+) {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: calc(var(--space-stack-md) + var(--space-1-5));
+  block-size: calc(var(--space-stack-md) + var(--space-1-5));
+  margin-inline-start: var(--space-inline-xs);
+  padding: 0 var(--space-1-5);
+  border-radius: var(--raya-radius-full);
+  background: var(--tab-count-bg);
+  color: var(--tab-count-ink);
+  font: 600 var(--type-micro-size) / 1 var(--raya-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+:where([data-ui="v2"]) :is([aria-selected="true"], [data-state="active"], [aria-current="page"], .on) > :is(
+  [data-tab-count],
+  [data-collection-count],
+  [data-overview-part="tab-count"],
+  [data-agents-tab-count],
+  [data-deal-part="tab-count"],
+  [data-detail-tab-count],
+  [data-journey-tab-count],
+  [data-events-tab-count],
+  .tab-count
+) {
+  background: var(--tab-count-on-bg);
+  color: var(--tab-count-on-ink);
+}
+
+/* The line-tab bullet ("Label • 3") gives way to the pill. */
+:where([data-ui="v2"]) [role="tab"] .tab-count::before { content: none; }

@@ -1,0 +1,111 @@
+/* AI surface, chip edition (8 Dec 2026 review: "anything from AI should feel like the Home suggestion chips"). Any surface Raya
+   authored (a notice, an info bar, a Why fold, Raya's read) wears the chip's language: a thin agent-gradient edge that drifts
+   slowly, a faint agent layer over the card's own fill, the title in the agent gradient, the icon in agent ink. Body text stays
+   the normal foreground. Nested folds (inside a card) use a softer edge so the card stays the frame. */
+[data-ai-surface],
+[data-ai-notice] {
+  position: relative;
+  isolation: isolate;
+}
+:is([data-ai-surface], [data-ai-notice])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  padding: var(--ai-edge-width);
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--ai-chip-edge-flow);
+  background-size: 300% 100%;
+  opacity: var(--ai-edge-strength);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  animation: ai-edge-drift 10s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+/* Nested AI folds: a hairline edge at reduced strength, and the faint layer stays on while folded. */
+[data-ai-surface] { --ai-edge-width: var(--stroke-hairline); --ai-edge-strength: var(--ai-edge-nested); }
+[data-why-fold]:not([data-open])::before,
+[data-why-fold]::before { content: ""; }
+
+/* AI notices (info bars, discovery banners): the full chip treatment on the card. */
+[data-ai-notice] {
+  --ai-edge-width: var(--stroke-1);
+  --ai-edge-strength: 1;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--glass-surface);
+  box-shadow: var(--ai-chip-glass);
+}
+[data-ai-notice]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ai-surface-blur) * -1);
+  z-index: var(--z-behind);
+  opacity: var(--ai-surface-strength);
+  background: var(--ai-chip-layer);
+  background-size: 300% 100%;
+  filter: blur(var(--ai-surface-blur));
+  animation: ai-surface-drift 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+[data-ai-notice] [data-slot="alert-title"] {
+  justify-self: start;
+  background-image: var(--ai-chip-text-flow);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  animation: ai-chip-text 7s ease-in-out infinite alternate;
+}
+/* Fifteenth review: the tile and the action must read at a glance on the gradient wash, in both themes. The icon tile is the solid
+   agent gradient with a white bulk glyph; the primary action is an inverted pill (white on dark, ink on light). */
+[data-ai-notice] [data-slot="alert-icon"] { color: var(--primary-foreground); background: var(--ai-tile-bg); }
+[data-ai-notice] .raya-button--tonal[data-tone="ai"] {
+  border-color: transparent;
+  background: var(--heading);
+  color: var(--background);
+  font-weight: 600;
+}
+[data-ai-notice] .raya-button--tonal[data-tone="ai"]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--heading) 86%, var(--background));
+  color: var(--background);
+}
+
+@keyframes ai-edge-drift { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@keyframes ai-chip-text { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :is([data-ai-surface], [data-ai-notice])::after,
+  [data-ai-notice]::before,
+  [data-ai-notice] [data-slot="alert-title"] { animation: none; }
+}
+
+/* Fifteenth review (8 Dec 2026): 1 AI fill in both themes, the exact Ask Raya gradient (--ai-tonal-fill). AI notices, Why folds,
+   the Home suggestion chips and AI tonal buttons all use it, so AI reads the same in light mode as in dark. */
+[data-ai-notice] { background: var(--ai-tonal-fill); }
+[data-why-fold], [data-ai-surface] { background: var(--ai-tonal-fill); }
+[data-raya-shell] .raya-button--tonal[data-tone="ai"]:not([data-ai-notice] *) { background: var(--ai-tonal-fill); }
+[data-raya-shell] .raya-button--tonal[data-tone="ai"]:not([data-ai-notice] *):hover:not(:disabled) { background: var(--ai-tonal-fill-hover); }
+[data-workspace-overview="home"] .home-suggest-card {
+  background:
+    var(--ai-tonal-fill) padding-box,
+    linear-gradient(var(--background), var(--background)) padding-box,
+    var(--ai-chip-edge-flow) border-box;
+  background-size: 100% 100%, 100% 100%, 300% 100%;
+}
+[data-workspace-overview="home"] .home-suggest-card:is(:hover, :focus-visible) {
+  background:
+    var(--ai-tonal-fill-hover) padding-box,
+    linear-gradient(var(--background), var(--background)) padding-box,
+    var(--ai-chip-edge-flow) border-box;
+  background-size: 100% 100%, 100% 100%, 300% 100%;
+}
+
+/* The Why body (8 Dec 2026 review: "crunched"). Evidence and Raya's read are 2 blocks on 1 rhythm: 12px between blocks, the
+   evidence meta on its own line above the quote, Raya's read as a labelled block with the same inset as the evidence. */
+[data-why-fold][data-open] > :not([data-why-head]) { padding: 0 var(--space-inline-md) var(--space-stack-md); }
+[data-why-evidence] { display: grid; gap: var(--space-stack-xs); padding: var(--space-stack-sm) var(--space-inline-md); }
+[data-why-evidence] figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-xs) var(--space-inline-sm); }
+[data-why-evidence] blockquote { margin: 0; }
+[data-why-row] { display: grid; gap: var(--space-stack-xs); margin-block-start: var(--space-stack-md); padding-inline: var(--space-inline-md); }

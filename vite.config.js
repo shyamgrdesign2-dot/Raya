@@ -1,5 +1,7 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // /mailguard goes to the local mailguard API (github.com/mothivenkatesh/mailguard), which validates recipient emails before a send.
 // Start it with: ../mailguard-service/.venv/bin/uvicorn mailguard.api:app --port 8017. Override with MAILGUARD_URL.
@@ -22,4 +24,19 @@ const mailguardOff = (err, req, res) => rayaOff(err, { url: /^(\/mailguard)?\/he
 const mailguard = { '/mailguard': { target: process.env.MAILGUARD_URL || 'http://127.0.0.1:8017', changeOrigin: true, rewrite: p => p.replace(/^\/mailguard/, ''), configure: p => p.on('error', mailguardOff) } }
 const proxy = { ...mailguard, ...raya }
 
-export default defineConfig({ plugins: [react()], server: { proxy }, preview: { proxy } })
+const sourcePath = relative => fileURLToPath(new URL(relative, import.meta.url))
+
+export default defineConfig({
+  plugins: [react(), tailwindcss({ optimize: false })],
+  resolve: {
+    alias: {
+      '@': sourcePath('./src'),
+      '@ui': sourcePath('./src/components/ui'),
+      '@patterns': sourcePath('./src/components/patterns'),
+      '@features': sourcePath('./src/features'),
+      '@tokens': sourcePath('./src/tokens'),
+    },
+  },
+  server: { proxy },
+  preview: { proxy },
+})

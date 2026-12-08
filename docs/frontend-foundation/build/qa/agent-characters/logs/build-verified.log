@@ -1,0 +1,104 @@
+
+> raya-app@1.0.0 build
+> vite build --outDir ../verified-build
+
+vite v5.4.11 building for production...
+
+(!) outDir /private/tmp/raya-character-qa/verified-build is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 1944 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-character-qa/work/src/pages/Build.jsx is dynamically imported by /private/tmp/raya-character-qa/work/src/App.jsx but also statically imported by /private/tmp/raya-character-qa/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /private/tmp/raya-character-qa/work/src/pages/Today.jsx is dynamically imported by /private/tmp/raya-character-qa/work/src/App.jsx but also statically imported by /private/tmp/raya-character-qa/work/src/pages/Workspace.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+../verified-build/index.html                                0.54 kB │ gzip:   0.32 kB
+../verified-build/assets/Signals-CxPrTR8n.css               2.16 kB │ gzip:   0.65 kB
+../verified-build/assets/Artifacts-BYnKUdX3.css             4.30 kB │ gzip:   0.99 kB
+../verified-build/assets/Automations-CBoDIVMj.css           4.62 kB │ gzip:   1.20 kB
+../verified-build/assets/studio-gGD9KtGl.css                7.59 kB │ gzip:   1.57 kB
+../verified-build/assets/Crm-Bz_XANxq.css                  10.98 kB │ gzip:   2.32 kB
+../verified-build/assets/AutomationMap-BbfVfr83.css        16.73 kB │ gzip:   2.86 kB
+../verified-build/assets/Events-D9Acaj2H.css               18.50 kB │ gzip:   3.60 kB
+../verified-build/assets/index-DEG0ndEn.css               973.01 kB │ gzip: 146.17 kB
+../verified-build/assets/textarea-DWau4OmR.js               0.22 kB │ gzip:   0.17 kB
+../verified-build/assets/use-mobile-BdMNGD8H.js             0.33 kB │ gzip:   0.23 kB
+../verified-build/assets/custom-records-BIUwK3zp.js         0.56 kB │ gzip:   0.34 kB
+../verified-build/assets/label-CcGFZhuA.js                  0.70 kB │ gzip:   0.45 kB
+../verified-build/assets/table-DFCE1sEE.js                  1.38 kB │ gzip:   0.51 kB
+../verified-build/assets/record-peek-D1rs2LCk.js            1.46 kB │ gzip:   0.78 kB
+../verified-build/assets/AccountsHub-Bfw3pCmQ.js            1.89 kB │ gzip:   0.99 kB
+../verified-build/assets/signalPlays-D14ypRI3.js            2.18 kB │ gzip:   0.79 kB
+../verified-build/assets/with-selector-C50Y7iIS.js          2.18 kB │ gzip:   0.95 kB
+../verified-build/assets/work-list-DjW8nrXw.js              2.48 kB │ gzip:   1.21 kB
+../verified-build/assets/collapsible-Dr68nx_e.js            2.51 kB │ gzip:   1.07 kB
+../verified-build/assets/records-list-BhvM76bF.js           2.64 kB │ gzip:   1.38 kB
+../verified-build/assets/activity-filters-D5KtQEAz.js       2.78 kB │ gzip:   1.38 kB
+../verified-build/assets/PipelineReview-BYAH1mES.js         2.80 kB │ gzip:   1.07 kB
+../verified-build/assets/workspace-drawers-DQQDMuiX.js      4.30 kB │ gzip:   1.68 kB
+../verified-build/assets/Guide-Bu1YMgqS.js                  4.36 kB │ gzip:   1.66 kB
+../verified-build/assets/switch-C_3RZwXq.js                 4.54 kB │ gzip:   1.91 kB
+../verified-build/assets/checkbox-8Ey5S-9J.js               4.67 kB │ gzip:   1.97 kB
+../verified-build/assets/Cycle-CJK9WxV2.js                  5.26 kB │ gzip:   1.79 kB
+../verified-build/assets/agent-activity-Be1qAf-6.js         5.69 kB │ gzip:   2.42 kB
+../verified-build/assets/popover-CCJlH2XA.js                5.84 kB │ gzip:   2.23 kB
+../verified-build/assets/field-extras-D021CDEI.js           6.35 kB │ gzip:   2.72 kB
+../verified-build/assets/decision-activity-X2RQvKWD.js      7.38 kB │ gzip:   3.08 kB
+../verified-build/assets/Autofill-DmDSehDN.js               8.18 kB │ gzip:   3.20 kB
+../verified-build/assets/Customers-CWZhgmOy.js              8.59 kB │ gzip:   3.53 kB
+../verified-build/assets/Demo-B8vQ21QJ.js                   8.64 kB │ gzip:   3.72 kB
+../verified-build/assets/index-CiH5pVsu.js                  8.70 kB │ gzip:   3.52 kB
+../verified-build/assets/TeamThread-8wVm9tYv.js             9.45 kB │ gzip:   3.60 kB
+../verified-build/assets/studio-BsMHA2WI.js                 9.52 kB │ gzip:   3.12 kB
+../verified-build/assets/deals-pilot-D0RqZFws.js            9.63 kB │ gzip:   3.84 kB
+../verified-build/assets/Signals-CAA49TAa.js                9.77 kB │ gzip:   3.86 kB
+../verified-build/assets/Welcome-D8nS_aia.js               10.15 kB │ gzip:   3.86 kB
+../verified-build/assets/index-YQD2SoG2.js                 10.25 kB │ gzip:   4.22 kB
+../verified-build/assets/Files-Cp_YblcA.js                 10.40 kB │ gzip:   3.56 kB
+../verified-build/assets/record-controls-DAqonoYR.js       11.05 kB │ gzip:   3.80 kB
+../verified-build/assets/Tokens-BAc7sSlX.js                11.37 kB │ gzip:   3.83 kB
+../verified-build/assets/Chats-2r9p0wI4.js                 13.23 kB │ gzip:   5.11 kB
+../verified-build/assets/command-cIIfGrhM.js               13.60 kB │ gzip:   5.18 kB
+../verified-build/assets/deal-record-pilot-CWxxAWgz.js     14.20 kB │ gzip:   5.43 kB
+../verified-build/assets/deal-overlays-BiSzY_3x.js         14.32 kB │ gzip:   5.36 kB
+../verified-build/assets/app-shell-CixzETqx.js             15.13 kB │ gzip:   5.06 kB
+../verified-build/assets/index-KEVqDuMo.js                 15.21 kB │ gzip:   5.79 kB
+../verified-build/assets/d3-interpolate-DcMLAfRu.js        15.48 kB │ gzip:   6.27 kB
+../verified-build/assets/command-palette-D_U6IpnB.js       15.67 kB │ gzip:   6.17 kB
+../verified-build/assets/Plays-B0c2Ld_K.js                 18.59 kB │ gzip:   5.69 kB
+../verified-build/assets/Preferences-CwBi8uuu.js           20.25 kB │ gzip:   7.25 kB
+../verified-build/assets/Brief-C-x8Bewm.js                 21.73 kB │ gzip:   7.07 kB
+../verified-build/assets/SignalPlays-dhnMT7nR.js           25.25 kB │ gzip:   8.27 kB
+../verified-build/assets/Review-882tbDRC.js                27.38 kB │ gzip:   8.82 kB
+../verified-build/assets/Vault-h_qx7fVR.js                 35.84 kB │ gzip:  11.46 kB
+../verified-build/assets/Meetings-BlhkZyVL.js              36.26 kB │ gzip:  10.13 kB
+../verified-build/assets/Skills-BFCNhalC.js                36.39 kB │ gzip:  11.38 kB
+../verified-build/assets/AgentChat-BfMQB67M.js             37.10 kB │ gzip:  12.61 kB
+../verified-build/assets/Outbound-WDbuyhSX.js              38.45 kB │ gzip:  13.02 kB
+../verified-build/assets/Events-BZzhumnM.js                43.88 kB │ gzip:  13.91 kB
+../verified-build/assets/Import-B-Xkdx2r.js                46.02 kB │ gzip:  15.94 kB
+../verified-build/assets/Agents-Dmso-lkd.js                52.29 kB │ gzip:  16.51 kB
+../verified-build/assets/core.esm-B8iBZS8T.js              54.36 kB │ gzip:  18.05 kB
+../verified-build/assets/Journeys-C8lA8nNN.js              65.12 kB │ gzip:  19.40 kB
+../verified-build/assets/Artifacts-BIymjWcH.js             70.16 kB │ gzip:  21.41 kB
+../verified-build/assets/hash-router-DBw5cHsE.js           83.07 kB │ gzip:  29.66 kB
+../verified-build/assets/date-range-picker-C_b-T1JC.js     87.08 kB │ gzip:  25.69 kB
+../verified-build/assets/design-system-DYNeE-67.js         88.34 kB │ gzip:  25.11 kB
+../verified-build/assets/Automations-Be3lYNjf.js           98.12 kB │ gzip:  30.70 kB
+../verified-build/assets/Settings-UfcggDPE.js             126.66 kB │ gzip:  36.59 kB
+../verified-build/assets/AutomationMap-Crj58NSY.js        176.25 kB │ gzip:  56.16 kB
+../verified-build/assets/Crm-CEv8Mk58.js                  183.76 kB │ gzip:  55.66 kB
+../verified-build/assets/foundations-Bpza2udy.js          244.11 kB │ gzip:  60.87 kB
+../verified-build/assets/CartesianChart-B-g0JzrH.js       342.33 kB │ gzip:  99.14 kB
+../verified-build/assets/index-Dye4Sm-y.js              2,034.85 kB │ gzip: 635.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.86s

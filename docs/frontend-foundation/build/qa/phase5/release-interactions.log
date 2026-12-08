@@ -1,0 +1,9 @@
+PASS G T and G M open canonical lists under Home
+PASS Task and Meeting aliases preserve view queries
+PASS Meetings flag off retains the Accounts tab
+PASS Company and person aliases preserve selected record queries
+PASS Scoped review drawer shows the requesting record only
+PASS Artifact titles respect sharing in routing and workspace search
+PASS Earlier feedback stays below the active phone conversion sheet
+PASS Integration paths produce no runtime errors
+8/8 interaction cases passed

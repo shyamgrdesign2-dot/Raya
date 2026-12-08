@@ -1,0 +1,199 @@
+/* Events list and calendar (8 Dec 2026). The list is the shared integrated record table (patterns/record-table.css,
+   records-list.css); this file only adds what Events needs on top: its cells, and the month calendar (event-calendar.jsx).
+   Unlayered, like records-list.css, so it sits beside those rules. Every value is a token or a page-scoped property below. */
+[data-events-list] {
+  --events-cal-week-min: 7.5rem;
+  --events-cal-date-row: 2rem;
+  --events-cal-chip-h: 1.375rem;
+  --events-cal-chip-gap: 2px;
+  --events-cal-date-size: 1.625rem;
+  --events-cal-radius: var(--raya-radius-xl);
+  --events-cal-chip-radius: var(--raya-radius-sm);
+  --events-cal-line: var(--stroke-hairline) solid var(--border);
+  --events-cal-pad: var(--space-inline-xs);
+  --events-cal-head-pad: var(--space-stack-sm) var(--space-inline-md);
+  --events-cal-cell-pad: var(--space-stack-xs) var(--space-inline-xs) 0;
+  --events-cal-chip-pad: 0 var(--space-inline-sm);
+  --events-cal-chip-inset: 0 var(--space-inline-xs);
+  --events-cal-chip-before: 0 var(--space-inline-xs) 0 0;
+  --events-cal-chip-after: 0 0 0 var(--space-inline-xs);
+  --events-cal-flat-start: 0 var(--events-cal-chip-radius) var(--events-cal-chip-radius) 0;
+  --events-cal-flat-end: var(--events-cal-chip-radius) 0 0 var(--events-cal-chip-radius);
+  --events-cal-flat-both: 0;
+  --events-cal-outside-ink: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  --events-cal-weekend-fill: color-mix(in oklab, var(--surface-sunken) 45%, var(--card));
+  --events-cal-today-fill: color-mix(in oklab, var(--primary) 6%, var(--card));
+}
+
+/* Table cells: the event name in heading ink, the date over its phase, the next step in the action colour. */
+[data-events-list] .events-when { display: grid; gap: 0; line-height: var(--type-small-line); }
+[data-events-list] .events-when > .crm-meta { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-events-list] [data-events-next] { color: var(--action-fg); text-align: start; }
+[data-events-list] [data-events-next]:hover { text-decoration: underline; }
+/* An event is not a person or a company: no initials tile before its name. */
+[data-events-list] [data-record-identity] { display: none; }
+/* The totals row sums Cost and Pipeline only; the counts columns stay quiet instead of each offering "Calculate". */
+[data-events-list] .record-table tfoot .record-table-aggregate:has(.record-table-aggregate-add) { visibility: hidden; }
+
+/* The month calendar: 1 card, a header band (month, count, Today and arrows), the weekday row, then the weeks. */
+[data-events-calendar] {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--events-cal-line);
+  border-radius: var(--events-cal-radius);
+  background: var(--card);
+}
+
+[data-events-cal-head] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  padding: var(--events-cal-head-pad);
+  border-block-end: var(--events-cal-line);
+  background: var(--card-head-wash);
+}
+
+[data-events-cal-month] {
+  margin: 0;
+  color: var(--heading);
+  font: var(--type-heading-weight) var(--type-heading-size)/var(--type-heading-line) var(--raya-font-sans);
+}
+
+[data-events-cal-count] {
+  display: inline-grid;
+  place-items: center;
+  block-size: var(--button-sm);
+  padding: var(--events-cal-chip-pad);
+  border-radius: var(--raya-radius-full);
+  background: var(--tonal-bg);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+}
+
+[data-events-cal-nav] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin-inline-start: auto;
+}
+
+[data-events-cal-weekdays] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-block-end: var(--events-cal-line);
+  background: var(--surface-sunken);
+}
+
+[data-events-cal-weekdays] > span {
+  padding: var(--events-cal-head-pad);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-ui-weight);
+  text-transform: uppercase;
+  letter-spacing: var(--type-meta-tracking);
+}
+
+/* 1 week: 7 day cells fill the whole row; chips sit on lanes under the date (row 1), so a chip spans its days. */
+[data-events-cal-week] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: var(--events-cal-date-row) repeat(3, var(--events-cal-chip-h)) auto 1fr;
+  row-gap: var(--events-cal-chip-gap);
+  min-block-size: var(--events-cal-week-min);
+}
+
+[data-events-cal-week] + [data-events-cal-week] { border-block-start: var(--events-cal-line); }
+
+[data-events-cal-day] {
+  grid-column: var(--events-cal-col);
+  grid-row: 1 / -1;
+  padding: var(--events-cal-cell-pad);
+  min-inline-size: 0;
+}
+
+[data-events-cal-day]:not(:nth-child(7)) { border-inline-end: var(--events-cal-line); }
+[data-events-cal-day][data-weekend] { background: var(--events-cal-weekend-fill); }
+[data-events-cal-day][data-today] { background: var(--events-cal-today-fill); }
+
+[data-events-cal-date] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--events-cal-date-size);
+  block-size: var(--events-cal-date-size);
+  border-radius: var(--raya-radius-full);
+  color: var(--foreground);
+  font-size: var(--type-small-size);
+  font-weight: var(--type-ui-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-events-cal-day][data-outside] [data-events-cal-date] { color: var(--events-cal-outside-ink); }
+[data-events-cal-day][data-today] [data-events-cal-date] { background: var(--primary); color: var(--primary-foreground); }
+
+/* An event chip: tonal by stage (upcoming info, on now success, past neutral). A chip that runs on from the week before or into
+   the next one loses its rounding on that side. */
+[data-events-cal-chip] {
+  --events-chip-bg: var(--tonal-bg);
+  --events-chip-bg-hover: var(--tonal-bg-hover);
+  --events-chip-ink: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-inline-size: 0;
+  padding: var(--events-cal-chip-pad);
+  border: 0;
+  border-radius: var(--events-cal-chip-radius);
+  background: var(--events-chip-bg);
+  color: var(--events-chip-ink);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-ui-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+[data-events-cal-week] > [data-events-cal-chip] {
+  grid-column: var(--events-cal-col) / span var(--events-cal-span);
+  grid-row: var(--events-cal-lane);
+  margin: var(--events-cal-chip-inset);
+}
+
+[data-events-cal-chip] > span:first-child { overflow: hidden; min-inline-size: 0; text-overflow: ellipsis; white-space: nowrap; }
+[data-events-cal-chip][data-tone="before"] { --events-chip-bg: var(--tonal-info-bg); --events-chip-bg-hover: var(--info-soft); --events-chip-ink: var(--info-soft-foreground); }
+[data-events-cal-chip][data-tone="at"] { --events-chip-bg: var(--tonal-success-bg); --events-chip-bg-hover: var(--success-soft); --events-chip-ink: var(--success-soft-foreground); }
+[data-events-cal-chip]:hover { background: var(--events-chip-bg-hover); box-shadow: var(--row-cta-ring); }
+[data-events-cal-chip]:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+[data-events-cal-week] > [data-events-cal-chip][data-before] { margin: var(--events-cal-chip-before); border-radius: var(--events-cal-flat-start); }
+[data-events-cal-week] > [data-events-cal-chip][data-after] { margin: var(--events-cal-chip-after); border-radius: var(--events-cal-flat-end); }
+[data-events-cal-week] > [data-events-cal-chip][data-before][data-after] { margin: 0; border-radius: var(--events-cal-flat-both); }
+
+[data-events-cal-more] {
+  grid-column: var(--events-cal-col);
+  grid-row: var(--events-cal-lane);
+  justify-self: start;
+  margin: var(--events-cal-chip-inset);
+  padding: var(--events-cal-chip-pad);
+  border: 0;
+  border-radius: var(--events-cal-chip-radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-ui-weight);
+  cursor: pointer;
+}
+
+[data-events-cal-more]:hover { background: var(--tonal-bg); color: var(--heading); }
+
+/* "+N more": every event on that day, in a popover. */
+[data-events-cal-day-popover] { display: grid; gap: var(--space-stack-sm); }
+[data-events-cal-day-title] { margin: 0; color: var(--heading); font-size: var(--type-small-size); font-weight: var(--type-ui-weight); }
+[data-events-cal-day-list] { display: grid; gap: var(--space-stack-xs); }
+[data-events-cal-chip="list"] { display: grid; gap: 0; padding: var(--events-cal-head-pad); }
+[data-events-cal-chip-meta] { color: var(--muted-foreground); font-weight: var(--type-meta-weight); }
+
+@media (max-width: 40rem) {
+  [data-events-list] { --events-cal-week-min: 5.5rem; --events-cal-date-size: 1.375rem; }
+  [data-events-cal-weekdays] > span { padding: var(--events-cal-pad); text-align: center; }
+}

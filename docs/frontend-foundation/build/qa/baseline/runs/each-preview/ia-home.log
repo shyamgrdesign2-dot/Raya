@@ -1,0 +1,33 @@
+PASS companies: #/crm/companies opens #/accounts
+PASS companies: the sidebar lights Companies only
+PASS companies: the module shows its own tabs (Companies,People,Leads,Meetings,Renewals) with Companies selected
+PASS people: #/crm/people opens #/accounts?tab=people
+PASS people: the sidebar lights Companies only
+PASS people: the module shows its own tabs (Companies,People,Leads,Meetings,Renewals) with People selected
+PASS leads: #/crm/leads opens #/accounts?tab=leads
+PASS leads: the sidebar lights Companies only
+PASS leads: the module shows its own tabs (Companies,People,Leads,Meetings,Renewals) with Leads selected
+PASS renewal: #/crm/renewal opens #/accounts?tab=renewal
+PASS renewal: the sidebar lights Companies only
+PASS renewal: the module shows its own tabs (Companies,People,Leads,Meetings,Renewals) with Renewals selected
+PASS deals: #/crm/deals opens #/pipeline
+PASS deals: the sidebar lights Deals only
+PASS deals: the module has 1 list and no tab row
+PASS events: #/crm/events opens #/events
+PASS events: the sidebar lights Events only
+PASS events: the module shows its own tabs (Events,Attendance) with Events selected
+PASS attendance: #/crm/attendance opens #/events?tab=attendance
+PASS attendance: the sidebar lights Events only
+PASS attendance: the module shows its own tabs (Events,Attendance) with Attendance selected
+PASS /crm/attendance/att_ev-austin_0: breadcrumb Events › Attendance
+PASS /crm/attendance/att_ev-austin_0: its list crumb goes back to #/events?tab=attendance
+PASS /crm/renewal/rnw_01: breadcrumb Companies › Renewals
+PASS /crm/renewal/rnw_01: its list crumb goes back to #/accounts?tab=renewal
+PASS /crm/people/003RAYA00000001YDA: breadcrumb Companies › People
+PASS /crm/people/003RAYA00000001YDA: its list crumb goes back to #/accounts?tab=people
+PASS /crm/companies/001RAYA00000001YDA: breadcrumb Companies
+PASS /crm/companies/001RAYA00000001YDA: its list crumb goes back to #/accounts
+PASS /crm/deals/006RAYA00000007YDA: breadcrumb Deals
+PASS /crm/deals/006RAYA00000007YDA: its list crumb goes back to #/pipeline
+PASS 0 console errors
+ia-home: 32/32 passed, console errors 0

@@ -120,7 +120,7 @@ html input[type="checkbox"]:disabled:is(:checked, :indeterminate)::after { backg
    1 list for every box that holds a field; the older green rules in focus.css, system.css, devrev.css, crm.css, skills.css,
    automations.css and connections.css lose to this one (loaded last; !important where they used it). The composer keeps its lift. */
 html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select).input:is(:focus, :focus-visible), html .crm-field-input:focus, html :is(.set-input, .crm-search, .search, label.search, .search.row, .ask-pill, .explore-describe, .message-to,
-  .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer, .pill-picker):focus-within, html .select-button.input:is([aria-expanded="true"], :focus-visible), html .select-button[aria-expanded="true"] {
+  .build-top, .plugin-catalog-hero-search, .files-search, .automation-compose, .skill-ask, .composer:not([data-raya-composer]), .pill-picker):focus-within, html .select-button.input:is([aria-expanded="true"], :focus-visible), html .select-button[aria-expanded="true"] {
   border-color: var(--field-focus-border) !important; box-shadow: var(--field-focus-ring) !important; outline: none !important }
 html .command-palette-input:focus-within { box-shadow: inset 0 calc(var(--line-2) * -1) 0 var(--field-focus-border) }
 /* A field inside a box draws nothing of its own on focus (the box shows it). */
@@ -182,7 +182,7 @@ html :is(.task-add, .explore-search) :is(input, textarea):is(:focus, :focus-visi
    has no ring. --shadow-3 carries a 1px ring for borderless menus; on a bordered box it doubled the edge to 2px. */
 html :is(.composer, .ask-pill, .build-top, .skill-ask, .automation-compose, .explore-search, .task-add) { border-width: var(--line-1) }
 html :is(.chat .composer, .side-chat .composer, .ask-pill) { box-shadow: var(--shadow-lift) !important }
-html .composer:focus-within { box-shadow: var(--field-focus-ring), var(--shadow-lift) !important; transition: none } /* the ring shows at once, not after a fade */
+html .composer:not([data-raya-composer]):focus-within { box-shadow: var(--field-focus-ring), var(--shadow-lift) !important; transition: none } /* the ring shows at once, not after a fade */
 
 /* Run endings (Outputs.jsx RunCard, 8 Nov 2026, after OpenDots): a step can fail, a run can be stopped, a draft can be declined. */
 .approval-card-badge.skip { background: var(--gray-100); color: var(--text-muted-on-muted) }

@@ -1,0 +1,20 @@
+- Resolving items.
+┌ shadcn add ./registry-receipt/reviewed-radix-items/code-block.json, ./registry-receipt/reviewed-radix-items/questionnaire.json, ./registry-receipt/reviewed-radix-items/trace.json (dry run)
+│
+├ Files (5) +5 new
+│ + src/components/ui/questionnaire.tsx  create
+│ + src/components/ui/trace.tsx          create
+│ + src/hooks/use-highlighted-code.ts    create
+│ + src/lib/highlighter.tsx              create
+│ + src/components/ui/code-block.tsx     create
+│
+├ Dependencies (3)
+│ + cn
+│ + @shadcn/react
+│ + shiki
+│
+│ 5 files, 3 deps
+│
+│ Run with --diff to view changes.
+│ Run with --view to view file contents.
+└ Run without --dry-run to apply.

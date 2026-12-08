@@ -1,0 +1,7 @@
+# Primitives and shell build
+
+Raya now uses official New York Radix components and approved tokens on the production design-system route. The [registry receipts](qa/G2/registry/) trace the initialization, inspection, dry runs and diffs. The live gallery exercises linked state changes, empty states, dialogs, charts, notifications, progress and record controls. The [merged gallery checks](qa/G2/merged-patterns/) cover number and currency input, avatar groups, chart and stepper semantics, and layout at 390 and 1440 in both themes.
+
+The new shell runs with `?ui=shell`. Sidebar 07 supplies the expanded sidebar, rail and mobile sheet. The TanStack hash adapter keeps boot flags outside the route query. The shell provides the command palette, scoped Inbox, record peeks, and draft protection. [Production interaction evidence](qa/G3/interactions/) includes the active microphone and Ask only modes, first-Escape sheet dismissal and focus return, and draft preservation on browser Back. [Nested record and Inbox tests](qa/G2/merged-patterns/checks.log) confirm the board and queue stay in context through both sheet levels.
+
+The Phase 0 run completed all 14 suites. The [baseline comparison](qa/G0/regression-comparison.md) lists the existing failures and the passing metrics. [Phase 1 evidence](qa/G1-independent.md) records the palette and font swap checks. Vite still reports production chunk-size notices.

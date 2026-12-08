@@ -1,0 +1,1490 @@
+[
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "current": "Agents",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 1440,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "current": "Agents",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 1097,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 390,
+    "theme": "light",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "light"
+    },
+    "issues": []
+  },
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "current": "Agents",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 1440,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "current": "Inbox",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "current": "Agents",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "current": "Automations",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 1097,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "current": "All threads",
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "decided",
+    "path": "/inbox/decided",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "approved",
+    "path": "/inbox/decided?f=approved",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Inbox"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "standalone-activity",
+    "path": "/activity",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Activity"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "agent-activity",
+    "path": "/agents/activity",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Agents"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 1,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automations",
+    "path": "/automations",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-templates",
+    "path": "/automations/templates",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-signals",
+    "path": "/automations/signals",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-new",
+    "path": "/automations/new",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Automations"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 9,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "automation-editor",
+    "path": "/automations/a1",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Follow-up draft after external meetings"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "threads",
+    "path": "/threads",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-loops",
+    "path": "/threads/loops",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  },
+  {
+    "id": "thread-archived",
+    "path": "/threads/archived",
+    "width": 390,
+    "theme": "dark",
+    "result": {
+      "headings": [
+        "Threads"
+      ],
+      "pageOverflow": 0,
+      "mainOverflow": 0,
+      "dialogOverflow": 0,
+      "longTitles": 0,
+      "dialogClipped": false,
+      "rows": 0,
+      "collisions": 0,
+      "theme": "dark"
+    },
+    "issues": []
+  }
+]

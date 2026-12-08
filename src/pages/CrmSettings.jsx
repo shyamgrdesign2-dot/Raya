@@ -1,7 +1,8 @@
+import { SettingsSection, modernSettings } from '@/features/settings-wave/settings-controls'
 import { useState } from 'react'
 import Icon from '../icons'
 import { useStore } from '../store'
-import { BlastConfirm, Modal, MoreMenu, Segmented, Select, SettingsSection, Tabs, Toggle } from '../components/ui'
+import { BlastConfirm, Modal, MoreMenu, Segmented, Select, Tabs, Toggle } from '../components/ui'
 import { OBJECTS, display, fieldsAllOf, getPath, isTrashed, localRecords, primaryOf, recordsOf } from '../crm'
 import { FORMULA_FORMATS, formulaCheck, withFormulas } from '../schema'
 import { FUNCTIONS } from '../formula'
@@ -15,7 +16,6 @@ import {
   AUTO_BAR, CREATE_RULES, EVENTS, EXPIRY, FIELD_TYPES, HISTORY, MCP_TOOLS, MCP_URL, RECORDING, ROLES, RULE_FIELDS, SNIPPETS, TRACK,
   autoGate, fakeKey, getCs, setCs, trackLine, typeLabel, useCs,
 } from '../data/crmSettings'
-import '../styles/crm-settings.css'
 
 /* CRM settings (Proposed, 22 Oct 2026). 4 pages in Settings > CRM:
    #/settings/data-model (?object=deal opens 1 object), #/settings/capture, #/settings/developers, #/settings/trash.
@@ -70,17 +70,37 @@ const Line = ({ title, sub, children }) => (
 /* ======================= Data model ======================= */
 const metaOf = (cs, id) => (builtIn(id) ? OBJECTS[id] : null) || cs.customs.find(o => o.id === id) || null
 
-export function DataModel({ query = {} }) {
+export function DataModel({ query = {}, openAdd, onAddClose }) {
   const cs = useCs()
-  return query.object && metaOf(cs, query.object) ? <ObjectPage id={query.object} tab={query.tab} /> : <ObjectList />
+  return query.object && metaOf(cs, query.object) ? <ObjectPage id={query.object} tab={query.tab} /> : <ObjectList openAdd={openAdd} onAddClose={onAddClose} />
 }
 
-function ObjectList() {
+function ObjectList({ openAdd, onAddClose }) {
   const { state, go } = useStore()
   const cs = useCs()
   const [adding, setAdding] = useState(false)
   const all = [...Object.values(OBJECTS).filter(o => !o.custom), ...cs.customs]
   const count = o => recordsOf(state, o.id).length
+  if (modernSettings) return <>
+    {openAdd && <NewObject onClose={onAddClose} />}
+    <SettingsSection id="set-objects" title="Objects" why="Field definitions tell Raya what to capture. Approval history determines when a field can use Auto.">
+      <div data-settings-table="" tabIndex={0} role="region" aria-label="Objects table">
+        <table>
+          <thead><tr><th scope="col">Name</th><th scope="col">Records</th><th scope="col">Fields</th><th scope="col">On Auto</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
+          <tbody>{all.map(o => { const fields = fieldsOf(cs, o.id); return <tr key={o.id}>
+            <th scope="row"><a href={'#' + SLUG(o.id)} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              go(SLUG(o.id))
+            }}><Icon name={o.icon} />{o.label}{o.custom && <span className="muted small">Custom</span>}</a></th>
+            <td>{count(o)}</td><td>{fields.length}</td><td>{fields.filter(field => field.autonomy === 'auto').length}</td>
+            <td><button className="icon-button" aria-label={`Open ${o.label} field settings`} onClick={() => go(SLUG(o.id))}><Icon name="right" /></button></td>
+          </tr> })}</tbody>
+        </table>
+      </div>
+    </SettingsSection>
+    <ChangeLog />
+  </>
   return (
     <>
       {adding && <NewObject onClose={() => setAdding(false)} />}

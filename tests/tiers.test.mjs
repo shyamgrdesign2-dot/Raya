@@ -1,6 +1,6 @@
 // Lead and specialist teammates (18 Oct 2026): Chief of Staff and Forecast Analyst lead on Explore, the Team tab and the sidebar; 10 specialists;
 // the 'Chief of Staff sent this to <name>' chip shows only above a reply that ran that teammate's job, and Switch hands the ask over.
-import { launch, page, go, wt, st, fresh, suite, ART } from './lib.mjs'
+import { launch, page, go, wt, st, fresh, suite, ART, TEST_UI } from './lib.mjs'
 const { ok, done } = suite('tiers')
 const b = await launch()
 for (const w of [1440, 390]) {
@@ -26,7 +26,9 @@ for (const w of [1440, 390]) {
   // Team tab and sidebar: leads first.
   await go(p, '/agents', 700)
   await p.screenshot({ path: ART + `after-teammates-team-${w}.png` })
-  const team = await p.evaluate(() => [...document.querySelectorAll('.mate-card h3')].map(x => x.textContent))
+  const flags = (TEST_UI || '').split(',')
+  const teamSelector = flags.includes('shell') && flags.includes('agents') ? '[data-agents-card] [data-agents-card-link]' : '.mate-card h3'
+  const team = await p.$$eval(teamSelector, cards => cards.map(card => card.textContent.trim()))
   ok(`${w} Team tab: Forecast Analyst (lead) first`, team[0] === 'Forecast Analyst', team.join())
   if (w === 1440) {
     // The sidebar Team section was removed (22 Oct 2026): no teammate rows in the sidebar.
