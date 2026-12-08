@@ -216,7 +216,7 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit, d
     <span className={'menu-wrap' + (open ? ' open' : '')} ref={ref}>
       {trigger({ open, toggle: () => setOpen(o => !o) })}
       {open && createPortal(
-        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" data-ui={flags.shell ? 'v2' : undefined} ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
+        <div className={'menu' + (pos ? '' : ' menu-measuring')} role="menu" data-ui={flags.shell ? 'v2' : undefined} data-theme={flags.shell ? menuScheme() : undefined} ref={cssVars(pos || { '--menu-width': Math.min(width, window.innerWidth - EDGE * 2) + 'px' }, box)} onKeyDown={onKey}>
           {head && <div className="menu-head row gap8">{head}</div>}
           {/* { heading }: a small group label, not a button (the keyboard skips it). */}
           {items.map((it, i) => it === '-' ? <div key={i} className="menu-sep" /> : it.custom ? <div key={i} className="menu-custom" role="presentation">{it.custom}</div> : it.heading ? <div key={i} className="menu-label" role="presentation">{it.heading}</div> : (
@@ -234,6 +234,9 @@ export function Menu({ trigger, items, align = 'left', width = 220, head, fit, d
 
 /* The more menu (Proposed, 15 Oct 2026): every row, card and header shows at most 1 visible action; the rest sit here, behind ⋯.
    ☰ is only the mobile nav. label names what the menu is for ('Outbound Prospector: more actions'). A keyboard-accessible Menu. */
+/* Menus render in a portal on <body>, outside the shell's theme scope, so they name the resolved scheme themselves. */
+const menuScheme = () => document.documentElement.dataset.theme || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+
 export function MoreMenu({ items, label = 'More actions', align = 'right', width = 220, size, onOpen }) {
   return <Menu align={align} width={width} items={items} trigger={({ open, toggle }) => (
     <button className={'icon-button act-more' + (size === 'sm' ? ' sm' : '')} aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open}

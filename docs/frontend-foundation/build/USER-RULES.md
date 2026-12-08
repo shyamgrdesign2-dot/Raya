@@ -701,3 +701,6 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Set up Raya opens a drawer** over the current page (`#/get-started` redirects back with the drawer open), never a page without a way back.
 - **Sticky toolbars show their surface only once stuck**, in pages and in drawers alike.
 - **Portaled menus carry the v2 token scope** (`data-ui="v2"`), or tokens resolve to nothing.
+- **Dark is the default appearance.** With nothing stored, Raya opens dark; System is an explicit choice.
+- **Profile avatar is a solid primary disc** with semibold initials, in the top bar and the menu.
+- **Menu tags and controls follow the app's scheme**: tonal neutral tags, a soft green gradient "New" tag, and the same tonal segmented control as the filter bars.

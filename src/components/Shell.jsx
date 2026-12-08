@@ -115,7 +115,7 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
             onChange={id => pickTheme(id, THEMES.find(t => t[0] === id)?.[1])} /></div> }]
           : [{ heading: 'Appearance' }, ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) }))]),
         '-',
-        ...(openNews ? [{ label: "What's new", icon: 'news', meta: hasNews ? (shellMenu ? <Badge variant="success">New</Badge> : 'New') : undefined, onClick: openNews }] : []),
+        ...(openNews ? [{ label: "What's new", icon: 'news', meta: hasNews ? (shellMenu ? <Badge variant="success" className="menu-tag-new">New</Badge> : 'New') : undefined, onClick: openNews }] : []),
         { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
         { label: 'Help', icon: 'help', onClick: workspaceMenu ? () => setPanel('help') : onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
         { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
