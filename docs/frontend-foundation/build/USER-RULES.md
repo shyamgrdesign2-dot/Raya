@@ -725,5 +725,5 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Every colour-coded value on a board explains itself on hover**: health, tier, stance, lead and attendance status say what the value means; the ICP fit meter gives its score and the 85 / 60 bands; money tags say what the figure is.
 - **Scrolling never hides or delays content.** No tall sticky fades over content (Home's bottom fade is a 40px hint), and no backdrop blur on large scrolling panels.
 - **First run hand-holds.** The setup card says which step this is ("Step 1 of 5"), shows real logos with what each choice costs, and the 3 beats that follow (you connect, Raya checks, you approve). It always has an X; hiding it never loses progress.
-- **Setup progress lives in the top bar, not on Home**: a pill tag with a small ring ("Setup 0/5") beside the avatar, and the same progress ring around the avatar. No "Getting started" button under the Home card.
-- **Pending setup reads as a warning**: the Setup tag is warning-toned and sized like the tonal top-bar buttons (same height, same radius); the avatar ring uses the same warning colour.
+- **Setup progress lives in the top bar, not on Home**: a pill tag with a small ring ("Setup 0/5") beside the avatar. No progress ring on the avatar itself: the tag says it once. No "Getting started" button under the Home card.
+- **Pending setup reads as a warning**: the Setup tag is warning-toned and sized like the tonal top-bar buttons (same height, same radius).

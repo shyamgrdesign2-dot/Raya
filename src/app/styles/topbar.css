@@ -507,17 +507,6 @@
 [data-raya-topbar] [data-topbar-setup] .setup-guide-ring-track { stroke: color-mix(in oklab, currentColor 25%, transparent); }
 [data-raya-topbar] [data-topbar-setup] .setup-guide-ring-progress { stroke: currentColor; }
 
-[data-raya-topbar] .avatar-setup-ring {
-  position: absolute;
-  inset: calc(var(--space-2xs) * -1.5);
-  pointer-events: none;
-}
-[data-raya-topbar] .avatar-setup-ring svg { inline-size: 100%; block-size: 100%; }
-[data-raya-topbar] .avatar-setup-ring .setup-guide-ring-track { stroke: color-mix(in oklab, var(--warning) 30%, transparent); stroke-width: 2; }
-[data-raya-topbar] .avatar-setup-ring .setup-guide-ring-progress { stroke: var(--warning); stroke-width: 2; }
-[data-raya-topbar] [data-topbar-profile]:has(.avatar-setup-ring),
-[data-raya-topbar] [data-topbar-profile] .avatar:has(.avatar-setup-ring) { overflow: visible; }
-
 @media (max-width: 47.99rem) {
   [data-raya-topbar] [data-topbar-setup] > span:not(.topbar-setup-count) { display: none; }
 }
