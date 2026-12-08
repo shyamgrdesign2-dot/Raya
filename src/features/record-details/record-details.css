@@ -526,7 +526,7 @@
 [data-detail-strip] { border-block-start: 0; }
 [data-detail-key] + [data-detail-key] { border-inline-start: 0; }
 [data-detail-key]:nth-child(n+3) { border-block-start: 0; }
-[data-record-detail] [data-stage-path] { padding-inline: var(--space-page-x); background: var(--card); }
+[data-record-detail] [data-stage-path] { padding: var(--space-stack-xs) var(--space-page-x) var(--space-stack-md); background: var(--card); }
 
 [data-custom-record-links] {
   padding-inline: var(--space-inline-md);
