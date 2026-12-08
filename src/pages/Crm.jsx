@@ -9,6 +9,7 @@ import { RecordDetailsOverlay, meetingsForRecord } from '@/features/record-detai
 import { DealOverlay } from '@/features/deal-record-pilot/deal-overlays'
 import { PersonRead } from '../components/PersonRead'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { DealBrief } from '@/features/deal-record-pilot/deal-brief'
 import { OBJECTS, crmOf, display, fieldOf, fieldsAllOf, getPath, historyOf, primaryOf, recordOf, recordsOf, titleOf } from '../crm'
 import { useCs } from '../data/crmSettings'
 import { withFormulas } from '../schema'
@@ -716,7 +717,8 @@ export function RecordPage({ slug, id, embedded, detailPilot }) {
               </span><RayaIcon name="right" size="sm" />
             </DetailLink> : <OrgTree org={accountName(row.AccountId) || titleOf(state, 'company', row.AccountId)} onOrg={() => go(recordPath('company', row.AccountId))} label="Role and company" items={personTree} />}
           </section>}
-          {inOpps && <section className="record-page-sec deal-read" aria-label="Where this deal came from and Raya's read"><StartedBy o={row} /><RayaRead o={row} /></section>}
+          {inOpps && (embedded ? <section className="record-page-sec"><DealBrief o={row} onSetNextStep={trashed ? undefined : step => editField(fieldOf('deal', 'NextStep'), step)} /></section>
+            : <section className="record-page-sec deal-read" aria-label="Where this deal came from and Raya's read"><StartedBy o={row} /><RayaRead o={row} /></section>)}
           {renewal && <RenewalBlock object={object} row={row} renewal={renewal} />}
           {((embedded || detailPilot) && !pending.length) || (detailPilot && trashed) ? null : profile && !pending.length ? <p className="crm-none rp-empty-line">Nothing to review. Raya suggests changes here, each with the words it came from.</p> : <section className="record-page-sec" aria-labelledby="rp-sug">
             <SectionLabel id="rp-sug" icon="spark" title="Suggested updates" count={pending.length || null} />

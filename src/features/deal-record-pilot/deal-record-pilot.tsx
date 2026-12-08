@@ -39,7 +39,7 @@ type ShellStore = {
 
 type Rail = 'activity' | 'details' | 'none'
 type Tab = { id: string; label: string; count?: number }
-const keyFields = ['StageName', 'Amount', 'CloseDate', 'NextStep', 'OwnerId']
+const keyFields = ['Amount', 'CloseDate', 'NextStep', 'OwnerId']
 const basicTabs: Tab[] = [
   { id: 'emails', label: 'Emails' }, { id: 'meetings', label: 'Meetings' }, { id: 'notes', label: 'Notes' },
   { id: 'tasks', label: 'Tasks' }, { id: 'files', label: 'Files' },
@@ -89,6 +89,34 @@ function KeyField({ deal, state, keyName, editField }: {
           </Tooltip>
         </TooltipProvider> : trigger : valueNode}
     </dd>
+  </div>
+}
+
+/* Stage path (user, 8 Dec 2026, "minimal and better"): the pipeline as 1 row of steps, so where the deal is and what is next reads at
+   a glance. Done steps are filled, the current one is labelled and coloured, later ones are quiet. Clicking a step moves the deal there
+   through the same edit as the stage field, so stage gates still ask for what they need. A closed deal shows its outcome instead. */
+function StagePath({ deal, editField }: { deal: DealRecord; editField?: EditField }) {
+  const field = fieldOf('deal', 'StageName')
+  const value = getPath(deal, 'StageName')
+  const at = STAGES.indexOf(value)
+  const closed = value === 'Closed Won' ? 'won' : value === 'Closed Lost' ? 'lost' : null
+  const days = deal.CloseDate ? Math.round((Date.parse(deal.CloseDate) - Date.now()) / 864e5) : null
+  return <div data-deal-part="stage-path">
+    <ol aria-label="Deal stage">
+      {STAGES.map((stage: string, index: number) => {
+        const state = closed ? 'done' : index < at ? 'done' : index === at ? 'current' : 'next'
+        const move = editField && field && index !== at && !closed ? () => editField(field, stage) : undefined
+        return <li key={stage} data-step={state}>
+          {move ? <button type="button" onClick={move} aria-label={`Move to ${stage}`}><span data-deal-part="step-bar" /><span data-deal-part="step-label">{stage}</span></button>
+            : <span aria-current={state === 'current' ? 'step' : undefined}><span data-deal-part="step-bar" /><span data-deal-part="step-label">{stage}</span></span>}
+        </li>
+      })}
+    </ol>
+    <span data-deal-part="stage-meta">
+      {closed ? <strong data-outcome={closed}>{value}</strong>
+        : <><strong>{at >= 0 ? `Step ${at + 1} of ${STAGES.length}` : value}</strong>
+          {days != null && <span data-late={days < 0 || undefined}>{days >= 0 ? `Closes in ${days} ${days === 1 ? 'day' : 'days'}` : `Close date passed ${-days} ${days === -1 ? 'day' : 'days'} ago`}</span>}</>}
+    </span>
   </div>
 }
 
@@ -340,6 +368,7 @@ export function DealRecordPilot({ id, tab, navigation, legacy: Legacy }: DealRec
           primary={operation.trashed ? undefined : { id: 'email', label: 'Email', icon: 'mail', onSelect: () => present('compose') }}
           actions={pending.length ? [{ id: 'review', label: 'Review', icon: 'checklist', count: pending.length, onSelect: openApprovals }] : []} />
       </div>
+      <StagePath deal={row} editField={operation.trashed ? undefined : operation.editField} />
       <dl data-deal-part="key-strip" aria-label="Key deal fields">
         {keyFields.map(key => <KeyField key={key} keyName={key} deal={row} state={state}
           editField={operation.trashed ? undefined : operation.editField} />)}

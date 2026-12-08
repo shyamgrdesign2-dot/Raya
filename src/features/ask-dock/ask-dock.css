@@ -92,3 +92,19 @@
 @media (prefers-reduced-motion: reduce) {
   [data-ask-dock], [data-ask-dock-action], [data-ask-dock]::after { transition: none; animation: none; }
 }
+
+/* Room for the Ask box (user, 8 Dec 2026): while it floats over the page, every page scroll ends with a clear band the height of the
+   box and its gap, so the last row, card or button can always be scrolled above it. Applied to the main page scroll and to boards
+   that scroll on their own down to the bottom of the window. */
+/* The size is worked out on each scroller, where the shell's spacing tokens exist (they are not on :root). */
+:root:has([data-ask-dock]) :is([data-shell-main] > main, [data-deal-board], [data-record-board-cards]) {
+  --ask-dock-clearance: calc(var(--control-height-lg, 2.75rem) + var(--space-stack-lg, 1.5rem) * 2);
+}
+:root:has([data-ask-dock]) [data-shell-main] > main {
+  padding-block-end: var(--ask-dock-clearance);
+  scroll-padding-block-end: var(--ask-dock-clearance);
+}
+:root:has([data-ask-dock]) :is([data-deal-board], [data-record-board-cards]) {
+  padding-block-end: var(--ask-dock-clearance);
+  scroll-padding-block-end: var(--ask-dock-clearance);
+}
