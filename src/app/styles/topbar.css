@@ -483,3 +483,41 @@
 @media (prefers-reduced-motion: reduce) {
   [data-raya-topbar] [data-topbar-search-text] { animation: none; }
 }
+
+/* Setup progress (8 Dec 2026, user): a pill tag with a small ring, and the same progress drawn around the avatar. */
+[data-raya-topbar] [data-topbar-setup] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--button-sm);
+  padding: 0 var(--space-inline-sm) 0 var(--space-inline-xs);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-fg);
+  font: inherit;
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms ease;
+}
+[data-raya-topbar] [data-topbar-setup]:hover { filter: brightness(1.12); }
+[data-raya-topbar] [data-topbar-setup]:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: 2px; }
+[data-raya-topbar] .topbar-setup-count { font-family: var(--raya-font-mono); font-weight: 500; opacity: 0.8; }
+[data-raya-topbar] [data-topbar-setup] .setup-guide-ring-track { stroke: color-mix(in oklab, currentColor 25%, transparent); }
+[data-raya-topbar] [data-topbar-setup] .setup-guide-ring-progress { stroke: currentColor; }
+
+[data-raya-topbar] .avatar-setup-ring {
+  position: absolute;
+  inset: calc(var(--space-2xs) * -1.5);
+  pointer-events: none;
+}
+[data-raya-topbar] .avatar-setup-ring svg { inline-size: 100%; block-size: 100%; }
+[data-raya-topbar] .avatar-setup-ring .setup-guide-ring-track { stroke: color-mix(in oklab, var(--primary) 30%, transparent); stroke-width: 2; }
+[data-raya-topbar] .avatar-setup-ring .setup-guide-ring-progress { stroke: var(--primary); stroke-width: 2; }
+[data-raya-topbar] [data-topbar-profile]:has(.avatar-setup-ring),
+[data-raya-topbar] [data-topbar-profile] .avatar:has(.avatar-setup-ring) { overflow: visible; }
+
+@media (max-width: 47.99rem) {
+  [data-raya-topbar] [data-topbar-setup] > span:not(.topbar-setup-count) { display: none; }
+}

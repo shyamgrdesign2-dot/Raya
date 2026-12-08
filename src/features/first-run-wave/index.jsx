@@ -8,12 +8,19 @@ import { appFor, has } from '../../connect'
 import { useStore } from '../../store'
 import { accountEventProps, dealsReady, memberFirstRun, onboardingGuideOf, sessionEvents, shouldShowGettingStarted, workspaceLabel } from './model'
 
+// First-run setup (8 Dec 2026, user: "handhold the section ... with the real assets"): each source says what it costs you in one line.
 const sources = [
-  ['Salesforce', 'Salesforce', 'link'],
-  ['HubSpot', 'HubSpot', 'link'],
-  ['other', 'Another CRM', 'connectors'],
-  ['spreadsheet', 'A spreadsheet', 'sheet'],
-  ['build', 'Nowhere yet', 'dataModel'],
+  ['Salesforce', 'Salesforce', 'link', 'Read only, 2 min'],
+  ['HubSpot', 'HubSpot', 'link', 'Read only, 2 min'],
+  ['other', 'Another CRM', 'connectors', 'Pipedrive, Zoho and more'],
+  ['spreadsheet', 'A spreadsheet', 'sheet', 'CSV or Excel file'],
+  ['build', 'Nowhere yet', 'dataModel', 'Build a pipeline here'],
+]
+// What happens after you pick: the 3 beats of the first run, so the user knows where this goes.
+const path = [
+  ['link', 'You connect', 'Read only'],
+  ['search', 'Raya checks every deal', 'Risks and next steps'],
+  ['checkCircle', 'You approve', 'Only then Raya writes'],
 ]
 const importPath = '/import?object=deal'
 
@@ -25,6 +32,14 @@ function useFirstRunEvents(name, props, active) {
     seen.current = true
     track(name, { ...accountEventProps(state), ...props })
   }, [active, getState, name, props, state, track])
+}
+
+/* Setup progress in the top bar (8 Dec 2026, user): a ring around the avatar and a small tag beside it replace the Getting started
+   button that sat under the Home card. Both open the Setup drawer. Gone once every step is done or setup is hidden. */
+export function useSetupProgress() {
+  const { state } = useStore()
+  const { done, total, next } = onboardingGuideOf(state)
+  return { done, total, next, open: shouldShowGettingStarted(state, done === total) }
 }
 
 export function GettingStartedSummary() {
@@ -70,7 +85,7 @@ function MemberWelcome({ onDismiss }) {
 }
 
 export function FirstRunCard() {
-  const { state, getState, dispatch, go, openConnect, track, runJob, connectReq } = useStore()
+  const { state, getState, dispatch, go, openConnect, track, runJob, connectReq, notify } = useStore()
   const firstRun = state.firstRun || {}
   const member = memberFirstRun(state)
   const offer = state.stage === 'new' && !member && !!state.firstApprovalAt &&
@@ -129,6 +144,13 @@ export function FirstRunCard() {
   if (member) return <div className="raya-first-run-card"><MemberWelcome onDismiss={() => save({ memberDismissed: true })} /></div>
 
   const resume = firstRun.source && !connectReq && firstRun.source !== 'other'
+  const guide = onboardingGuideOf(state)
+  const stepNo = guide.steps.findIndex(step => step.id === 'connect') + 1
+  const hide = () => {
+    save({ skipped: true })
+    log('first_run_skipped', {})
+    notify('Setup waits in the top bar when you are ready')
+  }
   return <div className="raya-first-run-card" onKeyDown={event => {
     const index = Number(event.key) - 1
     if (!event.altKey && !event.ctrlKey && !event.metaKey && Number.isInteger(index) &&
@@ -137,21 +159,27 @@ export function FirstRunCard() {
       action(sources[index][0])
     }
   }}>
-    <CardShell title="Where do your deals live?" titleElement="h2" icon="connector"
-      facts={[{ key: 'trust', text: 'Raya reads first and changes nothing.' }]}
-      footerMeta={<Button type="button" variant="ghost" onClick={() => {
-        save({ skipped: true })
-        log('first_run_skipped', {})
-      }}>Skip for now</Button>}
+    <CardShell title="Bring in your deals" titleElement="h2" icon="connector"
+      facts={[{ key: 'step', text: `Step ${stepNo} of ${guide.total}` }, { key: 'trust', text: 'Raya reads first and changes nothing' }]}
+      headerActions={<Button type="button" variant="ghost" size="icon-sm" aria-label="Hide setup for now" title="Hide for now" onClick={hide}><Icon name="x" size="sm" /></Button>}
+      footerMeta={<span className="raya-first-run-sample-hint">No CRM handy? Explore with sample deals first.</span>}
       secondaryAction={<Button type="button" variant="outline" onClick={sample}>Try sample deals</Button>}>
-      <div className="raya-source-list" role="group" aria-label="Deal sources">
-        {sources.map(([id, label, icon], index) => <Button type="button" variant="ghost" className="raya-source-option"
-          key={id} aria-keyshortcuts={String(index + 1)} onClick={() => action(id)}>
-          {index < 2 ? <Logo name={label} size={20} /> : <Icon name={icon} size="sm" />}
-          <span>{label}</span>
-          <Icon name="arrowR" size="sm" />
-        </Button>)}
+      <p className="raya-first-run-lead">Where do your deals live today? Pick one to start.</p>
+      <div className="raya-source-grid" role="group" aria-label="Deal sources">
+        {sources.map(([id, label, icon, hint], index) => <button type="button" className="raya-source-tile"
+          key={id} aria-keyshortcuts={String(index + 1)} data-picked={firstRun.source === id || undefined} onClick={() => action(id)}>
+          <span className="raya-source-tile-mark">{index < 2 ? <Logo name={label} size={28} /> : <Icon name={icon} variant="bulk" size="md" />}</span>
+          <span className="raya-source-tile-name">{label}</span>
+          <span className="raya-source-tile-hint">{hint}</span>
+          <kbd aria-hidden="true">{index + 1}</kbd>
+        </button>)}
       </div>
+      <ol className="raya-first-run-path" aria-label="What happens next">
+        {path.map(([icon, title, detail]) => <li key={title}>
+          <span className="raya-first-run-path-icon"><Icon name={icon} size="sm" /></span>
+          <span><strong>{title}</strong><small>{detail}</small></span>
+        </li>)}
+      </ol>
       {resume && <div className="raya-setup-resume" role="status">
         <span>{firstRun.source === 'build' ? 'Finish setting up your CRM.' : firstRun.source === 'spreadsheet' ? 'Finish importing your deals.' : `Finish connecting ${firstRun.source}.`}</span>
         <Button type="button" variant="ghost" size="sm" onClick={() => {

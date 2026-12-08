@@ -33,7 +33,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 import { isTeamGoal } from '../handoff'
 import { YourDay } from './Today'
 import { flags } from '../app/flags'
-import { FirstRunCard, GettingStartedSummary } from '../features/first-run-wave'
+import { FirstRunCard } from '../features/first-run-wave'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
 import { ConversationBar, ConversationStart } from '../features/conversations/conversation'
@@ -283,7 +283,8 @@ export function Home() {
           <div data-overview-part="home-start">
             <span data-home-mascot="" aria-hidden="true"><WorkspaceCharacter size={72} hero state="idle" /></span>
             <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} meta={summary} />
-            {modernOnboarding && <><FirstRunCard /><GettingStartedSummary /></>}
+            {/* 8 Dec 2026 (user): setup progress lives on the avatar and a top-bar tag, not as a button under this card. */}
+            {modernOnboarding && <FirstRunCard />}
             {composer}
           </div>
           {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles

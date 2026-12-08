@@ -101,8 +101,14 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
     go('/home')
   }
   const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
+  // Setup progress (8 Dec 2026, user): a tag with a ring beside the avatar, and the same ring around the avatar, until setup is done.
+  const setupPending = modernSetup && g.done < g.total && !hiddenSetup
+  const setupLabel = `Set up Raya, ${g.done} of ${g.total} done`
   return (
     <>
+      {setupPending && <button type="button" className="topbar-setup-tag" data-topbar-setup="" aria-label={setupLabel} title={setupLabel} onClick={() => go('/get-started')}>
+        <Ring n={g.done} total={g.total} size={16} /><span>Setup</span><span className="topbar-setup-count">{g.done}/{g.total}</span>
+      </button>}
       {/* Grouped (22 Oct 2026, Mothi: "too clumsy"): who you are on top, then account, then help, then prototype tools, then Log out.
          1 line per row; extra detail sits on the right as meta, never as a 2nd line. Support lives inside Help. */}
       <Menu align={align} width={shellMenu ? 288 : 260} items={[
@@ -132,7 +138,7 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
         '-',
         { label: 'Log out', icon: 'logout', danger: true, onClick: () => signOut() },
 ].map(it => shellMenu && it && it.icon ? { ...it, icon: undefined, lead: <RayaIcon name={it.icon} size="sm" /> } : it)} trigger={({ toggle, open }) => (
-        <button className="user-button" data-topbar-profile={compact ? '' : undefined} onClick={toggle} aria-label={`${state.user.Name}, profile menu${hasNews ? ', new updates' : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{userInitials(state.user.Name)}{hasNews && !compact && <i className="rail-new" aria-hidden="true" />}</span>{!compact && <><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></>}</button>
+        <button className="user-button" data-topbar-profile={compact ? '' : undefined} onClick={toggle} aria-label={`${state.user.Name}, profile menu${hasNews ? ', new updates' : ''}${setupPending ? `, setup ${g.done} of ${g.total} done` : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{userInitials(state.user.Name)}{hasNews && !compact && <i className="rail-new" aria-hidden="true" />}{setupPending && <span className="avatar-setup-ring" aria-hidden="true"><Ring n={g.done} total={g.total} size={40} /></span>}</span>{!compact && <><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></>}</button>
       )} />
       {confirm === 'fresh' && createPortal(
         <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>

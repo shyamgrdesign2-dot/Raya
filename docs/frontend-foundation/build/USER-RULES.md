@@ -724,3 +724,5 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Empty board lanes say what is missing and what to do**: the object's icon on a round tonal tile, "No people in Champion", and "Drag a card here to move it to Champion" (or when records will appear, if cards cannot move).
 - **Every colour-coded value on a board explains itself on hover**: health, tier, stance, lead and attendance status say what the value means; the ICP fit meter gives its score and the 85 / 60 bands; money tags say what the figure is.
 - **Scrolling never hides or delays content.** No tall sticky fades over content (Home's bottom fade is a 40px hint), and no backdrop blur on large scrolling panels.
+- **First run hand-holds.** The setup card says which step this is ("Step 1 of 5"), shows real logos with what each choice costs, and the 3 beats that follow (you connect, Raya checks, you approve). It always has an X; hiding it never loses progress.
+- **Setup progress lives in the top bar, not on Home**: a pill tag with a small ring ("Setup 0/5") beside the avatar, and the same progress ring around the avatar. No "Getting started" button under the Home card.
