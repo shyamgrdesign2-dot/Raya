@@ -736,3 +736,5 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 
 - **Start here leads with what the founder asked for**: product understanding in one minute (5 rows, detail on demand), then why NN/g (who they are, why we use them), then each principle as What it is / How we use it / Trade-off / Shapes the brand, then competitors beyond the PRD's three (sourced, with weak spots), then vision (Now / Next / Later / Always). No on-screen lines that only make sense when spoken.
 - **Sign-in background is the green stipple**, softened across the whole page; `?bg=silk` shows the silk waves alternative.
+- **Loading uses the mascot.** The boot screen is Raya turning and morphing (CharacterLoader) above 1 line of carousel text with 3 bouncing dots; index.html paints a matching loader before the bundle loads, so there is never an empty page.
+- **Foundations header is the mascot plus the RAYA wordmark, then "Foundations"**, not a generic spark icon. Start here has a chapter introducing Raya, the agent mascot.

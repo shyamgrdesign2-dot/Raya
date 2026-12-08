@@ -7,6 +7,7 @@ import { RayaThemeScope } from '../../app/providers/raya-theme-provider'
 import { BrandMark, Icon } from '../../components/icons'
 import { CardShell } from '../../components/patterns/card-shell'
 import { WorkspaceCharacter } from '../agent-characters/workspace-character'
+import { CharacterLoader } from '../agent-characters/character-loader'
 import { Button } from '../../components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog'
 import { Logo } from '../../components/ui'
@@ -44,7 +45,6 @@ function useFirstRunEvents(name, props, active) {
 
 /* Sign-in boot (8 Dec 2026, user: "a beautiful loading screen with this icon, and then you land on the screen and get that welcome
    pop-up"). About 2 seconds: Raya thinking, 3 lines that tick, then it fades and the welcome dialog may open. 1 time per sign-in. */
-const BOOT_LINES = ['Signing you in', 'Opening your workspace', 'Waking up your agents']
 let bootLive = false
 const bootListeners = new Set()
 const setBoot = value => { bootLive = value; bootListeners.forEach(fn => fn(value)) }
@@ -68,7 +68,7 @@ export function SignInBoot() {
     try { sessionStorage.removeItem('raya_boot') } catch {}
     setBoot(true)
     const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const step = fast ? 200 : 560
+    const step = fast ? 200 : 950
     const timers = [1, 2, 3].map(n => window.setTimeout(() => setTick(n), step * n))
     timers.push(window.setTimeout(() => setLeaving(true), step * 3 + 260))
     timers.push(window.setTimeout(() => { setGone(true); setBoot(false) }, step * 3 + 700))
@@ -76,17 +76,20 @@ export function SignInBoot() {
   }, [kind])
   if (gone) return null
   const first = state.user?.Name?.trim().split(/\s+/)[0]
+  /* Boot loader (user, 8 Dec 2026): Raya turns and morphs through shapes (the same CharacterLoader as a pending reply), and
+     one line of text below slides up through the steps like a carousel, with 3 bouncing dots. No checklist. */
+  const lines = kind === 'new'
+    ? [first ? `Setting things up for you, ${first}` : 'Setting things up for you', 'Opening your workspace', 'Waking up your agents']
+    : [first ? `Welcome back, ${first}` : 'Welcome back', 'Opening your workspace', 'Catching up on your deals']
+  const at = Math.min(tick, lines.length - 1)
+  const pose = ['thinking', 'searching', 'writing'][at]
   // Portalled to the page root so the shell (sidebar, top bar) never shows through (8 Dec 2026, user: plain page).
   return createPortal(<RayaThemeScope><div className="raya-boot" data-leaving={leaving || undefined} role="status" aria-live="polite">
     <div className="raya-boot-center">
-      <span className="raya-boot-character"><WorkspaceCharacter size={96} hero state={tick >= 3 ? 'idle' : 'thinking'} /></span>
-      <span className="raya-entry-wordmark raya-boot-wordmark">Raya</span>
-      <p className="raya-boot-title">{kind === 'new' ? (first ? `Setting things up for you, ${first}` : 'Setting things up for you') : (first ? `Welcome back, ${first}` : 'Welcome back')}</p>
-      <ol className="raya-boot-lines">
-        {BOOT_LINES.map((line, index) => <li key={line} data-state={tick > index ? 'done' : tick === index ? 'now' : 'wait'}>
-          <span className="raya-boot-tick">{tick > index ? <Icon name="check" size="xs" /> : <i />}</span>{line}
-        </li>)}
-      </ol>
+      <span className="raya-boot-character"><CharacterLoader size={88} step={pose} /></span>
+      <div className="raya-boot-carousel" aria-label={lines[at]}>
+        <ul style={{ '--at': at }} aria-hidden="true">{lines.map((line, i) => <li key={line} data-on={i === at || undefined}>{line}<span className="raya-boot-dots"><i /><i /><i /></span></li>)}</ul>
+      </div>
     </div>
   </div></RayaThemeScope>, document.body)
 }

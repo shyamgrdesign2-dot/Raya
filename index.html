@@ -8,7 +8,31 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- First paint (user, 8 Dec 2026): before the app bundle loads, show a Raya loader instead of an empty page.
+         React replaces it on first render. Tokens are not loaded yet, so it carries its own small palette. -->
+    <style>
+      .raya-preboot { position: fixed; inset: 0; display: grid; place-items: center; background: #09090b; color: #e5e5e5;
+        font: 600 18px/1.5 "Manrope Variable", Manrope, system-ui, sans-serif; }
+      @media (prefers-color-scheme: light) { .raya-preboot { background: #fafafa; color: #18181b; } }
+      .raya-preboot-c { display: grid; justify-items: center; gap: 28px; }
+      .raya-preboot-blob { width: 72px; height: 72px; background: linear-gradient(160deg, #c9bcff, #9a82ff 55%, #5b45e0);
+        border-radius: 32%; animation: raya-preboot-morph 2.4s ease-in-out infinite; box-shadow: 0 12px 40px rgb(154 130 255 / .35); }
+      @keyframes raya-preboot-morph {
+        0% { border-radius: 32%; transform: rotate(0deg); }
+        33% { border-radius: 50% 38% 50% 38%; transform: rotate(120deg) scale(1.04); }
+        66% { border-radius: 40% 50% 40% 50%; transform: rotate(240deg) scale(.97); }
+        100% { border-radius: 32%; transform: rotate(360deg); } }
+      .raya-preboot-t { display: flex; align-items: center; gap: 8px; }
+      .raya-preboot-d { display: inline-flex; gap: 4px; }
+      .raya-preboot-d i { width: 6px; height: 6px; border-radius: 50%; background: #95e3a8; animation: raya-preboot-dot 1s ease-in-out infinite; }
+      .raya-preboot-d i:nth-child(2) { animation-delay: .15s; } .raya-preboot-d i:nth-child(3) { animation-delay: .3s; }
+      @keyframes raya-preboot-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .raya-preboot-blob, .raya-preboot-d i { animation: none; } }
+    </style>
+    <div id="root"><div class="raya-preboot" role="status" aria-live="polite"><div class="raya-preboot-c">
+      <span class="raya-preboot-blob" aria-hidden="true"></span>
+      <span class="raya-preboot-t">Opening Raya<span class="raya-preboot-d" aria-hidden="true"><i></i><i></i><i></i></span></span>
+    </div></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

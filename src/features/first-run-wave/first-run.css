@@ -1345,3 +1345,18 @@
 .raya-entry-aura > .raya-entry-aura-stipple { position: absolute; inset: 0; opacity: 0.55; filter: blur(var(--stroke-1)); }
 .raya-entry-aura:has(> .raya-entry-aura-stipple) { filter: none; }
 .raya-entry-aura:has(> .raya-entry-aura-stipple) > i { display: none; }
+
+/* Boot loader v2 (user, 8 Dec 2026): morphing Raya, then 1 line of carousel text and 3 dots. */
+.raya-boot .raya-boot-center { gap: var(--space-stack-lg); }
+.raya-boot-carousel { display: flex; align-items: center; gap: var(--space-inline-sm); color: var(--heading); font-size: var(--type-title-size); font-weight: 600; }
+.raya-boot-carousel ul { --row: 1.5em; margin: 0; padding: 0; list-style: none; block-size: var(--row); overflow: hidden; text-align: center; }
+.raya-boot-carousel li { block-size: var(--row); line-height: var(--row); white-space: nowrap; opacity: 0; filter: blur(var(--stroke-1));
+  transform: translateY(calc(var(--at) * var(--row) * -1)); transition: transform 520ms cubic-bezier(.2,.8,.2,1), opacity 420ms ease, filter 420ms ease; }
+.raya-boot-carousel li[data-on] { opacity: 1; filter: none; }
+.raya-boot-dots { display: inline-flex; gap: var(--space-stack-2xs, var(--stroke-1)); align-items: flex-end; block-size: 1em; padding-block-end: var(--stroke-1); }
+.raya-boot-dots i { inline-size: var(--space-stack-xs); block-size: var(--space-stack-xs); border-radius: var(--raya-radius-full); background: var(--brand-fg); animation: raya-boot-dot 1s ease-in-out infinite; }
+.raya-boot-dots i:nth-child(2) { animation-delay: 150ms; }
+.raya-boot-dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes raya-boot-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-50%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .raya-boot-dots i { animation: none; opacity: 0.7; } .raya-boot-carousel li { transition: none; } }
+.raya-boot-carousel li { display: flex; align-items: center; justify-content: center; gap: var(--space-inline-sm); }

@@ -116,6 +116,10 @@ Enforced, not hoped for:
 
 ## 6. The brand (1 min)
 
+**We created Raya, the agent mascot**: a soft violet squircle with two eyes, the face of Raya and of every agent on the team.
+Agents are teammates, so they get a face. The mascot shows status (idle blinks and follows the pointer; thinking and working
+turn and morph through shapes; sleeping means paused). Violet is Raya, green is you. Each agent has its own colour and silhouette.
+
 | Piece | Choice | Why |
 |---|---|---|
 | Raya, the character | A soft violet squircle with 2 eyes that follow the pointer; idle, thinking, working, sleeping states | Agents feel like teammates. Warm, not cute, never a robot |
@@ -149,7 +153,7 @@ Enforced, not hoped for:
 
 Keep 1 browser tab, dark mode, desktop size. Practise the clicks twice.
 
-1. **Foundations, Start here** (3 min). Walk the 6 chapters: product understanding in one minute, why NN/g, the 7 principles, competitors, vision, where it stands.
+1. **Foundations, Start here** (3 min). Walk the 7 chapters: product understanding in one minute, why NN/g, the 7 principles, Raya the mascot, competitors, vision, where it stands.
    The read-aloud script is in docs/start-here-script.md.
 2. **#/signin** (30 s). One card, the Raya character, Start free or Sign in. Use **New user** under the card.
 3. **Welcome dialog** (1 min).

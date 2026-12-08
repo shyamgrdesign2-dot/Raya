@@ -1,4 +1,4 @@
-# Start here: the talk script (about 9 minutes)
+# Start here: the talk script (about 10 minutes)
 
 He asked to hear three things: **the design principles you picked, your product understanding, and the vision.**
 This script covers exactly those, in that spirit. Product understanding is kept to one minute, because it is his product.
@@ -83,9 +83,22 @@ The heuristics are broad on purpose. So I picked the 7 that matter most when sof
 
 ---
 
-## 4. Competitive landscape (1.5 min)
+## 4. Raya, the agent mascot (40 s)
 
-[Scroll to chapter 4.]
+[Scroll to chapter 4. Point at the character.]
+
+"We created Raya, the agent mascot: a soft violet squircle with two eyes. It is the face of Raya and of every agent on the team.
+
+- **Why a mascot:** agents are teammates, so they get a face. Warm, never cute, never a robot.
+- **What it tells you:** it is status you can see. Idle, it blinks and its eyes follow you. Thinking and working, it turns and morphs through shapes. You saw that on the loading screen.
+- **Colour logic:** violet is Raya, green is you, so you always know who acted.
+- **One family:** each agent has its own colour and silhouette, so every draft shows who made it."
+
+---
+
+## 5. Competitive landscape (1.5 min)
+
+[Scroll to chapter 5.]
 
 "The PRD names three: Rox, Nevara and Grok Bot. A buyer will also look at three more groups:
 - AI-native CRMs: Attio, Day.ai, Lightfield;
@@ -99,9 +112,9 @@ Here is the honest picture:
 
 ---
 
-## 5. Vision (1 min)
+## 6. Vision (1 min)
 
-[Scroll to chapter 5. Read the big line first.]
+[Scroll to chapter 6. Read the big line first.]
 
 "A sales team where the CRM keeps itself true, agents do the busywork, and people only decide.
 
@@ -112,9 +125,9 @@ Here is the honest picture:
 
 ---
 
-## 6. Where it stands, and close (30 s)
+## 7. Where it stands, and close (30 s)
 
-[Scroll to chapter 6, then to the closing card.]
+[Scroll to chapter 7, then to the closing card.]
 
 "To be clear about what's real:
 - this is a prototype of the whole product on a real design system;
@@ -138,5 +151,6 @@ If time is short, keep these:
 | 1. Product understanding | 40 s |
 | 2. Why NN/g | 30 s (who they are and why, one breath) |
 | 3. Principles | 1.5 min: 05 and 06 in full, the others one line each |
-| 4. Competitors | 30 s: white space and "not unique on its own" |
-| 5. Vision | 20 s: the big line and "Always" |
+| 4. Mascot | 15 s: "violet is Raya, green is you" |
+| 5. Competitors | 30 s: white space and "not unique on its own" |
+| 6. Vision | 20 s: the big line and "Always" |
