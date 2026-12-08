@@ -1297,10 +1297,18 @@
   background: color-mix(in oklab, var(--background) 55%, transparent);
   border: 0;
 }
-.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"] { border: 0; border-radius: var(--raya-radius-md); font-size: var(--type-ui-size); box-shadow: none; }
-.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"][data-state="active"] {
+/* The tab primitive paints its active fill and border from --input in a later layer. Clearing --input here removes both, and the
+   brand green is painted by ::before, which those utilities never touch. */
+.raya-entry[data-entry-v2] .raya-entry-segment { --input: transparent; }
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"] { isolation: isolate; border-radius: var(--raya-radius-md); font-size: var(--type-ui-size); box-shadow: none; }
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"]::after { content: none; }
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"][data-state="active"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: calc(-1);
+  border-radius: inherit;
   background: var(--primary);
-  color: var(--primary-foreground);
 }
 .raya-entry[data-entry-v2] .raya-entry-prototype-actions .raya-button { inline-size: 100%; }
 
