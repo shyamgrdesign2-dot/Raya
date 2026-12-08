@@ -470,3 +470,13 @@
   font: 600 var(--type-kbd-size)/1 var(--raya-font-sans);
   font-variant-numeric: tabular-nums;
 }
+
+/* Search hint: a vertical carousel like the composer's placeholder. The new hint rises in; the previous one moves up and out. */
+[data-raya-topbar] [data-topbar-search-hint] { position: relative; display: inline-grid; overflow: hidden; min-inline-size: 0; }
+[data-raya-topbar] [data-topbar-search-text] { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: raya-hint-in var(--duration-slow) var(--ease-enter) both; }
+[data-raya-topbar] [data-topbar-search-text][data-leaving] { animation: raya-hint-out var(--duration-slow) var(--ease-exit) both; }
+@keyframes raya-hint-in { from { opacity: 0; transform: translateY(100%); } }
+@keyframes raya-hint-out { to { opacity: 0; transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-raya-topbar] [data-topbar-search-text] { animation: none; }
+}

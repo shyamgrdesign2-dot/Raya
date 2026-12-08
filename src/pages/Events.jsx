@@ -202,20 +202,15 @@ function EventList() {
       </div>
       <div className="crm-body" id={resultsId} data-record-list-body="">
         <div data-record-table-tools="">
-          <div data-record-toolbar-views="" data-record-views="">
-            <Tabs value={view} onValueChange={setView} activationMode="manual" data-record-toolbar-tabs="">
-              <TabsList variant="line" aria-label="Event views" className="p-0">
-                {EVENT_VIEWS.map(item => <TabsTrigger key={item.id} value={item.id} title={item.label} aria-controls={resultsId} className="after:hidden">
-                  <span data-record-view-glyph=""><RayaIcon name={item.icon} size="xs" variant={item.id === view ? 'bulk' : 'linear'} /></span>
-                  <span data-record-view-label="">{item.label}</span>
-                </TabsTrigger>)}
-              </TabsList>
-            </Tabs>
-          </div>
+          {/* 8 Dec 2026 (user): All / Upcoming / Past is a segmented filter in the toolbar, not a row of view tabs. */}
           <div data-record-table-toolbar="" role="group" aria-label="Event view controls">
             <SearchField className="record-search-field" data-record-search="" label="Search events" value={query} onChange={setQuery} shortcut="/" />
+            <div data-record-toolbar-actions="">
+              <SegmentedControl label="Event timing" value={view} onChange={setView}
+                options={EVENT_VIEWS.map(item => ({ value: item.id, label: item.label, count: item.id === 'upcoming' ? upcoming.length : item.id === 'past' ? past.length : upcoming.length + past.length }))} />
+            </div>
             <span data-record-layout="">
-              <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} />
+              <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} iconOnly />
             </span>
           </div>
           {sort && layout === 'table' && <FilterBar label="Active sorting" onClearAll={() => setSort(null)}>

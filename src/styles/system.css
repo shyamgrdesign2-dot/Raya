@@ -533,8 +533,8 @@ html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
-  block-size: var(--button-md);
-  padding: var(--space-2xs);
+  block-size: var(--button-lg);
+  padding: var(--space-stack-xs);
   border-radius: var(--raya-radius-lg);
   background: var(--segmented-track);
 }
@@ -576,4 +576,11 @@ html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }
   color: var(--primary-foreground);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.02em;
+}
+/* Credits in menus: a gold coin tag (8 Dec 2026, user), a warm gradient with the bulk credits glyph. */
+.menu .menu-tag-credits {
+  gap: var(--space-2xs);
+  border-color: color-mix(in oklab, var(--warning) 40%, transparent);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--warning) 32%, transparent), color-mix(in oklab, var(--warning) 10%, transparent));
+  color: var(--warning);
 }

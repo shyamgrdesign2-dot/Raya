@@ -154,10 +154,36 @@
 /* Settings opens as stacked drawers (8 Dec 2026): the index covers 90% of the window; a section opens on top of it, a step
    narrower, so the index's edge stays visible behind it. The section's own page header is dropped: the drawer header names it. */
 .raya-sheet[data-workspace-drawer="settings"][data-side="right"] { inline-size: min(100%, var(--sheet-wide)); }
-.raya-sheet[data-settings-layer="detail"][data-side="right"] { inset-block-start: 0; z-index: var(--z-sheet); inline-size: min(100%, calc(var(--sheet-wide) - var(--space-12))); }
+.raya-sheet[data-settings-layer="detail"][data-side="right"] { inset-block-start: 0; z-index: var(--z-sheet); inline-size: min(100%, var(--sheet-wide)); max-inline-size: none; }
+/* Stacked Settings (8 Dec 2026, user): opening a section slides the index out to the right while the section slides in over it;
+   Back slides the section out and the index back in. Only one Settings layer is ever on screen. */
+.raya-sheet[data-workspace-drawer="settings"] { transition: transform var(--duration-moderate) var(--ease-standard), opacity var(--duration-moderate) var(--ease-standard); }
+.raya-sheet[data-workspace-drawer="settings"][data-covered] { transform: translateX(100%); opacity: 0; pointer-events: none; }
+.raya-sheet[data-settings-layer="detail"] ~ [data-slot="sheet-overlay"], [data-slot="sheet-overlay"]:has(+ .raya-sheet[data-settings-layer="detail"]) { background: transparent; backdrop-filter: none; }
 [data-settings-layer="detail"] [data-settings-page] > header[data-page-frame="header"] { display: none; }
+/* A section opened straight from a link is the only layer: full Settings width, same hidden page header. */
+.raya-sheet[data-settings-layer="direct"][data-side="right"] { inline-size: min(100%, var(--sheet-wide)); max-inline-size: none; }
+[data-settings-layer="direct"] [data-settings-page] > header[data-page-frame="header"] { display: none; }
 .side-panel-head[data-sheet-nav-header] { display: flex; align-items: stretch; gap: var(--space-inline-md); }
 .side-panel-head[data-sheet-nav-header] > [data-slot="sheet-back"] { flex: none; }
 .side-panel-head[data-sheet-nav-header] > [data-slot="sheet-header-divider"] { min-inline-size: var(--stroke-1); margin-block: calc(var(--s-4) * -1); }
 .side-panel-head[data-sheet-nav-header] > [data-slot="sheet-nav-title"] { flex: 1 1 auto; }
 .side-panel-head[data-sheet-nav-header] > .side-panel-tools { align-self: center; }
+
+/* Drawer motion (8 Dec 2026, user): side sheets slide in from the right and slide back out to the right; the scrim fades.
+   Radix keeps the sheet mounted until the exit animation ends. */
+@keyframes raya-sheet-in-right { from { transform: translateX(100%); } }
+@keyframes raya-sheet-out-right { to { transform: translateX(100%); } }
+@keyframes raya-sheet-in-left { from { transform: translateX(-100%); } }
+@keyframes raya-sheet-out-left { to { transform: translateX(-100%); } }
+@keyframes raya-scrim-in { from { opacity: 0; } }
+@keyframes raya-scrim-out { to { opacity: 0; } }
+.raya-sheet[data-side="right"][data-state="open"] { animation: raya-sheet-in-right var(--duration-moderate) var(--ease-enter); }
+.raya-sheet[data-side="right"][data-state="closed"] { animation: raya-sheet-out-right var(--duration-base) var(--ease-exit) forwards; }
+.raya-sheet[data-side="left"][data-state="open"] { animation: raya-sheet-in-left var(--duration-moderate) var(--ease-enter); }
+.raya-sheet[data-side="left"][data-state="closed"] { animation: raya-sheet-out-left var(--duration-base) var(--ease-exit) forwards; }
+[data-slot="sheet-overlay"][data-state="open"] { animation: raya-scrim-in var(--duration-moderate) var(--ease-enter); }
+[data-slot="sheet-overlay"][data-state="closed"] { animation: raya-scrim-out var(--duration-base) var(--ease-exit) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .raya-sheet[data-state], [data-slot="sheet-overlay"][data-state] { animation: none; }
+}

@@ -78,13 +78,13 @@ function SettingsDrawer({ onGuard, selected, onSelect }) {
 
 /* Settings section, stacked on the Settings drawer (8 Dec 2026, HMS reference drawers): same header pattern, back returns to the
    index underneath. */
-function SettingsSectionDrawer({ id, onBack }) {
+function SettingsSectionDrawer({ id, onBack, direct = false }) {
   const details = settingDetails(id)
   const body = useRef(null)
   return <Sheet open onOpenChange={open => { if (!open) onBack() }}>
-    <SheetContent data-settings-layer="detail" showCloseButton={false}
+    <SheetContent data-settings-layer={direct ? 'direct' : 'detail'} showCloseButton={false}
       onOpenAutoFocus={event => { event.preventDefault(); body.current?.focus({ preventScroll: true }) }}>
-      <SheetNavHeader onBack={onBack} backLabel="Back to all settings" icon={details.icon} title={details.label}
+      <SheetNavHeader onBack={onBack} backLabel={direct ? 'Close' : 'Back to all settings'} icon={details.icon} title={details.label}
         description={details.description || undefined} />
       <SheetBody>
         <div ref={body} tabIndex={-1} role="group" data-settings-drawer-focus="" aria-label={details.label}>
@@ -121,6 +121,9 @@ function UtilityDrawers({ kind, triggerRef, onClose, onGuard, connectOpen, secti
   const wasConnecting = useRef(connectOpen)
   const connectors = kind === 'connectors'
   const stacked = !connectors && modernSettings
+  // Opened straight at a section (a link such as Plans and billing in the profile menu, 8 Dec 2026): show only that section's
+  // drawer; back closes it, with no Settings index underneath.
+  const direct = useRef(stacked && Boolean(section)).current
   useEffect(() => {
     if (connectors && wasConnecting.current && !connectOpen) {
       const control = focusedControl.current
@@ -131,9 +134,11 @@ function UtilityDrawers({ kind, triggerRef, onClose, onGuard, connectOpen, secti
     }
     wasConnecting.current = connectOpen
   }, [connectOpen, connectors])
+  if (direct) return <SettingsSectionDrawer id={section} direct onBack={onClose} />
   return <>
     <Sheet open onOpenChange={open => { if (!open) onClose() }}>
       <SheetContent id="workspace-utility-drawer" data-workspace-drawer={kind} showCloseButton={false}
+        data-covered={stacked && selected ? '' : undefined}
         onInteractOutside={event => {
           // Only a click on the scrim closes the drawer; clicks inside nested dialogs (connect flow) never do.
           event.preventDefault()

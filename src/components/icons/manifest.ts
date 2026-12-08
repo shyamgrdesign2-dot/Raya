@@ -37,6 +37,7 @@ export const iconManifest = {
   clock: 'Clock',
   'close-square': 'CloseSquare',
   code: 'Code',
+  coin: 'Coin',
   column: 'RowHorizontal',
   company: 'Building',
   compose: 'SmsEdit',

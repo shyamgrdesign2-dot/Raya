@@ -58,26 +58,27 @@
 [data-raya-shell] [data-page-masthead] [data-page-frame-variant="section"] { padding: 0; border: 0; background: none; }
 [data-raya-shell] [data-work-list-nav] > [data-workspace-tabs] { border-block-start: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-/* Dec 2026 review: the section masthead breathes at the top of the page (a larger title and tile) and condenses once the page
+/* 8 Dec 2026 (user): compact by default, the title and tile at their regular size with 12px block padding; condensing on
+   scroll only trims the padding. Earlier (Dec 2026 review): the section masthead breathes at the top of the page (a larger title and tile) and condenses once the page
    scrolls ([data-condensed], set by PageHeader), handing the height back to the content. Scrolling back to the top expands it.
    The tabs pinned under it follow, since the band's height is re-measured as it changes. */
 [data-raya-shell] :is([data-page-masthead], [data-page-frame-variant="section"]:not([data-page-masthead] *)) {
-  padding-block: var(--space-stack-lg);
+  padding-block: var(--space-stack-md);
   transition: padding-block var(--duration-moderate) var(--ease-standard);
 }
 [data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title"] {
-  font-size: var(--type-title-lg-size);
-  line-height: var(--type-title-lg-line);
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
   transition: font-size var(--duration-moderate) var(--ease-standard), line-height var(--duration-moderate) var(--ease-standard);
 }
 [data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title-tile"] {
-  inline-size: var(--button-lg);
-  block-size: var(--button-lg);
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
   transition: inline-size var(--duration-moderate) var(--ease-standard), block-size var(--duration-moderate) var(--ease-standard);
 }
 [data-raya-shell] [data-page-frame-variant="section"] [data-page-frame="title-tile"] > svg {
-  inline-size: var(--masthead-icon-lg);
-  block-size: var(--masthead-icon-lg);
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
 }
 
 [data-raya-shell] :is([data-page-masthead]:has([data-condensed]), [data-page-frame-variant="section"][data-condensed]:not([data-page-masthead] *)) {

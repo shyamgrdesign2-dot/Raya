@@ -218,7 +218,7 @@ function TopBar({ nav, workspace, path, onSearch, onAsk, onInbox, activeAsk, act
     </a>
     <div data-topbar-actions="">
       <Button type="button" variant="ghost" aria-label="Search" data-topbar-search="" onClick={onSearch}>
-        <Icon name="search" size="sm" /><span>Search workspace</span><Keycaps keys={mac ? '⌘K' : 'Ctrl K'} joined />
+        <Icon name="search" size="sm" /><SearchHint /><Keycaps keys={mac ? '⌘K' : 'Ctrl K'} joined />
       </Button>
       {onAsk && <Button type="button" variant="tonal" theme="ai" size="sm" data-topbar-ask=""
         aria-label="Ask Raya" title="Ask Raya" aria-pressed={activeAsk} onClick={onAsk}>
@@ -251,6 +251,24 @@ function MobileNavigation({ triggerRef }: { triggerRef: RefObject<HTMLButtonElem
     <Button ref={triggerRef} type="button" variant="ghost" size="sm" aria-haspopup="dialog" aria-expanded={openMobile}
       aria-label="Open navigation" onClick={toggleSidebar}><Icon name="sidebar" size="sm" />Menu</Button>
   </div>
+}
+
+/* Top-bar search hint (8 Dec 2026, user): like the agent composer, the placeholder rotates through what search can do, as a vertical
+   carousel (each hint rises in, the last one moves up and out). Static (first hint) under reduced motion. */
+const SEARCH_HINTS = ['Search workspace', 'Find a deal, company or person', 'Jump to any page', 'Open a meeting or task']
+function SearchHint() {
+  const [at, setAt] = useState(0)
+  const prev = useRef<number | null>(null)
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setAt(i => { prev.current = i; return (i + 1) % SEARCH_HINTS.length }), 3200)
+    return () => window.clearInterval(timer)
+  }, [])
+  // A vertical carousel: the old hint moves up and out while the next one rises in under it.
+  return <span data-topbar-search-hint="">
+    {prev.current != null && <span key={'out' + at} data-topbar-search-text="" data-leaving="" aria-hidden="true">{SEARCH_HINTS[prev.current]}</span>}
+    <span key={at} data-topbar-search-text="">{SEARCH_HINTS[at]}</span>
+  </span>
 }
 
 export function AppShell(props: AppShellProps) {

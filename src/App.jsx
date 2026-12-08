@@ -719,7 +719,9 @@ function LegacyApp() {
     const toggleUtility = (id, trigger) => guardUtility(() => {
       utilityFrom.current = trigger
       if (state.sideChat) dispatch({ type: 'set', key: 'sideChat', value: null })
-      if (utility === id) closeUtility()
+      // A section opened straight from a link (Plans) is its own drawer: the gear then opens the Settings index instead of closing.
+      if (utility === id && !utilitySection) closeUtility()
+      else if (utility === id) { setUtilitySection(null); setUtility(null); requestAnimationFrame(() => setUtility(id)) }
       else { setUtilitySection(null); setUtility(id) }
     })
     const pageActions = [

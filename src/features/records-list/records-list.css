@@ -701,3 +701,5 @@
   font-variant-numeric: tabular-nums;
 }
 [data-record-toolbar-tabs] [data-state="active"] [data-record-view-count] { color: var(--tab-line-on); }
+/* Saved-view tabs a touch taller (8 Dec 2026, user), now that the masthead above them is compact. */
+[data-record-toolbar-tabs] [role="tablist"] { block-size: var(--button-lg); }

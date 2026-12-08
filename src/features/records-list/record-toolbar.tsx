@@ -91,8 +91,10 @@ function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onS
   const viewIcon = (item: typeof items[number]) => <span data-record-view-glyph="" data-record-ai-glyph={isAiView(item) ? '' : undefined}>
     <Icon name={isAiView(item) ? 'spark' : viewIcons[item.id] ?? 'file'} size="xs" variant={item.id === vid ? 'bulk' : 'linear'} />
   </span>
-  return <div data-record-toolbar-views="" data-record-views="">
-    {mobile ? <Select value={vid} onValueChange={onPick}>
+  // A lone "All" view is not a choice (user, 8 Dec 2026): hide the strip and keep only the view actions; filters do the narrowing.
+  const single = items.length < 2
+  return <div data-record-toolbar-views="" data-record-views="" data-single-view={single ? '' : undefined}>
+    {single ? null : mobile ? <Select value={vid} onValueChange={onPick}>
       <SelectTrigger aria-label={dirty ? 'Saved view, unsaved changes' : 'Saved view'} title={selected?.name}
         data-record-ai={selected && isAiView(selected) ? '' : undefined}>
         <SelectValue />
@@ -198,13 +200,15 @@ export function RecordToolbar({ controls, searchLabel, deal, resultsId }: { cont
   const sorts = view.sorts ?? []
   const available = filterFields(fields)
   const hasConditions = Boolean(filters.length || sorts.length || view.groupBy)
+  // With one view there is no strip; its actions menu sits with Filter and Customize instead of on a row of its own.
+  const singleView = ((savedViews as { views?: unknown[] }).views?.length ?? 0) < 2
   const labelOf = (key: string) => available.find(field => field.key === key)?.label ?? key
   if (layout === 'form') return <div data-record-intake-toolbar="">
     <Button type="button" variant="ghost" size="sm" onClick={onExitForm}><Icon name="left" size="sm" />Back to records</Button>
     <span>Intake form</span>
   </div>
   return <div data-record-table-tools="">
-    <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />
+    {!singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />}
     <div data-record-table-toolbar="" role="group" aria-label="Record view controls">
       <SearchField className="record-search-field" data-record-search="" data-deals-search={deal ? '' : undefined} label={searchLabel}
         value={search} onChange={onSearch} shortcut="/" />
@@ -212,6 +216,7 @@ export function RecordToolbar({ controls, searchLabel, deal, resultsId }: { cont
         <RecordFilter fields={available} value={filters} onChange={next => update({ filters: next })} />
         <Customize columns={columns} groupFields={groupFields} defaultColumns={defaultColumns} boardFieldKey={boardFieldKey}
           layout={layout as RecordLayout} deal={deal} view={view} update={update} />
+        {singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />}
       </div>
       <LayoutPicker value={layout as RecordLayout} onChange={onLayout} deal={deal} />
     </div>

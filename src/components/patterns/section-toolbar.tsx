@@ -14,8 +14,10 @@ const SEGMENT_MAX = 4
 
 export type SegmentOption = { value: string; label: string; icon?: IconName; count?: number; disabled?: boolean }
 
-export function SegmentedControl({ label, value, options, onChange }: {
+export function SegmentedControl({ label, value, options, onChange, iconOnly = false }: {
   label: string; value: string; options: SegmentOption[]; onChange: (value: string) => void
+  /* Icon-only (8 Dec 2026): a layout switch like Table / Calendar shows just the glyphs; the label stays as the name and tooltip. */
+  iconOnly?: boolean
 }) {
   const group = useRef<HTMLDivElement>(null)
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -32,9 +34,10 @@ export function SegmentedControl({ label, value, options, onChange }: {
     {options.map(option => {
       const on = option.value === value
       return <button key={option.value} type="button" role="radio" aria-checked={on} data-state={on ? 'on' : 'off'}
-        tabIndex={on ? 0 : -1} disabled={option.disabled} onClick={() => onChange(option.value)}>
+        tabIndex={on ? 0 : -1} disabled={option.disabled} onClick={() => onChange(option.value)}
+        aria-label={iconOnly ? option.label : undefined} title={iconOnly ? option.label : undefined} data-icon-only={iconOnly || undefined}>
         {option.icon && <Icon name={option.icon} size="sm" variant={on ? 'bulk' : 'linear'} />}
-        <span>{option.label}</span>
+        {!iconOnly && <span>{option.label}</span>}
         {option.count != null && <span data-segmented-count="">{option.count}</span>}
       </button>
     })}

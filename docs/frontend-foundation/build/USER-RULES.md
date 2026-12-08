@@ -689,7 +689,7 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 ## Eighteenth review: drawers, navigation and reading (8 Dec 2026)
 
 - **One drawer header everywhere (`SheetNavHeader`).** A bare accordion chevron back button (no tonal tile, no background), a strong vertical divider, the section icon, the title and an info tip. No close X and no expand button: back is the way out. Applies to Settings, Inbox, record peek, deal, library, update, job-run and side-panel drawers.
-- **Settings is a 90% drawer, never a page with its own sidebar.** It opens over the current page at `--sheet-wide`. Picking a setting stacks a second drawer with the same header, slightly narrower; back returns to the index, back again closes. `#/settings/<section>` deep links open the stack over the page you came from.
+- **Settings is a 90% drawer, never a page with its own sidebar.** It opens over the current page at `--sheet-wide`. Picking a setting slides the index out and the section in at the same width (one Settings layer on screen at a time); back slides the index back, back again closes. `#/settings/<section>` deep links open the stack over the page you came from.
 - **Inbox lives in the top bar only.** One Inbox button with a count badge (99+ cap) opens the 90% Inbox drawer. It is not repeated in the sidebar, and there is no separate notifications bell doing the same job.
 - **Connectors is a sidebar page, below Artifacts.** Not a top-bar utility and no expand control. It has a filter bar (search, goal, status), section headings, and states colour-coded like the agentic flow.
 - **Sections become clusters.** Group content into tinted section cards (like board lanes and HMS section cards) instead of bare headings: Recommended gets an info-blue wash, Needs attention a warning wash, the rest neutral.
@@ -704,3 +704,11 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Dark is the default appearance.** With nothing stored, Raya opens dark; System is an explicit choice.
 - **Profile avatar is a solid primary disc** with semibold initials, in the top bar and the menu.
 - **Menu tags and controls follow the app's scheme**: tonal neutral tags, a soft green gradient "New" tag, and the same tonal segmented control as the filter bars.
+- **Credits tag is gold** with the supplied coin glyph and reads "N credits". The billing row is "Plan and credits". Appearance sits between Report a problem and Prototype only, with no heading; the selected segment is inset with its own padding. No keycap tags in the menu.
+- **Menu shortcuts open their target directly.** "Plan and credits" opens the billing section drawer, not the Settings index first; Back from a directly opened section closes it.
+- **Drawers slide in from the right and slide back out to the right** on close, with a fading scrim. Off under reduced motion.
+- **Compact page header.** Title at the title size, a medium icon tile, medium block padding. Saved-view tabs are one step taller.
+- **Search and date inputs are outlined**, not tonal fills.
+- **Filters that pick a slice of one list are a segmented control in the toolbar** (Events: All, Upcoming, Past with counts), not a row of view tabs. A layout switch shows icons only.
+- **A lone saved view is not a tab.** With only "All", the view strip is hidden and its actions menu sits next to Filter and Customize.
+- **Top-bar search hint is a vertical carousel**: each hint moves up and out as the next rises in. No caret.

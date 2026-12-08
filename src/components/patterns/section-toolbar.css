@@ -42,12 +42,13 @@
 }
 /* Shared toolbar controls (this bar and the records toolbar): 1 look per theme from the --tool-* tokens. */
 /* The search's own states live in search-field.css; the date field matches them here. */
+/* Date filters are inputs: an outline stroke like the search field, not the tonal tool fill (8 Dec 2026, user). */
 [data-section-facets] [data-date="root"] > [data-date="field"] {
-  border: var(--stroke-1) solid var(--tool-edge);
-  background: var(--tool-fill);
+  border: var(--stroke-1) solid var(--border-strong);
+  background: transparent;
   box-shadow: none;
 }
-[data-section-facets] [data-date="root"] > [data-date="field"]:hover { border-color: var(--tool-edge-hover); background: var(--tool-fill-hover); }
+[data-section-facets] [data-date="root"] > [data-date="field"]:hover { border-color: color-mix(in oklab, var(--foreground) 32%, transparent); background: transparent; }
 [data-section-facets] [data-date="root"] > [data-date="field"]:focus-within { border-color: var(--ring); background: var(--card); box-shadow: none; }
 :is([data-section-toolbar], [data-record-table-toolbar]) .raya-button--tonal[data-tone="neutral"] {
   border: var(--stroke-1) solid var(--tool-edge);
@@ -120,6 +121,7 @@
   font-weight: 600;
 }
 [data-segmented] > button:focus-visible { outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-segmented] > button[data-icon-only] { padding-inline: var(--space-inline-sm); }
 [data-segmented] > button:disabled { opacity: 0.5; cursor: not-allowed; }
 [data-segmented-count] {
   padding-inline: var(--space-inline-xs);

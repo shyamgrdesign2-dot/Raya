@@ -68,6 +68,11 @@ export function Logo() {
    (Settings, Plans and billing, Support, Report a problem), then the 'Prototype only' items, then Log out. Confirms are portalled to body so the rail's hover and stacking do not touch them. */
 // onNews and onHelp (22 Oct 2026): What's new and Help moved from the sidebar foot into this menu (Mothi). Without them (top bar on phones),
 // Help goes to Support and What's new is left out.
+/* Credits coin (8 Dec 2026): the exact bulk coin glyph the user supplied (a disc with a diamond), in currentColor. */
+const CreditCoin = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true" focusable="false" className="shrink-0">
+  <path opacity=".4" fill="currentColor" d="M19.0278 4.925C21.8778 7.775 22.7478 12.065 21.1978 15.795C19.6578 19.525 16.0178 21.955 11.9778 21.955C7.93781 21.955 4.30781 19.525 2.75781 15.795C1.21781 12.065 2.06781 7.775 4.91781 4.925C8.81781 1.025 15.1278 1.025 19.0278 4.925Z" />
+  <path fill="currentColor" d="M16.433 12.0121L11.957 7.53613L7.48105 12.0121L11.957 16.4881L16.433 12.0121Z" />
+</svg>
 const THEME_ICON = { system: 'monitor', light: 'sun', dark: 'moon' }
 export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, compact = false }) {
   const { state, go, dispatch, notify, reset, signOut } = useStore()
@@ -100,26 +105,26 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
     <>
       {/* Grouped (22 Oct 2026, Mothi: "too clumsy"): who you are on top, then account, then help, then prototype tools, then Log out.
          1 line per row; extra detail sits on the right as meta, never as a 2nd line. Support lives inside Help. */}
-      <Menu align={align} width={260} items={[
+      <Menu align={align} width={shellMenu ? 288 : 260} items={[
         { label: state.user.Name, sub: state.user.Email, lead: <span className={'avatar user-menu-avatar' + (shellMenu ? ' user-avatar' : '')}>{shellMenu ? userInitials(state.user.Name) : state.user.Name[0]}</span>, className: workspaceMenu ? 'raya-profile-identity' : undefined, onClick: () => go('/settings/profile') },
         '-',
         // Setup (Mothi, 22 Oct 2026: moved from the sidebar foot into this menu). Gone when every step is done.
         ...(g.done < g.total && (!modernSetup || !hiddenSetup) ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: shellMenu ? <Badge variant="neutral">{g.done} of {g.total}</Badge> : `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
         // 8 Dec 2026 (user): Settings has its own top-bar button, so the shell menu does not repeat it.
         ...(shellMenu ? [] : [{ label: 'Settings', icon: 'gear', onClick: () => go('/settings') }]),
-        { label: 'Plans and billing', icon: 'wallet', meta: shellMenu ? <Badge variant="neutral">{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? 'credit' : 'credits'}</Badge> : `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
-        '-',
-        // 8 Dec 2026 (user): in the shell, Appearance is 1 segmented switch with icons, not 3 radio rows.
-        ...(shellMenu ? [{ custom: <div className="user-menu-theme"><span className="user-menu-theme-label">Appearance</span>
-          <SegmentedControl label="Appearance" value={theme} options={THEMES.map(([id, label]) => ({ value: id, label, icon: THEME_ICON[id] }))}
-            onChange={id => pickTheme(id, THEMES.find(t => t[0] === id)?.[1])} /></div> }]
-          : [{ heading: 'Appearance' }, ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) }))]),
+        { label: shellMenu ? 'Plan and credits' : 'Plans and billing', icon: 'wallet', meta: shellMenu ? <Badge variant="warning" className="menu-tag-credits"><CreditCoin />{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? 'credit' : 'credits'}</Badge> : `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
         '-',
         ...(openNews ? [{ label: "What's new", icon: 'news', meta: hasNews ? (shellMenu ? <Badge variant="success" className="menu-tag-new">New</Badge> : 'New') : undefined, onClick: openNews }] : []),
-        { label: 'Keyboard shortcuts', icon: 'bolt', meta: '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
+        { label: 'Keyboard shortcuts', icon: 'bolt', meta: shellMenu ? undefined : '?', onClick: () => window.dispatchEvent(new Event('raya:shortcuts')) },
         { label: 'Help', icon: 'help', onClick: workspaceMenu ? () => setPanel('help') : onHelp || (() => go((window.location.hash.slice(1).startsWith('/settings/support') ? window.location.hash.slice(1) : '/settings/support?here=' + encodeURIComponent(window.location.hash.slice(1))))) },
         { label: 'Report a problem', icon: 'flag', onClick: () => go('/settings/support?topic=' + encodeURIComponent('Something broke') + '&at=' + encodeURIComponent(window.location.hash.slice(1))) },
         ...(hiddenSetup && (!modernSetup || g.done < g.total) ? [{ label: 'Show getting started', icon: 'checklist', onClick: restoreSetup }] : []),
+        '-',
+        // 8 Dec 2026 (user): after Help, before the prototype tools. In the shell, Appearance is 1 segmented switch with icons, not 3 radio rows.
+        ...(shellMenu ? [{ custom: <div className="user-menu-theme">
+          <SegmentedControl label="Appearance" value={theme} options={THEMES.map(([id, label]) => ({ value: id, label, icon: THEME_ICON[id] }))}
+            onChange={id => pickTheme(id, THEMES.find(t => t[0] === id)?.[1])} /></div> }]
+          : [{ heading: 'Appearance' }, ...THEMES.map(([id, label]) => ({ label, check: theme === id, onClick: () => pickTheme(id, label) }))]),
         '-',
         { heading: 'Prototype only' },
         { label: 'Start as new user', icon: 'refresh', onClick: () => setConfirm('fresh') },
