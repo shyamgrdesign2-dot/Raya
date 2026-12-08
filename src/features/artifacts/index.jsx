@@ -188,10 +188,17 @@ function ViewerBreadcrumb() {
   </nav>
 }
 
+/* The open app's header (user, 8 Dec 2026): 1 row like the record pages. Back is an icon beside the title; Refresh and Download are
+   visible buttons next to Share; Copy link, Details and Delete stay in ⋯. */
+const VISIBLE = ['refresh', 'download']
 export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
   const owner = userName(state, artifact.byId)
-  return <div data-collection="artifact-detail" data-artifact-detail-top="">
-    <ViewerBreadcrumb />
+  const shown = actions.filter(action => VISIBLE.includes(action.id)).map(({ separate, ...action }) => ({ ...action, label: action.id === 'download' ? 'Download' : action.label }))
+  const more = actions.filter(action => !VISIBLE.includes(action.id))
+  return <div data-collection="artifact-detail" data-artifact-detail-top="" data-artifact-detail-row="">
+    <Tooltip><TooltipTrigger asChild><Button asChild variant="ghost" size="icon-sm" theme="neutral">
+      <a href="#/apps" aria-label="Back to Apps" data-artifact-back=""><Icon name="left" size="sm" /></a>
+    </Button></TooltipTrigger><TooltipContent>Back to Apps</TooltipContent></Tooltip>
     <PageHeader title={artifact.title} icon={typeOf(artifact).icon}
       facts={[
         { key: 'type', text: typeOf(artifact).label },
@@ -200,7 +207,7 @@ export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
       ]}
       status={{ label: accessLabel(artifact), tone: 'neutral' }}
       primary={onShare ? { id: 'share', label: 'Share', icon: 'people', variant: 'solid', onSelect: onShare } : undefined}
-      more={actions} moreLabel="More app actions" />
+      actions={shown} more={more} moreLabel="More app actions" />
   </div>
 }
 

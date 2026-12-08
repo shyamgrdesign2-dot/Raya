@@ -359,3 +359,8 @@
 [data-app-template-copy] { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
 [data-app-template-copy] h2 { margin: 0; color: var(--heading); font-size: var(--type-body-size); font-weight: 600; }
 [data-app-template-copy] p { margin: 0; color: var(--muted-foreground); font-size: var(--type-small-size); }
+
+/* Open app header in 1 row: back icon, then the title block. */
+[data-artifact-detail-row] { display: flex; align-items: flex-start; gap: var(--space-inline-xs); padding-inline: var(--space-page-x); padding-block: var(--space-stack-md); }
+[data-artifact-detail-row] > [data-page-frame="header"] { flex: 1; min-inline-size: 0; padding: 0; }
+[data-artifact-detail-row] > [data-artifact-back] { flex: none; margin-inline-start: calc(-1 * var(--space-inline-xs)); }

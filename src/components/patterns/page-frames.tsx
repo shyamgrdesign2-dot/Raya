@@ -155,7 +155,7 @@ export function PageHeader({
     return () => scroller.removeEventListener('scroll', onScroll)
   }, [variant])
 
-  const visible = compact ? [] : actions.slice(0, primary ? 1 : 2)
+  const visible = compact ? [] : actions.slice(0, 2)
   const rest = [...actions.slice(visible.length), ...more]
   // Overflow rule (8 Dec 2026, sixteenth review: "if there are only one or two options, don't hide them in the three dots"). One or
   // two leftover actions show as tonal buttons before the primary; three or more go in the ⋯ menu. Destructive actions always stay
