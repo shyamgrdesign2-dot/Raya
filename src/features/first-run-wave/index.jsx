@@ -1,3 +1,4 @@
+import StippleGradient from '../../components/react-bits/stipple-gradient'
 import { SilkWaves } from '../../components/silk-waves'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
@@ -398,10 +399,33 @@ export function BuildFocus({ children, description, meta, onBack }) {
 /* Sign-in (8 Dec 2026, user: "solid animated background ... liquid glass ... our newer logo"). A slow animated wash of the brand
    green and the agent violets, the story half on wide screens (pixel wordmark, Raya, the promise, 3 proof lines, after the
    TatvaPractice and Juspay split screens), and the sign-in card as liquid glass on top. Phones get the card alone. */
+// The page colours are read from the theme tokens at runtime, so the stipple follows Raya green (8 Dec 2026, user).
+function useBrandGreens() {
+  const [tones, setTones] = useState(null)
+  useEffect(() => {
+    // Resolve each token inside the Raya theme scope, then paint it to a 1px canvas so any colour syntax becomes plain rgb().
+    const host = document.querySelector('.raya-entry') || document.body
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const read = name => {
+      const probe = document.createElement('i'); probe.style.color = `var(${name})`; host.appendChild(probe)
+      const c = getComputedStyle(probe).color; probe.remove()
+      if (!ctx) return c
+      ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      return `rgb(${r}, ${g}, ${b})`
+    }
+    setTones({ a: read('--primary'), b: read('--success'), ground: read('--background') })
+  }, [])
+  return tones
+}
+// Sign-in background: the stipple by default (user, 8 Dec 2026); #/signin?bg=silk shows the silk waves instead.
+const entryBackground = () => { try { return new URLSearchParams(window.location.hash.split('?')[1] || '').get('bg') || 'stipple' } catch { return 'stipple' } }
 export function EntryFrame({ children, prototype }) {
+  const tones = useBrandGreens()
+  const bg = entryBackground()
   return <RayaThemeScope><main className="raya-entry" data-entry-v2="">
     {/* 8 Dec 2026 (user): no story text. One centred card with Raya inside, on a slow, blurred green aura across the whole page. */}
-    <div className="raya-entry-aura" aria-hidden="true"><SilkWaves className="raya-entry-silk" /><i /><i /><i /><i /></div>
+    <div className="raya-entry-aura" aria-hidden="true">{bg === 'silk' ? <SilkWaves className="raya-entry-silk" /> : tones && <StippleGradient className="raya-entry-aura-stipple" colors={[tones.a, tones.b]} backgroundColor={tones.ground} levels={4} spread={1.3} angle={200} pixelSize={2} />}<i /><i /><i /><i /></div>
     <div className="raya-entry-side">
       <div className="raya-entry-card">
         <div className="raya-entry-brand"><WorkspaceCharacter size={48} hero state="idle" /><span className="raya-entry-wordmark">Raya</span></div>
