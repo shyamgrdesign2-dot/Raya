@@ -392,10 +392,10 @@ export function CommandPalette({ open, onClose, onNavigate, onPeek, nav, path, a
   }
   const groups = (() => {
     if (!term && !scope) {
-      if (state.stage === 'new') return [pages && { ...pages, label: 'Go to' }, { ...commands, rows: starter }].filter(isFilled)
+      if (state.stage === 'new') return [pages, { ...commands, rows: starter }].filter(isFilled)
       return [
-        pageActions, { id: 'recent', label: 'Recent', rows: recentRows }, { id: 'drafts', label: 'Your drafts', rows: drafts },
-        pages && { ...pages, label: 'Go to' }, commands,
+        pages, pageActions, { id: 'recent', label: 'Recent', rows: recentRows }, { id: 'drafts', label: 'Your drafts', rows: drafts },
+        commands,
       ].filter(isFilled)
     }
     const ordered = [...candidates].sort((a, b) => {
