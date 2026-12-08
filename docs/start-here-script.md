@@ -6,15 +6,7 @@
 
 ## 1. Product understanding, in one minute (1 min)
 
-"From the PRDs, this is what I took, in five lines. It is the base for every design decision after this.
-
-- **The problem:** the CRM goes stale after every show and call, follow-ups slip, and leaders won't let software act unless they can see and undo it.
-- **Who it's for:** mid-market and enterprise SaaS sales teams that sell at events. Sales leaders buy, RevOps runs it, security has to say yes, reps use it daily.
-- **What Raya does:** it is the CRM itself. It fills itself from email, calendar, cards and calls, and drafts the next step for a person to approve.
-- **The agent team:** eleven named agents, one job each. None can change a record or send without approval.
-- **The trust rules:** one approval gate, a source for every value, undo for everything, autonomy earned field by field.
-
-If one line is wrong, tell me now, because everything after this stands on it."
+"Here's how I understood Raya from the PRDs. Sales teams spend a lot on events and calls, but the moment the show ends, the CRM starts going stale. Notes sit in someone's phone, follow-ups slip, and the pipeline stops being true. The obvious answer is to let software do that work, but sales leaders won't allow it unless they can see what it did and take it back. That's the gap Raya fills. It's built for mid-market and enterprise SaaS teams that sell at events, where the sales leader buys it, RevOps runs it, security has to sign off, and reps live in it every day. Raya isn't a tool on top of the CRM. It is the CRM, and it fills itself from email, calendar, business cards and calls, then drafts the next step for a person to approve. That work is done by a team of eleven named agents, each with one job, and none of them can change a record or send anything without a human saying yes. So the trust rules are simple: one place to approve, a source behind every value, undo for everything, and agents earn more freedom field by field, only as they prove themselves. If any part of that is off, tell me now, because every design decision after this stands on it."
 
 ## 2. Why Nielsen Norman Group (1 min)
 
