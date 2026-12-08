@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Icon } from '@/components/icons'
 import type { IconName } from '@/components/icons'
 import { RecordChip, RecordFilter } from '@/components/patterns/record-controls'
@@ -24,6 +24,7 @@ type RecordControls = Omit<ComponentProps<typeof ViewControls>, 'filterControl' 
 type SavedViews = ComponentProps<typeof ViewTabs> & { counts?: Record<string, number> }
 
 export type RecordToolbarControls = RecordControls & {
+  aiChip?: ReactNode
   search: string
   onSearch: (value: string) => void
   savedViews: SavedViews
@@ -213,6 +214,7 @@ export function RecordToolbar({ controls, searchLabel, deal, resultsId }: { cont
       <SearchField className="record-search-field" data-record-search="" data-deals-search={deal ? '' : undefined} label={searchLabel}
         value={search} onChange={onSearch} shortcut="/" />
       <div data-record-toolbar-actions="">
+        {controls.aiChip}
         <RecordFilter fields={available} value={filters} onChange={next => update({ filters: next })} />
         <Customize columns={columns} groupFields={groupFields} defaultColumns={defaultColumns} boardFieldKey={boardFieldKey}
           layout={layout as RecordLayout} deal={deal} view={view} update={update} />

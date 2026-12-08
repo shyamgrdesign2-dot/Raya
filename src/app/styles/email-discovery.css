@@ -34,3 +34,56 @@
   }
   [data-email-discovery-actions] { gap: var(--space-inline-xs); }
 }
+
+/* Deals found in email, side sheet (user, 8 Dec 2026). Summary line, then 1 AI card per find: what we found (the quote), what Raya
+   suggests (a short spec list), then Not a deal and Create deal. Skipped senders fold away at the end. */
+[data-found-sheet] [data-found-summary] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-sm);
+  margin-block-end: var(--space-stack-md);
+  padding: var(--space-stack-sm) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--ai-tonal-fill);
+  color: var(--foreground);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+[data-found-sheet] [data-found-summary] p { margin: 0; color: var(--muted-foreground); }
+[data-found-sheet] [data-found-summary] b { color: var(--foreground); font-weight: var(--type-subheading-weight); }
+[data-found-sheet] [data-found-summary] svg { flex: none; color: var(--ai-fg); }
+[data-found-list] { display: grid; gap: var(--space-stack-md); margin: 0; padding: 0; list-style: none; }
+[data-found-part] { display: grid; gap: var(--space-stack-xs); }
+[data-found-part] + [data-found-part] { margin-block-start: var(--space-stack-md); }
+[data-found-part] h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-subheading-weight);
+}
+[data-found-part] h4 svg { color: var(--ai-fg); }
+[data-found-quote] {
+  display: grid;
+  gap: var(--space-stack-2xs);
+  margin: 0;
+  padding: var(--space-stack-xs) var(--space-inline-md);
+  border-inline-start: var(--stroke-2) solid var(--border);
+  color: var(--foreground);
+}
+[data-found-quote] cite { color: var(--muted-foreground); font-size: var(--type-meta-size); font-style: normal; }
+[data-found-facts] { display: grid; gap: var(--space-stack-2xs); margin: 0; }
+[data-found-facts] > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-inline-sm); font-size: var(--type-meta-size); line-height: var(--type-meta-line); }
+[data-found-facts] dt { color: var(--muted-foreground); }
+[data-found-facts] dd { margin: 0; color: var(--foreground); }
+[data-found-facts] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-found-skipped] { margin-block-start: var(--space-stack-lg); color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-found-skipped] summary { color: var(--foreground); cursor: pointer; }
+[data-found-skipped] p { margin-block: var(--space-stack-xs); }
+[data-found-skipped] ul { display: grid; gap: var(--space-stack-xs); margin: 0; padding: 0; list-style: none; }
+[data-found-skipped] li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); }
+[data-found-skipped] li > span { display: grid; min-inline-size: 0; }
+[data-found-skipped] li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-found-chip] { white-space: nowrap; }

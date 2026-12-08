@@ -33,7 +33,7 @@ import { SuggestionCard, recordPath, sourceLine, updatesOf } from '../components
 import { openApprovals } from '../components/ReviewTable'
 import { dealCycle, dayWord } from '../cycle'
 import { LogActivity, NewDealModal, StageApprovals, approvalTab, useApprovalHold } from '../components/DealWork'
-import FoundInEmail from '../components/FoundInEmail'
+import FoundInEmail, { FoundInEmailChip } from '../components/FoundInEmail'
 import { DealRisks, DealRoles, RayaRead, StartedBy } from '../components/DealSignals'
 import { openRisks } from '../deals'
 
@@ -259,11 +259,11 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
       </>}
       <div className="crm-body" id={resultsId} data-record-list-body={renderRecordToolbar ? '' : undefined}
         role={tabbedResults && layout !== 'form' ? 'tabpanel' : undefined} aria-label={tabbedResults && layout !== 'form' ? `${meta.label} results` : undefined}>
-        {renderRecordToolbar && <>{renderRecordToolbar({ ...controls, savedViews, defaultColumns, boardFieldKey: boardField?.key ?? null, onExitForm, viewNote: saved.note && vid === view.id ? saved.note : undefined })}</>}
+        {renderRecordToolbar && <>{renderRecordToolbar({ ...controls, savedViews, defaultColumns, boardFieldKey: boardField?.key ?? null, onExitForm, viewNote: saved.note && vid === view.id ? saved.note : undefined, aiChip: hasEmailDiscovery ? <FoundInEmailChip onOpen={openEmailDiscovery} /> : null })}</>}
         {!renderRecordToolbar && saved.note && vid === view.id && <p className="crm-hint record-view-note"><Icon name="spark" />{saved.note}</p>}
         {hasEmailDiscovery && <FoundInEmail modern={Boolean(renderRecordToolbar)} open={modal?.kind === 'email-discovery'}
           onOpen={openEmailDiscovery} onClose={() => setModal(null)} onDismiss={onEmailNoticeDismiss}
-          onCreate={preset => setModal({ kind: 'deal', preset })} />}
+          onCreate={preset => setModal({ kind: 'deal', preset, back: 'email-discovery' })} />}
         {renderRecordToolbar && bulk}
         {!rows.length && layout === 'board' ? <div className="empty"><h3>No {meta.label.toLowerCase()} match</h3><p>Remove a filter or clear the search to see more.</p></div>
           : layout === 'form' ? <FormView object={object} view={view} onFields={keys => setView({ ...view, formFields: keys })}
@@ -283,7 +283,7 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
                 : { icon: meta.icon || 'search', title: `No ${meta.label.toLowerCase()} yet.`, body: `${meta.label} you add or import show here.` }}
               onSelect={(ids, on) => setSel(s => { const n = new Set(s); ids.forEach(id => on ? n.add(id) : n.delete(id)); return n })} />}
       </div>
-      {modal?.kind === 'deal' && <NewDealModal preset={modal.preset} onClose={() => setModal(null)} />}
+      {modal?.kind === 'deal' && <NewDealModal preset={modal.preset} onClose={() => setModal(modal.back ? { kind: modal.back } : null)} />}
       {modal?.kind === 'ai' && <AiColumnModal object={object} rows={rows} onAdd={addAi} onClose={() => setModal(null)} />}
       {gate.modal}
       {modal?.kind === 'new' && <NewRecordModal object={object} EntrySheet={renderRecordToolbar ? EntrySheet : undefined} initialStage={modal.stage} onClose={() => setModal(null)} onCreated={r => notify(`${getPath(r, primaryOf(object).key)} created.`, { label: 'Open', onClick: () => go(recordPath(object, r.Id)) })} />}
