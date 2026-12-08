@@ -220,7 +220,8 @@ function TopBar({ nav, workspace, path, onSearch, onAsk, onInbox, activeAsk, act
       <Button type="button" variant="ghost" aria-label="Search" data-topbar-search="" onClick={onSearch}>
         <Icon name="search" size="sm" /><SearchHint /><Keycaps keys={mac ? '⌘K' : 'Ctrl K'} joined />
       </Button>
-      {onAsk && <Button type="button" variant="tonal" theme="ai" size="sm" data-topbar-ask=""
+      {/* Ask Raya moved out of the top bar into the bottom ask box (user, 8 Dec 2026); onAsk stays for chat pages' own use. */}
+      {false && onAsk && <Button type="button" variant="tonal" theme="ai" size="sm" data-topbar-ask=""
         aria-label="Ask Raya" title="Ask Raya" aria-pressed={activeAsk} onClick={onAsk}>
         {flags.pages.agents ? <WorkspaceCharacter size={19} state={activeAsk ? 'wide' : 'idle'} animated /> : <BrandMark size="sm" />}
         <span data-topbar-ask-label="">Ask Raya</span>

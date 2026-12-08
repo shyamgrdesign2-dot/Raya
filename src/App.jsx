@@ -50,6 +50,7 @@ import { visibleMeetingOf } from './features/meetings/meeting-read-model'
 // Approvals as notifications plus an Activity log (22 Oct 2026, Mothi: no Approvals tab).
 import { ActivityPage, ApprovalsDrawer, NotificationsBell } from './components/ReviewTable'
 import { AskPill, SideChat } from './components/SideChat'
+import { AskDock } from './features/ask-dock'
 import { NotFound, PageError, PageSkeleton, RouteHold, RouteProgress, useRouteLoad } from './components/PageGuard'
 import { ShortcutSheet, useShortcuts } from './components/Shortcuts'
 import { eventOf, sourcedSuggestions } from './data/events'
@@ -750,6 +751,8 @@ function LegacyApp() {
           <main className="main" id="main" tabIndex={-1} key={run}><PageError key={automationModule ? '/automations/module' : route.path} resetKey={route.path}>
             <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
           </PageError></main>
+          {/* Ask Raya lives in a page-aware glass ask box at the bottom (user, 8 Dec 2026), not a top-bar button. */}
+          {askHere && !utility && <AskDock />}
         </AppShell>
       </Suspense>
       {!modernOnboarding && p0 === 'welcome' && <Suspense fallback={null}><Welcome /></Suspense>}
