@@ -12,27 +12,51 @@
   inline-size: min(calc(100vw - var(--space-inline-xl, 2rem) * 2), 24rem);
   block-size: var(--control-height-lg, 2.75rem);
   padding-inline: var(--space-inline-sm) var(--space-inline-xs);
-  border: var(--stroke-hairline) solid var(--glass-edge);
+  --ask-dock-edge: conic-gradient(from var(--composer-angle), var(--agent-1), var(--agent-2) 33%, var(--agent-3) 66%, var(--agent-1));
+  --ask-dock-edge-strength: 0.5;
+  --ask-dock-halo-strength: 0.16;
+  border: var(--stroke-hairline) solid transparent;
   border-radius: var(--raya-radius-full);
-  background: var(--glass-surface), color-mix(in oklab, var(--background) 55%, transparent);
+  background:
+    linear-gradient(100deg, color-mix(in oklab, var(--agent-1) 9%, transparent), color-mix(in oklab, var(--agent-2) 5%, transparent) 50%, color-mix(in oklab, var(--agent-3) 8%, transparent)),
+    var(--glass-surface), color-mix(in oklab, var(--background) 55%, transparent);
+  animation: composer-edge-turn 16s linear infinite;
   --ask-dock-shadow: var(--glass-shadow), var(--composer-lift);
   box-shadow: var(--ask-dock-shadow);
   translate: -50% 0;
   backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   transition: inline-size var(--motion-base, 200ms) var(--ease-out, ease), border-color var(--motion-fast, 120ms) ease;
 }
+/* AI edge (user, 8 Dec 2026): the home composer's agent gradient as a 1 px stroke, turning slowly. Masked so the fill stays glass. */
 [data-ask-dock]::before {
   content: "";
   position: absolute;
-  inset-block-start: 0;
-  inset-inline: 18%;
-  block-size: var(--stroke-1);
-  background: var(--glass-sheen);
+  inset: calc(var(--stroke-hairline) * -1);
+  padding: var(--stroke-1);
+  border-radius: inherit;
+  background: var(--ask-dock-edge);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  opacity: var(--ask-dock-edge-strength);
   pointer-events: none;
+  transition: opacity 240ms ease;
 }
+/* Smoky glow: the same colours, blurred, inside the glass. Faint at rest; on focus it rises and the edge comes to full strength. */
+[data-ask-dock]::after {
+  content: "";
+  position: absolute;
+  inset: 15% 10%;
+  z-index: calc(var(--z-behind, -1));
+  border-radius: inherit;
+  background: var(--ask-dock-edge);
+  filter: blur(18px);
+  opacity: var(--ask-dock-halo-strength);
+  pointer-events: none;
+  transition: opacity 240ms ease, inset 240ms ease;
+}
+[data-ask-dock]:focus-within { --ask-dock-edge-strength: 0.95; --ask-dock-halo-strength: 0.38; }
+[data-ask-dock]:focus-within::after { inset: -10% 2%; filter: blur(22px); }
 [data-ask-dock]:is(:focus-within, [data-has-text], [data-listening]) {
   inline-size: min(calc(100vw - var(--space-inline-xl, 2rem) * 2), 36rem);
-  border-color: var(--glass-edge-hover);
 }
 [data-ask-dock-face] { display: inline-flex; flex: none; }
 [data-ask-dock] input {
@@ -44,7 +68,8 @@
   font-size: var(--type-body-size);
   outline: none;
 }
-[data-ask-dock] input::placeholder { overflow: hidden; color: var(--muted-foreground); text-overflow: ellipsis; }
+/* The hint is smaller than typed text so the whole line fits and stays readable (user, 8 Dec 2026). */
+[data-ask-dock] input::placeholder { overflow: hidden; color: var(--muted-foreground); font-size: var(--type-small-size); text-overflow: ellipsis; }
 [data-ask-dock-action] {
   display: inline-grid;
   flex: none;
@@ -65,5 +90,5 @@
 [data-ask-dock][data-listening] [data-ask-dock-action="mic"] { background: var(--ai-tonal-fill); color: var(--ai-fg); }
 @keyframes ask-dock-pop { from { scale: 0.6; opacity: 0; } to { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  [data-ask-dock], [data-ask-dock-action] { transition: none; animation: none; }
+  [data-ask-dock], [data-ask-dock-action], [data-ask-dock]::after { transition: none; animation: none; }
 }
