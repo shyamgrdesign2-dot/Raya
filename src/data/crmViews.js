@@ -59,20 +59,20 @@ export function applyView(rows, view, fields) {
 
 /* ---------- Seeded views (Demo) ---------- */
 const all = { id: 'all', name: 'All', filters: [], conj: 'and', sorts: [], groupBy: null, layout: 'table' }
+/* Seeded views (8 Dec 2026, user): a tab must earn its place. Views that only repeat the board grouping (Tier 1, Champions,
+   Open leads) or a one-click filter (one company) are gone; filters do that. "Lookalikes of closed-won" is now an AI tag on the
+   company card. Deals keep their time-based views, which no grouping or single filter gives you. */
 export const SEED_VIEWS = {
-  company: [all,
-    { id: 'v_tier1', name: 'Tier 1', filters: [{ id: 'f1', key: 'raya.tier', op: 'is', value: 'Tier 1' }], conj: 'and', sorts: [{ key: 'raya.fitScore', dir: 'desc' }], groupBy: null, layout: 'table' },
-    { id: 'v_look', name: 'Lookalikes of closed-won', note: 'Ranked by ICP fit, scored against the companies you have won.', filters: [{ id: 'f1', key: 'raya.fitScore', op: 'gt', value: 75 }], conj: 'and', sorts: [{ key: 'raya.fitScore', dir: 'desc' }], groupBy: null, layout: 'table' }],
-  person: [all,
-    { id: 'v_champ', name: 'Champions and supporters', filters: [{ id: 'f1', key: 'raya.stance', op: 'is', value: 'Champion' }, { id: 'f2', key: 'raya.stance', op: 'is', value: 'Supporter' }], conj: 'or', sorts: [], groupBy: 'raya.stance', layout: 'table' },
-    { id: 'v_acme', name: 'Acme Corp', filters: [{ id: 'f1', key: 'AccountId', op: 'is', value: A.acme }], conj: 'and', sorts: [{ key: 'Name', dir: 'asc' }], groupBy: null, layout: 'table' }],
+  company: [all],
+  person: [all],
   deal: [all,
     { id: 'v_open', name: 'Open deals', filters: [{ id: 'f1', key: 'StageName', op: 'isNot', value: CLOSED_WON }, { id: 'f2', key: 'StageName', op: 'isNot', value: CLOSED_LOST }], conj: 'and', sorts: [{ key: 'Amount', dir: 'desc' }], groupBy: 'StageName', layout: 'board' },
     { id: 'v_30', name: 'Closing in 30 days', filters: [{ id: 'f1', key: 'CloseDate', op: 'nextDays', value: 30 }], conj: 'and', sorts: [{ key: 'CloseDate', dir: 'asc' }], groupBy: null, layout: 'table' },
     { id: 'v_renew', name: 'Renewals in 120 days', note: 'Renewal date comes from the contract. Health is on each deal.', filters: [{ id: 'f1', key: '__renewalDate', op: 'nextDays', value: 120 }], conj: 'and', sorts: [{ key: '__renewalDate', dir: 'asc' }], groupBy: null, layout: 'table' }],
-  lead: [all,
-    { id: 'v_open', name: 'Open leads', filters: [{ id: 'f1', key: 'Status', op: 'in', value: ['New', 'Contacted', 'Qualified'] }], conj: 'and', sorts: [], groupBy: null, layout: 'board' }],
+  lead: [all],
 }
+// Retired seeds are dropped from views already saved in a browser, so old tabs do not linger.
+export const RETIRED_VIEWS = { company: ['v_tier1', 'v_look'], person: ['v_champ', 'v_acme'], lead: ['v_open'], deal: [] }
 // Board columns group by this field when a view names none.
 export const BOARD_FIELD = { deal: 'StageName', company: 'raya.tier', person: 'raya.stance', lead: 'Status' }
 

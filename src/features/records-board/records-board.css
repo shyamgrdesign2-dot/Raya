@@ -420,3 +420,18 @@
 [data-record-board-explain] > [data-record-board-scale] { flex: 1; }
 [data-record-board-tip] { display: grid; gap: var(--space-2xs); max-inline-size: 16rem; }
 [data-record-board-tip] > span { opacity: 0.8; }
+
+/* Lookalike AI tag (user, 8 Dec 2026): replaces the "Lookalikes of closed-won" saved-view tab. Same pill as a status tag, in the AI
+   violet, so it reads as Raya's judgement rather than a field value. */
+[data-record-board-lookalike] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  block-size: var(--status-height);
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: var(--ai-tonal-fill);
+  color: var(--ai-fg);
+  font-size: var(--type-meta-size);
+  font-weight: 500;
+}

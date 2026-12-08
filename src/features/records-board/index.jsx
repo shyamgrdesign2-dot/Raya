@@ -158,6 +158,8 @@ function richCard(object, row, field) {
       ].filter(Boolean),
       next: has(val('raya.nextStep')) ? String(val('raya.nextStep')) : '',
       owner: ownerName,
+      // Lookalike of closed-won (user, 8 Dec 2026): an AI tag on the card instead of its own saved-view tab.
+      lookalike: !skip('raya.fitScore') && Number.isFinite(fit) && fit >= 85,
     }
   }
   if (object === 'person') {
@@ -208,7 +210,9 @@ function RecordBoardRow({ item }) {
 
 function RecordBoardBody({ rich }) {
   return <>
-    {!!rich.tags.length && <span data-record-board-tags="">
+    {(!!rich.tags.length || rich.lookalike) && <span data-record-board-tags="">
+      {rich.lookalike && <Explained title="Lookalike of closed-won" body="ICP fit is 85 or more, scored against the companies you have won.">
+        <span data-record-board-lookalike=""><Icon name="spark" size="xs" variant="bulk" />Lookalike</span></Explained>}
       {rich.tags.map(item => <Explained key={item.label} {...explainTag(item.name, item.label)}><HeaderStatusTag label={item.label} tone={item.tone} /></Explained>)}
     </span>}
     {!!rich.rows.length && <dl data-record-board-rows="">

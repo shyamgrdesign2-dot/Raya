@@ -25,7 +25,7 @@ import { homeOf, listPathOf, listTitle } from '../ia'
 import RecordTable from '../components/RecordTable'
 import { AiColumnModal, Board, BulkBar, FormView, EmailsTab, FilesTab, HistoryButton, MeetingsTab, MergeModal, NameModal, NewRecordModal, NotesTab, ProvMark, RecordTabs, RenewalBlock, StageGateModal, TasksTab, ViewControls, ViewTabs, exportCsv, nounOf } from '../components/RecordViews'
 import { addNote, notesOf, patchTraced, setTags, tagsOf, tasksOf } from '../data/crmViews'
-import { BOARD_FIELD, SEED_VIEWS, VIRTUAL, applyView, columnsOf, convertLead, newId, unconvertLead, localRecord, provenanceOf, renewalOf, stageGate, trashIds, untrashIds, useLocal, withAiCol, withoutAiCol } from '../data/crmViews'
+import { BOARD_FIELD, RETIRED_VIEWS, SEED_VIEWS, VIRTUAL, applyView, columnsOf, convertLead, newId, unconvertLead, localRecord, provenanceOf, renewalOf, stageGate, trashIds, untrashIds, useLocal, withAiCol, withoutAiCol } from '../data/crmViews'
 import Qualify from '../components/Qualify'
 import { rowsOf as qualifyRows, summaryOf as qualifySummary } from '../qualify'
 import { FieldInput, FieldValue } from '../components/CrmField'
@@ -113,7 +113,7 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
   const [q, setQ] = useState(() => initialQuery?.q || '')
   // Views persist in state.crmViews (25 Oct 2026, roadmap 20, after Clarify): they survive a reload and open by link (?view=<id>),
   // so a starred view can sit under Favorites in the sidebar (Shell.jsx FavViews).
-  const views = state.crmViews?.[object] || SEED_VIEWS[object] || [{ id: 'all', name: 'All', filters: [], conj: 'and', sorts: [], groupBy: null, layout: 'table' }]
+  const views = (state.crmViews?.[object] || SEED_VIEWS[object] || [{ id: 'all', name: 'All', filters: [], conj: 'and', sorts: [], groupBy: null, layout: 'table' }]).filter(v => !(RETIRED_VIEWS[object] || []).includes(v.id))
   const setViews = fn => dispatch({ type: 'set', key: 'crmViews', value: { ...(state.crmViews || {}), [object]: typeof fn === 'function' ? fn(views) : fn } })
   const [vid, setVid] = useState(() => views.some(v => v.id === route.query.view) ? route.query.view : 'all')
   const original = views.find(v => v.id === vid) || views[0]
