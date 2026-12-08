@@ -34,47 +34,47 @@ So in one line: Raya is the CRM, and Telegram is the shortcut. Reps ask, capture
 
 ## 5. The design principles (about 4 min)
 
-### Principle 1: One clear next step
+### 1. Aesthetic and minimalist design
 
-Why I use it: a busy rep should never have to think about what to do next. The screen should already tell them.
+In one line: every screen shows one clear next step, nothing more.
 
-"This is the WhatsApp idea in practice. Each screen has one green button, and it's the thing most people do next: approve the follow-up, send the draft, move the deal. Everything else stays quiet or sits one click away in a menu. Raya shows you the options instead of making you remember them. NN/g calls this minimal design, and recognition over recall. The trade-off is that power actions are a click further away. For the brand, green always means 'your move', which keeps Raya calm."
+"This is the WhatsApp idea in practice. Each screen has one green button, and it's the thing most people do next: approve the follow-up, send the draft, move the deal. Everything else stays quiet or sits one click away in a menu, and Raya shows the options instead of making you remember them. The trade-off is that power actions are a click further away. For the brand, green always means 'your move', which keeps Raya calm."
 
-### Principle 2: Always show what's happening
+### 2. Visibility of system status
 
-Why I use it: when an agent works in the background, people trust it only if they can see what it's doing.
+In one line: you always see what the agents are doing.
 
 "An agent run can take minutes, not seconds. So Raya shows the steps as they happen and the result at the end, and tells you the cost before it starts. It's like 'typing...' in a chat: a small sign that someone is working on it. The trade-off is more states to design. For the brand, the Raya mascot itself shows status: it blinks when idle and moves when it's working."
 
-### Principle 3: Speak the seller's language
+### 3. Match between the system and the real world
 
-Why I use it: sellers think in deals, follow-ups and meetings, so the product should talk the same way.
+In one line: Raya speaks the seller's language, not the database's.
 
 "You'll never see 'entity', 'object' or 'sync job' in Raya. It says deal, next step, close date. Money shows in lakhs and crores because our first buyers are in India. The agents write in first person, short and plain, like a colleague leaving you a note. The trade-off is that every screen's words need care. This is Raya's voice."
 
-### Principle 4: Same thing, same way
+### 4. Consistency and standards
 
-Why I use it: if the approve button looks the same everywhere, people learn it once and trust it everywhere.
+In one line: the same thing always looks and works the same way.
 
 "An approval card on Home looks exactly like one in Deals or the Inbox. There's one ask box on every page. Behind that, every colour, size and gap comes from one shared set, and the build rejects one-off values. The trade-off is that anything new has to be added to the system first. The payoff is that Raya looks like Raya on every screen."
 
-### Principle 5: You stay in control
+### 5. User control and freedom
 
-Why I use it: people will only let software act for them if they can always stop it or take it back.
+In one line: you can always stop it or take it back.
 
 "Every window closes. Setup can wait. Every change an agent makes can be undone, and if a person edits something, the person's version wins. This is the human in the loop, in the site's own words: agents do the work, you keep the keys. The trade-off is that every action needs an undo path built for it."
 
-### Principle 6: Stop mistakes before they happen
+### 6. Error prevention
 
-Why I use it: a wrong email to a buyer can't be unsent, so it's better to catch it before it goes out than to apologise after.
+In one line: a person approves before anything leaves Raya.
 
-"There's one place where agents ask for approval. First emails, LinkedIn messages, deletes and stage moves never happen on their own. A person always says yes first. The trade-off is one extra click, and as agents prove themselves, they need fewer of them. For the brand, safety is part of the look: the same approval card everywhere."
+"A wrong email to a buyer can't be unsent, so we catch it before it goes out. There's one place where agents ask for approval. First emails, LinkedIn messages, deletes and stage moves never happen on their own. The trade-off is one extra click, and as agents prove themselves, they need fewer of them. For the brand, safety is part of the look: the same approval card everywhere."
 
-### Principle 7: Trust you can check
+### 7. Our own: Show the source
 
-Why I use it: when software writes for you, you should be able to see where every fact came from.
+In one line: every fact shows where it came from.
 
-"This one is ours, because NN/g covers usability, not agents. Every value and every draft shows its source: the email, the meeting or the card it came from. The history shows who changed what and who approved it. If Raya isn't sure, it says so or holds the draft back. The trade-off is that some drafts come out shorter. For the brand, it's evidence over magic: Raya should feel like a careful colleague, not a trick."
+"This one is ours, because the heuristics cover usability, not agents. Every value and every draft shows its source: the email, the meeting or the card it came from. The history shows who changed what and who approved it. If Raya isn't sure, it says so or holds the draft back. The trade-off is that some drafts come out shorter. For the brand, it's evidence over magic: Raya should feel like a careful colleague, not a trick."
 
 ## 6. Raya, the agent mascot (30 s)
 
@@ -82,7 +82,7 @@ Why I use it: when software writes for you, you should be able to see where ever
 
 ## 7. Where Raya stands against others (1 min)
 
-"The PRD names Rox, Nevara and Grok Bot. A buyer will also look at AI-first CRMs like Attio, Day.ai and Lightfield, the agent add-ons inside Salesforce and HubSpot, and event tools like Popl, Captello and Cvent.
+"From the competitive analysis, the closest names are Rox, Nevara and Grok Bot. A buyer will also look at AI-first CRMs like Attio, Day.ai and Lightfield, the agent add-ons inside Salesforce and HubSpot, and event tools like Popl, Captello and Cvent.
 
 Here's the honest picture. Event tools capture the lead and hand it off to a CRM, and AI CRMs don't start at the event. Going from a business card to an approved follow-up in one tool looks like open space. Human approval on its own isn't unique, since others have review modes too. What we can own is the strict version: email never sends by itself, and every field has its own source and undo. Where we're weaker: Popl and Captello have deeper event hardware, and Salesforce and HubSpot already hold the customer's data, so replacing the CRM is a big ask."
 
