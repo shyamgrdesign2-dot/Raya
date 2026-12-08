@@ -722,3 +722,5 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **A colour-coded value explains itself on hover.** Deal close dates show a tooltip with the date, how far off or overdue it is, and what to do (red: past and still open; amber: within 30 days).
 - **No decorative dots before lane names.** The title and count say enough.
 - **Empty board lanes say what is missing and what to do**: the object's icon on a round tonal tile, "No people in Champion", and "Drag a card here to move it to Champion" (or when records will appear, if cards cannot move).
+- **Every colour-coded value on a board explains itself on hover**: health, tier, stance, lead and attendance status say what the value means; the ICP fit meter gives its score and the 85 / 60 bands; money tags say what the figure is.
+- **Scrolling never hides or delays content.** No tall sticky fades over content (Home's bottom fade is a 40px hint), and no backdrop blur on large scrolling panels.

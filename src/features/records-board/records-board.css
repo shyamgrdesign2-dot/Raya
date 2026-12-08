@@ -411,3 +411,12 @@
 [data-record-board-next] { display: flex; align-items: baseline; gap: var(--space-inline-xs); }
 [data-record-board-next] > small { flex: none; }
 [data-record-board-next] > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Explaining tooltips (8 Dec 2026, user): colour-coded tags, the fit meter and money tags say what they mean on hover. The trigger
+   wrapper keeps the value's own layout (the meter still stretches across its row). */
+[data-record-board-explain] { display: inline-flex; min-inline-size: 0; cursor: default; }
+[data-record-board-explain]:focus-visible { border-radius: var(--raya-radius-full); outline: var(--stroke-1) solid var(--ring); outline-offset: var(--stroke-1); }
+[data-record-board-rows] dd > [data-record-board-explain]:has([data-record-board-scale]) { flex: 1; }
+[data-record-board-explain] > [data-record-board-scale] { flex: 1; }
+[data-record-board-tip] { display: grid; gap: var(--space-2xs); max-inline-size: 16rem; }
+[data-record-board-tip] > span { opacity: 0.8; }

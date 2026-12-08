@@ -934,3 +934,10 @@
   86%, 100% { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) { [data-home-day-cue] path, [data-home-day-cue] svg { animation: none; } }
+
+/* Scrolling fix (8 Dec 2026, user: "the content below gets cut and takes time to show"). Two causes:
+   1. The bottom fade was 128px tall and stuck to the view, so the lower cards sat under it. It is now a short 40px hint.
+   2. The Your day panels carried an 18px backdrop blur; big blurred panels repaint on every scroll frame and show late. They sit
+      on a flat canvas, so the blur bought nothing: removed (the glass fill, edge and shadow stay). */
+[data-workspace-overview="home"] [data-overview-part="canvas"] { --home-fade: calc(var(--space-section) * 1.25); }
+[data-workspace-overview="home"] .home-cluster { -webkit-backdrop-filter: none; backdrop-filter: none; }

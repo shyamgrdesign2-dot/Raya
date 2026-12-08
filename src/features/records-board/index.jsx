@@ -9,6 +9,7 @@ import { PeopleStack, tintFor } from '@/components/patterns/field-extras'
 import { recordPath } from '@/components/Suggestion'
 import { Logo } from '@/components/ui'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub,
   DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
@@ -21,6 +22,46 @@ const statusTones = {
   Unqualified: 'error', Converted: 'success', Champion: 'success', Supporter: 'info', Blocker: 'error',
   Invited: 'info', Registered: 'info', Attended: 'success', Met: 'success', 'No-show': 'warning',
 }
+/* What each colour-coded value means (8 Dec 2026, user: "a colour alone says nothing; hovering should tell me"). Shown in a
+   tooltip on the tag, with the field's own definition underneath when it adds something. */
+const MEANING = {
+  Healthy: 'Steady email and meeting activity in the last 90 days.',
+  Watch: 'Activity has slowed. Worth a check-in soon.',
+  'At risk': 'Little recent activity or a negative signal. Act now.',
+  'Tier 1': 'Best fit: ICP fit 85 or more and an open deal.',
+  'Tier 2': 'Good fit, worth steady attention.',
+  'Tier 3': 'Weaker fit. Light touch only.',
+  Champion: 'Pushes for your deal inside their company.',
+  Supporter: 'Positive about the deal, but not driving it.',
+  Neutral: 'No clear lean yet.',
+  Blocker: 'Opposes or slows the deal. Plan around them.',
+  'Changed role': 'Moved to a new role. Check they still matter to the deal.',
+  New: 'Not contacted yet.',
+  Contacted: 'Reached out. No qualifying answer yet.',
+  Qualified: 'Fits and has a need. Ready to convert to a deal.',
+  Unqualified: 'Not a fit right now.',
+  Converted: 'Now a deal.',
+  'Invite drafted': 'An invite waits for approval.',
+  Invited: 'The invite was sent.',
+  Registered: 'Signed up to attend.',
+  Attended: 'Came to the event.',
+  Met: 'Talked with the team at the event.',
+  'No-show': 'Registered but did not come. A good follow-up target.',
+}
+const MONEY_MEANING = { Cost: 'What the event costs in total.', Pipeline: 'Open deal value that came from this event.' }
+
+function Explained({ title, body, children }) {
+  if (!title && !body) return children
+  return <Tooltip>
+    <TooltipTrigger asChild><span data-record-board-explain="" tabIndex={-1}>{children}</span></TooltipTrigger>
+    <TooltipContent side="top" data-record-board-tip="">
+      {title && <strong>{title}</strong>}
+      {body && <span>{body}</span>}
+    </TooltipContent>
+  </Tooltip>
+}
+const explainTag = (name, value) => ({ title: name ? `${name}: ${value}` : value, body: MEANING[value] })
+
 const statusKeys = { company: 'raya.health', person: 'raya.stance', lead: 'Status', attendance: 'status' }
 const blank = value => value == null || value === ''
 const laneId = value => `value:${typeof value}:${value}`
@@ -79,7 +120,7 @@ function RecordBoardFacts({ facts }) {
     {facts.primary && <span data-record-board-primary-fact="" title={facts.primary}>{facts.primary}</span>}
     {(facts.secondary || facts.status) && <span data-record-board-secondary-facts="">
       {facts.secondary && <span title={facts.secondary}>{facts.secondary}</span>}
-      {facts.status && <HeaderStatusTag label={facts.status} tone={statusTones[facts.status]} />}
+      {facts.status && <Explained {...explainTag('Status', facts.status)}><HeaderStatusTag label={facts.status} tone={statusTones[facts.status]} /></Explained>}
     </span>}
   </>
 }
@@ -99,7 +140,7 @@ function richCard(object, row, field) {
   const val = key => skip(key) ? '' : getPath(row, key)
   const has = value => !blank(value)
   const ownerName = has(row.OwnerId) ? display(fieldOf(object, 'OwnerId'), row.OwnerId) : ''
-  const tag = (label, tone = 'neutral') => has(label) ? { label: String(label), tone } : null
+  const tag = (label, tone = 'neutral', key) => has(label) ? { label: String(label), tone, name: key ? fieldOf(object, key)?.label : '' } : null
   const text = (label, value) => has(value) ? { label, kind: 'text', value: String(value) } : null
   const chip = (label, value) => has(value) ? { label, kind: 'tag', value: String(value) } : null
   const money = (label, value) => has(value) ? { label, kind: 'money', value: String(value) } : null
@@ -109,7 +150,7 @@ function richCard(object, row, field) {
     const fit = Number(getPath(row, 'raya.fitScore'))
     return {
       sub: domain,
-      tags: [tag(val('raya.health'), statusTones[val('raya.health')]), tag(val('raya.tier'), 'info')].filter(Boolean),
+      tags: [tag(val('raya.health'), statusTones[val('raya.health')], 'raya.health'), tag(val('raya.tier'), 'info', 'raya.tier')].filter(Boolean),
       rows: [
         chip('Industry', val('Industry')),
         !skip('raya.fitScore') && Number.isFinite(fit) && has(getPath(row, 'raya.fitScore')) ? { label: 'ICP fit', kind: 'scale', value: fit, tone: fitTone(fit) } : null,
@@ -123,7 +164,7 @@ function richCard(object, row, field) {
     const company = has(val('AccountId')) ? display(fieldOf(object, 'AccountId'), row.AccountId) : ''
     return {
       sub: val('Title') ? String(val('Title')) : '',
-      tags: [tag(val('raya.stance'), statusTones[val('raya.stance')])].filter(Boolean),
+      tags: [tag(val('raya.stance'), statusTones[val('raya.stance')], 'raya.stance')].filter(Boolean),
       rows: [text('Company', company), text('City', val('MailingCity')), text('Email', row.Email)].filter(Boolean),
       owner: ownerName,
     }
@@ -143,7 +184,7 @@ function richCard(object, row, field) {
   if (object === 'lead') {
     return {
       sub: val('Title') ? String(val('Title')) : '',
-      tags: [tag(val('Status'), statusTones[val('Status')])].filter(Boolean),
+      tags: [tag(val('Status'), statusTones[val('Status')], 'Status')].filter(Boolean),
       rows: [text('Company', val('Company')), chip('Source', val('LeadSource')), text('Email', row.Email)].filter(Boolean),
       owner: ownerName,
     }
@@ -153,20 +194,22 @@ function richCard(object, row, field) {
 
 function RecordBoardRow({ item }) {
   if (item.kind === 'tag') return <HeaderStatusTag label={item.value} tone="neutral" />
-  if (item.kind === 'money') return <span data-record-board-money="">{item.value}</span>
-  if (item.kind === 'scale') return <span data-record-board-scale="" data-tone={item.tone}>
+  if (item.kind === 'money') return <Explained title={`${item.label}: ${item.value}`} body={MONEY_MEANING[item.label]}><span data-record-board-money="">{item.value}</span></Explained>
+  if (item.kind === 'scale') return <Explained title={`${item.label}: ${item.value} of 100`}
+    body={`${item.tone === 'success' ? 'Strong fit.' : item.tone === 'warning' ? 'Partial fit.' : 'Weak fit.'} 85 and up is strong (green), 60 to 84 partial (amber), below 60 weak.`}>
+    <span data-record-board-scale="" data-tone={item.tone}>
     <span data-record-board-scale-track="" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.value} aria-label={item.label}>
       <span ref={node => node?.style.setProperty('--fill', `${Math.max(0, Math.min(100, item.value))}%`)} />
     </span>
     <b>{item.value}</b>
-  </span>
+  </span></Explained>
   return <span data-record-board-row-text="" title={item.value}>{item.value}</span>
 }
 
 function RecordBoardBody({ rich }) {
   return <>
     {!!rich.tags.length && <span data-record-board-tags="">
-      {rich.tags.map(item => <HeaderStatusTag key={item.label} label={item.label} tone={item.tone} />)}
+      {rich.tags.map(item => <Explained key={item.label} {...explainTag(item.name, item.label)}><HeaderStatusTag label={item.label} tone={item.tone} /></Explained>)}
     </span>}
     {!!rich.rows.length && <dl data-record-board-rows="">
       {rich.rows.map(item => <div key={item.label} data-kind={item.kind}><dt>{item.label}</dt><dd><RecordBoardRow item={item} /></dd></div>)}
