@@ -738,3 +738,4 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Sign-in background is the green stipple**, softened across the whole page; `?bg=silk` shows the silk waves alternative.
 - **Loading uses the mascot.** The boot screen is Raya turning and morphing (CharacterLoader) above 1 line of carousel text with 3 bouncing dots; index.html paints a matching loader before the bundle loads, so there is never an empty page.
 - **Foundations header is the mascot plus the RAYA wordmark, then "Foundations"**, not a generic spark icon. Start here has a chapter introducing Raya, the agent mascot.
+- **The wordmark is always "Raya"**: capital R, the rest lowercase, in the pixel font everywhere (top bar, sign-in, foundations). Never "RAYA".
