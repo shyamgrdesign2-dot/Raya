@@ -2,100 +2,84 @@
 
 ## 0. Open (20 s)
 
-"You asked for three things: the principles I picked, my product understanding, and the vision. I'll keep the product part to a minute, since you know it best. Most of the time goes to the principles: why I chose them and how they shape Raya. Then where Raya stands against others, and where it goes."
+"You asked for three things: the principles I picked, how I understand the product, and the vision. I'll keep the product part short, since you know it best, and spend most of the time on the principles and why they fit Raya."
 
 ## 1. Product understanding (40 s)
 
-"Here's how I read Raya. After every event or call, the CRM goes stale and follow-ups slip. Software could fix that, but sales leaders won't let it act unless they can see what it did and undo it. Raya is the CRM itself, for SaaS teams that sell at events. It fills itself from email, calendar, cards and calls, and eleven agents draft the next steps, but nothing changes or sends until a person approves. Every value has a source, everything can be undone, and agents earn more freedom only as they prove themselves. If any of that is off, tell me now."
+"Here's what I understood about Raya. Take a SaaS company whose sales team spends a lot on events and calls. The moment the show ends, the CRM starts going stale. Notes sit in someone's phone and follow-ups slip. Software could fix that, but no sales leader will let it act unless they can see what it did and undo it. Raya is the CRM itself, built primarily for these sales teams. It fills itself from email, calendar, cards and calls, and eleven agents draft the next steps, but nothing changes or sends until a person approves. Every value has a source, everything can be undone, and agents earn more freedom only as they prove themselves. If any of that is off, tell me now."
 
-## 2. Why Nielsen Norman Group (1 min)
+## 2. The idea behind the design (40 s)
 
-"Before the principles: whose research they stand on. Nielsen Norman Group is a UX research firm started in 1998 by Jakob Nielsen and Don Norman. Norman wrote *The Design of Everyday Things*. Nielsen wrote the 10 usability heuristics, which are among the most used rules for judging any interface.
+"You've said Raya could do all of this from a single chat: a Telegram or WhatsApp agent that tells the rep what to do next, sends the reminders, and gets the work done inside one conversation. I agree, and that idea shaped every screen.
 
-I used them for three reasons:
-- design decisions point to research, not my taste;
-- product, design and engineering get one vocabulary for reviews;
-- you can check every claim yourself on nngroup.com.
+Think about WhatsApp. It could do a hundred things, but the screen stays simple: a list of chats and one box to type in. Nobody needs a manual. That simplicity is a decision, not a limit.
 
-The heuristics are broad on purpose. So I picked the 7 that matter most when software acts for you, and turned each into a rule the build can check. Shortcuts, error recovery and help are covered too, as build rules. They're just not what makes Raya different."
+So I designed Raya the same way. The rep should feel they're talking to one helpful colleague, not operating a CRM. One box to ask anything, the next step already on the screen, and the agents doing the heavy work behind it. The other screens are there for when you want to look closer, not because you have to."
 
-## 3. The design principles (about 4 min)
+## 3. Why I based it on Nielsen Norman Group (30 s)
 
-"One idea runs through all seven: **a human in the loop.** Agents do the work; a person sees it, approves it and can undo it. For each principle I'll say why we used it, how Raya uses it, what it costs, and how it shapes the brand."
+"To keep this from being my personal taste, I built the principles on Nielsen Norman Group. They're the best-known UX research firm, started by Jakob Nielsen and Don Norman, and their 10 usability heuristics are what most product teams use to judge an interface. I picked the ones that matter most when software works on your behalf, and turned each into a rule the build can check. One idea runs through all of them: a human in the loop. Agents do the work, and a person sees it, approves it and can undo it."
 
-**01 One clear next step** (NN/g #8 Aesthetic and minimalist design, #6 Recognition rather than recall)
+## 4. The design principles (about 4 min)
 
-"Why we used it: a busy sales rep should see the next step, not search for it or remember it.
-Every extra element competes with the important one. So each screen has one solid green button: the step most people take next. The cost is that power actions sit one click away, in menus and ⌘K. For the brand, green always means 'your move', which keeps Raya calm and premium."
+### Principle 1: One clear next step
 
-**02 Always show what is happening** (NN/g #1 Visibility of system status)
+Why I use it: a busy rep should never have to think about what to do next. The screen should already tell them.
 
-"Why we used it: agents work in the background for minutes, so people must always see what they are doing, or they will not trust them.
-Agent runs take minutes, not seconds, so we show the steps and the result, and the price before the run starts. The cost is more states to design. For the brand, the Raya character is status you can see: idle, thinking, working."
+"This is the WhatsApp idea in practice. Each screen has one green button, and it's the thing most people do next: approve the follow-up, send the draft, move the deal. Everything else stays quiet or sits one click away in a menu. Raya shows you the options instead of making you remember them. NN/g calls this minimal design, and recognition over recall. The trade-off is that power actions are a click further away. For the brand, green always means 'your move', which keeps Raya calm."
 
-**03 Speak the seller's language** (NN/g #2 Match between system and the real world)
+### Principle 2: Always show what's happening
 
-"Why we used it: sellers think in deals, follow-ups and lakhs, so the product should speak that, not database words.
-Deals, next step, close date, never 'entity' or 'sync job'. Rupees in lakhs and crores, because the first buyers are Indian. The cost is copy that has to be written and reviewed screen by screen. This is Raya's voice: short, first person, plain."
+Why I use it: when an agent works in the background, people trust it only if they can see what it's doing.
 
-**04 Same thing, same way** (NN/g #4 Consistency and standards)
+"An agent run can take minutes, not seconds. So Raya shows the steps as they happen and the result at the end, and tells you the cost before it starts. It's like 'typing...' in a chat: a small sign that someone is working on it. The trade-off is more states to design. For the brand, the Raya mascot itself shows status: it blinks when idle and moves when it's working."
 
-"Why we used it: one approval or one button looks the same everywhere, so people learn it once and trust it everywhere.
-Every colour, size and gap is a named token, and the build rejects one-off values. One prompt box on every page. The cost is that a one-off needs a new token first. For the brand, Raya looks like Raya on every screen."
+### Principle 3: Speak the seller's language
 
-**05 You stay in control: human in the loop** (NN/g #3 User control and freedom)
+Why I use it: sellers think in deals, follow-ups and meetings, so the product should talk the same way.
 
-"Why we used it: when software acts for you, you need an exit and an undo, or you will never let it act.
-Every dialog closes. Setup can wait. Every change has undo, and a person's edit always beats an agent's. The cost is that every write needs an undo path. This is the brand promise, in the site's own words: 'Agents do the work. You keep the keys.'"
+"You'll never see 'entity', 'object' or 'sync job' in Raya. It says deal, next step, close date. Money shows in lakhs and crores because our first buyers are in India. The agents write in first person, short and plain, like a colleague leaving you a note. The trade-off is that every screen's words need care. This is Raya's voice."
 
-**06 Stop mistakes before they happen: a human approves** (NN/g #5 Error prevention)
+### Principle 4: Same thing, same way
 
-"Why we used it: a wrong email to a buyer cannot be unsent, so we stop the mistake before it happens instead of apologising after.
-There is one approval gate. First emails, LinkedIn messages, deletes and stage moves are never automatic. The cost is an extra step, which earned autonomy keeps small. For the brand, safety is part of the look: the same approval card everywhere, and the trust strip at first run."
+Why I use it: if the approve button looks the same everywhere, people learn it once and trust it everywhere.
 
-**07 Trust you can check** (Raya's own)
+"An approval card on Home looks exactly like one in Deals or the Inbox. There's one ask box on every page. Behind that, every colour, size and gap comes from one shared set, and the build rejects one-off values. The trade-off is that anything new has to be added to the system first. The payoff is that Raya looks like Raya on every screen."
 
-"Why we added it: NN/g covers usability, not agents. When software writes for you, you need to see where every claim came from.
-If you cannot check it, you should not have to trust it. Every value and draft shows its source, and the audit shows who changed what and who approved it. The cost is that some drafts are shorter or held back. For the brand, it's evidence over magic: no sparkles, a careful colleague."
+### Principle 5: You stay in control
 
-## 4. Raya, the agent mascot (40 s)
+Why I use it: people will only let software act for them if they can always stop it or take it back.
 
-"We created Raya, the agent mascot: a soft violet squircle with two eyes. It is the face of Raya and of every agent on the team.
+"Every window closes. Setup can wait. Every change an agent makes can be undone, and if a person edits something, the person's version wins. This is the human in the loop, in the site's own words: agents do the work, you keep the keys. The trade-off is that every action needs an undo path built for it."
 
-- **Why a mascot:** agents are teammates, so they get a face. Warm, never cute, never a robot.
-- **What it tells you:** it is status you can see. Idle, it blinks and its eyes follow you. Thinking and working, it turns and morphs through shapes, as on the loading screen.
-- **Colour logic:** violet is Raya, green is you, so you always know who acted.
-- **One family:** each agent has its own colour and silhouette, so every draft shows who made it."
+### Principle 6: Stop mistakes before they happen
 
-## 5. Competitive landscape (1.5 min)
+Why I use it: a wrong email to a buyer can't be unsent, so it's better to catch it before it goes out than to apologise after.
 
-"The PRD names three: Rox, Nevara and Grok Bot. A buyer will also look at three more groups:
-- AI-native CRMs: Attio, Day.ai, Lightfield;
-- the agent layers on Salesforce and HubSpot;
-- event-capture tools: Popl, Captello, Cvent.
+"There's one place where agents ask for approval. First emails, LinkedIn messages, deletes and stage moves never happen on their own. A person always says yes first. The trade-off is one extra click, and as agents prove themselves, they need fewer of them. For the brand, safety is part of the look: the same approval card everywhere."
 
-The honest picture:
-- **The white space:** event tools capture the lead and hand it to a CRM, and AI CRMs don't start at the event. Going from the business card to an approved follow-up in one tool looks open.
-- **Not unique on its own:** human in the loop. Day.ai, Lightfield, HubSpot and Salesforce all have review modes. What we can own is the strict version: email never sends on its own, and every field has its own setting, source and undo.
-- **Where we're weaker:** Popl and Captello have deeper event hardware. Salesforce and HubSpot already hold the record, so 'replace the CRM' is a big ask. Day.ai's named agents overlap with ours."
+### Principle 7: Trust you can check
 
-## 6. Vision (1 min)
+Why I use it: when software writes for you, you should be able to see where every fact came from.
 
-"A sales team where the CRM keeps itself true, agents do the busywork, and people only decide.
+"This one is ours, because NN/g covers usability, not agents. Every value and every draft shows its source: the email, the meeting or the card it came from. The history shows who changed what and who approved it. If Raya isn't sure, it says so or holds the draft back. The trade-off is that some drafts come out shorter. For the brand, it's evidence over magic: Raya should feel like a careful colleague, not a trick."
 
-- **Now:** capture, records and approvals, which is what the prototype shows.
-- **Next:** autonomy that's earned. A field runs on its own only after 10 decisions with 90% approved unedited. Plus the forecast as a range, and commitment chasing.
-- **Later:** Raya wherever the team works: Slack, Telegram, iMessage, apps from one request, and a Raya MCP.
-- **Always:** the human stays in the loop. There is no switch that removes approval."
+## 5. Raya, the agent mascot (30 s)
 
-## 7. Where it stands, and close (30 s)
+"We also created Raya, the agent mascot: a soft violet shape with two eyes. It's the face of Raya and of every agent on the team. Agents are teammates, so they get a face, warm but never cute and never a robot. It also shows status: it blinks when idle, and turns and changes shape while it's thinking or working, like on the loading screen. Violet is Raya and green is you, so you always know who did what."
 
-"To be clear about what's real:
-- this is a prototype of the whole product on a real design system;
-- connections are simulated and the data is sample data;
-- only some agent templates run for real;
-- we claim no certifications we don't have.
+## 6. Where Raya stands against others (1 min)
 
-Raya is the CRM that fills itself. Agents do the work, and a human stays in the loop on every change. Everything below this is the design system that makes that look and behave the same on every screen.
+"The PRD names Rox, Nevara and Grok Bot. A buyer will also look at AI-first CRMs like Attio, Day.ai and Lightfield, the agent add-ons inside Salesforce and HubSpot, and event tools like Popl, Captello and Cvent.
 
-Which of these do you want to go deeper on?"
+Here's the honest picture. Event tools capture the lead and hand it off to a CRM, and AI CRMs don't start at the event. Going from a business card to an approved follow-up in one tool looks like open space. Human approval on its own isn't unique, since others have review modes too. What we can own is the strict version: email never sends by itself, and every field has its own source and undo. Where we're weaker: Popl and Captello have deeper event hardware, and Salesforce and HubSpot already hold the customer's data, so replacing the CRM is a big ask."
+
+## 7. Vision (1 min)
+
+"The vision is a sales team where the CRM keeps itself true, agents do the busywork, and people only make the decisions.
+
+Today, Raya does capture, records and approvals, which is what this prototype shows. Next, agents earn their freedom: a field runs on its own only after it's been approved, unedited, enough times. After that, Raya goes wherever the team already works, like Slack, Telegram and iMessage, which brings us back to your chat idea. The screens and the chat are the same Raya, with the same rules. And one thing never changes: the human stays in the loop. There's no switch that removes approval."
+
+## 8. Close (20 s)
+
+"To be clear about what's real: this is a prototype of the whole product on a real design system. The connections are simulated and the data is sample data. Raya is the CRM that fills itself, where agents do the work and a human approves every change. Which part would you like to go deeper on?"
