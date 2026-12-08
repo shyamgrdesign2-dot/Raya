@@ -56,27 +56,43 @@ The heuristics are broad on purpose. So I picked the 7 that matter most when sof
 
 [Scroll to chapter 3.]
 
+[Each principle starts with a one-line "why we used it" (quoted block). Say that line first, then the rest.]
+
 "One idea runs through all seven: **a human in the loop.** Agents do the work; a person sees it, approves it and can undo it. For each principle I'll say what it is, how Raya uses it, what it costs, and how it shapes the brand."
 
 **01 One clear next step** (NN/g #8, #6)
+> **Why we used #8 Aesthetic and minimalist design and #6 Recognition rather than recall:** a busy sales rep should see the next step, not search or remember it.
+
 "Every extra element competes with the important one. So each screen has one solid green button: the step most people take next. The cost is that power actions sit one click away, in menus and ⌘K. For the brand, green always means 'your move', which keeps Raya calm and premium."
 
 **02 Always show what is happening** (NN/g #1, and NN/g response times)
+> **Why we used #1 Visibility of system status:** agents work in the background for minutes, so people must always see what they are doing, or they will not trust them.
+
 "People should always know what the system is doing. Agent runs take minutes, not seconds, so we show the steps and the result, and the price before the run starts. The cost is more states to design. For the brand, the Raya character is status you can see: idle, thinking, working."
 
 **03 Speak the seller's language** (NN/g #2)
+> **Why we used #2 Match between system and the real world:** sellers think in deals, follow-ups and lakhs, so the product should speak that, not database words.
+
 "Use the user's words. Deals, next step, close date, never 'entity' or 'sync job'. Rupees in lakhs and crores, because the first buyers are Indian. The cost is copy that has to be written and reviewed screen by screen. This is Raya's voice: short, first person, plain."
 
 **04 Same thing, same way** (NN/g #4)
+> **Why we used #4 Consistency and standards:** one approval or one button looks the same everywhere, so people learn it once and trust it everywhere.
+
 "Every colour, size and gap is a named token, and the build rejects one-off values. One prompt box on every page. The cost is that a one-off needs a new token first. For the brand, Raya looks like Raya on every screen."
 
 **05 You stay in control: human in the loop** (NN/g #3)
+> **Why we used #3 User control and freedom:** when software acts for you, you need an exit and an undo, or you will never let it act.
+
 "Every dialog closes. Setup can wait. Every change has undo, and a person's edit always beats an agent's. The cost is that every write needs an undo path. This is the brand promise, in the site's own words: 'Agents do the work. You keep the keys.'"
 
 **06 Stop mistakes before they happen: a human approves** (NN/g #5)
+> **Why we used #5 Error prevention:** a wrong email to a buyer cannot be unsent, so we stop the mistake before it happens instead of apologising after.
+
 "Preventing a mistake beats a good error message. So there is one approval gate. First emails, LinkedIn messages, deletes and stage moves are never automatic. The cost is an extra step, which earned autonomy keeps small. For the brand, safety is part of the look: the same approval card everywhere, and the trust strip at first run."
 
 **07 Trust you can check** (Raya's own)
+> **Why we added our own:** NN/g covers usability, not agents; when software writes for you, you need to see where every claim came from.
+
 "NN/g covers usability in general. For agents I added one rule: if you cannot check it, you should not have to trust it. Every value and draft shows its source, and the audit shows who changed what and who approved it. The cost is that some drafts are shorter or held back. For the brand, it's evidence over magic: no sparkles, a careful colleague."
 
 [If he asks a cross-question, open "Likely cross-questions" under that principle. The answers are there.]
