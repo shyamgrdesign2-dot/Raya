@@ -112,8 +112,8 @@
   flex: none;
   color: var(--status-fg);
   background: var(--status-bg);
-  border: var(--stroke-hairline) solid var(--status-edge);
-  border-radius: var(--raya-radius-md);
+  border: var(--stroke-hairline) solid transparent; /* pill tags: no stroke (8 Dec 2026, user) */
+  border-radius: var(--raya-radius-full);
 }
 [data-header-status="info"] { --status-fg: var(--info-soft-foreground); --status-bg: var(--info-soft); --status-edge: var(--info-line); }
 [data-header-status="success"] { --status-fg: var(--success-soft-foreground); --status-bg: var(--success-soft); --status-edge: var(--success-line); }

@@ -79,7 +79,7 @@
 
 /* Confidence and evidence tags in a Why fold: no dot, tonal text on its own tint, set beside the chevron.
    Green for quoted or high, amber for inferred or medium, red for no quote or low. The email card's Raya read follows the same rule. */
-:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip { display: inline-flex; align-items: center; padding-inline: var(--space-inline-sm); border-radius: var(--raya-radius-sm); font-size: var(--type-meta-size); font-weight: 500; }
+:is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip { display: inline-flex; align-items: center; padding-inline: var(--space-inline-sm); border-radius: var(--raya-radius-full); font-size: var(--type-meta-size); font-weight: 500; }
 :is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-dot { display: none; }
 :is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip.read-match { background: var(--success-soft); color: var(--success-soft-foreground); }
 :is([data-why-head], [data-approval-why] [data-reasoning-head]) .read-chip.read-gaps { background: var(--warning-soft); color: var(--warning-soft-foreground); }

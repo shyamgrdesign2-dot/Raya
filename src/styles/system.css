@@ -565,7 +565,7 @@ html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }
 .menu .menu-meta:has(> [data-slot="badge"]) { display: inline-flex; }
 /* "New" in menus: a soft green gradient tag (8 Dec 2026, user). */
 .menu .menu-tag-new {
-  border-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  border-color: transparent;
   background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 30%, transparent), color-mix(in oklab, var(--primary) 8%, transparent));
   color: var(--primary);
 }
@@ -579,7 +579,7 @@ html .mate-card:has(.mate-open:focus-visible) { box-shadow: var(--action-ring) }
 /* Credits in menus: a gold coin tag (8 Dec 2026, user), a warm gradient with the bulk credits glyph. */
 .menu .menu-tag-credits {
   gap: var(--space-2xs);
-  border-color: color-mix(in oklab, var(--warning) 40%, transparent);
+  border-color: transparent;
   background: linear-gradient(135deg, color-mix(in oklab, var(--warning) 32%, transparent), color-mix(in oklab, var(--warning) 10%, transparent));
   color: var(--warning);
 }

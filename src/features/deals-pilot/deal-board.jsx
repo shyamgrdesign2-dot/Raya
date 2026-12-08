@@ -34,11 +34,15 @@ function cardDetails(row, fields, primary) {
   }
 }
 
-/* Close-date urgency (Dec 2026 review): past and open reads red, within 30 days amber, later stays neutral. */
+/* Close-date urgency (Dec 2026 review): past and open reads red, within 30 days amber, later stays neutral.
+   8 Dec 2026 (user): the colour alone says nothing, so hovering the date says what it means and what to do. */
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 function dueOf(date) {
   if (!date || !Number.isFinite(+date)) return null
   const days = Math.round((date - new Date().setHours(0, 0, 0, 0)) / 864e5)
-  return days < 0 ? { tone: 'error', words: 'Overdue' } : days <= 30 ? { tone: 'warning', words: days === 0 ? 'Due today' : `Due in ${days} days` } : { tone: 'neutral', words: 'Close date' }
+  if (days < 0) return { tone: 'error', words: `Overdue by ${plural(-days, 'day')}`, why: 'The expected close date has passed and the deal is still open. Move the date or update the stage.' }
+  if (days <= 30) return { tone: 'warning', words: days === 0 ? 'Closes today' : `Closes in ${plural(days, 'day')}`, why: 'Within 30 days of the expected close. Check the next step is booked.' }
+  return { tone: 'neutral', words: `Closes in ${plural(days, 'day')}`, why: '' }
 }
 
 /* The company tile: its logo when we have one, else its initial on a tonal tile. A building glyph on a dark grey tile was invisible
@@ -58,9 +62,16 @@ function CardFacts({ info, row }) {
     </div>}
     {(info.amount || info.close || info.owner) && <div data-deal-card-facts="">
       {info.amount ? <span data-deal-card-money="">{info.amount}</span> : <span data-deal-card-money="" data-empty="">No amount</span>}
-      {info.close && <time dateTime={row.CloseDate} data-deal-due={info.due?.tone} title={`${info.due?.words ?? 'Close date'}: ${info.close}`}>
-        <Icon name="calendar" size="xs" variant={info.due && info.due.tone !== 'neutral' ? 'bulk' : 'linear'} />{info.close}
-      </time>}
+      {info.close && <Tooltip>
+        <TooltipTrigger asChild><time dateTime={row.CloseDate} data-deal-due={info.due?.tone} tabIndex={-1}
+          aria-label={`Expected close ${info.close}${info.due ? `. ${info.due.words}` : ''}`}>
+          <Icon name="calendar" size="xs" variant={info.due && info.due.tone !== 'neutral' ? 'bulk' : 'linear'} />{info.close}
+        </time></TooltipTrigger>
+        <TooltipContent side="top" data-deal-due-tip="">
+          <strong>Expected close {info.close}</strong>
+          {info.due && <span>{info.due.words}.{info.due.why ? ` ${info.due.why}` : ''}</span>}
+        </TooltipContent>
+      </Tooltip>}
       {info.owner && <Tooltip>
         <TooltipTrigger asChild><span data-deal-card-owner="" tabIndex={-1} aria-label={`Owner: ${info.owner}`}>
           <PeopleStack people={[{ id: row.OwnerId, name: info.owner }]} size={24} />
@@ -162,8 +173,8 @@ function DealLane({ column, field, rows, collapsed, onToggle, onAdd, children })
   const total = rows.reduce((sum, row) => sum + (Number(row.Amount) || 0), 0)
   const countAndTotal = <><span data-deal-lane-count="">{rows.length}</span>
     <span data-deal-lane-sum="" title={fmtMoney(total)}>{fmtMoneyShort(total)}</span></>
-  const title = <><span data-deal-stage={field.key === 'StageName' ? String(column.value ?? '') : undefined} data-deal-lane-dot="" />
-    <span data-deal-lane-title="">{column.label}</span></>
+  // 8 Dec 2026 (user): no stage dot before the lane name; the title and count say enough.
+  const title = <span data-deal-lane-title="">{column.label}</span>
 
   return <section ref={setNodeRef} className="record-board-col" data-deal-lane={column.label}
     data-collapsed={collapsed ? 'true' : undefined} data-over={isOver ? 'true' : undefined} aria-label={`${column.label}, ${rows.length} deals`}>

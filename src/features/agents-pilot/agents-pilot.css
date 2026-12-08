@@ -149,7 +149,7 @@
   gap: var(--space-inline-xs);
   block-size: var(--agents-tag-h);
   padding-inline: var(--space-inline-sm);
-  border-radius: var(--raya-radius-sm);
+  border-radius: var(--raya-radius-full);
   background: var(--tonal-bg);
   color: var(--muted-foreground);
   font-size: var(--type-small-size);

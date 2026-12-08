@@ -323,8 +323,8 @@
   --deal-stage-tint: 60%;
   --deal-stage-fill: color-mix(in oklab, var(--info-soft) var(--deal-stage-tint), var(--card));
   --deal-stage-line: color-mix(in oklab, var(--info-line) var(--deal-stage-tint), var(--border));
-  border: var(--stroke-hairline) solid var(--deal-stage-line);
-  border-radius: var(--raya-radius-md);
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--raya-radius-full);
   background: var(--deal-stage-fill);
   color: var(--deal-stage-ink);
   white-space: nowrap;
@@ -409,26 +409,26 @@
 }
 
 [data-record-table="modern"] .crm-field-pill:where(:not([data-deal-stage])) {
-  border: var(--stroke-hairline) solid var(--border);
-  border-radius: var(--raya-radius-md);
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--raya-radius-full);
   background: var(--muted);
   color: var(--muted-foreground);
 }
 
 [data-record-table="modern"] .crm-field-pill.g:where(:not([data-deal-stage])) {
-  border-color: var(--success-line);
+  border-color: transparent;
   background: var(--success-soft);
   color: var(--success-soft-foreground);
 }
 
 [data-record-table="modern"] .crm-field-pill.r:where(:not([data-deal-stage])) {
-  border-color: var(--destructive-line);
+  border-color: transparent;
   background: var(--destructive-soft);
   color: var(--destructive-soft-foreground);
 }
 
 [data-record-table="modern"] .crm-field-pill.b:where(:not([data-deal-stage])) {
-  border-color: var(--info-line);
+  border-color: transparent;
   background: var(--info-soft);
   color: var(--info-soft-foreground);
 }

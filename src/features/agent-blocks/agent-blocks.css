@@ -25,7 +25,7 @@
   align-items: center;
   block-size: var(--block-tag-h);
   padding-inline: var(--space-inline-sm);
-  border-radius: var(--raya-radius-sm);
+  border-radius: var(--raya-radius-full);
   background: var(--tonal-bg);
   color: var(--foreground);
   font: var(--type-kbd-weight) var(--type-kbd-size) / 1 var(--raya-font-mono);

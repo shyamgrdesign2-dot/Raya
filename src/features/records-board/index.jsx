@@ -262,7 +262,7 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
   </li>
 }
 
-function RecordBoardLane({ lane, grouped, collapsed, onCollapse, children }) {
+function RecordBoardLane({ lane, grouped, collapsed, onCollapse, empty, children }) {
   const { setNodeRef, isOver } = useDroppable({ id: lane.id, data: { lane }, disabled: !grouped })
   const trigger = useRef(null)
   const toggle = () => { onCollapse(); requestAnimationFrame(() => trigger.current?.focus()) }
@@ -283,7 +283,12 @@ function RecordBoardLane({ lane, grouped, collapsed, onCollapse, children }) {
       </div>
       <ul data-record-board-cards="">
         {children}
-        {!count && <li data-record-board-empty="">No records</li>}
+        {/* Empty lane (8 Dec 2026, user: "very plain"): the object's icon on a tonal tile, what is missing, and what to do. */}
+        {!count && <li data-record-board-empty="">
+          <span data-record-board-empty-icon="" aria-hidden="true"><Icon name={empty?.icon || 'file'} size="md" variant="bulk" /></span>
+          <strong>{empty?.title || 'Nothing here yet'}</strong>
+          {empty?.hint && <span>{empty.hint}</span>}
+        </li>}
       </ul>
     </>}
   </section>
@@ -357,7 +362,13 @@ export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, 
       {lanes.map(lane => {
         const key = `${field?.key}:${lane.id}`
         const destinations = grouped && !locked ? moveLanes.filter(target => target.id !== lane.id) : []
-        return <RecordBoardLane key={key} lane={lane} grouped={grouped} collapsed={collapsed[key]}
+        const noun = meta.label.toLowerCase()
+        const empty = {
+          icon: meta.icon,
+          title: grouped ? `No ${noun} in ${lane.label}` : `No ${noun} yet`,
+          hint: grouped && !locked && lanes.length > 1 ? `Drag a card here to move it to ${lane.label}.` : grouped ? 'They show here when they reach this stage.' : undefined,
+        }
+        return <RecordBoardLane key={key} lane={lane} grouped={grouped} collapsed={collapsed[key]} empty={empty}
           onCollapse={() => setCollapsed(previous => ({ ...previous, [key]: !previous[key] }))}>
           {lane.rows.map(row => <RecordBoardCard key={row.Id} lane={lane} destinations={destinations}
             item={{ row, object, title: String(getPath(row, primary.key) || `Untitled ${meta.one.toLowerCase()}`), facts: cardFacts(object, row, field), rich: richCard(object, row, field) }}

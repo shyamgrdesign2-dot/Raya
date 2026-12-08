@@ -718,3 +718,7 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **Money on a board card is a tag**: a success-tonal chip in tabular figures (Events cost and pipeline, Deals amount).
 - **A card's next step is 1 line**: "Next step" as a meta label, then the step, truncated.
 - **Connectors.** Clusters keep a toned edge but only a wash from the top that fades into the plain surface. Connected is 1 grid (no Team and Personal split) and its status is a subtle green pill with a softly pulsing dot. Connect and Reconnect are solid buttons. Every tag on the page is a pill with no stroke. Logos draw at the tile's size. The filter bar pins under the header like every section toolbar.
+- **Every tag in the app is a pill with no stroke.** The base tag, card status tags, deal stages, table pills, page tags (Agents, Blocks, Knowledge), money and date chips and menu tags are fully rounded; the tonal fill carries the meaning.
+- **A colour-coded value explains itself on hover.** Deal close dates show a tooltip with the date, how far off or overdue it is, and what to do (red: past and still open; amber: within 30 days).
+- **No decorative dots before lane names.** The title and count say enough.
+- **Empty board lanes say what is missing and what to do**: the object's icon on a round tonal tile, "No people in Champion", and "Drag a card here to move it to Champion" (or when records will appear, if cards cannot move).
