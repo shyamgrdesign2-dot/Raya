@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { recordPath } from '@/components/Suggestion'
-import { CardLead, usePressSelect } from '@/features/records-board/card-select'
+import { CardHeadActions, CardLead, usePressSelect } from '@/features/records-board/card-select'
 import { OBJECTS, display, getPath, optionsOf, primaryOf } from '@/crm'
 import { CLOSED_LOST, CLOSED_WON, STAGES } from '@/data'
 import { fmtMoney, fmtMoneyShort } from '@/locale'
@@ -147,24 +147,8 @@ function DealCard({ row, object, fields, primary, column, onOpen, onOpenFull, se
           event.preventDefault()
           onOpen(row.Id, event)
         }}>{info.name}</a>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" size="icon-sm" variant="ghost" aria-label={`Actions for ${info.label}`}>
-            <Icon name="more" variant="bold" size="sm" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {/* Card menu (user, 8 Dec 2026): open and select only, each with its icon. Stage moves are a drag (the grip) or M, not a list. */}
-          <DropdownMenuItem onSelect={() => onOpen(row.Id)}><Icon name="sidebar" size="sm" variant="bulk" />Open in side panel</DropdownMenuItem>
-          <DropdownMenuItem asChild><a href={href} onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-            event.preventDefault()
-            ;(onOpenFull || onOpen)(row.Id)
-          }}><Icon name="expand" size="sm" variant="bulk" />Open full record</a></DropdownMenuItem>
-          {onSelect && <><DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onSelect(row.Id)}><Icon name="checkCircle" size="sm" variant={selected ? 'bold' : 'bulk'} />{selected ? 'Deselect' : 'Select'}</DropdownMenuItem></>}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <CardHeadActions label={info.label} href={href} onOpenFull={() => (onOpenFull || onOpen)(row.Id)} onPeek={() => onOpen(row.Id)}
+        onSelect={onSelect ? () => onSelect(row.Id) : null} selected={selected} />
     </div>
     <CardFacts info={info} row={row} />
   </li>

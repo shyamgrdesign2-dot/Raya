@@ -87,6 +87,8 @@ function useStageGate(object, write, isLocal) {
 // Saved views (Lightfield and Twenty parity, 22 Oct 2026): tabs seeded from data/crmViews.js and kept in this page's state. A view is
 // filters (and / or), sorts, group by and layout. Changing any of them makes a draft; Save view keeps it. Table or Board.
 const pickView = v => JSON.stringify([v.filters, v.conj, v.sorts, v.groupBy, v.layout, v.columns ?? null])
+const hasStatusFlow = object => object === 'deal' || object === 'lead'
+  || fieldsAllOf(object).some(f => f.type === 'select' && /(^|\.)(status|stage)/i.test(f.key))
 const readLayout = layout => ['table', 'board', 'form'].includes(layout) ? layout : null
 const viewLocationKey = ({ view, q, layout, conditions }) =>
   JSON.stringify([view || 'all', q || '', readLayout(layout), conditions || null])
@@ -120,6 +122,8 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
   // layout: the view a page opens in (Pipeline opens on the board). Changing it still works as usual.
   // ?layout=table|board in the address wins (10 Nov 2026): an old link to the deals table (#/crm/deals) opens Deals as a table.
   const askLayout = readLayout(route.query.layout)
+  // Anything with a status flow (a stage or status picklist) opens on the board by default (user, 8 Dec 2026).
+  if (!defaultLayout && hasStatusFlow(object)) defaultLayout = 'board'
   const entryLayout = askLayout || (!initialQuery || vid === 'all' ? defaultLayout : null)
   const firstView = useRef({ id: vid, layout: entryLayout })
   const saved = initialQuery && firstView.current.id === vid && firstView.current.layout

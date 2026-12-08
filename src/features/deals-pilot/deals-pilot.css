@@ -213,10 +213,6 @@
 [data-deals-pilot] .record-board-card:hover { border-color: var(--tool-edge-hover); box-shadow: var(--shadow-sm); }
 [data-deals-pilot] .record-board-card:focus-within { border-color: var(--ring); }
 [data-deals-pilot] .record-board-title { font-weight: 600; color: var(--heading); }
-[data-deal-card-top] .raya-button { opacity: 0; }
-[data-deals-pilot] .record-board-card:is(:hover, :focus-within) [data-deal-card-top] .raya-button,
-[data-deal-card-top] .raya-button[aria-expanded="true"] { opacity: 1; }
-@media (hover: none) { [data-deal-card-top] .raya-button { opacity: 1; } }
 
 [data-deal-company-mark] {
   display: inline-grid;

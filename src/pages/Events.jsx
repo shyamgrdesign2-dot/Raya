@@ -140,7 +140,8 @@ function EventList() {
   const [query, setQuery] = useState(() => route.query.q || '')
   const [sort, setSort] = useState(null)
   const view = EVENT_VIEWS.find(item => item.id === route.query.view)?.id || 'all'
-  const layout = route.query.layout === 'board' ? 'board' : 'table'
+  // Status flows open on the board (user, 8 Dec 2026): events move Upcoming, On now, Past, so the board is the default.
+  const layout = route.query.layout === 'table' ? 'table' : 'board'
   const resultsId = 'event-list-results'
   useEffect(() => setQuery(route.query.q || ''), [route.query.q])
   // "/" jumps to the search, as on every record list.
@@ -162,7 +163,7 @@ function EventList() {
     go(`/events${params.size ? `?${params}` : ''}`)
   }
   const setView = id => setParams({ view: id === 'all' ? null : id })
-  const setLayout = next => setParams({ layout: next === 'table' ? null : next })
+  const setLayout = next => setParams({ layout: next === 'board' ? null : next })
   const all = eventsOf(state).filter(e => `${e.name} ${e.city}`.toLowerCase().includes(needle)).map(e => {
     const r = results(state, e)
     return { ...e, Id: e.id, _next: nextStep(state, e), invited: draftsFor(state, e.id, 'event').filter(draft => draft.status === 'sent').length,

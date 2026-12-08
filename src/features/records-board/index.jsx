@@ -7,7 +7,7 @@ import { Icon } from '@/components/icons'
 import { HeaderStatusTag } from '@/components/patterns/card-shell'
 import { PeopleStack, tintFor } from '@/components/patterns/field-extras'
 import { recordPath } from '@/components/Suggestion'
-import { CardLead, usePressSelect } from './card-select'
+import { CardHeadActions, CardLead, usePressSelect } from './card-select'
 import { Logo } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -290,22 +290,8 @@ function RecordBoardCard({ item, lane, draggable, checked, selecting, onOpen, on
           {item.rich.sub && <small title={item.rich.sub}>{item.rich.sub}</small>}
         </span> : <span>{facts.name || title}</span>}
       </a>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild><Button ref={action} type="button" size="icon-sm" variant="ghost" aria-label={`Actions for ${title}`}>
-          <Icon name="more" size="sm" variant="bold" />
-        </Button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {/* Card menu (user, 8 Dec 2026): open and select, each with its icon. Moving is a drag (the grip) or M, not a list. */}
-          <DropdownMenuItem onSelect={() => onOpen(row.Id)}><Icon name="sidebar" size="sm" variant="bulk" />Open in side panel</DropdownMenuItem>
-          <DropdownMenuItem asChild><a href={href} onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-            event.preventDefault()
-            ;(onOpenFull || onOpen)(row.Id)
-          }}><Icon name="expand" size="sm" variant="bulk" />Open full record</a></DropdownMenuItem>
-          {onSelect && <><DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onSelect(row.Id)}><Icon name="checkCircle" size="sm" variant={checked ? 'bold' : 'bulk'} />{checked ? 'Deselect' : 'Select'}</DropdownMenuItem></>}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <CardHeadActions label={title} href={href} onOpenFull={() => (onOpenFull || onOpen)(row.Id)} onPeek={() => onOpen(row.Id)}
+        onSelect={onSelect ? () => onSelect(row.Id) : null} selected={checked} open={open} onOpenChange={setOpen} menuRef={action} />
     </div>
     {item.rich ? <RecordBoardBody rich={item.rich} /> : <RecordBoardFacts facts={facts} />}
   </li>

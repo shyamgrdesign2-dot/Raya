@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Icon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 /* Board card lead (user, 8 Dec 2026): a 6-dot grip says "drag me", and a checkbox selects the card. Both show on hover or focus;
    the checkbox stays on every card while anything is selected (select mode), and on a selected card. Used by the Deals board and
    the records boards so both behave the same. */
 export function CardLead({ label, selected, onSelect, draggable }) {
   return <span data-board-card-lead="">
-    {draggable && <span data-board-grip="" aria-hidden="true" title="Drag to move"><Icon name="drag" size="sm" /></span>}
+    {draggable && <span data-board-grip="" aria-hidden="true" title="Drag to move"><Icon name="drag" size="sm" variant="bold" /></span>}
     {onSelect && <Checkbox data-board-check="" checked={!!selected} onCheckedChange={() => onSelect()}
       aria-label={`${selected ? 'Deselect' : 'Select'} ${label}`} onClick={event => event.stopPropagation()} />}
   </span>
@@ -38,4 +40,31 @@ export function usePressSelect(onSelect) {
     return true
   }
   return { onMouseDown, swallowClick }
+}
+
+/* Card header actions, shared by every board (user, 8 Dec 2026). "Open" sits upfront at the right end of the title row and always
+   opens the full record. The ⋯ menu holds the rest: Quick view (the side panel) and Select. Add any card-specific item through
+   `items` so every board keeps the same two controls in the same place. */
+export function CardHeadActions({ label, href, onOpenFull, onPeek, onSelect, selected, open, onOpenChange, menuRef, items }) {
+  const full = event => {
+    event.stopPropagation()
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    onOpenFull()
+  }
+  return <span data-board-card-actions="">
+    <Button asChild variant="tonal" size="xs"><a href={href} onClick={full} aria-label={`Open ${label}`} data-board-open="">Open</a></Button>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      <DropdownMenuTrigger asChild><Button ref={menuRef} type="button" size="icon-xs" variant="ghost" aria-label={`More for ${label}`}
+        onClick={event => event.stopPropagation()}>
+        <Icon name="more" size="sm" variant="bold" />
+      </Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {onPeek && <DropdownMenuItem onSelect={onPeek}><Icon name="sidebar" size="sm" variant="bulk" />Quick view</DropdownMenuItem>}
+        {items}
+        {onSelect && <><DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={onSelect}><Icon name="checkCircle" size="sm" variant={selected ? 'bold' : 'bulk'} />{selected ? 'Deselect' : 'Select'}</DropdownMenuItem></>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </span>
 }
