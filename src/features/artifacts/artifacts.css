@@ -306,3 +306,36 @@
   margin-inline: auto;
   background: var(--background);
 }
+
+/* Make something new (8 Dec 2026): 3 starting points above the list, like the live Apps page. */
+[data-app-starters] { display: grid; gap: var(--space-stack-sm); padding: var(--space-stack-sm) var(--space-page-x) var(--space-stack-lg); }
+[data-app-starters-heading] { margin: 0; color: var(--muted-foreground); font-size: var(--type-small-size); font-weight: 600; }
+[data-app-starters-row] { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-inline-md); }
+[data-app-starter] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-md) var(--space-inline-md);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+[data-app-starter]:hover { border-color: color-mix(in oklab, var(--ai-fg) 35%, var(--border)); background: var(--ai-bg-subtle); }
+[data-app-starter]:focus-visible { outline: var(--stroke-focus, 2px) solid var(--ring); outline-offset: var(--stroke-hairline); }
+[data-app-starter-icon] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--button-md, 2.25rem);
+  block-size: var(--button-md, 2.25rem);
+  border-radius: var(--raya-radius-md);
+  background: var(--ai-bg-subtle);
+  color: var(--ai-fg);
+}
+[data-app-starter-copy] { display: grid; min-inline-size: 0; }
+[data-app-starter-copy] strong { color: var(--heading); font-weight: 600; }
+[data-app-starter-copy] span { color: var(--foreground); font-size: var(--type-small-size); }
+[data-app-starter-copy] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }

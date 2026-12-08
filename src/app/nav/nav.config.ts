@@ -16,6 +16,8 @@ export interface NavItem {
 
 const fixedNavigation = [
   { id: 'home', label: 'Home', icon: 'home', href: '/home', group: 'workspace', match: ['/', '/welcome', '/today', '/brief', '/get-started'], keys: 'G H' },
+  // Apps (8 Dec 2026): the PRD's name for Artifacts (docs/prd/apps.md, "was Artifacts"); top of the sidebar like the live build.
+  { id: 'artifacts', label: 'Apps', icon: 'apps', href: '/apps', group: 'workspace', match: ['/artifacts', '/reports', '/dashboards'], keys: 'G R' },
   { id: 'inbox', label: 'Inbox', icon: 'inbox', href: '/inbox', group: 'workspace', match: ['/review', '/activity', '/for-review'], keys: 'G I' },
   { id: 'deals', label: 'Deals', icon: 'deal', href: '/pipeline', group: 'records', match: ['/deals', '/opportunities', '/crm/deals', '/pipeline-review'], keys: 'G D' },
   { id: 'companies', label: 'Companies', icon: 'company', href: '/accounts', group: 'records', match: ['/companies', '/crm/companies', '/customers', '/crm/renewals'], keys: 'G C' },
@@ -25,8 +27,7 @@ const fixedNavigation = [
   { id: 'agents', label: 'Agents', icon: 'agent', href: '/agents', group: 'raya', match: ['/team', '/skills', '/brief/agents'], keys: 'G A' },
   { id: 'automations', label: 'Automations', icon: 'flow', href: '/automations', group: 'raya', match: ['/journeys', '/plays', '/sequences', '/signals', '/tasks', '/agents/new/custom'], keys: 'G U' },
   { id: 'knowledge', label: 'Knowledge', icon: 'knowledge', href: '/knowledge', group: 'raya', match: ['/files', '/vault'], keys: 'G K' },
-  { id: 'artifacts', label: 'Artifacts', icon: 'artifact', href: '/artifacts', group: 'raya', match: ['/reports', '/dashboards'], keys: 'G R' },
-  { id: 'connectors', label: 'Connectors', icon: 'connector', href: '/connectors', group: 'raya', match: ['/apps'], keys: 'G O' },
+  { id: 'connectors', label: 'Connectors', icon: 'connector', href: '/connectors', group: 'raya', match: [], keys: 'G O' },
   { id: 'threads', label: 'All threads', icon: 'chat', href: '/chats', group: 'threads', match: ['/chat', '/team-thread'] },
   { id: 'settings', label: 'Settings', icon: 'settings', href: '/settings', group: 'footer', match: ['/preferences'], keys: 'G ,' },
 ] as const satisfies readonly NavItem[]

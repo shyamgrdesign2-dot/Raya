@@ -135,10 +135,10 @@ function viewTitle(state, route) {
   if (p0 === 'events') return p1 ? eventOf(state, p1)?.name || 'Event' : 'Events'
   if (p0 === 'signals') return 'Signals'
   if (p0 === 'connectors') return 'Connectors'
-  if (p0 === 'artifacts') {
-    if (!p1) return 'Artifacts'
+  if (p0 === 'artifacts' || p0 === 'apps') {
+    if (!p1) return 'Apps'
     const artifact = artifactOf(state, p1)
-    return accessOf(state, artifact).ok ? artifact.title || 'Artifact' : 'Artifact'
+    return accessOf(state, artifact).ok ? artifact.title || 'App' : 'App'
   }
   if (p0 === 'contacts') return 'People'
   if (p0 === 'get-started') return 'Raya set up'
@@ -401,7 +401,7 @@ function LegacyApp() {
   useEffect(() => { if (!p0 || p0 === 'onboarding' || (p0 === 'chat' && !p1 && !modernChat)) go('/home') }, [p0, p1])
   // Apps was renamed Connectors, and Agents > Templates is Agents > Explore. Old links keep their query.
   // 10 Nov 2026: Connectors is its own page (#/connectors). #/apps, #/settings/connectors and #/agents/connectors land there.
-  useEffect(() => { if (p0 === 'apps' || (p0 === 'agents' && p1 === 'connectors') || (p0 === 'agents' && p1 === 'marketplace' && route.query.sec === 'connectors')) replaceHash('#/connectors' + (route.query.cat ? '?cat=' + route.query.cat : '')) }, [p0, p1, route.query.sec])
+  useEffect(() => { if ((p0 === 'agents' && p1 === 'connectors') || (p0 === 'agents' && p1 === 'marketplace' && route.query.sec === 'connectors')) replaceHash('#/connectors' + (route.query.cat ? '?cat=' + route.query.cat : '')) }, [p0, p1, route.query.sec])
   // Signal plays are automation templates now (10 Nov 2026). Their list and builder land on the Signals templates.
   useEffect(() => {
     if (p0 === 'plays' && (p1 === 'signal-new' || (!p1 && route.query.tab === 'signal'))) {
@@ -650,7 +650,7 @@ function LegacyApp() {
   }
   else if (p0 === 'crm') page = p2 ? (p1 === 'events' ? null : <RecordPage key={p2} slug={p1} id={p2} detailPilot={detailPilot} />) : OBJECT_OF[p1] && listPathOf(OBJECT_OF[p1]) === '/crm/' + p1 ? <RecordIndex key={p1} slug={p1} /> : null
   else if (p0 === 'connectors') page = <Connectors modern={flags.shell && flags.pages.connectors} />
-  else if (p0 === 'artifacts') page = <Artifacts key={p1 || 'all'} id={p1} modern={flags.shell && flags.pages.artifacts} />
+  else if (p0 === 'artifacts' || p0 === 'apps') page = <Artifacts key={p1 || 'all'} id={p1} modern={flags.shell && flags.pages.artifacts} />
   else if (p0 === 'knowledge') page = <Vault query={route.query} modern={flags.shell && flags.pages.knowledge} />
   else if (p0 === 'customers') page = <Customers />
   // Inbox-first setup for a team new to CRM (21 Oct 2026, docs/mvp-data-onboarding.md S1).

@@ -36,7 +36,7 @@ function NewArtifact({ items }) {
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button type="button" variant="solid">
-        <Icon name="add" size="sm" />New artifact<Icon name="chev" size="sm" />
+        <Icon name="add" size="sm" />New app<Icon name="chev" size="sm" />
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent data-artifact-create-menu="" align="end">
@@ -87,7 +87,7 @@ function ArtifactList({ artifacts, state }) {
   </ul>
 }
 
-export function ArtifactsCollection({ state, artifacts, items }) {
+export function ArtifactsCollection({ state, artifacts, items, starters = [] }) {
   const [view, setView] = useState('all')
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
@@ -104,24 +104,33 @@ export function ArtifactsCollection({ state, artifacts, items }) {
   }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : updatedAt(b).localeCompare(updatedAt(a)) || a.title.localeCompare(b.title))
 
   const empty = () => {
-    if (term || type) return <CollectionEmpty title="No matching artifacts" detail="Try another search or type.">
+    if (term || type) return <CollectionEmpty title="No matching apps" detail="Try another search or type.">
       <Button type="button" variant="tonal" onClick={() => { setSearch(''); setType('') }}>Clear filters</Button>
     </CollectionEmpty>
-    if (view === 'shared') return <CollectionEmpty title="Nothing shared with you yet" detail="Artifacts your teammates share with you will appear here." icon="people" />
-    return <CollectionEmpty title="No artifacts yet" detail="Ask Raya to create a report or make a scorecard." icon="artifact"><NewArtifact items={items} /></CollectionEmpty>
+    if (view === 'shared') return <CollectionEmpty title="Nothing shared with you yet" detail="Apps your teammates share with you will appear here." icon="people" />
+    return <CollectionEmpty title="No apps yet" detail="Ask Raya for a dashboard or a brief, or make a scorecard." icon="apps"><NewArtifact items={items} /></CollectionEmpty>
   }
 
   return <section data-collection="artifacts" aria-labelledby="artifacts-heading">
     <div data-artifact-header="" data-page-masthead="">
-      <PageHeader title="Artifacts" titleId="artifacts-heading" icon="artifact" variant="section" />
+      <PageHeader title="Apps" titleId="artifacts-heading" icon="apps" variant="section" />
       <NewArtifact items={items} />
     </div>
+    {starters.length > 0 && <section data-app-starters="" aria-labelledby="app-starters-heading">
+      <h2 id="app-starters-heading" data-app-starters-heading="">Make something new</h2>
+      <div data-app-starters-row="">
+        {starters.map(s => <button key={s.kind} type="button" data-app-starter="" onClick={s.onClick}>
+          <span data-app-starter-icon=""><Icon name={s.icon} size="md" variant="bulk" /></span>
+          <span data-app-starter-copy=""><strong>{s.kind}</strong><span>{s.label}</span><small>{s.sub}</small></span>
+        </button>)}
+      </div>
+    </section>}
     <CollectionTabSet value={view} onValueChange={setView} activationMode="manual">
-      <CollectionTabs items={tabsOf(artifacts.length, mine.length, shared.length)} value={view} label="Artifact sections" />
+      <CollectionTabs items={tabsOf(artifacts.length, mine.length, shared.length)} value={view} label="App sections" />
       {['all', 'mine', 'shared'].map(id => <TabsContent key={id} value={id} data-collection-body="">
         {id === view && <>
           <div data-artifact-tools="">
-            <SectionToolbar search={{ label: 'Search artifacts', value: search, onChange: setSearch }}>
+            <SectionToolbar search={{ label: 'Search apps', value: search, onChange: setSearch }}>
               {types.length > 1 && <SegmentMenu label="Type" value={type || 'all'} onChange={value => setType(value === 'all' ? '' : value)}
                 options={[{ value: 'all', label: 'All types' }, ...types.map(label => ({ value: label, label }))]} />}
               <SegmentMenu label="Sort" value={sort} onChange={setSort} options={sorts.map(option => ({ ...option, icon: 'sort' }))} />
@@ -141,7 +150,7 @@ export function ArtifactsCollection({ state, artifacts, items }) {
 
 function ViewerBreadcrumb() {
   return <nav aria-label="Breadcrumb" data-artifact-crumb="">
-    <a href="#/artifacts"><Icon name="left" size="sm" />Artifacts</a>
+    <a href="#/apps"><Icon name="left" size="sm" />Apps</a>
   </nav>
 }
 
@@ -157,7 +166,7 @@ export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
       ]}
       status={{ label: accessLabel(artifact), tone: 'neutral' }}
       primary={onShare ? { id: 'share', label: 'Share', icon: 'people', variant: 'solid', onSelect: onShare } : undefined}
-      more={actions} moreLabel="More artifact actions" />
+      more={actions} moreLabel="More app actions" />
   </div>
 }
 
@@ -167,7 +176,7 @@ export function ArtifactUnavailable({ reason }) {
     <PageHeader title="No access" />
     <div data-collection-body="">
       <CollectionEmpty icon="lock" title="You cannot open this" detail={reason}>
-        <Button asChild variant="outline"><a href="#/artifacts">Back to Artifacts</a></Button>
+        <Button asChild variant="outline"><a href="#/apps">Back to Apps</a></Button>
       </CollectionEmpty>
     </div>
   </section>

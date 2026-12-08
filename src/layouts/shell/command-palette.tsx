@@ -237,7 +237,7 @@ function buildIndex(
         id: 'file-' + file.id, label: file.title, detail: file.by, icon: 'knowledge',
         to: file.to || routeTo('/knowledge?tab=made&f=', file.id), peek: ['file', file.id] as const,
       })) },
-    { id: 'artifacts', label: 'Artifacts', rows: artifactsOf(state)
+    { id: 'artifacts', label: 'Apps', rows: artifactsOf(state)
       .filter((artifact: { title?: string }) => artifact.title && accessOf(state, artifact).ok)
       .map((artifact: { id: string; title: string }) => ({
         id: 'artifact-' + artifact.id, label: artifact.title, icon: 'artifact' as const, to: routeTo('/artifacts/', artifact.id),

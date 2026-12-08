@@ -62,19 +62,25 @@ function ArtifactList({ modern }) {
   const item = ([, r]) => ({ label: r.title(state, { accountId: null }).replace(': Company', ''), sub: `Ask Raya: "${r.ask}"`, icon: r.icon, onClick: () => ask(r.ask) })
   const recipes = Object.entries(RECIPES)
   const items = [...recipes.map(item), '-', { label: 'Pipeline scorecard', sub: '6 numbers, fixed when it is made', icon: 'metrics', onClick: create }]
-  if (modern) return <ArtifactsCollection state={state} artifacts={all} items={items} />
-  const add = <Menu align="right" width={320} items={items} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New artifact<Icon name="chev" /></button>} />
+  // Make something new (8 Dec 2026, the live build's Apps page): 3 starting points. Scorecard is made at once and costs nothing.
+  const starters = [
+    { kind: 'Dashboard', ...item(['pipeline', RECIPES.pipeline]) },
+    { kind: 'Scorecard', label: 'Pipeline scorecard', sub: '6 numbers, made now, no AI cost', icon: 'metrics', onClick: create },
+    { kind: 'Brief', ...item(['risks', RECIPES.risks]) },
+  ]
+  if (modern) return <ArtifactsCollection state={state} artifacts={all} items={items} starters={starters} />
+  const add = <Menu align="right" width={320} items={items} trigger={({ open, toggle }) => <button className="btn primary" aria-haspopup="menu" aria-expanded={open} onClick={toggle}><Icon name="plus" />New app<Icon name="chev" /></button>} />
   return (
     <>
-      <PageHead hero title="Artifacts" desc="Made by you and your coworkers.">
+      <PageHead hero title="Apps" desc="Made by you and your coworkers.">
         {types.length > 1 && <Select className="input select" aria-label="Type" value={type} onChange={e => setType(e.target.value)}><option value="">All types</option>{types.map(t => <option key={t}>{t}</option>)}</Select>}
         {add}
       </PageHead>
       <div className="page-body">
         {/* Cards that show the artifact itself (10 Nov 2026, Mothi: "make artifacts card style like attached image"). */}
-        {rows.length ? <CardGrid wide label="Artifacts">
+        {rows.length ? <CardGrid wide label="Apps">
           {rows.map(a => <PreviewCard key={a.id} preview={<ArtifactThumb a={a} />} icon={typeOf(a).icon} title={a.title} sub={`${typeOf(a).label} · ${accessLabel(a)}`} time={rel(a.refresh?.lastAt || a.at)} onOpen={() => go('/artifacts/' + a.id)} />)}
-        </CardGrid> : <Empty icon="file" title="No artifacts yet" body="Ask Raya for a page, or make a scorecard. Each one says who can open it." show>{add}</Empty>}
+        </CardGrid> : <Empty icon="file" title="No apps yet" body="Ask Raya for a page, or make a scorecard. Each one says who can open it." show>{add}</Empty>}
       </div>
     </>
   )
@@ -108,18 +114,18 @@ function ArtifactPage({ id, modern }) {
   // A page set to refresh every day or week reads again when its owner opens it and it is due. Simulated: no server runs it overnight.
   useEffect(() => { if (mine && a.kind === 'page' && refreshDue(a)) refresh(true) }, [id, mine])
   // The breadcrumb's last item is the page title (1 h1), so the body does not repeat it.
-  const crumb = <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/artifacts')}>Artifacts</button><Icon name="right" /><h1 className="artifact-crumb-title truncate" aria-current="page">{acc.ok ? a.title : 'No access'}</h1></nav>
+  const crumb = <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/apps')}>Apps</button><Icon name="right" /><h1 className="artifact-crumb-title truncate" aria-current="page">{acc.ok ? a.title : 'No access'}</h1></nav>
   // No access says why, and shows nothing of the artifact: not its title, not its owner.
   if (!acc.ok && modern) return <ArtifactUnavailable reason={WHY[acc.why]} />
   if (!acc.ok) return (
     <>
       <div className="page-hero row gap8">{crumb}</div>
-      <div className="page-body"><Empty icon="lock" title="You cannot open this" body={WHY[acc.why]} show><button className="btn" onClick={() => go('/artifacts')}>Back to Artifacts</button></Empty></div>
+      <div className="page-body"><Empty icon="lock" title="You cannot open this" body={WHY[acc.why]} show><button className="btn" onClick={() => go('/apps')}>Back to Apps</button></Empty></div>
     </>
   )
   const src = sourcePath(a), chat = a.source?.chatId && (state.chats || []).find(c => c.id === a.source.chatId)
   const copy = () => { const url = window.location.origin + window.location.pathname + '#/artifacts/' + id; navigator.clipboard?.writeText(url); notify(levelOf(a) === 'me' ? 'Link copied. Only you can open it until you share it.' : `Link copied. It opens for: ${accessLabel(a).toLowerCase()}.`) }
-  const remove = () => { const kept = a; save(p => { const n = { ...p }; delete n[id]; return n }); go('/artifacts'); notify('Artifact deleted.', { label: 'Undo', onClick: () => { const rest = { ...kept }; delete rest.id; save(p => ({ ...p, [id]: rest })); notify('Artifact is back.') } }) }
+  const remove = () => { const kept = a; save(p => { const n = { ...p }; delete n[id]; return n }); go('/apps'); notify('App deleted.', { label: 'Undo', onClick: () => { const rest = { ...kept }; delete rest.id; save(p => ({ ...p, [id]: rest })); notify('App is back.') } }) }
   const isPage = a.kind === 'page' && !!a.html, recipe = RECIPES[a.recipe], isDash = isPage && !!recipe?.view
   // A dashboard's filter is the viewer's own and is not saved: it slices the saved data, so everyone starts from the same numbers.
   // The page as 1 HTML file: styles inside, no script. It is a copy; who can open the artifact does not travel with the file.
