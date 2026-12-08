@@ -727,3 +727,9 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - **First run hand-holds.** The setup card says which step this is ("Step 1 of 5"), shows real logos with what each choice costs, and the 3 beats that follow (you connect, Raya checks, you approve). It always has an X; hiding it never loses progress.
 - **Setup progress lives in the top bar, not on Home**: a pill tag with a small ring ("Setup 0/5") beside the avatar. No progress ring on the avatar itself: the tag says it once. No "Getting started" button under the Home card.
 - **Pending setup reads as a warning**: the Setup tag is warning-toned and sized like the tonal top-bar buttons (same height, same radius).
+
+- **Home suggestions depend on the day.** Empty Home shows the 4 Ask Raya sidebar grid cards under the ask box; once Your day has items, they shrink back to short chips. In a card line the fact (first sentence) reads brighter than the hint.
+- **Sign-in is one centred card**: Raya character and wordmark inside, no story text, a larger corner radius, an animated soft green aura behind the whole page. The Start free / Sign in segment uses a subtle moving brand gradient, never a solid fill that competes with the Google button.
+- **The boot screen ("Setting things up") is a plain page**, no background effects.
+- **Say "human in the loop".** Principles, trust copy and talk material use it: agents suggest, a person approves every change and send. No switch takes the human out of the loop.
+- **Explain Raya without "AI" first.** Lead with what it does (event leads and emails become records, follow-ups drafted for approval) and who it is for (mid-market and enterprise SaaS teams that sell at events), as raya.works does.

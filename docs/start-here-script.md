@@ -10,14 +10,14 @@ Everything here comes from the Raya PRD (7 Dec 2026). Nothing is made up.
 
 [Stay on the top banner.]
 
-"Raya is the AI CRM where agents do the work and people approve it.
+"Raya is the CRM where agents do the work, with a human in the loop on every change.
 It is one system of record for revenue teams. It fills itself from email, calendar, notetakers, LinkedIn and events.
 A team of named AI agents drafts the follow-ups, bookings and renewals.
 Anything that changes a record or leaves Raya waits for a person, and every value links back to the words it came from."
 
 [Point at the 4 numbers.]
 
-"One approval gate. Eleven agents. Eight product areas. And zero switches that turn approval off. That last one matters most."
+"One approval gate. Eleven agents. Eight product areas. And zero ways to take the human out of the loop. That last one matters most."
 
 ---
 
@@ -36,20 +36,6 @@ And simple pipeline questions take days, because someone has to wait for an anal
 
 ---
 
-## 2. Who it's for (1 min)
-
-[Click "2. Who it is for".]
-
-"We sell to mid-market and enterprise sales teams. We start with SaaS teams that sell at events, and our first buyers are Indian.
-Most important: these companies have no AI team of their own. So the safety has to come built in."
-
-"Five people decide whether Raya works in a company.
-Sales leaders and founders buy it.
-RevOps runs it, and RevOps answers for every write.
-Security reviewers have to say yes. This is the person we design to convince.
-Reps, SDRs, account managers, CSMs and sales engineers use it every day to approve what agents drafted."
-
----
 
 ## 3. What Raya does (1 min)
 
@@ -117,7 +103,7 @@ And every change can be undone, with a kill switch for admins."
 
 "Rox sits on top of Salesforce and has an Autopilot switch.
 Nevara writes into a CRM you keep, and assumes you have an AI team.
-Raya is the record itself, built for teams without an AI team, and its approval gate never switches off."
+Raya is the record itself, built for teams without an AI team, and the human is never taken out of the loop."
 
 ---
 
@@ -137,7 +123,7 @@ Pricing is credits, with the price shown before every run."
 
 [Scroll to the closing card.]
 
-"Raya is the CRM that fills itself, with agents that do the work and people who approve it.
+"Raya is the CRM that fills itself. Agents do the work, and a human stays in the loop on every change.
 Everything below this point is the design system that keeps that promise the same on every screen."
 
 [Stop. Take questions.]

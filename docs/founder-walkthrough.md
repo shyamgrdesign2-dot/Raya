@@ -1,145 +1,188 @@
-# Founder walkthrough: what Raya is, how it is designed, where it goes
+# Founder walkthrough: what Raya is, who it is for, how it is designed
 
 8 Dec 2026. For Shyam to present before the build starts. About 12 minutes, then questions.
-Sources: docs/positioning-unique.md, docs/product-principles.md, docs/design-principles-2026-11-10.md,
-docs/frontend-foundation/PLAN.md, docs/icp-india-revenue-leaders.md.
+
+Sources, and nothing else:
+- the PRD (docs/prd, docs/PRD-raya-v1.md);
+- the public site, raya.works;
+- this prototype.
+
+Where the site and the PRD differ, this doc says so rather than picking one quietly.
 
 ---
 
 ## 0. Open with one line (say it, then pause)
 
-> "Raya keeps the CRM true after every call, and the person who owns the CRM approves every write."
+> "Raya is the CRM that follows up on every trade show lead. Agents do the work, and a person approves every change and every send."
 
 Everything else in this talk explains that sentence.
 
 ---
 
-## 1. My product understanding (3 min)
+## 1. What Raya is, in plain words (2 min)
 
-**The problem, in the CRO's words.**
-- "I can't trust my forecast." Only 7% of teams reach 90% forecast accuracy, and stale CRM records are a named cause.
-- "My reps don't sell." Reps sell about 40% of their week. The rest is logging, follow-ups and updates.
-- "We bought AI and can't prove it paid back." More than 60% of sales teams use GenAI, about 1 in 3 see gains.
+Say it without the word "AI". If someone only hears this paragraph, they should still get it:
 
-**Who buys, who runs it, who can block it.**
+> Raya is a sales follow-up tool and a CRM in one. You meet buyers at an event and take a photo of their business card.
+> Raya turns the card, your notes and your emails into a customer record. It then writes each follow-up in your voice.
+> A person reads it and approves it before anything is sent. Nothing changes and nothing leaves without that approval.
 
-| Role | Person | Why they care |
+The three things it replaces, from raya.works: **your CRM, your card scanner, and your booth spreadsheet.**
+
+What it does, day to day (from the site and the PRD):
+- **Captures.**
+  - A card photo plus a short note (typed, or sent on Telegram) becomes a record with a score.
+  - Gmail and Calendar are recorded on their own.
+  - Existing data imports from HubSpot, Pipedrive, Salesforce or a CSV.
+- **Follows up.**
+  - Drafts each follow-up in the rep's voice, learned from about 50 sent emails.
+  - After 2 unanswered follow-ups, it makes a call task instead of sending a third email.
+- **Prepares.** Writes a short brief before each meeting and drafts the next email after it.
+- **Watches.** Checks 10 deal signals every 15 minutes and flags what slipped.
+- **Asks first.**
+  - Each field can be set to Off, Suggest or Auto.
+  - Every change shows its source and can be undone.
+  - Email always waits for a person.
+
+The idea the site uses, and the one to repeat: **"Agents do the work. You keep the keys."**
+In product language, that is **human in the loop**: agents suggest, a person decides, every time.
+
+---
+
+## 2. Who it is for (2 min)
+
+**The company.** Mid-market and enterprise B2B SaaS teams, AI-native companies included, that sell at
+trade shows and conferences. The PRD adds that the first buyers are Indian companies with no AI team of their own.
+
+**Who it is not for.** Field sales and high-volume cold outbound. The site says this plainly, and so should we.
+
+**The people inside that company.**
+
+| Role | Who | What they need from Raya |
 |---|---|---|
-| Buyer | CRO or Head of Business, India-built B2B (fintech, SaaS), 30 to 300 in revenue | Forecast trust, rep time, proof of AI ROI |
-| Operator | RevOps | Runs Raya day to day |
-| Gatekeeper | CRM admin and security | Decides if any AI may write to production |
-| Daily users | AEs, SDRs, AMs, CSMs | Approve what Raya drafted |
-
-**The gap we take.** No single feature is unique, and I will not pretend it is. The market has 3 lanes:
-Rox helps reps sell. Von explains the number. Nex does the work for founders.
-Nobody sells to the person accountable for the CRM's truth, with an agent that writes the record
-and lets that person govern every write. That is Raya.
-
-**Why it holds.** The admin goes from blocker to champion (read only by default, approve per field,
-undo, 1 pause switch). Every approved write is a line in the audit log: field, old, new, agent, approver.
-That is the CRO's ROI number, countable, not a vibe.
+| Buyer | Sales leaders and founders | Event leads followed up while they are still warm, a pipeline they can believe |
+| Runs it | RevOps and CRM admins | Clean records, control over what agents may touch, an audit trail |
+| Can block it | Security reviewers | Proof that nothing writes or sends without a person |
+| Uses it daily | AEs, SDRs, AMs, CSMs | Less typing; they approve drafts instead of writing from scratch |
 
 ---
 
-## 2. Product principles (2 min)
+## 3. The problem (2 min)
 
-Internal north star: **"Grok for revenue teams"**. How it should feel, never what we say outside.
-Outside, the pitch is: **"Hire AI teammates for pipeline, renewals and the CRM."**
+Use the site's and the PRD's own words. Do not add statistics we cannot source.
 
-1. **Chat first.** Home is 1 question and a composer. Threads are the main surface.
-2. **Fast and plain.** Short replies, first person, calm. No exclamation marks.
-3. **Little chrome.** 1 primary action per view. Everything else is secondary or in a menu.
-4. **Agents as people.** Named, with faces, each with their own chat.
-5. **Consent first.** Say what will be read and what will not change, before doing it.
+- **Event leads go cold.** "Cards sit in a bag until Thursday." By the time someone types them in, the buyer has moved on.
+- **The CRM drifts.** Nobody keeps it up to date, so nobody trusts it.
+- **Bolted-on bots without controls.** Teams will not let software write to the CRM or email buyers if they cannot see, approve and undo it.
+- **Reps lose time to admin.** Logging, follow-ups and updates take time away from selling.
 
 ---
 
-## 3. Design principles (2 min)
+## 4. The agent team (1 min)
 
-A screen exists to help a person do 1 thing next. Every screen passes 5 checks:
+Agents are named, each with one job, each with its own chat. You hire them like teammates.
 
-1. **Can I see what to do?** 1 primary action per view.
-2. **Can I do it without fighting the UI?** Same controls everywhere, text never clips.
-3. **Can I get out?** Every dialog has an exit, every guided flow can be skipped.
-4. **Can I take it back?** Every write has an undo or a confirm.
-5. **Can I see who did it?** Raya's own check: every AI change names its author, its source and its approver.
+- **raya.works shows 4 agents:**
+  - Outbound Prospector;
+  - Inbound Responder;
+  - Forecast Analyst;
+  - Renewals Manager (shown as Deal Manager in some screenshots).
+- **The PRD and this prototype go further, with 11.** Say that the site shows the first 4 and that the product plans more.
 
-How that shows up in the build (pick 4 to say aloud):
-- **Data gets the space.** Chrome is a small fixed budget; content owns the rest.
-- **Instant by default.** No fake loaders. The app never pretends to work.
-- **Quiet intelligence.** AI work looks like any job: a status, steps, a result. No sparkles everywhere.
-- **State in words.** Colour supports a word, never replaces it. Every coloured tag explains itself on hover.
-- **Every width is designed.** Desktop, tablet, phone. Nothing floats over the work.
-
-And they are enforced, not hoped for: everything is a token, stylelint rejects raw values,
-and the rules live in docs/frontend-foundation/build/USER-RULES.md, updated after every review round.
+None of them can change a record or send anything without a person's approval.
 
 ---
 
-## 4. The brand (1 min)
+## 5. Design principles: human in the loop, always (2 min)
+
+Six principles come from Nielsen Norman Group's 10 usability heuristics, and the seventh is Raya's own.
+One idea runs through all of them: **a human in the loop**. The full version, with NN/g citations and answers to cross-questions,
+is in the Start here section of the foundations page.
+
+1. **One clear next step.** Each screen asks for one thing (NN/g #8 Aesthetic and minimalist design, #6 Recognition over recall).
+2. **Always show what is happening.** Agents show status, steps and results, in words (#1 Visibility of system status).
+3. **Speak the seller's language.** Deals, follow-ups and renewals, not model jargon (#2 Match with the real world).
+4. **Same thing, same way.** One design system, one set of controls (#4 Consistency and standards).
+5. **You stay in control: human in the loop.** Every dialog closes, setup can wait, and every change has undo. A person's edit always beats an agent's (#3 User control and freedom).
+6. **Stop mistakes before they happen: a human approves.** One approval gate. First emails, LinkedIn messages, deletes and stage moves are never automatic (#5 Error prevention).
+7. **Trust you can check.** Every value and draft shows where it came from, and the audit shows who changed what and who approved it (Raya's own).
+
+Enforced, not hoped for:
+- everything is a token;
+- stylelint rejects raw values;
+- the rules live in docs/frontend-foundation/build/USER-RULES.md and are updated after every review round.
+
+---
+
+## 6. The brand (1 min)
 
 | Piece | Choice | Why |
 |---|---|---|
-| Raya, the character | A soft violet squircle with 2 eyes that follow the pointer; idle, thinking, working, sleeping states | Agents as people. Warm, never cute, never a robot |
-| Wordmark | Pixel type "RAYA" | Distinct at small size, a nod to software craft |
-| Colour | Green = the action you take. Violet = AI and Raya | You always know what is yours and what is Raya's |
+| Raya, the character | A soft violet squircle with 2 eyes that follow the pointer; idle, thinking, working, sleeping states | Agents feel like teammates. Warm, not cute, never a robot |
+| Wordmark | Pixel type "RAYA" | Distinct at small size |
+| Colour | Green = the action you take. Violet = Raya and its agents | You always know what is yours and what Raya did |
 | Type | Manrope for UI, Geist Mono for numbers and keys | Calm, legible, numbers line up |
-| Icons | Iconsax: linear by default, bulk when selected | 1 family, 1 weight logic |
-| Mode | Dark first, light fully supported | Revenue teams live in it all day |
+| Icons | Iconsax: linear by default, bulk when selected | 1 family, 1 rule |
+| Mode | Dark first, light fully supported | Sales teams live in it all day |
 
 ---
 
-## 5. The vision (1 min)
+## 7. Where it stands (1 min). Say this before anyone asks
 
-- **Now:** keep the record true. Follow-up logged, next step and close date current, renewal risk on the deal.
-- **Next:** close the loop. Each next step carries a date and is marked kept or missed, so the forecast learns.
-- **Later:** a team of governed agents across pipeline, renewals and the CRM, priced on approved writes,
-  not seats. Any CRM: Salesforce, HubSpot, Zoho, Pipedrive and more.
-
-### Help and self-learning (proposed, not built)
-
-- **Live support chat.** An in-product assistant that answers "how do I" questions and hands off to a person when it cannot help.
-- **Video tours on every page.** A short product demo per page, opened from the page header, so people learn by watching instead of reading.
-- **Reach a human.** Support already lists an email and a phone line beside the request form.
+- **Built today:** a working prototype of the whole product on one design system:
+  - sign-in and first-run setup;
+  - Home and Ask Raya;
+  - the deal and company boards;
+  - the inbox with approvals;
+  - agents and their chats;
+  - settings.
+- **Simulated:** CRM, email and calendar connections. The data is sample data.
+- **Honest gaps:**
+  - only some agent templates are real;
+  - no SOC 2, ISO or GDPR certification yet;
+  - no customer logos on the site yet.
+- **Pricing:** the site offers a 14-day trial with no card. The PRD prices agent runs in credits, with caps.
 
 ---
 
-## 6. Demo route (live, in this order)
+## 8. Demo route (live, in this order)
 
 Keep 1 browser tab, dark mode, desktop size. Practise the clicks twice.
 
-1. **#/ds/foundations** (1 min). "Every screen is built from these parts." Show the 3 token tiers
-   (raw, meaning, component) and the do and avoid examples. Message: this is a system, not screens.
-2. **#/ds/characters** (30 s). Raya idle, then click Thinking and Working. Move the pointer, the eyes follow.
-3. **#/ds** (2 min). Scroll to **Agent blocks**. Open **Email approval**: the drafts, "Why this" with
-   confidence, Approve all 3. Message: consent first, and every AI action explains itself.
-   Then **Raya work states** and **Status banners**: states in words.
-4. **#/home** as a new user (2 min). The greeting, then the setup card: step 1 of 5, real logos,
-   what each choice costs, the 3 beats (you connect, Raya checks, you approve). Hide it with the X,
-   point at the orange **Setup 0/5** tag: progress never gets lost.
-5. **A board, e.g. Deals or Companies** (1 min). Hover a coloured tag or date: it explains itself.
+1. **Foundations, Start here** (3 min). Walk the 8 chapters: problem, who, what, agents, trust, principles, compare, where it stands.
+   The read-aloud script is in docs/start-here-script.md.
+2. **#/signin** (30 s). One card, the Raya character, Start free or Sign in. Use **New user** under the card.
+3. **Welcome dialog** (1 min).
+   - The steps to bring deals in.
+   - The trust strip: Read only, You approve, Undo anything, Fully logged.
+   - Click **Do this later**. The setup strip stays on Home, so progress is never lost.
+4. **Home** (1 min).
+   - The empty state shows four suggestion cards under the ask box.
+   - Sign in as **Repeat user** to show the full day: suggestions turn into chips, and Your day lists what waits for approval.
+5. **Inbox, an approval card** (1 min). What will change, where it came from, and the approve button. This is the human in the loop.
 6. Close on the one line from section 0.
 
-To reset to a new user before the demo: profile menu, Prototype only, **Start as new user**.
+To reset to a new user: profile menu, Prototype only, **Start as new user**.
 
 ---
 
-## 7. Questions to expect, and short answers
+## 9. Questions to expect, and short answers
 
 | Question | Answer |
 |---|---|
-| "Isn't this just Nex or Rox?" | Same parts, different buyer and job. They sell to reps or founders. We sell to whoever owns the CRM's truth, and every write is approved and audited. |
-| "Why would the admin let AI write?" | It starts read only, approval is per field, there is undo and 1 pause switch. The admin keeps control, so the admin says yes. |
-| "How do we prove ROI?" | Count approved writes in the audit log, and forecast accuracy before and after. |
-| "What is real today?" | Be honest: this is a prototype. CRM connections are simulated, data is mock. The design system, flows and rules are real and ready to build on. |
-| "Why dark mode, why a character?" | Teams live in this all day; agents are people we hire, so they get a face. Both are tokens, so both can change cheaply. |
-| "What is still open?" | Pricing unit (approved writes vs workspace), landing page test of the pitch, real CRM connectors and the security page. |
+| "What is Raya, in one line?" | A CRM that turns event leads and emails into records and drafts every follow-up, with a person approving each one before it goes. |
+| "Isn't this just another sales bot?" | Bots are bolted on and act on their own. Raya is the CRM itself, and a human is always in the loop: nothing writes or sends without approval. |
+| "Who should not buy it?" | Field sales and high-volume cold outbound. It is built for teams that sell at events. |
+| "Why would the admin let it write?" | It starts read only. Each field is set to Off, Suggest or Auto, every change has undo, and the audit shows who approved what. |
+| "Why do you say 4 agents on the site and 11 here?" | The site shows the first 4. The PRD plans the rest; the prototype shows the full team. |
+| "What is real today?" | A prototype. Connections are simulated and the data is sample data. The design system, flows and rules are real and ready to build on. |
+| "Is approving everything slow?" | Approvals are batched, low-risk fields can earn Auto, and only risky actions always wait: first emails, LinkedIn, deletes and stage moves. |
 
 ---
 
-## 8. Delivery tips
+## 10. Delivery tips
 
-- Lead with the one line, end with it. Say "approve" often; it is the product.
-- Name what is not built before he asks. It reads as confidence, not weakness.
-- Never say "Grok for revenue teams" as the pitch; call it the internal north star.
-- If the demo breaks, stay on #/ds: it shows the system without depending on data.
+- Lead with the one line, end with it. Say "approve" and "human in the loop" often; it is the product.
+- Explain Raya without the word "AI" first. Add it only if asked how the drafts are written.
+- Name what is not built before anyone asks. It reads as confidence.
+- If the demo breaks, stay on the foundations page: it shows the system without depending on data.
