@@ -3,6 +3,7 @@ import { Icon as RayaIcon } from '@/components/icons'
 import { DetailLink } from '@/features/record-details/record-frame'
 import { isTrashed, recordsOf } from '@/crm'
 import { useUnsavedChanges } from '@/lib/unsaved'
+import { CompanyField, DEFAULT_ENTRY_CURRENCY, MoneyField } from '@/features/record-entry/entry-fields'
 import { Select as RayaSelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useId, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -296,8 +297,9 @@ export function MergeModal({ object, fields, a, b, onApply, onClose }) {
 /* New record: the object's fields. Deals start at the first stage. */
 export function NewRecordModal({ object, initialStage, onCreated, onClose, EntrySheet }) {
   const { dispatch } = useStore()
+  useLocal() // a company made from the picker shows in its list at once
   const meta = OBJECTS[object]
-  const [baseline] = useState(() => object === 'deal' ? { StageName: STAGES.includes(initialStage) ? initialStage : STAGES[0] } : {})
+  const [baseline] = useState(() => object === 'deal' ? { StageName: STAGES.includes(initialStage) ? initialStage : STAGES[0], CurrencyIsoCode: DEFAULT_ENTRY_CURRENCY } : {})
   const [vals, setVals] = useState(baseline)
   const formId = useId()
   const committed = useRef(false)
@@ -321,9 +323,23 @@ export function NewRecordModal({ object, initialStage, onCreated, onClose, Entry
     save: create,
     invalidFields: Number(!ok),
   } : null)
-  const fields = <div className="record-view-form">{meta.fields.map(f => <label key={f.key} className="record-view-field">
-    <span>{f.label}{f.primary ? ' (required)' : ''}</span><ValueInput f={f} value={vals[f.key]} inSheet={Boolean(EntrySheet)} onChange={v => setVals(x => ({ ...x, [f.key]: v }))} />
-  </label>)}</div>
+  const put = (key, v) => setVals(x => ({ ...x, [key]: v }))
+  // In the sheet (user, 8 Dec 2026): an amount has its currency as a prefix (rupees by default), and a company can be created from the picker.
+  const addCompany = (f, name) => {
+    const row = { Id: newId('company'), Name: name, raya: {} }
+    createRecord(dispatch, 'company', row, `created this company from New ${meta.one.toLowerCase()}`)
+    put(f.key, row.Id)
+  }
+  const entryField = f => {
+    if (EntrySheet && f.type === 'currency') return <MoneyField key={f.key} label={f.label} value={vals[f.key]} onChange={v => put(f.key, v)}
+      currency={vals.CurrencyIsoCode || DEFAULT_ENTRY_CURRENCY} onCurrency={code => put('CurrencyIsoCode', code)} />
+    if (EntrySheet && f.type === 'relation' && f.target === 'company') return <CompanyField key={f.key} label={f.label} value={vals[f.key]}
+      options={optionsOf(f).map(o => ({ value: String(o.value), label: o.label }))} onChange={v => put(f.key, v)} onCreate={name => addCompany(f, name)} />
+    return <label key={f.key} className="record-view-field">
+      <span>{f.label}{f.primary ? ' (required)' : ''}</span><ValueInput f={f} value={vals[f.key]} inSheet={Boolean(EntrySheet)} onChange={v => put(f.key, v)} />
+    </label>
+  }
+  const fields = <div className="record-view-form">{meta.fields.map(entryField)}</div>
   if (EntrySheet) return <EntrySheet title={label} onClose={onClose} onCreate={create}
     createDisabled={!ok} hasChanges={dirty}>{fields}</EntrySheet>
   return <Modal title={label} onClose={onClose} size="medium" foot={<><span className="grow" />

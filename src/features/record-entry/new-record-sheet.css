@@ -58,3 +58,21 @@ body:has([data-new-record-sheet][data-state="open"]) [data-slot="alert-dialog-ov
   [data-new-record-sheet] [data-new-record-part="close-icon"] { display: none; }
   [data-new-record-sheet] [data-new-record-part="back-icon"] { display: inline-flex; }
 }
+
+/* Amount with a currency prefix, and the company picker (user, 8 Dec 2026): same height, edge and fill as every other field. */
+[data-new-record-sheet] [data-money-control] {
+  min-block-size: var(--button-lg);
+  border: var(--stroke-hairline) solid var(--input);
+  border-radius: var(--raya-radius-lg);
+  background-color: var(--card);
+}
+[data-new-record-sheet] [data-money-currency] { padding-inline-start: var(--space-inline-2xs, var(--space-inline-xs)); }
+[data-new-record-sheet] [data-money-currency] .raya-button { gap: var(--space-inline-2xs, var(--space-inline-xs)); color: var(--heading); font-weight: 600; }
+[data-money-symbol] { inline-size: var(--space-inline-lg); color: var(--muted-foreground); }
+[data-new-record-sheet] [data-company-field] [data-record-choice-field] { inline-size: 100%; }
+[data-new-record-sheet] [data-company-field] [data-record-label] { color: var(--heading); }
+[data-new-record-sheet] [data-company-field] [data-record-choice-frame] {
+  min-block-size: var(--button-lg);
+  border-radius: var(--raya-radius-lg);
+  background-color: var(--card);
+}

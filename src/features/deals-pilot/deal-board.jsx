@@ -28,7 +28,7 @@ function cardDetails(row, fields, primary) {
   const closeDate = row.CloseDate ? new Date(`${row.CloseDate}T00:00:00`) : null
   return {
     label, name: shortTitle || label, company,
-    amount: row.Amount == null || row.Amount === '' ? '' : fmtMoney(row.Amount),
+    amount: row.Amount == null || row.Amount === '' ? '' : fmtMoney(row.Amount, row.CurrencyIsoCode),
     close: closeDate && Number.isFinite(+closeDate) ? dateFormat.format(closeDate) : row.CloseDate,
     due: dueOf(closeDate),
     owner: display(fields.owner, row.OwnerId),

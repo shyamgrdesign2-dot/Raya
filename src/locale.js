@@ -25,9 +25,11 @@ let CUR = 'USD'
 export const setCurrency = code => { CUR = CURRENCIES.includes(code) ? code : 'USD' }
 export const currencyCode = () => CUR
 const fmts = {}
-const fmt = (key, opts) => (fmts[CUR + key] ||= new Intl.NumberFormat('en-US', { style: 'currency', currency: CUR, ...opts }))
+// A record may carry its own currency (a deal made in rupees, 8 Dec 2026): pass its code, else the workspace currency is used.
+const fmt = (key, opts, code) => { const c = CURRENCIES.includes(code) ? code : CUR
+  return (fmts[c + key] ||= new Intl.NumberFormat(c === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: c, ...opts })) }
 // $12,000 (full, no cents). $45K, $1.2M (short, for tight cells and sentences).
-export const fmtMoney = n => fmt('full', { maximumFractionDigits: 0 }).format(Number(n) || 0)
-export const fmtMoneyShort = n => { const v = Number(n) || 0
-  return Math.abs(v) < 1e3 ? fmt('full', { maximumFractionDigits: 0 }).format(v)
-    : Math.abs(v) >= 1e6 ? fmt('m', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : fmt('k', { notation: 'compact', maximumFractionDigits: 0 }).format(v) }
+export const fmtMoney = (n, code) => fmt('full', { maximumFractionDigits: 0 }, code).format(Number(n) || 0)
+export const fmtMoneyShort = (n, code) => { const v = Number(n) || 0
+  return Math.abs(v) < 1e3 ? fmt('full', { maximumFractionDigits: 0 }, code).format(v)
+    : Math.abs(v) >= 1e6 ? fmt('m', { notation: 'compact', maximumFractionDigits: 1 }, code).format(v) : fmt('k', { notation: 'compact', maximumFractionDigits: 0 }, code).format(v) }
