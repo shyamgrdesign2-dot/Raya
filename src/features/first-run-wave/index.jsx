@@ -21,10 +21,12 @@ const sources = [
   ['build', 'Nowhere yet', 'dataModel', 'Build a pipeline here'],
 ]
 // What happens after you pick: the 3 beats of the first run, so the user knows where this goes.
-const path = [
-  ['link', 'You connect', 'Read only'],
-  ['search', 'Raya checks every deal', 'Risks and next steps'],
-  ['checkCircle', 'You approve', 'Only then Raya writes'],
+// Trust promises (8 Dec 2026, user: "not trustworthy enough"). Each one is a specific guarantee from the Trust PRD, not a step name.
+const promises = [
+  ['lock', 'Read only', 'Your current CRM is never changed'],
+  ['shield', 'You approve', 'Nothing is written or sent without you'],
+  ['undo', 'Undo anything', 'Every change can be taken back'],
+  ['auditLog', 'Fully logged', 'Each change shows its source and approver'],
 ]
 const importPath = '/import?object=deal'
 
@@ -284,8 +286,11 @@ export function FirstRunCard() {
               <kbd aria-hidden="true">{index + 1}</kbd>
             </button>)}
           </div>
-          <ul className="raya-first-run-trust" aria-label="How it works">
-            {path.map(([icon, title]) => <li key={title}><Icon name={icon} size="xs" />{title}</li>)}
+          <ul className="raya-first-run-trust" aria-label="Our promises">
+            {promises.map(([icon, title, detail]) => <li key={title}>
+              <span className="raya-first-run-trust-icon"><Icon name={icon} variant="bulk" size="sm" /></span>
+              <span><strong>{title}</strong><small>{detail}</small></span>
+            </li>)}
           </ul>
         </DialogBody>
         <DialogFooter className="raya-first-run-dialog-footer">
