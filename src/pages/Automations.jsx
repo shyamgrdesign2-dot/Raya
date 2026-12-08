@@ -273,7 +273,7 @@ function AutomationModule({ id, query, navigation }) {
   }
   return <AutomationFrame section={section} counts={{ list: autos.length, templates: templateEntries.length }} facts={facts}
     newAnchor={newAnchor} alternateAnchor={alternateAnchor} menuAnchor={menuAnchor}
-    canPause={autos.length > 0 && !pausedAll} onPause={() => openConfirm('pause')} onNew={openNew} onBlank={() => startBlank()}
+    canPause={autos.length > 0} pausedAll={pausedAll} onPause={() => openConfirm('pause')} onNew={openNew} onBlank={() => startBlank()}
     onTemplates={() => go(modulePath.templates)} onSection={next => go(modulePath[next])}>
     <StyledTabs.Content value="list" data-auto-content="">
       {pausedAll && <AutomationPauseNotice onResume={() => openConfirm('pause')} />}
@@ -283,6 +283,7 @@ function AutomationModule({ id, query, navigation }) {
         search={search} setSearch={value => update({ q: value || null })}
         reset={() => update({ q: null, status: null, trigger: null })}
         path={currentPath} allPaused={pausedAll} owners={userName} metrics={metrics}
+        layout={query.layout === 'table' ? 'table' : 'cards'} setLayout={next => update({ layout: next === 'cards' ? null : next })}
         onResume={resume} onNavigate={navigate} onDelete={auto => openConfirm('delete', auto)} />
     </StyledTabs.Content>
     <StyledTabs.Content value="templates" data-auto-content="">

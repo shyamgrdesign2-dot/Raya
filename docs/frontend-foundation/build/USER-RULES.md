@@ -743,3 +743,4 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - Boards and tables fill the page width on big screens. Lanes keep a minimum width and grow to share any extra space; on narrow screens they keep the minimum and the board scrolls inside itself (8 Dec 2026).
 - AI tags sit beside the record name, not buried in the card body, so they are seen first (Lookalike on company cards) (8 Dec 2026).
 - Any tooltip that explains Raya's own judgement (an AI tag, a score) uses the AI tooltip: gradient fill, gradient edge, spark and gradient title. Use `data-tone="ai"` on TooltipContent (8 Dec 2026).
+- Automations list has Cards (default) and Table views, like records. Cards reuse the template card. Rare, workspace-wide switches like Pause all live in the ⋯ menu, not up front (8 Dec 2026).

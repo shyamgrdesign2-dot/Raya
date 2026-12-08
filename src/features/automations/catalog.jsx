@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FilterBar } from '@/components/patterns/filter-bar'
 import { RecordChip } from '@/components/patterns/record-controls'
-import { SectionToolbar, SegmentMenu } from '@/components/patterns/section-toolbar'
+import { SectionToolbar, SegmentMenu, SegmentedControl } from '@/components/patterns/section-toolbar'
 import { rememberWorkListRow, useWorkListReturn, WorkListEmpty } from '@/features/tasks/work-list'
 import { creditsPerRun, liveDef, TRIGGERS, triggerSummary } from '@/data/automations'
 import { fmtDate, rel } from '@/time'
@@ -65,14 +65,16 @@ function NewAutomationSplit({ onNew, onBlank, onTemplates, anchor, alternateAnch
   </ButtonGroup>
 }
 
-export function AutomationFrame({ section, counts, facts, canPause, onPause, onNew, onBlank, onTemplates, onSection, children, newAnchor, alternateAnchor, menuAnchor }) {
+export function AutomationFrame({ section, counts, facts, canPause, pausedAll, onPause, onNew, onBlank, onTemplates, onSection, children, newAnchor, alternateAnchor, menuAnchor }) {
   return <div data-automation-module={section}>
     <div data-auto-header="" data-page-masthead="">
       <PageHeader title="Automations" icon="flow" variant="section" facts={facts} />
       <div data-auto-actions="">
         <NewAutomationSplit anchor={newAnchor} alternateAnchor={alternateAnchor} onNew={onNew} onBlank={onBlank} onTemplates={onTemplates} />
-        {/* 1 action only, so it is a tonal button, not a ⋯ menu. */}
-        {canPause && <Button ref={menuAnchor} type="button" variant="tonal" theme="neutral" onClick={onPause}><Icon name="pause" size="sm" />Pause all</Button>}
+        {/* Pause all (user, 8 Dec 2026): a rare, workspace-wide switch, so it lives in the ⋯ menu, not up front. It still confirms first. */}
+        {canPause && <AutomationMenu label="More automation actions" triggerRef={menuAnchor} items={[
+          { label: pausedAll ? 'Resume all automations' : 'Pause all automations', icon: pausedAll ? 'play' : 'pause', onSelect: onPause },
+        ]} />}
       </div>
     </div>
     <TabsPrimitive.Root value={section} onValueChange={onSection} activationMode="manual">
@@ -107,7 +109,9 @@ function useTableDensity(root) {
   return width < 640 ? 'compact' : width < 990 ? 'regular' : 'wide'
 }
 
-export function AutomationTable({ rows, statuses, statusId, triggerId, setStatus, setTrigger, search, setSearch, reset, onResume, onDelete, onNavigate, path, allPaused, owners, metrics }) {
+const layouts = [{ value: 'cards', label: 'Cards', icon: 'customObject' }, { value: 'table', label: 'Table', icon: 'column' }]
+
+export function AutomationTable({ rows, statuses, statusId, triggerId, setStatus, setTrigger, search, setSearch, reset, onResume, onDelete, onNavigate, path, allPaused, owners, metrics, layout = 'cards', setLayout }) {
   const tableRoot = useRef(null)
   const density = useTableDensity(tableRoot)
   const compact = density === 'compact'
@@ -122,11 +126,17 @@ export function AutomationTable({ rows, statuses, statusId, triggerId, setStatus
     <SectionToolbar search={{ label: 'Search automations', value: search, onChange: setSearch }}
       segments={{ label: 'Filter by status', value: statusId, onChange: setStatus,
         options: status.map(item => ({ value: item.id, label: item.label, count: counts[item.id] })) }}
-      actions={<SegmentMenu label="Filter by trigger" value={triggerId} onChange={setTrigger} options={triggerOptions} />} />
+      actions={<>
+        <SegmentMenu label="Filter by trigger" value={triggerId} onChange={setTrigger} options={triggerOptions} />
+        {setLayout && <span data-auto-layout=""><SegmentedControl label="View layout" value={layout} onChange={setLayout} options={layouts} /></span>}
+      </>} />
     {triggerId !== 'all' && <FilterBar label="Active filters" onClearAll={reset}>
       <RecordChip tone="info" label={`Trigger: ${TRIGGERS[triggerId]?.label ?? triggerId}`} onRemove={() => setTrigger('all')} />
     </FilterBar>}
-    <div ref={tableRoot} data-auto-table="" data-auto-density={density}>
+    {layout === 'cards' && rows.length > 0 ? <div ref={tableRoot} data-auto-templates="" data-auto-cards="">
+      {rows.map(row => <AutomationCard key={row.automation.id} {...row} allPaused={allPaused} owners={owners} metrics={metrics} path={path}
+        onResume={onResume} onDelete={onDelete} onNavigate={onNavigate} />)}
+    </div> : <div ref={tableRoot} data-auto-table="" data-auto-density={density}>
       {rows.length === 0 ? <WorkListEmpty icon={filtered ? 'filter' : 'flow'} title={filtered ? 'No automations match' : 'No automations yet'}
         description={filtered ? 'Change the search or clear the filters.' : 'Describe what should happen or start from a template.'} />
         : <Table aria-label="Automations">
@@ -179,8 +189,42 @@ export function AutomationTable({ rows, statuses, statusId, triggerId, setStatus
             </TableRow>
           })}</TableBody>
         </Table>}
-    </div>
+    </div>}
   </>
+}
+
+/* Automation card (user, 8 Dec 2026: "card views along with the table", like the template cards). The same CardShell as Templates:
+   trigger icon and type, status, what starts it, last run and who it runs as, then 30-day runs and credits, and 1 next action. */
+function AutomationCard({ automation, state, allPaused, owners, metrics, path, onResume, onDelete, onNavigate }) {
+  const def = automation.draft || liveDef(automation)
+  const trig = def?.trigger
+  const type = TRIGGERS[trig?.kind] || TRIGGERS.manual
+  const draft = automation.status === 'draft'
+  const action = draft ? 'Finish setup' : state.id === 'attention' ? 'Review' : state.id === 'paused' && !allPaused ? 'Resume' : null
+  const href = '/automations/' + automation.id
+  const actionPath = action === 'Review' ? href + '/runs' : href
+  const { count, credits } = metrics[automation.id] || { count: 0, credits: 0 }
+  const steps = def ? flatten(def.steps || []).length : 0
+  const track = event => rememberWorkListRow(event, path)
+  return <CardShell title={<SectionLink href={href} onTrack={track} id={`automation-row-${automation.id}`} data-auto-card-link="">{automation.name}</SectionLink>}
+    titleElement="h2" icon={type.icon} facts={[{ key: 'trigger', text: type.label }]}
+    status={{ label: draft ? 'Draft' : state.label, tone: tones[draft ? 'draft' : state.id] }}
+    headerActions={<AutomationMenu label={`${automation.name} options`} items={[
+      { label: 'Open', icon: 'right', onSelect: () => onNavigate(href) },
+      { label: 'Run history', icon: 'history', onSelect: () => onNavigate(href + '/runs') },
+      '-', { label: 'Delete automation', icon: 'trash', onSelect: () => onDelete(automation) },
+    ]} />}
+    footerMeta={`${plural(count, 'run')} · ${credits == null ? 'credits unavailable' : `${numeric.format(credits)} cr`} in 30 days`}
+    primaryAction={action === 'Resume' ? <CardAction label="Resume" roleInFooter="primary" icon="play" onClick={() => onResume(automation)} />
+      : <CardAction label={action || 'Open'} roleInFooter={action ? 'primary' : undefined} kind={action ? 'standard' : 'open-record'} href={'#' + (action ? actionPath : href)} />}>
+    <dl data-auto-card-facts="">
+      <div><dt>Starts when</dt><dd title={trig ? triggerSummary(trig) : undefined}>{trig ? triggerSummary(trig) : 'Not set yet'}</dd></div>
+      <div><dt>Steps</dt><dd>{plural(steps, 'step')}</dd></div>
+      <div><dt>Last run</dt><dd>{automation.lastRunAt ? <time dateTime={automation.lastRunAt} title={fmtDate(automation.lastRunAt.slice(0, 10))}>{rel(automation.lastRunAt)}</time> : 'Never'}</dd></div>
+      <div><dt>Runs as</dt><dd>{owners(automation.runAs)}</dd></div>
+    </dl>
+    {automation.waiting > 0 && <p data-auto-card-waiting=""><Icon name="inbox" size="sm" variant="bulk" />{plural(automation.waiting, 'change')} waiting for your review</p>}
+  </CardShell>
 }
 
 export function AutomationTemplates({ templates, options, group, setGroup, onUse, inUse, path, search, setSearch }) {
