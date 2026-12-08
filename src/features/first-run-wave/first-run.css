@@ -1333,3 +1333,9 @@
   border-block-start: var(--stroke-1) solid var(--border);
   background: color-mix(in oklab, var(--brand-fg) 6%, transparent);
 }
+
+/* Silk waves (user, 8 Dec 2026): a very subtle green silk behind the sign-in card. It replaces the aura blobs once WebGL is
+   ready; the blobs stay as the fallback. The dark centre (::after) keeps the card readable. */
+.raya-entry-aura > .raya-entry-silk { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0.2; filter: blur(var(--space-stack-sm)) saturate(0.85); }
+.raya-entry-aura:has(> .raya-entry-silk[data-ready]) { filter: none; }
+.raya-entry-aura:has(> .raya-entry-silk[data-ready]) > i { display: none; }

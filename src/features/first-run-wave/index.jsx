@@ -1,3 +1,4 @@
+import { SilkWaves } from '../../components/silk-waves'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Ring } from '../../components/Ring'
@@ -400,7 +401,7 @@ export function BuildFocus({ children, description, meta, onBack }) {
 export function EntryFrame({ children, prototype }) {
   return <RayaThemeScope><main className="raya-entry" data-entry-v2="">
     {/* 8 Dec 2026 (user): no story text. One centred card with Raya inside, on a slow, blurred green aura across the whole page. */}
-    <div className="raya-entry-aura" aria-hidden="true"><i /><i /><i /><i /></div>
+    <div className="raya-entry-aura" aria-hidden="true"><SilkWaves className="raya-entry-silk" /><i /><i /><i /><i /></div>
     <div className="raya-entry-side">
       <div className="raya-entry-card">
         <div className="raya-entry-brand"><WorkspaceCharacter size={48} hero state="idle" /><span className="raya-entry-wordmark">Raya</span></div>
