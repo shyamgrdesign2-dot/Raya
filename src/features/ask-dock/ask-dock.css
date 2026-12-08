@@ -108,3 +108,22 @@
   padding-block-end: var(--ask-dock-clearance);
   scroll-padding-block-end: var(--ask-dock-clearance);
 }
+
+/* Attach (8 Dec 2026): + on the left, picked files as small chips before the text. */
+[data-ask-dock-action="attach"]:disabled { opacity: 0.4; cursor: not-allowed; }
+[data-ask-dock-files] { display: inline-flex; flex: none; gap: var(--space-inline-2xs, var(--space-inline-xs)); max-inline-size: 40%; overflow: hidden; }
+[data-ask-dock-file] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-2xs, var(--space-inline-xs));
+  min-inline-size: 0;
+  max-inline-size: 9rem;
+  padding: 0 var(--space-inline-2xs, var(--space-inline-xs)) 0 var(--space-inline-xs);
+  border-radius: var(--raya-radius-full);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: var(--type-meta-size);
+}
+[data-ask-dock-file] > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ask-dock-file][data-error] { color: var(--warning-soft-foreground); }
+[data-ask-dock-file] button { display: inline-grid; padding: 0; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; place-items: center; }
