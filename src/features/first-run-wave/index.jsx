@@ -289,8 +289,8 @@ export function FirstRunCard() {
           </ul>
         </DialogBody>
         <DialogFooter className="raya-first-run-dialog-footer">
-          <Button type="button" variant="tonal" theme="neutral" onClick={hide}>Do this later</Button>
-          <Button type="button" variant="link" className="raya-first-run-sample-hint" onClick={sample}>No CRM handy?</Button>
+          <Button type="button" variant="tonal" theme="warning" onClick={hide}>Do this later</Button>
+          <Button type="button" variant="tonal" theme="neutral" className="raya-first-run-sample-hint" onClick={sample}>No CRM handy?</Button>
           <Button type="button" variant="tonal" theme="ai" onClick={sample}><WorkspaceCharacter size={18} />Try sample deals</Button>
         </DialogFooter>
       </DialogContent>

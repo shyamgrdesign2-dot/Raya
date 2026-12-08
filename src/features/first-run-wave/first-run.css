@@ -1178,7 +1178,7 @@
 }
 .raya-first-run-trust > li { display: inline-flex; align-items: center; gap: var(--space-stack-xs); }
 .raya-first-run-trust svg { color: var(--primary); }
-.raya-first-run-dialog-footer .raya-first-run-sample-hint { margin-inline-start: auto; text-decoration: underline; text-underline-offset: 0.2em; color: var(--muted-foreground); }
+.raya-first-run-dialog-footer .raya-first-run-sample-hint { margin-inline-start: auto; padding-inline: var(--space-stack-md); }
 
 /* Sign-in, round 4 (8 Dec 2026, user): the stipple fills only the left half, edge to edge. The right half is plain black. */
 .raya-entry[data-entry-v2] { background: var(--background); }
