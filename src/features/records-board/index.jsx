@@ -7,12 +7,12 @@ import { Icon } from '@/components/icons'
 import { HeaderStatusTag } from '@/components/patterns/card-shell'
 import { PeopleStack, tintFor } from '@/components/patterns/field-extras'
 import { recordPath } from '@/components/Suggestion'
+import { CardLead, usePressSelect } from './card-select'
 import { Logo } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub,
-  DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { OBJECTS, display, fieldOf, getPath, optionsOf, primaryOf } from '@/crm'
 import { LOGOS } from '@/logos.generated'
@@ -230,14 +230,17 @@ function RecordBoardBody({ rich }) {
 }
 const initialsOf = name => String(name).trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] ?? '').join('').toLocaleUpperCase()
 
-function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen, onOpenFull, onSelect, onMove }) {
+function RecordBoardCard({ item, lane, draggable, checked, selecting, onOpen, onOpenFull, onSelect }) {
   const { row, object, title, facts } = item
+  const press = usePressSelect(onSelect ? () => onSelect(row.Id) : null)
   const rich = item.rich
   const [open, setOpen] = useState(false)
   const action = useRef(null)
   const grab = useDraggable({ id: row.Id, data: { item, lane }, disabled: !draggable })
   const href = '#' + recordPath(object, row.Id)
   const openRecord = event => {
+    if (press.swallowClick(event)) return
+    if (selecting && onSelect) { event.preventDefault(); onSelect(row.Id); return }
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
     event.preventDefault()
     if (!grab.isDragging) onOpen(row.Id, event)
@@ -254,7 +257,7 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
     } else if (!event.metaKey && !event.ctrlKey && !event.altKey) {
       const key = event.key.toLowerCase()
       if (key === 'm' && draggable && !event.repeat) grab.listeners?.onKeyDown?.(event)
-      else if (key === '.' || (key === 'm' && destinations.length)) {
+      else if (key === '.') {
         event.preventDefault()
         action.current?.focus()
         setOpen(true)
@@ -268,14 +271,16 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
     }
   }
   function startPointer(event) {
+    if (event.type === 'mousedown') press.onMouseDown(event)
     if (!draggable || !event.currentTarget.contains(event.target) || event.target.closest('button')) return
     if (event.type === 'touchstart') grab.listeners?.onTouchStart?.(event)
     else grab.listeners?.onMouseDown?.(event)
   }
 
-  return <li ref={grab.setNodeRef} data-record-board-card="" data-selected={checked || undefined} data-dragging={grab.isDragging || undefined}
+  return <li ref={grab.setNodeRef} data-record-board-card="" data-selected={checked || undefined} data-selecting={selecting || undefined} data-dragging={grab.isDragging || undefined}
     data-draggable={draggable || undefined} onMouseDown={startPointer} onTouchStart={startPointer}>
     <div data-record-board-card-top="" data-rich={rich ? '' : undefined}>
+      <CardLead label={title} selected={checked} onSelect={onSelect ? () => onSelect(row.Id) : null} draggable={draggable} />
       <a ref={grab.setActivatorNodeRef} href={href} data-record-board-link={row.Id} draggable={false} title={title}
         aria-keyshortcuts={draggable ? 'M' : undefined} aria-describedby={draggable ? grab.attributes['aria-describedby'] : undefined}
         onClick={openRecord} onKeyDown={keys}>
@@ -290,21 +295,15 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
           <Icon name="more" size="sm" variant="bold" />
         </Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild variant="action"><a href={href} onClick={event => {
+          {/* Card menu (user, 8 Dec 2026): open and select, each with its icon. Moving is a drag (the grip) or M, not a list. */}
+          <DropdownMenuItem onSelect={() => onOpen(row.Id)}><Icon name="sidebar" size="sm" variant="bulk" />Open in side panel</DropdownMenuItem>
+          <DropdownMenuItem asChild><a href={href} onClick={event => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
             event.preventDefault()
             ;(onOpenFull || onOpen)(row.Id)
-          }}>Open record <Icon name="right" size="sm" /></a></DropdownMenuItem>
-          {onSelect && <DropdownMenuItem onSelect={() => onSelect(row.Id)}>{checked ? 'Deselect record' : 'Select record'}</DropdownMenuItem>}
-          {!!destinations.length && <>
-            <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent data-record-board-moves="">
-                {destinations.map(target => <DropdownMenuItem key={target.id} onSelect={() => onMove(row, target.value)}>{target.label}</DropdownMenuItem>)}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          </>}
+          }}><Icon name="expand" size="sm" variant="bulk" />Open full record</a></DropdownMenuItem>
+          {onSelect && <><DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => onSelect(row.Id)}><Icon name="checkCircle" size="sm" variant={checked ? 'bold' : 'bulk'} />{checked ? 'Deselect' : 'Select'}</DropdownMenuItem></>}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -352,7 +351,6 @@ export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, 
   const primary = primaryOf(object)
   const lanes = boardLanes(rows, field, `All ${meta.label.toLowerCase()}`)
   const grouped = Boolean(field)
-  const moveLanes = grouped && !lanes.some(lane => lane.value === null) ? [...lanes, { id: laneId(null), label: 'Empty', value: null }] : lanes
   const groupKey = field?.key
   useLayoutEffect(() => {
     const scroller = board.current
@@ -411,7 +409,6 @@ export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, 
       aria-label={grouped ? `Board grouped by ${field.label}` : `${meta.label} board`}>
       {lanes.map(lane => {
         const key = `${field?.key}:${lane.id}`
-        const destinations = grouped && !locked ? moveLanes.filter(target => target.id !== lane.id) : []
         const noun = meta.label.toLowerCase()
         const empty = {
           icon: meta.icon,
@@ -420,10 +417,10 @@ export function RecordsBoard({ object, rows, field, onMove, onOpen, onOpenFull, 
         }
         return <RecordBoardLane key={key} lane={lane} grouped={grouped} collapsed={collapsed[key]} empty={empty}
           onCollapse={() => setCollapsed(previous => ({ ...previous, [key]: !previous[key] }))}>
-          {lane.rows.map(row => <RecordBoardCard key={row.Id} lane={lane} destinations={destinations}
+          {lane.rows.map(row => <RecordBoardCard key={row.Id} lane={lane} selecting={!!selected?.size}
             item={{ row, object, title: String(getPath(row, primary.key) || `Untitled ${meta.one.toLowerCase()}`), facts: cardFacts(object, row, field), rich: richCard(object, row, field) }}
             draggable={grouped && !locked && lanes.length > 1} checked={selected?.has(row.Id)}
-            onOpen={onOpen} onOpenFull={onOpenFull} onMove={move} onSelect={onSelect} />)}
+            onOpen={onOpen} onOpenFull={onOpenFull} onSelect={onSelect} />)}
         </RecordBoardLane>
       })}
     </div>

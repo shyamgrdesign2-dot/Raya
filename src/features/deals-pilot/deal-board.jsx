@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { recordPath } from '@/components/Suggestion'
+import { CardLead, usePressSelect } from '@/features/records-board/card-select'
 import { OBJECTS, display, getPath, optionsOf, primaryOf } from '@/crm'
 import { CLOSED_LOST, CLOSED_WON, STAGES } from '@/data'
 import { fmtMoney, fmtMoneyShort } from '@/locale'
@@ -82,14 +83,16 @@ function CardFacts({ info, row }) {
   </>
 }
 
-function DealCard({ row, object, fields, primary, column, columns, onOpen, onOpenFull, onMove, selected, onSelect }) {
+function DealCard({ row, object, fields, primary, column, onOpen, onOpenFull, selected, selecting, onSelect }) {
   const info = cardDetails(row, fields, primary)
+  const press = usePressSelect(onSelect ? () => onSelect(row.Id) : null)
   const { attributes, isDragging, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({
     id: row.Id,
     data: { row, column, label: info.label },
   })
   const href = '#' + recordPath(object, row.Id)
   const startPointer = event => {
+    if (event.type === 'mousedown') press.onMouseDown(event)
     if (event.target.closest('button')) return
     if (event.type === 'touchstart') listeners?.onTouchStart?.(event)
     else listeners?.onMouseDown?.(event)
@@ -121,8 +124,10 @@ function DealCard({ row, object, fields, primary, column, columns, onOpen, onOpe
      menus and the owner tooltip inside keep their own clicks. */
   const fromControl = event => event.target.closest('button,[role="menuitem"],[data-deal-card-owner]')
   return <li ref={setNodeRef} className="record-board-card" data-deal-card="" data-moving={isDragging ? 'true' : undefined}
-    data-selected={selected ? 'true' : undefined} onMouseDown={startPointer} onTouchStart={startPointer}
+    data-selected={selected ? 'true' : undefined} data-selecting={selecting ? 'true' : undefined} onMouseDown={startPointer} onTouchStart={startPointer}
     onClick={event => {
+      if (press.swallowClick(event)) return
+      if (selecting && onSelect && !fromControl(event) && !event.target.closest('a')) { onSelect(row.Id); return }
       if (isDragging || fromControl(event) || event.target.closest('a') || event.metaKey || event.ctrlKey || event.shiftKey) return
       onOpen(row.Id, event)
     }}
@@ -132,9 +137,12 @@ function DealCard({ row, object, fields, primary, column, columns, onOpen, onOpe
       ;(onOpenFull || onOpen)(row.Id)
     }}>
     <div data-deal-card-top="">
+      <CardLead label={info.label} selected={selected} onSelect={onSelect ? () => onSelect(row.Id) : null} draggable />
       <a ref={setActivatorNodeRef} href={href} draggable={false} className="record-board-title" title={info.label}
         data-deal-card-link={row.Id} aria-keyshortcuts="M" aria-describedby={attributes['aria-describedby']}
         onKeyDown={keys} onClick={event => {
+          if (press.swallowClick(event)) return
+          if (selecting && onSelect) { event.preventDefault(); event.stopPropagation(); onSelect(row.Id); return }
           if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || isDragging) return
           event.preventDefault()
           onOpen(row.Id, event)
@@ -146,16 +154,15 @@ function DealCard({ row, object, fields, primary, column, columns, onOpen, onOpe
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => onOpen(row.Id)}><Icon name="sidebar" size="sm" />Open in side panel</DropdownMenuItem>
-          <DropdownMenuItem asChild variant="action"><a href={href} onClick={event => {
+          {/* Card menu (user, 8 Dec 2026): open and select only, each with its icon. Stage moves are a drag (the grip) or M, not a list. */}
+          <DropdownMenuItem onSelect={() => onOpen(row.Id)}><Icon name="sidebar" size="sm" variant="bulk" />Open in side panel</DropdownMenuItem>
+          <DropdownMenuItem asChild><a href={href} onClick={event => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
             event.preventDefault()
             ;(onOpenFull || onOpen)(row.Id)
-          }}>Open full record <Icon name="right" size="sm" /></a></DropdownMenuItem>
-          {onSelect && <DropdownMenuItem onSelect={() => onSelect(row.Id)}>{selected ? 'Deselect deal' : 'Select deal'}</DropdownMenuItem>}
-          <DropdownMenuSeparator />
-          {columns.filter(option => option.id !== column.id).map(option => <DropdownMenuItem key={option.id}
-            onSelect={() => onMove(row, option.value)}>Move to {option.label}</DropdownMenuItem>)}
+          }}><Icon name="expand" size="sm" variant="bulk" />Open full record</a></DropdownMenuItem>
+          {onSelect && <><DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => onSelect(row.Id)}><Icon name="checkCircle" size="sm" variant={selected ? 'bold' : 'bulk'} />{selected ? 'Deselect' : 'Select'}</DropdownMenuItem></>}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -302,8 +309,8 @@ export function DealBoard({ object, rows, field, onMove, onOpen, onOpenFull, onA
           collapsed={collapsed[`${field.key}:${column.id}`] ?? isClosed(field, column.value)}
           onToggle={() => toggle(column)} onAdd={field.key === 'StageName' && STAGES.includes(column.value) ? onAdd : undefined}>
           {laneRows.map(row => <DealCard key={row.Id} row={row} object={object} fields={fields} primary={primary}
-            column={column} columns={columns} onOpen={onOpen} onOpenFull={onOpenFull} onMove={move}
-            selected={selected?.has(row.Id)} onSelect={onSelect} />)}
+            column={column} onOpen={onOpen} onOpenFull={onOpenFull}
+            selected={selected?.has(row.Id)} selecting={!!selected?.size} onSelect={onSelect} />)}
         </DealLane>
       })}
     </div>
