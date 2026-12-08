@@ -109,7 +109,7 @@ export const accountIdOf = p => !p ? null : isLead(p) ? p.raya?.accountId || nul
 // 'Chicago, Illinois', 'San Francisco Bay Area'.
 export const placeOf = p => !p ? '' : (isLead(p) ? [p.City, p.State] : [p.MailingCity, p.MailingState]).filter(Boolean).join(', ')
 // The company's ICP fit, 0 to 100: a Lead's own raya.fitScore, else its account's. null when unknown.
-const icpFitOf = p => p?.raya?.fitScore ?? accountById(accountIdOf(p))?.raya?.fitScore ?? null
+export const icpFitOf = p => p?.raya?.fitScore ?? accountById(accountIdOf(p))?.raya?.fitScore ?? null
 export const industryOf = p => p?.Industry ?? accountById(accountIdOf(p))?.Industry ?? null
 export const employeesOf = p => p?.NumberOfEmployees ?? accountById(accountIdOf(p))?.NumberOfEmployees ?? null
 // People fit: a Contact's raya.fit; a Lead fits when its ICP fit is ICP.fitMin or above.

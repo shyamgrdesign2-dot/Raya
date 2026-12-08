@@ -425,6 +425,8 @@
 }
 
 [data-record-detail] [data-detail-ai-read] {
+  display: grid;
+  gap: var(--space-stack-md);
   margin-block-end: var(--space-section);
 }
 

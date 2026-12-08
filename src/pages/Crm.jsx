@@ -9,6 +9,8 @@ import { RecordDetailsOverlay, meetingsForRecord } from '@/features/record-detai
 import { DealOverlay } from '@/features/deal-record-pilot/deal-overlays'
 import { PersonRead } from '../components/PersonRead'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ScorePanel } from '../features/lead-score/score-panel'
+import { MQL_AT, leadScore } from '../leadScore'
 import { DealBrief } from '@/features/deal-record-pilot/deal-brief'
 import { OBJECTS, crmOf, display, fieldOf, fieldsAllOf, getPath, historyOf, primaryOf, recordOf, recordsOf, titleOf } from '../crm'
 import { useCs } from '../data/crmSettings'
@@ -48,6 +50,11 @@ const CYCLE_COLS = [
     render: r => r.__cycle?.inStage == null ? '' : <span className={'cycle-stage' + (r.__cycle.over > 0 ? ' over' : '')} title={r.__cycle.usualStage != null ? `Usual for ${r.StageName}: ${dayWord(r.__cycle.usualStage)}` : 'No usual yet for this stage'}>
       {r.__cycle.inStage}{r.__cycle.usualStage != null && <small> / {r.__cycle.usualStage}</small>}</span> },
 ]
+
+/* Score column on Leads and People (8 Dec 2026, leadScore.js): the number and a tiny bar, MQL ready marked at 60. Read-only. */
+const SCORE_COL = { key: '__score', label: 'Score', type: 'number', ro: true, def: 'Lead score, 0 to 100: fit plus engagement. MQL ready at 60.',
+  render: r => r.__score == null ? '' : <span data-score-cell={r.__score >= MQL_AT ? 'mql' : ''} title={r.__score >= MQL_AT ? 'MQL ready' : `MQL at ${MQL_AT}`}>
+    <span>{r.__score}</span><span data-score-cell-bar="" style={{ '--lead-score-fill': `${r.__score}%` }} aria-hidden="true" /></span> }
 
 /* Agentic CRM surfaces (Proposed, 22 Oct 2026; Lightfield's core screens in Linear's style, demo data):
    #/today (Today, #/today?tab=tasks for Tasks; #/upnext redirects), #/crm/:objects (record table), #/crm/:objects/:id (record page), #/for-review (Approvals). */
@@ -145,7 +152,7 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
   const fieldsAll = useMemo(() => [...flds, ...(VIRTUAL[object] || [])], [flds, object])
   const searched = useMemo(() => {
     const base = withFormulas(flds, [...(local.records[object] || []), ...recordsOf(state, object)].filter(r => !local.trash.includes(r.Id)))
-      .map(r => { if (object !== 'deal') return r; const cy = r.IsClosed ? null : dealCycle(r); return { ...r, __renewalDate: renewalOf(r)?.date || null, __cycle: cy, __daysOpen: cy?.age ?? null, __inStage: cy?.inStage ?? null } })
+      .map(r => { if (object === 'lead' || object === 'person') return { ...r, __score: leadScore(state, r)?.score ?? null }; if (object !== 'deal') return r; const cy = r.IsClosed ? null : dealCycle(r); return { ...r, __renewalDate: renewalOf(r)?.date || null, __cycle: cy, __daysOpen: cy?.age ?? null, __inStage: cy?.inStage ?? null } })
     const t = q.trim().toLowerCase()
     return t ? base.filter(r => flds.some(f => display(f, getPath(r, f.key)).toLowerCase().includes(t))) : base
   }, [state, local, object, q, flds])
@@ -219,7 +226,7 @@ export function RecordIndex({ slug, title, head, defaultLayout, renderHeader, re
   useEffect(() => { if (layout === 'table' || layout === 'board') lastListLayout.current = layout }, [layout])
   const groupFields = flds.filter(f => f.type === 'select' || f.type === 'owner' || f.type === 'relation' || f.type === 'yesno')
   // Every column the table can show, then the ones this view picked (Columns, ViewControls).
-  const tableFields = object === 'deal' ? [...flds, ...CYCLE_COLS] : flds
+  const tableFields = object === 'deal' ? [...flds, ...CYCLE_COLS] : object === 'lead' || object === 'person' ? [flds[0], SCORE_COL, ...flds.slice(1)] : flds
   const inlineTitle = renderRecordToolbar && (object === 'person' || object === 'lead')
   const defaultColumns = inlineTitle ? tableFields.filter(f => f.key !== 'Title').map(f => f.key) : null
   const onSort = key => { const cur = (view.sorts || [])[0]; setView({ ...view, sorts: cur?.key === key ? (cur.dir === 'asc' ? [{ key, dir: 'desc' }] : []) : [{ key, dir: 'asc' }] }) }
@@ -706,7 +713,7 @@ export function RecordPage({ slug, id, embedded, detailPilot }) {
               editField={editField} hist={summary.hist} detail={detailFields} /> : <p className="crm-none">This record only has a name.</p>}
           </section>}
           {object === 'company' && <AccountOverview account={row} onOpenRecord={detailPilot ? openRecord : undefined} meetingPath={meetingPath} onOpenMeeting={openMeeting} />}
-          {(object === 'person' || object === 'lead') && (detailPilot ? <div data-detail-ai-read=""><PersonRead p={row} object={object} modern readOnly={trashed} /></div> : <PersonRead p={row} />)}
+          {(object === 'person' || object === 'lead') && (detailPilot ? <div data-detail-ai-read=""><ScorePanel p={row} object={object} editField={editField} readOnly={trashed} /><PersonRead p={row} object={object} modern readOnly={trashed} /></div> : <PersonRead p={row} />)}
           {showPersonTree && <section className="record-page-sec" aria-labelledby="rp-org">
             <SectionLabel id="rp-org" icon="accounts" title="Role" />
             {detailPilot ? <DetailLink className="crm-row" path={recordPath('company', relatedCompany.Id)}

@@ -41,7 +41,10 @@ export const opsOf = f => OPS[f.type === 'currency' ? 'number' : f.type === 'own
 // Fields a view can filter and sort on that are not table columns. Deals carry their renewal date (crm.js renewalOf) as __renewalDate.
 export const VIRTUAL = { deal: [{ key: '__renewalDate', label: 'Renewal date', type: 'date', def: 'When the current contract ends.' },
   // Sales cycle (22 Oct 2026, cycle.js): filter and sort on days open and days in stage.
-  { key: '__daysOpen', label: 'Days open', type: 'number', def: 'Days since the deal opened.' }, { key: '__inStage', label: 'Days in stage', type: 'number', def: 'Days in the current stage.' }], company: [], person: [], lead: [] }
+  { key: '__daysOpen', label: 'Days open', type: 'number', def: 'Days since the deal opened.' }, { key: '__inStage', label: 'Days in stage', type: 'number', def: 'Days in the current stage.' }], company: [],
+  // Lead score (8 Dec 2026, leadScore.js): filter "Score at least" and sort best first, on people and leads.
+  person: [{ key: '__score', label: 'Score', type: 'number', def: 'Lead score, 0 to 100: fit plus engagement. MQL ready at 60.' }],
+  lead: [{ key: '__score', label: 'Score', type: 'number', def: 'Lead score, 0 to 100: fit plus engagement. MQL ready at 60.' }] }
 
 /* ---------- Applying a view ---------- */
 const getPath = (row, key) => key.split('.').reduce((v, k) => v == null ? v : v[k], row)

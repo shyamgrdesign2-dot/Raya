@@ -97,7 +97,6 @@ export function RecordsListPilot({ object, query, Records, BoardComponent, modul
     const more: FrameAction[] = [
       { id: 'import', label: 'Import', icon: 'upload', onSelect: onImport },
       { id: 'export', label: 'Export CSV', icon: 'download', onSelect: onExport },
-      ...(deal ? [{ id: 'cycle', label: 'Sales cycle', icon: 'clock' as const, onSelect: onCycle }] : []),
       ...(openEmailDiscovery ? [{ id: 'email-discovery', label: 'Review deals found in email', icon: 'mail' as const, onSelect: () => {
         requestAnimationFrame(() => {
           focusDealActions()
@@ -111,7 +110,10 @@ export function RecordsListPilot({ object, query, Records, BoardComponent, modul
     return <div data-record-list-chrome="">
       <PageHeader title={meta.label} titleId={titleId} icon={meta.icon} variant="section" count={count}
         primary={{ id: 'new', label: `New ${meta.one.toLowerCase()}`, icon: 'plus', variant: 'solid', theme: 'primary', onSelect: onNew }}
-        actions={waiting > 0 ? [{ id: 'review', label: 'Review', icon: 'inbox', count: waiting, onSelect: onInbox ? () => onInbox(object) : onReview }] : []}
+        actions={[
+          ...(deal ? [{ id: 'cycle', label: 'Sales cycle', icon: 'clock' as const, onSelect: onCycle }] : []),
+          ...(waiting > 0 ? [{ id: 'review', label: 'Review', icon: 'inbox' as const, count: waiting, onSelect: onInbox ? () => onInbox(object) : onReview }] : []),
+        ]}
         more={more} moreLabel={moreLabel} />
       {moduleTabs}
     </div>

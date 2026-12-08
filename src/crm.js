@@ -37,6 +37,7 @@ export const isTrashed = id => trashOf().includes(id)
 const companyOptions = () => [...localOf('company'), ...ACCOUNTS].map(a => ({ value: a.Id, label: a.Name }))
 const ATTEND_STATUS = ['Invite drafted', 'Invited', 'Registered', 'Attended', 'Met', 'No-show'].map(v => ({ value: v, label: v }))
 const ATTEND_SOURCE = ['Invite list', 'Booth scan', 'Import', 'By hand'].map(v => ({ value: v, label: v }))
+const LIFECYCLE = ['Lead', 'MQL', 'SQL'].map(v => ({ value: v, label: v }))
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'].map(v => ({ value: v, label: v }))
 
 // key: where the value lives on the record ('raya.tier' is nested). primary: the record's title column.
@@ -63,6 +64,7 @@ export const OBJECTS = {
       { key: 'Title', label: 'Title', type: 'text', def: 'Current job title. Raya updates it when a signature or LinkedIn changes.', autonomy: 'suggest' },
       { key: 'AccountId', label: 'Company', type: 'relation', target: 'company', options: companyOptions, def: 'Where they work now.', autonomy: 'suggest' },
       { key: 'Email', label: 'Email', type: 'email', def: 'Work email.', autonomy: 'off' },
+      { key: 'raya.lifecycle', label: 'Lifecycle stage', type: 'select', options: LIFECYCLE, def: 'Lead, MQL or SQL. Marking MQL is your call; Raya shows when the score crosses 60 and never sets it.', autonomy: 'off' },
       { key: 'raya.stance', label: 'Stance', type: 'select', options: STANCES, def: 'How they lean on your deal, from what they said.', autonomy: 'suggest' },
       { key: 'MailingCity', label: 'City', type: 'text', def: 'City they work from.', autonomy: 'auto' },
     ],
@@ -94,6 +96,7 @@ export const OBJECTS = {
       { key: 'Title', label: 'Title', type: 'text', def: 'Job title.', autonomy: 'suggest' },
       { key: 'Email', label: 'Email', type: 'email', def: 'Work email.', autonomy: 'off' },
       { key: 'Status', label: 'Status', type: 'select', options: LEAD_STATUSES, def: 'New, Contacted, Qualified or Unqualified. Converted once it becomes a deal.', autonomy: 'suggest' },
+      { key: 'raya.lifecycle', label: 'Lifecycle stage', type: 'select', options: LIFECYCLE, def: 'Lead, MQL or SQL. Marking MQL is your call; Raya shows when the score crosses 60 and never sets it.', autonomy: 'off' },
       { key: 'LeadSource', label: 'Lead source', type: 'select', options: SOURCES, def: 'Where the lead came from.', autonomy: 'off' },
       // A booth scan's new lead names its event (10 Nov 2026, UX research P0-6); Convert to deal carries it to the deal's Sourced by event.
       { key: 'SourceEventId', label: 'Sourced by event', type: 'relation', target: 'event', options: () => recordOptions('event')(), def: 'The event where this lead was scanned.', autonomy: 'off' },
