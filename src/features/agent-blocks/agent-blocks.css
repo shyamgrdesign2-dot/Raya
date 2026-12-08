@@ -401,3 +401,14 @@
 [data-block-slide] > [data-agent-card] { flex: 1; }
 [data-block-slide]:not([data-current]) { opacity: var(--block-slide-rest); transition: opacity 200ms ease; }
 @media (prefers-reduced-motion: reduce) { [data-block-slide] { transition: none; } }
+
+/* Gallery fix (user, 8 Dec 2026): the JSON column was squeezed to a sliver when the page is narrower than the viewport breakpoint
+   assumed. Size by the gallery's own width instead: the JSON sits beside the reply only when it gets a readable width, else it
+   drops under the reply at full width. */
+[data-agent-blocks-gallery] { container-type: inline-size; }
+[data-agent-blocks-stage] { grid-template-columns: var(--block-gallery-nav) minmax(0, 1fr); }
+[data-agent-blocks-stage] > pre { grid-column: 2; }
+@container (min-width: 84rem) {
+  [data-agent-blocks-stage] { grid-template-columns: var(--block-gallery-nav) minmax(0, var(--width-read)) minmax(0, 1fr); }
+  [data-agent-blocks-stage] > pre { grid-column: auto; }
+}
