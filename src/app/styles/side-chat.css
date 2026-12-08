@@ -353,3 +353,6 @@
 [data-home-ask] { inline-size: 100%; margin-block-start: var(--space-stack-lg); }
 [data-home-ask] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 48rem) { [data-home-ask] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The fact in a card line reads brighter than the hint after it. */
+[data-ask-card-line] b { color: var(--foreground); font-weight: var(--type-subheading-weight); }

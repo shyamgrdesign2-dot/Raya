@@ -147,16 +147,31 @@ function homeSuggestions(state, go, start, fresh) {
 }
 
 // The hover light follows the pointer inside a suggestion card (home.css reads --mx and --my).
-const glow = e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }
-function HomeSuggestions({ items }) {
+// The fact (first sentence) reads brighter than the hint after it, so the card scans at a glance (user, 8 Dec 2026).
+function cardLine(line = '') {
+  const m = line.match(/^(.+?\.)\s+(.+)$/)
+  return m ? <><b>{m[1]}</b> {m[2]}</> : line
+}
+
+/* Empty Home: the same grid cards as the Ask Raya sidebar. Once "Your day" has items below, the cards would compete with it,
+   so Home falls back to short chips (user, 8 Dec 2026). */
+function HomeSuggestions({ items, compact }) {
   if (!items.length) return null
-  return <ul className="home-suggest" aria-label="Suggested actions">
+  if (compact) return <ul className="home-suggest" aria-label="Suggested actions">
     {items.map((c, i) => <li key={c.key} style={{ '--i': i }}><button type="button" className="home-suggest-card" data-home-suggestion="" onClick={c.run}
-      aria-label={`${c.verb}: ${c.label}. ${c.line}`} title={c.line} onPointerMove={glow}>
+      aria-label={`${c.verb}: ${c.label}. ${c.line}`} title={c.line}>
       <RayaIcon name={c.icon} size="sm" variant="bulk" />
       <span className="home-suggest-name">{c.label}</span>
     </button></li>)}
   </ul>
+  return <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggested actions">
+    {items.slice(0, 4).map((c, i) => <li key={c.key} style={{ '--i': i }}><button type="button" className="side-chat-ask" data-ask-card="" data-home-suggestion="" onClick={c.run}
+      aria-label={`${c.verb}: ${c.label}. ${c.line}`} title={c.line}>
+      <RayaIcon name={c.icon} size="md" variant="bulk" />
+      <span data-ask-card-title="">{c.label}</span>
+      <span data-ask-card-line="">{cardLine(c.line)}</span>
+    </button></li>)}
+  </ul></div>
 }
 
 // The last chat, 1 quiet line above the ask box (Attio's "Recent chat"). Opens it.
@@ -229,7 +244,7 @@ function ChatHero({ children, examples, day, overview = false }) {
         {!overview && <p className="home-fall">{FALLIBLE}</p>}
 </div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
-        : overview ? <HomeSuggestions items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
+        : overview ? <HomeSuggestions compact={day} items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
         : <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggestions">{(day ? dayChips(state, go, 4) : homeChips(state)).map(c => <li key={c.key}>
             <button type="button" className="side-chat-ask" data-ask-card="" data-home-suggestion="" title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}>
