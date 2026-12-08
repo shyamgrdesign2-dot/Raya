@@ -181,9 +181,9 @@ export function RecordFrameHeader({ object, row, title, meta, state, local, pend
   return <TooltipProvider delayDuration={250}>
     <div data-detail-head="">
       <nav data-detail-crumb="" aria-label="Breadcrumb">
-        <Button asChild type="button" variant="ghost" size="sm" theme="neutral">
-          <DetailLink path={listPath} onOpen={() => go(listPath)}><Icon name="left" size="sm" />{meta.label}</DetailLink>
-        </Button>
+        <Tooltip><TooltipTrigger asChild><Button asChild type="button" variant="ghost" size="icon-sm" theme="neutral">
+          <DetailLink path={listPath} onOpen={() => go(listPath)} aria-label={`Back to ${meta.label}`}><Icon name="left" size="sm" /></DetailLink>
+        </Button></TooltipTrigger><TooltipContent>Back to {meta.label}</TooltipContent></Tooltip>
       </nav>
       <Pager label={meta.one.toLowerCase()} items={items} index={index} toPath={toPath} go={go} />
       <PageHeader title={renaming ? <span data-detail-rename=""><span className="sr-only">{title}</span>
@@ -195,7 +195,9 @@ export function RecordFrameHeader({ object, row, title, meta, state, local, pend
         primary={primary} actions={review} more={more} moreLabel={`More ${meta.one.toLowerCase()} actions`} />
     </div>
     {object === 'lead' && <LeadPath row={row} editField={editField} onConvert={onConvert} />}
-    <RecordKeyStrip model={model} object={object} row={row} editField={editField} pending={pending} onReview={onReview} renderCompany={companyLink} />
+    <div data-detail-profile="">
+      <RecordKeyStrip model={model} object={object} row={row} editField={editField} pending={pending} onReview={onReview} renderCompany={companyLink} />
+    </div>
   </TooltipProvider>
 }
 

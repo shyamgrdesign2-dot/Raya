@@ -537,3 +537,55 @@
 
 [data-custom-record-links] .crm-row { min-block-size: 3.5rem; }
 [data-custom-record-links] .crm-row:last-child { border-block-end: none; }
+
+/* Record header as 1 row + a profile card (user, 8 Dec 2026, "like the patient card in HMS"): back is an icon beside the name, the
+   pager sits at the right of the same row, so the name and its subtext lead the page. The key facts sit in 1 bordered card under it. */
+[data-detail-head] { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: var(--space-stack-md); }
+[data-detail-head] > [data-detail-crumb] { grid-column: 1; grid-row: 1; align-self: start; margin-inline-start: calc(-1 * var(--space-inline-xs)); padding-block-start: var(--space-stack-xs); }
+[data-detail-head] > [data-page-frame="header"] { grid-column: 2; grid-row: 1; padding: 0; }
+[data-detail-head] > [data-detail-pager] { grid-column: 3; grid-row: 1; align-self: start; padding-block-start: var(--space-stack-xs); }
+[data-detail-profile] { padding: 0 var(--space-page-x) var(--space-stack-md); border-block-end: var(--stroke-hairline) solid var(--border); background: var(--card); }
+[data-detail-profile] [data-detail-strip] {
+  padding-inline: 0;
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-lg);
+  background: color-mix(in oklab, var(--foreground) 3%, var(--card));
+}
+[data-detail-profile] [data-detail-key] { padding: var(--space-stack-sm) var(--space-inline-md); }
+[data-detail-profile] [data-detail-key]:first-child { padding-inline-start: var(--space-inline-md); }
+[data-detail-profile] [data-detail-key] + [data-detail-key] { border-inline-start: var(--stroke-hairline) solid var(--border); }
+[data-detail-profile] [data-detail-key] dd { color: var(--heading); font-weight: 500; }
+
+/* Raya's card and the Score card read as cards, not tints (user, 8 Dec 2026: the purple wash hid the text and tags). Plain card
+   surface and border, a thin AI gradient line on top as the only AI mark, a gradient title, then high-contrast text and real tags. */
+[data-record-detail] [data-detail-recommendation] > .reasoning,
+[data-lead-score] {
+  position: relative;
+  overflow: hidden;
+  border: var(--stroke-hairline) solid var(--border);
+  background: var(--card);
+}
+[data-record-detail] [data-detail-recommendation] > .reasoning::before,
+[data-lead-score]::before {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--stroke-2, 2px);
+  background: var(--ai-gradient);
+  content: "";
+}
+[data-record-detail] [data-detail-recommendation] [data-reasoning-headline] { color: var(--heading); }
+[data-record-detail] [data-detail-recommendation] [data-reasoning-headline] .muted { color: var(--muted-foreground); }
+[data-record-detail] [data-detail-recommendation] [data-reasoning-next] {
+  border: var(--stroke-hairline) solid color-mix(in oklab, var(--ai-fg) 30%, var(--border));
+  background: color-mix(in oklab, var(--ai-fg) 8%, var(--card));
+}
+[data-record-detail] [data-detail-recommendation] [data-reasoning-next] svg { color: var(--ai-fg); }
+[data-record-detail] [data-detail-recommendation] .approval-card-row {
+  padding-inline: 0;
+  border: 0;
+  border-block-start: var(--stroke-hairline) solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+[data-record-detail] [data-detail-recommendation] .approval-card-row:hover { color: var(--foreground); }
