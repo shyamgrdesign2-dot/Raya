@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Ring } from '../../components/Ring'
-import StippleGradient from '../../components/react-bits/stipple-gradient'
 import { RayaThemeScope } from '../../app/providers/raya-theme-provider'
 import { BrandMark, Icon } from '../../components/icons'
 import { CardShell } from '../../components/patterns/card-shell'
@@ -25,7 +24,7 @@ const sources = [
 const promises = [
   ['lock', 'Read only', 'Your current CRM is never changed'],
   ['shield', 'You approve', 'Nothing is written or sent without you'],
-  ['undo', 'Undo anything', 'Every change can be taken back'],
+  ['undo', 'Undo anything', ''],
   ['auditLog', 'Fully logged', 'Each change shows its source and approver'],
 ]
 const importPath = '/import?object=deal'
@@ -287,9 +286,8 @@ export function FirstRunCard() {
             </button>)}
           </div>
           <ul className="raya-first-run-trust" aria-label="Our promises">
-            {promises.map(([icon, title, detail]) => <li key={title}>
-              <span className="raya-first-run-trust-icon"><Icon name={icon} variant="bulk" size="sm" /></span>
-              <span><strong>{title}</strong><small>{detail}</small></span>
+            {promises.map(([icon, title]) => <li key={title}>
+              <Icon name={icon} variant="bulk" size="sm" />{title}
             </li>)}
           </ul>
         </DialogBody>
@@ -398,43 +396,15 @@ export function BuildFocus({ children, description, meta, onBack }) {
 /* Sign-in (8 Dec 2026, user: "solid animated background ... liquid glass ... our newer logo"). A slow animated wash of the brand
    green and the agent violets, the story half on wide screens (pixel wordmark, Raya, the promise, 3 proof lines, after the
    TatvaPractice and Juspay split screens), and the sign-in card as liquid glass on top. Phones get the card alone. */
-const ENTRY_PROOF = [
-  ['lock', 'Reads first. Nothing changes until you approve.'],
-  ['link', 'Works with Salesforce, HubSpot, Zoho and more.'],
-  ['shield', 'Every change shows who made it, from what, and who approved.'],
-]
-// The page colours are read from the theme tokens at runtime, so the stipple follows Raya green (8 Dec 2026, user).
-function useBrandGreens() {
-  const [tones, setTones] = useState(null)
-  useEffect(() => {
-    const css = getComputedStyle(document.documentElement)
-    const read = (name, fallback) => css.getPropertyValue(name).trim() || fallback
-    setTones({ a: read('--primary', '#0D762F'), b: read('--success', '#2FB463'), ground: read('--background', '#0A0A0A') })
-  }, [])
-  return tones
-}
 export function EntryFrame({ children, prototype }) {
-  const tones = useBrandGreens()
   return <RayaThemeScope><main className="raya-entry" data-entry-v2="">
-    {/* 8 Dec 2026 (user): the user's StippleGradient fills the whole page in Raya greens; no boxed panel. */}
-    {tones && <StippleGradient className="raya-entry-stipple" colors={[tones.a, tones.b]} backgroundColor={tones.ground} levels={4} spread={1.3} angle={200} pixelSize={2} />}
-    <section className="raya-entry-story" aria-label="About Raya">
-      <span className="raya-entry-wordmark">Raya</span>
-      <div className="raya-entry-hero">
-        <span className="raya-entry-character"><WorkspaceCharacter size={88} hero state="idle" /></span>
-        <h2>Your CRM, kept true after every call.</h2>
-        <p>Raya's agents update your deals from email and meetings. You approve every write.</p>
-      </div>
-      <ul className="raya-entry-proof">
-        {ENTRY_PROOF.map(([icon, text]) => <li key={icon}><span><Icon name={icon} variant="bulk" size="sm" /></span>{text}</li>)}
-      </ul>
-    </section>
+    {/* 8 Dec 2026 (user): no story text. One centred card with Raya inside, on a slow, blurred green aura across the whole page. */}
+    <div className="raya-entry-aura" aria-hidden="true"><i /><i /><i /><i /></div>
     <div className="raya-entry-side">
       <div className="raya-entry-card">
-        <div className="raya-entry-brand"><WorkspaceCharacter size={28} state="idle" /><span className="raya-entry-wordmark">Raya</span></div>
+        <div className="raya-entry-brand"><WorkspaceCharacter size={48} hero state="idle" /><span className="raya-entry-wordmark">Raya</span></div>
         {children}
       </div>
-      <p className="raya-entry-trust"><Icon name="shield" variant="bulk" size="sm" />Nothing sends or writes without your approval.</p>
       {prototype}
     </div>
   </main></RayaThemeScope>

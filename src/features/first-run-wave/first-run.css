@@ -1184,30 +1184,84 @@
 .raya-entry[data-entry-v2]::before { content: none; }
 .raya-entry[data-entry-v2] > .raya-entry-stipple { inset: 0 50% 0 0; }
 
-/* Trust promises, round 2 (8 Dec 2026, user): 4 specific guarantees with bulk icons in a quiet panel. */
-.raya-first-run-dialog .raya-first-run-trust {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-stack-md);
-  padding: var(--space-stack-md);
-  border: var(--stroke-1) solid var(--border);
-  border-radius: var(--raya-radius-lg);
-  background: color-mix(in oklab, var(--primary) 5%, transparent);
+/* Trust promises, round 3 (8 Dec 2026, user: "keep it very small"). One quiet line: bulk icon and a short word each. */
+.raya-first-run-dialog .raya-first-run-trust { justify-content: center; gap: var(--space-stack-md) var(--space-section); }
+.raya-first-run-dialog .raya-first-run-trust > li { gap: var(--space-stack-xs); }
+.raya-first-run-dialog .raya-first-run-trust svg { color: var(--brand-fg); }
+
+/* Sign-in, round 5 (8 Dec 2026, user: the stipple read harsh and the text was hard to read). A soft, blurred aura of Raya greens
+   drifts behind the left half. A dark wash keeps the copy readable. The card, buttons and promises are larger. */
+.raya-entry[data-entry-v2] > .raya-entry-aura {
+  --aura-deep: color-mix(in oklab, var(--primary) 85%, var(--background));
+  --aura-mid: color-mix(in oklab, var(--success) 70%, var(--background));
+  --aura-light: color-mix(in oklab, var(--brand-fg) 55%, var(--background));
+  position: absolute;
+  inset: 0 50% 0 0;
+  z-index: calc(-2);
+  overflow: hidden;
+  background: var(--background);
 }
-.raya-first-run-dialog .raya-first-run-trust > li { align-items: flex-start; gap: var(--space-stack-sm); }
-.raya-first-run-trust-icon {
+.raya-entry-aura > i {
+  position: absolute;
+  border-radius: var(--raya-radius-full);
+  filter: blur(80px);
+  opacity: 0.9;
+  animation: raya-aura-drift 22s ease-in-out infinite alternate;
+}
+.raya-entry-aura > i:nth-child(1) { inset: -15% 30% 45% -20%; background: var(--aura-deep); }
+.raya-entry-aura > i:nth-child(2) { inset: 35% -10% -20% 25%; background: var(--aura-mid); animation-duration: 28s; animation-delay: -6s; }
+.raya-entry-aura > i:nth-child(3) { inset: 20% 45% 10% -10%; background: var(--aura-light); opacity: 0.35; animation-duration: 32s; animation-delay: -12s; }
+.raya-entry-aura > i:nth-child(4) { inset: -10% -15% 55% 45%; background: var(--aura-mid); opacity: 0.45; animation-duration: 26s; animation-delay: -3s; }
+.raya-entry-aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--background) 55%, transparent), color-mix(in oklab, var(--background) 20%, transparent) 70%, var(--background));
+}
+@keyframes raya-aura-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  100% { transform: translate3d(-5%, 5%, 0) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) { .raya-entry-aura > i { animation: none; } }
+.raya-entry[data-entry-v2] > .raya-entry-stipple { display: none; }
+
+/* Readable story */
+.raya-entry[data-entry-v2] .raya-entry-hero h2 { max-inline-size: 16ch; text-wrap: balance; }
+.raya-entry[data-entry-v2] .raya-entry-hero p { max-inline-size: 44ch; color: color-mix(in oklab, var(--foreground) 82%, transparent); font-size: var(--type-body-size, var(--type-ui-size)); }
+
+/* Promises: 4 rows with a bulk icon tile, a bold line and a detail */
+.raya-entry[data-entry-v2] .raya-entry-proof { gap: var(--space-stack-sm); }
+.raya-entry[data-entry-v2] .raya-entry-proof li { gap: var(--space-inline-md); }
+.raya-entry[data-entry-v2] .raya-entry-proof li > span {
   display: grid;
   flex: none;
   place-items: center;
   inline-size: var(--button-md);
   block-size: var(--button-md);
   border-radius: var(--raya-radius-lg);
-  background: color-mix(in oklab, var(--brand-fg) 14%, transparent);
+  border: var(--stroke-1) solid color-mix(in oklab, var(--brand-fg) 22%, transparent);
+  background: color-mix(in oklab, var(--background) 55%, transparent);
   color: var(--brand-fg);
 }
-.raya-first-run-trust > li > span:last-child { display: grid; min-inline-size: 0; }
-.raya-first-run-trust strong { color: var(--foreground); font-size: var(--type-meta-size); font-weight: 600; }
-.raya-first-run-trust small { color: var(--muted-foreground); font-size: var(--type-meta-size); line-height: 1.35; }
-@media (max-width: 48rem) {
-  .raya-first-run-dialog .raya-first-run-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.raya-entry-proof li > div { display: grid; gap: var(--space-stack-xs); min-inline-size: 0; }
+.raya-entry-proof li strong { color: var(--foreground); font-size: var(--type-ui-size); font-weight: 600; }
+.raya-entry-proof li small { color: color-mix(in oklab, var(--foreground) 68%, transparent); font-size: var(--type-meta-size); line-height: 1.45; }
+
+/* Bigger card and buttons */
+.raya-entry[data-entry-v2] > .raya-entry-side { inline-size: min(100%, 30rem); justify-items: stretch; }
+.raya-entry[data-entry-v2] .raya-entry-card { inline-size: 100%; max-inline-size: none; padding: var(--space-section); gap: var(--space-stack-md); }
+.raya-entry[data-entry-v2] .raya-entry-card .raya-button { min-block-size: var(--button-lg); font-size: var(--type-ui-size); }
+
+/* Sign-in, round 6 (8 Dec 2026, user: "remove all this text"). One centred card with Raya inside. The aura covers the whole page
+   and keeps moving; a soft dark centre keeps the card readable. */
+.raya-entry[data-entry-v2] { grid-template-columns: minmax(0, 1fr); place-items: center; }
+.raya-entry[data-entry-v2] > .raya-entry-side { grid-column: 1; justify-self: center; inline-size: min(100% - 2rem, 28rem); padding: 0; }
+.raya-entry[data-entry-v2] > .raya-entry-aura { inset: 0; }
+.raya-entry[data-entry-v2] > .raya-entry-aura > i { filter: blur(110px); opacity: 0.6; }
+.raya-entry[data-entry-v2] > .raya-entry-aura::after {
+  background: radial-gradient(60% 55% at 50% 50%, color-mix(in oklab, var(--background) 55%, transparent), transparent 75%);
 }
+.raya-entry[data-entry-v2] .raya-entry-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-stack-sm); margin-block-end: var(--space-stack-sm); }
+.raya-entry[data-entry-v2] .raya-entry-brand .raya-entry-wordmark { font-size: var(--type-title-size); }
+.raya-entry[data-entry-v2] .raya-entry-card { text-align: start; }
