@@ -1308,8 +1308,19 @@
   inset: 0;
   z-index: calc(-1);
   border-radius: inherit;
-  background: var(--primary);
+  /* A soft moving green gradient, so the selected tab reads as brand without competing with the solid Google button (user). */
+  background: linear-gradient(110deg,
+    color-mix(in oklab, var(--primary) 55%, transparent),
+    color-mix(in oklab, var(--brand-fg) 28%, transparent),
+    color-mix(in oklab, var(--primary) 40%, transparent),
+    color-mix(in oklab, var(--brand-fg) 22%, transparent));
+  background-size: 300% 100%;
+  animation: raya-segment-flow 6s ease-in-out infinite alternate;
 }
+.raya-entry[data-entry-v2] .raya-entry-segment [role="tab"][data-state="active"] { color: var(--foreground); }
+@keyframes raya-segment-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .raya-entry[data-entry-v2] .raya-entry-segment [role="tab"][data-state="active"]::before { animation: none; } }
+.raya-entry[data-entry-v2] .raya-entry-card { border-radius: var(--raya-radius-2xl); }
 .raya-entry[data-entry-v2] .raya-entry-prototype-actions .raya-button { inline-size: 100%; }
 
 /* Boot screen, plain (8 Dec 2026, user): no background effects, just the page colour. */

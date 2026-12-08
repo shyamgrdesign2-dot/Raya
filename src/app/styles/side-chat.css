@@ -1,6 +1,8 @@
 /* Glass panel after the TatvaPractice Dr. Agent (8 Dec 2026): the page colour at 97.5% over the animated agent gradient, so the
-   texture only just moves behind the content, plus a soft agent wash at the top. Local custom properties are built from tokens. */
-[data-ask-panel] {
+   texture only just moves behind the content, plus a soft agent wash at the top. Local custom properties are built from tokens.
+   Home's empty-state grid (8 Dec 2026, user) reuses the same cards, so it shares these properties. */
+[data-ask-panel],
+[data-home-ask] {
   --ask-texture: url("/ask/chat-bg.gif");
   --ask-veil: color-mix(in oklab, var(--background) 97.5%, transparent);
   --ask-wash: linear-gradient(180deg, color-mix(in oklab, var(--agent-wash-1) 55%, transparent), transparent 38%);
@@ -346,3 +348,8 @@
 [data-ask-heading] h2[data-ask-title="brand"] { color: var(--agent-ink); }
 [data-ask-actions] { gap: var(--space-1-5); }
 [data-ask-card] svg[data-variant="bulk"] { color: var(--agent-ink); }
+
+/* Home empty state (8 Dec 2026, user): the Ask Raya cards, 4 across under the composer. */
+[data-home-ask] { inline-size: 100%; margin-block-start: var(--space-stack-lg); }
+[data-home-ask] ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 48rem) { [data-home-ask] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -231,7 +231,12 @@ function ChatHero({ children, examples, day, overview = false }) {
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
         : overview ? <HomeSuggestions items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
-        : <div className="starters home-chips" aria-label={overview ? 'Suggestions' : undefined}>{(day ? dayChips(state, go, overview ? 4 : 2) : homeChips(state)).map(c => <button key={c.key} className="starter" data-home-suggestion={overview ? '' : undefined} title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}><Icon name={c.icon} /><span className="truncate">{c.label}</span></button>)}</div>}
+        : <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggestions">{(day ? dayChips(state, go, 4) : homeChips(state)).map(c => <li key={c.key}>
+            <button type="button" className="side-chat-ask" data-ask-card="" data-home-suggestion="" title={c.text} onClick={() => c.go ? c.go() : start(c.text, c.job ? { job: c.job } : undefined)}>
+              <RayaIcon name={c.icon} size="md" variant="bulk" />
+              <span data-ask-card-title="">{c.label}</span>
+              <span data-ask-card-line="">{CARD_LINE[c.key] || c.text}</span>
+            </button></li>)}</ul></div>}
       {children}
     </div>
   )
