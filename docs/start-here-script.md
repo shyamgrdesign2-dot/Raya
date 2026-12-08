@@ -16,11 +16,23 @@ Think about WhatsApp. It could do a hundred things, but the screen stays simple:
 
 So I designed Raya the same way. The rep should feel they're talking to one helpful colleague, not operating a CRM. One box to ask anything, the next step already on the screen, and the agents doing the heavy work behind it. The other screens are there for when you want to look closer, not because you have to."
 
-## 3. Why I based it on Nielsen Norman Group (30 s)
+## 3. Telegram: Raya in your pocket (45 s)
+
+"On the Telegram connection, here's how I understood it. Raya is the CRM, where all the data lives. Telegram is just another door into it, and it works both ways.
+
+From Telegram into Raya: at a trade show, the rep snaps a business card and sends it to the Raya bot, and a proposed lead shows up in Raya with the photo attached. They can ask, 'What's happening with Acme?', and get the answer right there. When an agent wants to move a deal, the rep can tap Approve in Telegram, and the deal moves in Raya, with history and undo, the same as in the app.
+
+From Raya out to Telegram: a brief before the next meeting, a note when a run finishes, and drafts waiting for a yes.
+
+One rule stays: by default, chat can read and suggest. Approving from Telegram works only if an Admin turns it on. Linking takes a code that lasts 10 minutes.
+
+So in one line: Raya is the CRM, and Telegram is the shortcut. Reps ask, capture and approve from their phone, and Raya keeps the record."
+
+## 4. Why I based it on Nielsen Norman Group (30 s)
 
 "To keep this from being my personal taste, I built the principles on Nielsen Norman Group. They're the best-known UX research firm, started by Jakob Nielsen and Don Norman, and their 10 usability heuristics are what most product teams use to judge an interface. I picked the ones that matter most when software works on your behalf, and turned each into a rule the build can check. One idea runs through all of them: a human in the loop. Agents do the work, and a person sees it, approves it and can undo it."
 
-## 4. The design principles (about 4 min)
+## 5. The design principles (about 4 min)
 
 ### Principle 1: One clear next step
 
@@ -64,22 +76,22 @@ Why I use it: when software writes for you, you should be able to see where ever
 
 "This one is ours, because NN/g covers usability, not agents. Every value and every draft shows its source: the email, the meeting or the card it came from. The history shows who changed what and who approved it. If Raya isn't sure, it says so or holds the draft back. The trade-off is that some drafts come out shorter. For the brand, it's evidence over magic: Raya should feel like a careful colleague, not a trick."
 
-## 5. Raya, the agent mascot (30 s)
+## 6. Raya, the agent mascot (30 s)
 
 "We also created Raya, the agent mascot: a soft violet shape with two eyes. It's the face of Raya and of every agent on the team. Agents are teammates, so they get a face, warm but never cute and never a robot. It also shows status: it blinks when idle, and turns and changes shape while it's thinking or working, like on the loading screen. Violet is Raya and green is you, so you always know who did what."
 
-## 6. Where Raya stands against others (1 min)
+## 7. Where Raya stands against others (1 min)
 
 "The PRD names Rox, Nevara and Grok Bot. A buyer will also look at AI-first CRMs like Attio, Day.ai and Lightfield, the agent add-ons inside Salesforce and HubSpot, and event tools like Popl, Captello and Cvent.
 
 Here's the honest picture. Event tools capture the lead and hand it off to a CRM, and AI CRMs don't start at the event. Going from a business card to an approved follow-up in one tool looks like open space. Human approval on its own isn't unique, since others have review modes too. What we can own is the strict version: email never sends by itself, and every field has its own source and undo. Where we're weaker: Popl and Captello have deeper event hardware, and Salesforce and HubSpot already hold the customer's data, so replacing the CRM is a big ask."
 
-## 7. Vision (1 min)
+## 8. Vision (1 min)
 
 "The vision is a sales team where the CRM keeps itself true, agents do the busywork, and people only make the decisions.
 
 Today, Raya does capture, records and approvals, which is what this prototype shows. Next, agents earn their freedom: a field runs on its own only after it's been approved, unedited, enough times. After that, Raya goes wherever the team already works, like Slack, Telegram and iMessage, which brings us back to your chat idea. The screens and the chat are the same Raya, with the same rules. And one thing never changes: the human stays in the loop. There's no switch that removes approval."
 
-## 8. Close (20 s)
+## 9. Close (20 s)
 
 "To be clear about what's real: this is a prototype of the whole product on a real design system. The connections are simulated and the data is sample data. Raya is the CRM that fills itself, where agents do the work and a human approves every change. Which part would you like to go deeper on?"
