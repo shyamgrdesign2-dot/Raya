@@ -65,7 +65,7 @@ export default function Customers() {
                     <p className="mt8"><span className="muted">Subject: </span><b>{r.email.subject}</b></p>
                     <div className="email draft-body mt8">{r.email.body}</div>
                     <div className="row gap8 mt12"><span className="grow" />
-                      {d ? <button className="btn" onClick={() => go('/review')}>Open Review<Icon name="arrowR" /></button>
+                      {d ? <button className="btn" onClick={() => go('/review')}>Open Review<Icon name="right" /></button>
                         : <button className="btn primary" onClick={() => queue(r)}><Icon name="send" />Send for approval</button>}
                     </div>
                   </div>

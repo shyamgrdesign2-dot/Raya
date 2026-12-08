@@ -506,6 +506,14 @@ function Support({ query }) {
   const list = state.support || []
   return (
     <>
+      {/* Reach us directly (8 Dec 2026, user): an email and a phone line beside the form. Sample contact details for the prototype. */}
+      <section className="card support-direct" aria-label="Reach us directly">
+        <h4 className="sub flush">Reach us directly</h4>
+        <div className="support-direct-grid">
+          <a className="support-direct-item" href="mailto:support@raya.ai"><span className="support-direct-icon"><Icon name="mail" /></span><span><b>support@raya.ai</b><small>We reply within 1 business day</small></span></a>
+          <a className="support-direct-item" href="tel:+919876543210"><span className="support-direct-icon"><Icon name="call" /></span><span><b>+91 98765 43210</b><small>Mon to Fri, 9 am to 7 pm IST</small></span></a>
+        </div>
+      </section>
       <section className="card prefs">
         <div className="row gap8"><h4 className="sub flush grow">Contact support</h4></div>
         {sent && <p className="ok-line row gap8 mt8" role="status"><Icon name="checkCircle" />Sent. Reply via Slack or Telegram.<small className="faint">Simulated</small></p>}

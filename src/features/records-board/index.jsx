@@ -287,7 +287,7 @@ function RecordBoardCard({ item, lane, destinations, draggable, checked, onOpen,
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
             event.preventDefault()
             ;(onOpenFull || onOpen)(row.Id)
-          }}>Open record <Icon name="arrowR" size="sm" /></a></DropdownMenuItem>
+          }}>Open record <Icon name="right" size="sm" /></a></DropdownMenuItem>
           {onSelect && <DropdownMenuItem onSelect={() => onSelect(row.Id)}>{checked ? 'Deselect record' : 'Select record'}</DropdownMenuItem>}
           {!!destinations.length && <>
             <DropdownMenuSeparator />

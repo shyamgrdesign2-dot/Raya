@@ -1,8 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Ring } from '../../components/Ring'
+import StippleGradient from '../../components/react-bits/stipple-gradient'
 import { RayaThemeScope } from '../../app/providers/raya-theme-provider'
 import { BrandMark, Icon } from '../../components/icons'
 import { CardShell } from '../../components/patterns/card-shell'
+import { WorkspaceCharacter } from '../agent-characters/workspace-character'
 import { Button } from '../../components/ui/button'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog'
 import { Logo } from '../../components/ui'
 import { appFor, has } from '../../connect'
 import { useStore } from '../../store'
@@ -34,6 +38,77 @@ function useFirstRunEvents(name, props, active) {
   }, [active, getState, name, props, state, track])
 }
 
+/* Sign-in boot (8 Dec 2026, user: "a beautiful loading screen with this icon, and then you land on the screen and get that welcome
+   pop-up"). About 2 seconds: Raya thinking, 3 lines that tick, then it fades and the welcome dialog may open. 1 time per sign-in. */
+const BOOT_LINES = ['Signing you in', 'Opening your workspace', 'Waking up your agents']
+let bootLive = false
+const bootListeners = new Set()
+const setBoot = value => { bootLive = value; bootListeners.forEach(fn => fn(value)) }
+function useBooting() {
+  /* A pending boot counts as live from the first render, so the welcome dialog never flashes over the loading screen. */
+  const [live, setLive] = useState(() => {
+    if (bootLive) return true
+    try { return !!sessionStorage.getItem('raya_boot') } catch { return false }
+  })
+  useEffect(() => { bootListeners.add(setLive); setLive(bootLive); return () => { bootListeners.delete(setLive) } }, [])
+  return live
+}
+export function SignInBoot() {
+  const { state } = useStore()
+  const [kind] = useState(() => { try { return sessionStorage.getItem('raya_boot') } catch { return null } })
+  const [tick, setTick] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const [gone, setGone] = useState(!kind)
+  useEffect(() => {
+    if (!kind) return
+    try { sessionStorage.removeItem('raya_boot') } catch {}
+    setBoot(true)
+    const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const step = fast ? 200 : 560
+    const timers = [1, 2, 3].map(n => window.setTimeout(() => setTick(n), step * n))
+    timers.push(window.setTimeout(() => setLeaving(true), step * 3 + 260))
+    timers.push(window.setTimeout(() => { setGone(true); setBoot(false) }, step * 3 + 700))
+    return () => { timers.forEach(window.clearTimeout); setBoot(false) }
+  }, [kind])
+  if (gone) return null
+  const first = state.user?.Name?.trim().split(/\s+/)[0]
+  return <div className="raya-boot" data-leaving={leaving || undefined} role="status" aria-live="polite">
+    <div className="raya-boot-bg" aria-hidden="true" />
+    <div className="raya-boot-center">
+      <span className="raya-boot-character"><WorkspaceCharacter size={96} hero state={tick >= 3 ? 'idle' : 'thinking'} /></span>
+      <span className="raya-entry-wordmark raya-boot-wordmark">Raya</span>
+      <p className="raya-boot-title">{kind === 'new' ? (first ? `Setting things up for you, ${first}` : 'Setting things up for you') : (first ? `Welcome back, ${first}` : 'Welcome back')}</p>
+      <ol className="raya-boot-lines">
+        {BOOT_LINES.map((line, index) => <li key={line} data-state={tick > index ? 'done' : tick === index ? 'now' : 'wait'}>
+          <span className="raya-boot-tick">{tick > index ? <Icon name="check" size="xs" /> : <i />}</span>{line}
+        </li>)}
+      </ol>
+    </div>
+  </div>
+}
+
+/* Confetti for the welcome dialog: 40 pieces in brand and agent colours, 1 burst, none with reduced motion. */
+const CONFETTI_TONES = ['var(--primary)', 'var(--agent-1)', 'var(--agent-3)', 'var(--agent-glow-1)', 'var(--warning)', 'var(--info)']
+const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
+  x: ((i * 37) % 100), drift: ((i * 53) % 60) - 30, spin: (i * 97) % 720, delay: (i % 10) * 45,
+  dur: 1400 + (i * 71) % 900, tone: CONFETTI_TONES[i % CONFETTI_TONES.length], shape: i % 3,
+}))
+function Confetti() {
+  return <span className="raya-confetti" aria-hidden="true">
+    {CONFETTI.map((c, i) => <i key={i} data-shape={c.shape} style={{ '--x': c.x + '%', '--drift': c.drift + 'vw', '--spin': c.spin + 'deg',
+      '--delay': c.delay + 'ms', '--dur': c.dur + 'ms', '--tone': c.tone }} />)}
+  </span>
+}
+const STEP_SHORT = { connect: 'Deals', approve: 'Approve', agent: 'Agent job', team: 'Team', brief: 'Brief', email: 'Email' }
+function SetupStepper({ steps, current }) {
+  return <ol className="raya-stepper" aria-label="Setup steps" style={{ '--stepper-fill': `${steps.length > 1 ? (current / (steps.length - 1)) * 100 : 0}%` }}>
+    {steps.map((step, index) => <li key={step.id} data-state={step.done ? 'done' : index === current ? 'now' : 'wait'} aria-current={index === current ? 'step' : undefined}>
+      <span className="raya-stepper-dot">{step.done ? <Icon name="check" size="xs" /> : index + 1}</span>
+      <span className="raya-stepper-label">{STEP_SHORT[step.id] || step.title}</span>
+    </li>)}
+  </ol>
+}
+
 /* Setup progress in the top bar (8 Dec 2026, user): a ring around the avatar and a small tag beside it replace the Getting started
    button that sat under the Home card. Both open the Setup drawer. Gone once every step is done or setup is hidden. */
 export function useSetupProgress() {
@@ -42,17 +117,29 @@ export function useSetupProgress() {
   return { done, total, next, open: shouldShowGettingStarted(state, done === total) }
 }
 
-export function GettingStartedSummary() {
-  const { state, go } = useStore()
-  const { done, total } = onboardingGuideOf(state)
-  if (!shouldShowGettingStarted(state, done === total)) return null
-  return <div className="raya-setup-summary">
-    <Button variant="outline" onClick={() => go('/get-started')} type="button">
-      <Icon name="checklist" size="sm" />
-      Getting started
-      <span className="raya-setup-count">{done} of {total} done</span>
-      <Icon name="arrowR" size="sm" />
-    </Button>
+/* Setup strip (8 Dec 2026, user: "when the setup is incomplete, show a small strip"). On Home, once the welcome dialog is closed,
+   1 line says where setup stands and what is next. Continue does the next step: the source picker for step 1, else the Setup
+   drawer. The X tucks it away for this visit only; the Setup tag in the top bar stays until every step is done. */
+export function SetupStrip() {
+  const { state, getState, dispatch, go } = useStore()
+  const { done, total, next } = onboardingGuideOf(state)
+  const [, setTucked] = useState(false)
+  // Read each render: closing the welcome dialog clears the tuck, so the strip shows straight after.
+  const tucked = (() => { try { return sessionStorage.getItem('raya_setup_strip') === 'tucked' } catch { return false } })()
+  const firstRun = state.firstRun || {}
+  const dialogUp = state.stage === 'new' && !firstRun.skipped && !dealsReady(state) && !firstRun.source && !firstRun.sampleId
+  if (tucked || dialogUp || !next || !shouldShowGettingStarted(state, done === total)) return null
+  const resume = () => {
+    if (next.id === 'connect') return dispatch({ type: 'set', key: 'firstRun', value: { ...getState().firstRun, skipped: false, source: null, sampleId: null } })
+    go('/get-started')
+  }
+  return <div className="raya-setup-strip" role="status">
+    <Ring n={done} total={total} size={20} />
+    <span className="raya-setup-strip-text"><strong>Setup {done} of {total}</strong><span>Next: {next.title}</span></span>
+    <Button type="button" size="sm" variant="tonal" onClick={resume}>Continue<Icon name="right" size="sm" /></Button>
+    <Button type="button" variant="ghost" size="icon-sm" aria-label="Hide for this visit" title="Hide for this visit" onClick={() => {
+      sessionStorage.setItem('raya_setup_strip', 'tucked'); setTucked(true)
+    }}><Icon name="x" size="sm" /></Button>
   </div>
 }
 
@@ -125,6 +212,18 @@ export function FirstRunCard() {
   useEffect(() => {
     if (firstRun.sampleId && dealsReady(state)) save({ sampleId: null })
   }, [firstRun.sampleId, state])
+  const booting = useBooting()
+  const dialogOpen = active && !member && !offer && !firstRun.source && !firstRun.sampleId && !connectReq && !booting
+  const [cheer, setCheer] = useState(false)
+  useEffect(() => {
+    if (!dialogOpen) return
+    let seen = false
+    try { seen = sessionStorage.getItem('raya_welcome_seen') === '1'; sessionStorage.setItem('raya_welcome_seen', '1') } catch {}
+    if (seen) return
+    setCheer(true)
+    const timer = window.setTimeout(() => setCheer(false), 2600)
+    return () => window.clearTimeout(timer)
+  }, [dialogOpen])
   if (offer) {
     const answer = response => {
       save({ hireOfferAnswer: response })
@@ -146,55 +245,72 @@ export function FirstRunCard() {
   const resume = firstRun.source && !connectReq && firstRun.source !== 'other'
   const guide = onboardingGuideOf(state)
   const stepNo = guide.steps.findIndex(step => step.id === 'connect') + 1
+  const first = state.user?.Name?.trim().split(/\s+/)[0]
   const hide = () => {
+    try { sessionStorage.removeItem('raya_setup_strip') } catch {}
     save({ skipped: true })
     log('first_run_skipped', {})
     notify('Setup waits in the top bar when you are ready')
   }
-  return <div className="raya-first-run-card" onKeyDown={event => {
-    const index = Number(event.key) - 1
-    if (!event.altKey && !event.ctrlKey && !event.metaKey && Number.isInteger(index) &&
-      index >= 0 && index < sources.length) {
-      event.preventDefault()
-      action(sources[index][0])
-    }
-  }}>
-    <CardShell title="Bring in your deals" titleElement="h2" icon="connector"
-      facts={[{ key: 'step', text: `Step ${stepNo} of ${guide.total}` }, { key: 'trust', text: 'Raya reads first and changes nothing' }]}
-      headerActions={<Button type="button" variant="ghost" size="icon-sm" aria-label="Hide setup for now" title="Hide for now" onClick={hide}><Icon name="x" size="sm" /></Button>}
-      footerMeta={<span className="raya-first-run-sample-hint">No CRM handy? Explore with sample deals first.</span>}
-      secondaryAction={<Button type="button" variant="outline" onClick={sample}>Try sample deals</Button>}>
-      <p className="raya-first-run-lead">Where do your deals live today? Pick one to start.</p>
-      <div className="raya-source-grid" role="group" aria-label="Deal sources">
-        {sources.map(([id, label, icon, hint], index) => <button type="button" className="raya-source-tile"
-          key={id} aria-keyshortcuts={String(index + 1)} data-picked={firstRun.source === id || undefined} onClick={() => action(id)}>
-          <span className="raya-source-tile-mark">{index < 2 ? <Logo name={label} size={28} /> : <Icon name={icon} variant="bulk" size="md" />}</span>
-          <span className="raya-source-tile-name">{label}</span>
-          <span className="raya-source-tile-hint">{hint}</span>
-          <kbd aria-hidden="true">{index + 1}</kbd>
-        </button>)}
-      </div>
-      <ol className="raya-first-run-path" aria-label="What happens next">
-        {path.map(([icon, title, detail]) => <li key={title}>
-          <span className="raya-first-run-path-icon"><Icon name={icon} size="sm" /></span>
-          <span><strong>{title}</strong><small>{detail}</small></span>
-        </li>)}
-      </ol>
+  /* Welcome dialog (8 Dec 2026, user: "a pop-up, like a dialog box", not a card inside Home). It opens on a new user's Home until a
+     source is picked or a sample runs; it steps aside while the connect sheet is up. Closing it hides setup; the Setup tag in the
+     top bar keeps the progress, and its "Choose a source" step opens this dialog again. */
+  const sampleLink = firstRun.sampleId && state.chats?.some(chat => chat.id === firstRun.sampleId)
+  return <>
+    <Dialog open={dialogOpen} onOpenChange={open => { if (!open) hide() }}>
+      <DialogContent className="raya-first-run-dialog" onOpenAutoFocus={event => event.preventDefault()} onKeyDown={event => {
+        const index = Number(event.key) - 1
+        if (!event.altKey && !event.ctrlKey && !event.metaKey && Number.isInteger(index) &&
+          index >= 0 && index < sources.length && event.target.tagName !== 'INPUT') {
+          event.preventDefault()
+          action(sources[index][0])
+        }
+      }}>
+        {cheer && <Confetti />}
+        <DialogHeader className="raya-first-run-dialog-header" data-centered="">
+          <span className="raya-first-run-dialog-mark" aria-hidden="true"><WorkspaceCharacter size={56} state={cheer ? 'burst' : 'idle'} /></span>
+          <DialogTitle>{first ? `Welcome, ${first}. Let's bring in your deals.` : "Let's bring in your deals."}</DialogTitle>
+          <DialogDescription>Raya reads first and changes nothing until you approve.</DialogDescription>
+          <SetupStepper steps={guide.steps} current={Math.max(0, stepNo - 1)} />
+        </DialogHeader>
+        <DialogBody className="raya-first-run-dialog-body">
+          <p className="raya-first-run-lead">Where do your deals live today?</p>
+          <div className="raya-source-grid" role="group" aria-label="Deal sources">
+            {sources.map(([id, label, icon, hint], index) => <button type="button" className="raya-source-tile"
+              key={id} aria-keyshortcuts={String(index + 1)} onClick={() => action(id)}>
+              <span className="raya-source-tile-mark">{index < 2 ? <Logo name={label} size={28} /> : <Icon name={icon} variant="bulk" size="md" />}</span>
+              <span className="raya-source-tile-name">{label}</span>
+              <span className="raya-source-tile-hint">{hint}</span>
+              <kbd aria-hidden="true">{index + 1}</kbd>
+            </button>)}
+          </div>
+          <ul className="raya-first-run-trust" aria-label="How it works">
+            {path.map(([icon, title]) => <li key={title}><Icon name={icon} size="xs" />{title}</li>)}
+          </ul>
+        </DialogBody>
+        <DialogFooter className="raya-first-run-dialog-footer">
+          <Button type="button" variant="tonal" theme="neutral" onClick={hide}>Do this later</Button>
+          <Button type="button" variant="link" className="raya-first-run-sample-hint" onClick={sample}>No CRM handy?</Button>
+          <Button type="button" variant="tonal" theme="ai" onClick={sample}><WorkspaceCharacter size={18} />Try sample deals</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    {(resume || sampleLink) && <div className="raya-first-run-card raya-first-run-strips">
       {resume && <div className="raya-setup-resume" role="status">
         <span>{firstRun.source === 'build' ? 'Finish setting up your CRM.' : firstRun.source === 'spreadsheet' ? 'Finish importing your deals.' : `Finish connecting ${firstRun.source}.`}</span>
         <Button type="button" variant="ghost" size="sm" onClick={() => {
           log('resume_clicked', { what: firstRun.source })
           openSource(firstRun.source)
-        }}>Continue</Button>
+        }}>Continue<Icon name="right" size="sm" /></Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => save({ source: null })}>Pick another</Button>
       </div>}
-      {firstRun.sampleId && state.chats?.some(chat => chat.id === firstRun.sampleId) &&
-        <div className="raya-setup-resume" data-sample="" role="status">
-          <span>Sample deals are separate from your pipeline.</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => go('/chat/' + firstRun.sampleId)}>Open sample</Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Dismiss sample link" onClick={() => save({ sampleId: null })}><Icon name="x" size="sm" /></Button>
-        </div>}
-    </CardShell>
-  </div>
+      {sampleLink && <div className="raya-setup-resume" data-sample="" role="status">
+        <span>Sample deals are separate from your pipeline.</span>
+        <Button type="button" variant="ghost" size="sm" onClick={() => go('/chat/' + firstRun.sampleId)}>Open sample</Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Dismiss sample link" onClick={() => save({ sampleId: null })}><Icon name="x" size="sm" /></Button>
+      </div>}
+    </div>}
+  </>
 }
 
 export function SetupChecklist({ embedded = false, onClose } = {}) {
@@ -209,7 +325,7 @@ export function SetupChecklist({ embedded = false, onClose } = {}) {
     switch (step.id) {
       case 'email': return openConnect({ need: 'email', reason: 'Connect your email to send drafts from your address.', firstRun: true })
       case 'connect':
-        dispatch({ type: 'set', key: 'firstRun', value: { ...state.firstRun, skipped: false } })
+        dispatch({ type: 'set', key: 'firstRun', value: { ...state.firstRun, skipped: false, source: null, sampleId: null } })
         return go('/home')
       case 'approve':
         if (state.reviewItems?.some(item => item.status === 'pending') || state.crm?.suggestions?.some(item => item.status === 'pending')) return go('/inbox')
@@ -233,7 +349,7 @@ export function SetupChecklist({ embedded = false, onClose } = {}) {
       <Button variant="ghost" type="button" onClick={() => go('/settings/support?here=%2Fget-started')}><Icon name="help" size="sm" />Get help</Button>
     </header>}
     {embedded && <div className="raya-setup-summary">
-      <p><strong data-emph="">{done} of {total} steps done.</strong> {next ? `Next: ${next.title}.` : 'You are all set.'}</p>
+      <p><strong data-emph="">{done} of {total} done</strong></p>
     </div>}
     <div className="raya-setup-progress">
       <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
@@ -245,14 +361,17 @@ export function SetupChecklist({ embedded = false, onClose } = {}) {
         <span className="raya-setup-tile">
           {step.done ? <Icon name="check" size="sm" /> : <span aria-label={`Step ${index + 1}`}>{index + 1}</span>}
         </span>
+        {/* Setup drawer (8 Dec 2026, user: "too much text"): a title per step. Only the next step adds 1 line and its action;
+            a locked step says what unlocks it. No time estimates: they were guesses, not measured. */}
         <div>
-          <h2>{step.title}</h2>
-          {(step.done || step === next || step.blocked) && <p>{step.detail}</p>}
+          <h2>{step.title}{step.blocked && <Icon name="lock" size="xs" />}</h2>
+          {step === next && <p>{step.why}</p>}
+          {step.done && <p>{step.detail}</p>}
+          {step === next && <Button type="button" className="raya-setup-cta" onClick={() => action(step)}>{step.action}<Icon name="right" size="sm" /></Button>}
         </div>
-        {step === next && <Button type="button" variant="outline" onClick={() => action(step)}>{step.action}<Icon name="arrowR" size="sm" /></Button>}
       </li>)}
     </ol>
-    {done === total && <Button type="button" onClick={() => go('/home')}>Go to Home<Icon name="arrowR" size="sm" /></Button>}
+    {done === total && <Button type="button" onClick={() => go('/home')}>Go to Home<Icon name="right" size="sm" /></Button>}
     {done < total && <Button type="button" variant="ghost" onClick={hide}>Hide getting started</Button>}
   </div>
 }
@@ -271,12 +390,47 @@ export function BuildFocus({ children, description, meta, onBack }) {
   </div>
 }
 
-export function EntryFrame({ children }) {
-  return <RayaThemeScope><main className="raya-entry">
-    <div className="raya-entry-card">
-      <div className="raya-entry-brand"><BrandMark size="md" /><span>Raya</span></div>
-      {children}
+/* Sign-in (8 Dec 2026, user: "solid animated background ... liquid glass ... our newer logo"). A slow animated wash of the brand
+   green and the agent violets, the story half on wide screens (pixel wordmark, Raya, the promise, 3 proof lines, after the
+   TatvaPractice and Juspay split screens), and the sign-in card as liquid glass on top. Phones get the card alone. */
+const ENTRY_PROOF = [
+  ['lock', 'Reads first. Nothing changes until you approve.'],
+  ['link', 'Works with Salesforce, HubSpot, Zoho and more.'],
+  ['shield', 'Every change shows who made it, from what, and who approved.'],
+]
+// The page colours are read from the theme tokens at runtime, so the stipple follows Raya green (8 Dec 2026, user).
+function useBrandGreens() {
+  const [tones, setTones] = useState(null)
+  useEffect(() => {
+    const css = getComputedStyle(document.documentElement)
+    const read = (name, fallback) => css.getPropertyValue(name).trim() || fallback
+    setTones({ a: read('--primary', '#0D762F'), b: read('--success', '#2FB463'), ground: read('--background', '#0A0A0A') })
+  }, [])
+  return tones
+}
+export function EntryFrame({ children, prototype }) {
+  const tones = useBrandGreens()
+  return <RayaThemeScope><main className="raya-entry" data-entry-v2="">
+    {/* 8 Dec 2026 (user): the user's StippleGradient fills the whole page in Raya greens; no boxed panel. */}
+    {tones && <StippleGradient className="raya-entry-stipple" colors={[tones.a, tones.b]} backgroundColor={tones.ground} levels={4} spread={1.3} angle={200} pixelSize={2} />}
+    <section className="raya-entry-story" aria-label="About Raya">
+      <span className="raya-entry-wordmark">Raya</span>
+      <div className="raya-entry-hero">
+        <span className="raya-entry-character"><WorkspaceCharacter size={88} hero state="idle" /></span>
+        <h2>Your CRM, kept true after every call.</h2>
+        <p>Raya's agents update your deals from email and meetings. You approve every write.</p>
+      </div>
+      <ul className="raya-entry-proof">
+        {ENTRY_PROOF.map(([icon, text]) => <li key={icon}><span><Icon name={icon} variant="bulk" size="sm" /></span>{text}</li>)}
+      </ul>
+    </section>
+    <div className="raya-entry-side">
+      <div className="raya-entry-card">
+        <div className="raya-entry-brand"><WorkspaceCharacter size={28} state="idle" /><span className="raya-entry-wordmark">Raya</span></div>
+        {children}
+      </div>
+      <p className="raya-entry-trust"><Icon name="shield" variant="bulk" size="sm" />Nothing sends or writes without your approval.</p>
+      {prototype}
     </div>
-    <p className="raya-entry-trust"><Icon name="shield" variant="bulk" size="sm" />Nothing sends or writes without your approval.</p>
   </main></RayaThemeScope>
 }

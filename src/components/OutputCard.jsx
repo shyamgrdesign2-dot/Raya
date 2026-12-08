@@ -93,6 +93,6 @@ export function OptionChip({ name, sub, selected, multi, disabled, onClick }) {
     {multi && <span data-option-check="" aria-hidden="true">{selected && <RayaIcon name="check" size="xs" />}</span>}
     <RecordTile name={name} size={20} />
     <span data-option-label="">{name}{sub && <small>{sub}</small>}</span>
-    <span data-option-trail="" aria-hidden="true"><RayaIcon name={selected && !multi ? 'checkCircle' : 'arrowR'} size="xs" variant={selected ? 'bulk' : undefined} /></span>
+    <span data-option-trail="" aria-hidden="true"><RayaIcon name={selected && !multi ? 'checkCircle' : 'right'} size="xs" variant={selected ? 'bulk' : undefined} /></span>
   </button>
 }

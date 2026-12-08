@@ -715,7 +715,7 @@ export function ThisRun({ run }) {
     <div className="card run-card">
       <div className="row gap8 wrap card-head">
         <h4 className="sub flush">This run</h4><span className="muted small grow">{fmtWhen(run.startedAt)}</span>
-        {chat && <button className="btn" onClick={() => go('/chat/' + run.chatId)}>Open the run<Icon name="arrowR" /></button>}
+        {chat && <button className="btn" onClick={() => go('/chat/' + run.chatId)}>Open the run<Icon name="right" /></button>}
       </div>
       <div className="run-numbers mt8">{cells.map(c => (
         <div key={c.label} className="run-number" title={c.title}><b>{c.v}</b><span>{c.label}</span>{c.note && <small>{c.note}</small>}</div>

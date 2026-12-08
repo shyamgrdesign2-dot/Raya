@@ -721,3 +721,466 @@
 @media (prefers-reduced-motion: reduce) {
   .raya-source-tile, .raya-source-tile:hover { transform: none; transition: none; }
 }
+
+/* Setup drawer, explained (8 Dec 2026, user): a time chip on each open step, the why under every title, a "where you stand"
+   line on the next step, and its action as the drawer's 1 filled button, under the text. */
+.raya-setup-focus[data-embedded] .raya-setup-intro { margin-block-start: var(--space-2xs); color: var(--muted-foreground); font-size: var(--type-meta-size); }
+.raya-setup-focus[data-embedded] li h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.raya-setup-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 0 var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: 500;
+  line-height: var(--type-meta-line);
+}
+.raya-setup-focus[data-embedded] li p.raya-setup-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-2xs);
+  color: var(--foreground);
+}
+.raya-setup-focus[data-embedded] li p + p:not(.raya-setup-now) { margin-block-start: var(--space-2xs); }
+.raya-setup-focus[data-embedded] li .raya-setup-cta { margin-block-start: var(--space-stack-sm); }
+.raya-setup-focus[data-embedded] .raya-setup-checklist > li { grid-template-columns: var(--button-md) minmax(0, 1fr); }
+.raya-setup-focus[data-embedded] .raya-setup-summary { flex-direction: column; }
+
+/* Welcome dialog (8 Dec 2026, user): the source picker is a dialog over Home, not a card in it. */
+.raya-dialog.raya-first-run-dialog {
+  --overlay-padding: var(--space-card);
+  inline-size: min(calc(100% - var(--space-section)), 46rem);
+  max-block-size: 90dvh;
+  text-align: start;
+}
+.raya-first-run-dialog .raya-first-run-dialog-header {
+  justify-items: start;
+  gap: var(--space-2xs);
+  padding-block: var(--space-stack-lg) var(--space-stack-md);
+  border-block-end: 0;
+}
+.raya-first-run-dialog-mark { display: block; margin-block-end: var(--space-stack-xs); }
+.raya-first-run-dialog-step {
+  padding: 0 var(--space-inline-sm);
+  border-radius: var(--raya-radius-full);
+  background: var(--brand-soft);
+  color: var(--brand-fg);
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+  line-height: var(--type-meta-line);
+}
+.raya-first-run-dialog .raya-overlay-title { font-size: var(--type-title-size); line-height: var(--type-title-line); }
+.raya-first-run-dialog .raya-first-run-dialog-body {
+  display: grid;
+  gap: var(--space-stack-md);
+  padding-block: 0 var(--space-stack-lg);
+}
+.raya-first-run-dialog .raya-first-run-dialog-footer { justify-content: flex-start; }
+.raya-first-run-dialog-footer .raya-first-run-sample-hint { margin-inline-start: auto; }
+.raya-first-run-strips { display: grid; gap: var(--space-stack-xs); }
+.raya-first-run-strips .raya-setup-resume { margin: 0; }
+
+/* Sign-in v2 (8 Dec 2026, user): animated brand wash, story half, liquid-glass card. */
+.raya-entry[data-entry-v2] {
+  --entry-glass-fill: color-mix(in oklab, var(--card) 52%, transparent);
+  --entry-glass-edge: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --entry-glass-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--foreground) 4%, transparent), 0 40px 80px -32px rgb(0 0 0 / 0.65);
+  --entry-blob-size: 46rem;
+  --entry-gap: clamp(2rem, 6vw, 6rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-gap);
+  min-block-size: 100svh;
+  padding: var(--space-section) clamp(1rem, 6vw, 7rem);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--background);
+}
+.raya-entry-bg { position: absolute; inset: 0; z-index: calc(-1); overflow: hidden; pointer-events: none; }
+.raya-entry-bg [data-blob] {
+  position: absolute;
+  inline-size: var(--entry-blob-size);
+  block-size: var(--entry-blob-size);
+  border-radius: var(--raya-radius-full);
+  filter: blur(90px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.raya-entry-bg [data-blob="1"] { inset: -18rem auto auto -12rem; background: radial-gradient(closest-side, var(--agent-1), transparent); animation: raya-entry-drift-a 22s ease-in-out infinite alternate; }
+.raya-entry-bg [data-blob="2"] { inset: auto -14rem -20rem auto; background: radial-gradient(closest-side, var(--primary), transparent); opacity: 0.4; animation: raya-entry-drift-b 26s ease-in-out infinite alternate; }
+.raya-entry-bg [data-blob="3"] { inset: 30% auto auto 38%; inline-size: 30rem; block-size: 30rem; background: radial-gradient(closest-side, var(--agent-3), transparent); opacity: 0.35; animation: raya-entry-drift-c 30s ease-in-out infinite alternate; }
+.raya-entry-bg [data-entry-grid] {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 30% 40%, black, transparent 70%);
+}
+@keyframes raya-entry-drift-a { to { transform: translate(18rem, 10rem) scale(1.15); } }
+@keyframes raya-entry-drift-b { to { transform: translate(-16rem, -12rem) scale(1.1); } }
+@keyframes raya-entry-drift-c { to { transform: translate(-14rem, 8rem) scale(0.85); } }
+
+.raya-entry-wordmark {
+  font-family: "Press Start 2P", var(--raya-font-sans);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--wordmark-fill, var(--foreground));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-font-smoothing: none;
+}
+.raya-entry-story { display: grid; align-content: center; gap: var(--space-section); max-inline-size: 34rem; justify-self: end; }
+.raya-entry-story > .raya-entry-wordmark { font-size: var(--type-title-size); }
+.raya-entry-hero { display: grid; gap: var(--space-stack-md); }
+.raya-entry-character { display: block; inline-size: fit-content; filter: drop-shadow(0 24px 40px color-mix(in oklab, var(--agent-1) 45%, transparent)); }
+.raya-entry[data-entry-v2] .raya-entry-hero h2 {
+  margin: 0;
+  color: var(--heading);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.raya-entry-hero p { margin: 0; max-inline-size: 28rem; color: var(--muted-foreground); font-size: var(--type-lead-size); line-height: 1.5; }
+.raya-entry-proof { display: grid; gap: var(--space-stack-sm); margin: 0; padding: 0; list-style: none; }
+.raya-entry-proof li { display: flex; align-items: center; gap: var(--space-inline-md); color: var(--foreground); font-size: var(--type-ui-size); }
+.raya-entry-proof li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--button-md);
+  block-size: var(--button-md);
+  border: var(--stroke-1) solid var(--entry-glass-edge);
+  border-radius: var(--raya-radius-lg);
+  background: var(--entry-glass-fill);
+  color: var(--brand-fg);
+  backdrop-filter: blur(12px);
+}
+
+.raya-entry-side { display: grid; justify-items: center; gap: var(--space-stack-md); justify-self: start; inline-size: 100%; }
+.raya-entry[data-entry-v2] .raya-entry-card {
+  inline-size: 100%;
+  padding: var(--space-section);
+  border: var(--stroke-1) solid var(--entry-glass-edge);
+  border-radius: var(--raya-radius-2xl);
+  background: var(--entry-glass-fill);
+  box-shadow: var(--entry-glass-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+}
+.raya-entry[data-entry-v2] .raya-entry-brand { gap: var(--space-inline-sm); }
+.raya-entry[data-entry-v2] .raya-entry-brand .raya-entry-wordmark { font-size: var(--type-meta-size); }
+.raya-entry[data-entry-v2] .raya-entry-trust { max-inline-size: none; }
+
+@media (min-width: 64rem) {
+  .raya-entry[data-entry-v2] .raya-entry-brand { display: none; }
+}
+@media (max-width: 63.99rem) {
+  .raya-entry[data-entry-v2] { grid-template-columns: minmax(0, 26rem); padding-block: var(--space-section); }
+  .raya-entry-story { display: none; }
+  .raya-entry-side { justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raya-entry-bg [data-blob] { animation: none; }
+}
+
+/* Setup strip on Home (8 Dec 2026, user): 1 warning-toned line, matching the Setup tag. */
+.raya-setup-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  padding: var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-md);
+  border: var(--stroke-1) solid color-mix(in oklab, var(--warning) 28%, transparent);
+  border-radius: var(--raya-radius-lg);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  text-align: start;
+}
+.raya-setup-strip .setup-guide-ring-track { stroke: color-mix(in oklab, currentColor 25%, transparent); }
+.raya-setup-strip .setup-guide-ring-progress { stroke: currentColor; }
+.raya-setup-strip-text { display: flex; flex-wrap: wrap; gap: 0 var(--space-inline-sm); flex: 1; min-inline-size: 0; font-size: var(--type-ui-size); }
+.raya-setup-strip-text strong { font-weight: 600; }
+.raya-setup-strip-text > span { color: var(--foreground); }
+
+/* Sign-in v2, round 2 (8 Dec 2026, user): no grid. Raya owns the left half on a silk panel; the right half holds the glass card
+   over a quiet glow. */
+.raya-entry[data-entry-v2] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  padding: var(--space-stack-md);
+}
+.raya-entry-story {
+  position: relative;
+  isolation: isolate;
+  justify-self: stretch;
+  align-self: stretch;
+  align-content: space-between;
+  max-inline-size: none;
+  padding: clamp(2rem, 4vw, 4rem);
+  overflow: hidden;
+  border-radius: var(--raya-radius-2xl);
+  background: var(--agent-1);
+}
+.raya-entry-silk { position: absolute; inset: 0; z-index: calc(-1); inline-size: 100%; block-size: 100%; }
+.raya-entry-story::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: calc(-1);
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+.raya-entry-story,
+.raya-entry-story :is(h2, p, li) { color: var(--primary-foreground); }
+.raya-entry[data-entry-v2] .raya-entry-story .raya-entry-hero h2 { color: var(--primary-foreground); }
+.raya-entry-story .raya-entry-hero p { color: color-mix(in oklab, var(--primary-foreground) 82%, transparent); }
+.raya-entry-story > .raya-entry-wordmark { background: none; color: var(--primary-foreground); }
+.raya-entry-story .raya-entry-proof li > span {
+  border-color: color-mix(in oklab, var(--primary-foreground) 24%, transparent);
+  background: color-mix(in oklab, var(--primary-foreground) 12%, transparent);
+  color: var(--primary-foreground);
+}
+.raya-entry-side { justify-self: center; align-self: center; inline-size: min(100%, 26rem); padding: var(--space-section) var(--space-stack-md); }
+.raya-entry-bg [data-blob="1"] { inset: auto -10rem -16rem auto; inline-size: 34rem; block-size: 34rem; animation-name: raya-entry-drift-b; }
+.raya-entry-bg [data-blob="2"] { inset: -12rem -8rem auto auto; inline-size: 30rem; block-size: 30rem; background: radial-gradient(closest-side, var(--agent-1), transparent); opacity: 0.35; animation-name: raya-entry-drift-c; }
+@media (max-width: 63.99rem) {
+  .raya-entry[data-entry-v2] { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sign-in boot screen (8 Dec 2026, user). */
+.raya-boot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog, 70);
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  transition: opacity 400ms ease, filter 400ms ease;
+}
+.raya-boot[data-leaving] { opacity: 0; filter: blur(8px); pointer-events: none; }
+.raya-boot-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40rem 28rem at 50% 38%, color-mix(in oklab, var(--agent-1) 32%, transparent), transparent 70%),
+    radial-gradient(30rem 22rem at 60% 70%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%);
+  animation: raya-boot-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes raya-boot-breathe { to { transform: scale(1.08); opacity: 0.8; } }
+.raya-boot-center { position: relative; display: grid; justify-items: center; gap: var(--space-stack-md); text-align: center; }
+.raya-boot-character { animation: raya-boot-rise 600ms cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes raya-boot-rise { from { opacity: 0; transform: translateY(16px) scale(0.9); } }
+.raya-boot-wordmark { font-size: var(--type-meta-size); }
+.raya-boot-title { margin: 0; color: var(--heading); font-size: var(--type-title-size); font-weight: 600; }
+.raya-boot-lines { display: grid; gap: var(--space-stack-xs); margin: 0; padding: 0; list-style: none; text-align: start; }
+.raya-boot-lines li { display: flex; align-items: center; gap: var(--space-inline-sm); color: var(--muted-foreground); font-size: var(--type-ui-size); transition: color 200ms ease; }
+.raya-boot-lines li[data-state="done"] { color: var(--foreground); }
+.raya-boot-lines li[data-state="wait"] { opacity: 0.5; }
+.raya-boot-tick {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-stack-md);
+  block-size: var(--space-stack-md);
+  border-radius: var(--raya-radius-full);
+  color: var(--primary-foreground);
+}
+.raya-boot-lines li[data-state="done"] .raya-boot-tick { background: var(--primary); animation: raya-boot-pop 300ms ease both; }
+.raya-boot-lines li[data-state="now"] .raya-boot-tick > i {
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--stroke-1) solid var(--border-strong);
+  border-block-start-color: var(--primary);
+  border-radius: var(--raya-radius-full);
+  animation: raya-boot-spin 700ms linear infinite;
+}
+.raya-boot-lines li[data-state="wait"] .raya-boot-tick > i { inline-size: 100%; block-size: 100%; border: var(--stroke-1) solid var(--border); border-radius: var(--raya-radius-full); }
+@keyframes raya-boot-pop { from { transform: scale(0.4); } }
+@keyframes raya-boot-spin { to { transform: rotate(360deg); } }
+
+/* Welcome dialog: confetti burst, stepper, staggered tiles (8 Dec 2026, user). */
+.raya-first-run-dialog { overflow: hidden; }
+.raya-confetti { position: absolute; inset: 0; z-index: calc(2); overflow: hidden; pointer-events: none; }
+.raya-confetti > i {
+  position: absolute;
+  inset-block-start: -2%;
+  inset-inline-start: var(--x);
+  inline-size: 8px;
+  block-size: 12px;
+  border-radius: var(--raya-radius-sm);
+  background: var(--tone);
+  opacity: 0;
+  animation: raya-confetti-fall var(--dur) cubic-bezier(.2,.6,.4,1) var(--delay) forwards;
+}
+.raya-confetti > i[data-shape="1"] { inline-size: 6px; block-size: 6px; border-radius: var(--raya-radius-full); }
+.raya-confetti > i[data-shape="2"] { inline-size: 10px; block-size: 4px; }
+@keyframes raya-confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--drift), 60vh) rotate(var(--spin)); }
+}
+
+.raya-stepper {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  inline-size: 100%;
+  margin: var(--space-stack-xs) 0 var(--space-stack-sm);
+  padding: 0;
+  list-style: none;
+}
+.raya-stepper::before, .raya-stepper::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--button-sm) / 2);
+  inset-inline-start: 10%;
+  block-size: var(--stroke-1);
+  background: var(--border);
+}
+.raya-stepper::before { inset-inline-end: 10%; }
+.raya-stepper::after { inline-size: calc(80% * var(--stepper-fill) / 100%); background: var(--primary); animation: raya-stepper-grow 900ms ease both 300ms; transform-origin: left; }
+@keyframes raya-stepper-grow { from { transform: scaleX(0); } }
+.raya-stepper > li { position: relative; z-index: calc(1); display: grid; justify-items: center; gap: var(--space-2xs); }
+.raya-stepper-dot {
+  display: grid;
+  place-items: center;
+  inline-size: var(--button-sm);
+  block-size: var(--button-sm);
+  border: var(--stroke-1) solid var(--border-strong);
+  border-radius: var(--raya-radius-full);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  font-weight: 600;
+}
+.raya-stepper > li[data-state="done"] .raya-stepper-dot { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.raya-stepper > li[data-state="now"] .raya-stepper-dot {
+  border-color: var(--primary);
+  color: var(--primary);
+  --stepper-halo: 0 0 0 4px color-mix(in oklab, var(--primary) 22%, transparent);
+  box-shadow: var(--stepper-halo);
+  animation: raya-stepper-pulse 1.8s ease-in-out infinite;
+}
+@keyframes raya-stepper-pulse { 50% { --stepper-halo: 0 0 0 7px color-mix(in oklab, var(--primary) 10%, transparent); box-shadow: var(--stepper-halo); } }
+.raya-stepper-label { color: var(--muted-foreground); font-size: var(--type-meta-size); white-space: nowrap; }
+.raya-stepper > li[data-state="now"] .raya-stepper-label { color: var(--foreground); font-weight: 600; }
+.raya-first-run-dialog .raya-first-run-dialog-header { justify-items: stretch; }
+.raya-first-run-dialog .raya-first-run-dialog-mark { justify-self: start; }
+
+.raya-first-run-dialog .raya-source-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.raya-first-run-dialog .raya-source-tile { animation: raya-tile-in 420ms ease both; }
+.raya-first-run-dialog .raya-source-tile:nth-child(2) { animation-delay: 60ms; }
+.raya-first-run-dialog .raya-source-tile:nth-child(3) { animation-delay: 120ms; }
+.raya-first-run-dialog .raya-source-tile:nth-child(4) { animation-delay: 180ms; }
+.raya-first-run-dialog .raya-source-tile:nth-child(5) { animation-delay: 240ms; }
+@keyframes raya-tile-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 47.99rem) {
+  .raya-first-run-dialog .raya-source-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .raya-stepper-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raya-confetti { display: none; }
+  .raya-boot-bg, .raya-boot-character, .raya-stepper::after, .raya-stepper > li .raya-stepper-dot, .raya-first-run-dialog .raya-source-tile { animation: none; }
+}
+
+/* Setup drawer, trimmed (8 Dec 2026, user: "too much text"). */
+.raya-setup-focus[data-embedded] li h2 > svg { color: var(--muted-foreground); }
+
+/* Sign-in v2, round 3 (8 Dec 2026, user): the StippleGradient fills the whole page in Raya greens. The story sits straight on it,
+   no box. The card is glass, its logos are plain white, and the heading carries more weight. */
+.raya-entry[data-entry-v2] { position: relative; isolation: isolate; padding: 0; }
+.raya-entry[data-entry-v2] > .raya-entry-stipple { position: absolute; inset: 0; z-index: calc(-2); }
+.raya-entry[data-entry-v2] > .raya-entry-story { grid-column: 1; grid-row: 1; justify-self: stretch; }
+.raya-entry[data-entry-v2] > .raya-entry-side { grid-column: 2; grid-row: 1; justify-self: center; }
+.raya-entry[data-entry-v2]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: calc(-1);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.15) 55%, rgb(0 0 0 / 0.35));
+  pointer-events: none;
+}
+.raya-entry-story {
+  align-self: center;
+  align-content: center;
+  gap: var(--space-section);
+  padding: var(--space-section) clamp(2rem, 6vw, 7rem);
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+.raya-entry-story::after { content: none; }
+.raya-entry-side { padding: var(--space-section) clamp(1rem, 4vw, 4rem); }
+
+.raya-entry[data-entry-v2] .raya-entry-card {
+  --entry-glass-fill: color-mix(in oklab, var(--background) 42%, transparent);
+  --entry-glass-edge: color-mix(in oklab, var(--primary-foreground) 18%, transparent);
+}
+.raya-entry[data-entry-v2] .raya-entry-heading h1 {
+  color: var(--primary-foreground);
+  font-size: var(--type-title-lg-size);
+  line-height: var(--type-title-lg-line);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.raya-entry[data-entry-v2] .raya-entry-heading p { color: color-mix(in oklab, var(--primary-foreground) 72%, transparent); }
+.raya-entry[data-entry-v2] .raya-entry-tabs [data-slot="tabs-list"] { border-color: var(--entry-glass-edge); }
+.raya-entry[data-entry-v2] .raya-entry-tabs [data-slot="tabs-trigger"][data-state="active"] { color: var(--primary-foreground); }
+.raya-entry[data-entry-v2] .raya-entry-tabs [data-slot="tabs-trigger"]::after { background-color: var(--primary-foreground); }
+/* Plain white logos on every sign-in button. */
+.raya-entry[data-entry-v2] .raya-entry-logo { background: transparent; }
+.raya-entry[data-entry-v2] .raya-entry-logo img,
+.raya-entry[data-entry-v2] .raya-entry-logo svg { filter: brightness(0) invert(1); }
+.raya-entry[data-entry-v2] .raya-entry-actions .raya-button--outline {
+  border-color: var(--entry-glass-edge);
+  background: color-mix(in oklab, var(--primary-foreground) 6%, transparent);
+  color: var(--primary-foreground);
+}
+.raya-entry[data-entry-v2] .raya-entry-trust { color: color-mix(in oklab, var(--primary-foreground) 70%, transparent); }
+
+.raya-entry-prototype {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-inline-md);
+  border: var(--stroke-1) dashed color-mix(in oklab, var(--primary-foreground) 22%, transparent);
+  border-radius: var(--raya-radius-full);
+  color: color-mix(in oklab, var(--primary-foreground) 60%, transparent);
+  font-size: var(--type-meta-size);
+}
+.raya-entry-prototype > span { margin-inline-end: var(--space-inline-xs); }
+.raya-entry-prototype .raya-button { color: var(--primary-foreground); }
+
+/* Welcome dialog, round 2 (8 Dec 2026, user): centred greeting, stepper under it, one short trust line, quieter "later",
+   "No CRM handy?" as a link and the sample CTA carrying the Raya mark. */
+.raya-first-run-dialog .raya-first-run-dialog-header[data-centered] { justify-items: center; text-align: center; }
+.raya-first-run-dialog .raya-first-run-dialog-header[data-centered] .raya-first-run-dialog-mark { justify-self: center; }
+.raya-first-run-dialog .raya-first-run-dialog-header[data-centered] .raya-stepper { inline-size: min(100%, 34rem); margin-block-start: var(--space-stack-md); }
+.raya-first-run-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-stack-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+}
+.raya-first-run-trust > li { display: inline-flex; align-items: center; gap: var(--space-stack-xs); }
+.raya-first-run-trust svg { color: var(--primary); }
+.raya-first-run-dialog-footer .raya-first-run-sample-hint { margin-inline-start: auto; text-decoration: underline; text-underline-offset: 0.2em; color: var(--muted-foreground); }
+
+/* Sign-in, round 4 (8 Dec 2026, user): the stipple fills only the left half, edge to edge. The right half is plain black. */
+.raya-entry[data-entry-v2] { background: var(--background); }
+.raya-entry[data-entry-v2]::before { content: none; }
+.raya-entry[data-entry-v2] > .raya-entry-stipple { inset: 0 50% 0 0; }

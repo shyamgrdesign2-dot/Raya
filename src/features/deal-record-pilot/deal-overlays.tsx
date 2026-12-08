@@ -195,7 +195,7 @@ export function MeetingPreview({ meeting, onClose, onRestore }: {
 }) {
   return <DealOverlay title={meeting.title} description={fmtDate(meeting.at.slice(0, 10))}
     onClose={onClose} onRestore={onRestore} footer={<Button variant="tonal" asChild>
-      <a href={'#/meetings/' + meeting.id}>Open full page<Icon name="arrowR" size="sm" /></a>
+      <a href={'#/meetings/' + meeting.id}>Open full page<Icon name="right" size="sm" /></a>
     </Button>}>
     <dl data-deal-part="sheet-details">
       <dt>When</dt><dd><time dateTime={meeting.at}>{new Intl.DateTimeFormat('en-IN', { timeStyle: 'short' }).format(new Date(meeting.at))}</time></dd>

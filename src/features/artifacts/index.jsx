@@ -59,7 +59,7 @@ function ArtifactCard({ artifact, state }) {
     <CardShell titleElement="h2" icon={typeOf(artifact).icon} status={artifactStatus(artifact)} facts={facts}
       title={<a href={artifactHref(artifact)} data-artifact-card-link="">{artifact.title}</a>}
       footerMeta={<time dateTime={updatedAt(artifact) || undefined}>{updated(artifact)}</time>}
-      secondaryAction={<span data-artifact-open="" aria-hidden="true">Open<Icon name="arrowR" size="sm" /></span>}>
+      secondaryAction={<span data-artifact-open="" aria-hidden="true">Open<Icon name="right" size="sm" /></span>}>
       <ArtifactPreview artifact={artifact} />
     </CardShell>
   </article>
@@ -81,7 +81,7 @@ function ArtifactList({ artifacts, state }) {
       </div>
       <span data-artifact-list-time="">{updated(artifact)}</span>
       <Button asChild variant="ghost" size="icon-sm">
-        <a href={artifactHref(artifact)} aria-label={`Open ${artifact.title}`}><Icon name="arrowR" size="sm" /></a>
+        <a href={artifactHref(artifact)} aria-label={`Open ${artifact.title}`}><Icon name="right" size="sm" /></a>
       </Button>
     </li>)}
   </ul>

@@ -61,7 +61,7 @@ function NextMeeting({ meeting, ui, path, untilLabel }) {
       footerMeta={<><Attendees people={meeting.attendees} /><RecorderStatus meeting={meeting} ui={ui} />
         {ui.brief[meeting.id] && <span>Brief by email at 8:00</span>}</>}
       primaryAction={<Button type="button" size="sm" asChild>
-        <a id={`meeting-brief-${meeting.id}`} href={`#/meetings/${meeting.id}`} onClick={event => rememberWorkListRow(event, path)}>Open brief<Icon name="arrowR" size="sm" /></a>
+        <a id={`meeting-brief-${meeting.id}`} href={`#/meetings/${meeting.id}`} onClick={event => rememberWorkListRow(event, path)}>Open brief<Icon name="right" size="sm" /></a>
       </Button>}>
       <ul data-meeting-prep-preview="">{preview.map(item => <li key={item.key} data-meeting-prep-kind={item.key}>
         <span data-meeting-prep-tile=""><Icon name={item.icon} variant="bulk" size="sm" /></span>
@@ -140,7 +140,7 @@ export function MeetingsPilot({ meetings, ui, pendingCount, untilLabel, onApprov
         <div data-work-list-tools=""><WorkListSearch label="Search meetings" value={search} onChange={value => navigation.replace(workListPath('/meetings', route.query, { q: value }))} /></div>
         {next && <NextMeeting meeting={next} ui={ui} path={path} untilLabel={untilLabel} />}
         {needs.length > 0 && <StateBanner tone="ai" icon="checkCircle" title={needs.join(' and ')}
-          description="From recorded meetings" action={{ id: 'approval', label: 'Open approvals', icon: 'arrowR', theme: 'neutral', onSelect: onApprovals }} />}
+          description="From recorded meetings" action={{ id: 'approval', label: 'Open approvals', icon: 'right', theme: 'neutral', onSelect: onApprovals }} />}
         {groups.length > 0 && <MeetingRows groups={groups} ui={ui} path={path} pending={pending} compact={compact} />}
         {!items.length && <div data-work-list-frame=""><WorkListEmpty icon={term ? 'search' : 'meet'}
           title={term ? 'No matching meetings' : 'No meetings in this view'} description={term ? 'Try a different meeting, company, or participant.' : 'Meetings appear here as they are added to your workspace.'} /></div>}

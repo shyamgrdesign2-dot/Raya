@@ -184,7 +184,7 @@ export function Build({ home, modern = false }) {
       firstList && { label: `Open ${firstList.title}`, icon: 'record', run: () => go(firstList.link) },
       firstJob && { label: 'Open the follow-up job', icon: 'flow', run: () => go(firstJob.link) },
       role === 'admin' && !b.sheet && !b.wantSheet && { label: 'Bring my data', icon: 'upload', run: () => put({ wantSheet: true, turns: [...turns, { me: 'Bring my data', want: true }] }) },
-      home && (!open.length || b.later) && { label: 'Go to Home', icon: 'arrowR', run: close }].filter(Boolean)
+      home && (!open.length || b.later) && { label: 'Go to Home', icon: 'right', run: close }].filter(Boolean)
   // A question you asked to change comes back as a question.
   const reask = (b.reask || []).map(id => QS.find(q => q.id === id)).find(q => q && picked[q.id] == null), asking = ask || reask || null
 

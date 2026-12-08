@@ -50,31 +50,37 @@ export function onboardingGuideOf(state) {
     detail: dealsReady(state) ? (appFor(state, 'crm') ? appFor(state, 'crm') + ' connected.' : 'Your deals are in Raya.')
       : request ? 'Waiting for your admin to connect your CRM.' : 'Connect a CRM, import a file, or build your pipeline.',
     action: 'Choose a source',
+    why: 'Raya reads them to spot risk. Read only.',
   }
   const approve = {
     id: 'approve', title: 'Approve your first update', done: !!approval,
     detail: approval ? 'First update approved.' : 'Check a deal and review the evidence before you approve.',
     action: 'Check my deals',
+    why: 'Check 1 change Raya suggests, then approve it.',
   }
   const schedule = {
     id: 'agent', title: 'Give an agent a job', done: !!agent,
     detail: agent ? agent.name + ' has a schedule.' : 'Pick recurring work for one of your agents.',
     action: 'Pick a job',
+    why: 'Let an agent check your deals on a schedule.',
   }
   const team = {
     id: 'team', title: 'Bring your team', done: !!(activeInvite || request),
     detail: activeInvite ? 'An invite link is ready.' : request ? 'An admin request was sent.' : 'Create an invite link for your teammates.',
     action: 'Invite teammates',
+    why: 'Reps approve updates on their own deals.',
   }
   const daily = {
     id: 'brief', title: 'Read your first brief', done: brief, blocked: !brief && !approval,
     detail: brief ? 'Your first brief was opened.' : approval ? 'See what moved and what needs you.' : 'Your first brief comes after your first approval.',
     action: state.brief?.issuedAt ? 'Open brief' : 'Set brief time',
+    why: 'What moved and what needs you, each morning.',
   }
   const mail = {
     id: 'email', title: 'Connect your email', done: has(state, 'email'),
     detail: has(state, 'email') ? appFor(state, 'email') + ' connected.' : 'Connect yours so drafts send from you.',
     action: 'Connect email',
+    why: 'Drafts send from your own address.',
   }
   const steps = memberFirstRun(state) ? [mail, approve, daily] : [connect, approve, schedule, team, daily]
   const done = steps.filter(step => step.done).length

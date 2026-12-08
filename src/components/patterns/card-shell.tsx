@@ -45,7 +45,7 @@ export function CardAction({
     {!go && glyph && <span data-icon="inline-start"><Icon name={glyph} size="sm" /></span>}
     <span>{label}</span>
     {detail != null && <span data-action-detail="">{detail}</span>}
-    {go && <span data-icon="inline-end"><Icon name="arrowR" size="sm" /></span>}
+    {go && <span data-icon="inline-end"><Icon name="right" size="sm" /></span>}
   </>
   if (href) return <Button variant="outline" data-card-action={roleInFooter} asChild><a href={href}>{contents}</a></Button>
   return <Button {...button} type={button.type ?? 'button'} variant="outline" data-card-action={roleInFooter}>{contents}</Button>

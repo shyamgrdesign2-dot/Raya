@@ -419,7 +419,7 @@ export function RunPage({ id, modern = false }) {
           { key: 'journey', text: <JourneyBack href={`#/journeys/${r.journeyId}`}>{j?.name || 'Journey'}</JourneyBack> },
           ...(deal?.Amount ? [{ key: 'amount', text: money(deal.Amount) }] : []),
         ]}
-        actions={[{ id: 'company', label: 'Open company', icon: 'arrowR', href: `#/accounts/${r.accountId}`, variant: 'outline' }]}
+        actions={[{ id: 'company', label: 'Open company', icon: 'right', href: `#/accounts/${r.accountId}`, variant: 'outline' }]}
         moreLabel="Run actions" more={isOpen(r) ? ends.map(([kind, title]) => ({ id: kind, label: title, icon: 'flag', onSelect: () => setEnding(kind) })) : undefined} />
       : <PageHead back={'/journeys/' + r.journeyId} title={title}>
         <span className="muted small journey-run-subtitle">{sub}</span>

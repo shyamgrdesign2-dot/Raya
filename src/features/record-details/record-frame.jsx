@@ -156,7 +156,7 @@ export function RecordFrameHeader({ object, row, title, meta, state, local, pend
   const companyLink = company => <DetailLink path={company.path ?? `/crm/companies/${company.Id}`} onOpen={event => openRecord('company', company.Id, event)}>{company.Name}</DetailLink>
   const facts = model.facts.filter(([, text]) => text).map(([key, text]) => ({ key, text: key === 'email' ? <a href={'mailto:' + text}>{text}</a> : text }))
   const primary = onConvert ? { id: 'convert', label: 'Convert to deal', icon: 'opps', variant: 'solid', onSelect: onConvert }
-    : onOpenDeal ? { id: 'open-deal', label: 'Open deal', icon: 'arrowR', variant: 'outline', theme: 'neutral', onSelect: onOpenDeal }
+    : onOpenDeal ? { id: 'open-deal', label: 'Open deal', icon: 'right', variant: 'outline', theme: 'neutral', onSelect: onOpenDeal }
     : onCompose ? { id: 'compose', label: object === 'company' ? 'Message company' : 'Send a message', icon: 'mail', onSelect: onCompose }
     : undefined
   const review = pending.length ? [{ id: 'review', label: 'Review', icon: 'spark', count: pending.length, theme: 'ai', onSelect: onReview }] : []

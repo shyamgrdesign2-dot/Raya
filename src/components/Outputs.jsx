@@ -171,7 +171,7 @@ function BriefCard({ r, chatId, msgId, job }) {
     <div className="out-record" data-output-card="record">
       <CardShell title={a.Name} lead={<RecordTile name={a.Name} size={32} />}
         facts={[site && { key: 'site', text: <a href={'https://' + String(site).replace(/^https?:\/\//, '')} target="_blank" rel="noreferrer">{String(site).replace(/^https?:\/\//, '')}</a> }].filter(Boolean)}
-        headerActions={<Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => go('/accounts/' + a.Id)}>Open record<RayaIcon name="arrowR" size="sm" /></Button>}
+        headerActions={<Button type="button" size="sm" variant="tonal" theme="neutral" onClick={() => go('/accounts/' + a.Id)}>Open record<RayaIcon name="right" size="sm" /></Button>}
         primaryAction={!c ? <Button type="button" size="sm" variant="solid" theme="primary" disabled={saved} onClick={save}>{saved ? <><RayaIcon name="check" size="sm" />Saved</> : 'Save company'}</Button> : undefined}>
         <FactGrid label="Company facts" facts={[
           { icon: 'building', label: 'Industry', value: b.industry || 'Not known', empty: !b.industry },

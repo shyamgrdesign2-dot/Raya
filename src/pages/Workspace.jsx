@@ -33,7 +33,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 import { isTeamGoal } from '../handoff'
 import { YourDay } from './Today'
 import { flags } from '../app/flags'
-import { FirstRunCard } from '../features/first-run-wave'
+import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
 import { ConversationBar, ConversationStart } from '../features/conversations/conversation'
@@ -271,7 +271,7 @@ export function Home() {
     const name = state.user.Name?.trim().split(/\s+/)[0]
     const waiting = updatesOf(state).length + waitingByTeammate(state).reduce((k, r) => k + r.count, 0)
     const due = workItems(state).length
-    const summary = !day ? 'I am Raya. I keep your deals current from email and meetings, and nothing changes until you approve.'
+    const summary = !day ? 'I keep your deals current. Nothing changes until you approve.'
       // Emphasis (8 Dec 2026): the counts read in medium weight and the body ink, the rest stays muted. Never bold.
       : waiting || due ? <>{waiting ? <><strong data-emph="">{waiting} {waiting === 1 ? 'thing waits' : 'things wait'}</strong> for your review</> : null}
         {waiting && due ? ' and ' : null}{due ? <><strong data-emph="">{due} {due === 1 ? 'is' : 'are'} due today</strong></> : null}.</>
@@ -284,7 +284,7 @@ export function Home() {
             <span data-home-mascot="" aria-hidden="true"><WorkspaceCharacter size={72} hero state="idle" /></span>
             <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} meta={summary} />
             {/* 8 Dec 2026 (user): setup progress lives on the avatar and a top-bar tag, not as a button under this card. */}
-            {modernOnboarding && <FirstRunCard />}
+            {modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
             {composer}
           </div>
           {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles

@@ -414,7 +414,7 @@ export function CommandPalette({ open, onClose, onNavigate, onPeek, nav, path, a
         continue
       }
       const all: Result = {
-        id: 'all-' + group.id, label: 'Show all ' + rows.length, icon: 'arrowR',
+        id: 'all-' + group.id, label: 'Show all ' + rows.length, icon: 'right',
         ...(group.all && term ? { to: group.all(term) } : { run: () => setExpanded(current => [...current, group.id]) }),
       }
       shown.push({ ...group, rows: [...rows.slice(0, five), all] })

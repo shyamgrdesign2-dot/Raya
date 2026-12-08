@@ -222,7 +222,7 @@ function ModernInviteLanding({ code }) {
 }
 
 function ModernSignIn({ invite, mode, next: rawNext }) {
-  const { state } = useStore()
+  const { state, reset, signIn } = useStore()
   const inv = invite ? inviteOf(state, invite) : null
   const next = safeNext(rawNext)
   const joining = !!inv?.ok
@@ -238,18 +238,24 @@ function ModernSignIn({ invite, mode, next: rawNext }) {
     <EntryMethods onPick={pick} />
   </EntryFrame>
 
-  return <EntryFrame>
+  // Prototype only (8 Dec 2026, user): 1 click in as a new user or a repeat user, so demos skip the account steps.
+  const prototype = <div className="raya-entry-prototype" role="group" aria-label="Prototype sign-in">
+    <span>Prototype</span>
+    <Button type="button" variant="ghost" size="sm" onClick={() => { reset('new'); signIn('google', { fresh: true }) }}>New user</Button>
+    <Button type="button" variant="ghost" size="sm" onClick={() => { reset('repeat'); signIn('google') }}>Repeat user</Button>
+  </div>
+  return <EntryFrame prototype={prototype}>
     <Tabs value={tab} onValueChange={setTab} className="raya-entry-tabs">
       <TabsList variant="line" className="w-full" aria-label="Start free or sign in">
         {MODES.map(item => <TabsTrigger value={item.id} key={item.id}>{item.label}</TabsTrigger>)}
       </TabsList>
       <TabsContent value="start">
-        <EntryHeading title="Start free" description="Hire AI agents for pipeline, renewals and the CRM." />
+        <EntryHeading title="Meet your revenue team" description="Free to start. Your agents get to work in minutes." />
         <EntryMethods onPick={pick} />
         {savedAccount && <p className="raya-entry-note">This browser has your account. Sign in to get it back.</p>}
       </TabsContent>
       <TabsContent value="signin">
-        <EntryHeading title="Welcome back" description="Use the way you signed up." />
+        <EntryHeading title="Welcome back" description="Pick up where your agents left off." />
         <EntryMethods onPick={pick} />
       </TabsContent>
     </Tabs>

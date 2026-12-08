@@ -108,7 +108,7 @@ export function Signals({ modern, query = {}, onFilter } = {}) {
       <div data-auto-source-panel="">
         <span data-auto-tile=""><RayaIcon name="connectors" size="sm" variant="bold" /></span>
         <div><strong>Signal sources</strong><div>{sourceCopy}</div></div>
-        <Button asChild size="sm" variant="tonal" theme="neutral"><a href="#/connectors?cat=signals">{live.length ? 'Manage sources' : 'Connect a source'}<RayaIcon name="arrowR" size="sm" /></a></Button>
+        <Button asChild size="sm" variant="tonal" theme="neutral"><a href="#/connectors?cat=signals">{live.length ? 'Manage sources' : 'Connect a source'}<RayaIcon name="right" size="sm" /></a></Button>
       </div>
       {listings.length ? listings.map(({ k, list }) => <section key={k.id} data-auto-signal-group="" aria-label={k.title}>
         <SectionDivider icon={k.icon} aside={<span data-section-divider-count="">{list.length}</span>}>{k.title}</SectionDivider>

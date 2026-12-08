@@ -516,7 +516,7 @@ function PostBlocks({ run, nums, bookings, b, ctx, beats, t, mountT, rise, calCa
     </div>}
     {b.closing && <p className={'outbound-run-say ' + (bold ? 'strong ' : '') + rise('closing')}>{typed}</p>}
     {b.chips && <OutcomeChips run={run} nums={nums} t={t} beats={beats} mountT={mountT} />}
-    {b.chips && onSeeWeek && t >= lastChip && <button type="button" className={'link-button see-week ' + rise('chips')} onClick={onSeeWeek}>See your week<Icon name="arrowR" /></button>}
+    {b.chips && onSeeWeek && t >= lastChip && <button type="button" className={'link-button see-week ' + rise('chips')} onClick={onSeeWeek}>See your week<Icon name="right" /></button>}
   </>
 }
 

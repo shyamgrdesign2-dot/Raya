@@ -2274,6 +2274,8 @@ export function StoreProvider({ children, navigation }) {
     const { invite, inviter, fresh, workspace, useCurrentAccount } = opts, next = safeNext(opts.next)
     epoch.current++; const back = !invite && !fresh && getState().returnTo
     if (fresh || invite) { prompted.current = false; pendingRef.current = {}; approving.current = {}; toasted.current = {}; setAgentPending({}); setAgentTyping({}); setTeamTyping({}) }
+    // Sign-in boot screen (8 Dec 2026, user): Home shows a short "getting your workspace ready" moment after every sign-in.
+    try { sessionStorage.setItem('raya_boot', fresh ? 'new' : 'back') } catch {}
     dispatch({ type: 'signIn', via, invite, inviter, fresh, next, workspace, useCurrentAccount, modern: modernAuth })
     // A new account goes through Welcome first (22 Oct 2026), unless the website sent it somewhere (next) or it joins by invite.
     window.location.replace('#' + (next || (fresh && !invite && !modernOnboarding ? '/welcome' : back && !/^\/(signin|invite)/.test(back) ? back : '/home')))

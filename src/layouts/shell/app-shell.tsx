@@ -128,7 +128,7 @@ function AppSidebar({ nav, path, onNavigate, mobileTriggerRef, settingsNavigatio
   onPeek: (peek: boolean) => void
 }) {
   const { toggleSidebar, open, isMobile, openMobile } = useSidebar()
-  const pinLabel = pinned ? 'Unpin sidebar' : 'Keep sidebar open'
+  const pinLabel = pinned ? 'Close sidebar' : 'Open sidebar'
   const sidebarItems = settingsNavigation ? settingsNavigation.groups.flatMap(group => group.items) : nav
   const active = resolveActiveNav(path, sidebarItems)?.id
   const scroll = useRef<HTMLDivElement>(null)
@@ -195,9 +195,9 @@ function AppSidebar({ nav, path, onNavigate, mobileTriggerRef, settingsNavigatio
     {/* The pin lives at the foot of the open sidebar, so the rail starts with Home and keeps no empty band at the top. */}
     {!isMobile && <SidebarFooter data-sidebar-pin-row="">
       <Button type="button" variant="ghost" size="sm" data-sidebar-pin="" aria-pressed={pinned} aria-label={pinLabel} title={pinLabel} onClick={onPin}>
-        <Icon name={pinned ? 'pinned' : 'thumbtack'} size="sm" />
-        {pinned ? <><span data-pin-label="rest">Pinned</span><span data-pin-label="hover">Unpin</span></> : <span>Pin sidebar</span>}
-        <span data-pin-hint="">Double-click</span>
+        {/* 8 Dec 2026 (user): an open and close sidebar toggle, not a pin. */}
+        <Icon name={pinned ? 'sidebar' : 'sidebarOpen'} size="sm" />
+        <span>{pinned ? 'Close sidebar' : 'Keep open'}</span>
       </Button>
     </SidebarFooter>}
   </Sidebar>

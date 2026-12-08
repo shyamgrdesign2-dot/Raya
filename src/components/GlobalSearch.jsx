@@ -106,7 +106,7 @@ function build(groups, term, raw, more) {
     const found = g.items.map(it => ({ ...it, m: score(it, term) })).filter(x => x.m).sort((x, y) => x.m.rank - y.m.rank)
     if (!found.length) continue
     const cut = found.length > MAX && !more[g.id]
-    out.push({ id: g.id, title: g.title, rows: cut ? [...found.slice(0, MAX), { key: 'all-' + g.id, label: `Show all ${found.length}`, icon: 'arrowR', more: true, to: g.all?.(raw), expand: g.all ? null : g.id }] : found })
+    out.push({ id: g.id, title: g.title, rows: cut ? [...found.slice(0, MAX), { key: 'all-' + g.id, label: `Show all ${found.length}`, icon: 'right', more: true, to: g.all?.(raw), expand: g.all ? null : g.id }] : found })
   }
   return out
 }
