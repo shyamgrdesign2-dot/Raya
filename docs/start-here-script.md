@@ -4,9 +4,9 @@
 
 "You asked for three things: the principles I picked, my product understanding, and the vision. I'll keep the product part to a minute, since you know it best. Most of the time goes to the principles: why I chose them and how they shape Raya. Then where Raya stands against others, and where it goes."
 
-## 1. Product understanding, in one minute (1 min)
+## 1. Product understanding (40 s)
 
-"Here's how I understood Raya from the PRDs. Sales teams spend a lot on events and calls, but the moment the show ends, the CRM starts going stale. Notes sit in someone's phone, follow-ups slip, and the pipeline stops being true. The obvious answer is to let software do that work, but sales leaders won't allow it unless they can see what it did and take it back. That's the gap Raya fills. It's built for mid-market and enterprise SaaS teams that sell at events, where the sales leader buys it, RevOps runs it, security has to sign off, and reps live in it every day. Raya isn't a tool on top of the CRM. It is the CRM, and it fills itself from email, calendar, business cards and calls, then drafts the next step for a person to approve. That work is done by a team of eleven named agents, each with one job, and none of them can change a record or send anything without a human saying yes. So the trust rules are simple: one place to approve, a source behind every value, undo for everything, and agents earn more freedom field by field, only as they prove themselves. If any part of that is off, tell me now, because every design decision after this stands on it."
+"Here's how I read Raya. After every event or call, the CRM goes stale and follow-ups slip. Software could fix that, but sales leaders won't let it act unless they can see what it did and undo it. Raya is the CRM itself, for SaaS teams that sell at events. It fills itself from email, calendar, cards and calls, and eleven agents draft the next steps, but nothing changes or sends until a person approves. Every value has a source, everything can be undone, and agents earn more freedom only as they prove themselves. If any of that is off, tell me now."
 
 ## 2. Why Nielsen Norman Group (1 min)
 
