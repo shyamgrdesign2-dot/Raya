@@ -744,3 +744,4 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - AI tags sit beside the record name, not buried in the card body, so they are seen first (Lookalike on company cards) (8 Dec 2026).
 - Any tooltip that explains Raya's own judgement (an AI tag, a score) uses the AI tooltip: gradient fill, gradient edge, spark and gradient title. Use `data-tone="ai"` on TooltipContent (8 Dec 2026).
 - Automations list has Cards (default) and Table views, like records. Cards reuse the template card. Rare, workspace-wide switches like Pause all live in the ⋯ menu, not up front (8 Dec 2026).
+- Automations explain themselves: a dismissible "How automations work" guide on the list (trigger, steps, dry run, publish then approve) and a Build, Test, Publish, Runs bar in the editor that names the next thing to do. An enabled automation reads "On", not "Running" (PRD naming gap) (8 Dec 2026).

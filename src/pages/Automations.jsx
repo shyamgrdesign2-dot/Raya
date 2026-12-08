@@ -19,7 +19,7 @@ const CHIP_OF = { attention: 'warn', live: 'new', paused: '' }
 const HEADER_TONE_OF = { attention: 'warning', live: 'success', paused: 'neutral' }
 import { AutoStart, TEMPLATE_GROUPS, templateGroupOf } from '../components/AutoStart'
 import { Signals } from './Signals'
-import { AutomationFrame, AutomationPauseNotice, AutomationTable, AutomationTemplates, AutomationMenu, SectionLink } from '@/features/automations/catalog'
+import { AutomationFrame, AutomationGuide, AutomationLifecycle, AutomationPauseNotice, AutomationTable, AutomationTemplates, AutomationMenu, SectionLink } from '@/features/automations/catalog'
 import { NewAutomationDialog } from '@/features/automations/new-automation'
 import { locationWith } from '@/app/router/surfaces'
 import { Icon as RayaIcon } from '@/components/icons'
@@ -149,7 +149,7 @@ const templateEntries = TEMPLATES.map(template => {
 })
 const rowStates = {
   attention: { id: 'attention', label: 'Needs you', rank: 0 },
-  live: { id: 'live', label: 'Running', rank: 1 },
+  live: { id: 'live', label: 'On', rank: 1 },
   paused: { id: 'paused', label: 'Paused', rank: 2 },
 }
 
@@ -193,7 +193,7 @@ function AutomationModule({ id, query, navigation }) {
   const draftCount = autos.filter(auto => auto.status === 'draft').length
   const waiting = autos.reduce((sum, auto) => sum + (auto.waiting || 0), 0)
   const facts = [
-    { key: 'running', text: `${pausedAll ? 0 : live} running` },
+    { key: 'running', text: `${pausedAll ? 0 : live} on` },
     { key: 'drafts', text: plural(draftCount, 'draft') },
     { key: 'waiting', text: `${plural(waiting, 'change')} to review` },
   ]
@@ -277,6 +277,7 @@ function AutomationModule({ id, query, navigation }) {
     onTemplates={() => go(modulePath.templates)} onSection={next => go(modulePath[next])}>
     <StyledTabs.Content value="list" data-auto-content="">
       {pausedAll && <AutomationPauseNotice onResume={() => openConfirm('pause')} />}
+      <AutomationGuide onDescribe={openNew} onTemplates={() => go(modulePath.templates)} />
       <AutomationTable rows={matched} statuses={allRows} statusId={statusId} triggerId={triggerId}
         setStatus={next => update({ status: next === 'all' ? null : next })}
         setTrigger={next => update({ trigger: next === 'all' ? null : next })}
@@ -611,6 +612,8 @@ function Editor({ id, modern, query = {}, navigation, section }) {
           </nav>
           <span data-auto-cost="" title="Estimated credits per run">About {perRun} cr per run</span>
         </div>
+        <AutomationLifecycle hasSteps={!!(a.draft || def)?.steps?.length} isDraft={!!a.draft} tested={tested} live={!!a.liveV}
+          paused={a.status === 'paused' || pausedAll} onOpen={setTab} />
       </> : <><div className="page-hero row gap8">
         <nav className="crm-breadcrumb grow" aria-label="Breadcrumb"><button className="link-button" onClick={() => go('/automations')}>Automations</button><Icon name="right" /><h1 className="automation-breadcrumb-h1" aria-current="page">{a.name}</h1></nav>
         <StatusPill a={a} pausedAll={pausedAll} />

@@ -672,3 +672,81 @@
   font-size: var(--type-meta-size);
 }
 [data-auto-layout] { display: inline-flex; }
+
+/* How automations work guide (user, 8 Dec 2026). A quiet card above the list; 4 numbered steps; the AI step carries the AI tint. */
+[data-auto-guide] {
+  display: grid;
+  gap: var(--space-stack-md);
+  margin-block-start: var(--space-stack-md);
+  padding: var(--space-stack-md);
+  border: var(--stroke-hairline) solid var(--border);
+  border-radius: var(--raya-radius-xl);
+  background: var(--card);
+}
+[data-auto-guide] > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-md); }
+[data-auto-guide] h2 { margin: 0; color: var(--heading, var(--foreground)); font-size: var(--type-subheading-size); font-weight: var(--type-subheading-weight); }
+[data-auto-guide] header p { margin: 0; color: var(--muted-foreground); font-size: var(--type-meta-size); }
+[data-auto-guide-actions] { display: flex; align-items: center; gap: var(--space-inline-xs); }
+[data-auto-guide] ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-auto-guide] li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-2xs);
+  padding: var(--space-stack-sm);
+  border-radius: var(--raya-radius-lg);
+  background: var(--secondary);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
+}
+[data-auto-guide] li[data-ai] { background: var(--ai-tonal-fill); }
+[data-auto-guide] li > span:last-child { color: var(--muted-foreground); }
+[data-auto-guide] li strong { color: var(--foreground); font-weight: var(--type-subheading-weight); }
+[data-auto-guide-icon] { color: var(--primary); }
+[data-auto-guide] li[data-ai] [data-auto-guide-icon] { color: var(--ai-fg); }
+[data-auto-guide-num] { color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--type-micro-size, var(--type-meta-size)); }
+
+/* Editor lifecycle bar: Build, Test, Publish, Runs; done steps ticked, the current one filled, with the next thing to do beside it. */
+[data-auto-lifecycle] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-md);
+  padding-block: var(--space-stack-sm);
+  border-block-end: var(--stroke-hairline) solid var(--border);
+}
+[data-auto-lifecycle] ol { display: flex; align-items: center; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
+[data-auto-lifecycle] li { display: flex; align-items: center; gap: var(--space-inline-xs); }
+[data-auto-lifecycle] li + li::before { content: ""; inline-size: var(--space-inline-md); block-size: var(--stroke-1); background: var(--border); }
+[data-auto-lifecycle] button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  padding: var(--space-stack-2xs) var(--space-inline-xs);
+  border: 0;
+  border-radius: var(--raya-radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--type-meta-size);
+  cursor: pointer;
+}
+[data-auto-lifecycle] button:hover { background: var(--secondary); color: var(--foreground); }
+[data-auto-lifecycle-dot] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--status-height);
+  block-size: var(--status-height);
+  border: var(--stroke-1) solid var(--border);
+  border-radius: var(--raya-radius-full);
+  font-size: var(--type-meta-size);
+}
+[data-auto-lifecycle] [data-state="done"] [data-auto-lifecycle-dot] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+[data-auto-lifecycle] [data-state="current"] button { color: var(--foreground); font-weight: var(--type-subheading-weight); }
+[data-auto-lifecycle] [data-state="current"] [data-auto-lifecycle-dot] { border-color: var(--primary); color: var(--primary); }
+[data-auto-lifecycle] p { margin: 0; color: var(--muted-foreground); font-size: var(--type-meta-size); }

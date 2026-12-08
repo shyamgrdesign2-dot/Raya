@@ -23,7 +23,7 @@ const sections = [
 const status = [
   { id: 'all', label: 'All' },
   { id: 'attention', label: 'Needs you' },
-  { id: 'live', label: 'Running' },
+  { id: 'live', label: 'On' },
   { id: 'paused', label: 'Paused' },
 ]
 const tones = { attention: 'warning', live: 'success', paused: 'neutral', draft: 'info' }
@@ -253,4 +253,67 @@ export function AutomationTemplates({ templates, options, group, setGroup, onUse
       })}
     </div> : <div data-auto-table=""><WorkListEmpty icon="lightbulb" title="No templates match" description="Search by another name or choose a different category." /></div>}
   </div>
+}
+
+/* How automations work (user, 8 Dec 2026: "how this works and how we could explore it"). 4 steps from the PRD lifecycle: trigger,
+   steps, dry run with cost, publish; whatever a run drafts waits for a person. Each step is a way in. Hidden once dismissed. */
+const GUIDE_KEY = 'raya.automations.guide.hidden'
+const guideSteps = [
+  { icon: 'clock', title: 'Pick what starts it', body: 'A schedule, a meeting ending, a record changing or a signal like funding.' },
+  { icon: 'spark', title: 'Describe it, Raya writes the steps', body: 'Say it in a sentence, or build it step by step. Up to 30 steps.', ai: true },
+  { icon: 'play', title: 'Test it on a real record', body: 'A dry run shows each step and the credits per run. Nothing is sent.' },
+  { icon: 'check', title: 'Publish, then you approve', body: 'It runs on its trigger. Every email or record change waits in Inbox for you.' },
+]
+export function AutomationGuide({ onDescribe, onTemplates }) {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(GUIDE_KEY) === '1' } catch { return false } })
+  if (hidden) return null
+  const hide = () => { setHidden(true); try { localStorage.setItem(GUIDE_KEY, '1') } catch { /* private mode */ } }
+  return <section data-auto-guide="" aria-labelledby="auto-guide-title">
+    <header>
+      <div>
+        <h2 id="auto-guide-title">How automations work</h2>
+        <p>Automations do the repeat work. You stay in the loop: nothing leaves Raya or changes a record until a person approves it.</p>
+      </div>
+      <div data-auto-guide-actions="">
+        <Button type="button" variant="tonal" size="sm" data-page-ai="" onClick={onDescribe}><Icon name="spark" size="sm" variant="bulk" />Describe one</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onTemplates}><Icon name="lightbulb" size="sm" />Browse templates</Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Hide how automations work" onClick={hide}><Icon name="x" size="sm" /></Button>
+      </div>
+    </header>
+    <ol>
+      {guideSteps.map((step, index) => <li key={step.title} data-ai={step.ai ? '' : undefined}>
+        <span data-auto-guide-icon=""><Icon name={step.icon} size="sm" variant="bulk" /></span>
+        <span data-auto-guide-num="">Step {index + 1}</span>
+        <strong>{step.title}</strong>
+        <span>{step.body}</span>
+      </li>)}
+    </ol>
+  </section>
+}
+
+/* Editor lifecycle (user, 8 Dec 2026): where this automation is on Build, Test, Publish, Runs, and the one thing to do next.
+   Each step opens its tab. The PRD rule: a draft runs only after a dry run and a published version. */
+export function AutomationLifecycle({ hasSteps, isDraft, tested, live, paused, onOpen }) {
+  const current = isDraft ? (!hasSteps ? 'build' : !tested ? 'test' : 'publish') : live ? 'runs' : 'build'
+  const order = ['build', 'test', 'publish', 'runs']
+  const at = order.indexOf(current)
+  const steps = [
+    { id: 'build', tab: 'steps', label: 'Build', hint: 'Add a trigger and at least 1 step.' },
+    { id: 'test', tab: 'test', label: 'Test', hint: 'Dry run this draft on a real record to see each step and the cost.' },
+    { id: 'publish', tab: 'versions', label: 'Publish', hint: 'Dry run passed. Publish to make this version live.' },
+    { id: 'runs', tab: 'runs', label: 'Runs', hint: paused ? 'Paused. Nothing runs until you resume.' : 'Live. Each run drafts its changes into Inbox for your approval.' },
+  ]
+  return <nav data-auto-lifecycle="" aria-label="Automation progress">
+    <ol>
+      {steps.map((step, index) => {
+        const state = index < at ? 'done' : index === at ? 'current' : 'next'
+        return <li key={step.id} data-state={state}>
+          <button type="button" onClick={() => onOpen(step.tab)} aria-current={state === 'current' ? 'step' : undefined}>
+            <span data-auto-lifecycle-dot="">{state === 'done' ? <Icon name="check" size="xs" /> : index + 1}</span>{step.label}
+          </button>
+        </li>
+      })}
+    </ol>
+    <p>{steps[at].hint}</p>
+  </nav>
 }
