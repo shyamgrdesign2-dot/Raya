@@ -25,11 +25,11 @@ file and copy it to ~/Desktop/HANDOFF-chat-shell.md after each stage, stop at ~9
 ### Client feedback, latest round (NOT done yet; do these first, in this order)
 1. **Reply bar closer to its card.** The copy / thumbs / time row sits too far below the card in Getting started. Pull it up
    (`[data-onboarding-thread] .reply-bar` margin, and the `replyBar` item spacing in agent-blocks.css).
-2. **One set of suggestions, not two.** Getting started ends with "You're set up. Ask me anything, or try one of these." plus tonal
+2. **PARTLY DONE** (static buttons dropped when the first look ran; chips still need the richer style) **One set of suggestions, not two.** Getting started ends with "You're set up. Ask me anything, or try one of these." plus tonal
    action buttons (an `actions` block in the `done` step of buildItems), AND the sticky follow-up chips below. Remove the static
    `actions` buttons; keep only the follow-up chips, styled better (icon, label, hover arrow; same family as the starter tiles). Rule
    for every thread: at the end of each Raya message, show 2-3 contextual suggestions, one set only.
-3. **Remove the trust lines.** "Read only until you approve. Undo anything; every step is logged.", "Your data with us", "Undo it
+3. **PARTLY DONE** (the onboarding CRM trust line is gone; search the rest of the repo) **Remove the trust lines.** "Read only until you approve. Undo anything; every step is logged.", "Your data with us", "Undo it
    anytime" and similar shield notes read as filler. Remove them everywhere in the thread shell (highlights `note` with
    `[data-trust-mark]` in onboarding buildItems `trust` items; search the repo for "Undo anything", "Your data", "logged").
 4. **Pin icon = the client's own icon.** Use these exact SVGs (TatvaPractice icon set, "pin-2"):

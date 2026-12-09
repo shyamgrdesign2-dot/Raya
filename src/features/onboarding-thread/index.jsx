@@ -355,7 +355,7 @@ function buildItems(state, ob, connecting) {
         .map(app => ({ ...appRow(app, 'crm'), ...(ob.scan === 'done' && app === 'HubSpot' ? { meta: 'Spotted in your email' } : {}) })) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
-    ...(ob.crm ? [] : [{ type: 'highlights', id: 'trust', items: [], note: 'Read only until you approve. Undo anything; every step is logged.' }]))
+    ) // No trust line (client: read as filler).
   // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
   if (ob.adminApp && (ob.crm === 'admin' || ob.adminApprovedAt)) {
     items.push({ type: 'text', id: 'admin-lead', text: `${ob.adminApp} needs your admin to approve me. I've drafted a request for them.` })
@@ -456,8 +456,9 @@ function buildItems(state, ob, connecting) {
     const asks = crm || email
       ? [crm && 'Which deals need attention this week?', email && 'Prep me for my next meeting', crm && !email && 'Which deals have no next step?', 'What can you do for my sales team?'].filter(Boolean).slice(0, 3)
       : ['What can you do for my sales team?', 'How do I connect my CRM later?', 'Show me an example with sample data']
-    items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything, or try one of these." })
-    items.push({ type: 'actions', id: 'done-asks', items: asks.map(text => ({ kind: 'neutral', label: text, name: 'ask', context: { text } })) })
+    // One set of suggestions only (client): after a first look, the sticky follow-up chips carry them; otherwise these buttons do.
+    items.push({ type: 'text', id: 'done-lead', text: ob.scan === 'done' ? "You're set up. Ask me anything." : "You're set up. Ask me anything, or try one of these." })
+    if (ob.scan !== 'done') items.push({ type: 'actions', id: 'done-asks', items: asks.map(text => ({ kind: 'neutral', label: text, name: 'ask', context: { text } })) })
   }
   // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
   if (ob.importOpen || ob.importIds?.length) {
