@@ -765,12 +765,12 @@ function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
         <span data-answer-avatar="" data-allset-avatar=""><WorkspaceCharacter size={30} animated /></span>
         <div data-allset-body="">
           <p>You're all set{g.name ? `, ${g.name}` : ''} 🎉 Here's what I can do for you next.</p>
-          {follow && !typing && shown >= total && <div data-allset-asks="" role="group" aria-label="Try asking">{chips(follow)}</div>}
         </div>
       </section>
       : <div key={g.id} data-onboarding-user=""><UserLine m={{ text: g.text }} /></div>)}
     {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
-    {follow && !allset && !typing && shown >= total && <div data-thread-suggestions="" data-follow-ups="" role="group" aria-label="Ask next">{chips(follow)}</div>}
+    {/* After the all-set reply too (client, seventh session): one row, sticky above the composer when the thread scrolls. */}
+    {follow && !typing && shown >= total && <div data-thread-suggestions="" data-allset-follow={allset ? '' : undefined} data-follow-ups="" role="group" aria-label="Ask next">{chips(follow)}</div>}
     <div ref={end} />
   </section>
 }

@@ -54,3 +54,7 @@
 [data-allset-body] { display: grid; gap: var(--space-inline-md); padding-block-start: calc((var(--thread-avatar, 30px) - var(--thread-reply-line, 20px)) / 2); }
 [data-allset-body] > p { margin: 0; color: var(--foreground); font-size: var(--thread-reply-size, var(--text-ui)); line-height: var(--thread-reply-line, 1.45); }
 [data-allset-asks] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
+/* Setup cards end without a reply bar (seventh session), so the next line of Raya's needs the space the bar used to give. */
+[data-onboarding-thread] [data-agent-card] + :is([data-block="text"], [data-block-text-wrap], [data-agent-card]) { margin-block-start: var(--space-stack-md, 1.5rem); }
+/* The asks after the all-set line start under its text, not under the character. */
+[data-onboarding-allset] + [data-allset-follow] { margin-block-start: 0; }
