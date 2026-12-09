@@ -700,6 +700,9 @@
 }
 [data-import-filter] button[aria-selected='true'] { background: var(--tonal-bg); color: var(--foreground); }
 [data-import-filter] small { margin-inline-start: var(--space-2xs); opacity: 0.7; }
+[data-import-filter] button { white-space: nowrap; }
+[data-import-table] td:is(:first-child, [data-field='amount'], [data-field='stage']) { white-space: nowrap; }
+[data-import-table] td[data-field='amount'] { font-variant-numeric: tabular-nums; }
 [data-import-table] { overflow: auto; border: 1px solid var(--border); border-radius: var(--raya-radius-md); }
 [data-import-table] table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 [data-import-table] th { position: sticky; inset-block-start: 0; padding: var(--space-inline-sm) var(--space-inline-md); background: var(--card); color: var(--muted-foreground); font-weight: 400; text-align: start; white-space: nowrap; }
@@ -1053,3 +1056,15 @@
 [data-about-option]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 [data-about-text] { display: grid; }
 @media (width <= 30rem) { [data-about-facts] { grid-template-columns: minmax(0, 1fr); } }
+/* Import, short version in the chat (thread shell): the files at a glance, the counts, what needs a look. */
+[data-import-glance] { display: flex; align-items: center; gap: var(--space-inline-md); }
+[data-import-glance] > span:last-child { display: grid; min-inline-size: 0; }
+[data-import-glance] small { overflow: hidden; color: var(--muted-foreground); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+[data-import-glance-icon] { display: grid; flex: none; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--raya-radius-sm); background: var(--tonal-bg); }
+[data-import-rows] { display: grid; gap: var(--space-inline-sm); }
+[data-import-rows] > header { display: flex; gap: var(--space-inline-sm); align-items: baseline; }
+[data-import-rows] > header small { color: var(--muted-foreground); }
+/* Import done (seventh session): the result and Undo on one line, not a lone button on an empty row. */
+[data-block="import"][data-state="done"] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding: var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-md); border-radius: var(--raya-radius-sm); background: var(--tonal-bg); }
+[data-block="import"][data-state="done"] > [data-import-result] { margin: 0; }
+[data-block="import"][data-state="done"] > [data-block-actions] { margin: 0; padding: 0; border: 0; }

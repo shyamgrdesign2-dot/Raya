@@ -1204,7 +1204,7 @@
   display: flex;
   gap: var(--space-inline-sm);
   align-items: center;
-  margin-block-start: var(--space-stack-md, 1.5rem);
+  margin-block-start: var(--space-inline-sm);
   padding-block-start: var(--space-inline-md);
   border: 0;
   color: var(--foreground);
@@ -1301,3 +1301,10 @@
 @media (prefers-reduced-motion: reduce) { [data-thread-shell] [data-setup-bar] { animation: none; } }
 /* With a strip on the composer (setup or continue), the starters sit closer under the box so the group stays compact. */
 [data-thread-shell] .home-compose:has([data-setup-bar], .home-continue) ~ [data-thread-starters] { margin-block-start: calc(-1 * var(--space-inline-xs)); }
+/* Canvas slot (seventh session): a card's working view, scrolled inside the panel. */
+[data-ts-canvas-slot] { flex: 1 1 auto; min-block-size: 0; overflow: auto; padding: var(--space-inline-lg); }
+[data-ts-canvas-slot] [data-import-canvas-foot] { position: sticky; inset-block-end: calc(-1 * var(--space-inline-lg)); margin-inline: calc(-1 * var(--space-inline-lg)); margin-block-end: calc(-1 * var(--space-inline-lg)); padding: var(--space-inline-md) var(--space-inline-lg); border-block-start: 1px solid var(--border); background: var(--card); }
+
+/* The first heading under the nav needs no extra space: the scroll area already starts below the nav. */
+[data-thread-shell] [data-ts-scroll] { margin-block-start: 0; padding-block-start: var(--space-inline-xs); }
+[data-thread-shell] [data-ts-scroll] > [data-ts-heading][data-ts-title]:first-child { margin-block-start: 0; }

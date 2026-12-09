@@ -20,7 +20,7 @@ function PhonePopover({ children, side = 'top', align = 'start' }) {
     <PopoverContent side={side} align={align} data-phone-pop="">
       {/* Seventh session (client): Raya herself greets, and the reason to scan reads big and centred. */}
       <header data-phone-pop-title=""><WorkspaceCharacter size={40} animated /><b>Raya on your phone</b>
-        <span>Scan with your phone camera to chat with me in <strong>Slack</strong> or <strong>Telegram</strong>. Same answers, same approvals.</span></header>
+        <span>Everything you do here, you can do from <strong>Slack</strong> or <strong>Telegram</strong>: ask, get briefs, approve changes. Scan with your phone camera to start.</span></header>
       <PhoneBlock b={{ type: 'phone' }} />
       <p data-phone-soon=""><Logo name="WhatsApp" size={20} /><span data-phone-soon-text=""><b>WhatsApp</b></span><span data-block-tag="neutral">Coming soon</span></p>
     </PopoverContent>
@@ -53,10 +53,10 @@ export function PhoneStrip() {
   </div>
   return <section data-phone-strip="" data-open="" aria-label="Raya on your phone">
     <header>
-      <Marks /><b>On your phone</b>
+      <Marks /><b>Raya on your phone</b>
       <button type="button" data-phone-strip-fold="" aria-label="Collapse Raya on your phone" aria-expanded="true" onClick={() => fold(true)}><Icon name="chev" size="xs" /></button>
     </header>
-    <p>Get briefs and approve changes from Slack or Telegram.</p>
+    <p>Scan with your phone to use Raya in Slack or Telegram. Everything you do here works there.</p>
     <ul data-phone-mini="">{CHANNELS.map(c => <li key={c.id}>
       <PhonePopover><button type="button" aria-label={`Show the ${c.label} QR code larger`}><Qr text={CHANNEL_LINK[c.id]} label={`QR code for ${c.label}`} logo={c.logo} /></button></PhonePopover>
       <span>{c.label}</span>
@@ -68,7 +68,7 @@ export function PhoneBanner() {
   const { state, dispatch } = useStore()
   if (!phoneEntryShown(state)) return null
   return <div data-phone-banner="" role="note">
-    <Marks /><span>Get briefs and approve changes from <b>Slack</b> or <b>Telegram</b>.</span>
+    <Marks /><span>Use Raya from your phone. Everything you do here works in <b>Slack</b> and <b>Telegram</b>.</span>
     <PhonePopover side="top" align="center"><button type="button" data-phone-banner-go="">Show QR code</button></PhonePopover>
     <button type="button" data-phone-banner-close="" aria-label="Hide" onClick={() => dispatch({ type: 'set', key: 'phoneEntryHidden', value: true })}><Icon name="x" size="xs" /></button>
   </div>

@@ -765,7 +765,8 @@ function reducer(s, a) { const n = journeyTick(ensurePlays(withAdmin(s, a, core)
 
 function core(s, a) {
   switch (a.type) {
-    case 'reset': { const f = freshState(a.kind); return { ...f, analytics: [...(s.analytics || []), ...f.analytics].slice(-ANALYTICS_CAP), idRemap: s.idRemap || {} } } // the analytics log survives resets
+    // A fresh user keeps how this browser signed in (Google, Slack or Telegram), so each onboarding path can be tried from the menu.
+    case 'reset': { const f = freshState(a.kind); if (s.session?.via && f.session) f.session = { ...f.session, via: s.session.via }; return { ...f, analytics: [...(s.analytics || []), ...f.analytics].slice(-ANALYTICS_CAP), idRemap: s.idRemap || {} } } // the analytics log survives resets
     case 'event': return ev(s, a.name, a.props)
     // Credits (Proposed, Demo). creditSpend: a chat job or outbound run. planUpgrade: { plan, seats, period, from }. creditTopUp: { credits }.
     case 'creditSpend': return { ...s, billing: spend(billingOf(s), clean({ teammateId: a.teammateId, jobId: a.jobId })) }

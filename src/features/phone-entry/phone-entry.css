@@ -107,3 +107,7 @@
 [data-phone-quick] button[data-unlinked] { opacity: 0.45; filter: grayscale(1); }
 [data-phone-quick] button[data-unlinked]:hover { opacity: 1; filter: none; }
 [data-ts-sidebar][data-state='closed'] [data-phone-strip][data-linked] [data-phone-quick] { flex-direction: column; }
+
+/* Open card (seventh session): the QR codes carry the logos, so the header is the title alone, on one line. */
+[data-phone-strip][data-open] > header [data-phone-marks] { display: none; }
+[data-phone-strip][data-open] > header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

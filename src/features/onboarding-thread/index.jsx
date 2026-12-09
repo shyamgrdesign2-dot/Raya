@@ -182,7 +182,12 @@ function useOnboarding() {
       }, SCAN_MS)
       return
     }
-    if (action === 'scan-skip') return next('scan', { scan: 'skipped' })
+    if (action === 'scan-skip') {
+      // Google sign-in already gave Gmail and Calendar: stopping the look does not take that back, so the email step stays done.
+      const now = getState ? getState() : state
+      if (viaOf(now) === 'google' && !has(now, 'email')) dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' })
+      return next('scan', { scan: 'skipped' })
+    }
     // About you: saved where UAT's Welcome saves it (state.onboarding, state.role, the workspace name), then on to the CRM.
     if (action === 'about' && context.op === 'save') {
       dispatch({ type: 'welcomeDone', answers: { ...(state.onboarding || {}), ...context.answers, via: 'chat' } })
@@ -194,6 +199,7 @@ function useOnboarding() {
     if (action === 'found-ok') return next('found')
     // Import runs inside the thread as an import card (plan C), anchored under the card that offered it.
     if (action === 'import' && !context.op) return set({ importFrom: latest.current.step === 'found' ? 'found' : latest.current.step, importOpen: true })
+    if (action === 'import' && context.op === 'later' && latest.current.step === 'found') return next('found')
     if (action === 'import' && context.op === 'later') return latest.current.step === 'import' && !latest.current.importOpen ? next('import', { imported: 'later' }) : set({ importOpen: false })
     if (action === 'import' && context.op === 'run') {
       const f = context.file, col = field => f.columns.findIndex(c => context.mapping[c] === field)
@@ -206,6 +212,7 @@ function useOnboarding() {
         return id
       })
       const from = latest.current.importFrom || (latest.current.step === 'import' || latest.current.imported ? 'import' : undefined)
+      if (latest.current.step === 'found') return next('found', { importIds: ids })
       if (from === 'email') return next('email', { email: 'import', importIds: ids })
       if (from === 'import') return next('import', { imported: 'done', importIds: ids })
       return set({ importIds: ids })
@@ -384,8 +391,8 @@ function buildItems(state, ob, connecting) {
       : channel ? `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. You came in through **${CHANNEL_NAME[channel]}**, so I'll message you there when something needs you. First, let me see your week.`
       : `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me take a quick look at your week.` },
     { type: 'card', id: 'scan', icon: 'search',
-      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : needMail ? 'Connect email and calendar' : 'Take a first look?',
-      sub: ob.scan ? undefined : needMail ? 'Read only. Then I look at your calendar and 90 days of email.' : 'Your calendar and 90 days of email. About 5 seconds.',
+      title: ob.scan === 'running' || (!ob.scan && !needMail) ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : needMail ? 'Connect email and calendar' : 'Take a first look?',
+      sub: ob.scan ? undefined : needMail ? 'Read only. Then I look at your calendar and 90 days of email.' : 'Your calendar and 90 days of email, from your Google sign-in. About 5 seconds.',
       status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
       blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
         : needMail && !ob.scan ? [{ type: 'rows', items: MAILS.map(app => appRow(app, 'email')) }] : [],
@@ -393,7 +400,7 @@ function buildItems(state, ob, connecting) {
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
         // It starts by itself (client, seventh session: Google sign-in already allowed it, and a click to begin is one too many).
         // Stop keeps the human in charge while it runs; Take a look is there only if it was stopped before starting.
-        : ob.scan === 'running' ? { footer: { actions: [{ kind: 'skip', label: 'Stop', name: 'scan-skip' }] } }
+        : ob.scan === 'running' || (!ob.scan && !needMail) ? { footer: { actions: [{ kind: 'skip', label: 'Stop', name: 'scan-skip' }] } }
         : ob.scan ? {} : needMail ? { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }] } }
         : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
     ...(ob.scan === 'done' ? [
@@ -468,14 +475,14 @@ function buildItems(state, ob, connecting) {
     const nothing = !has(state, 'crm') && !has(state, 'email') && !ob.dealId && !ob.importIds?.length
     // Nothing to read (plan B): two ways to see value today, a list or sample data, so the user still tries something.
     if (nothing && !ob.sample) {
-      items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet. Two ways to see what I do today:' })
-      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Try Raya now',
+      // One card (client, seventh session: "why a card that opens another card?"): the import itself is here, sample data is the
+      // other way in, as a button. Done or skipped, it folds to one line.
+      items.push({ type: 'text', id: 'found-lead', text: "Nothing is connected yet. Drop your deals here and I'll start from them, or try me on sample data." })
+      items.push({ type: 'card', id: 'found', icon: 'upload', title: 'Bring in your deals',
         status: null,
-        blocks: ob.step === 'found' ? [{ type: 'rows', items: [
-          { icon: 'upload', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
-          { icon: 'spark', title: 'Try with sample data', meta: 'Marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
-        ] }] : [],
-        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'found-ok' }] } } : { resolved: { text: 'Skipped for now', tone: 'warning' } }) })
+        blocks: ob.step === 'found' || ob.importIds?.length ? [importBlock(state, ob)] : [],
+        ...(ob.step === 'found' && !ob.importIds?.length ? { footer: { meta: 'No file to hand?', actions: [{ kind: 'neutral', icon: 'spark', label: 'Try sample data', name: 'sample-load' }] } }
+          : ob.importIds?.length ? {} : { resolved: { text: 'Skipped for now', tone: 'warning' } }) })
     } else if (nothing && ob.sample) {
       items.push({ type: 'text', id: 'found-lead', text: 'Sample deals loaded.' })
       items.push({ type: 'card', id: 'found', icon: 'spark', title: 'What I found in the sample',
@@ -490,7 +497,7 @@ function buildItems(state, ob, connecting) {
       const value = deals.reduce((k, o) => k + (o.Amount || 0), 0)
       items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far.' })
       items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: null,
-        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: ob.importIds?.length ? 'Your import' : 'What you told me' }],
+        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], ...(ob.importIds?.length ? {} : { source: 'What you told me' }) }, ...(ob.importIds?.length ? [importBlock(state, ob)] : [])],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : {}) })
     }
     // The first look already showed the inbox (client, seventh session): with no CRM after it, no second summary that reads 0 deals.
@@ -519,7 +526,8 @@ function buildItems(state, ob, connecting) {
     items.push({ type: 'card', id: 'import', icon: 'upload', title: 'Import a list',
       // The import itself sits in this card (client, seventh session): no "Import a file" button that opens a second card.
       blocks: ob.imported === 'later' ? [] : [importBlock(state, ob)],
-      ...(ob.imported ? (ob.imported === 'done' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } } : fold('Skipped for now', 'import', 'imported', 'warning'))
+      // Done: the block above already says what came in, with Undo, so no second line repeats it.
+      ...(ob.imported ? (ob.imported === 'done' ? {} : fold('Skipped for now', 'import', 'imported', 'warning'))
         : {}) })
   }
   if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last step. Give your first teammate a job. It works in the background and asks before anything goes out.' })
@@ -528,7 +536,7 @@ function buildItems(state, ob, connecting) {
     blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [(() => {
       // The role from About you picks the first job, as UAT's Welcome recommends teammates from its answers.
       const rec = ROLE_JOB[state.role]
-      const options = rec ? [...JOBS.filter(j => j.value === rec).map(j => ({ ...j, sub: `Recommended for a ${roleLabel(state.role).toLowerCase()}. ${j.sub}` })), ...JOBS.filter(j => j.value !== rec)] : JOBS
+      const options = rec ? [...JOBS.filter(j => j.value === rec).map(j => ({ ...j, sub: `Recommended for ${/^[aeiou]/i.test(roleLabel(state.role)) ? 'an' : 'a'} ${roleLabel(state.role).toLowerCase()}. ${j.sub}` })), ...JOBS.filter(j => j.value !== rec)] : JOBS
       return { type: 'choice', options, value: rec, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }
     })()],
     ...(ob.teammate === 'later' ? fold('Skipped for now', 'teammate', 'teammate', 'warning')
@@ -542,7 +550,7 @@ function buildItems(state, ob, connecting) {
     items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything." })
   }
   // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
-  if ((ob.importOpen || ob.importIds?.length) && ob.importFrom && ob.importFrom !== 'import') {
+  if ((ob.importOpen || ob.importIds?.length) && ob.importFrom && !['import', 'found'].includes(ob.importFrom)) {
     const at = items.findIndex(i => i.type === 'card' && i.id === ob.importFrom)
     const card = { type: 'card', id: 'import-run', icon: 'deal', title: 'Import deals', sub: 'Nothing is saved until you press Import.', blocks: [importBlock(state, ob)] }
     items.splice(at >= 0 ? at + 1 : items.length, 0, card)

@@ -12,7 +12,10 @@
    Contract (unchanged for the two callers): b = { object, fields:[{ value, label, match? }], existing?:[name], apps?:[app],
    sampleFile?, result?, action }. Run sends { op:'run', file:{ name, columns, rows }, mapping, duplicates } where the file is
    already cleaned: one column per field, skipped rows left out. Nothing leaves the browser. */
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { threadShell } from '@/app/flags'
+import { closeCanvas, openCanvas, useCanvas, useCanvasSlot } from '@/layouts/thread-shell/canvas'
 import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/ui'
@@ -108,6 +111,9 @@ function analyse(files, mapping, b) {
 
 const STATUS = { new: ['success', 'New'], fixed: ['warning', 'Fixed'], duplicate: ['info', 'Duplicate'], skipped: ['error', 'Skipped'] }
 
+// Amounts read as money in the review table, not raw numbers.
+const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
 export function ImportBlock({ b, send }) {
   const [phase, setPhase] = useState(b.result ? 'done' : 'source')
   const [files, setFiles] = useState([])
@@ -122,6 +128,17 @@ export function ImportBlock({ b, send }) {
   const [result, setResult] = useState(null)
   const input = useRef(null)
   const noun = b.object || 'records'
+  // Thread shell (seventh session, client: "too extensive in the chat"): the review opens in the canvas beside the thread, which
+  // narrows the chat like an artifact. The card in the chat keeps a short summary. Closing the canvas (× or Esc) just hides it.
+  const canvasId = useId(), canvas = useCanvas(), slot = useCanvasSlot()
+  const docked = threadShell && panel && canvas?.kind === 'slot' && canvas.id === canvasId
+  const shownOnce = useRef(false)
+  useEffect(() => {
+    if (!threadShell || !panel || phase !== 'review') return
+    const n = files.filter(f => f.status === 'ready').length
+    openCanvas({ kind: 'slot', id: canvasId, title: `Import ${noun}`, meta: `${n} ${n === 1 ? 'file' : 'files'} ready. Nothing is saved until you import.` })
+  }, [panel, phase, files.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (docked) shownOnce.current = true; else if (panel && shownOnce.current && threadShell) { shownOnce.current = false; setPanel(false) } }, [docked, canvas])
 
   const plan = useMemo(() => analyse(files, mapping, b), [files, mapping, b])
   const ready = files.filter(f => f.status === 'ready')
@@ -133,7 +150,7 @@ export function ImportBlock({ b, send }) {
   const addFile = f => {
     setFiles(list => [...list.filter(x => x.name !== f.name), f])
     if (f.columns) setMapping(m => ({ ...Object.fromEntries(f.columns.map(c => [c, guessField(c, b.fields)])), ...m }))
-    setPhase('review'); setPaste(false)
+    setPhase('review'); setPaste(false); setPanel(true)
   }
   const readFiles = list => [...list].forEach(file => {
     const id = file.name + file.size
@@ -160,7 +177,7 @@ export function ImportBlock({ b, send }) {
     const take = plan.rows.filter(r => r.status === 'new' || r.status === 'fixed' || (r.status === 'duplicate' && dupes === 'merge'))
     const fieldCols = b.fields.map(f => f.value)
     const file = { name: ready.map(f => f.name).join(', '), columns: fieldCols, rows: take.map(r => fieldCols.map(k => r.values[k] || '')) }
-    setPhase('importing'); setPanel(false)
+    setPhase('importing'); setPanel(false); if (docked) closeCanvas()
     window.setTimeout(() => {
       setResult({ created: plan.counts.new + plan.counts.fixed, merged: dupes === 'merge' ? plan.counts.duplicate : 0, skipped: plan.counts.skipped + (dupes === 'skip' ? plan.counts.duplicate : 0), skippedRows: plan.rows.filter(r => r.status === 'skipped' || (r.status === 'duplicate' && dupes === 'skip')) })
       setPhase('done')
@@ -229,7 +246,8 @@ export function ImportBlock({ b, send }) {
   /* ---------- review ---------- */
   const unmatched = columns.filter(c => !mapping[c])
   const matched = columns.filter(c => mapping[c])
-  const twice = b.fields.filter(f => matched.filter(c => mapping[c] === f.value).length > 1)
+  // Only within one file: two files each with their own name column is normal, two name columns in one file is not.
+  const twice = b.fields.filter(f => ready.some(file => file.columns.filter(c => mapping[c] === f.value).length > 1))
   const issues = plan.rows.filter(r => r.status !== 'new' && r.why)
   const select = c => <select data-import-select="" aria-label={`Field for ${c}`} value={mapping[c] || ''} onChange={e => setMapping(m => ({ ...m, [c]: e.target.value }))}>
     <option value="">Leave out</option>{b.fields.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}</select>
@@ -239,6 +257,71 @@ export function ImportBlock({ b, send }) {
   </p>
   const importLabel = phase === 'importing' ? 'Importing' : missing ? 'Pick a name column' : `Import ${plural(toImport, noun.replace(/s$/, ''), noun)}`
   const primary = <Act kind="primary" disabled={missing || !toImport || phase === 'importing'} onClick={run}>{importLabel}</Act>
+
+  // The short version for the chat (thread shell): what came in, the counts, what needs you, and the two actions.
+  const bad = files.filter(f => f.status === 'error').length
+  const needs = [bad && `${plural(bad, 'file')} could not be read`, unmatched.length && `${plural(unmatched.length, 'column')} not matched`, issues.length && `${plural(issues.length, 'row')} fixed or skipped`].filter(Boolean)
+  if (threadShell) return <div data-block="import" data-state="review" data-glance="" data-drag={drag ? '' : undefined} {...dropProps}>
+    {picker}
+    <div data-import-glance="">
+      <span data-import-glance-icon="" aria-hidden="true"><Icon name="file" size="sm" /></span>
+      <span><b>{ready.length ? plural(ready.length, 'file') + ' ready' : 'No file could be read'}</b><small>{files.map(f => f.name).join(', ')}</small></span>
+    </div>
+    {ready.length > 0 && summary}
+    {needs.length > 0 && <p data-import-alert="" data-tone={missing ? 'error' : 'warning'}><Icon name="info" size="sm" />{missing ? 'Pick which column is the name. ' : ''}{needs.join(', ')}. Review shows each one.</p>}
+    <div data-block-actions="">
+      <Act kind="skip" onClick={() => { setFiles([]); setMapping({}); setPhase('source'); if (docked) closeCanvas() }}>Start over</Act>
+      <Act kind="neutral" onClick={() => docked ? closeCanvas() : setPanel(true)}>{docked ? 'Hide details' : 'Review details'}</Act>
+      {ready.length > 0 && primary}
+    </div>
+    {docked && slot && createPortal(<div data-block="import" data-state="review" data-in-canvas="">
+    <ul data-import-files="">
+      {files.map(f => <li key={f.id} data-status={f.status}>
+        {f.app ? <Logo name={f.app} size={18} /> : <Icon name={f.status === 'error' ? 'warn' : 'file'} size="sm" />}
+        <span><b>{f.name}</b><small>{f.status === 'error' ? f.error : `${plural(f.rows.length, 'row')} · ${plural(f.columns.length, 'column')}${f.size ? ` · ${kb(f.size)}` : ''}${f.sample ? ' · sample rows in this prototype' : ''}${f.truncated ? ' · first 2,000 rows' : ''}`}</small></span>
+        <button type="button" data-import-remove="" aria-label={`Remove ${f.name}`} onClick={() => removeFile(f.id)}><Icon name="x" size="xs" /></button>
+      </li>)}
+      <li data-import-add=""><button type="button" onClick={() => input.current?.click()}><Icon name="plus" size="sm" />Add another file</button></li>
+    </ul>
+
+    {ready.length > 0 && <>
+      {summary}
+      <section data-import-columns="" aria-label="Columns">
+        <header><b>Columns</b><small>{matched.length} of {columns.length} matched</small></header>
+        {missing && <p data-import-alert="" data-tone="error"><Icon name="warn" size="sm" />{b.object === 'deals' ? 'None of your columns looks like a deal or company name. Pick which one is.' : `Pick the column with the ${b.fields[0].label.toLowerCase()}.`}</p>}
+        {unmatched.length > 0 && <ul data-import-unmatched="">{unmatched.map(c => <li key={c}><span><b>{c}</b><small>Not matched. It is left out unless you pick a field.</small></span>{select(c)}</li>)}</ul>}
+        <ul data-import-matched="">{matched.map(c => <li key={c}><label><span>{c}</span><Icon name="arrowR" size="xs" />{select(c)}</label></li>)}</ul>
+        {twice.length > 0 && <p data-import-alert="" data-tone="warning"><Icon name="info" size="sm" />{twice.map(f => f.label).join(', ')}: two columns go there. I use the first one that has a value.</p>}
+      </section>
+
+
+      {plan.counts.duplicate > 0 && <div data-import-dupes="">
+        <span>{plural(plan.counts.duplicate, noun.replace(/s$/, ''), noun)} you already have</span>
+        <span role="radiogroup" aria-label="Duplicates" data-connect-perm="">
+          {[['merge', 'Update them'], ['skip', 'Skip them']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={dupes === v} onClick={() => setDupes(v)}>{l}</button>)}
+        </span>
+      </div>}
+      <section data-import-rows="" aria-label="Rows"><header><b>Rows</b><small>{plural(plan.rows.length, 'row')}</small></header>
+          <div data-import-filter="" role="tablist" aria-label="Show">
+            {[['all', 'All', plan.rows.length], ['look', 'Needs a look', issues.length], ['skipped', 'Skipped', plan.counts.skipped]].map(([v, l, n]) =>
+              <button key={v} type="button" role="tab" aria-selected={filter === v} onClick={() => setFilter(v)}>{l} <small>{n}</small></button>)}
+          </div>
+          <div data-import-table="" role="region" aria-label="Rows" tabIndex={0}><table>
+            <thead><tr><th scope="col">Status</th>{b.fields.map(f => <th key={f.value} scope="col">{f.label}</th>)}<th scope="col">Why</th></tr></thead>
+            <tbody>{plan.rows.filter(r => filter === 'all' || (filter === 'skipped' ? r.status === 'skipped' : r.status !== 'new')).map((r, i) => <tr key={i} data-status={r.status}>
+              <td><span data-block-tag={STATUS[r.status][0]}>{STATUS[r.status][1]}</span></td>
+              {b.fields.map(f => <td key={f.value} data-field={f.value}>{r.values[f.value] ? (f.value === 'amount' && !isNaN(Number(r.values[f.value])) ? USD.format(Number(r.values[f.value])) : r.values[f.value]) : <span data-import-blank="">Blank</span>}</td>)}
+              <td><small>{r.why || ' '}</small></td></tr>)}</tbody>
+          </table></div>
+      </section>
+    </>}
+
+      <div data-block-actions="" data-import-canvas-foot="">
+        <Act kind="neutral" onClick={() => input.current?.click()}>Add files</Act>
+        {ready.length > 0 && primary}
+      </div>
+    </div>, slot)}
+  </div>
 
   return <div data-block="import" data-state="review" data-drag={drag ? '' : undefined} {...dropProps}>
     {picker}
@@ -293,7 +376,7 @@ export function ImportBlock({ b, send }) {
             <thead><tr><th scope="col">Status</th>{b.fields.map(f => <th key={f.value} scope="col">{f.label}</th>)}<th scope="col">Why</th></tr></thead>
             <tbody>{plan.rows.filter(r => filter === 'all' || (filter === 'skipped' ? r.status === 'skipped' : r.status !== 'new')).map((r, i) => <tr key={i} data-status={r.status}>
               <td><span data-block-tag={STATUS[r.status][0]}>{STATUS[r.status][1]}</span></td>
-              {b.fields.map(f => <td key={f.value}>{r.values[f.value] || <span data-import-blank="">Blank</span>}</td>)}
+              {b.fields.map(f => <td key={f.value} data-field={f.value}>{r.values[f.value] ? (f.value === 'amount' && !isNaN(Number(r.values[f.value])) ? USD.format(Number(r.values[f.value])) : r.values[f.value]) : <span data-import-blank="">Blank</span>}</td>)}
               <td><small>{r.why || ' '}</small></td></tr>)}</tbody>
           </table></div>
         </SheetBody>
