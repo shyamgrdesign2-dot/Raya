@@ -345,9 +345,9 @@ function ArtifactLink({ id }) {
   }
   if (!a) return <div className="artifact-link"><span className="muted small">This page was deleted.</span></div>
   /* Thread shell: one clickable artifact card like Claude's (icon, title, kind), the whole card opens it beside the chat. */
-  if (threadShell) return <button type="button" data-artifact-card="" onClick={open} aria-label={`Open ${a.title}`}>
-    <span data-artifact-card-icon="" aria-hidden="true"><Icon name="artifact" /></span>
-    <span data-artifact-card-text=""><b>{a.title}</b><small>{a.kind ? a.kind[0].toUpperCase() + a.kind.slice(1) : 'Page'} · Click to open</small></span>
+  if (threadShell) return <button type="button" data-reply-artifact="" onClick={open} aria-label={`Open ${a.title}`}>
+    <span data-reply-artifact-icon="" aria-hidden="true"><Icon name="artifact" /></span>
+    <span data-reply-artifact-text=""><b>{a.title}</b><small>{a.kind ? a.kind[0].toUpperCase() + a.kind.slice(1) : 'Page'} · Click to open</small></span>
   </button>
   return <div className="artifact-link"><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={open}>Open page</button></div>
 }

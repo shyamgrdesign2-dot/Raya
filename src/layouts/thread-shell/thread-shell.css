@@ -806,7 +806,7 @@
 
 /* Artifact card in a reply (9 Dec 2026, client: "the chip and Open page button look poor"): one card like Claude's, icon tile,
    title and kind; the whole card opens the artifact beside the chat. */
-[data-artifact-card] {
+[data-reply-artifact] {
   display: flex;
   align-items: center;
   gap: var(--space-3, 12px);
@@ -821,9 +821,9 @@
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
 }
-[data-artifact-card]:hover { border-color: var(--border-strong); background: var(--muted); }
-[data-artifact-card]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-[data-artifact-card-icon] {
+[data-reply-artifact]:hover { border-color: var(--border-strong); background: var(--muted); }
+[data-reply-artifact]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-reply-artifact-icon] {
   display: grid;
   flex: none;
   place-items: center;
@@ -834,9 +834,9 @@
   background: var(--background);
   color: var(--muted-foreground);
 }
-[data-artifact-card-icon] [data-icon] { inline-size: 18px; block-size: 18px; }
-[data-artifact-card-text] { display: flex; flex-direction: column; min-inline-size: 0; gap: var(--space-2xs, 2px); }
-[data-artifact-card-text] b { overflow: hidden; font-size: var(--text-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-[data-artifact-card-text] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-reply-artifact-icon] [data-icon] { inline-size: 18px; block-size: 18px; }
+[data-reply-artifact-text] { display: flex; flex-direction: column; min-inline-size: 0; gap: var(--space-2xs, 2px); }
+[data-reply-artifact-text] b { overflow: hidden; font-size: var(--text-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+[data-reply-artifact-text] small { color: var(--muted-foreground); font-size: var(--text-xs); }
 [data-thread-shell] [data-ask-dock] [data-ask-dock-action] { background: var(--muted); color: var(--foreground); }
 [data-thread-shell] [data-ask-dock][data-has-text] [data-ask-dock-action='send'] { background: var(--foreground); color: var(--background); }

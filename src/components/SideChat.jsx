@@ -10,7 +10,10 @@ import { useStore } from '../store'
 import { OBJECTS, OBJECT_OF, titleOf } from '../crm'
 import { meetingOf } from '../data/meetings'
 import { mentionList } from '../mentions'
-import { Composer, useDictation } from './ui'
+import { Composer, MoreMenu, useDictation } from './ui'
+import { chatActions } from './RecentChats'
+import { NameModal } from './RecordViews'
+import { LoopSheet, canRepeat } from './Loop'
 import { chatRunning } from '../jobs'
 import { STATUS_WORDS, chatStatus, isArchived, lastAt, whenOf } from '../chatLife'
 import { Thread } from './Shell'
@@ -106,7 +109,10 @@ function AskPanelHistory({ chats, active, onChoose, onAll, onRestore }) {
 }
 
 export function SideChat() {
-  const { state, route, send, command, go, dispatch, teammateAsk } = useStore()
+  const store = useStore()
+  const { state, route, send, command, go, dispatch, teammateAsk } = store
+  const [renaming, setRenaming] = useState(false)
+  const [repeating, setRepeating] = useState(false)
   const [removedScope, setRemovedScope] = useState('')
   const composerInput = useRef(null)
   const id = state.sideChat
@@ -160,6 +166,13 @@ export function SideChat() {
             onAll={() => { close(); go('/chats') }} />
           <AskPanelAction label="New chat" icon="edit" disabled={!chat} onClick={startNew} />
           {chat && <AskPanelAction label="Open full page" icon="expand" onClick={() => { close(); go('/chat/' + chat.id) }} />}
+          {/* The thread's ⋮ (9 Dec 2026, client): the same actions as the thread page and its sidebar row. */}
+          {chat && <MoreMenu label="Thread options" items={[
+            { label: 'New conversation', icon: 'newChat', onClick: startNew },
+            ...(canRepeat(chat) ? [{ label: 'Repeat on a schedule', icon: 'loop', onClick: () => setRepeating(true) }] : []),
+            '-',
+            ...chatActions(chat, { ...store, onRename: () => setRenaming(true) }),
+          ]} />}
           <AskPanelAction label="Close chat" icon="x" onClick={close} />
         </div>
       </header> : <header className="side-chat-head">
@@ -168,6 +181,8 @@ export function SideChat() {
         {chat && <button className="icon-button" aria-label="Open full page" title="Open full page" onClick={() => { close(); go('/chat/' + chat.id) }}><Icon name="link" /></button>}
         <button className="icon-button" aria-label="Close chat" title="Close" onClick={close}><Icon name="x" /></button>
       </header>}
+      {renaming && chat && <NameModal title="Rename chat" initial={chat.title} action="Rename" onDone={t => dispatch({ type: 'chatPatch', id: chat.id, patch: { title: t } })} onClose={() => setRenaming(false)} />}
+      {repeating && chat && <LoopSheet chat={chat} onClose={() => setRepeating(false)} />}
       {/* role=log + polite: screen reader users hear each reply (Nov 2026 committee: replies were silent). */}
       {chat?.messages.length ? <div className="side-chat-thread" role="log" aria-live="polite" aria-relevant="additions"><Thread chat={chat} /></div> : (
         flags.shell ? <div className="side-chat-empty" data-ask-starters="" data-ask-character={flags.pages.agents ? '' : undefined}>

@@ -8,6 +8,7 @@ import { SectionToolbar, SegmentMenu, SegmentedControl } from '@/components/patt
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { threadShell } from '@/app/flags'
+import { useStore } from '../../store'
 import { TabsContent } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { accessLabel, typeOf } from '@/artifacts'
@@ -236,15 +237,25 @@ function ViewerBreadcrumb() {
 
 /* The open app's header (user, 8 Dec 2026): 1 row like the record pages. Back is an icon beside the title; Refresh and Download are
    visible buttons next to Share; Copy link, Details and Delete stay in ⋯. */
+/* Thread shell (9 Dec 2026, client: "I opened only this artifact, so close it, don't go back"): × closes the artifact. Opened from a
+   thread (chat column open), it returns to that thread full width; otherwise to the Artifacts list. */
+function CloseArtifact() {
+  const { state, dispatch, go } = useStore()
+  const thread = state.sideChat && state.sideChat !== 'new' ? state.sideChat : null
+  const close = () => { if (thread) { dispatch({ type: 'set', key: 'sideChat', value: null }); go('/chat/' + thread) } else go('/apps') }
+  return <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" theme="neutral" aria-label="Close" data-artifact-back="" onClick={close}>
+    <Icon name="x" size="sm" />
+  </Button></TooltipTrigger><TooltipContent>{thread ? 'Close and return to the thread' : 'Close'}</TooltipContent></Tooltip>
+}
 const VISIBLE = ['refresh', 'download']
 export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
   const owner = userName(state, artifact.byId)
   const shown = actions.filter(action => VISIBLE.includes(action.id)).map(({ separate, ...action }) => ({ ...action, label: action.id === 'download' ? 'Download' : action.label }))
   const more = actions.filter(action => !VISIBLE.includes(action.id))
   return <div data-collection="artifact-detail" data-artifact-detail-top="" data-artifact-detail-row="">
-    <Tooltip><TooltipTrigger asChild><Button asChild variant="ghost" size="icon-sm" theme="neutral">
+    {threadShell ? <CloseArtifact /> : <Tooltip><TooltipTrigger asChild><Button asChild variant="ghost" size="icon-sm" theme="neutral">
       <a href="#/apps" aria-label="Back to Apps" data-artifact-back=""><Icon name="left" size="sm" /></a>
-    </Button></TooltipTrigger><TooltipContent>Back to Apps</TooltipContent></Tooltip>
+    </Button></TooltipTrigger><TooltipContent>Back to Apps</TooltipContent></Tooltip>}
     <PageHeader title={artifact.title} icon={typeOf(artifact).icon}
       facts={[
         { key: 'type', text: typeOf(artifact).label },
