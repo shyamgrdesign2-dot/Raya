@@ -745,7 +745,8 @@
 /* Canvas beside a thread (canvas.tsx): the thread narrows on the left, the canvas takes the right, split by a hairline, like Claude. */
 [data-ts-canvas] {
   display: flex;
-  flex: 0 0 min(58%, 960px);
+  /* At least 340px for the panel; on narrow screens it takes less than half so the chat stays readable. */
+  flex: 0 0 clamp(340px, min(58%, 100% - 460px), 960px);
   flex-direction: column;
   min-inline-size: 0;
   border-inline-start: var(--stroke-hairline, 1px) solid var(--border);

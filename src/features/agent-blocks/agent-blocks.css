@@ -1070,3 +1070,10 @@
 [data-block="import"][data-state="done"] > [data-block-actions] { margin: 0; padding: 0; border: 0; }
 [data-block="phone-wrap"] { display: grid; gap: var(--space-inline-md); }
 [data-phone-hint] { margin: 0; color: var(--muted-foreground); font-size: var(--text-ui); text-align: center; }
+/* Narrow reply column (seventh session: chat beside the import panel at 1024px): the result drops under the step instead of
+   squeezing it to a letter per line. */
+[data-agent-reply], [data-onboarding-thread] { container-type: inline-size; }
+@container (max-width: 460px) {
+  [data-block='live'] li { grid-template-columns: 1.25rem minmax(0, 1fr); }
+  [data-block='live'] li b { grid-column: 2; }
+}
