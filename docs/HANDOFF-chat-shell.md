@@ -994,3 +994,4 @@ New client asks, not started:
    - Drop the separate Needs-a-look list (the table already shows every reason) and duplicate controls unless duplicates exist.
    - One sticky footer: the count and Import.
 - Round 9: inset panels in cards use 8px corners (import rows, phone tiles); phone card tiles are one row with a 72px code (card ~205px tall, was ~290px).
+- Round 10: phone card is the hint on the left with two small tiles (code over the app name) on the right; stacks centred when the column is under 460px.
