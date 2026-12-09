@@ -48,10 +48,10 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
 ### Client feedback still open (in this order)
 **PLAN FOR THE NEXT SESSION (written at 77% usage, last commit `a46d9c9`). Do these in order; verify each as a new user.**
 Read `docs/onboarding-scenarios.md` and `docs/client-feedback-review.md` first.
-1. **No CRM, start fresh** (client, latest): clicking it should post the user's choice as a prompt ("I don't use a CRM")
+1. **DONE (`see git log`)** No CRM / Later now post the user's choice as their message and Raya answers; row buttons all 5.5rem. Was: clicking it should post the user's choice as a prompt ("I don't use a CRM")
    and Raya should start from it. Today the CRM card folds into a dummy-looking one-line card with an arrow; make the fold
    read as a clear outcome, not a placeholder.
-2. **"How should I start your pipeline?" card** (after No CRM): the row actions (Import, Start) must be the same width and
+2. **DONE** "How should I start your pipeline?" card (after No CRM): the row actions (Import, Start) must be the same width and
    style as the tonal Connect buttons, so every row's action lines up.
 3. **Google sign-in mock**: account picker + consent (Gmail, Calendar, Contacts, read) before Getting started.
 4. **Follow-up chips above the composer**, everywhere: after any Raya turn that waits on nothing, show 3 next prompts that

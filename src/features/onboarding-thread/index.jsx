@@ -345,12 +345,15 @@ function buildItems(state, ob, connecting) {
   if (reached('crm')) items.push(
     { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I also spotted **HubSpot** in your inbox. Is that where your deals live? Connect it and I keep both in step.'
       : ob.scan === 'skipped' ? "Sure. Then let's start with where your deals live." : "Let's start with where your deals live." },
-    { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
+    // No CRM or Later (client, fifth session): the choice reads as the user's own message, and Raya carries on from it. No folded
+    // stub card. The anchor keeps typed exchanges about this step in place.
+    ...(ob.crm === 'none' || ob.crm === 'later' ? [(ob.notes || []).some(n => n.step === 'crm' && n.q) ? { type: 'anchor', id: 'crm-choice', anchor: 'crm' }
+      : { type: 'user', id: 'crm-choice', anchor: 'crm', text: ob.crm === 'none' ? "I don't use a CRM. Let's start fresh." : "I'll connect my CRM later." }] : [{ type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 2 of 5', tone: 'neutral' },
       blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
         .map(app => ({ ...appRow(app, 'crm'), ...(ob.scan === 'done' && app === 'HubSpot' ? { meta: 'Spotted in your email' } : {}) })) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
-        : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
+        : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
     ...(ob.crm ? [] : [{ type: 'highlights', id: 'trust', items: [], note: 'Read only until you approve. Undo anything; every step is logged.' }]))
   // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
   if (ob.adminApp && (ob.crm === 'admin' || ob.adminApprovedAt)) {
@@ -498,8 +501,10 @@ export function OnboardingThread({ chat }) {
   let open = null
   const close = () => { if (open) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
   for (const item of items) {
-    if (item.type === 'text' && !String(item.id).startsWith('scan-')) close()
+    if ((item.type === 'text' || item.type === 'user') && !String(item.id).startsWith('scan-')) close()
+    if (item.type === 'anchor') { close(); notes.filter(n => n.step === item.anchor).forEach(n => merged.push(...noteItems(n))); continue }
     merged.push(item)
+    if (item.type === 'user' && item.anchor) notes.filter(n => n.step === item.anchor).forEach(n => merged.push(...noteItems(n)))
     if (item.type === 'card') {
       open = item
       const mine = notes.filter(n => n.step === item.id)
@@ -507,7 +512,7 @@ export function OnboardingThread({ chat }) {
     }
   }
   close()
-  notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step)).forEach(n => merged.push(...noteItems(n)))
+  notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step || i.anchor === n.step)).forEach(n => merged.push(...noteItems(n)))
 
   return <>
     <PacedReply items={merged} onAction={onAction} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
