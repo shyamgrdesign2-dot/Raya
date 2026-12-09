@@ -11,6 +11,7 @@ import { AgentReply } from '@/features/agent-blocks/agent-blocks'
 import { AGENT_BLOCK_EXAMPLES } from '@/features/agent-blocks/examples'
 import { WorkLogBlock, WorkLogTool } from '@/features/conversations/work-log'
 import { FileCard } from '@/components/ReplyBar'
+import { Icon } from '@/components/icons'
 
 const ex = id => (AGENT_BLOCK_EXAMPLES.find(e => e.id === id)?.items || []).map(x => structuredClone(x))
 // A question asked on its own (choice outside a card) is shown inside a card here, so its answer can fold like any decision.
@@ -29,7 +30,7 @@ const EXPORT_ROWS = [
 export const SHOWCASE_TURNS = [
   // Client (9 Dec 2026): not a wall of text. A table of contents: each tile jumps to its turn.
   { id: 'intro', ask: 'What can you show me here?', show: 'blocks', items: [
-    { type: 'text', text: 'Everything I can show you, in one thread. Pick a part, or scroll through.' },
+    { type: 'text', text: 'Here is what I can do. The first one is below; pick any part, or follow my suggestions as you go.' },
     { type: 'highlights', items: [
       { icon: 'check', title: 'Approvals', text: 'Record changes, email drafts, Approve all', action: { name: 'jump', context: { turn: 'timeline' } } },
       { icon: 'chat', title: 'Questions', text: 'Pick one, pick many, variants', action: { name: 'jump', context: { turn: 'question' } } },
@@ -141,13 +142,18 @@ const verb = (name, label) => WORDS[name] || (label ? label.replace(/\s+\d+$/, '
 
 /* One Raya answer in the showcase. */
 export function ShowcaseReply({ chat, m }) {
-  const { dispatch, notify } = useStore()
+  const { dispatch, notify, newId, getState } = useStore()
   const turn = SHOWCASE_TURNS.find(t => t.id === m.turn)
   if (!turn) return null
   const done = chat.showcase?.[m.id] || {}
   const base = turn.items ? tagged(turn.items, turn.id) : null
   const save = (card, value) => dispatch({ type: 'chatPatch', id: chat.id, patch: { showcase: { ...(chat.showcase || {}), [m.id]: { ...done, [card]: value } } } })
   const onAction = (name, context = {}) => {
+    // A tile for a part not opened yet adds it to the tour; one already there scrolls to it.
+    if (name === 'jump' && chat.tour && !chat.messages.some(x => x.turn === context.turn)) {
+      const getChat = () => getState().chats.find(c => c.id === chat.id)
+      return addTourTurn(getChat() || chat, context.turn, dispatch, newId, getChat)
+    }
     if (name === 'jump') return document.querySelector(`[data-showcase-turn="${context.turn}"]`)?.closest('.answer')?.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const sc = context.sc
     if (!sc) return
@@ -188,39 +194,125 @@ export function ShowcaseReply({ chat, m }) {
     {log && <WorkLogBlock key={log.state} state={log.state} label={log.label} steps={log.steps} defaultOpen={log.state !== 'done'} />}
     {turn.show === 'file' && <FileCard name="Open deals, top 5" rows={EXPORT_ROWS} />}
     {items && <AgentReply items={items} onAction={onAction} />}
+    {chat.tour && chat.messages.at(-1)?.id === m.id && <TourNext chat={chat} />}
   </>
 }
 
-/* Seed once per user: the thread, its turns, and the dashboard the artifact turn opens. Deleting the thread keeps it gone
-   (showcaseSeeded stays set); Start as new user / Switch to repeat user reset state, so each user starts with it. */
-// Bump when the turns change: an existing showcase thread is re-seeded in place (same id, pinned state kept).
-export const SHOWCASE_V = 9
-export const showcaseStale = state => {
-  const c = state.chats.find(x => x.kind === 'showcase')
-  return c ? c.showcaseV !== SHOWCASE_V : !state.showcaseSeeded
+/* Two ways in (client, 9 Dec 2026):
+   New user    one pinned thread, "Showcase: every answer", that starts with the first use case only. Suggestion pills under the
+               last answer offer what to try next, picked from what was just shown (NEXT), so the tour unfolds as they go.
+   Repeat user every use case lives in an ordinary thread among their others (THREADS), dated across the last 2 weeks, so the
+               product looks lived in. No showcase pin.
+   Bump SHOWCASE_V when turns or threads change: the seeded threads are replaced. Start as new user / Switch to repeat user reset
+   state, so each user starts fresh. */
+export const SHOWCASE_V = 10
+export const TOUR_ORDER = ['timeline', 'drafts', 'running', 'question', 'analytics', 'file', 'artifact', 'progress', 'upload', 'forecast',
+  'connect', 'import', 'teammate', 'variants', 'held', 'evidence', 'merge', 'rule', 'failed', 'decided', 'destructive']
+// What to try after each use case: its natural next steps, the way a rep would go on.
+const NEXT = {
+  timeline: ['drafts', 'forecast', 'connect'], drafts: ['variants', 'held', 'running'], variants: ['held', 'running'], held: ['running', 'rule'],
+  running: ['question', 'progress', 'failed'], question: ['running', 'teammate'], progress: ['upload', 'evidence'], upload: ['progress', 'import'],
+  forecast: ['evidence', 'analytics', 'file'], evidence: ['analytics', 'decided'], analytics: ['file', 'artifact', 'forecast'], file: ['artifact', 'analytics'],
+  artifact: ['analytics', 'connect'], connect: ['import', 'teammate'], import: ['merge', 'upload'], teammate: ['rule', 'connect'],
+  merge: ['destructive', 'rule'], rule: ['teammate', 'failed'], failed: ['decided', 'destructive'], decided: ['destructive'], destructive: ['merge'],
 }
+const TURN_ICON = { timeline: 'record', drafts: 'mail', variants: 'mail', held: 'clock', question: 'chat', running: 'flow', progress: 'file',
+  forecast: 'metrics', evidence: 'search', merge: 'building', rule: 'checklist', failed: 'warn', decided: 'check', destructive: 'trash',
+  connect: 'connector', import: 'deal', upload: 'attachment', teammate: 'agent', analytics: 'metrics', file: 'sheet', artifact: 'artifact' }
+export const THREADS = [
+  { title: 'Tools and teammates', turns: ['connect', 'import', 'teammate'], days: 12 },
+  { title: 'Clean up companies', turns: ['merge', 'destructive', 'rule'], days: 9 },
+  { title: 'Q1 forecast', turns: ['forecast', 'evidence', 'failed'], days: 4 },
+  { title: 'Northstar security questionnaire', turns: ['upload', 'progress'], days: 3 },
+  { title: 'Outbound plan, NY AI CTOs', turns: ['question', 'running'], days: 1 },
+  { title: 'Follow up with quiet deals', turns: ['drafts', 'variants', 'held'], days: 1 },
+  { title: 'Pipeline review', turns: ['analytics', 'file', 'artifact'], days: 0 },
+  { title: "Northstar update from Maya's email", turns: ['timeline', 'decided'], days: 0 },
+]
+export const showcaseStale = state => state.showcaseV !== SHOWCASE_V
+const turnOf = id => SHOWCASE_TURNS.find(t => t.id === id)
+
+function turnMessages(newId, ids, at, ctx) {
+  return ids.flatMap((tid, i) => {
+    const t = turnOf(tid), when = new Date(at + i * 60000).toISOString()
+    return [
+      { id: newId('msg'), createdAt: when, role: 'user', text: t.ask },
+      { id: newId('msg'), createdAt: when, role: 'assistant', demo: true, kind: 'showcase', turn: t.id, ...(t.agent ? { agent: t.agent } : {}),
+        ...(t.text ? { text: t.show === 'artifact' && ctx.sample ? t.text.replace('I made', 'You have no deals yet, so I made') + ' It uses sample deals.' : t.text } : {}),
+        ...(t.show === 'artifact' ? { artifactId: ctx.art } : {}) },
+    ]
+  })
+}
+
 let seeding = false
 export function ensureShowcaseChat(state, dispatch, newId) {
   if (seeding || !showcaseStale(state)) return
   seeding = true
   window.setTimeout(() => { seeding = false }, 1000)
-  const old = state.chats.find(x => x.kind === 'showcase')
-  const id = old?.id || newId('cht'), at = Date.now()
+  // Replace whatever an older version seeded.
+  state.chats.filter(c => c.kind === 'showcase').forEach(c => dispatch({ type: 'chatDelete', id: c.id }))
+  const repeat = state.stage === 'repeat'
   // A user with no deals yet gets the dashboard drawn from the sample deals, so the demo is never a page of zeros.
   const sample = !(state.opps || []).length
-  const art = newId('art'), page = makePage(sample ? { ...state, opps: seedOpps() } : state, 'pipeline', {}, { chatId: id, prompt: 'Make me a pipeline dashboard', showcase: true })
-  const messages = SHOWCASE_TURNS.flatMap((t, i) => {
-    const when = new Date(at - (SHOWCASE_TURNS.length - i) * 60000).toISOString()
-    return [
-      { id: newId('msg'), createdAt: when, role: 'user', text: t.ask },
-      { id: newId('msg'), createdAt: when, role: 'assistant', demo: true, kind: 'showcase', turn: t.id, ...(t.agent ? { agent: t.agent } : {}),
-        ...(t.text ? { text: t.show === 'artifact' && sample ? t.text.replace('I made', 'You have no deals yet, so I made') + ' It uses sample deals.' : t.text } : {}), ...(t.show === 'artifact' ? { artifactId: art } : {}) },
-    ]
-  })
+  const art = newId('art')
   const published = { ...(state.published || {}) }
   Object.keys(published).forEach(k => { if (published[k]?.source?.showcase) delete published[k] })
-  dispatch({ type: 'set', key: 'published', value: { ...published, [art]: page } })
-  if (!old) dispatch({ type: 'chatCreate', id, title: 'Showcase: every answer', kind: 'showcase' })
-  dispatch({ type: 'chatPatch', id, patch: { messages, showcase: {}, showcaseV: SHOWCASE_V, ...(old ? {} : { pinned: true }) } })
-  dispatch({ type: 'set', key: 'showcaseSeeded', value: true })
+  const day = 86_400_000, now = Date.now()
+  if (repeat) {
+    // Oldest first: chatCreate puts each new thread on top, so the list ends newest first.
+    THREADS.forEach(th => {
+      const id = newId('cht'), at = now - th.days * day - 3600_000
+      if (th.turns.includes('artifact')) published[art] = makePage(sample ? { ...state, opps: seedOpps() } : state, 'pipeline', {}, { chatId: id, prompt: 'Make me a pipeline dashboard', showcase: true })
+      dispatch({ type: 'chatCreate', id, title: th.title, kind: 'showcase' })
+      dispatch({ type: 'chatPatch', id, patch: { createdAt: new Date(at).toISOString(), messages: turnMessages(newId, th.turns, at, { sample, art }), showcase: {} } })
+    })
+  } else {
+    const id = newId('cht')
+    published[art] = makePage(sample ? { ...state, opps: seedOpps() } : state, 'pipeline', {}, { chatId: id, prompt: 'Make me a pipeline dashboard', showcase: true })
+    dispatch({ type: 'chatCreate', id, title: 'Showcase: every answer', kind: 'showcase' })
+    dispatch({ type: 'chatPatch', id, patch: { tour: true, showcaseArt: art, showcaseSample: sample, pinned: true, showcase: {},
+      messages: turnMessages(newId, ['intro', TOUR_ORDER[0]], now - 120000, { sample, art }) } })
+  }
+  dispatch({ type: 'set', key: 'published', value: published })
+  dispatch({ type: 'set', key: 'showcaseV', value: SHOWCASE_V })
+}
+
+/* Add a use case to the tour: the ask lands now, the answer a beat later, then the thread scrolls to it. */
+export function addTourTurn(chat, tid, dispatch, newId, getChat) {
+  const t = turnOf(tid)
+  if (!t || chat.messages.some(m => m.turn === tid)) return
+  const [ask, reply] = turnMessages(newId, [tid], Date.now(), { sample: chat.showcaseSample, art: chat.showcaseArt })
+  dispatch({ type: 'chatPatch', id: chat.id, patch: { messages: [...chat.messages, ask] } })
+  window.setTimeout(() => {
+    const now = getChat?.() || { ...chat, messages: [...chat.messages, ask] }
+    dispatch({ type: 'chatPatch', id: chat.id, patch: { messages: [...now.messages, reply] } })
+    window.setTimeout(() => document.querySelector(`[data-showcase-turn="${tid}"]`)?.closest('.answer')?.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+  }, 650)
+}
+
+/* Suggestion pills under the last answer of the tour: up to 3 next steps for what was just shown, then the rest in tour order,
+   and Show everything. They change with each turn the user opens. */
+export function tourNext(chat) {
+  const seen = new Set(chat.messages.map(m => m.turn).filter(Boolean))
+  const last = [...chat.messages].reverse().find(m => m.turn && m.turn !== 'intro')?.turn
+  const picks = [...(NEXT[last] || []), ...TOUR_ORDER].filter((id, i, all) => !seen.has(id) && all.indexOf(id) === i)
+  return { picks: picks.slice(0, 3), left: TOUR_ORDER.filter(id => !seen.has(id)) }
+}
+export function TourNext({ chat }) {
+  const { dispatch, newId, getState } = useStore()
+  const { picks, left } = tourNext(chat)
+  if (!left.length) return <p data-tour-done="">That is every answer. Ask me anything below.</p>
+  const getChat = () => getState?.().chats.find(c => c.id === chat.id)
+  const add = tid => addTourTurn(getChat() || chat, tid, dispatch, newId, getChat)
+  const all = () => {
+    const c = getChat() || chat
+    const [msgs] = [left.flatMap(tid => turnMessages(newId, [tid], Date.now(), { sample: c.showcaseSample, art: c.showcaseArt }))]
+    dispatch({ type: 'chatPatch', id: c.id, patch: { messages: [...c.messages, ...msgs] } })
+  }
+  return <div data-thread-suggestions="" data-tour-next="" role="group" aria-label="Try next">
+    {picks.map(tid => <button key={tid} type="button" data-thread-suggestion="" onClick={() => add(tid)}>
+      <Icon name={TURN_ICON[tid] || 'spark'} size="sm" variant="bulk" /><span data-suggestion-label="">{turnOf(tid).ask}</span>
+    </button>)}
+    <button type="button" data-thread-suggestions-more="" onClick={all}><Icon name="down" size="xs" />Show all {left.length}</button>
+  </div>
 }

@@ -1156,3 +1156,7 @@
 [data-reply-file-view] { display: inline-flex; gap: var(--space-1-5); align-items: center; }
 [data-reply-artifact-go] { display: grid; place-items: center; margin-inline-start: auto; color: var(--muted-foreground); transition: transform 120ms ease, color 120ms ease; }
 [data-reply-artifact]:hover [data-reply-artifact-go] { color: var(--foreground); transform: translateX(2px); }
+
+/* Showcase tour: the next-step pills sit under the last answer, just above the composer. */
+[data-tour-next] { margin-block-start: var(--space-stack-md); }
+[data-tour-done] { margin: var(--space-stack-md) 0 0; color: var(--muted-foreground); font-size: var(--text-sm); }
