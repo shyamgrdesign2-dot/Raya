@@ -3,7 +3,7 @@
    (real numbers from the user's own data), a list import when there is no CRM, and the first teammate. Every step has Later; a
    decided step folds to one line; the thread resumes where it stopped (state.onboardingThread). Connecting uses the real
    ConnectSheet, so cancel, failure and "needs your admin" all come back here as states. */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { AgentReply } from '../agent-blocks/agent-blocks'
 import { appFor, has } from '../../connect'
@@ -89,18 +89,16 @@ export function OnboardingThread() {
 
   const items = [
     { type: 'text', text: `Hi${name ? ' ' + name : ''}. I am Raya. I keep your CRM up to date from your email, calls and meetings, so you do not have to.` },
-    { type: 'rows', items: [
-      { icon: 'lock', title: 'Read only until you say so', meta: 'I read your tools. I never write without your approval.' },
-      { icon: 'checkCircle', title: 'You approve every change', meta: 'Drafts, record updates and sends wait for you.' },
-      { icon: 'undo', title: 'Undo anything', meta: 'Every change can be rolled back.' },
-      { icon: 'history', title: 'Everything is logged', meta: 'See what I did, when and why.' },
-    ] },
+    // The 4 promises as one quiet line (client round 4: minimal), not 4 big rows.
+    { type: 'text', tone: 'muted', text: 'Read only until you approve. Every change waits for you, can be undone, and is logged.' },
+    { type: 'text', text: 'First, where do your deals live?' },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
       blocks: ob.crm ? [] : [{ type: 'rows', items: CRMS.map(app => ({ title: app, action: { label: state.conn?.[app]?.status === 'admin' ? 'Requested' : 'Connect', name: 'connect', context: { need: 'crm', app } } })) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
   ]
+  if (reached('email')) items.push({ type: 'text', text: ob.crm && !['later', 'none', 'admin'].includes(ob.crm) ? `${ob.crm} is in. Next, your email and calendar, so I can see the conversations behind each deal.` : 'No problem. Next, your email and calendar, so I can see the conversations behind each deal.' })
   if (reached('email')) items.push({ type: 'card', id: 'email', icon: 'mail', title: 'Connect your email and calendar',
     sub: 'So I can log activity, prep your meetings and send drafts from your own address.',
     status: ob.email ? null : { label: 'Step 2 of 4', tone: 'neutral' },
@@ -109,6 +107,12 @@ export function OnboardingThread() {
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'email-later' }] } }) })
   if (reached('found')) {
     const nothing = !has(state, 'crm') && !has(state, 'email')
+    // The wow moment: Raya visibly reads the user's own tools, then shows what it found.
+    if (!nothing) items.push({ type: 'steps', items: [
+      has(state, 'crm') && { text: `Reading ${appFor(state, 'crm')}: companies, people, open deals`, state: 'done' },
+      has(state, 'email') && { text: `Reading ${appFor(state, 'email')}: this week's meetings and threads`, state: 'done' },
+      { text: 'Matching activity to deals', state: 'done' },
+    ].filter(Boolean) })
     items.push({ type: 'card', id: 'found', icon: 'spark', title: nothing ? 'Nothing to read yet' : 'Here is what I found',
       sub: nothing ? 'Connect a tool any time from the + in the chat, or import a list next.' : 'From your own data, read only.',
       status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
@@ -122,6 +126,7 @@ export function OnboardingThread() {
     sub: 'A CSV or spreadsheet of companies, people or deals. I map the columns and show duplicates before anything is saved.',
     ...(ob.imported ? fold('Skipped for now', 'import', 'imported', 'warning')
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'import-later' }, { kind: 'primary', label: 'Import a file', name: 'import' }] } }) })
+  if (reached('teammate')) items.push({ type: 'text', text: 'Last thing. A teammate is an agent that does one job for you in the background. Pick its first job.' })
   if (reached('teammate')) items.push({ type: 'card', id: 'teammate', icon: 'agent', title: 'Create your first teammate',
     sub: 'Pick one job. It works in the background and asks you before anything goes out.',
     status: ob.teammate ? null : { label: 'Step 4 of 4', tone: 'neutral' },
@@ -132,7 +137,26 @@ export function OnboardingThread() {
     sub: 'Ask me anything below, or pick a suggestion. Setup stays in the sidebar until every step is done.',
     footer: { actions: [{ kind: 'primary', label: 'Start using Raya', name: 'finish' }] } })
 
-  return <section data-onboarding-thread="" aria-label="Get started with Raya">
-    <AgentReply items={items} onAction={onAction} />
+  return <PacedReply items={items} onAction={onAction} fresh={!state.onboardingThread} />
+}
+
+/* Paced reply (client round 4): Raya's lines and cards arrive one at a time, with typing dots before each, like a real turn.
+   A fresh workspace plays from the top; on return everything already said shows at once and only new lines are paced. Reduced
+   motion shows them at once. */
+function PacedReply({ items, onAction, fresh }) {
+  const total = items.length
+  const [shown, setShown] = useState(() => fresh ? 1 : total)
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(() => {
+    if (shown > total) { setShown(total); return }
+    if (shown >= total) return
+    if (reduce) { setShown(total); return }
+    const t = window.setTimeout(() => setShown(n => n + 1), items[shown]?.type === 'card' ? 700 : 900)
+    return () => window.clearTimeout(t)
+  }, [shown, total])
+  const typing = shown < total
+  return <section data-onboarding-thread="" aria-label="Get started with Raya" aria-busy={typing}>
+    <AgentReply items={items.slice(0, Math.min(shown, total))} onAction={onAction} />
+    {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
   </section>
 }

@@ -7,3 +7,20 @@
   margin: var(--space-stack-xl) auto 0;
   text-align: start;
 }
+
+/* Typing dots: flat neutral, no gradient (client round 4). */
+[data-onboarding-typing] { display: inline-flex; gap: var(--space-inline-xs); padding: var(--space-inline-sm) 0; }
+[data-onboarding-typing] i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--muted-foreground);
+  animation: onboarding-dot 1s ease-in-out infinite;
+}
+[data-onboarding-typing] i:nth-child(2) { animation-delay: 0.15s; }
+[data-onboarding-typing] i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes onboarding-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+[data-onboarding-thread] [data-block='text'][data-tone='muted'] { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-onboarding-thread] [data-agent-reply] > * { animation: onboarding-in 220ms ease-out; }
+@keyframes onboarding-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-onboarding-thread] * { animation: none; } }
