@@ -288,7 +288,8 @@ export function ThreadShell(props: ThreadShellProps) {
   const activeThread = current.startsWith('/chat/') ? current.slice(6) : null
   // Pinned: the Getting started thread plus any thread the user pinned from its menu (9 Dec 2026: pins were ignored here).
   const isPinned = (thread: ShellThread) => thread.kind === 'onboarding' || !!(thread as ShellThread & { pinned?: boolean }).pinned
-  const pinned = threads.filter(isPinned)
+  // Getting started first while it exists (setup comes before the Showcase thread), then pins in list order.
+  const pinned = threads.filter(isPinned).sort((a, b) => Number(b.kind === 'onboarding') - Number(a.kind === 'onboarding'))
   const rest = threads.filter(thread => !isPinned(thread))
   const running = rest.filter(thread => thread.pending)
   const groups = groupByDay(rest.filter(thread => !thread.pending))

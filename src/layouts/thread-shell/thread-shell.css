@@ -792,6 +792,8 @@
 :is([data-ts-canvas-action], [data-ts-canvas-close]) > svg { inline-size: 16px; block-size: 16px; stroke-width: 1.75; }
 [data-ts-canvas-body] { flex: 1 1 auto; overflow: auto; }
 [data-ts-canvas-table] { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+/* Cells never break a word ("Negotia tion"); a wide table scrolls sideways in the body instead. */
+[data-ts-canvas-table] :is(th, td) { white-space: nowrap; }
 [data-ts-canvas-table] th {
   position: sticky;
   inset-block-start: 0;
@@ -1084,3 +1086,14 @@
 [data-thread-shell] .update-card .suggestion-to { color: var(--foreground); font-weight: 600; }
 [data-thread-shell] .update-card .suggestion-from { color: var(--foreground-tertiary); }
 [data-thread-shell] .update-card .suggestion-icon { background: transparent; color: var(--muted-foreground); }
+
+/* File card in the narrow chat column (showcase end-to-end test): the name kept one word and the buttons ran past the edge.
+   The thumbnail drops out and the actions wrap under the name. */
+[data-thread-shell] .side-chat .file-card {
+  flex-wrap: wrap;
+  block-size: auto;
+  padding: var(--space-inline-md);
+  row-gap: var(--space-inline-sm);
+}
+[data-thread-shell] .side-chat .file-card-thumb { display: none; }
+[data-thread-shell] .side-chat .file-card-text { flex: 1 1 100%; }

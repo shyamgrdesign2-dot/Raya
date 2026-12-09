@@ -61,6 +61,7 @@ import { skillOf, skillsNow } from './data/skills'
 import { autoOf } from './data/automations'
 import { Ring } from './components/Ring'
 import { onboardingProgress, onboardingThreadOpen, openOnboarding } from './features/onboarding-thread'
+import { ensureShowcaseChat, showcaseStale } from './features/showcase-thread'
 // All chats (22 Oct 2026, chat lifecycle): active and archived chats.
 // Sales cycle (22 Oct 2026): days to close, per stage and per deal, before and after Raya.
 
@@ -294,6 +295,9 @@ function LegacyApp() {
     if (path === route.path) requestAnimationFrame(() => trigger.isConnected && trigger.focus({ preventScroll: true }))
   }, [route.path, route.query.inbox])
   const openedInboxLevel = useRef(null)
+  // Showcase thread (fifth session): one pinned thread per user with every answer variant, seeded once in the thread shell.
+  const showcaseDue = threadShell && !!state.user?.Id && showcaseStale(state)
+  useEffect(() => { if (showcaseDue) ensureShowcaseChat(state, dispatch, newId) }, [showcaseDue])
   // Deals made before 10 Nov 2026 with New deal lived in the Records store, where search and Home never looked (UX research P0-1).
   // Once, on load, each moves to the deal list with its id kept, so its links still work; then it leaves the store.
   useEffect(() => { const old = localRecords('deal'); if (!old.length) return
