@@ -5,7 +5,8 @@ Test as a new user: profile menu → Start as new user → Start fresh (resets l
 
 Latest commits (newest first): 82cf4e0 paced onboarding · c01fbfc radius scale fix · d8291f8 explanatory starter tiles · de4bd12 Projects rows · 212c4ea Artifacts quiet page · aad96c2 whitish dark buttons / bare thread header / avatar-only rail / composer alignment · 0b93763 onboarding thread.
 
-Do next, in this order (details in the round 4 and 5 sections below):
+Do next, in this order (details in the round 4, 5 and 6 sections below):
+0. Round 6 A to D first: agent-style opening, fallback paths for No CRM / Later / admin / failure, app logos in connect rows, Records cluster with Table default.
 1. Onboarding as a real chat thread (chats entry + sidebar row; inline connect card, no popup; import card in chat; nudges until connect/sync/import is done).
 2. Artifact canvas on the right with tabs; New artifact / Use template starts a thread and opens the canvas; artifact kinds (Doc, Slides, Sheet, Design, Data, Whiteboard) with clear icons and previews.
 3. Telegram / Slack QR strip for first-time users (sidebar bottom when expanded, or under the empty chat).
@@ -109,6 +110,27 @@ Every step has Skip / Later; progress lives on the sidebar Setup tag; reopening 
 6. **Card system:** define and document every card type by scenario, renderable from streaming JSON (A2UI / AG-UI style JSON renderer). Agent blocks already have a JSON schema in `src/features/agent-blocks/agent-blocks.jsx` header comment; extend it (connector, import, teammate, analytics charts, plugin/skill) and write it into a spec doc.
 8. **Artifacts page & New artifact (client, 9 Dec):** template cards are not understandable: better icons per kind and a visual preview (thumbnail of what it makes), not a generic card with "Use template". Offer artifact kinds like Claude: Doc, Slides, Sheet, Design, Data/dashboard, Whiteboard. "New artifact" (and Use template) should not open a form: it starts a thread with the prompt prefilled/sent, and the result opens in the right-side artifact canvas (item 7). Rename "New app" → "New artifact" in the thread shell.
 7. **Artifact canvas:** when a chat creates an artifact (e.g. "make a plan"), it opens as a canvas on the right; the chat narrows to the left (Claude pattern). The canvas has tabs (several artifacts open at once), controls (refresh, download, share, close), like Claude's browser/artifact panel.
+
+## Client feedback round 6 (9 Dec 2026, last before handoff) — PLAN, nothing built yet
+
+**A. Onboarding opening should feel like an agent talking, not static text.**
+- Replace the first three plain lines with a real Raya turn: the Raya character (small, top-left of the turn, like a chat avatar), typing dots, then the greeting streams in word by word. Rewrite the copy so it is warm and short, e.g. "Hi Ben, I'm Raya. I keep your CRM current from your email, calls and meetings, so you never update it by hand." then a second muted line "Nothing changes without your OK, and you can undo anything." then "Let's start with where your deals live."
+- Each later step also opens with a short streamed Raya line before its card (already partly there in `PacedReply`; make it stream per word and show the avatar once per run of messages).
+
+**B. Fallback paths must keep the user moving (completeness).** In `src/features/onboarding-thread/index.jsx`:
+- "No CRM, start fresh": Raya replies "No problem. I can build your pipeline from your email and calendar, or from a list." → card with 3 options: Connect email (recommended), Import a file (CSV/XLSX, opens the in-chat import card), Add deals by chat ("Tell me about one deal" → Raya creates it from the reply). Do not just skip ahead.
+- "Later" on CRM: Raya says "Sure. Without a CRM I can still help from your inbox." and moves to email; if email is also Later, the found step becomes "Two ways to see value today" with Import a list and Try with sample data (sample workspace, clearly labelled, removable).
+- "Needs admin": Raya offers "Send the request to your admin" (prefilled message, copy link) and continues with email.
+- Connect failure / cancelled: the card stays open with "Try again" and "Pick another".
+- Every skipped step comes back as a nudge: a starter tile ("Connect your CRM to see your deals"), and Raya mentions it once in the first real chat reply that needed the data.
+
+**C. App logos next to names.** The CRM and email rows (Salesforce, HubSpot, Zoho CRM, Pipedrive, Attio, Google Workspace, Outlook) need their brand logos on the left of each row. Check what the Connectors page uses for logos (`src/pages/Connectors*` / `ConnectSheet`) and reuse it via the rows block's `icon`/`lead` (extend the `rows` agent block to accept a `lead` node or `logo` key).
+
+**D. Records cluster (still missing).** The sidebar has one "Records" row that opens Deals only (`/pipeline`). Build:
+- Sidebar: "Records" becomes a collapsible group with Deals, Companies, People, Leads, Meetings, Events, plus custom objects (collapsed by default, remembers state). Or one Records page with a tab strip at the top; pick the sidebar group (matches Claude's minimal list feel) unless the client prefers tabs.
+- Routes: check the existing ones (`/pipeline`, `/accounts` or `/companies`, `/contacts` or `/people`, `/leads`, `/meetings`, `/events`) in `src/App.jsx` and reuse the existing pages; do not lose any feature they have.
+- Default view **Table**, not Board (`/pipeline?layout=board` is the current default; flip to table in the thread shell and keep Board in ⋯).
+- Minimal: title row, search, ⋯ for view/sort/filters, hairline rows, curved corners, less text per row.
 
 ## Client feedback round 5 (9 Dec 2026, latest)
 
