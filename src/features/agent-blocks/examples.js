@@ -186,4 +186,23 @@ export const AGENT_BLOCK_EXAMPLES = [
       { type: 'teammate', state: 'created', character: 'raya', name: 'Pipeline hygiene', job: 'Flags stale deals and missing next steps', trigger: 'Weekdays at 8:00', tools: ['HubSpot'], asks: ['changing a deal'], action: { name: 'teammate' } },
     ] },
   ] },
+  // Plan D: analytics. The answer in one line first, then the numbers, then one chart, then the source.
+  { id: 'analytics', label: 'Analytics answer', items: [
+    { type: 'text', text: 'Pipeline grew 18% in 6 weeks, mostly from Proposal. Two deals carry a third of it.' },
+    { type: 'card', icon: 'quotas', title: 'Pipeline, last 6 weeks', blocks: [
+      { type: 'stats', items: [{ label: 'Open pipeline', value: '$412k' }, { label: 'Open deals', value: 23 }, { label: 'Win rate', value: '27%' }] },
+      { type: 'trend', label: 'Open pipeline by week', unit: '$', points: [{ x: '28 Oct', y: 349000 }, { x: '4 Nov', y: 352000 }, { x: '11 Nov', y: 371000 }, { x: '18 Nov', y: 366000 }, { x: '25 Nov', y: 395000 }, { x: '2 Dec', y: 412000 }], source: 'HubSpot, updated today' },
+    ] },
+  ] },
+  { id: 'charts', label: 'Bars, funnel, table', items: [
+    { type: 'card', icon: 'quotas', title: 'Where the pipeline sits', blocks: [
+      { type: 'bars', label: 'Open pipeline by stage', unit: '$', items: [{ label: 'Discovery', value: 61000 }, { label: 'Proposal', value: 148000 }, { label: 'Negotiation', value: 122000 }, { label: 'Qualification', value: 81000 }], source: 'HubSpot' },
+    ] },
+    { type: 'card', icon: 'quotas', title: 'Conversion this quarter', blocks: [
+      { type: 'funnel', label: 'Deals by stage reached', items: [{ label: 'Created', value: 120 }, { label: 'Qualified', value: 74 }, { label: 'Proposal', value: 41 }, { label: 'Won', value: 19 }], source: 'HubSpot, Q4' },
+    ] },
+    { type: 'card', icon: 'quotas', title: 'Largest open deals', blocks: [
+      { type: 'table', columns: ['Deal', 'Stage', 'Amount', 'Close'], rows: [['Helix renewal', 'Negotiation', '$61k', '19 Dec'], ['Northstar expansion', 'Proposal', '$48k', '8 Jan'], ['Brightline renewal', 'Proposal', '$39k', '15 Jan'], ['Limon pilot', 'Discovery', '$22k', '30 Jan'], ['Acme new team', 'Qualification', '$15k', '6 Feb']], more: 18, source: 'HubSpot' },
+    ] },
+  ] },
 ]

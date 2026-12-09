@@ -539,3 +539,66 @@
 
 /* A card inside a chat answer takes the answer's full width (the answer body aligns its children to the start). */
 [data-answer-body] > [data-agent-reply] { align-self: stretch; }
+
+/* Chart blocks (plan D): one measure, neutral ink, recessive axes, tabular numbers, source line, hover detail. */
+:is([data-block='trend'], [data-block='bars'], [data-block='funnel'], [data-block='table']) { display: grid; gap: var(--space-inline-sm); margin: 0; }
+[data-chart-label] { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-chart-source] { margin: 0; color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-chart-sr] { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-chart-plot] { position: relative; block-size: 7.5rem; cursor: crosshair; touch-action: pan-y; }
+[data-chart-ticks] { display: flex; justify-content: space-between; color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-chart-plot] svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+[data-chart-line] { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+[data-chart-axis] { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-chart-cross] { stroke: var(--muted-foreground); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+[data-chart-dot] {
+  position: absolute;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 2px solid var(--card);
+  border-radius: var(--radius-pill);
+  background: var(--foreground);
+  transform: translate(-50%, -50%);
+}
+[data-block='trend'] [data-chart-label] { display: flex; justify-content: space-between; }
+[data-chart-value] { color: var(--foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
+[data-chart-tip] {
+  position: absolute;
+  top: calc(-1 * var(--space-inline-sm));
+  display: grid;
+  padding: var(--space-inline-xs) var(--space-inline-sm);
+  border-radius: var(--raya-radius-md);
+  background: var(--popover, var(--card));
+  box-shadow: var(--shadow-md);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+[data-chart-tip] b { color: var(--foreground); font-variant-numeric: tabular-nums; }
+[data-chart-bars] { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+[data-chart-bars] li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 4.5rem;
+  gap: var(--space-inline-sm);
+  align-items: center;
+  padding: var(--space-2xs) 0;
+  font-size: var(--text-sm);
+}
+[data-chart-bars] li:hover [data-chart-bar-track] i { background: var(--foreground); }
+[data-chart-bar-label] { overflow: hidden; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+[data-chart-bar-track] { display: block; block-size: 0.75rem; }
+[data-chart-bar-track] i {
+  display: block;
+  block-size: 100%;
+  border-radius: 0 var(--raya-radius-xs, 4px) var(--raya-radius-xs, 4px) 0;
+  background: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+[data-chart-bar-value] { display: flex; gap: var(--space-inline-xs); align-items: baseline; font-variant-numeric: tabular-nums; }
+[data-chart-bar-value] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-chart-table] { overflow-x: auto; border-radius: var(--raya-radius-lg); background: var(--card-well); }
+[data-chart-table] table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+[data-chart-table] :is(th, td) { padding: var(--space-1-5) var(--space-inline-md); text-align: start; white-space: nowrap; }
+[data-chart-table] th { color: var(--muted-foreground); font-weight: 400; }
+[data-chart-table] [data-num] { font-variant-numeric: tabular-nums; }
+[data-block='funnel'] [data-chart-bars] li { grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 7rem; }

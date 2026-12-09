@@ -286,7 +286,14 @@ Add to `agent-blocks.jsx` (and document in its schema comment):
 Accept: each block renders from JSON alone (add an example to `examples.js` and the agent-blocks gallery), every state is reachable,
 dark and light both look right, corners curved, buttons whitish in dark.
 
-### D. Card system spec (streaming JSON)
+### D. Card system spec (streaming JSON) — DONE 9 Dec 2026
+
+Done: `docs/agent-card-spec.md` (anatomy, action kinds, all 24 blocks, 10 scenarios, streaming rules). Chart blocks in
+`src/features/agent-blocks/chart-blocks.jsx`: `trend` (stretched line, HTML dot/labels, crosshair + tip on hover), `bars` (sorted),
+`funnel` (stage order, "62% kept"), `table` (5 rows, "N more not shown"); neutral ink, tabular numbers, source line, screen-reader
+table. Gallery: "Analytics answer", "Bars, funnel, table". Not yet: skeleton rendering for partial streamed blocks (spec only),
+and no real chat route that answers with charts.
+
 
 Write `docs/agent-card-spec.md`: anatomy (header: icon or logo, title, optional status tag, optional subtext, optional pager / ⋯;
 body: one or more blocks; footer: actions ordered skip → neutral → primary, or a resolved line with Undo), action kinds and colours,
