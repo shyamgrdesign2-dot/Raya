@@ -3,6 +3,7 @@
    - PhoneStrip: above the sidebar footer, a card with both QR codes until folded, then one line that opens a QR popover.
    - PhoneBanner: a subtle pill at the bottom of an empty home, shown when the sidebar is closed (thread-shell CSS hides it when the
      sidebar is open, where the strip already shows). WhatsApp is listed as coming soon. */
+import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import { Icon } from '@/components/icons'
 import { Logo } from '@/components/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -17,7 +18,9 @@ function PhonePopover({ children, side = 'top', align = 'start' }) {
   return <Popover>
     <PopoverTrigger asChild>{children}</PopoverTrigger>
     <PopoverContent side={side} align={align} data-phone-pop="">
-      <p data-phone-pop-title=""><b>Raya on your phone</b><small>Scan to chat with Raya in Slack or Telegram.</small></p>
+      {/* Seventh session (client): Raya herself greets, and the reason to scan reads big and centred. */}
+      <header data-phone-pop-title=""><WorkspaceCharacter size={40} animated /><b>Raya on your phone</b>
+        <span>Scan with your phone camera to chat with me in <strong>Slack</strong> or <strong>Telegram</strong>. Same answers, same approvals.</span></header>
       <PhoneBlock b={{ type: 'phone' }} />
       <p data-phone-soon=""><Logo name="WhatsApp" size={20} /><span data-phone-soon-text=""><b>WhatsApp</b></span><span data-block-tag="neutral">Coming soon</span></p>
     </PopoverContent>

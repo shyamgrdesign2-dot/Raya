@@ -1848,8 +1848,15 @@ main.main:focus { outline: none }
 .perf-summary { margin: 0 0 var(--s-2) }
 
 /* Google sign-in mock (fifth session). */
-[data-google-mock] { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-inline-lg); background: color-mix(in oklab, var(--background) 70%, transparent); }
-[data-google-card] { display: grid; gap: var(--space-inline-sm); inline-size: min(100%, 26rem); padding: var(--space-inline-lg); border: 1px solid var(--border); border-radius: var(--radius-xl, 16px); background: var(--card); color: var(--foreground); }
+[data-google-scope] { display: contents; }
+[data-google-mock] { position: fixed; inset: 0; z-index: var(--z-modal, 60); display: grid; place-items: center; padding: var(--space-inline-lg); background: color-mix(in oklab, var(--background) 70%, transparent); }
+[data-google-card] { display: grid; gap: var(--space-inline-sm); inline-size: min(100%, 26rem); padding: 0 var(--space-inline-lg) var(--space-inline-lg); overflow: hidden; border: 1px solid var(--border); border-radius: var(--raya-radius-md, 10px); background: var(--card); color: var(--foreground); box-shadow: var(--shadow-lg, 0 24px 48px -12px color-mix(in oklab, var(--foreground) 25%, transparent)); animation: google-pop 180ms ease-out both; }
+[data-google-window] { display: flex; align-items: center; gap: var(--space-inline-md); margin-inline: calc(-1 * var(--space-inline-lg)); margin-block-end: var(--space-inline-sm); padding: var(--space-inline-sm) var(--space-inline-md); border-block-end: 1px solid var(--border); background: var(--muted); }
+[data-google-dots] { display: flex; gap: var(--space-inline-xs); }
+[data-google-dots] i { inline-size: 0.625rem; block-size: 0.625rem; border-radius: var(--radius-pill); background: var(--border-strong, var(--border)); }
+[data-google-url] { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-inline-xs); padding: var(--space-2xs) var(--space-inline-sm); border-radius: var(--radius-pill); background: var(--card); color: var(--muted-foreground); font-size: var(--fs-caption); }
+@keyframes google-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { [data-google-card] { animation: none; } }
 [data-google-card] h2 { margin: var(--space-inline-sm) 0 0; font-size: var(--fs-h4, 18px); font-weight: 600; }
 [data-google-brand] { display: flex; gap: var(--space-inline-sm); align-items: center; margin: 0; color: var(--muted-foreground); font-size: var(--fs-caption); }
 [data-google-sub], [data-google-note] { margin: 0; color: var(--muted-foreground); font-size: var(--fs-caption); }

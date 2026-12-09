@@ -1037,3 +1037,19 @@
 /* A channel's mark in the middle of its QR, on a plate of the QR's own light colour (client, seventh session). */
 [data-qr-wrap] { position: relative; display: grid; place-items: center; }
 [data-qr-wrap] > [data-qr-logo] { position: absolute; display: grid; place-items: center; padding: var(--space-2xs); border-radius: var(--raya-radius-sm); background: var(--foreground); }
+
+/* About you (seventh session): UAT's sign-up questions as one confirm card. Facts in a 2-column list, or the choices as pills. */
+[data-block='about'] { display: grid; gap: var(--space-inline-md); }
+[data-about-facts] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-sm) var(--space-inline-lg); margin: 0; }
+[data-about-facts] dt { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-about-facts] dd { margin: 0; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; }
+[data-about-actions] { display: flex; justify-content: flex-end; gap: var(--space-inline-sm); }
+[data-about-pick] { display: grid; gap: var(--space-inline-xs); margin: 0; padding: 0; border: 0; }
+[data-about-pick] legend, [data-about-text] > span { margin-block-end: var(--space-inline-xs); color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-about-pick] > div { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
+[data-about-option] { padding: var(--space-2xs) var(--space-inline-md); border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+[data-about-option]:hover { background: var(--muted); }
+[data-about-option][data-on] { border-color: var(--foreground); background: var(--muted); }
+[data-about-option]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-about-text] { display: grid; }
+@media (width <= 30rem) { [data-about-facts] { grid-template-columns: minmax(0, 1fr); } }

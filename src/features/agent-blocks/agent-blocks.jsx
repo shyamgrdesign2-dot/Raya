@@ -7,6 +7,7 @@ import { Logo } from '@/components/ui'
 import { ConnectBlock, TeammateBlock, UploadBlock } from './rich-blocks'
 import { ImportBlock } from './import-block'
 import { PhoneBlock } from './phone-block'
+import { AboutBlock } from './about-block'
 import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
 import './agent-blocks.css'
 
@@ -191,6 +192,7 @@ function FoundBlock({ b }) {
   </section>
 }
 const BLOCKS = {
+  about: AboutBlock,
   found: FoundBlock,
   phone: PhoneBlock,
   live: LiveBlock,

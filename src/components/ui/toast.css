@@ -79,3 +79,6 @@
   [data-toast][data-state="closed"] { transform: none; }
   [data-toast][data-state="open"] { animation: none; }
 }
+
+/* Thread shell (seventh session, client): the toast sits at the very top of the window, not a bar's height below it. */
+:root:has([data-thread-shell]) [data-toast] { inset-block-start: var(--space-inline-sm); }

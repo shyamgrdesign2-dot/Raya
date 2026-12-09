@@ -287,8 +287,8 @@ function SetupBar() {
   if (p.done >= p.total) return null
   return <button type="button" data-setup-bar="" onClick={() => openOnboarding({ state, dispatch, newId, go })} aria-label={`Finish setup, ${p.done} of ${p.total} done. Next: ${p.next}`}>
     <Ring n={p.done} total={p.total} size={16} />
-    <span data-setup-bar-label="">Finish setup</span>
-    <span data-setup-bar-next="">Next: {p.next}</span>
+    <span data-setup-bar-label="">Finish setup:</span>
+    <span data-setup-bar-next="">{p.next}</span>
     <span data-setup-bar-count="">{p.done} of {p.total}</span>
     <RayaIcon name="right" size="xs" />
   </button>
@@ -448,6 +448,19 @@ export function Chat({ id }) {
   const chat = state.chats.find(c => c.id === id && (!scopedThreads || canAccessThreadChat(c, state.user?.Id)))
   const [renaming, setRenaming] = useState(false)
   const [repeating, setRepeating] = useState(false)
+  // Thread shell (seventh session, client: "this intro screen looks bad"): an empty or missing thread is the home, which already
+  // has the composer in the middle with starters under it. A link to a thread that is gone says so in one toast.
+  useEffect(() => {
+    if (!threadShell || chat) return
+    // A thread made this moment can land a tick after its route, so check the latest state before leaving.
+    const t = window.setTimeout(() => {
+      const now = store.getState ? store.getState() : state
+      if (id && now.chats.some(c => c.id === id)) return
+      if (id) store.notify?.('That thread is no longer here. Start a new one.')
+      store.go('/home')
+    }, 250)
+    return () => window.clearTimeout(t)
+  }, [chat, id]) // eslint-disable-line react-hooks/exhaustive-deps
   // Lifecycle (chatLife.js): a chat on screen is read, including replies that land while it is open.
   const lastId = chat?.messages?.[chat.messages.length - 1]?.id
   useEffect(() => { if (chat) dispatch({ type: 'chatPatch', id: chat.id, patch: { lastReadAt: new Date().toISOString() } }) }, [chat?.id, lastId])

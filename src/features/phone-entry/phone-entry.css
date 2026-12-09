@@ -86,8 +86,11 @@
 
 /* The QR popover. */
 [data-phone-pop] { display: grid; gap: var(--space-inline-md); inline-size: min(30rem, calc(100vw - 2rem)); padding: var(--space-inline-md); }
-[data-phone-pop-title] { display: grid; margin: 0; }
-[data-phone-pop-title] small { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-phone-pop-title] { display: grid; justify-items: center; gap: var(--space-inline-xs); margin: 0; padding-block: var(--space-inline-sm) var(--space-inline-xs); text-align: center; }
+[data-phone-pop-title] > [data-agent-character] { margin-block-end: var(--space-inline-xs); }
+[data-phone-pop-title] b { font-size: var(--text-lg, 1.125rem); font-weight: 600; }
+[data-phone-pop-title] span { max-inline-size: 22rem; color: var(--muted-foreground); font-size: var(--text-sm); text-wrap: balance; }
+[data-phone-pop-title] strong { color: var(--foreground); font-weight: 500; }
 [data-phone-soon] { display: flex; align-items: center; gap: var(--space-inline-md); margin: 0; padding: var(--space-inline-sm) var(--space-inline-md); border: 1px dashed var(--border); border-radius: var(--raya-radius-md); }
 [data-phone-soon-text] { flex: 1; }
 [data-phone-soon] b { font-size: var(--text-sm); font-weight: 500; }

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { RayaThemeScope } from '@/app/providers/raya-theme-provider'
 import { threadShell } from '@/app/flags'
 import Icon from '../icons'
 import { TRUST, USERS, SHARED_OWNER_ID } from '../data'
@@ -37,8 +39,11 @@ const GOOGLE_SCOPES = [
   ['people', 'See your contacts', 'To match people to companies.'],
 ]
 function GoogleMock({ step, onPick, onAllow, onCancel }) {
-  return <div data-google-mock="" role="dialog" aria-modal="true" aria-label="Sign in with Google">
+  // A pop-up window over the whole page (seventh session, client): portalled to the body so no card or frame clips it, with the
+  // window bar and Google's address, the way a real OAuth pop-up opens.
+  return createPortal(<RayaThemeScope className="raya-overlay-theme" data-google-scope=""><div data-google-mock="" role="dialog" aria-modal="true" aria-label="Sign in with Google">
     <div data-google-card="">
+      <div data-google-window="" aria-hidden="true"><span data-google-dots=""><i /><i /><i /></span><span data-google-url=""><RayaIcon name="lock" size="xs" />accounts.google.com</span></div>
       <p data-google-brand=""><Logo name="Google Workspace" size={20} />Sign in with Google</p>
       {step === 'pick' ? <>
         <h2>Choose an account</h2><p data-google-sub="">to continue to <b>Raya</b></p>
@@ -52,7 +57,7 @@ function GoogleMock({ step, onPick, onAllow, onCancel }) {
         <footer><button type="button" onClick={onCancel}>Cancel</button><button type="button" data-primary="" onClick={onAllow}>Allow</button></footer>
       </>}
     </div>
-  </div>
+  </div></RayaThemeScope>, document.body)
 }
 function AuthShell({ children }) {
   return (
@@ -262,11 +267,16 @@ function ModernSignIn({ invite, mode, next: rawNext }) {
   const startMode = MODES.some(item => item.id === mode) ? mode : savedAccount ? 'signin' : 'start'
   const [tab, setTab] = useState(startMode)
   useEffect(() => { setTab(startMode) }, [startMode])
-  const pick = useEntryMethods({ mode: tab, next, joining, inv })
+  const signInWith = useEntryMethods({ mode: tab, next, joining, inv })
+  // A new Google account plays Google's own steps first (seventh session: the mock lived only in the legacy sign-in): the account
+  // picker, then the read-only consent the first look relies on. Signing back in skips them, as Google does.
+  const [google, setGoogle] = useState(null)
+  const pick = method => method === 'google' && threadShell && (tab === 'start' || joining) ? setGoogle('pick') : signInWith(method)
+  const mock = google && <GoogleMock step={google} onPick={() => setGoogle('consent')} onAllow={() => { setGoogle(null); signInWith('google') }} onCancel={() => setGoogle(null)} />
   if (state.login) return <ModernLinkSent login={state.login} inv={joining ? inv : null} />
   if (joining) return <EntryFrame>
     <EntryHeading title={inv.inviter + ' invited you'} description={`Join ${inv.workspace} on Raya as a member.`} />
-    <EntryMethods onPick={pick} />
+    <EntryMethods onPick={pick} />{mock}
   </EntryFrame>
 
   // Prototype only (8 Dec 2026, user): 1 click in as a new user or a repeat user, so demos skip the account steps.
@@ -277,7 +287,7 @@ function ModernSignIn({ invite, mode, next: rawNext }) {
       <Button type="button" variant="tonal" theme="neutral" onClick={() => { reset('repeat'); signIn('google') }}><RayaIcon name="history" variant="bulk" size="sm" />Repeat user</Button>
     </div>
   </div>
-  return <EntryFrame prototype={prototype}>
+  return <EntryFrame prototype={prototype}>{mock}
     <Tabs value={tab} onValueChange={setTab} className="raya-entry-tabs">
       <TabsList className="raya-entry-segment w-full" aria-label="Start free or sign in">
         {MODES.map(item => <TabsTrigger value={item.id} key={item.id}>{item.label}</TabsTrigger>)}

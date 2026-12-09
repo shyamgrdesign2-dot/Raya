@@ -12,11 +12,13 @@ import { UserLine } from '../../components/Assist'
 import { Thread } from '../../components/Shell'
 import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import { appFor, has } from '../../connect'
+import { channelOf } from '../../account'
 import { meetingRows } from '../../calendar'
 import { tempId } from '../../model'
 import { STAGES } from '../../data'
 import { consentFor } from '../../components/ConnectSheet'
 import { Icon as RayaIcon } from '@/components/icons'
+import { roleLabel } from '../agent-blocks/about-block'
 import './onboarding-thread.css'
 
 const CRMS = ['Salesforce', 'HubSpot', 'Zoho CRM', 'Pipedrive', 'Attio']
@@ -27,7 +29,10 @@ const JOBS = [
   { value: 'hygiene', label: 'Pipeline hygiene', sub: 'Flags stale deals and missing next steps every morning', schedule: 'Weekdays at 8:00', needs: ['crm'] },
   { value: 'events', label: 'Event prospecting', sub: 'Who to meet at your next event, from your accounts and lookalikes', schedule: 'Before each event', needs: ['crm'] },
 ]
-const ORDER = ['scan', 'crm', 'email', 'found', 'import', 'teammate', 'done']
+// 'about' (seventh session): UAT's sign-up questions (role, company, size, industry) as one confirm card after the first look.
+// It is not one of the counted steps: a single click, and the answers only tune what Raya suggests.
+const ROLE_JOB = { ae: 'followups', sdr: 'events', leader: 'hygiene', revops: 'hygiene', founder: 'prep' }
+const ORDER = ['scan', 'about', 'crm', 'email', 'found', 'import', 'teammate', 'done']
 /* The first look (client, fifth session: "it should make him say wow"): signed in with Google, Raya offers to read the calendar and
    the last 90 days of email before asking anything, works while you watch, and shows what it found. Prototype numbers, read only. */
 const SCAN_STEPS = [
@@ -37,6 +42,19 @@ const SCAN_STEPS = [
   { text: 'Sketching your pipeline', done: '7 open deals worth $412k', ms: 1100 },
 ]
 const SCAN_MS = SCAN_STEPS.reduce((n, x) => n + x.ms, 0) + 300
+// The CRM a team admin connected before inviting (prototype: the demo workspace runs on HubSpot).
+const TEAM_CRM = 'HubSpot'
+// How the user signed in: Google covers email and calendar; Slack and Telegram do not, so the first look starts with a connect.
+const viaOf = state => state.session?.via || 'google'
+const CHANNEL_NAME = { slack: 'Slack', telegram: 'Telegram' }
+// UAT's questions, guessed from what the first look read (prototype: the Google account is ben@northwind.io).
+function aboutGuess(state, ob) {
+  const domain = (state.user?.Email || '').split('@')[1] || ''
+  const own = domain && !/gmail|outlook|yahoo|hotmail|raya\.ai/.test(domain) ? domain.split('.')[0].replace(/^\w/, c => c.toUpperCase()) : ''
+  const looked = ob.scan === 'done'
+  return { role: state.role || (looked ? 'ae' : ''), company: state.onboarding?.company || state.workspace?.name && state.invitedBy && state.workspace.name || own || (looked ? 'Northwind' : ''),
+    size: state.onboarding?.size || (looked ? '11 to 50' : ''), industry: state.onboarding?.industry || (looked ? 'Software and SaaS' : '') }
+}
 
 export function onboardingThreadOpen(state) {
   return state.stage === 'new' && !state.onboardingThread?.closedAt
@@ -111,9 +129,15 @@ function useOnboarding() {
     // Import and Sample data (plan B), so it is not asked twice.
     const now = getState ? getState() : state
     // Email already in from the first look (client, seventh session): no step to ask, straight to what Raya found.
+    // Joined a team (invite): the team's CRM is already in, so that step is done for them, said in one line.
+    if (ORDER[at] === 'crm' && now.invitedBy) {
+      if (!has(now, 'crm')) dispatch({ type: 'connectResult', name: TEAM_CRM, outcome: 'connected' })
+      patch = { ...patch, crm: TEAM_CRM, crmTeam: true }; at += 1
+    }
+    const crmNow = patch.crm || crm
     if (ORDER[at] === 'email' && has(now, 'email')) { patch = { ...patch, email: appFor(now, 'email'), emailAuto: true }; at += 1 }
     if (ORDER[at] === 'found' && hasData(now, { ...latest.current, ...patch })) at += 1
-    if (ORDER[at] === 'import' && (crm && crm !== 'none' && crm !== 'later' || !has(now, 'email'))) at += 1
+    if (ORDER[at] === 'import' && (crmNow && crmNow !== 'none' && crmNow !== 'later' || !has(now, 'email'))) at += 1
     // Reaching the end closes setup (plan A): the home stops nudging, the thread stays in the sidebar.
     set({ ...patch, step: ORDER[at], ...(ORDER[at] === 'done' ? { closedAt: new Date().toISOString() } : {}) })
   }
@@ -152,11 +176,18 @@ function useOnboarding() {
       // The Google sign-in already covers Gmail and Calendar (simulated consent at sign-in), so the email step is done too.
       window.setTimeout(() => {
         if (latest.current.scan !== 'running') return // stopped while it ran
-        dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' }); next('scan', { scan: 'done' })
+        const now = getState ? getState() : state
+        if (!has(now, 'email')) dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' })
+        next('scan', { scan: 'done' })
       }, SCAN_MS)
       return
     }
     if (action === 'scan-skip') return next('scan', { scan: 'skipped' })
+    // About you: saved where UAT's Welcome saves it (state.onboarding, state.role, the workspace name), then on to the CRM.
+    if (action === 'about' && context.op === 'save') {
+      dispatch({ type: 'welcomeDone', answers: { ...(state.onboarding || {}), ...context.answers, via: 'chat' } })
+      return next('about', { about: context.answers })
+    }
     if (action === 'crm-none') return next('crm', { crm: 'none' })
     if (action === 'crm-later') return next('crm', { crm: 'later' })
     if (action === 'email-later') return next('email', { email: 'later' })
@@ -234,7 +265,11 @@ function useOnboarding() {
       set({ notes: [...(latest.current.notes || []), { id: 'n' + Date.now(), step, q: t, a: skipping ? 'No problem. I will wait.' : 'On it.' }] })
       return onAction(skipping ? 'scan-skip' : 'scan-go')
     }
-    if (deal) {
+    if (step === 'about' && /^(yes|yep|yeah|right|correct|looks right|ok|okay|sure)\b/i.test(t)) {
+      const g = aboutGuess(state, ob)
+      if (g.role && g.company) { answer = 'Great.'; act = () => onAction('about', { op: 'save', answers: g }) }
+    }
+    if (act) { /* handled above */ } else if (deal) {
       const id = tempId('Opportunity')
       const close = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
       dispatch({ type: 'oppCreate', opp: { Id: id, Name: deal.company, Amount: deal.amount, StageName: deal.stage, CloseDate: close, NextStep: '' } })
@@ -277,6 +312,7 @@ function useOnboarding() {
 
 const ASK_AGAIN = {
   scan: 'Want me to take a look at your calendar and email first? Say "take a look", or "not now".',
+  about: 'Does that look right? Say "yes", or press Change.',
   crm: 'For now: which CRM do your deals live in? Or say "no CRM".',
   email: 'For now: Google Workspace or Outlook? Or say "later".',
   found: 'Say "continue" when you are ready.',
@@ -306,6 +342,9 @@ function buildItems(state, ob, connecting) {
   const at = ORDER.indexOf(ob.step)
   const reached = id => ORDER.indexOf(id) <= at
   const name = (state.user?.Name || '').split(' ')[0]
+  const via = viaOf(state), channel = CHANNEL_NAME[via] ? via : null
+  // Signed in with Slack or Telegram and no inbox yet: the first look starts by connecting one.
+  const needMail = via !== 'google' && !has(state, 'email')
   const open = state.opps || []
   const deals = open.filter(o => !o.IsClosed)
   const companies = new Set(open.map(o => o.AccountId).filter(Boolean)).size
@@ -340,18 +379,23 @@ function buildItems(state, ob, connecting) {
     // Client (fifth session): warmer, with the key words bold.
     // Client (fifth session, "too many boxes"): one line of intro with the value in it, then ONE card for the first look. The
     // card keeps its checked list as the result; the findings are one sentence under it. No tiles, no stat boxes.
-    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me take a quick look at your week.` },
+    { type: 'text', id: 'hi', text: state.invitedBy
+        ? `Hi${name ? ' ' + name : ''} 👋 Welcome to **${state.workspace?.name || 'your team'}**. ${state.invitedBy} set me up for the team, so your CRM is already here. Let me take a quick look at your week.`
+      : channel ? `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. You came in through **${CHANNEL_NAME[channel]}**, so I'll message you there when something needs you. First, let me see your week.`
+      : `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me take a quick look at your week.` },
     { type: 'card', id: 'scan', icon: 'search',
-      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : 'Take a first look?',
-      sub: ob.scan ? undefined : 'Your calendar and 90 days of email. About 5 seconds.',
+      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : needMail ? 'Connect email and calendar' : 'Take a first look?',
+      sub: ob.scan ? undefined : needMail ? 'Read only. Then I look at your calendar and 90 days of email.' : 'Your calendar and 90 days of email. About 5 seconds.',
       status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
-      blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }] : [],
+      blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
+        : needMail && !ob.scan ? [{ type: 'rows', items: MAILS.map(app => appRow(app, 'email')) }] : [],
       ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds', tone: 'success' } }
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
         // It starts by itself (client, seventh session: Google sign-in already allowed it, and a click to begin is one too many).
         // Stop keeps the human in charge while it runs; Take a look is there only if it was stopped before starting.
         : ob.scan === 'running' ? { footer: { actions: [{ kind: 'skip', label: 'Stop', name: 'scan-skip' }] } }
-        : ob.scan ? {} : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
+        : ob.scan ? {} : needMail ? { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }] } }
+        : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
     ...(ob.scan === 'done' ? [
       // Findings as one highlight (client: "a better UI card, not normal text"): the headline numbers, then the one thing to do.
       { type: 'found', id: 'scan-found', title: 'What I found', items: [
@@ -360,8 +404,15 @@ function buildItems(state, ob, connecting) {
       ], next: { icon: 'calendar', text: "Helix Health, tomorrow at 10:00. I'll have your brief ready an hour before." } },
     ] : []),
   ]
+  if (reached('about')) {
+    const g = aboutGuess(state, ob), saved = ob.about
+    items.push({ type: 'text', id: 'about-lead', text: saved ? 'Got it.' : g.role ? 'From your email, here is what I think you do. Did I get this right?' : 'A little about you, so I suggest the right things.' })
+    items.push({ type: 'card', id: 'about', icon: 'people', title: saved ? `${roleLabel(saved.role)} at ${saved.company}` : 'About you',
+      ...(saved ? { sub: [saved.size && `${saved.size} people`, saved.industry].filter(Boolean).join(', '), resolved: { text: 'Saved. Change it any time in Settings', tone: 'success' } }
+        : { blocks: [{ type: 'about', guess: g, ask: !g.role, action: { name: 'about' } }] }) })
+  }
   if (reached('crm')) items.push(
-    { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I spotted **HubSpot** in your inbox. Is that where your deals live?'
+    { type: 'text', id: 'crm-lead', text: ob.crmTeam ? `Your team's **${ob.crm}** is already connected.` : ob.scan === 'done' ? 'I spotted **HubSpot** in your inbox. Is that where your deals live?'
       : "Sure. Where do your deals live?" },
     // No CRM or Later (client, fifth session): the choice reads as the user's own message, and Raya carries on from it. No folded
     // stub card. The anchor keeps typed exchanges about this step in place.
@@ -373,7 +424,8 @@ function buildItems(state, ob, connecting) {
           ? { ...row, meta: 'Spotted in your email', action: { ...row.action, kind: 'primary' } } : row }) }],
       // Connected (client, seventh session): the card itself turns green with the app's logo. No Undo: it meant nothing here;
       // disconnecting lives in Connectors.
-      ...(crmLinked ? { lead: <Logo name={ob.crm} size={24} />, title: `${ob.crm} connected`, sub: 'Reading your deals, companies and people now.',
+      ...(crmLinked ? { lead: <Logo name={ob.crm} size={24} />, title: ob.crmTeam ? `${ob.crm}, shared by your team` : `${ob.crm} connected`,
+          sub: ob.crmTeam ? `${state.invitedBy || 'Your admin'} connected it. You see the team's deals; your own email stays yours.` : 'Reading your deals, companies and people now.',
           tone: 'success', status: { label: 'Connected', tone: 'success' } }
         : ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
@@ -473,14 +525,19 @@ function buildItems(state, ob, connecting) {
   if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last step. Give your first teammate a job. It works in the background and asks before anything goes out.' })
   if (reached('teammate')) items.push({ type: 'card', id: 'teammate', icon: 'agent', title: 'Create your first teammate',
     status: null,
-    blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [{ type: 'choice', options: JOBS, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }],
+    blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [(() => {
+      // The role from About you picks the first job, as UAT's Welcome recommends teammates from its answers.
+      const rec = ROLE_JOB[state.role]
+      const options = rec ? [...JOBS.filter(j => j.value === rec).map(j => ({ ...j, sub: `Recommended for a ${roleLabel(state.role).toLowerCase()}. ${j.sub}` })), ...JOBS.filter(j => j.value !== rec)] : JOBS
+      return { type: 'choice', options, value: rec, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }
+    })()],
     ...(ob.teammate === 'later' ? fold('Skipped for now', 'teammate', 'teammate', 'warning')
       : ob.teammate ? { resolved: { text: `${JOBS.find(j => j.value === ob.teammate)?.label} teammate created`, tone: 'success' } }
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'teammate-later' }] } }) })
   if (reached('done')) {
     // One set of suggestions only (client): the follow-up chips above the composer carry them (followUps below), never buttons here.
     // Raya on your phone (client, seventh session; plan H): the last card, nothing to press unless they want it.
-    items.push({ type: 'text', id: 'phone-lead', text: 'One more thing. I also work in **Slack** and **Telegram**. Scan to take me with you.' })
+    items.push({ type: 'text', id: 'phone-lead', text: CHANNEL_NAME[viaOf(state)] && channelOf(state, viaOf(state)).linked ? `One more thing. You're on **${CHANNEL_NAME[viaOf(state)]}** already. Scan to add the other one too.` : 'One more thing. I also work in **Slack** and **Telegram**. Scan to take me with you.' })
     items.push({ type: 'card', id: 'phone', icon: 'chat', title: 'Raya on your phone', blocks: [{ type: 'phone' }] })
     items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything." })
   }
@@ -520,10 +577,11 @@ export function OnboardingThread({ chat }) {
   const started = useRef(false)
   useEffect(() => {
     if (started.current || ob.scan || ob.step !== 'scan') return
+    if (viaOf(state) !== 'google' && !has(state, 'email')) return // Slack or Telegram: waits for an inbox to be connected
     started.current = true
     const t = window.setTimeout(() => onAction('scan-go'), ob.played ? 300 : 1600)
     return () => { window.clearTimeout(t); started.current = false }
-  }, [ob.scan, ob.step]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ob.scan, ob.step, has(state, 'email')]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { connectReq } = useStore()
   const items = buildItems(state, ob, connectReq)

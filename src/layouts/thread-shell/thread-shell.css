@@ -1263,31 +1263,41 @@
 
 /* Setup strip on top of the home composer (client, seventh session): warning tone while unfinished, tucked under the composer's
    top edge so the two read as one object. */
+/* Seventh session, client: the same strip as "Pick up where you left off" (home.css .home-continue): the composer's corner radius on
+   top, its lower part tucked under the box, a tonal fill, meta-size text. Only the ring and the count carry the unfinished tone. */
 [data-thread-shell] [data-setup-bar] {
+  --strip-tuck: var(--raya-radius-composer, 22px);
+  position: relative;
+  z-index: var(--z-base);
   display: flex;
   align-items: center;
-  gap: var(--space-inline-sm);
-  inline-size: calc(100% - 2 * var(--space-inline-xl, 2rem));
-  margin: 0 auto calc(-1 * var(--space-inline-sm));
-  padding: var(--space-2xs) var(--space-inline-md) calc(var(--space-2xs) + var(--space-inline-sm));
-  border: 1px solid color-mix(in oklab, var(--warning) 18%, var(--border));
+  gap: var(--space-1-5);
+  inline-size: auto;
+  margin: 0 var(--space-inline-lg) calc(var(--strip-tuck) * -1 - var(--space-inline-sm));
+  padding: var(--space-1-5) var(--space-inline-lg) calc(var(--strip-tuck) + var(--space-1-5));
+  border: var(--stroke-1, 1px) solid color-mix(in oklab, var(--warning) 35%, var(--border));
   border-block-end: 0;
-  border-radius: var(--raya-radius-2xl, 1.25rem) var(--raya-radius-2xl, 1.25rem) 0 0;
-  background: color-mix(in oklab, var(--warning) 6%, var(--card));
-  color: var(--muted-foreground);
+  border-start-start-radius: var(--raya-radius-composer, 22px);
+  border-start-end-radius: var(--raya-radius-composer, 22px);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: color-mix(in oklab, var(--warning) 14%, var(--card));
+  color: color-mix(in oklab, var(--warning) 70%, var(--foreground));
   font: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line);
   text-align: start;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  animation: home-strip-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-[data-thread-shell] [data-setup-bar]:hover { background: color-mix(in oklab, var(--warning) 10%, var(--card)); color: var(--foreground); }
+[data-thread-shell] [data-setup-bar]:hover { background: color-mix(in oklab, var(--warning) 20%, var(--card)); }
+[data-thread-shell] [data-setup-bar]:hover [data-setup-bar-next] { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 [data-thread-shell] [data-setup-bar]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-[data-thread-shell] [data-setup-bar] .setup-guide-ring { inline-size: 0.875rem; block-size: 0.875rem; }
-[data-setup-bar-label] { color: var(--foreground); font-weight: 500; }
-[data-setup-bar-next] { overflow: hidden; flex: 1; text-overflow: ellipsis; white-space: nowrap; }
-[data-setup-bar-count] { color: var(--warning); font-variant-numeric: tabular-nums; }
-[data-thread-shell] [data-setup-bar] > svg:last-child { transition: transform 150ms ease; }
-[data-thread-shell] [data-setup-bar]:hover > svg:last-child { transform: translateX(2px); }
-[data-thread-shell] .home-compose:has([data-setup-bar]) .composer { position: relative; }
-@media (prefers-reduced-motion: reduce) { [data-thread-shell] [data-setup-bar], [data-thread-shell] [data-setup-bar] > svg:last-child { transition: none; } }
+[data-thread-shell] [data-setup-bar] .setup-guide-ring { flex: none; inline-size: 0.875rem; block-size: 0.875rem; }
+[data-setup-bar-label] { flex: none; }
+[data-setup-bar-next] { overflow: hidden; flex: 1; color: var(--foreground); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+[data-setup-bar-count] { flex: none; color: var(--warning); font-variant-numeric: tabular-nums; }
+[data-thread-shell] .home-compose:has([data-setup-bar]) > [data-raya-composer] { position: relative; z-index: var(--z-raised); }
+@media (prefers-reduced-motion: reduce) { [data-thread-shell] [data-setup-bar] { animation: none; } }
+/* With a strip on the composer (setup or continue), the starters sit closer under the box so the group stays compact. */
+[data-thread-shell] .home-compose:has([data-setup-bar], .home-continue) ~ [data-thread-starters] { margin-block-start: calc(-1 * var(--space-inline-xs)); }

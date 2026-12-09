@@ -67,6 +67,8 @@ export function ConnectSheet({ req, onClose }) {
     const t = setTimeout(() => {
       dispatch({ type: 'connectResult', name: app, outcome: 'connected', replace: peer })
       track(reconnect ? 'reconnect' : 'connect_success', ev)
+      // From onboarding (seventh session): the thread's own card turns green with the app's logo, so no second "connected" dialog.
+      if (req.origin === 'onboarding') { onClose(); return req.onDone?.(app) }
       setOutcome('connected'); setStep('result')
     }, HOLD_MS)
     return () => clearTimeout(t)
