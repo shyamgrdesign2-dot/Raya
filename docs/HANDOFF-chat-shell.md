@@ -1,45 +1,66 @@
 # Raya chat-first shell: full handoff
 
-Updated 9 Dec 2026, end of the third session (plans A to D done, E mostly done; **next is E2, then K, L, M**, see "Resume here").
+Updated 9 Dec 2026, fourth session (A to D done, E mostly, L first cut; **next: the 7 client items in "Resume here"**).
 First written at the end of the first account's session. Read this whole file before touching code. It is a compact version of
 the entire conversation: what Raya is, what the client asked for (in order), what was built, what is broken or missing, and an exact
 build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF-chat-shell-log.md` (same content, more raw).
 
 ---
 
-## Resume here (third session, 9 Dec 2026, read this first)
+## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `df7112c`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
-(never commit). Plans A to D done; **plan E is mostly done** (below); the client (via Shyam) sent 4 more rounds of feedback during
-plan E. Everything they asked for is in sections 2 (items 18 to 24) and 7 (plans E2, K, L, M, N). **Do the "Next, in order" list.**
+**State:** branch `raya-chat-shell`, last code commit `cedd4c6`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+(never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
-- `9f53c45` Raya's reply starts beside the avatar in the thread shell (the reply grid was scoped to `[data-raya-shell]`, the legacy
-  shell's attribute; now `:is([data-raya-shell], [data-thread-shell])` in `src/features/conversations/conversation.css`).
-- `f377c43` Records cluster: sidebar group (Deals `/pipeline`, Companies `/accounts`, People `/accounts?tab=people`, Leads
-  `/accounts?tab=leads`, Meetings `/meetings`, Events `/events`, custom objects from `customObjectsList()` via `listPathOf`),
-  remembers open (`raya:thread-shell:records`), opens itself on a record page; rail = one Records icon with a flyout. Every record
-  list defaults to **Table** in the thread shell (`records-list.tsx`, `Events.jsx`).
-- `dc35412` Quiet record toolbar (thread shell only, `RecordToolbar` in `record-toolbar.tsx` → `quietBar` + `ViewMenu`): search
-  alone on the left (no "/" keycap); right side = saved-view pill (`SavedViewPicker quiet`), Filter, one vertical ⋮ holding Table /
-  Board (Lucide `Table2` / `SquareKanban`), Customize (same panel, anchored to ⋮ via `PopoverAnchor`), Add AI column, Export CSV,
-  Save / Save as / Rename / Pin / Delete view. Page headings have no icon tile; hairline under record headers; module tab row
-  hidden (`[data-workspace-tabs]`); "Raya found deals in email" line neutral. Sidebar: icons on Records sub-rows, a "Threads" title
-  above the day groups, hairline above the thread list. Onboarding's first line beside the character
-  (`data-answer-layout="inline"`).
-- `df7112c` Footer v2: setup strip (`ThreadShell` prop `setup`, `[data-ts-setup]`: ring, "Getting started", yellow "n of 4" tag,
-  thin progress bar) on top of the profile row; profile row = bigger green avatar, name on one line, one `ChevronDown`
-  (`UserMenu` prop `named`). Rail shows only the ring above the avatar. **Not browser-checked yet**: check it first.
-  Also `docs/onboarding-script.md` (onboarding v2 script and flow, read it before plan K).
+- `586848c` Setup ring in warning orange (`--ts-setup-ink`: `--warning-500` dark, `--warning-600` light), defined on
+  `[data-thread-shell] :is([data-ts-sidebar],[data-ts-body])` because the theme scope sets `--warning-*` inline there, not on `:root`.
+- `72d1358` **Thread header in flow** (bug: the conversation bar was `position:absolute` over the scroller `.thread`, so your first
+  message hid behind it). Now `[data-conversation-page] > [data-tc-bar] { position: relative }` and `.chat { flex: 1; min-block-size: 0 }`.
+  E2 neutral tones: AI banners, AI notices, stage pills (`[data-deal-stage]` except `.g/.r`), score bar, saved-view pill borderless,
+  Leads / People page titles.
+- `fdab9d9` **Opening loader** (client: keep Raya's character morphing, with a text carousel below; NOT a rotating blob, NOT a work log):
+  `AppBoot` in `src/features/first-run-wave/index.jsx` (CharacterLoader + `.raya-boot-carousel`, lines "Opening your workspace",
+  "Checking your connections", "Catching up on messages"), mounted at the root in `src/main.jsx`. `index.html` holds a static first
+  paint (`#raya-preboot`, outside `#root`: resting character + "Opening your workspace") that AppBoot removes on mount, so no gap.
+  Skips sign-in, `/ds`, `/demo`, the legacy shell, and when the sign-in boot (`sessionStorage.raya_boot`) is about to play.
+- `388d523` **Regression fix, remember this:** any import in `main.jsx` that pulls feature CSS must come AFTER
+  `import './app/styles/index.css'`, or the `@layer` order changes (legacy ends up above components) and layouts break everywhere
+  (composer off-centre, rail icons gone, wrong backgrounds).
+- `9d1e7a0` **Light mode neutral** (client: no yellow/warm tint): sidebar and top bar white, page `oklch(0.975 0.001 264)`, muted
+  `oklch(0.95 0.002 264)`. Wordmark = brand "Raya" in Press Start 2P, no spark icon. Threads title in ink, day labels small and quiet.
+- `9645271` Messages: your bubble `--ts-bubble` (light `oklch(0.915 0.003 264)`, dark `--muted`), Raya's reply plain text (no tinted
+  bubble), follow-up chips neutral outline pills without violet shadow.
+- `667765b` **Plan L first cut:** `ThreadShell` props `onAsk`, `askOpen`, `canvas`. The SideChat column renders FIRST in
+  `[data-ts-main]` (left of the page) at `--ts-ask-w` (420 default, 360 min, 720 max, `localStorage.raya_ask_width`), a
+  `[data-ts-splitter]` (drag or arrow keys) between it and the page, full screen on phones. **Artifacts from a thread open as a canvas:**
+  `ArtifactLink` in `src/components/Shell.jsx` goes to `/artifacts/:id` and sets `sideChat` to the current chat id, so the same
+  thread stays on the left and the artifact shows on the right (like Claude). Green gradient wordmark. Avatar aligned with line 1.
+- `cedd4c6` Split chrome: hairline divider (`--border`), 52px chat header with a line under it, neutral starter cards; the Ask button
+  is a labelled pill "Ask Raya ⌘J" top right (client called the bare icon "a random chat icon"); page headers pad 136px for it.
+  Projects: solid primary "New project" (not tonal), dashed empty panel, header button hidden while empty. Sidebar "Plugins" is now
+  "Connectors" (client: the page says Connectors, the sidebar said Plugins).
 
-**Verified in the browser this session:** reply beside avatar; Records group, flyout, active row per type; Table default on all six
-types; ⋮ menu Board switch; quiet toolbar order; hairline. Lint: stylelint clean on changed CSS; `tsc` clean; one existing ESLint
-error (`record-search-field` unknown class, `better-tailwindcss/no-unknown-classes`) on the SearchField className, not new.
+**New client feedback this session, NOT done yet (do these first, in this order):**
+1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
+   bring it back, not only ×), the divider draggable (done) and visible (done). Chat header and page header should read as one row.
+   Record selected on the page while the chat is open → added as context; context chip "About: Deals" (plan L leftovers).
+2. **File cards in threads need View** (`FileCard`, `src/components/ReplyBar.jsx:51`, rendered from `Outputs.jsx:154`): add a "View"
+   beside Download that opens the CSV/table as a canvas on the right of the thread (use the `canvas` prop of `ThreadShell`: render a
+   `[data-ts-canvas]` panel with a header (title, Download, ×) and the rows as a table). Same for any output card that is a document.
+3. **Artifacts page alignment** (`src/features/artifacts/index.jsx`, `[data-artifacts-quiet]`): header, search and grid do not share
+   one left edge; the card header has a green wash; make it a plain grid like Claude's artifacts.
+4. **Sticky toolbars:** on scroll, the filter/search toolbar of Records, Artifacts and Connectors must stick to the very top
+   (`[data-section-toolbar]` uses `--section-toolbar-top: 52px`; in the thread shell it should be 0, since there is no top bar).
+5. **Connectors page = plan N now** (client: "not as per Claude / Codex / Copilot connectors"): drop the tinted section boxes (yellow
+   Needs attention, violet Recommended, green Connected); one plain list with small headings, a Browse dialog for not-connected apps.
+6. Meetings: remove the icon circle backgrounds on "1 to answer" / "2 to handle" (plain icons), avatars of several people overlap with
+   different colours, no tonal fills that blend into the page, remove the stray bottom stroke under the tab row.
+7. Telegram / Slack strip for first-time users = plan H (client reminded: "you missed it, pick it").
 
-**Next, in order:**
-1. Check footer v2 in the browser (expanded and rail, dark and light). Fix the rail if the ring and avatar crowd each other.
-2. Plan E2 (records finish), then K (onboarding v2), L (agent beside every page), M (sidebar sections), F, G, H, I, N, J.
-3. Usage: check `get_usage` after each commit; write this file up again before the 5-hour limit hits ~85% (Shyam's rule now).
+**Next, in order (after the 7 above):** E2 leftovers (Events toolbar, board check, default columns, chat record links via
+`showPeek`), K (onboarding v2), M (sidebar sections), F, G (activity timeline first, section 17), I, J.
+Usage: check `get_usage` after each commit; write this file up again before the 5-hour limit hits ~85%.
 
 **Open questions for Shyam (ask once, then proceed with the default in brackets):**
 - Events has 2 tabs (Events, Attendance). Keep both? [keep; Attendance is a real list]
