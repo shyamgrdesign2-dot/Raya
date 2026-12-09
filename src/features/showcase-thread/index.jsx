@@ -46,7 +46,7 @@ export const SHOWCASE_TURNS = [
     { label: 'Found 2 changes for Northstar Bio, Pilot', state: 'done' },
     { label: 'Prepared the update for your approval', state: 'done' },
   ] }, items: ex('record-change') },
-  { id: 'drafts', ask: 'Follow up with my quiet deals', show: 'log', log: { state: 'you', label: 'Drafted 3 emails · waiting on you', steps: [
+  { id: 'drafts', agent: 'neel', ask: 'Follow up with my quiet deals', show: 'log', log: { state: 'you', label: 'Drafted 3 emails · waiting on you', steps: [
     { label: 'Searched deals with no reply in 10+ days', state: 'done', meta: '3 found' },
     { label: 'Read the last thread for each', state: 'done' },
     { label: 'Drafted 3 follow-ups', state: 'done' },
@@ -55,18 +55,18 @@ export const SHOWCASE_TURNS = [
   { id: 'variants', ask: 'Write three versions of the opener', show: 'blocks', items: ex('variants') },
   { id: 'held', ask: 'Send to everyone you found', show: 'blocks', items: ex('held') },
   { id: 'question', ask: 'Find me prospects in New York', show: 'blocks', items: carded([...ex('question'), ...ex('multi')]) },
-  { id: 'running', ask: 'Run the outbound plan', show: 'log', log: { state: 'run', label: 'Writing 12 emails', steps: [
+  { id: 'running', agent: 'sachin', ask: 'Run the outbound plan', show: 'log', log: { state: 'run', label: 'Writing 12 emails', steps: [
     { label: 'Found 40 companies', state: 'done' }, { label: 'Checked fit for 40', state: 'done' },
     { label: 'Writing 12 emails', state: 'run', items: [<WorkLogTool key="t" name="Draft email" detail="Quill Labs, Maya Chen" state="run" />] },
     { label: 'Wait for your approval', state: 'wait' },
   ] }, // The timeline above already lists the steps, so the plan card keeps only its settings (no duplicate steps list).
   items: ex('plan').map(c => ({ ...c, blocks: c.blocks.filter(b => b.type !== 'steps') })) },
-  { id: 'progress', ask: 'How far along is the RFP?', show: 'blocks', items: ex('rfp') },
-  { id: 'forecast', ask: 'What will we close this quarter?', show: 'blocks', items: ex('forecast') },
+  { id: 'progress', agent: 'kabir', ask: 'How far along is the RFP?', show: 'blocks', items: ex('rfp') },
+  { id: 'forecast', agent: 'arjun', ask: 'What will we close this quarter?', show: 'blocks', items: ex('forecast') },
   { id: 'evidence', ask: 'Why do you think Helix is at risk?', show: 'blocks', items: ex('evidence') },
   { id: 'merge', ask: 'Are there duplicates in my companies?', show: 'blocks', items: ex('merge') },
   { id: 'rule', ask: 'Tell me every Monday which deals went quiet', show: 'blocks', items: ex('rule') },
-  { id: 'failed', ask: 'Run the weekly forecast', show: 'log', log: { state: 'failed', label: 'Stopped at step 2 of 3', steps: [
+  { id: 'failed', agent: 'arjun', ask: 'Run the weekly forecast', show: 'log', log: { state: 'failed', label: 'Stopped at step 2 of 3', steps: [
     { label: 'Pulled 214 deals', state: 'done' }, { label: 'Tested commits against email', state: 'failed', meta: 'HubSpot token expired' },
     { label: 'Write next steps', state: 'skipped' },
   ] }, items: ex('failed') },
@@ -76,9 +76,9 @@ export const SHOWCASE_TURNS = [
   { id: 'import', ask: 'Import a list of deals', show: 'blocks', items: ex('import') },
   { id: 'upload', ask: 'Here are the RFP files', show: 'blocks', items: ex('upload') },
   { id: 'teammate', ask: 'Make me a teammate for meeting prep', show: 'blocks', items: ex('teammate') },
-  { id: 'analytics', ask: 'How is my pipeline trending?', show: 'blocks', items: [...ex('analytics'), ...ex('charts')] },
-  { id: 'file', ask: 'Export my open deals', show: 'file', text: 'Here are your 5 largest open deals. View opens them beside this thread.' },
-  { id: 'artifact', ask: 'Make me a pipeline dashboard', show: 'artifact', text: 'I made a pipeline dashboard. Only you can open it until you share it.' },
+  { id: 'analytics', agent: 'arjun', ask: 'How is my pipeline trending?', show: 'blocks', items: [...ex('analytics'), ...ex('charts')] },
+  { id: 'file', agent: 'arjun', ask: 'Export my open deals', show: 'file', text: 'Here are your 5 largest open deals. View opens them beside this thread.' },
+  { id: 'artifact', agent: 'arjun', ask: 'Make me a pipeline dashboard', show: 'artifact', text: 'I made a pipeline dashboard. Only you can open it until you share it.' },
 ]
 
 // Every card gets an id, and every action carries which card (and block) it came from, so one handler can fold any of them.
@@ -194,7 +194,7 @@ export function ShowcaseReply({ chat, m }) {
 /* Seed once per user: the thread, its turns, and the dashboard the artifact turn opens. Deleting the thread keeps it gone
    (showcaseSeeded stays set); Start as new user / Switch to repeat user reset state, so each user starts with it. */
 // Bump when the turns change: an existing showcase thread is re-seeded in place (same id, pinned state kept).
-export const SHOWCASE_V = 7
+export const SHOWCASE_V = 9
 export const showcaseStale = state => {
   const c = state.chats.find(x => x.kind === 'showcase')
   return c ? c.showcaseV !== SHOWCASE_V : !state.showcaseSeeded
@@ -213,7 +213,7 @@ export function ensureShowcaseChat(state, dispatch, newId) {
     const when = new Date(at - (SHOWCASE_TURNS.length - i) * 60000).toISOString()
     return [
       { id: newId('msg'), createdAt: when, role: 'user', text: t.ask },
-      { id: newId('msg'), createdAt: when, role: 'assistant', demo: true, kind: 'showcase', turn: t.id,
+      { id: newId('msg'), createdAt: when, role: 'assistant', demo: true, kind: 'showcase', turn: t.id, ...(t.agent ? { agent: t.agent } : {}),
         ...(t.text ? { text: t.show === 'artifact' && sample ? t.text.replace('I made', 'You have no deals yet, so I made') + ' It uses sample deals.' : t.text } : {}), ...(t.show === 'artifact' ? { artifactId: art } : {}) },
     ]
   })

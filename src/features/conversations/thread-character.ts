@@ -55,7 +55,7 @@ export function threadCharacter(chat: ChatLike): ThreadCharacter {
    (whoever answered last), and who wrote each reply (byId). A reply belongs to the teammate whose job ran it (resolve), else to the
    character picked from the asks made up to that reply, so an earlier reply never changes face when a later ask comes in.
    Works for any number of agents, user-made ones included: characterFor gives an unknown id a stable generated look. */
-type CastMessage = { id?: string, role?: string, text?: string, kind?: string }
+type CastMessage = { id?: string, role?: string, text?: string, kind?: string, agent?: string }
 export type ThreadCast = { active: ThreadCharacter, cast: ThreadCharacter[], byId: Record<string, ThreadCharacter> }
 
 export function threadCast(
@@ -68,7 +68,9 @@ export function threadCast(
     if (message.role === 'user' && message.text) { asks.push(message.text); continue }
     if (message.role !== 'assistant' || message.kind === 'loopMark') continue
     const base = pickThreadCharacter(asks)
-    const mate = resolve(message)
+    // A reply can name the agent that did the work (message.agent, a character id): its face then shows that agent (client, 9 Dec
+    // 2026: "the animated icon changes with whichever agent is working").
+    const mate = resolve(message) || (message.agent ? { id: message.agent, name: characterFor(message.agent).name } : null)
     const agent = mate ? { id: mate.id, label: mate.name, focus: base.focus } : base
     if (!cast.some(member => member.id === agent.id)) cast.push(agent)
     if (message.id) byId[message.id] = agent
