@@ -1,5 +1,5 @@
 import { flags, threadShell } from '../app/flags'
-import { ComposerAdd, EffortPicker, useEffort } from '@/features/composer/thread-composer-tools'
+import { ComposerAdd } from '@/features/composer/thread-composer-tools'
 import { ArrowUp, Mic, Square } from './icons/line'
 import { Icon as RayaIcon } from './icons/index'
 import { OverlayCloseIcon } from './ui/glyphs'
@@ -532,7 +532,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     const t = v.trim(); if ((!t && !ready.length) || disabled || readOnly || sending.current || recording) return
     sending.current = true; requestAnimationFrame(() => { sending.current = false })
     if (onCommand && t.startsWith('/') && !ready.length) { setV(''); onCommand(t); return }
-    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(quiet ? { effort: research ? 'deep' : effort, research, appsOff } : {}), ...(modern && mode === 'teammate' && teammate && !ready.length ? { teammateId: teammate.id } : {}), ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
+    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(quiet ? { research, appsOff } : {}), ...(modern && mode === 'teammate' && teammate && !ready.length ? { teammateId: teammate.id } : {}), ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
   }
   // Upload from the computer, drop on the composer, or paste. Read in the browser (uploads.js); at most MAX_FILES per message.
   const fileIn = useRef(), [drag, setDrag] = useState(false)
@@ -547,9 +547,8 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
   }
   const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
-  // Thread shell (9 Dec 2026): no Agent / Ask switch. One input; the effort picker, Research and per-thread connectors go with it.
+  // Thread shell (9 Dec 2026): no Agent / Ask switch and no effort picker; one input, Raya decides how deep to go. Research and per-thread connectors go with it.
   const quiet = modern && threadShell
-  const [effort, setEffort] = useEffort()
   const [research, setResearch] = useState(false)
   const [appsOff, setAppsOff] = useState([])
   // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
@@ -611,7 +610,6 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
             research={research} onResearch={setResearch} off={appsOff} onToggleApp={name => setAppsOff(list => list.includes(name) ? list.filter(item => item !== name) : [...list, name])} />
           {research && <button type="button" data-tc-chip="" onClick={() => setResearch(false)} aria-label="Turn off Research" tabIndex={tabIndex}>Research</button>}
           <span data-composer-spacer="" />
-          <EffortPicker effort={effort} onEffort={setEffort} tabIndex={tabIndex} />
           <button type="button" data-tc-button="" aria-label="Dictate" title="Dictate" tabIndex={tabIndex} onClick={dictate}><Mic aria-hidden="true" /></button>
           {running && onStop
             ? <button type="button" data-tc-send="" data-stop="" aria-label="Stop Raya" title="Stop" tabIndex={tabIndex} onClick={onStop}><Square aria-hidden="true" /></button>

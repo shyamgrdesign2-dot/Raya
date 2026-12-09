@@ -278,3 +278,18 @@
 [data-ts-mark] { color: var(--primary); }
 [data-thread-shell] [data-ts-body] { --workspace-canvas: var(--background); }
 [data-thread-shell] [data-overview-part='canvas'] { --home-canvas: var(--background); background: var(--background); }
+
+/* Inputs (9 Dec 2026, client): the chat composer keeps its soft 22px curve; every other single-line input, search field and select
+   in the thread shell is fully rounded. Multi-line text areas outside the composer keep a large soft radius. */
+[data-thread-shell] :is(
+  input:is([type='text'], [type='search'], [type='email'], [type='url'], [type='tel'], [type='number'], [type='password'], :not([type])),
+  select, [data-search-field], [data-projects-search], .raya-field-control--input
+):not([data-raya-composer] *, [data-ts-rename]) {
+  border-radius: var(--radius-pill);
+}
+
+[data-thread-shell] [data-search-field] :is(input, .raya-field-control--input) { border-radius: var(--radius-pill); }
+[data-thread-shell] textarea:not([data-raya-composer] textarea) { border-radius: var(--raya-radius-soft); }
+
+/* Recent threads live in the sidebar (Claude pattern), so the home "Pick up where you left off" band is not shown in this shell. */
+[data-thread-shell] .home-continue { display: none; }

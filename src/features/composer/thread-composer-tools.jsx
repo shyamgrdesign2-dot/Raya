@@ -1,29 +1,16 @@
 /* Thread composer tools (9 Dec 2026, docs/chat-first-shell-plan.md): Claude's composer, not a mode switch. One input decides.
    Left: + opens Add files, Saved prompts, Skills, a Research toggle and each connected app as a per-thread toggle, then Manage
-   connectors. Right: the effort picker (Auto, Fast, Deep), mic, send or stop. Side effects still wait for approval in every mode. */
+   connectors. Right: mic, send or stop. No mode or effort picker: one input, Raya decides how deep to go (9 Dec 2026). */
 import { useState } from 'react'
 import { useStore } from '../../store'
 import {
-  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
-  DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu'
-import { ChevronDown, Paperclip, Plug, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
+import { Paperclip, Plug, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
 import { FillPrompt, SavedPrompts, Skills } from '../../components/ComposerPlus'
 import { placeholdersOf } from '../../data/prompts'
 import './thread-composer.css'
-
-export const EFFORTS = [
-  { id: 'auto', label: 'Auto', line: 'Raya picks how deep to go' },
-  { id: 'fast', label: 'Fast', line: 'Quick answers from what Raya already knows' },
-  { id: 'deep', label: 'Deep', line: 'Reads more sources and checks its work' },
-]
-
-const EFFORT_KEY = 'raya:composer-effort'
-export function useEffort() {
-  const [effort, setRaw] = useState(() => { try { return localStorage.getItem(EFFORT_KEY) || 'auto' } catch { return 'auto' } })
-  const set = id => { setRaw(id); try { localStorage.setItem(EFFORT_KEY, id) } catch { /* this visit only */ } }
-  return [effort, set]
-}
 
 export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, off, onToggleApp, tabIndex }) {
   const { state, go } = useStore()
@@ -61,22 +48,4 @@ export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, of
     {open === 'skills' && !fill && <Skills onUse={skill => placeholdersOf(skill.text).length ? setFill({ id: skill.id, title: skill.title, text: skill.text }) : insert(skill.text)} onClose={close} />}
     {open === 'skills' && fill && <FillPrompt p={fill} onUse={insert} onBack={() => setFill(null)} onClose={close} />}
   </>
-}
-
-export function EffortPicker({ effort, onEffort, tabIndex }) {
-  const current = EFFORTS.find(item => item.id === effort) || EFFORTS[0]
-  return <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <button type="button" data-tc-effort="" aria-label={`Effort: ${current.label}`} title={current.line} tabIndex={tabIndex}>
-        {current.label}<ChevronDown aria-hidden="true" />
-      </button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" side="top" data-tc-menu="">
-      <DropdownMenuRadioGroup value={effort} onValueChange={onEffort}>
-        {EFFORTS.map(item => <DropdownMenuRadioItem key={item.id} value={item.id}>
-          <span data-tc-option=""><b>{item.label}</b><small>{item.line}</small></span>
-        </DropdownMenuRadioItem>)}
-      </DropdownMenuRadioGroup>
-    </DropdownMenuContent>
-  </DropdownMenu>
 }

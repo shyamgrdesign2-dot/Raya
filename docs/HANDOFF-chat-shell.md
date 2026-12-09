@@ -40,7 +40,7 @@ Read this first if you are continuing this work in a new Claude session or accou
    - Verified in the browser: desktop, collapsed rail, phone drawer, Running → Today on a real chat turn, project create, legacy flag. No console errors.
 
 3. Composer and colours (commit after `5e50c10`):
-   - `src/features/composer/thread-composer-tools.jsx` + `.css`: Claude-style `+` menu (Add files, Saved prompts, Skills, Research toggle, each connected app as a per-thread toggle, Manage connectors) and the effort picker (Auto, Fast, Deep, kept per browser). `Composer` in `src/components/ui.jsx` uses them when `threadShell` is on (`quiet`): no Agent / Ask switch, no FrameBorder gradient; sends `{ effort, research, appsOff }` with the message (the store does not act on them yet).
+   - `src/features/composer/thread-composer-tools.jsx` + `.css`: Claude-style `+` menu (Add files, Saved prompts, Skills, Research toggle, each connected app as a per-thread toggle, Manage connectors) (the effort picker was added then removed the same day: Raya decides depth). `Composer` in `src/components/ui.jsx` uses them when `threadShell` is on (`quiet`): no Agent / Ask switch, no FrameBorder gradient; sends `{ research, appsOff }` with the message (the store does not act on them yet).
    - `ComposerPlus.jsx` now exports `SavedPrompts`, `Skills`, `FillPrompt`.
    - Neutral warm-grey palette (Claude-like) declared on `[data-ts-sidebar]` and `[data-ts-body]` in `thread-shell.css` (the theme scope sets variables inline on the root, so overrides go one level down). Home ambient canvas, hero aura and fade hidden; `--workspace-canvas` and `--home-canvas` set to `--background`.
    - Sidebar wordmark uses the Raya spark mark (`BrandMark`), per USER-RULES ("the Raya mark").
