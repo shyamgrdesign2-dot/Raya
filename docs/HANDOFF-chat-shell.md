@@ -1029,3 +1029,9 @@ NOT checked in the browser: the user was on the sign-in page. To check, finish s
 - every `[data-answer-avatar]` and `[data-allset-avatar]` should sit at the same x (410);
 - the name row ("Meeting Coordinator is on this · Switch") should start at the text edge.
 Also check a normal thread ("Showcase: every answer") for answers with a "Worked for…" head.
+
+## Round 14 asks (client), not started. Design direction, with my recommendation
+1. Intro animation. After sign-in, the start should feel beautiful and alive. Start on the empty home-style page: Raya's character appears in the middle, says "Hi Ben 👋 I'm Raya" with a streaming effect, then moves into the thread's avatar position as the chat begins (a FLIP-style move from the centre to the gutter). Keep it short (about 1.2s), and show the line at once under reduced motion. The client said "like a carousel", so try it as a short sequence of 2 or 3 intro beats before the thread forms.
+2. Merge the first look into one card. Today there are two cards: "Your week at a glance" (4 checked steps plus "Done in 5 seconds") and "What I found". Recommendation: one card. While it runs, show the steps. When done, the header reads "Your week at a glance · 5s", the steps fold into a "4 steps ›" disclosure (the same pattern as Round 12 item 5), and the body is the findings ($412k across 7 deals, 3 gone quiet, the Helix Health line). Remove the separate "Done in 5 seconds" footer.
+3. Turns read as conversation. After the first look, "From your email, here is what I think you do…" starts Raya's second turn: give it its own gutter avatar and a little space, so it reads as Raya speaking again, not one long block (ties to Round 12 item 2).
+The client was unsure ("I might be wrong also, it's up to you"), so treat this as a direction to shape, not a spec.
