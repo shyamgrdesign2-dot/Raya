@@ -603,7 +603,8 @@ export function OnboardingThread({ chat }) {
   let open = null
   // Seventh session (client: "is this even copyable?"): Copy, Good and Bad only follow a reply with something in it to keep or
   // rate, the first look's findings or a stats card. Setup cards (connect, about, import, teammate, phone) are actions: no bar.
-  const worthBar = card => card.id === 'scan' || (card.blocks || []).some(b => b.type === 'stats' || b.type === 'findings')
+  // Round 12 (client: "do we need this copy icon?"): not in setup at all. Answers to typed questions keep theirs (noteItems).
+  const worthBar = () => false
   const close = () => { if (open && worthBar(open)) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
   for (const item of items) {
     if ((item.type === 'text' || item.type === 'user') && !String(item.id).startsWith('scan-')) close()
