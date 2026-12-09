@@ -1846,3 +1846,21 @@ main.main:focus { outline: none }
 /* An edited brief keeps the line breaks the user typed (pages/Brief.jsx). */
 .edited-brief-text { white-space: pre-wrap }
 .perf-summary { margin: 0 0 var(--s-2) }
+
+/* Google sign-in mock (fifth session). */
+[data-google-mock] { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-inline-lg); background: color-mix(in oklab, var(--background) 70%, transparent); }
+[data-google-card] { display: grid; gap: var(--space-inline-sm); inline-size: min(100%, 26rem); padding: var(--space-inline-lg); border: 1px solid var(--border); border-radius: var(--radius-xl, 16px); background: var(--card); color: var(--foreground); }
+[data-google-card] h2 { margin: var(--space-inline-sm) 0 0; font-size: var(--fs-h4, 18px); font-weight: 600; }
+[data-google-brand] { display: flex; gap: var(--space-inline-sm); align-items: center; margin: 0; color: var(--muted-foreground); font-size: var(--fs-caption); }
+[data-google-sub], [data-google-note] { margin: 0; color: var(--muted-foreground); font-size: var(--fs-caption); }
+[data-google-account] { display: flex; gap: var(--space-inline-md); align-items: center; padding: var(--space-inline-sm); border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: transparent; color: inherit; text-align: start; cursor: pointer; }
+[data-google-account]:hover { background: var(--muted); }
+[data-google-account] span:last-child, [data-google-card] li span { display: grid; }
+[data-google-card] small { color: var(--muted-foreground); }
+[data-google-avatar] { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-pill); background: var(--success-soft); color: var(--success-soft-foreground); font-weight: 600; }
+[data-google-avatar][data-other] { background: var(--muted); color: var(--muted-foreground); }
+[data-google-card] ul { display: grid; gap: var(--space-inline-sm); margin: 0; padding: 0; list-style: none; }
+[data-google-card] li { display: flex; gap: var(--space-inline-sm); align-items: flex-start; }
+[data-google-card] footer { display: flex; gap: var(--space-inline-sm); justify-content: flex-end; margin-block-start: var(--space-inline-sm); }
+[data-google-card] footer button { padding: var(--space-inline-xs) var(--space-inline-md); border: 0; border-radius: var(--radius-pill); background: var(--muted); color: var(--foreground); cursor: pointer; }
+[data-google-card] footer button[data-primary] { background: var(--foreground); color: var(--background); }

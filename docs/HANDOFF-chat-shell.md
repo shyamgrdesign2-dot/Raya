@@ -46,14 +46,14 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
 - **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
 
 ### Client feedback still open (in this order)
-**PLAN FOR THE NEXT SESSION (updated at 86% usage, last commit `92a640b`; items 1 and 2 done, start at item 3). Do these in order; verify each as a new user.**
+**PLAN FOR THE NEXT SESSION (updated at 86% usage, last commit `92a640b`; items 1-2 done, item 3 built but not verified in the browser; start by verifying it, then item 4). Do these in order; verify each as a new user.**
 Read `docs/onboarding-scenarios.md` and `docs/client-feedback-review.md` first.
 1. **DONE (`see git log`)** No CRM / Later now post the user's choice as their message and Raya answers; row buttons all 5.5rem. Was: clicking it should post the user's choice as a prompt ("I don't use a CRM")
    and Raya should start from it. Today the CRM card folds into a dummy-looking one-line card with an arrow; make the fold
    read as a clear outcome, not a placeholder.
 2. **DONE** "How should I start your pipeline?" card (after No CRM): the row actions (Import, Start) must be the same width and
    style as the tonal Connect buttons, so every row's action lines up.
-3. **Google sign-in mock**: account picker + consent (Gmail, Calendar, Contacts, read) before Getting started.
+3. **BUILT, NOT YET SEEN IN THE BROWSER** (Auth.jsx `GoogleMock`, styles at the end of src/styles.css): on Start free → Google in the thread shell, an account picker then a consent screen (Gmail, Calendar, Contacts, read only) before sign-in. Verify by signing out from the profile menu, Start free, Continue with Google. Was: account picker + consent (Gmail, Calendar, Contacts, read) before Getting started.
 4. **Follow-up chips above the composer**, everywhere: after any Raya turn that waits on nothing, show 3 next prompts that
    fit what just happened (in onboarding: "Brief me for Helix", "Show the 3 quiet deals", "Draft follow-ups"). Make the chip
    style richer (icon, hover), same family as the home starter tiles.

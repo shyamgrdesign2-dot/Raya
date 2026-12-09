@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { threadShell } from '@/app/flags'
 import Icon from '../icons'
 import { TRUST, USERS, SHARED_OWNER_ID } from '../data'
 import { useStore } from '../store'
@@ -29,6 +30,30 @@ function inviteOf(state, code) {
   return { ok: false, why: 'Ask your teammate for a new link.' }
 }
 
+/* Google sign-in mock (simulated): the account picker, then the consent screen with read-only Gmail, Calendar and Contacts. */
+const GOOGLE_SCOPES = [
+  ['mail', 'Read your email', 'Gmail, read only. Raya never sends without you.'],
+  ['calendar', 'See your calendar', 'Meetings to prep for and log.'],
+  ['people', 'See your contacts', 'To match people to companies.'],
+]
+function GoogleMock({ step, onPick, onAllow, onCancel }) {
+  return <div data-google-mock="" role="dialog" aria-modal="true" aria-label="Sign in with Google">
+    <div data-google-card="">
+      <p data-google-brand=""><Logo name="Google Workspace" size={20} />Sign in with Google</p>
+      {step === 'pick' ? <>
+        <h2>Choose an account</h2><p data-google-sub="">to continue to <b>Raya</b></p>
+        <button type="button" data-google-account="" onClick={onPick}><span data-google-avatar="">B</span><span><b>Ben Carter</b><small>ben@northwind.io</small></span></button>
+        <button type="button" data-google-account="" onClick={onPick}><span data-google-avatar="" data-other="">+</span><span><b>Use another account</b></span></button>
+        <footer><button type="button" onClick={onCancel}>Cancel</button></footer>
+      </> : <>
+        <h2>Raya wants to access your Google Account</h2><p data-google-sub="">ben@northwind.io</p>
+        <ul>{GOOGLE_SCOPES.map(([icon, title, sub]) => <li key={title}><RayaIcon name={icon} size="sm" variant="bulk" /><span><b>{title}</b><small>{sub}</small></span></li>)}</ul>
+        <p data-google-note="">Simulated. Nothing leaves this browser. You can remove access any time in Connectors.</p>
+        <footer><button type="button" onClick={onCancel}>Cancel</button><button type="button" data-primary="" onClick={onAllow}>Allow</button></footer>
+      </>}
+    </div>
+  </div>
+}
 function AuthShell({ children }) {
   return (
     <div className="auth">
@@ -84,9 +109,14 @@ function LegacySignIn({ invite, mode, next: rawNext }) {
   const [tab, setTab] = useState(MODES.some(m => m.id === mode) ? mode : state.returnTo ? 'signin' : 'start')
   const login = state.login
   const joining = !!inv?.ok, fresh = !joining && tab === 'start'
+  const [google, setGoogle] = useState(null)
+  const googleIn = () => { setGoogle(null); signIn('google', { fresh, next, invite: joining ? inv.code : null, inviter: joining ? inv.inviter : null }) }
   const pick = method => {
     if (fresh || joining) track('signup_started', { method, next: next || undefined, invite: joining || undefined })
-    if (method === 'google') return signIn('google', { fresh, next, invite: joining ? inv.code : null, inviter: joining ? inv.inviter : null })
+    // Thread shell (fifth session): a new account plays Google's own steps first, account then consent, so the first look
+    // in Getting started has a believable reason to read Gmail and Calendar.
+    if (method === 'google' && threadShell && fresh) return setGoogle('pick')
+    if (method === 'google') return googleIn()
     dispatch({ type: 'loginStart', via: method, invite: joining ? inv.code : null, mode: fresh ? 'start' : 'signin', next })
   }
   const demo = kind => { reset(kind); go(next || (kind === 'new' ? '/welcome' : '/home')); notify(kind === 'new' ? 'New user started' : 'Repeat user loaded') }
@@ -94,6 +124,7 @@ function LegacySignIn({ invite, mode, next: rawNext }) {
   const had = state.stage === 'repeat' || state.agents.length > 0
   return (
     <AuthShell>
+      {google && <GoogleMock step={google} onPick={() => setGoogle('consent')} onAllow={googleIn} onCancel={() => setGoogle(null)} />}
       {!joining && <Segmented mode="tabs" className="auth-tabs" label="Start free or sign in" value={tab} onChange={setTab} opts={MODES.map(m => ({ id: m.id, label: m.label }))} />}
       {joining ? <>
         <h1 className="auth-heading">Join {inv.inviter} on Raya</h1>
