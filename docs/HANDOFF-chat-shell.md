@@ -1061,3 +1061,4 @@ The client was unsure ("I might be wrong also, it's up to you"), so treat this a
 - Getting started no longer pinned (thread-shell.tsx isPinned): listed under Threads, no Pinned heading for a new user.
 - PhoneStrip: linked users get the same folded "Raya on your phone" strip (folded by default when linked); "Open Raya in" quick links removed.
 - Side chat beside an artifact: `.side-chat-thread .thread-col` gets inline-start padding for the margin avatar (it was clipped).
+- Agent blocks page: #/ds/agent-blocks (also #/agent-blocks), agent-blocks-page.jsx. ASCII architecture + 25 blocks with notes, live render and JSON. Branch renamed raya-chat-shell → design; pushed to origin (mothivenkatesh/raya-app) design, raya (personal) design + main, rayatech01/raya-app design.
