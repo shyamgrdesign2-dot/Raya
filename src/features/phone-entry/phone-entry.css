@@ -2,21 +2,33 @@
 [data-phone-marks] { display: inline-flex; flex: none; }
 [data-phone-marks] > * + * { margin-inline-start: calc(-1 * var(--space-inline-xs)); }
 
-/* Sidebar footer strip, above Getting started. */
-[data-thread-shell] [data-phone-strip] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-inline-xs);
-  margin-block-end: var(--space-inline-xs);
-  padding: 0 var(--space-inline-xs) 0 0;
+/* Sidebar entry, above the footer hairline: a card with both QR codes, folded to one line by the user. */
+[data-thread-shell] [data-phone-strip] { margin-block-end: var(--space-inline-sm); }
+[data-thread-shell] [data-phone-strip][data-open] {
+  display: grid;
+  gap: var(--space-inline-sm);
+  padding: var(--space-inline-md);
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-md);
+  background: var(--card-well);
 }
+[data-phone-strip][data-open] > header { display: flex; align-items: center; gap: var(--space-inline-sm); }
+[data-phone-strip][data-open] > header b { flex: 1; font-size: var(--text-sm); font-weight: 500; }
+[data-phone-strip][data-open] > p { margin: 0; color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-phone-mini] { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-inline-sm); margin: 0; padding: 0; list-style: none; }
+[data-phone-mini] li { display: grid; justify-items: center; gap: var(--space-inline-xs); }
+[data-phone-mini] button { padding: var(--space-inline-xs); border: 0; border-radius: var(--raya-radius-sm); background: var(--foreground); color: var(--background); cursor: zoom-in; }
+[data-phone-mini] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-phone-mini] [data-qr] { inline-size: 4.5rem; block-size: 4.5rem; }
+[data-phone-mini] li > span { display: inline-flex; align-items: center; gap: var(--space-inline-xs); color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-thread-shell] [data-phone-strip][data-folded] { display: flex; align-items: center; gap: var(--space-inline-xs); }
 [data-phone-strip-open] {
   display: flex;
   flex: 1;
   align-items: center;
   gap: var(--space-inline-sm);
   min-inline-size: 0;
-  padding: var(--space-inline-xs);
+  padding: var(--space-inline-xs) var(--space-inline-sm);
   border: 0;
   border-radius: var(--raya-radius-sm);
   background: transparent;
@@ -27,7 +39,7 @@
 [data-phone-strip-open]:hover { background: var(--accent); }
 [data-phone-strip-text] { overflow: hidden; color: var(--muted-foreground); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
 [data-phone-strip-open]:hover [data-phone-strip-text] { color: var(--foreground); }
-:is([data-phone-strip-close], [data-phone-banner-close]) {
+:is([data-phone-strip-fold], [data-phone-banner-close]) {
   display: grid;
   flex: none;
   place-items: center;
@@ -39,9 +51,11 @@
   color: var(--muted-foreground);
   cursor: pointer;
 }
-:is([data-phone-strip-close], [data-phone-banner-close]):hover { background: var(--accent); color: var(--foreground); }
-[data-ts-sidebar][data-state='closed'] [data-phone-strip] { justify-content: center; border: 0; }
-[data-ts-sidebar][data-state='closed'] :is([data-phone-strip-text], [data-phone-strip-close]) { display: none; }
+:is([data-phone-strip-fold], [data-phone-banner-close]):hover { background: var(--accent); color: var(--foreground); }
+[data-phone-strip][data-open] [data-phone-strip-fold] svg { transform: rotate(180deg); }
+[data-ts-sidebar][data-state='closed'] [data-phone-strip] { justify-content: center; padding: 0; border: 0; background: transparent; }
+[data-ts-sidebar][data-state='closed'] [data-phone-strip][data-open] > :is(p, ul), [data-ts-sidebar][data-state='closed'] [data-phone-strip][data-open] > header > :not([data-phone-marks]) { display: none; }
+[data-ts-sidebar][data-state='closed'] :is([data-phone-strip-text], [data-phone-strip-fold]) { display: none; }
 
 /* Home banner: a pill under the starters, only while the sidebar is closed (the strip shows when it is open). */
 [data-phone-banner] {
@@ -74,3 +88,13 @@
 [data-phone-pop-title] { display: grid; margin: 0; }
 [data-phone-pop-title] small { color: var(--muted-foreground); font-size: var(--text-sm); }
 [data-phone-soon] { display: flex; align-items: center; gap: var(--space-inline-xs); margin: 0; color: var(--muted-foreground); font-size: var(--text-xs); }
+
+/* Linked: quick links, one per channel (an unlinked one is dimmed and opens its QR). */
+[data-phone-strip][data-linked] { padding-inline-start: var(--space-inline-sm); }
+[data-phone-strip][data-linked] [data-phone-strip-text] { flex: 1; }
+[data-phone-quick] { display: inline-flex; gap: var(--space-2xs); }
+[data-phone-quick] button { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: 0; border-radius: var(--raya-radius-sm); background: transparent; cursor: pointer; }
+[data-phone-quick] button:hover { background: var(--accent); }
+[data-phone-quick] button[data-unlinked] { opacity: 0.45; filter: grayscale(1); }
+[data-phone-quick] button[data-unlinked]:hover { opacity: 1; filter: none; }
+[data-ts-sidebar][data-state='closed'] [data-phone-strip][data-linked] [data-phone-quick] { flex-direction: column; }

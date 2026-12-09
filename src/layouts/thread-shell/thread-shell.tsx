@@ -360,8 +360,9 @@ export function ThreadShell(props: ThreadShellProps) {
         {!threads.length && <p data-ts-empty="">Your threads show up here.</p>}
       </div>}
     </nav>
+    {/* Raya on your phone sits above the footer hairline (client, seventh session), apart from setup and the profile. */}
+    {props.phone}
     <div data-ts-foot="">
-      {props.phone}
       {props.setup && <button type="button" data-ts-setup="" onClick={() => { props.setup?.onOpen(); setDrawer(false) }}
         aria-label={`Set up Raya, ${props.setup.done} of ${props.setup.total} done`} title="Set up Raya">
         {props.setup.ring}
