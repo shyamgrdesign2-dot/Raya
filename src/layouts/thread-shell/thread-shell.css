@@ -1257,3 +1257,5 @@
 [data-thread-shell] [data-thread-suggestion]:is(:hover, :focus-visible) [data-suggestion-go] { opacity: 1; transform: none; }
 [data-thread-shell] [data-thread-suggestion]:hover > svg { color: var(--foreground); }
 [data-thread-shell] [data-follow-ups] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); margin-block-start: var(--space-inline-md); }
+/* Follow-ups hug the composer (client): pinned to the bottom of the thread, on the page colour so messages scroll under them. */
+[data-thread-shell] [data-follow-ups] { position: sticky; inset-block-end: 0; z-index: var(--z-raised); margin-block-end: calc(-1 * var(--space-inline-lg)); padding-block: var(--space-inline-sm); background: var(--background); }
