@@ -623,3 +623,12 @@
 [data-thread-shell] [data-ts-scroll] { gap: var(--space-stack-sm); }
 [data-thread-shell] [data-ts-heading][data-ts-title] { padding-block-end: var(--space-inline-xs); color: var(--foreground); font-size: var(--text-ui); font-weight: 500; }
 [data-thread-shell] [data-ts-section] > h3[data-ts-heading] { padding-block: var(--space-inline-xs) var(--space-2xs); color: var(--foreground-tertiary); font-size: var(--text-xs); }
+
+/* Messages (9 Dec 2026, client: "in light mode the sent bubble is not even visible"). Your message is a solid neutral bubble a clear
+   step darker than the page; Raya's reply is plain text on the page, no tinted bubble, like Claude and Codex. Chips lose the violet
+   drop shadow. */
+[data-thread-shell] :is([data-ts-sidebar], [data-ts-body]) { --ts-bubble: var(--muted); }
+[data-thread-shell][data-theme='light'] :is([data-ts-sidebar], [data-ts-body]) { --ts-bubble: oklch(0.915 0.003 264); }
+[data-thread-shell] :is(.thread-col, .side-chat-thread) .bubble { background: var(--ts-bubble); color: var(--foreground); }
+[data-thread-shell] .agent-state-bubble { padding-inline: 0; background: transparent; box-shadow: none; }
+[data-thread-shell] :is([data-conversation-starter], [data-thread-suggestion]) { box-shadow: none; }
