@@ -3,8 +3,9 @@ import './theme' // first: sets data-theme on <html> before anything paints
 import { createRoot } from 'react-dom/client'
 import { RayaThemeProvider } from './app/providers/raya-theme-provider'
 import { flags, threadShell } from './app/flags'
-import { AppBoot } from './features/first-run-wave'
 import './app/styles/index.css'
+// After index.css: this module pulls in feature CSS, and loading that first would reorder the cascade layers (legacy over components).
+import { AppBoot } from './features/first-run-wave'
 import App from './App'
 import { StoreProvider } from './store'
 
