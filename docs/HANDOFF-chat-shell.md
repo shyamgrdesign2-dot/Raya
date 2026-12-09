@@ -1,11 +1,64 @@
 # Raya chat-first shell: full handoff
 
-Updated 9 Dec 2026, fourth session (A to D done, E mostly, L first cut; **next: the 7 client items in "Resume here"**).
+Updated 9 Dec 2026, end of fourth session (see START HERE: fifth session) (A to D done, E mostly, L first cut; **next: the 7 client items in "Resume here"**).
 First written at the end of the first account's session. Read this whole file before touching code. It is a compact version of
 the entire conversation: what Raya is, what the client asked for (in order), what was built, what is broken or missing, and an exact
 build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF-chat-shell-log.md` (same content, more raw).
 
 ---
+
+## START HERE: fifth session (written at 81% of the 5-hour limit, 9 Dec 2026, last code commit `5522e18`)
+
+Branch `raya-chat-shell`, local commits only, never push. Run the app with preview launch `raya-app` (http://localhost:5175).
+Everything below "Resume here (fourth session)" is still true; this block is the newest state and the queue to work through.
+
+### Done this session (all verified in the browser, all committed)
+- Navigation like Claude: sidebar links open pages full width and close the chat column. The chat column appears only when
+  something is opened from a card inside a chat (artifact card, file View) or via Ask on a page.
+- Inbox opens as a page (`/inbox`), not a sheet. Sections Needs you / Updates / Decided are underline tabs (CSS on
+  `[data-workspace-tabs][aria-label='Inbox sections']`; still the old `<a>` nav in `src/pages/Review.jsx`; ideally swap to the
+  real Tabs component).
+- Suggestion cards (Inbox + chat): the change row (field, old struck, new bold) sits in a quoted panel with a left rule; "Why
+  this change" is muted; Skip keeps its original orange tonal; Edit and Approve unchanged. Client: keep older button colours,
+  do not flatten everything to grey.
+- Connectors: plain list (headings over one bordered list, rows). Section counts are visible tags. Manage popup (legacy
+  `.overlay > .modal`, portaled, scoped with `:root:has([data-thread-shell])`) neutral, padded, divided footer.
+- Every overlay close in the thread shell is a plain X, 18px, stroke 1.75, 32px quiet hit area (`OverlayCloseIcon` in
+  `src/components/ui/glyphs.tsx` checks `threadShell`).
+- Artifacts page full width, one left edge, ⋮ after the CTA. Sidebar 14.5rem. Sidebar Inbox count tonal (not solid white).
+- Ask dock: subtle light band turning round its edge; page-aware placeholders.
+- Project dialog fields inside `DialogBody` (rule: every dialog needs body padding; audit all).
+- Segmented control has inner padding; calendar icon neutral; search "/" key evenly inset.
+- Sidebar now shows user-pinned threads (`thread.pinned`) in the Pinned section. **Not verified:** the sidebar thread row ⋮ may
+  not offer Pin; check `ThreadRow`'s menu and add Pin/Unpin (RecentChats.jsx `chatActions` has it).
+
+### Client feedback queue, NOT done (in this order)
+1. **Showcase thread + end-to-end test (client, top priority).** For every user (new and repeat), keep ONE pinned thread
+   that shows every UI card type and every answer variant the agent can give, so the client can demo them one by one:
+   activity timeline, plain answer, table, record card, diff/approve card, email draft, file card with View, artifact card,
+   connect card, import card, teammate card, loop/schedule card, error, clarifying question with chips, inline approvals.
+   Seed it in the store (like the Getting started thread, `kind: 'showcase'`, pinned). Then test end to end and write down the
+   result: onboarding → create a project → add threads/files to it → ask the agent inside the project → produce an artifact →
+   open it (canvas beside chat) → close → Artifacts page. Fix every break found.
+2. **Composer + menu audit.** The full composer + (ComposerPlus.jsx) offers Upload, Sample files, Saved prompts, Skills, Save
+   current prompt. The Ask dock + only opens the file picker. Decide parity, and check in chat that each option is handled
+   (attached file chips show in the sent message, a skill or prompt inserts correctly, limits of 5 files, unreadable files).
+3. **Search and pin behaviour:** review the search dialog (⌘K) and pinning against Claude; make them better (recent threads,
+   records, actions in search; pin/unpin from the row; pinned order).
+4. **Icons:** one size and weight everywhere like Claude (headers, rows, buttons). The × was the worst; check the rest.
+5. **Connector Manage popup body:** turn "Used by:", "Morning brief:" bold lines and the "Simulate expired token" demo link
+   into one clean key-value list. Then plan N rest: Browse dialog, per-tool permissions.
+6. **Meetings:** plain icons without circles, overlapping avatars in different colours, no tonal fills, remove the tab-row
+   bottom stroke.
+7. **Threads page `/threads`:** cramped Active / Loops / Archived tab row; remove the violet spark tiles.
+8. **Plan G reply structure** (read `docs/agent-card-spec.md`; reuse `work-log.jsx`), **plan I** minimal notifications,
+   **plan H** Telegram/Slack strip, **plan L leftovers** (context chip, selected record as context, diff and undo in chat),
+   **E2 leftovers**, then K, M, F, J.
+
+### Gotchas learned
+- `.impeccable/config.json` (untracked) ignores gradient-text for thread-shell.css only (client-approved green wordmark).
+- `npx tsc --noEmit` takes over 3 minutes; run it in the background.
+- The client clicks in the preview tab while you work; re-check state before acting.
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
