@@ -840,3 +840,18 @@
 [data-reply-artifact-text] small { color: var(--muted-foreground); font-size: var(--text-xs); }
 [data-thread-shell] [data-ask-dock] [data-ask-dock-action] { background: var(--muted); color: var(--foreground); }
 [data-thread-shell] [data-ask-dock][data-has-text] [data-ask-dock-action='send'] { background: var(--foreground); color: var(--background); }
+
+/* Action icons visible (9 Dec 2026, client: "these cross icons are not visible, keep the stroke at 1.5 or 2 px"). The icon set draws
+   linear icons at 1px; in the thread shell every icon inside a button gets 1.6px and full ink, so header actions, reply actions and
+   the composer read clearly in both themes. */
+[data-thread-shell] :is(button, a[role='button'], .raya-button, [data-slot='dropdown-menu-trigger']) svg[data-variant='linear'] [stroke] { stroke-width: 1.6; }
+[data-thread-shell] :is(button, .raya-button) svg.lucide { stroke-width: 1.9; }
+[data-thread-shell] [data-ask-actions] .raya-button { background: transparent; color: var(--foreground); }
+[data-thread-shell] [data-ask-actions] .raya-button:hover { background: var(--muted); }
+[data-thread-shell] .reply-bar-button { color: var(--muted-foreground); }
+[data-thread-shell] .reply-bar-button:hover { color: var(--foreground); }
+
+/* Close sits at the far right of an artifact's header (client: "I prefer the cross on the right"), after its actions. */
+[data-thread-shell] [data-artifact-detail-row] { display: flex; align-items: center; }
+[data-thread-shell] [data-artifact-detail-row] > :not([data-artifact-back]) { flex: 1 1 auto; min-inline-size: 0; }
+[data-thread-shell] [data-artifact-detail-row] > [data-artifact-back] { order: 99; flex: none; margin-inline: var(--space-2, 8px) 0; color: var(--foreground); }
