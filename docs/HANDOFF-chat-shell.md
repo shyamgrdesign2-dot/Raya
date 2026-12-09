@@ -63,6 +63,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   round its edge (6s), page-aware placeholders (added apps, projects, events, inbox). Artifacts page full width, one left edge
   (`[data-collection-body]` inline padding removed), ⋮ after the CTA. x icon scaled 1.3 to match other icons' optical size.
   Client also asked: follow Claude for icon sizes and close-button weight everywhere (check each header).
+  Sidebar width `--ts-width` is 14.5rem (client: too wide); thread names truncate with an ellipsis.
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
