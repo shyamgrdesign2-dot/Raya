@@ -395,12 +395,12 @@ function buildItems(state, ob, connecting) {
       title: ob.scan === 'running' || (!ob.scan && !needMail) ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : needMail ? 'Connect email and calendar' : 'Take a first look?',
       sub: ob.scan ? undefined : needMail ? 'Read only. Then I look at your calendar and 90 days of email.' : 'Your calendar and 90 days of email, from your Google sign-in. About 5 seconds.',
       status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
-      // Round 14 (client): one card for the first look. While it runs it shows the steps; once done the title carries the time,
-      // the steps fold into "4 steps ›" (the same work-log line as any thread) and the findings are the body. No "Done in" footer.
+      // Round 14 (client): one card for the first look. The steps stay open as a timeline (client, 9 Dec: "more useful to know what
+      // we have done"), the title carries the time, and the findings sit under the steps. No "Done in" footer, and no meeting
+      // brief promise (client: this is a first-time setup).
       ...(ob.scan === 'done' ? { titleMeta: `${Math.round(SCAN_MS / 1000)}s` } : {}),
-      blocks: ob.scan === 'running' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS, fold: true }]
-        : ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS, fold: true }, { type: 'found', bare: true, title: 'What I found', items: FOUND,
-          next: { icon: 'calendar', text: "Helix Health, tomorrow at 10:00. I'll have your brief ready an hour before." } }]
+      blocks: ob.scan === 'running' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
+        : ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }, { type: 'found', bare: true, title: 'What I found', items: FOUND }]
         : needMail && !ob.scan ? [{ type: 'rows', items: MAILS.map(app => appRow(app, 'email')) }] : [],
       ...(ob.scan === 'done' ? {}
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
