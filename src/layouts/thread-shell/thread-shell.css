@@ -652,6 +652,8 @@
 [data-thread-shell] [data-ts-main] > .side-chat::before,
 [data-thread-shell] [data-ts-main] > .side-chat::after { display: none; }
 [data-thread-shell] [data-ts-main] > :is(main, [data-ts-canvas]) { flex: 1 1 0; min-inline-size: 0; }
+/* The canvas keeps its own clamped width (the rule above made both halves equal, so at 1024px the chat shrank to about 400px). */
+[data-thread-shell] [data-ts-main] > [data-ts-canvas] { flex: 0 0 clamp(340px, min(58%, 100% - 460px), 960px); }
 
 [data-ts-splitter] {
   position: relative;

@@ -125,6 +125,7 @@ export function ImportBlock({ b, send }) {
   const [drag, setDrag] = useState(false)
   const [panel, setPanel] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [editCols, setEditCols] = useState(false)
   const [result, setResult] = useState(null)
   const input = useRef(null)
   const noun = b.object || 'records'
@@ -274,50 +275,58 @@ export function ImportBlock({ b, send }) {
       <Act kind="neutral" onClick={() => docked ? closeCanvas() : setPanel(true)}>{docked ? 'Hide details' : 'Review details'}</Act>
       {ready.length > 0 && primary}
     </div>
-    {docked && slot && createPortal(<div data-block="import" data-state="review" data-in-canvas="">
-    <ul data-import-files="">
-      {files.map(f => <li key={f.id} data-status={f.status}>
-        {f.app ? <Logo name={f.app} size={18} /> : <Icon name={f.status === 'error' ? 'warn' : 'file'} size="sm" />}
-        <span><b>{f.name}</b><small>{f.status === 'error' ? f.error : `${plural(f.rows.length, 'row')} · ${plural(f.columns.length, 'column')}${f.size ? ` · ${kb(f.size)}` : ''}${f.sample ? ' · sample rows in this prototype' : ''}${f.truncated ? ' · first 2,000 rows' : ''}`}</small></span>
-        <button type="button" data-import-remove="" aria-label={`Remove ${f.name}`} onClick={() => removeFile(f.id)}><Icon name="x" size="xs" /></button>
-      </li>)}
-      <li data-import-add=""><button type="button" onClick={() => input.current?.click()}><Icon name="plus" size="sm" />Add another file</button></li>
-    </ul>
-
-    {ready.length > 0 && <>
-      {summary}
-      <section data-import-columns="" aria-label="Columns">
-        <header><b>Columns</b><small>{matched.length} of {columns.length} matched</small></header>
-        {missing && <p data-import-alert="" data-tone="error"><Icon name="warn" size="sm" />{b.object === 'deals' ? 'None of your columns looks like a deal or company name. Pick which one is.' : `Pick the column with the ${b.fields[0].label.toLowerCase()}.`}</p>}
-        {unmatched.length > 0 && <ul data-import-unmatched="">{unmatched.map(c => <li key={c}><span><b>{c}</b><small>Not matched. It is left out unless you pick a field.</small></span>{select(c)}</li>)}</ul>}
-        <ul data-import-matched="">{matched.map(c => <li key={c}><label><span>{c}</span><Icon name="arrowR" size="xs" />{select(c)}</label></li>)}</ul>
-        {twice.length > 0 && <p data-import-alert="" data-tone="warning"><Icon name="info" size="sm" />{twice.map(f => f.label).join(', ')}: two columns go there. I use the first one that has a value.</p>}
+    {/* The side panel (client, round 11: "more minimal and easier to understand"): three plain parts, Files, Check and Rows, and
+        one sticky footer with the count and Import. Matched columns fold into one line; only unmatched ones ask for a pick. */}
+    {docked && slot && createPortal(<div data-block="import" data-state="review" data-in-canvas="" data-simple="">
+      <section data-import-part="" aria-label="Files">
+        <header><b>Files</b><button type="button" data-import-link="" onClick={() => input.current?.click()}><Icon name="plus" size="xs" />Add</button></header>
+        <ul data-import-files="">
+          {files.map(f => <li key={f.id} data-status={f.status}>
+            {f.app ? <Logo name={f.app} size={18} /> : <Icon name={f.status === 'error' ? 'warn' : 'file'} size="sm" />}
+            <span><b>{f.name}</b><small>{f.status === 'error' ? f.error : `${plural(f.rows.length, 'row')} · ${plural(f.columns.length, 'column')}${f.truncated ? ' · first 2,000 rows' : ''}`}</small></span>
+            <button type="button" data-import-remove="" aria-label={`Remove ${f.name}`} onClick={() => removeFile(f.id)}><Icon name="x" size="xs" /></button>
+          </li>)}
+        </ul>
       </section>
 
+      {ready.length > 0 && <>
+        <section data-import-part="" aria-label="Check">
+          <header><b>Check</b></header>
+          {summary}
+          {missing && <p data-import-alert="" data-tone="error"><Icon name="warn" size="sm" />{b.object === 'deals' ? 'None of your columns looks like a deal or company name. Pick which one is.' : `Pick the column with the ${b.fields[0].label.toLowerCase()}.`}</p>}
+          {unmatched.length > 0 && <ul data-import-unmatched="">{unmatched.map(c => <li key={c}><span><b>{c}</b><small>Left out unless you pick a field</small></span>{select(c)}</li>)}</ul>}
+          {matched.length > 0 && <p data-import-matched-line="">
+            <Icon name="check" size="xs" /><span>{plural(matched.length, 'column')} matched</span>
+            <button type="button" data-import-link="" aria-expanded={editCols} onClick={() => setEditCols(v => !v)}>{editCols ? 'Done' : 'Edit'}</button>
+          </p>}
+          {editCols && <ul data-import-matched="">{matched.map(c => <li key={c}><label><span>{c}</span><Icon name="arrowR" size="xs" />{select(c)}</label></li>)}</ul>}
+          {twice.length > 0 && <p data-import-alert="" data-tone="warning"><Icon name="info" size="sm" />{twice.map(f => f.label).join(', ')}: two columns go there. I use the first one that has a value.</p>}
+          {plan.counts.duplicate > 0 && <div data-import-dupes="">
+            <span>{plural(plan.counts.duplicate, noun.replace(/s$/, ''), noun)} you already have</span>
+            <span role="radiogroup" aria-label="Duplicates" data-connect-perm="">
+              {[['merge', 'Update them'], ['skip', 'Skip them']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={dupes === v} onClick={() => setDupes(v)}>{l}</button>)}
+            </span>
+          </div>}
+        </section>
 
-      {plan.counts.duplicate > 0 && <div data-import-dupes="">
-        <span>{plural(plan.counts.duplicate, noun.replace(/s$/, ''), noun)} you already have</span>
-        <span role="radiogroup" aria-label="Duplicates" data-connect-perm="">
-          {[['merge', 'Update them'], ['skip', 'Skip them']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={dupes === v} onClick={() => setDupes(v)}>{l}</button>)}
-        </span>
-      </div>}
-      <section data-import-rows="" aria-label="Rows"><header><b>Rows</b><small>{plural(plan.rows.length, 'row')}</small></header>
-          <div data-import-filter="" role="tablist" aria-label="Show">
-            {[['all', 'All', plan.rows.length], ['look', 'Needs a look', issues.length], ['skipped', 'Skipped', plan.counts.skipped]].map(([v, l, n]) =>
-              <button key={v} type="button" role="tab" aria-selected={filter === v} onClick={() => setFilter(v)}>{l} <small>{n}</small></button>)}
-          </div>
+        <section data-import-part="" data-import-rows="" aria-label="Rows">
+          <header><b>Rows</b><small>{plural(plan.rows.length, 'row')}</small>
+            {issues.length > 0 && <div data-import-filter="" role="tablist" aria-label="Show">
+              {[['all', 'All', plan.rows.length], ['look', 'Needs a look', issues.length]].map(([v, l, n]) =>
+                <button key={v} type="button" role="tab" aria-selected={filter === v} onClick={() => setFilter(v)}>{l} <small>{n}</small></button>)}
+            </div>}
+          </header>
           <div data-import-table="" role="region" aria-label="Rows" tabIndex={0}><table>
-            <thead><tr><th scope="col">Status</th>{b.fields.map(f => <th key={f.value} scope="col">{f.label}</th>)}<th scope="col">Why</th></tr></thead>
-            <tbody>{plan.rows.filter(r => filter === 'all' || (filter === 'skipped' ? r.status === 'skipped' : r.status !== 'new')).map((r, i) => <tr key={i} data-status={r.status}>
-              <td><span data-block-tag={STATUS[r.status][0]}>{STATUS[r.status][1]}</span></td>
+            <thead><tr>{b.fields.map(f => <th key={f.value} scope="col">{f.label}</th>)}{issues.length > 0 && <th scope="col">Note</th>}</tr></thead>
+            <tbody>{plan.rows.filter(r => filter === 'all' || !issues.length || r.status !== 'new').map((r, i) => <tr key={i} data-status={r.status}>
               {b.fields.map(f => <td key={f.value} data-field={f.value}>{r.values[f.value] ? (f.value === 'amount' && !isNaN(Number(r.values[f.value])) ? USD.format(Number(r.values[f.value])) : r.values[f.value]) : <span data-import-blank="">Blank</span>}</td>)}
-              <td><small>{r.why || ' '}</small></td></tr>)}</tbody>
+              {issues.length > 0 && <td>{r.status !== 'new' && <span data-block-tag={STATUS[r.status][0]}>{STATUS[r.status][1]}</span>}{r.why && <small> {r.why}</small>}</td>}</tr>)}</tbody>
           </table></div>
-      </section>
-    </>}
+        </section>
+      </>}
 
       <div data-block-actions="" data-import-canvas-foot="">
-        <Act kind="neutral" onClick={() => input.current?.click()}>Add files</Act>
+        <span data-import-foot-count="">{ready.length ? `${plural(toImport, noun.replace(/s$/, ''), noun)} to import` : 'Add a file to start'}</span>
         {ready.length > 0 && primary}
       </div>
     </div>, slot)}

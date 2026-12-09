@@ -1101,3 +1101,30 @@
 /* Softer corners (client, seventh session): inset panels inside a card share one smooth radius instead of 4 to 6px. */
 :is([data-block="import"][data-state="done"], [data-import-files] > li, [data-import-unmatched] > li, [data-import-issues] li, [data-import-dupes], [data-import-paste], [data-import-drop], [data-phone-channel]) { border-radius: var(--raya-radius-lg); }
 [data-import-glance-icon] { border-radius: var(--raya-radius-md); }
+
+/* Import side panel, simple (client, round 11): Files, Check, Rows, then one sticky footer with the count and Import. */
+[data-block="import"][data-simple] { display: grid; gap: var(--space-stack-md); }
+[data-import-part] { display: grid; gap: var(--space-inline-sm); }
+[data-import-part] > header { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; }
+[data-import-part] > header b { color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
+[data-import-part] > header small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-import-part] > header > :is([data-import-link], [data-import-filter]) { margin-inline-start: auto; }
+[data-import-link] {
+  display: inline-flex;
+  gap: var(--space-inline-xs);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+[data-import-link]:hover { color: var(--foreground); text-decoration: underline; }
+[data-import-link]:focus-visible { border-radius: var(--raya-radius-sm, 6px); outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-import-matched-line] { display: flex; gap: var(--space-inline-xs); align-items: center; margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-import-matched-line] > svg { color: var(--success-soft-foreground); }
+[data-import-matched-line] > [data-import-link] { margin-inline-start: var(--space-inline-xs); }
+[data-import-foot-count] { margin-inline-end: auto; color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-import-part] td small { color: var(--muted-foreground); }
