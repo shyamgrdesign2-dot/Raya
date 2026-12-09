@@ -295,10 +295,10 @@ export function ThreadShell(props: ThreadShellProps) {
 
   const current = pathOnly(path)
   const activeThread = current.startsWith('/chat/') ? current.slice(6) : null
-  // Pinned: threads the user pinned (and, for a repeat user, the Showcase). While setup is open, Getting started is the first
-  // thread a new user sees, pinned at the top (client, 9 Dec 2026). Once setup is done it is an ordinary thread.
+  // Pinned: threads the user pinned (and, for a repeat user, the Showcase). Getting started is an ordinary thread, listed under
+  // Threads: a new user with nothing pinned sees no Pinned heading (client, 9 Dec 2026).
   const listed = threads
-  const isPinned = (thread: ShellThread) => !!(thread as ShellThread & { pinned?: boolean }).pinned || (!!props.setup && thread.kind === 'onboarding')
+  const isPinned = (thread: ShellThread) => !!(thread as ShellThread & { pinned?: boolean }).pinned
   const pinned = listed.filter(isPinned)
   const rest = listed.filter(thread => !isPinned(thread))
   const running = rest.filter(thread => thread.pending)

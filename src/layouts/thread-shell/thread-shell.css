@@ -1336,3 +1336,7 @@
   inset-inline-end: calc(100% + var(--space-inline-sm));
   margin: 0;
 }
+
+/* A chat opened beside an artifact (client, 9 Dec 2026): replies keep the character in the margin, but the side panel has none,
+   so it was cut off at the panel edge. The panel's column makes room for it. */
+[data-thread-shell] .side-chat-thread .thread-col { padding-inline-start: calc(var(--thread-avatar) + var(--space-inline-sm)); }

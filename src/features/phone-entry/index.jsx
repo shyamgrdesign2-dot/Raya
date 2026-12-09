@@ -33,17 +33,13 @@ const Marks = () => <span data-phone-marks="" aria-hidden="true">{CHANNELS.map(c
 // channel is linked it stays as quick links (client: "an option for quick opening instead of removing it"): a linked channel opens
 // on a click, one still to link shows its QR. Folding is kept (state.phoneEntryFolded).
 export function PhoneStrip() {
-  const { state, dispatch, notify } = useStore()
+  const { state, dispatch } = useStore()
   const linked = linkedChannels(state)
   const fold = value => dispatch({ type: 'set', key: 'phoneEntryFolded', value })
-  if (linked.length) return <div data-phone-strip="" data-folded="" data-linked="">
-    <span data-phone-strip-text="">Open Raya in</span>
-    <span data-phone-quick="">{CHANNELS.map(c => linked.includes(c.id)
-      ? <button key={c.id} type="button" aria-label={`Open Raya in ${c.label}`} title={`Open in ${c.label}`}
-          onClick={() => { dispatch({ type: 'channelHi', ch: c.id }); notify?.(`Opened ${c.label}. Messages are simulated.`) }}><Logo name={c.logo} size={16} /></button>
-      : <PhonePopover key={c.id}><button type="button" data-unlinked="" aria-label={`Link ${c.label}: show its QR code`} title={`Link ${c.label}`}><Logo name={c.logo} size={16} /></button></PhonePopover>)}</span>
-  </div>
-  if (state.phoneEntryFolded) return <div data-phone-strip="" data-folded="">
+  // A linked user gets the same strip as a new user, folded by default (client, 9 Dec: the "Open Raya in" quick links did not
+  // match the design). They can still expand it.
+  const folded = state.phoneEntryFolded ?? linked.length > 0
+  if (folded) return <div data-phone-strip="" data-folded="">
     <PhonePopover>
       <button type="button" data-phone-strip-open="" aria-label="Raya on your phone: show the Slack and Telegram QR codes" title="Scan to chat in Slack or Telegram">
         <Marks /><span data-phone-strip-text="">Raya on your phone</span>
