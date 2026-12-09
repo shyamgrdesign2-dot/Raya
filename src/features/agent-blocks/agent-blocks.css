@@ -1080,15 +1080,3 @@
 /* Softer corners (client, seventh session): inset panels inside a card share one smooth radius instead of 4 to 6px. */
 :is([data-block="import"][data-state="done"], [data-import-files] > li, [data-import-unmatched] > li, [data-import-issues] li, [data-import-dupes], [data-import-paste], [data-import-drop], [data-phone-channel]) { border-radius: var(--raya-radius-lg); }
 [data-import-glance-icon] { border-radius: var(--raya-radius-md); }
-/* Compact phone card (client, seventh session: tall, then stretched): the hint on the left, two small tiles on the right, each the
-   code over the app's name. The code grows on hover for scanning. */
-[data-block="phone-wrap"] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-inline-lg); }
-[data-block="phone-wrap"] [data-phone-hint] { text-align: start; }
-[data-block='phone'] { display: flex; gap: var(--space-inline-sm); }
-[data-block='phone'] > li { display: grid; grid-template-columns: auto; justify-items: center; gap: var(--space-inline-xs); padding: var(--space-inline-sm); }
-[data-block='phone'] [data-phone-head] { order: 2; justify-self: center; gap: var(--space-inline-xs); font-size: var(--text-xs); }
-[data-block='phone'] [data-phone-head] .logo-tile { inline-size: 14px; block-size: 14px; }
-[data-block='phone'] [data-phone-qr] { padding: var(--space-2xs); }
-[data-block='phone'] [data-phone-qr] [data-qr] { inline-size: 4.5rem; block-size: 4.5rem; }
-[data-block='phone'] [data-phone-qr]:is(:hover, :focus-visible) { transform: scale(1.8); }
-@container (max-width: 460px) { [data-block="phone-wrap"] { grid-template-columns: 1fr; justify-items: center; } [data-block="phone-wrap"] [data-phone-hint] { text-align: center; } }
