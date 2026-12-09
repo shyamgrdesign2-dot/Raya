@@ -29,7 +29,7 @@ export function ConversationBar({ title, back = '/threads', backLabel = 'All thr
   /* Thread shell (9 Dec 2026, client): no top bar. Like Claude and Codex: a back arrow, the title as plain text, and one ⋯ that holds
      every action (Repeat and New conversation included). No character, no status pill, no quick buttons, no frosted strip. */
   if (threadShell) return <header data-conversation-bar="" data-tc-bar="">
-    <a href={'#' + back} aria-label={backLabel} title={backLabel} data-conversation-back=""><Icon name="prev" size="md" /></a>
+    {/* No back arrow (client, fifth session): the sidebar lists every thread, and there is no All threads page in this shell. */}
     <h1 data-conversation-title="" title={title}>{title}</h1>
     <span data-conversation-bar-spacer="" />
     <MoreActions actions={more.map((action, index) => index === 0 ? { ...action, separate: false } : action)} label="More conversation actions" />
