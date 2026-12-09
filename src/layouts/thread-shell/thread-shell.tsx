@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import {
   Blocks, Box, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
-  PanelLeft, Pencil, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
+  PanelLeft, Pencil, Pin, PinOff, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
 import { RayaThemeScope } from '@/app/providers/raya-theme-provider'
@@ -38,6 +38,7 @@ export interface ThreadShellProps {
   threads: readonly ShellThread[]
   onRenameThread?: (id: string, title: string) => void
   onDeleteThread?: (id: string) => void
+  onPinThread?: (id: string, pinned: boolean) => void
   userMenu?: ReactNode
   /** Setup progress shown as a strip on top of the profile footer while setup is open (rail: the ring alone). */
   setup?: { done: number; total: number; ring: ReactNode; onOpen: () => void }
@@ -154,9 +155,11 @@ function Row({ icon: RowIcon, label, href, active, onGo, trailing, title }: {
   </a>
 }
 
-function ThreadRow({ thread, active, onGo, onRename, onDelete }: {
+function ThreadRow({ thread, active, onGo, onRename, onDelete, onPin }: {
   thread: ShellThread; active: boolean; onGo: () => void; onRename?: (title: string) => void; onDelete?: () => void
+  onPin?: (pinned: boolean) => void
 }) {
+  const pinned = !!(thread as ShellThread & { pinned?: boolean }).pinned
   const [editing, setEditing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const title = thread.title?.trim() || 'New thread'
@@ -180,11 +183,15 @@ function ThreadRow({ thread, active, onGo, onRename, onDelete }: {
       <span data-ts-label="">{title}</span>
       {thread.meta && <span data-ts-meta="">{thread.meta}</span>}
     </a>
+    {/* Pin or unpin in one click (client, fifth session): shows on hover, and stays shown on a pinned row's hover as Unpin. */}
+    {onPin && <button type="button" data-ts-pin="" data-on={pinned ? '' : undefined} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${title}`}
+      title={pinned ? 'Unpin' : 'Pin'} onClick={() => onPin(!pinned)}>{pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}</button>}
     {(onRename || onDelete) && <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" data-ts-more="" aria-label={`More for ${title}`}><MoreHorizontal aria-hidden="true" /></button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="right">
+        {onPin && <DropdownMenuItem onSelect={() => onPin(!pinned)}>{pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}{pinned ? 'Unpin' : 'Pin'}</DropdownMenuItem>}
         {onRename && <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil aria-hidden="true" />Rename</DropdownMenuItem>}
         {onRename && onDelete && <DropdownMenuSeparator />}
         {onDelete && <DropdownMenuItem variant="destructive" onSelect={onDelete}><Trash2 aria-hidden="true" />Delete</DropdownMenuItem>}
@@ -239,7 +246,7 @@ function RecordsGroup({ path, items, expanded, onGo }: {
 }
 
 export function ThreadShell(props: ThreadShellProps) {
-  const { path, onNavigate, onSearch, onInbox, inboxCount = 0, threads, onRenameThread, onDeleteThread } = props
+  const { path, onNavigate, onSearch, onInbox, inboxCount = 0, threads, onRenameThread, onDeleteThread, onPinThread } = props
   const [open, setOpenRaw] = useState(readOpen)
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 47.99rem)').matches)
   const [drawer, setDrawer] = useState(false)
@@ -330,7 +337,8 @@ export function ThreadShell(props: ThreadShellProps) {
         {pinned.length > 0 && <section data-ts-section="" data-ts-pinned="" aria-label="Pinned">
           {pinned.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}
-            onDelete={onDeleteThread ? () => onDeleteThread(thread.id) : undefined} />)}
+            onDelete={onDeleteThread ? () => onDeleteThread(thread.id) : undefined}
+            onPin={onPinThread ? on => onPinThread(thread.id, on) : undefined} />)}
         </section>}
         {running.length > 0 && <section data-ts-section="" aria-label="Running">
           <h2 data-ts-heading="">Running</h2>
@@ -344,7 +352,8 @@ export function ThreadShell(props: ThreadShellProps) {
           {items.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}
             onRename={onRenameThread ? title => onRenameThread(thread.id, title) : undefined}
-            onDelete={onDeleteThread ? () => onDeleteThread(thread.id) : undefined} />)}
+            onDelete={onDeleteThread ? () => onDeleteThread(thread.id) : undefined}
+            onPin={onPinThread ? on => onPinThread(thread.id, on) : undefined} />)}
         </section>)}
         {!threads.length && <p data-ts-empty="">Your threads show up here.</p>}
       </div>}

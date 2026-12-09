@@ -548,6 +548,9 @@ function LegacyApp() {
   useEffect(() => { if (p0 === 'agents' && ['outbound', 'inbound', 'custom'].includes(p1) && !p2) replaceHash(p1 === 'custom' ? '#/automations' : '#/agents/jobs?kind=' + p1) }, [p0, p1, p2])
   useEffect(() => {
     if (modernOnboarding && p0 === 'welcome') replaceHash('#' + locationWith('/home', route.query, {}))
+    // Thread shell (client, fifth session): no All threads page. The sidebar lists threads and Search finds any of them; the old
+    // page's Loops and Archived tabs have nothing to show here. Legacy keeps it.
+    if (threadShell && p0 === 'chats') replaceHash('#/home')
   }, [p0, currentLocation])
   // Signed out: any app route moves to #/signin, keeping the route as ?next= so signing in lands there. Signed in: #/signin moves to
   // its ?next= (a website deep link, account.js safeNext), else where the last sign-out left, else Home.
@@ -777,6 +780,7 @@ function LegacyApp() {
             return { ...chat, lead: open ? <Ring n={p.done} total={p.total} size={16} /> : null, meta: open ? `${p.done} of ${p.total}` : undefined }
           })())}
           onRenameThread={(id, title) => dispatch({ type: 'chatPatch', id, patch: { title } })}
+          onPinThread={(id, on) => dispatch({ type: 'chatPatch', id, patch: { pinned: on } })}
           onDeleteThread={id => { dispatch({ type: 'chatDelete', id }); if (p0 === 'chat' && p1 === id) go('/home') }}
           inboxCount={nav.find(item => item.id === 'inbox')?.badge ?? 0}
           // Inbox is a page in the main area, like Projects (9 Dec 2026, client: "not a sheet").

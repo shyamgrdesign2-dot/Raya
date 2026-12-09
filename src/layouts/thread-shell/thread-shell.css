@@ -1176,3 +1176,24 @@
 [data-thread-shell] .thread-col .reply-bar.last,
 [data-thread-shell] .thread-col .answer:hover > .reply-bar,
 [data-thread-shell] .thread-col .reply-bar:focus-within { opacity: 1; }
+
+/* Pin / unpin on hover (fifth session), just before the ⋯ menu. */
+[data-ts-pin] {
+  position: absolute;
+  inset-inline-end: calc(var(--space-inline-xs) + 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  opacity: 0;
+  cursor: pointer;
+}
+[data-ts-pin] svg { width: var(--ts-icon); height: var(--ts-icon); }
+[data-ts-pin]:hover, [data-ts-more]:hover { background: var(--ts-hover, var(--muted)); color: var(--foreground); }
+[data-ts-thread]:hover [data-ts-pin], [data-ts-pin]:focus-visible { opacity: 1; }
+[data-ts-thread]:hover [data-ts-label] { padding-inline-end: 3.25rem; }
