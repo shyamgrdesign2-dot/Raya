@@ -1140,6 +1140,8 @@
 .raya-entry[data-entry-v2] .raya-entry-logo { background: transparent; }
 .raya-entry[data-entry-v2] .raya-entry-logo img,
 .raya-entry[data-entry-v2] .raya-entry-logo svg { filter: brightness(0) invert(1); }
+/* Telegram's mark is a filled circle: forced white it reads as a blank dot, so it keeps its own colours. */
+.raya-entry[data-entry-v2] .raya-entry-logo img[src*='telegram'] { filter: none; }
 .raya-entry[data-entry-v2] .raya-entry-actions .raya-button--outline {
   border-color: var(--entry-glass-edge);
   background: color-mix(in oklab, var(--primary-foreground) 6%, transparent);
