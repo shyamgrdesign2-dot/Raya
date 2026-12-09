@@ -1197,3 +1197,48 @@
 [data-ts-pin]:hover, [data-ts-more]:hover { background: var(--ts-hover, var(--muted)); color: var(--foreground); }
 [data-ts-thread]:hover [data-ts-pin], [data-ts-pin]:focus-visible { opacity: 1; }
 [data-ts-thread]:hover [data-ts-label] { padding-inline-end: 3.25rem; }
+
+/* Header status as a tag, not a pill (fifth session): the same small rounded square as card tags ("Step 1 of 4"), icon first. */
+[data-thread-shell] [data-header-status] {
+  gap: var(--space-inline-xs);
+  border-radius: var(--radius-sm);
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+[data-thread-shell] [data-header-status]:not([data-header-status='neutral']) { color: var(--status-fg); background: var(--status-bg); }
+[data-thread-shell] [data-header-status] svg { inline-size: 0.75rem; block-size: 0.75rem; }
+
+/* Section headings in the sidebar (fifth session): an icon and a small muted label, so Pinned and Threads read as headings, not rows. */
+[data-thread-shell] [data-ts-heading][data-ts-title] {
+  display: flex;
+  gap: var(--space-inline-xs);
+  align-items: center;
+  margin-block-start: var(--space-stack-sm);
+  color: var(--muted-foreground);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+[data-thread-shell] [data-ts-heading][data-ts-title] svg { inline-size: 0.875rem; block-size: 0.875rem; }
+
+/* Starter tiles (fifth session: "looking very plain"): an icon tile, label and hint, an arrow that slides in on hover; setup shows
+   its steps as a small segmented meter in the brand green. */
+[data-thread-starters] button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-inline-md); align-items: center; transition: background 140ms ease, border-color 140ms ease, transform 140ms ease; }
+[data-starter-text] { display: grid; gap: var(--space-2xs); min-inline-size: 0; }
+[data-starter-icon] {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  color: var(--foreground);
+}
+[data-starter='setup'] [data-starter-icon] { background: var(--success-soft); color: var(--success-soft-foreground); }
+[data-starter-go] { color: var(--muted-foreground); opacity: 0; transform: translateX(-4px); transition: opacity 140ms ease, transform 140ms ease; }
+[data-thread-starters] button:is(:hover, :focus-visible) [data-starter-go] { opacity: 1; transform: none; }
+[data-thread-starters] button:hover { transform: translateY(-1px); }
+[data-starter-meter] { display: flex; gap: var(--space-2xs); margin-block-start: var(--space-2xs); }
+[data-starter-meter] i { flex: 1; max-inline-size: 2rem; block-size: 3px; border-radius: var(--radius-pill); background: var(--border); }
+[data-starter-meter] i[data-on] { background: var(--success); }
+@media (prefers-reduced-motion: reduce) { [data-thread-starters] button:hover { transform: none; } }

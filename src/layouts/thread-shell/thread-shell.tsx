@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import {
   Blocks, Box, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
-  PanelLeft, Pencil, Pin, PinOff, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
+  MessageSquare, PanelLeft, Pencil, Pin, PinOff, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
 import { RayaThemeScope } from '@/app/providers/raya-theme-provider'
@@ -333,7 +333,7 @@ export function ThreadShell(props: ThreadShellProps) {
       </div>
       {expanded && <div data-ts-scroll="">
         {/* Plan A: the Getting started thread stays pinned on top, with its setup ring, until the user deletes it. */}
-        {pinned.length > 0 && <h2 data-ts-heading="" data-ts-title="">Pinned</h2>}
+        {pinned.length > 0 && <h2 data-ts-heading="" data-ts-title=""><Pin aria-hidden="true" />Pinned</h2>}
         {pinned.length > 0 && <section data-ts-section="" data-ts-pinned="" aria-label="Pinned">
           {pinned.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}
@@ -346,7 +346,7 @@ export function ThreadShell(props: ThreadShellProps) {
             onGo={() => go('/chat/' + thread.id)} />)}
         </section>}
         {/* Threads (Shyam, 9 Dec 2026): one labelled section, its days as quiet sub-headings, like Claude's Recents. */}
-        {groups.length > 0 && <h2 data-ts-heading="" data-ts-title="">Threads</h2>}
+        {groups.length > 0 && <h2 data-ts-heading="" data-ts-title=""><MessageSquare aria-hidden="true" />Threads</h2>}
         {groups.map(([label, items]) => <section key={label} data-ts-section="" aria-label={label}>
           <h3 data-ts-heading="">{label}</h3>
           {items.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}

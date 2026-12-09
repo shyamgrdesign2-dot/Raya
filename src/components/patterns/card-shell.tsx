@@ -11,6 +11,7 @@ export type CardTone = 'neutral' | 'ai' | 'info' | 'success' | 'warning' | 'erro
 export interface HeaderStatus {
   label: string
   tone?: Exclude<CardTone, 'ai'>
+  icon?: IconName
 }
 
 interface HeadingFactsProps {
@@ -23,8 +24,8 @@ export function HeadingFacts({ facts }: HeadingFactsProps) {
   </span>
 }
 
-export function HeaderStatusTag({ label, tone = 'neutral' }: HeaderStatus) {
-  return <Badge variant="secondary" data-header-status={tone}>{label}</Badge>
+export function HeaderStatusTag({ label, tone = 'neutral', icon }: HeaderStatus) {
+  return <Badge variant="secondary" data-header-status={tone}>{icon && <Icon name={icon} size="xs" />}{label}</Badge>
 }
 
 interface CardActionProps extends Omit<ComponentProps<typeof Button>, 'children' | 'variant' | 'asChild'> {

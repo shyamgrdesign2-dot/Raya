@@ -238,7 +238,7 @@ function threadStarters(state, go, start, reopenSetup) {
   // Setup pending: the first chip always offers to finish it, and reopens the onboarding thread where it stopped.
   // Thread shell (plan A): the tile follows the Getting started thread and opens it where it stopped.
   const g = state.stage !== 'new' ? null : threadShell ? (onboardingThreadOpen(state) ? onboardingProgress(state) : null) : onboardingGuideOf(state)
-  const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, go: reopenSetup }] : []
+  const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, progress: g, go: reopenSetup }] : []
   let list
   if (!crm && !email) list = [
     // Plan B: a skipped CRM step comes back as the first tile, saying what it unlocks.
@@ -255,6 +255,9 @@ function threadStarters(state, go, start, reopenSetup) {
   return [...setup, ...list].slice(0, 4).map(c => ({ ...c, hint: STARTER_HINT[c.label] || STARTER_HINT[c.key] }))
 }
 
+// Each starter's icon (fifth session: the tiles looked plain); unknown keys get the spark.
+const STARTER_ICON = { setup: 'spark', crm: 'connector', email: 'mail', import: 'upload', what: 'spark', prep: 'calendar', review: 'check',
+  triage: 'mail', research: 'search', outbound: 'signal', 'Research a company': 'search', 'Build pipeline': 'signal' }
 function ThreadStarters({ start }) {
   const { state, go, dispatch, newId } = useStore()
   const reopenSetup = () => threadShell ? openOnboarding({ state, dispatch, newId, go })
@@ -262,7 +265,11 @@ function ThreadStarters({ start }) {
   return <ul data-thread-starters="" aria-label="Suggestions">
     {threadStarters(state, go, start, reopenSetup).map(c => <li key={c.key}>
       <button type="button" data-starter={c.key} onClick={() => c.go ? c.go() : start(c.run, c.job ? { job: c.job } : undefined)}>
-        <span data-starter-label="">{c.label}</span>{c.hint && <span data-starter-hint="">{c.hint}</span>}
+        <span data-starter-icon="" aria-hidden="true"><RayaIcon name={STARTER_ICON[c.key] || STARTER_ICON[c.label] || 'spark'} size="sm" variant="bulk" /></span>
+        <span data-starter-text=""><span data-starter-label="">{c.label}</span>{c.hint && <span data-starter-hint="">{c.hint}</span>}
+          {c.progress && <span data-starter-meter="" role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={c.progress.total} aria-valuenow={c.progress.done}>
+            {Array.from({ length: c.progress.total }, (_, i) => <i key={i} data-on={i < c.progress.done ? '' : undefined} />)}</span>}</span>
+        <span data-starter-go="" aria-hidden="true"><RayaIcon name="arrowR" size="sm" /></span>
       </button>
     </li>)}
   </ul>

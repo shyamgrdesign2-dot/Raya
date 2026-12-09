@@ -264,7 +264,7 @@ export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
         { key: 'owner', text: owner === state.user?.Name ? 'You' : owner },
         { key: 'update', text: updated(artifact) },
       ]}
-      status={{ label: accessLabel(artifact), tone: 'neutral' }}
+      status={{ label: accessLabel(artifact), tone: 'neutral', icon: accessLabel(artifact) === 'Only you' ? 'lock' : 'people' }}
       primary={onShare ? { id: 'share', label: 'Share', icon: 'people', variant: threadShell ? 'tonal' : 'solid', onSelect: onShare } : undefined}
       actions={shown} more={more} moreLabel="More app actions" />
   </div>

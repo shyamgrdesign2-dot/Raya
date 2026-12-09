@@ -540,7 +540,7 @@ function SuggestionList({ jobs, crm, onRun }) {
     <div data-thread-suggestions="" role="group" aria-label="Suggested next">
       {shown.map(j => <button key={j.id} type="button" data-thread-suggestion="" title={j.title} onClick={() => onRun(j)}>
         <RayaIcon name={iconOk(j.icon)} size="sm" variant="bulk" />
-        <span data-suggestion-label="">{JOB_CHIP[j.id] || j.title}{j.id === 'pipeline_risk' && !crm && <small>Sample deals</small>}</span>
+        <span data-suggestion-label="">{JOB_CHIP[j.id] || j.title}{!threadShell && j.id === 'pipeline_risk' && !crm && <small>Sample deals</small>}</span>
       </button>)}
       {hidden > 0 && <button type="button" data-thread-suggestions-more="" onClick={() => setAll(true)}>
         <RayaIcon name="down" size="xs" />Show {hidden} more
