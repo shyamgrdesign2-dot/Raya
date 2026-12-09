@@ -247,6 +247,9 @@
 :is([data-block="rows"], [data-block="change"]) > li:first-child { border-start-start-radius: var(--raya-radius-lg); border-start-end-radius: var(--raya-radius-lg); }
 :is([data-block="rows"], [data-block="change"]) > li:last-child { border-end-start-radius: var(--raya-radius-lg); border-end-end-radius: var(--raya-radius-lg); }
 [data-block-row-tile] { display: grid; flex: none; place-items: center; inline-size: var(--button-sm); block-size: var(--button-sm); border-radius: var(--raya-radius-md); background: var(--tonal-bg); color: var(--muted-foreground); }
+/* App logos lead a row (plan B/C): the mark at 20px in the same slot as an icon tile, no well behind it. */
+[data-block-row-logo] { display: grid; flex: none; place-items: center; inline-size: var(--button-sm); block-size: var(--button-sm); }
+[data-block-row-logo] img, [data-block-row-logo] svg { border-radius: var(--raya-radius-sm, 6px); }
 [data-block-row-text] { display: grid; flex: 1; min-inline-size: 0; }
 [data-block-row-text] small { color: var(--muted-foreground); font-size: var(--type-meta-size); }
 [data-block-change-label] { flex: none; inline-size: var(--block-label-w); color: var(--muted-foreground); }

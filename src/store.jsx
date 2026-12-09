@@ -965,7 +965,8 @@ function core(s, a) {
     case 'connectResult': {
       const prev = s.conn[a.name]
       if (a.outcome === 'admin') return withConn(s, { ...s.conn, [a.name]: { ...prev, id: prev?.id || newId('cxn'), createdAt: prev?.createdAt || now(), app: a.name, ownerId: s.user.Id, status: 'admin', requestedAt: now() } })
-      if (a.outcome !== 'connected') return s
+      // Cancelled or failed (plan B): nothing connects, but the outcome is kept so the step that asked can say so and offer Try again.
+      if (a.outcome !== 'connected') return { ...s, connectLast: { name: a.name, outcome: a.outcome, at: Date.now(), ...(a.reason ? { reason: a.reason } : {}) } }
       const t = now(), conn = { ...s.conn, [a.name]: { id: prev?.id || newId('cxn'), createdAt: prev?.createdAt || t, app: a.name, status: 'connected', accountEmail: s.user.Email, connectedAt: prev?.connectedAt || t, lastSyncAt: t, writeBack: prev?.writeBack || false, ownerId: s.user.Id } }
       if (a.replace && a.replace !== a.name) delete conn[a.replace]
       foldCovered(conn, a.name)
@@ -1059,6 +1060,12 @@ function core(s, a) {
     case 'reminderNudged': return { ...s, reminders: (s.reminders || []).map(r => r.id === a.id ? { ...r, nudgedAt: now(), heldForQuiet: !!a.held } : r) }
     // { opp: { Id (tempId('Opportunity')), Name, AccountId, Amount, CloseDate, StageName, NextStep } }. The rest is filled here, with
     // 1 logged 'created' change (a Raya Change, model.js newChange), so the morning brief lists it as a pipeline movement.
+    // { id }: removes a deal the user just added (onboarding Undo, plan B).
+    case 'oppRemove': return { ...s, opps: s.opps.filter(o => o.Id !== a.id) }
+    /* Sample data (plan B, 9 Dec 2026): a user with nothing to connect can try Raya on the seeded demo deals, each marked sample, with
+       state.sampleData set so the app can label it and offer Remove. Removing takes only the sample deals away. */
+    case 'sampleLoad': return s.sampleData ? s : { ...s, sampleData: { loadedAt: now() }, opps: [...s.opps, ...seedOpps().map(o => ({ ...o, sample: true }))] }
+    case 'sampleRemove': return { ...s, sampleData: null, opps: s.opps.filter(o => !o.sample) }
     case 'oppCreate': {
       const t = now(), o = a.opp, me = s.user.Id
       const created = newChange({ whatId: o.Id, ownerId: me, field: 'created', text: `Created at ${o.StageName}`, change: { type: 'created', to: o.StageName }, at: t })

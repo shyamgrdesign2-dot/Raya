@@ -166,11 +166,11 @@ Start using Raya → CRM-only starters); pill inputs; thread header; artifacts e
 
 1. ~~FIXED (plan A)~~ Onboarding is rendered on the home, not as a real chat thread (no `state.chats` entry, no sidebar row, composer replies do not
    answer it). Opening copy is plain text, not streamed; no Raya avatar on the turn.
-2. "No CRM" / "Later" paths just skip ahead; no real fallback that gets the user to try something (see plan B).
+2. ~~FIXED (plan B)~~ "No CRM" / "Later" paths just skip ahead; no real fallback that gets the user to try something (see plan B).
 3. Connect is a pop-up (`ConnectSheet`), not an inline card in the chat.
 4. Import card path (CRM none / later) not tested in the browser; `/import` is the legacy page.
 5. ~~FIXED~~ "Meetings this week" in the found stats counts bookings even without a calendar.
-6. Connect rows have no app logos.
+6. ~~FIXED (plan B)~~ Connect rows have no app logos.
 7. Records: sidebar "Records" opens Deals only (`/pipeline`, Board default). No cluster.
 8. Inbox is a page, not a tray. Plugins (`/connectors`) is the legacy boxy page. Connectors list not Claude-like yet.
 9. Portaled menus / dialogs sit outside the neutral palette scope (some still use old colours, green buttons).
@@ -223,7 +223,21 @@ Build:
 Accept: new user lands in the Getting started thread; messages arrive one by one; refresh resumes exactly where it stopped; the thread
 stays in the sidebar afterwards; profile menu → Set up Raya and the "Finish setup" tile both open it.
 
-### B. Onboarding fallbacks (completeness)
+### B. Onboarding fallbacks (completeness) — DONE (second account, 9 Dec 2026)
+
+Built and browser-tested: No CRM → "How should I start your pipeline?" (Google Workspace tagged Recommended, Outlook, Import a
+file, Tell me about a deal; a typed "Acme, $40k, Proposal" creates a real deal via `oppCreate`, shows its fields, Undo removes it
+via new `oppRemove`); Later on CRM → "Sure. I can still help from your inbox."; nothing connected → "Two ways to see value today"
+(Import a list, Try with sample data: new `sampleLoad` / `sampleRemove`, deals marked `sample`, a "Sample" strip in the shell
+banner with Remove, Remove also in the profile menu and the found card); Admin approval → drafted request card (Copy, Send to admin,
+"Waiting for admin", prototype "Simulate approval"), thread continues to email, Raya posts a nudge when it connects; Cancelled /
+failed connect (new "Fails" simulate option with a reason) → banner in the step's card with Try again and Pick another app;
+already connected apps show a Connected tag; app logos on connect rows (`rows` items take `logo`). Skipped steps come back: ring
+counts only real outcomes (profile menu keeps "Set up Raya n of 4"), starter tile "Connect your CRM to see your deals", one-time
+"I don't have your CRM yet" line under the first answer in a later chat (`SetupMention`). Undo drops the notes of reopened steps.
+Deviation: "Remove sample data" lives in the profile menu, not Settings (no Settings page in the thread shell yet). Not checked:
+light mode and mobile for these cards.
+
 
 - **No CRM, start fresh:** Raya: "No problem. I can build your pipeline from your email and calendar, or from a list." Card with 3
   options: Connect email (recommended tag) · Import a file · Tell me about a deal. "Tell me about a deal" → Raya asks for company,

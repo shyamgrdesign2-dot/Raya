@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
+import { Logo } from '@/components/ui'
 import './agent-blocks.css'
 
 /* Agent blocks (Dec 2026, from the user's "find the pattern across every card the agent makes, and build 1 dynamically
@@ -17,7 +18,7 @@ import './agent-blocks.css'
      fields   { type:'fields', items:[{ label, value, flag?:{label,tone}, mono? }], copy? }
      message  { type:'message', to, from, via, subject, body, flag?, copy? }
      choice   { type:'choice', question?, note?, options:[{value,label,sub?,icon?}], multi?, value?, submit?:{label}, action, done? }
-     rows     { type:'rows', items:[{ icon?, title, meta?, tag?:{label,tone}, action? }] }
+     rows     { type:'rows', items:[{ icon?, logo?:appName, title, meta?, tag?:{label,tone}, action? }] }   (logo: the app's own mark)
      change   { type:'change', items:[{ label, from, to }] }
      why      { type:'why', title?, confidence?:'high'|'medium'|'low', points:[text], next? }
      steps    { type:'steps', items:[{ text, state:'done'|'run'|'wait'|'failed' }] }
@@ -162,7 +163,7 @@ const BLOCKS = {
   </div>,
   choice: ChoiceBlock,
   rows: ({ b, send }) => <ul data-block="rows">{b.items.map((r, i) => <li key={r.id || i}>
-    {r.icon && <span data-block-row-tile=""><Icon name={r.icon} size="sm" /></span>}
+    {r.logo ? <span data-block-row-logo=""><Logo name={r.logo} size={20} /></span> : r.icon && <span data-block-row-tile=""><Icon name={r.icon} size="sm" /></span>}
     <span data-block-row-text=""><span>{r.title}</span>{r.meta && <small>{r.meta}</small>}</span>
     {r.tag && <span data-block-tag={tone(r.tag.tone)}>{r.tag.label}</span>}
     {r.action && <ActionButton a={{ kind: 'tonal', ...r.action }} send={send} size="sm" />}

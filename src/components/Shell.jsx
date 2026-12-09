@@ -49,7 +49,7 @@ import { Ring } from './Ring'
 import { THEMES, setTheme } from '../theme'
 import { useBrowserTheme } from '../features/settings-wave/use-browser-theme'
 import { OptionChip } from './OutputCard'
-import { openOnboarding, onboardingProgress, onboardingThreadOpen } from '../features/onboarding-thread'
+import { SetupMention, openOnboarding, onboardingProgress } from '../features/onboarding-thread'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
    them. Signal plays became a sequence's Start when tab. */
@@ -87,7 +87,8 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
   const shellMenu = flags.shell // 8 Dec 2026: the profile menu changes apply wherever the shell renders it
   const modernSetup = workspaceMenu && flags.pages.onboarding
   // Thread shell (plan A): setup progress is the Getting started thread's own (4 decisions); done once that thread closes.
-  const g = threadShell && state.stage === 'new' ? (onboardingThreadOpen(state) ? onboardingProgress(state) : { done: 4, total: 4 })
+  // Skipped steps keep the ring open after setup closes (plan B), so Set up Raya stays here until they are done.
+  const g = threadShell && state.stage === 'new' ? onboardingProgress(state)
     : modernSetup ? onboardingGuideOf(state) : guideOf(state)
   const hiddenSetup = modernSetup ? checklistIsDismissed(state) : state.gettingStartedHidden
   const openNews = workspaceMenu ? () => {
@@ -121,6 +122,8 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
         '-',
         // Setup (Mothi, 22 Oct 2026: moved from the sidebar foot into this menu). Gone when every step is done.
         ...(g.done < g.total && (!modernSetup || !hiddenSetup) ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: shellMenu ? <Badge variant="neutral">{g.done} of {g.total}</Badge> : `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: openSetup }] : []),
+        // Plan B: sample data is always one click from gone.
+        ...(state.sampleData ? [{ label: 'Remove sample data', icon: 'trash', onClick: () => { dispatch({ type: 'sampleRemove' }); notify('Sample data removed') } }] : []),
         // 8 Dec 2026 (user): Settings has its own top-bar button, so the shell menu does not repeat it.
         ...(shellMenu ? [] : [{ label: 'Settings', icon: 'gear', onClick: () => go('/settings') }]),
         { label: shellMenu ? 'Plan and credits' : 'Plans and billing', icon: 'wallet', meta: shellMenu ? <Badge variant="warning" className="menu-tag-credits"><CreditCoin />{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? 'credit' : 'credits'}</Badge> : `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },
@@ -409,6 +412,7 @@ export function Thread({ chat }) {
             </div>
           )}
           {m.link && <button className="btn sm" onClick={() => go(m.link.to)}>{m.link.label}<Icon name="right" /></button>}
+          {m === lastAi && <SetupMention chat={chat} />}
           <ReplyBar chat={chat} m={m} last={m === lastAi} />
           {m === lastAi && <QuickReplies chat={chat} m={m} />}
         </Answer>

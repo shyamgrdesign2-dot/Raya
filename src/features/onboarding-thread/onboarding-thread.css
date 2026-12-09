@@ -34,3 +34,15 @@
   color: var(--foreground);
 }
 [data-onboarding-thread] [data-agent-reply] > [data-block='actions'] .raya-button:hover { background: var(--tonal-bg-hover); }
+
+/* Plan B: the one-time "no CRM yet" line under a chat answer. Quiet, one line, with a text button. */
+[data-setup-mention] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+  margin: var(--space-inline-sm) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+[data-setup-mention] button { color: var(--foreground); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }

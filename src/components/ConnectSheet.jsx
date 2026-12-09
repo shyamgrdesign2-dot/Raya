@@ -22,7 +22,9 @@ const SF_TRUST = 'Raya runs as your integration user. It only reads the objects 
 /* 1 connect flow for every entry point: why > replace (pick-1 groups) > consent > sync > result.
    Opened through openConnect(req) in the store and rendered once in App.jsx. */
 
-const SIM = [['connected', 'Allow'], ['admin', 'Admin approval needed'], ['cancelled', 'Cancelled']]
+const SIM = [['connected', 'Allow'], ['admin', 'Admin approval needed'], ['cancelled', 'Cancelled'], ['failed', 'Fails']]
+// Plan B: a simulated failure carries a one-line reason the asking step shows.
+const FAIL_REASON = app => `${app} did not respond. Nothing was shared.`
 const STEP_MS = 600, HOLD_MS = 300
 // The Connectors chips. 'running' is green here: Connected is a done state. Agent chips use StatusChip (Agents.jsx), where running is blue.
 // Waiting on admin and Needs reconnecting both need a human, so both are yellow ('paused').
@@ -53,8 +55,8 @@ export function ConnectSheet({ req, onClose }) {
 
   const decide = result => {
     if (result === 'connected') { setPhase(0); setStep('sync'); return }
-    dispatch({ type: 'connectResult', name: app, outcome: result, replace: peer })
-    track(result === 'admin' ? 'connect_admin_pending' : 'connect_cancelled', ev)
+    dispatch({ type: 'connectResult', name: app, outcome: result, replace: peer, ...(result === 'failed' ? { reason: FAIL_REASON(app) } : {}) })
+    track(result === 'admin' ? 'connect_admin_pending' : result === 'failed' ? 'connect_failed' : 'connect_cancelled', ev)
     setOutcome(result); setStep('result')
   }
 
@@ -170,7 +172,7 @@ export function ConnectSheet({ req, onClose }) {
   } else {
     body = <>
       <div className="row gap12"><span className="sheet-icon off"><Icon name="x" /></span><b>{app} was not connected.</b></div>
-      <p className="muted mt12">You closed the {app} sign-in. Nothing was shared.</p>
+      <p className="muted mt12">{outcome === 'failed' ? FAIL_REASON(app) : `You closed the ${app} sign-in. Nothing was shared.`}</p>
     </>
     foot = <><button className="btn primary" onClick={() => { setSim('connected'); setStep('consent') }}>Try again</button>{other && <button className="btn" onClick={() => choose(other)}>Use {other} instead</button>}<button className="btn" onClick={onClose}>Not now</button></>
   }
@@ -178,7 +180,7 @@ export function ConnectSheet({ req, onClose }) {
   if (req.firstRun) {
     const retry = () => { setSim('connected'); setStep('consent') }
     const waiting = step === 'result' && outcome === 'admin'
-    const cancelled = step === 'result' && outcome === 'cancelled'
+    const cancelled = step === 'result' && (outcome === 'cancelled' || outcome === 'failed')
     const action = step === 'consent' && !(app === 'Salesforce' && !isAdmin(state)) ? <>
       <Button type="button" variant="tonal" theme="neutral" onClick={() => decide('cancelled')}>Cancel</Button>
       <Button type="button" onClick={() => decide(sim)}>Allow access</Button>

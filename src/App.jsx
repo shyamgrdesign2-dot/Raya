@@ -757,6 +757,9 @@ function LegacyApp() {
           })}
           userMenu={<UserMenu align="left up" compact onSearch={openSearch} />} banner={<>
             <AdminBanner />
+            {/* Plan B: sample data is labelled everywhere while it is loaded, with Remove beside the label. */}
+            {state.sampleData && <div data-sample-strip="" role="status"><span data-sample-tag="">Sample</span>Demo deals are loaded so you can try Raya.
+              <button type="button" onClick={() => dispatch({ type: 'sampleRemove' })}>Remove sample data</button></div>}
             {persistenceIssue && <div data-shell-offline="" role="status">
               {persistenceIssue.kind === 'conflict' ? 'This workspace changed in another tab.' : 'Raya could not save changes on this device.'}
               {persistenceIssue.kind === 'conflict' && <button className="link-button" onClick={reloadWorkspace}>Reload</button>}

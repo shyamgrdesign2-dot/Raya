@@ -241,7 +241,8 @@ function threadStarters(state, go, start, reopenSetup) {
   const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, go: reopenSetup }] : []
   let list
   if (!crm && !email) list = [
-    { key: 'crm', label: 'Connect your CRM', go: () => go('/connectors?cat=crm') },
+    // Plan B: a skipped CRM step comes back as the first tile, saying what it unlocks.
+    { key: 'crm', label: 'Connect your CRM to see your deals', go: () => go('/connectors?cat=crm') },
     { key: 'email', label: 'Connect email and calendar', go: () => go('/connectors?cat=email') },
     { key: 'import', label: 'Import a contact list', go: () => go('/import') },
     { key: 'what', label: 'What can you do for my sales team?', run: 'What can you do for my sales team?' },

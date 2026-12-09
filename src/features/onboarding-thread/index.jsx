@@ -12,6 +12,8 @@ import { Thread } from '../../components/Shell'
 import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import { appFor, has } from '../../connect'
 import { meetingRows } from '../../calendar'
+import { tempId } from '../../model'
+import { STAGES } from '../../data'
 import './onboarding-thread.css'
 
 const CRMS = ['Salesforce', 'HubSpot', 'Zoho CRM', 'Pipedrive', 'Attio']
@@ -30,11 +32,17 @@ export function onboardingThreadOpen(state) {
 
 // Setup progress for the sidebar ring and the "Finish setup" tile: the four decisions (CRM, email, what Raya found, teammate).
 const DECIDED = ['crm', 'email', 'found', 'teammate']
+// Only real outcomes count (plan B): a skipped step stays open in the ring, so it keeps nudging after setup closes.
 export function onboardingProgress(state) {
   const ob = state.onboardingThread || { step: 'crm' }
   const at = ORDER.indexOf(ob.step)
-  const done = DECIDED.filter(id => ORDER.indexOf(id) < at).length
-  return { done, total: DECIDED.length }
+  const real = {
+    crm: ob.crm && !['later', 'admin'].includes(ob.crm),
+    email: ob.email && !['later', 'admin'].includes(ob.email),
+    found: ORDER.indexOf('found') < at,
+    teammate: ob.teammate && ob.teammate !== 'later',
+  }
+  return { done: DECIDED.filter(id => real[id]).length, total: DECIDED.length }
 }
 
 /* The Getting started thread (plan A, 9 Dec 2026): onboarding is a real chat in state.chats (kind 'onboarding'), pinned at the top
@@ -74,7 +82,7 @@ const ABOUT = 'I am an AI teammate for sales. I read your CRM, email and calenda
 
 function useOnboarding() {
   const store = useStore()
-  const { state, dispatch, openConnect, go, notify, newId, send } = store
+  const { state, dispatch, openConnect, go, notify, newId, send, getState } = store
   const ob = state.onboardingThread || { step: 'crm' }
   // Always merge into the latest thread state: a step can move after a delay (reply → act), and a stale copy would drop notes.
   const latest = useRef(ob)
@@ -83,13 +91,33 @@ function useOnboarding() {
   const next = (from, patch = {}) => {
     let at = ORDER.indexOf(from) + 1
     const crm = patch.crm || latest.current.crm
-    // Import only matters when no CRM came in; skip it otherwise.
-    if (ORDER[at] === 'import' && crm && crm !== 'none' && crm !== 'later') at += 1
+    // Import only matters when no CRM came in and email is connected; with nothing connected, the found step already offers
+    // Import and Sample data (plan B), so it is not asked twice.
+    const now = getState ? getState() : state
+    if (ORDER[at] === 'import' && (crm && crm !== 'none' && crm !== 'later' || !has(now, 'email'))) at += 1
     // Reaching the end closes setup (plan A): the home stops nudging, the thread stays in the sidebar.
     set({ ...patch, step: ORDER[at], ...(ORDER[at] === 'done' ? { closedAt: new Date().toISOString() } : {}) })
   }
   const onAction = (action, context = {}) => {
-    if (action === 'connect') return openConnect({ need: context.need, app: context.app, origin: 'onboarding' })
+    if (action === 'connect') {
+      // Remember what was tried, so a cancelled or failed sign-in can show in this step with Try again (plan B).
+      set({ tried: { need: context.need, app: context.app, at: Date.now() } })
+      return openConnect({ need: context.need, app: context.app, origin: 'onboarding' })
+    }
+    if (action === 'retry' && latest.current.tried) return onAction('connect', latest.current.tried)
+    if (action === 'pick-other') return set({ cleared: state.connectLast?.at })
+    // No CRM (plan B): tell me about a deal, in one line, and I add it.
+    // Raya's ask is a note, so it lands in order with what the user types back.
+    if (action === 'deal-ask') return latest.current.dealAsk ? undefined : set({ dealAsk: true, notes: [...(latest.current.notes || []), { id: 'n' + Date.now(), step: 'email', a: DEAL_ASK }] })
+    if (action === 'sample-load') { dispatch({ type: 'sampleLoad' }); return set({ sample: true }) }
+    if (action === 'sample-remove') { dispatch({ type: 'sampleRemove' }); return set({ sample: undefined }) }
+    // Admin approval (plan B): a drafted request to copy or send, a waiting state, and (prototype) a way to approve it.
+    if (action === 'admin-copy') {
+      try { navigator.clipboard?.writeText(adminRequest(ob.adminApp, state)) } catch { /* copy is best effort */ }
+      return notify?.('Request copied. Paste it to your admin.')
+    }
+    if (action === 'admin-send') { notify?.(`Request sent to your ${ob.adminApp} admin.`); return set({ adminSent: new Date().toISOString() }) }
+    if (action === 'admin-approve' && ob.adminApp) return dispatch({ type: 'connectResult', name: ob.adminApp, outcome: 'connected' })
     if (action === 'crm-none') return next('crm', { crm: 'none' })
     if (action === 'crm-later') return next('crm', { crm: 'later' })
     if (action === 'email-later') return next('email', { email: 'later' })
@@ -112,11 +140,18 @@ function useOnboarding() {
     if (action === 'undo') {
       // Undo is real: a connection made here is disconnected, a teammate made here is removed. Later steps reopen in order.
       if (context.key === 'crm' && has(state, 'crm') && ob.crm && !['later', 'none', 'admin'].includes(ob.crm)) dispatch({ type: 'disconnect', name: ob.crm })
+      if (context.key === 'crm' && ob.adminApp && state.conn?.[ob.adminApp]) dispatch({ type: 'disconnect', name: ob.adminApp })
       if (context.key === 'email' && has(state, 'email') && ob.email && !['later', 'admin'].includes(ob.email)) dispatch({ type: 'disconnect', name: ob.email })
       if (context.key === 'teammate' && ob.teammateId) dispatch({ type: 'agentDelete', id: ob.teammateId })
+      if (context.key === 'deal' && ob.dealId) dispatch({ type: 'oppRemove', id: ob.dealId })
       const keep = ORDER.slice(0, ORDER.indexOf(context.step))
-      const cleared = Object.fromEntries(['crm', 'email', 'imported', 'teammate', 'teammateId'].filter(k => !keep.includes(k === 'imported' ? 'import' : k === 'teammateId' ? 'teammate' : k)).map(k => [k, undefined]))
-      return set({ ...cleared, step: context.step, closedAt: undefined })
+      const cleared = Object.fromEntries(['crm', 'email', 'imported', 'teammate', 'teammateId', ...(context.step === 'crm' ? ['adminApp', 'adminSent', 'dealAsk', 'dealId', 'deal'] : [])].filter(k => !keep.includes(k === 'imported' ? 'import' : k === 'teammateId' ? 'teammate' : k)).map(k => [k, undefined]))
+      // The exchanges about the reopened steps go with them, so the thread reads as one path. Undoing a typed deal says so.
+      const from = ORDER.indexOf(context.step)
+      const notes = (latest.current.notes || []).filter(n => ORDER.indexOf(n.step === 'admin' ? 'crm' : n.step) < from || n.step === 'email' && context.key === 'deal')
+      const deal = context.key === 'deal' && ob.dealId ? { dealId: undefined, deal: undefined, dealAsk: true, email: undefined,
+        notes: [...notes, { id: 'n' + Date.now(), step: 'email', a: `Removed ${ob.deal?.company || 'that deal'}. Tell me another, or pick another way to start.` }] } : { notes }
+      return set({ ...cleared, ...deal, step: context.step, closedAt: undefined })
     }
   }
 
@@ -128,7 +163,19 @@ function useOnboarding() {
     const step = ob.step
     let answer, act
     const app = ALIASES.find(([re]) => re.test(t))
-    if (/^(skip|later|not now|maybe later|no thanks)\b/i.test(t) || /\b(skip|later)\b/i.test(t) && t.split(/\s+/).length <= 4) {
+    // Skip words and questions are never a deal name.
+    const skipping = /^(skip|later|not now|maybe later|no thanks|no|nope|cancel)\b/i.test(t) || /\b(skip|later)\b/i.test(t) && t.split(/\s+/).length <= 4
+    const asking = /\?\s*$/.test(t) || /^(what|how|why|who|can|do|does|is)\b/i.test(t)
+    const deal = step === 'email' && ob.dealAsk && !ob.dealId && !skipping && !asking && !app ? parseDeal(t) : null
+    if (deal) {
+      const id = tempId('Opportunity')
+      const close = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
+      dispatch({ type: 'oppCreate', opp: { Id: id, Name: deal.company, Amount: deal.amount, StageName: deal.stage, CloseDate: close, NextStep: '' } })
+      answer = `Added ${deal.company} at ${deal.stage}${deal.amount ? `, ${money(deal.amount)}` : ''}. It is in your Deals now.`
+      act = () => next('email', { email: 'deal', dealId: id, deal })
+    } else if (step === 'email' && ob.dealAsk && !ob.dealId && !app && !skipping && !asking) {
+      answer = 'I need a company name, then the amount and stage if you know them. For example: Acme, $40k, Proposal.'
+    } else if (skipping) {
       const later = { crm: 'crm-later', email: 'email-later', import: 'import-later', teammate: 'teammate-later', found: 'found-ok' }[step]
       answer = later ? 'Sure, skipping that for now. You can come back to it from setup any time.' : 'Nothing left to skip. Ask me anything.'
       act = later && (() => onAction(later))
@@ -150,7 +197,7 @@ function useOnboarding() {
     } else {
       answer = `I can help with that once setup is done. ${ASK_AGAIN[step] || ''}`.trim()
     }
-    set({ notes: [...(ob.notes || []), { id: 'n' + Date.now(), step, q: t, a: answer }] })
+    set({ notes: [...(latest.current.notes || []), { id: 'n' + Date.now(), step, q: t, a: answer }] })
     // The step moves after Raya's line lands, so the order reads naturally.
     if (act) window.setTimeout(act, 450)
   }
@@ -165,6 +212,22 @@ const ASK_AGAIN = {
   teammate: 'Which job should your first teammate do: follow-ups, meeting prep, pipeline hygiene or event prospecting?',
 }
 
+const DEAL_ASK = 'Tell me one deal in a line: company, amount and stage. For example: Acme, $40k, Proposal.'
+const money = n => n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${n}`
+
+// "Acme, $40k, Proposal" → { company, amount, stage }. The company is the first part; amount and stage are found anywhere.
+function parseDeal(text) {
+  const parts = text.split(/[,;]| at | for /i).map(x => x.trim()).filter(Boolean)
+  const company = parts[0]?.replace(/^(it'?s|the deal is|deal:?|add)\s+/i, '').trim()
+  if (!company || company.length > 60 || /^\$?\d/.test(company)) return null
+  const m = text.match(/\$?\s?(\d+(?:\.\d+)?)\s*(k|m)?\b/i)
+  const amount = m ? Math.round(parseFloat(m[1]) * (m[2]?.toLowerCase() === 'm' ? 1e6 : m[2] ? 1e3 : 1)) : 0
+  const stage = STAGES.find(x => new RegExp(x.split(/[\s/]/)[0], 'i').test(text)) || STAGES[0]
+  return { company, amount, stage }
+}
+
+const adminRequest = (app, state) => `Hi, could you approve Raya for ${app}? It reads companies, people and deals, and changes nothing without approval. Requested by ${state.user?.Name || 'me'}.`
+
 function buildItems(state, ob) {
   const at = ORDER.indexOf(ob.step)
   const reached = id => ORDER.indexOf(id) <= at
@@ -175,6 +238,18 @@ function buildItems(state, ob) {
   // Meetings come only from a connected calendar (gap 5): no calendar, no meetings count.
   const week = has(state, 'calendar') || has(state, 'email') ? meetingRows(state).filter(m => Date.parse(m.at) - Date.now() < 7 * 864e5 && Date.parse(m.at) > Date.now()).length : null
 
+  // A cancelled or failed sign-in for this step shows in its card with one line, Try again and Pick another app (plan B).
+  const last = state.connectLast
+  const failedHere = need => ob.tried?.need === need && last && last.name === ob.tried.app && last.at >= ob.tried.at && last.at !== ob.cleared && ob.step === need
+  const notice = need => failedHere(need) ? [{ type: 'banner', tone: last.outcome === 'failed' ? 'error' : 'warning',
+    text: last.outcome === 'failed' ? last.reason || `${last.name} did not respond. Nothing was shared.` : `${last.name} was not connected. You closed the sign-in, so nothing was shared.` }] : []
+  const retry = need => failedHere(need) ? [{ kind: 'neutral', label: 'Pick another app', name: 'pick-other' }, { kind: 'tonal', label: 'Try again', name: 'retry' }] : []
+  // An app already connected reads Connected with a check; one waiting on an admin reads Requested.
+  const appRow = (app, need) => {
+    const st = state.conn?.[app]?.status
+    return { logo: app, title: app, ...(st === 'connected' ? { tag: { label: 'Connected', tone: 'success' } }
+      : { action: { label: st === 'admin' ? 'Requested' : 'Connect', name: 'connect', context: { need, app } } }) }
+  }
   const fold = (text, step, key, tone = 'success') => ({ resolved: { text, tone, undo: { name: 'undo', context: { step, key } } } })
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
 
@@ -185,36 +260,88 @@ function buildItems(state, ob) {
     { type: 'text', id: 'crm-lead', text: "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
-      blocks: ob.crm ? [] : [{ type: 'rows', items: CRMS.map(app => ({ title: app, action: { label: state.conn?.[app]?.status === 'admin' ? 'Requested' : 'Connect', name: 'connect', context: { need: 'crm', app } } })) }],
+      blocks: ob.crm ? [] : [...notice('crm'), { type: 'rows', items: CRMS.map(app => appRow(app, 'crm')) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
-        : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
+        : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
   ]
-  if (reached('email')) items.push({ type: 'text', id: 'email-lead', text: ob.crm && !['later', 'none', 'admin'].includes(ob.crm) ? `${ob.crm} is in. Next, your email and calendar, so I can see the conversations behind each deal.` : 'No problem. Next, your email and calendar, so I can see the conversations behind each deal.' })
-  if (reached('email')) items.push({ type: 'card', id: 'email', icon: 'mail', title: 'Connect your email and calendar',
-    sub: 'So I can log activity, prep your meetings and send drafts from your own address.',
+  // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
+  if (ob.adminApp && (ob.crm === 'admin' || ob.adminApprovedAt)) {
+    items.push({ type: 'text', id: 'admin-lead', text: `${ob.adminApp} needs your admin to approve me. I've drafted a request for them.` })
+    items.push({ type: 'card', id: 'admin', icon: 'lock', title: `Request for your ${ob.adminApp} admin`,
+      status: ob.adminApprovedAt ? null : { label: ob.adminSent ? 'Waiting for admin' : 'Draft', tone: ob.adminSent ? 'warning' : 'neutral' },
+      blocks: [{ type: 'message', to: `Your ${ob.adminApp} admin`, subject: `Approve Raya for ${ob.adminApp}`, body: adminRequest(ob.adminApp, state), copy: false }],
+      ...(ob.adminApprovedAt ? { resolved: { text: `Approved. ${ob.adminApp} connected`, tone: 'success' } }
+        : { footer: { meta: ob.adminSent ? 'Sent. I will tell you here when it connects.' : undefined, actions: ob.adminSent
+          ? [{ kind: 'ghost', label: 'Simulate approval', name: 'admin-approve' }, { kind: 'neutral', icon: 'copy', label: 'Copy', name: 'admin-copy' }]
+          : [{ kind: 'neutral', icon: 'copy', label: 'Copy', name: 'admin-copy' }, { kind: 'primary', label: 'Send to admin', name: 'admin-send' }] } }) })
+  }
+  const none = ob.crm === 'none'
+  const emailLead = ob.adminApp ? 'While we wait, connect your email and calendar, so I can see the conversations behind each deal.'
+    : none ? 'No problem. I can build your pipeline from your email and calendar, or from a list.'
+    : ob.crm === 'later' ? 'Sure. I can still help from your inbox.'
+    : `${ob.crm} is in. Next, your email and calendar, so I can see the conversations behind each deal.`
+  if (reached('email')) items.push({ type: 'text', id: 'email-lead', text: emailLead })
+  if (reached('email')) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'How should I start your pipeline?' : 'Connect your email and calendar',
+    sub: none ? 'Pick one. You can add the others any time.' : 'So I can log activity, prep your meetings and send drafts from your own address.',
     status: ob.email ? null : { label: 'Step 2 of 4', tone: 'neutral' },
-    blocks: ob.email ? [] : [{ type: 'rows', items: MAILS.map(app => ({ title: app, action: { label: state.conn?.[app]?.status === 'admin' ? 'Requested' : 'Connect', name: 'connect', context: { need: 'email', app } } })) }],
-    ...(ob.email ? fold(label(ob.email), 'email', 'email', ob.email === 'later' || ob.email === 'admin' ? 'warning' : 'success')
-      : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'email-later' }] } }) })
+    blocks: ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
+      : [...notice('email'), { type: 'rows', items: [
+        ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
+        ...(none ? [
+          { icon: 'up', title: 'Import a file', meta: 'CSV or spreadsheet', action: { label: 'Import', name: 'import' } },
+          { icon: 'chat', title: 'Tell me about a deal', meta: 'One line in the chat', action: { label: ob.dealAsk ? 'Asked' : 'Start', name: 'deal-ask' } },
+        ] : []),
+      ] }],
+    ...(ob.email ? fold(ob.email === 'deal' ? `Started with ${ob.deal?.company}` : label(ob.email), 'email', ob.email === 'deal' ? 'deal' : 'email', ob.email === 'later' || ob.email === 'admin' ? 'warning' : 'success')
+      : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'email-later' }, ...retry('email')] } }) })
+
   if (reached('found')) {
-    const nothing = !has(state, 'crm') && !has(state, 'email')
-    items.push({ type: 'text', id: 'found-lead', text: nothing ? 'Nothing is connected yet, so there is nothing for me to read.' : 'Let me take a look.' })
+    const nothing = !has(state, 'crm') && !has(state, 'email') && !ob.dealId
+    // Nothing to read (plan B): two ways to see value today, a list or sample data, so the user still tries something.
+    if (nothing && !ob.sample) {
+      items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet, so there is nothing of yours to read. Two ways to see what I do today:' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Two ways to see value today',
+        status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
+        blocks: ob.step === 'found' ? [{ type: 'rows', items: [
+          { icon: 'up', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
+          { icon: 'spark', title: 'Try with sample data', meta: 'Demo deals, clearly marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
+        ] }] : [],
+        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'found-ok' }] } } : { resolved: { text: 'Skipped for now', tone: 'warning' } }) })
+    } else if (nothing && ob.sample) {
+      items.push({ type: 'text', id: 'found-lead', text: 'Loaded sample deals. Everything I show from them is marked Sample.' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found in the sample', sub: 'Sample data, not yours. Remove it any time.',
+        status: { label: 'Sample', tone: 'warning' },
+        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Companies', value: companies }], source: 'Sample data' }],
+        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'neutral', label: 'Remove sample data', name: 'sample-remove' }, { kind: 'primary', label: 'Continue', name: 'found-ok' }] } }
+          : state.sampleData ? { footer: { actions: [{ kind: 'neutral', label: 'Remove sample data', name: 'sample-remove' }] } } : { resolved: { text: 'Sample data removed', tone: 'neutral' } }) })
+    }
+    // Only a deal the user typed (plan B): show their pipeline so far, without pretending to read tools.
+    const told = !has(state, 'crm') && !has(state, 'email') && ob.dealId
+    if (told) {
+      const value = deals.reduce((k, o) => k + (o.Amount || 0), 0)
+      items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far. Connect email later and I will fill in the conversations behind it.' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
+        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: 'What you told me' }],
+        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
+    }
+    if (!nothing && !told) items.push({ type: 'text', id: 'found-lead', text: 'Let me take a look.' })
     // The wow moment: Raya visibly reads the user's own tools, then shows what it found.
-    if (!nothing) items.push({ type: 'steps', id: 'reading', items: [
+    if (!nothing && !told) items.push({ type: 'steps', id: 'reading', items: [
       has(state, 'crm') && { text: `Reading ${appFor(state, 'crm')}: companies, people, open deals`, state: 'done' },
       has(state, 'email') && { text: `Reading ${appFor(state, 'email')}: this week's meetings and threads`, state: 'done' },
       { text: 'Matching activity to deals', state: 'done' },
     ].filter(Boolean) })
-    items.push({ type: 'card', id: 'found', icon: 'spark', title: nothing ? 'Nothing to read yet' : 'Here is what I found',
-      sub: nothing ? 'Connect a tool any time from the + in the chat, or import a list next.' : 'From your own data, read only.',
+    if (!nothing && !told) items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found',
+      sub: 'From your own data, read only.',
       status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
-      blocks: nothing ? [] : [{ type: 'stats', items: [
+      blocks: [{ type: 'stats', items: [
         { label: 'Open deals', value: deals.length }, { label: 'Companies', value: companies },
         ...(week === null ? [] : [{ label: 'Meetings this week', value: week }]),
       ], source: [has(state, 'crm') && appFor(state, 'crm'), has(state, 'email') && appFor(state, 'email')].filter(Boolean).join(' and ') }],
       ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
   }
-  if (reached('import') && ob.crm && ['none', 'later'].includes(ob.crm)) {
+  // Only when the import step was actually asked (it is skipped when found already offered Import).
+  if ((ob.step === 'import' || ob.imported) && ob.crm && ['none', 'later'].includes(ob.crm)) {
     items.push({ type: 'text', id: 'import-lead', text: 'You can also bring in a list, and I will start from that.' })
     items.push({ type: 'card', id: 'import', icon: 'up', title: 'Bring in a list instead',
       sub: 'A CSV or spreadsheet of companies, people or deals. I map the columns and show duplicates before anything is saved.',
@@ -239,6 +366,9 @@ function buildItems(state, ob) {
   return items
 }
 
+// A note is the user's line and Raya's answer, or Raya alone (a nudge such as an admin approval).
+const noteItems = n => [...(n.q ? [{ type: 'user', id: n.id + 'q', text: n.q }] : []), { type: 'text', id: n.id + 'a', text: n.a }]
+
 export function OnboardingThread({ chat }) {
   const { state, ob, onAction } = useOnboarding()
   const { dispatch } = useStore()
@@ -251,9 +381,9 @@ export function OnboardingThread({ chat }) {
   const merged = []
   for (const item of items) {
     merged.push(item)
-    if (item.type === 'card') notes.filter(n => n.step === item.id).forEach(n => merged.push({ type: 'user', id: n.id + 'q', text: n.q }, { type: 'text', id: n.id + 'a', text: n.a }))
+    if (item.type === 'card') notes.filter(n => n.step === item.id).forEach(n => merged.push(...noteItems(n)))
   }
-  notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step)).forEach(n => merged.push({ type: 'user', id: n.id + 'q', text: n.q }, { type: 'text', id: n.id + 'a', text: n.a }))
+  notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step)).forEach(n => merged.push(...noteItems(n)))
 
   return <>
     <PacedReply items={merged} onAction={onAction} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
@@ -273,7 +403,12 @@ function useAutoAdvance(state, ob, dispatch) {
       set({ ...patch, step: ORDER[at] })
     }
     if (ob.step === 'crm' && has(state, 'crm')) after('crm', { crm: appFor(state, 'crm') })
-    else if (ob.step === 'crm' && CRMS.some(name => pending(state, name))) after('crm', { crm: 'admin' })
+    else if (ob.step === 'crm' && CRMS.some(name => pending(state, name))) after('crm', { crm: 'admin', adminApp: CRMS.find(name => pending(state, name)) })
+    // The admin approved later (plan B): the CRM step becomes connected and Raya says so in the thread, once.
+    if (ob.crm === 'admin' && ob.adminApp && state.conn?.[ob.adminApp]?.status === 'connected') {
+      set({ crm: ob.adminApp, adminApprovedAt: new Date().toISOString(),
+        notes: [...(ob.notes || []), { id: 'n' + Date.now(), step: ob.step, a: `Your admin approved ${ob.adminApp}. I'm reading your deals now, and I'll use them from here on.` }] })
+    }
     if (ob.step === 'email' && has(state, 'email')) after('email', { email: appFor(state, 'email') })
     else if (ob.step === 'email' && MAILS.some(name => pending(state, name))) after('email', { email: 'admin' })
   }, [ob.step, state.conn])
@@ -315,8 +450,10 @@ function PacedReply({ items, onAction, fresh, onPlayed }) {
   const end = useRef(null)
   const current = items[shown - 1]
   const count = current?.type === 'text' ? current.text.split(/\s+/).length : 0
+  // A card that changes in place (Two ways → Sample) scrolls too: the effect follows the items' shape, not only their count.
+  const shape = items.map(i => `${i.id}:${i.title || ''}:${i.resolved ? 1 : 0}`).join('|')
   // Keep the newest line in view as it arrives, and open a resumed thread at its end, like any chat.
-  useEffect(() => { if (shown > 0) end.current?.scrollIntoView({ block: 'end', behavior: reduce || !played.current && !fresh ? 'auto' : 'smooth' }) }, [shown, total, words > count])
+  useEffect(() => { if (shown > 0) end.current?.scrollIntoView({ block: 'end', behavior: reduce || !played.current && !fresh ? 'auto' : 'smooth' }) }, [shown, total, words > count, shape])
   useEffect(() => {
     if (shown > total) { setShown(total); return }
     if (reduce) { setShown(total); setWords(Infinity); return }
@@ -358,4 +495,19 @@ function PacedReply({ items, onAction, fresh, onPlayed }) {
     {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
     <div ref={end} />
   </section>
+}
+
+/* Skipped steps come back (plan B): the first chat answer after setup closed without a CRM says so once, with Connect. It sits
+   in that one thread only (ob.mentionChat), never in the Getting started thread. */
+export function SetupMention({ chat }) {
+  const { state, dispatch, openConnect } = useStore()
+  const ob = state.onboardingThread
+  const skipped = state.stage === 'new' && ob?.closedAt && ['later', 'none', 'admin'].includes(ob.crm) && !has(state, 'crm')
+  const mine = skipped && chat.kind !== 'onboarding' && (!ob.mentionChat || ob.mentionChat === chat.id)
+  useEffect(() => { if (mine && !ob.mentionChat) dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, mentionChat: chat.id } }) }, [mine])
+  if (!mine) return null
+  return <p data-setup-mention="">
+    <span>I don't have your CRM yet, so this answer only uses what I can see. Connect it and I'll use your real deals.</span>
+    <button type="button" onClick={() => openConnect({ need: 'crm', origin: 'mention' })}>Connect your CRM</button>
+  </p>
 }
