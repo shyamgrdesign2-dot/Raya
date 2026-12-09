@@ -385,17 +385,23 @@
 [data-thread-shell] [data-tc-bar] [data-conversation-title] { font-size: var(--text-sm); font-weight: 500; }
 
 /* Artifacts (9 Dec 2026, client): title row, optional search, then the grid; nothing boxed. */
+/* Full width with the record pages' gutters (9 Dec 2026, client: "huge left and right padding"); title, search and grid share one
+   left edge; ⋮ sits after the primary CTA. */
 [data-artifacts-quiet] {
   display: flex;
   flex-direction: column;
   gap: var(--space-card);
-  width: min(100%, 60rem);
-  margin: 0 auto;
-  padding: var(--space-stack-xl) var(--space-stack-xl) var(--space-12);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4, 16px) var(--space-6, 24px) var(--space-12);
 }
+[data-artifacts-quiet] :is([data-artifact-grid], [data-collection-body]) { margin: 0; padding-inline: 0; }
+[data-artifacts-quiet-head] > [aria-label='View options'] { order: 99; }
+[data-thread-shell] [data-artifact-card] :is([data-raya-card], .raya-base-card__header) { background-image: none; }
+[data-thread-shell] [data-artifact-card] [data-card-tile] { background: var(--muted); color: var(--foreground); }
 
 [data-artifacts-quiet-head] { display: flex; align-items: center; gap: var(--space-inline-sm); }
-[data-artifacts-quiet-head] h1 { margin: 0; font-size: var(--text-title); font-weight: 600; }
+[data-artifacts-quiet-head] h1 { margin: 0; font-size: var(--type-title-size, 1.25rem); font-weight: 600; letter-spacing: -0.01em; }
 [data-artifacts-quiet-spacer] { flex: 1; }
 [data-artifacts-quiet-lede] { margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
 [data-thread-shell] [data-app-template-icon] { background: var(--muted); color: var(--foreground); }
@@ -685,10 +691,17 @@
   border-color: var(--border);
   background: color-mix(in oklab, var(--card) 78%, transparent);
   box-shadow: var(--shadow-lg);
-  animation: none;
 }
-[data-thread-shell] [data-ts-main] > [data-ask-dock]::before,
+/* A very subtle shimmer travels round the edge (client: "very subtle, so it gets noticed"): a soft light band on the hairline, one
+   turn every 6s, no colour wash; stronger on focus. Off with reduced motion. */
+[data-thread-shell] [data-ts-main] > [data-ask-dock] {
+  --ask-dock-edge: conic-gradient(from var(--composer-angle), transparent 0 62%, color-mix(in oklab, var(--foreground) 55%, transparent) 75%, color-mix(in oklab, var(--primary) 60%, transparent) 82%, transparent 92%);
+  --ask-dock-edge-strength: 0.7;
+  animation: composer-edge-turn 6s linear infinite;
+}
 [data-thread-shell] [data-ts-main] > [data-ask-dock]::after { display: none; }
+[data-thread-shell] [data-ts-main] > [data-ask-dock]:focus-within { --ask-dock-edge-strength: 1; }
+@media (prefers-reduced-motion: reduce) { [data-thread-shell] [data-ts-main] > [data-ask-dock] { animation: none; } }
 [data-thread-shell] [data-ts-main] > [data-ask-dock]:focus-within { border-color: var(--border-strong); }
 
 /* Phones: the chat takes the whole screen; its own close (×) is the way back. */
@@ -855,3 +868,8 @@
 [data-thread-shell] [data-artifact-detail-row] { display: flex; align-items: center; }
 [data-thread-shell] [data-artifact-detail-row] > :not([data-artifact-back]) { flex: 1 1 auto; min-inline-size: 0; }
 [data-thread-shell] [data-artifact-detail-row] > [data-artifact-back] { order: 99; flex: none; margin-inline: var(--space-2, 8px) 0; color: var(--foreground); }
+
+/* One optical size for every icon (client: "the cross looks very small next to the other icons"). The set's x is drawn in a 12px box
+   inside 24, the others fill about 20, so x is scaled up to match. */
+[data-thread-shell] svg[data-icon='x'] { scale: 1.3; }
+[data-thread-shell] svg.lucide-x { scale: 1.1; }

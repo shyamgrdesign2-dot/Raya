@@ -745,7 +745,12 @@ function LegacyApp() {
       <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to main content</a>
       {announcer}
       <Suspense fallback={<PageSkeleton />}>
-        {threadShell ? <ThreadShell path={currentLocation} onNavigate={go} onSearch={openSearch}
+        {threadShell ? <ThreadShell path={currentLocation} onNavigate={to => {
+          // Sidebar navigation opens the page full width (9 Dec 2026, client): the chat column belongs only to an item opened from a
+          // card inside a chat, like Claude, so it closes when you go somewhere from the sidebar.
+          if (state.sideChat) dispatch({ type: 'set', key: 'sideChat', value: null })
+          go(to)
+        }} onSearch={openSearch}
           threads={state.chats.filter(chat => canAccessThreadChat(chat, state.user?.Id)).map(chat => chat.kind !== 'onboarding' ? chat : (() => {
             // Plan A: the Getting started thread carries its setup ring and "2 of 4" while setup is open.
             const open = onboardingThreadOpen(state), p = onboardingProgress(state)
