@@ -647,7 +647,8 @@
   inline-size: var(--ts-ask-w, 420px);
   min-inline-size: 360px;
   max-inline-size: 60%;
-  border-inline: 0 var(--stroke-hairline, 1px) solid var(--border-soft);
+  border-inline-start: 0;
+  border-inline-end: var(--stroke-hairline, 1px) solid var(--border);
   background: var(--background);
 }
 [data-thread-shell] [data-ts-main] > .side-chat::before,
@@ -681,21 +682,24 @@
 [data-ts-ask] {
   position: absolute;
   inset-block-start: var(--space-3, 12px);
-  inset-inline-end: var(--space-3, 12px);
+  inset-inline-end: var(--space-4, 16px);
   z-index: var(--z-sticky);
-  display: grid;
-  place-items: center;
-  inline-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5, 6px);
   block-size: 32px;
+  padding-inline: var(--space-2-5, 10px) var(--space-1-5, 6px);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-full, 9999px);
   background: var(--card);
-  color: var(--muted-foreground);
+  color: var(--foreground);
+  font: 500 var(--text-sm) / 1 var(--raya-font-sans);
   cursor: pointer;
 }
-[data-ts-ask]:hover { border-color: var(--border-strong); color: var(--foreground); }
-[data-ts-ask] > svg { inline-size: 16px; block-size: 16px; stroke-width: 1.75; }
-[data-ts-main]:has(> [data-ts-ask]) > main header[data-page-frame='header'] { padding-inline-end: calc(var(--space-3, 12px) + 44px); }
+[data-ts-ask]:hover { border-color: var(--border-strong); background: var(--muted); }
+[data-ts-ask] > svg { inline-size: 15px; block-size: 15px; stroke-width: 1.75; color: var(--muted-foreground); }
+[data-ts-ask] > kbd { padding: var(--space-2xs, 2px) var(--space-1-5, 6px); border-radius: var(--radius-full, 9999px); background: var(--muted); color: var(--muted-foreground); font: inherit; font-size: var(--text-xs); }
+[data-ts-main]:has(> [data-ts-ask]) > main :is(header[data-page-frame='header'], [data-projects-head], [data-artifacts-quiet-head], [data-collection] > header) { padding-inline-end: 136px; }
 
 /* Phones: the chat takes the whole screen; its own close (×) is the way back. */
 [data-thread-shell][data-narrow] [data-ts-main] > .side-chat {
@@ -719,3 +723,19 @@
 [data-thread-shell][data-theme='light'] [data-ts-wordmark] {
   background-image: linear-gradient(100deg, color-mix(in oklab, var(--primary) 80%, black), var(--primary) 55%, color-mix(in oklab, var(--primary) 75%, white));
 }
+
+/* Split view chrome (9 Dec 2026, client: "the chat header and the page header should line up, with a divider"). The chat column's
+   header is one 52px row with a hairline under it, the same height as the page title row beside it, so one line runs across both. Its
+   starter cards are plain neutral tiles (no texture, no agent tint). */
+[data-thread-shell] [data-ts-main] > .side-chat .side-chat-head {
+  min-block-size: 52px;
+  block-size: 52px;
+  padding-block: 0;
+  border-block-end: var(--stroke-hairline, 1px) solid var(--border);
+  background: var(--background);
+}
+[data-thread-shell] [data-ts-main] > .side-chat .side-chat-head :is(h2, [data-ask-title], strong) { color: var(--foreground); }
+[data-thread-shell] [data-ask-card] { border-color: var(--border-soft); background: var(--card); box-shadow: none; }
+[data-thread-shell] [data-ask-card]::before { display: none; }
+[data-thread-shell] [data-ask-card]:hover { border-color: var(--border-strong); background: var(--muted); }
+[data-thread-shell] [data-ask-card] :is(svg, [data-icon]) { color: var(--muted-foreground); }

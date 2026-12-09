@@ -64,7 +64,8 @@ export function ProjectsPage() {
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>}
-      <Button type="button" variant="tonal" onClick={() => setCreating(true)}><Plus aria-hidden="true" />New project</Button>
+      {/* One solid primary action (9 Dec 2026, client: "not tonal"); with no projects the empty state carries it instead. */}
+      {projects.length > 0 && <Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />New project</Button>}
     </header>
 
     {projects.length > 0 && <div data-projects-tools="">
@@ -78,7 +79,7 @@ export function ProjectsPage() {
       <FolderClosed aria-hidden="true" />
       <h2>Keep related threads together</h2>
       <p>A project holds threads, files and instructions for one goal, like a quarter's enterprise push or a key account.</p>
-      <Button type="button" variant="outline" onClick={() => setCreating(true)}><Plus aria-hidden="true" />New project</Button>
+      <Button type="button" onClick={() => setCreating(true)}><Plus aria-hidden="true" />New project</Button>
     </div> : shown.length === 0 ? <p data-projects-none="">No projects match “{query}”.</p> : <ul data-projects-grid="">
       {shown.map(project => <li key={project.id}>
         <a href={'#/projects/' + project.id} data-project-card="">

@@ -65,7 +65,7 @@ export interface RecordPlace { id: string; label: string; href: string; icon?: L
 const PLACES: readonly Place[] = [
   { id: 'projects', label: 'Projects', icon: FolderClosed, href: '/projects', match: ['/projects'] },
   { id: 'artifacts', label: 'Artifacts', icon: LayoutGrid, href: '/apps', match: ['/apps', '/artifacts', '/reports', '/dashboards'] },
-  { id: 'plugins', label: 'Plugins', icon: Blocks, href: '/connectors', match: ['/connectors', '/agents', '/automations', '/knowledge', '/skills'] },
+  { id: 'plugins', label: 'Connectors', icon: Blocks, href: '/connectors', match: ['/connectors', '/agents', '/automations', '/knowledge', '/skills'] },
 ]
 
 /* Records cluster (plan E, review call 9 Dec 2026): one Records entry that opens Deals, Companies, People, Leads, Meetings, Events and
@@ -375,7 +375,7 @@ export function ThreadShell(props: ThreadShellProps) {
           aria-valuemin={ASK_MIN} aria-valuemax={ASK_MAX} aria-valuenow={askWidth} tabIndex={0} onPointerDown={startResize} onKeyDown={keyResize} />}
         {props.children}
         {props.onAsk && !props.askOpen && <button type="button" data-ts-ask="" aria-label="Ask Raya about this page" title="Ask Raya (⌘J)" onClick={props.onAsk}>
-          <MessageSquare aria-hidden="true" />
+          <MessageSquare aria-hidden="true" />Ask Raya<kbd>⌘J</kbd>
         </button>}
         {props.canvas}
       </div>

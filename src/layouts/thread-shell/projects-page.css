@@ -92,3 +92,18 @@
 }
 
 [data-projects-form] textarea:focus { border-color: var(--ring); outline: none; }
+
+/* Empty state and title (9 Dec 2026, client: "empty states are not looking great"): a real page title, and the empty state as one
+   quiet dashed panel at reading width, like Claude's Projects, with a single solid action. */
+[data-thread-shell] [data-projects-head] { min-block-size: 2.5rem; }
+[data-thread-shell] [data-projects-head] h1 { font-size: var(--type-title-size, 1.375rem); }
+[data-thread-shell] [data-projects-empty] {
+  gap: var(--space-stack-sm);
+  margin-block-start: var(--space-stack-md);
+  padding: var(--space-12, 48px) var(--space-6, 24px);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-2xl, 16px);
+}
+[data-thread-shell] [data-projects-empty] > svg { inline-size: 1.75rem; block-size: 1.75rem; }
+[data-thread-shell] [data-projects-empty] h2 { font-size: var(--type-subheading-size, 1rem); }
+[data-thread-shell] [data-projects-empty] p { margin-block-end: var(--space-stack-sm); line-height: 1.5; }
