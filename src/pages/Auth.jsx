@@ -295,7 +295,8 @@ function ModernSignIn({ invite, mode, next: rawNext }) {
       <TabsContent value="start">
         <EntryHeading title="Meet your revenue team" description="Free to start. Your agents get to work in minutes." />
         <EntryMethods onPick={pick} />
-        {savedAccount && <p className="raya-entry-note">This browser has your account. Sign in to get it back.</p>}
+        {/* Prototype (client, 9 Dec): Start free always starts a new setup, even in a browser that signed out of an account. */}
+        <p className="raya-entry-note">This is a prototype. Start free always begins a new setup.</p>
       </TabsContent>
       <TabsContent value="signin">
         <EntryHeading title="Welcome back" description="Pick up where your agents left off." />
