@@ -453,6 +453,22 @@ the full chat.
 
 ### G. Chat turn polish (Claude / Codex parity)
 
+- **Activity timeline on every turn (Shyam, 9 Dec 2026, Codex-style; do this first in G).** The user must always see what the
+  agent thought and is doing now. Each Raya turn gets a timeline of actions in plain words, in order, each with a small icon and a
+  live state, for example: "Read 3 emails from Acme", "Searched deals: Acme", "Updated Acme renewal: stage to Proposal (waiting on
+  you)", "Drafted message to Dana Whitfield", "Sent message to Dana Whitfield", "Ran pipeline check", "Compacted the
+  conversation", "Read file pipeline.csv". Collapsed by default to one line ("Worked for 12s · 5 steps", live shimmer-free
+  status while running, e.g. "Reading your inbox…"); expands to the full list; steps that need the user show "Waiting on you"
+  and also mark the sidebar row. Long outputs (file contents, queries) fold inside their step.
+  - Reuse, don't rebuild: `src/features/conversations/work-log.jsx` (+ `work-log.css`) already has this shape (one-line log in the
+    answer head, steps on a rail, states run / you / done / failed / stopped / wait / skipped) but only job runs (`RunCard` in
+    `Outputs.jsx`) and the outbound run (`OutboundRun.jsx`) use it. Wire it into ordinary chat answers (`send` in
+    `src/store.jsx` → message `steps`), onboarding (the "reading" steps), import (parse, map, dedupe, write) and connect flows.
+  - Neutral styling only (its `ShimmerStatus` must not use a gradient shimmer; use a plain pulsing dot or spinner).
+  - Add `steps` to the streaming JSON spec in `docs/agent-card-spec.md` (each step: id, verb, object, state, startedAt, detail).
+  Accept: every turn that does work shows the timeline; running, waiting, failed and stopped states are all reachable; the
+  collapsed line reads as one sentence.
+
 - Thinking: a timer that folds to "Thought for Ns" (collapsible), tool steps listed under it, flat neutral (no gradient shimmer).
 - Streaming text, Stop (already), Copy and Retry on each Raya turn, Edit on the user's last message.
 - Questions as in-thread option cards; while one waits, the sidebar row shows "Waiting on you".
