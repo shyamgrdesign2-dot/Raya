@@ -413,8 +413,9 @@ function buildItems(state, ob, connecting) {
   if (reached('about')) {
     const g = aboutGuess(state, ob), saved = ob.about
     items.push({ type: 'text', id: 'about-lead', text: saved ? 'Got it.' : g.role ? 'From your email, here is what I think you do. Did I get this right?' : 'A little about you, so I suggest the right things.' })
-    items.push({ type: 'card', id: 'about', icon: 'people', title: saved ? `${roleLabel(saved.role)} at ${saved.company}` : 'About you',
-      ...(saved ? { sub: [saved.size && `${saved.size} people`, saved.industry].filter(Boolean).join(', '), resolved: { text: 'Saved. Change it any time in Settings', tone: 'success' } }
+    items.push({ type: 'card', id: 'about', icon: 'people', title: 'About you',
+      // Round 12 (client): saved, the card keeps the 2-column details, read only, with the saved line as its footer.
+      ...(saved ? { blocks: [{ type: 'about', guess: saved, readOnly: true }], resolved: { text: 'Saved. Change it any time in Settings', tone: 'success' } }
         : { blocks: [{ type: 'about', guess: g, ask: !g.role, action: { name: 'about' } }] }) })
   }
   if (reached('crm')) items.push(
