@@ -1,3 +1,16 @@
+/* Radius scale (9 Dec 2026, client: "no sharp edges anywhere"). The --radius-* theme tokens are not emitted at runtime, so every rule
+   using them drew square corners. While the thread shell is mounted (portaled menus and dialogs included) they map to a softer,
+   Claude-like scale. Never 0. */
+:root:has([data-thread-shell]) {
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+}
+
 /* Thread shell (9 Dec 2026): quiet, Claude / Codex-like. Neutral surfaces, hairline edge, one row height, no gradients. */
 [data-thread-shell] {
   --ts-width: 16rem;

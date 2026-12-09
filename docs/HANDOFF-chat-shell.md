@@ -76,6 +76,9 @@ Plan: when the workspace is new, the home becomes a guided thread instead of for
 6. Ends on the normal home with connection-aware starters.
 Every step has Skip / Later; progress lives on the sidebar Setup tag; reopening resumes where it stopped. Existing pieces to reuse: `src/features/first-run-wave` (index.jsx, model.js), `src/pages/Build.jsx`, `src/components/Onboarding.jsx`, `ConnectSheet` (connect flow), `onboardingGuideOf` / `checklistIsDismissed`.
 
+## Gotcha: radius tokens
+`--radius-xs..2xl` and `--radius-full` were empty at runtime (only `--radius-pill` and `--raya-radius-*` exist, the latter only on the theme scope element). Fixed by defining them on `:root:has([data-thread-shell])` at the top of `thread-shell.css`. Check computed border-radius when adding new rules.
+
 ## Client feedback round 4 (9 Dec 2026) — THE NEXT BIG PIECE, not done unless marked
 
 1. **Onboarding must be a real chat, not a stack of panels.** Today `OnboardingThread` renders all cards at once on the home. Wanted: it is a chat thread where Raya speaks; messages arrive one by one (typing dots, then a short line), and each card appears as the result of an action ("Let me check where your deals live" → connect card; after connecting, "Reading Salesforce…" steps → found stats card). Use the existing chat turn machinery (thinking → steps → card) and our agent-block card anatomy (header / body / footer), as minimal as possible. The 4 trust promises should be one compact line or a small collapsible, not 4 big rows. Connecting should not feel like a popup: prefer an inline connect card with Allow / Needs admin / Cancel states (ConnectSheet can stay as the OAuth step).
