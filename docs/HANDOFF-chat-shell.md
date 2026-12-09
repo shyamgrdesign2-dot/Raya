@@ -977,3 +977,19 @@ Open:
 - Older open items: Meetings and Events as simple lists; follow-up chips in an ordinary chat thread.
 - Round 6: all-set suggestions use the sticky follow-up row (pinned above the composer on scroll); spacing restored after setup cards that lost their reply bar.
 - Round 7: thread column = composer width with the avatar in the margin (all thread-shell chats); all-set shows 4 short asks in one sticky row.
+
+## Round 8: tests run, and where to pick up (stopped at 83% of the 5-hour limit)
+
+Tested:
+- Skipped-rows CSV: works. After an import with a blank row, "Skipped rows" downloads `Company,Deal name,Amount,Stage,Owner,Why it was skipped` with the reason "No deal or company name".
+- Import panel at 1024px: the panel works (its table scrolls sideways, Import stays visible at the bottom). The chat beside it was squeezed to 308px and the first-look list broke words letter by letter. Fixed: those rows now put the result under the step when the column is narrow (container query in agent-blocks.css). Also changed the panel's `flex` basis to `clamp(340px, min(58%, 100% - 460px), 960px)` in thread-shell.css, but the measured width stayed at 397px. CHECK whether that rule is applying; a likely cause is that the dev server had not reloaded the CSS.
+- Not tested: the redesigned Google sign-in pop-up with real clicks (log out, Start free, Continue with Google).
+
+New client asks, not started:
+1. CRM card after connecting (index.jsx, the `crm` card in buildItems). Today it collapses to "{CRM} connected". The client wants the card to stay as it was: the same list of CRMs, the connected one marked Connected (green, logo), and the others still listed, either connectable as well or shown as disabled. Proposal: keep the rows block after linking; the linked row shows a Connected tag and Manage; the other rows stay connectable with "Add another"; the card footer says "{CRM} connected". The same for the email/calendar card.
+2. Import panel UI/UX, "more minimal, easier to understand". Proposal: three plain steps in the panel:
+   - Files: the file list plus an Add link.
+   - Check: one line of counts. Show only the columns that are not matched, each with its field picker; the matched columns fold into a "7 columns matched · Edit" row.
+   - Rows: a simple table, with tabs only when some rows need a look.
+   - Drop the separate Needs-a-look list (the table already shows every reason) and duplicate controls unless duplicates exist.
+   - One sticky footer: the count and Import.
