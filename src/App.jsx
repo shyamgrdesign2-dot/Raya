@@ -228,6 +228,7 @@ const Projects = lazy(() => import('./layouts/thread-shell/projects-page').then(
 const WorkspaceDrawers = lazy(() => import('./layouts/shell/workspace-drawers'))
 const Foundations = lazy(() => import('./features/ds/foundations'))
 const CharacterStudio = lazy(() => import('./features/agent-characters/studio'))
+const AgentBlocksPage = lazy(() => import('./features/agent-blocks/agent-blocks-page'))
 const DsScope = lazy(() => import('./app/providers/raya-theme-provider').then(module => ({ default: module.RayaThemeScope })))
 
 export default function App() {
@@ -235,6 +236,7 @@ export default function App() {
   const { route } = useStore()
   // Design system showcase (8 Dec 2026): #/design-system is an alias of #/ds; #/ds/characters shows the Raya character studio.
   if (route.path === '/ds' || route.path === '/design-system') return <Suspense fallback={null}><DesignSystem /></Suspense>
+  if (route.path === '/ds/agent-blocks' || route.path === '/agent-blocks') return <Suspense fallback={null}><AgentBlocksPage /></Suspense>
   if (route.path === '/ds/characters') return <Suspense fallback={null}><DsScope data-raya-ds=""><CharacterStudio /></DsScope></Suspense>
   if (route.path === '/ds/foundations') return <Suspense fallback={null}><Foundations /></Suspense>
   return <LegacyApp />

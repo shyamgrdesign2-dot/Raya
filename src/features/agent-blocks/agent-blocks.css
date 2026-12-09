@@ -1133,3 +1133,21 @@
 [data-import-matched-line] > [data-import-link] { margin-inline-start: var(--space-inline-xs); }
 [data-import-foot-count] { margin-inline-end: auto; color: var(--muted-foreground); font-size: var(--text-sm); }
 [data-import-part] td small { color: var(--muted-foreground); }
+
+/* #/ds/agent-blocks: the standalone blocks page. Each block: a line on what it is for, then the live reply beside its JSON. */
+[data-blocks-doc] { display: grid; gap: var(--space-stack-lg); max-inline-size: var(--width-page, 80rem); }
+[data-blocks-doc] > p { max-inline-size: var(--width-read); color: var(--muted-foreground); }
+[data-blocks-arch], [data-blocks-pair] > pre {
+  overflow: auto; margin: 0; padding: var(--space-stack-md); border: var(--stroke-1) solid var(--border); border-radius: var(--radius-md);
+  background: var(--tonal-bg); font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5;
+}
+[data-blocks-pair] > pre { max-block-size: 32rem; }
+[data-blocks-toc] { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
+[data-blocks-toc] a { padding: var(--space-2xs) var(--space-inline-sm); border-radius: var(--radius-full); background: var(--tonal-bg); color: var(--foreground); font-size: var(--text-sm); text-decoration: none; }
+[data-blocks-toc] a:hover { background: var(--primary-tonal-bg); color: var(--primary-tonal-ink); }
+[data-blocks-last] { position: sticky; inset-block-start: 0; z-index: var(--z-raised); padding-block: var(--space-2xs); background: var(--background); color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-blocks-item] { display: grid; gap: var(--space-stack-sm); padding-block-start: var(--space-stack-lg); border-block-start: var(--stroke-1) solid var(--border); scroll-margin-block-start: var(--space-stack-lg); }
+[data-blocks-item] > p { max-inline-size: var(--width-read); color: var(--muted-foreground); }
+[data-blocks-pair] { display: grid; grid-template-columns: minmax(0, var(--width-read)) minmax(0, 1fr); gap: var(--space-stack-lg); align-items: start; }
+[data-blocks-live] { padding-inline-start: calc(var(--thread-avatar, 2rem) + var(--space-inline-sm)); }
+@media (max-width: 63.99rem) { [data-blocks-pair] { grid-template-columns: minmax(0, 1fr); } }

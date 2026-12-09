@@ -220,4 +220,26 @@ export const AGENT_BLOCK_EXAMPLES = [
       { type: 'table', columns: ['Deal', 'Stage', 'Amount', 'Close'], rows: [['Helix renewal', 'Negotiation', '$61k', '19 Dec'], ['Northstar expansion', 'Proposal', '$48k', '8 Jan'], ['Brightline renewal', 'Proposal', '$39k', '15 Jan'], ['Limon pilot', 'Discovery', '$22k', '30 Jan'], ['Acme new team', 'Qualification', '$15k', '6 Feb']], more: 18, source: 'HubSpot' },
     ] },
   ] },
+  // Onboarding (9 Dec 2026): the blocks the Getting started thread uses.
+  { id: 'first-look', label: 'First look (live steps)', items: [
+    { type: 'text', text: "Hi Ben, I'm **Raya**. Let me take a quick look at your week." },
+    { type: 'card', icon: 'search', title: 'Your week at a glance', titleMeta: '5s', blocks: [
+      { type: 'live', startedAt: 0, items: [
+        { text: 'Checking your calendar', done: '9 meetings this week, 4 with customers', ms: 900 },
+        { text: 'Reading 90 days of email', done: '1,240 emails, 312 with customers', ms: 1500 },
+        { text: 'Matching people to companies', done: '61 people at 24 companies', ms: 1200 },
+        { text: 'Sketching your pipeline', done: '7 open deals worth $412k', ms: 1100 },
+      ] },
+      { type: 'found', title: 'What I found', items: [{ value: '$412k', label: 'moving across 7 deals', tone: 'success' }, { value: '3', label: 'deals gone quiet', tone: 'warning' }] },
+    ] },
+  ] },
+  { id: 'about', label: 'About you', items: [
+    { type: 'text', text: 'From your email, here is what I think you do. Did I get this right?' },
+    { type: 'card', icon: 'people', title: 'About you', blocks: [
+      { type: 'about', guess: { role: 'ae', company: 'Northwind', size: '11 to 50', industry: 'Software and SaaS' }, action: { name: 'about' } },
+    ] },
+  ] },
+  { id: 'phone', label: 'Raya on your phone', items: [
+    { type: 'card', icon: 'chat', title: 'Raya on your phone', blocks: [{ type: 'phone' }] },
+  ] },
 ]
