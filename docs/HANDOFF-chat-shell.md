@@ -1,3 +1,23 @@
+# START HERE (updated 9 Dec 2026, end of account 1 session)
+
+Branch `raya-chat-shell`, never pushed. Dev server: launch name `raya-app` (localhost:5175), new shell is default; `?shell=legacy` for the old one.
+Test as a new user: profile menu → Start as new user → Start fresh (resets local prototype state).
+
+Latest commits (newest first): 82cf4e0 paced onboarding · c01fbfc radius scale fix · d8291f8 explanatory starter tiles · de4bd12 Projects rows · 212c4ea Artifacts quiet page · aad96c2 whitish dark buttons / bare thread header / avatar-only rail / composer alignment · 0b93763 onboarding thread.
+
+Do next, in this order (details in the round 4 and 5 sections below):
+1. Onboarding as a real chat thread (chats entry + sidebar row; inline connect card, no popup; import card in chat; nudges until connect/sync/import is done).
+2. Artifact canvas on the right with tabs; New artifact / Use template starts a thread and opens the canvas; artifact kinds (Doc, Slides, Sheet, Design, Data, Whiteboard) with clear icons and previews.
+3. Telegram / Slack QR strip for first-time users (sidebar bottom when expanded, or under the empty chat).
+4. Inbox as a tray beside the sidebar; Plugins page rework (connectors, skills, teammates as lists); teammates visible in the sidebar (Perplexity style).
+5. Records cluster (Deals, Companies, People, Leads, Meetings, Events, custom), Table default.
+6. No gradients on loaders (thinking/Writing shimmer, character auras); violet 'Run: …' suggestion chip under the composer → neutral.
+7. Card spec doc: every agent-block type by scenario, streaming-JSON renderable; add connector, import, teammate, chart cards.
+
+Standing rules: commit locally with explicit paths only (never `-a`, never push); never commit docs/raya-explained.md or docs/session-record-2026-12-08.md; Co-Authored-By line on every commit; tokens only (stylelint); no em dashes or 'Tesseract' in UI copy; log decisions in docs/frontend-foundation/build/USER-RULES.md; complete every flow end to end with edge cases; write this handoff before the 5-hour limit reaches 95%.
+
+---
+
 # Handoff: chat-first thread shell (updated 9 Dec 2026)
 
 Read this first if you are continuing this work in a new Claude session or account.
