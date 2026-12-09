@@ -427,3 +427,22 @@
   font-weight: 500;
 }
 [data-sample-strip] button { color: var(--foreground); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Records cluster (plan E): a disclosure row, its record types indented to the label line. */
+[data-ts-records] { display: flex; flex-direction: column; gap: var(--space-2xs); }
+[data-ts-chevron] {
+  flex: 0 0 auto;
+  width: var(--space-3-5);
+  height: var(--space-3-5);
+  stroke-width: 1.75;
+  color: var(--foreground-tertiary);
+  transition: transform 120ms ease;
+}
+[data-ts-records][data-open] [data-ts-chevron] { transform: rotate(90deg); }
+[data-ts-row][data-active] { background: var(--sidebar-accent); }
+[data-ts-row][data-active] [data-ts-icon] { color: var(--foreground); }
+[data-ts-sublist] { display: flex; flex-direction: column; gap: var(--space-2xs); }
+[data-ts-subrow] { padding-inline-start: calc(var(--space-inline-sm) * 2 + var(--ts-icon)); color: var(--muted-foreground); }
+[data-ts-subrow]:hover, [data-ts-subrow][aria-current='page'] { color: var(--foreground); }
+[data-ts-records-menu] [data-active] { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { [data-ts-chevron] { transition: none; } }

@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import {
-  Blocks, Database, FolderClosed, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal, PanelLeft, Pencil, Search, SquarePen, Trash2, X,
+  Blocks, Box, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
+  PanelLeft, Pencil, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
 import { RayaThemeScope } from '@/app/providers/raya-theme-provider'
@@ -37,6 +38,8 @@ export interface ThreadShellProps {
   onRenameThread?: (id: string, title: string) => void
   onDeleteThread?: (id: string) => void
   userMenu?: ReactNode
+  /** Custom objects shown in the Records group after the built-in ones (plan E). */
+  customRecords?: readonly RecordPlace[]
   banner?: ReactNode
   askPanel?: ReactNode
   children: ReactNode
@@ -44,14 +47,40 @@ export interface ThreadShellProps {
 
 interface Place { id: string; label: string; icon: LucideIcon; href: string; match: readonly string[] }
 
-// The places a thread reads from or writes to. Records opens on Deals; its tabs hold Companies, People, Leads and Meetings.
+export interface RecordPlace { id: string; label: string; href: string; icon?: LucideIcon; match?: readonly string[] }
+
+// The places a thread reads from or writes to. Records is its own collapsible group below them (plan E).
 const PLACES: readonly Place[] = [
   { id: 'projects', label: 'Projects', icon: FolderClosed, href: '/projects', match: ['/projects'] },
   { id: 'artifacts', label: 'Artifacts', icon: LayoutGrid, href: '/apps', match: ['/apps', '/artifacts', '/reports', '/dashboards'] },
   { id: 'plugins', label: 'Plugins', icon: Blocks, href: '/connectors', match: ['/connectors', '/agents', '/automations', '/knowledge', '/skills'] },
-  { id: 'records', label: 'Records', icon: Database, href: '/pipeline',
-    match: ['/pipeline', '/deals', '/accounts', '/companies', '/people', '/crm', '/events', '/meetings', '/customers'] },
 ]
+
+/* Records cluster (plan E, review call 9 Dec 2026): one Records entry that opens Deals, Companies, People, Leads, Meetings, Events and
+   any custom object. Companies, People and Leads share the /accounts page (its ?tab picks the list), so a row's tab is part of its match. */
+const RECORDS: readonly RecordPlace[] = [
+  { id: 'deals', label: 'Deals', icon: Handshake, href: '/pipeline', match: ['/crm/deals', '/deals', '/opportunities'] },
+  { id: 'companies', label: 'Companies', icon: Building2, href: '/accounts', match: ['/crm/companies', '/companies', '/customers'] },
+  { id: 'people', label: 'People', icon: Users, href: '/accounts?tab=people', match: ['/crm/people', '/contacts', '/people'] },
+  { id: 'leads', label: 'Leads', icon: UserPlus, href: '/accounts?tab=leads', match: ['/crm/leads'] },
+  { id: 'meetings', label: 'Meetings', icon: CalendarDays, href: '/meetings', match: [] },
+  { id: 'events', label: 'Events', icon: Ticket, href: '/events', match: ['/crm/events'] },
+]
+const RECORDS_KEY = 'raya:thread-shell:records'
+
+function readRecordsOpen() {
+  try { return localStorage.getItem(RECORDS_KEY) === 'open' } catch { return false }
+}
+
+// A row is current when its page and tab match (the first tab of a page has no ?tab, so "deals" on /pipeline is the same as none).
+function recordActive(path: string, item: RecordPlace) {
+  const [hrefPath, hrefQuery = ''] = item.href.split('?')
+  const tab = (value: string | null) => !value || value === item.id ? '' : value
+  const current = pathOnly(path)
+  const query = new URLSearchParams(path.replace(/^#/, '').split('?')[1] ?? '')
+  if (current === hrefPath && tab(query.get('tab')) === tab(new URLSearchParams(hrefQuery).get('tab'))) return true
+  return matches(path, item.match ?? [])
+}
 
 const STORAGE_KEY = 'raya:thread-shell:v1'
 const mac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
@@ -151,6 +180,50 @@ function ThreadRow({ thread, active, onGo, onRename, onDelete }: {
   </div>
 }
 
+/* Expanded: a disclosure row with the record types indented under it; it remembers open or closed, and opens itself when you land on
+   a record page. Rail: one Records icon that opens the same list as a small flyout to its right. */
+function RecordsGroup({ path, items, expanded, onGo }: {
+  path: string; items: readonly RecordPlace[]; expanded: boolean; onGo: (href: string) => void
+}) {
+  const [open, setOpenRaw] = useState(readRecordsOpen)
+  const active = items.find(item => recordActive(path, item))
+  const setOpen = (next: boolean) => {
+    setOpenRaw(next)
+    try { localStorage.setItem(RECORDS_KEY, next ? 'open' : 'closed') } catch { /* stays as is this visit */ }
+  }
+  const activeId = active?.id
+  useEffect(() => { if (activeId) setOpenRaw(true) }, [activeId])
+  if (!expanded) return <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button type="button" data-ts-row="" aria-label="Records" title="Records" data-active={active ? '' : undefined}>
+        <Database aria-hidden="true" data-ts-icon="" />
+      </button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start" side="right" data-ts-records-menu="">
+      {items.map(item => {
+        const ItemIcon = item.icon ?? Box
+        return <DropdownMenuItem key={item.id} onSelect={() => onGo(item.href)} data-active={item === active ? '' : undefined}>
+          <ItemIcon aria-hidden="true" />{item.label}
+        </DropdownMenuItem>
+      })}
+    </DropdownMenuContent>
+  </DropdownMenu>
+  return <div data-ts-records="" data-open={open ? '' : undefined}>
+    <button type="button" data-ts-row="" aria-expanded={open} aria-controls="ts-records-list" onClick={() => setOpen(!open)}
+      data-active={active && !open ? '' : undefined}>
+      <Database aria-hidden="true" data-ts-icon="" />
+      <span data-ts-label="">Records</span>
+      <ChevronRight aria-hidden="true" data-ts-chevron="" />
+    </button>
+    {open && <div id="ts-records-list" data-ts-sublist="" role="group" aria-label="Records">
+      {items.map(item => <a key={item.id} data-ts-row="" data-ts-subrow="" href={'#' + item.href}
+        aria-current={item === active ? 'page' : undefined} onClick={event => routeClick(event, () => onGo(item.href))}>
+        <span data-ts-label="">{item.label}</span>
+      </a>)}
+    </div>}
+  </div>
+}
+
 export function ThreadShell(props: ThreadShellProps) {
   const { path, onNavigate, onSearch, onInbox, inboxCount = 0, threads, onRenameThread, onDeleteThread } = props
   const [open, setOpenRaw] = useState(readOpen)
@@ -215,6 +288,7 @@ export function ThreadShell(props: ThreadShellProps) {
       <div data-ts-group="">
         {PLACES.map(place => <Row key={place.id} icon={place.icon} label={place.label} href={place.href}
           active={matches(path, place.match)} onGo={() => go(place.href)} title={place.label} />)}
+        <RecordsGroup path={path} items={[...RECORDS, ...(props.customRecords ?? [])]} expanded={expanded} onGo={go} />
       </div>
       {expanded && <div data-ts-scroll="">
         {/* Plan A: the Getting started thread stays pinned on top, with its setup ring, until the user deletes it. */}

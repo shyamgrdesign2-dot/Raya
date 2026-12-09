@@ -755,6 +755,7 @@ function LegacyApp() {
             inboxFrom.current = { trigger, path: route.path }
             openInbox()
           })}
+          customRecords={customObjectsList().map(object => ({ id: object.id, label: object.label, href: listPathOf(object.id), match: ['/crm/' + object.id] }))}
           userMenu={<UserMenu align="left up" compact onSearch={openSearch} />} banner={<>
             <AdminBanner />
             {/* Plan B: sample data is labelled everywhere while it is loaded, with Remove beside the label. */}

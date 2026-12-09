@@ -7,7 +7,7 @@ import { RecordIndex } from './Crm'
 import { rel } from '../time'
 import { FieldInput, FieldValue } from '../components/CrmField'
 import { useStore } from '../store'
-import { flags } from '../app/flags'
+import { flags, threadShell } from '../app/flags'
 import Icon from '../icons'
 import { RayaThemeScope } from '../app/providers/raya-theme-provider'
 import { Icon as RayaIcon } from '../components/icons'
@@ -141,7 +141,9 @@ function EventList() {
   const [sort, setSort] = useState(null)
   const view = EVENT_VIEWS.find(item => item.id === route.query.view)?.id || 'all'
   // Status flows open on the board (user, 8 Dec 2026): events move Upcoming, On now, Past, so the board is the default.
-  const layout = route.query.layout === 'table' ? 'table' : 'board'
+  // The thread shell opens every record list as a table (plan E); Board stays in its view menu.
+  const defaultLayout = threadShell ? 'table' : 'board'
+  const layout = ['table', 'board'].includes(route.query.layout) ? route.query.layout : defaultLayout
   const resultsId = 'event-list-results'
   useEffect(() => setQuery(route.query.q || ''), [route.query.q])
   // "/" jumps to the search, as on every record list.
@@ -163,7 +165,7 @@ function EventList() {
     go(`/events${params.size ? `?${params}` : ''}`)
   }
   const setView = id => setParams({ view: id === 'all' ? null : id })
-  const setLayout = next => setParams({ layout: next === 'board' ? null : next })
+  const setLayout = next => setParams({ layout: next === defaultLayout ? null : next })
   const all = eventsOf(state).filter(e => `${e.name} ${e.city}`.toLowerCase().includes(needle)).map(e => {
     const r = results(state, e)
     return { ...e, Id: e.id, _next: nextStep(state, e), invited: draftsFor(state, e.id, 'event').filter(draft => draft.status === 'sent').length,
@@ -209,7 +211,16 @@ function EventList() {
                 options={EVENT_VIEWS.map(item => ({ value: item.id, label: item.label, count: item.id === 'upcoming' ? upcoming.length : item.id === 'past' ? past.length : upcoming.length + past.length }))} />
             </div>}
             <span data-record-layout="">
-              <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} />
+              {threadShell ? <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="ghost" size="sm" data-record-view-menu="" aria-label="View options"><RayaIcon name="dotsH" size="sm" /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {[...EVENT_LAYOUTS].reverse().map(item => <DropdownMenuItem key={item.value} role="menuitemradio" aria-checked={layout === item.value}
+                    onSelect={() => setLayout(item.value)}><RayaIcon name={item.icon} size="sm" />{item.label}
+                    {layout === item.value && <RayaIcon name="check" size="sm" data-record-view-check="" />}</DropdownMenuItem>)}
+                </DropdownMenuContent>
+              </DropdownMenu> : <SegmentedControl label="Events layout" value={layout} onChange={setLayout} options={EVENT_LAYOUTS} />}
             </span>
           </div>
           {sort && layout === 'table' && <FilterBar label="Active sorting" onClearAll={() => setSort(null)}>

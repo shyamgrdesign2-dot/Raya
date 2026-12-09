@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
-import { Icon } from '@/components/icons'
+import { Check, Icon, MoreHorizontal } from '@/components/icons'
+import { threadShell } from '@/app/flags'
 import type { IconName } from '@/components/icons'
 import { RecordChip, RecordFilter } from '@/components/patterns/record-controls'
 import type { RecordFilterClause, RecordFilterField, RecordFilterOperator } from '@/components/patterns/record-controls'
@@ -134,6 +135,19 @@ function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onS
 
 /* Table or Board (Dec 2026 review): the same segmented control as the Inbox filters, so every control in the bar is 1 height. */
 function LayoutPicker({ value, onChange }: { value: RecordLayout; onChange: (value: RecordLayout) => void; deal: boolean }) {
+  /* Thread shell (plan E): Table is the default and Board is rarely switched, so the choice sits in a quiet ⋯ view menu, not in view. */
+  if (threadShell) return <span data-record-layout=""><DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button type="button" variant="ghost" size="sm" data-record-view-menu="" aria-label="View options"><MoreHorizontal aria-hidden="true" /></Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      {[...layouts].reverse().map(layout => <DropdownMenuItem key={layout.id} onSelect={() => onChange(layout.id)}
+        aria-checked={value === layout.id} role="menuitemradio">
+        <Icon name={layout.icon} size="sm" />{layout.label}
+        {value === layout.id && <Check aria-hidden="true" data-record-view-check="" />}
+      </DropdownMenuItem>)}
+    </DropdownMenuContent>
+  </DropdownMenu></span>
   return <span data-record-layout="">
     <SegmentedControl label="View layout" value={value} onChange={next => onChange(next as RecordLayout)}
       options={layouts.map(layout => ({ value: layout.id, label: layout.label, icon: layout.icon }))} />

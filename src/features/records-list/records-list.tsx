@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/patterns/page-frames'
 import type { FrameAction } from '@/components/patterns/page-frames'
 import type { Board } from '@/components/RecordViews'
 import { OBJECTS, SLUG_OF } from '@/crm'
+import { threadShell } from '@/app/flags'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useStore } from '@/store'
 import { NewRecordSheet } from '@/features/record-entry/new-record-sheet'
@@ -124,7 +125,8 @@ export function RecordsListPilot({ object, query, Records, BoardComponent, modul
   }
 
   // Board is the primary layout for every record list on desktop (8 Dec 2026, sixteenth review); Table is the secondary view.
-  const defaultLayout = mobile ? 'table' : 'board'
+  // The thread shell opens every record list as a table (plan E, review call 9 Dec 2026); Board stays one click away in the view menu.
+  const defaultLayout = threadShell || mobile ? 'table' : 'board'
   return <div ref={page} data-record-list={object} data-deals-pilot={deal ? '' : undefined} aria-labelledby={titleId}>
     <Records slug={SLUG_OF[object as keyof typeof SLUG_OF] ?? object} title={meta.label} head={null} defaultLayout={defaultLayout} initialQuery={query}
       BoardComponent={BoardComponent} EntrySheet={NewRecordSheet} renderHeader={renderHeader} renderRecordToolbar={renderRecordToolbar}
