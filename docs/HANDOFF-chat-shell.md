@@ -46,6 +46,22 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
 - **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
 
 ### Client feedback still open (in this order)
+**PLAN FOR THE NEXT SESSION (written at 77% usage, last commit `a46d9c9`). Do these in order; verify each as a new user.**
+Read `docs/onboarding-scenarios.md` and `docs/client-feedback-review.md` first.
+1. **No CRM, start fresh** (client, latest): clicking it should post the user's choice as a prompt ("I don't use a CRM")
+   and Raya should start from it. Today the CRM card folds into a dummy-looking one-line card with an arrow; make the fold
+   read as a clear outcome, not a placeholder.
+2. **"How should I start your pipeline?" card** (after No CRM): the row actions (Import, Start) must be the same width and
+   style as the tonal Connect buttons, so every row's action lines up.
+3. **Google sign-in mock**: account picker + consent (Gmail, Calendar, Contacts, read) before Getting started.
+4. **Follow-up chips above the composer**, everywhere: after any Raya turn that waits on nothing, show 3 next prompts that
+   fit what just happened (in onboarding: "Brief me for Helix", "Show the 3 quiet deals", "Draft follow-ups"). Make the chip
+   style richer (icon, hover), same family as the home starter tiles.
+5. **Sidebar phone entry** (Slack and Telegram with a QR), see scenarios doc section 5.
+6. **Telegram and Slack sign-in scenarios**, scenarios doc sections 2 and 3.
+7. Infer UAT's 3 questions from the first look, one confirm card (scenarios doc section 4).
+8. Then the client's month order: import as its own step after setup, Meetings and Events as simple lists.
+
 A. **Onboarding, client's latest ask (do first).**
    - **UAT asks 3 steps before setup** (`src/pages/Welcome.jsx` on main, after Pipedrive): About you (role, where customers
      live), Your company (name, size, industry, seats, how you win), Your goals. The thread shell skips them:
@@ -61,7 +77,8 @@ A. **Onboarding, client's latest ask (do first).**
    - Done: every answer shows Copy, 👍, 👎 and its time (always visible, earlier ones quieter); each onboarding step's
      turn ends with the same bar.
    - **Read `docs/client-feedback-review.md` first**: the client call, item by item, with status and next order.
-   - **New first step `scan` (done, `bd`-commit below):** Raya introduces herself in one line, then ONE card offers to "take a first
+   - Done after that: setup steps across the top (5), shorter intro, timeline list, "What I found" highlight card.
+   - **New first step `scan` (done):** Raya introduces herself in one line, then ONE card offers to "take a first
      look" at Google calendar and 90 days of email (the Google sign-in covers it). A live list checks off what it reads, the card
      ends as "Your week, at a glance" with the next call, then one sentence of findings, then the CRM step with HubSpot first
      ("Spotted in your email"). Typing yes or "take a look" also starts it; "not now" skips. Numbers are prototype constants
