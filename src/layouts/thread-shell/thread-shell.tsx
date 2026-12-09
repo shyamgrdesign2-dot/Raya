@@ -295,10 +295,10 @@ export function ThreadShell(props: ThreadShellProps) {
 
   const current = pathOnly(path)
   const activeThread = current.startsWith('/chat/') ? current.slice(6) : null
-  // Pinned: threads the user pinned (and the Showcase). Getting started is not listed while setup is open: the footer strip is its
-  // one entry (client, 9 Dec 2026: "showing it twice is confusing"). Once setup is done it is an ordinary thread.
-  const listed = props.setup ? threads.filter(thread => thread.kind !== 'onboarding') : threads
-  const isPinned = (thread: ShellThread) => !!(thread as ShellThread & { pinned?: boolean }).pinned
+  // Pinned: threads the user pinned (and, for a repeat user, the Showcase). While setup is open, Getting started is the first
+  // thread a new user sees, pinned at the top (client, 9 Dec 2026). Once setup is done it is an ordinary thread.
+  const listed = threads
+  const isPinned = (thread: ShellThread) => !!(thread as ShellThread & { pinned?: boolean }).pinned || (!!props.setup && thread.kind === 'onboarding')
   const pinned = listed.filter(isPinned)
   const rest = listed.filter(thread => !isPinned(thread))
   const running = rest.filter(thread => thread.pending)
@@ -363,12 +363,7 @@ export function ThreadShell(props: ThreadShellProps) {
     {/* Raya on your phone sits above the footer hairline (client, seventh session), apart from setup and the profile. */}
     {props.phone}
     <div data-ts-foot="">
-      {props.setup && <button type="button" data-ts-setup="" onClick={() => { props.setup?.onOpen(); setDrawer(false) }}
-        aria-label={`Set up Raya, ${props.setup.done} of ${props.setup.total} done`} title="Set up Raya">
-        {props.setup.ring}
-        <span data-ts-label="">Getting started</span>
-        <span data-ts-setup-tag="">{props.setup.done} of {props.setup.total}</span>
-      </button>}
+      {/* Getting started is the pinned first thread while setup is open, with its progress, so no second entry here. */}
       {props.userMenu}
     </div>
   </aside>

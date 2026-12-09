@@ -266,13 +266,8 @@ export function ensureShowcaseChat(state, dispatch, newId) {
       dispatch({ type: 'chatCreate', id, title: th.title, kind: 'showcase' })
       dispatch({ type: 'chatPatch', id, patch: { createdAt: new Date(at).toISOString(), messages: turnMessages(newId, th.turns, at, { sample, art }), showcase: {} } })
     })
-  } else {
-    const id = newId('cht')
-    published[art] = makePage(sample ? { ...state, opps: seedOpps() } : state, 'pipeline', {}, { chatId: id, prompt: 'Make me a pipeline dashboard', showcase: true })
-    dispatch({ type: 'chatCreate', id, title: 'Showcase: every answer', kind: 'showcase' })
-    dispatch({ type: 'chatPatch', id, patch: { tour: true, showcaseArt: art, showcaseSample: sample, pinned: true, showcase: {},
-      messages: turnMessages(newId, ['intro', TOUR_ORDER[0]], now - 120000, { sample, art }) } })
   }
+  // A first-time user gets no showcase thread (client, 9 Dec: "only for the repeat user"); their first thread is Getting started.
   dispatch({ type: 'set', key: 'published', value: published })
   dispatch({ type: 'set', key: 'showcaseV', value: SHOWCASE_V })
 }
