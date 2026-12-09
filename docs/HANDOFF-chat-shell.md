@@ -1,39 +1,50 @@
 # Raya chat-first shell: full handoff
 
-Updated 9 Dec 2026, end of the second Claude account's session (plans A to D done; **next is plan E**, see "Resume here" below).
+Updated 9 Dec 2026, end of the third session (plans A to D done, E mostly done; **next is E2, then K, L, M**, see "Resume here").
 First written at the end of the first account's session. Read this whole file before touching code. It is a compact version of
 the entire conversation: what Raya is, what the client asked for (in order), what was built, what is broken or missing, and an exact
 build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF-chat-shell-log.md` (same content, more raw).
 
 ---
 
-## Resume here (second account's state, 9 Dec 2026)
+## Resume here (third session, 9 Dec 2026, read this first)
 
-- Last code commit: `1f9eb24` (a handoff-only commit follows it). Working tree clean except `docs/session-record-2026-12-08.md` (untracked, never commit). Nothing pushed.
-- Done: **A** (onboarding is a real pinned "Getting started" chat), **B** (every fallback), **C** (connect / import / teammate cards,
-  inline connect in onboarding, import from chat / + menu / home tile, real CSV and paste parsing), **D** (`docs/agent-card-spec.md`,
-  chart blocks `trend` / `bars` / `funnel` / `table`).
-- **Next: plan E (Records cluster)**, then F to J in order. Check `get_usage` after each commit; write this file up before 95%.
-- Small open items left behind (pick up when convenient, none block E):
-  - Settings → Import (the thread shell has no Settings page of its own yet; do it with gap 14).
-  - Skeleton rendering of half-streamed blocks is spec only (`docs/agent-card-spec.md` §4); onboarding paces whole items instead.
-  - No chat route answers with chart blocks yet; a natural place is an "analytics" intent in `send` (`src/store.jsx` ~1556) that
-    posts a `kind: 'blocks'` message rendered through `AgentReply` (same pattern as `kind: 'import'` → `import-reply.jsx`).
-  - People and companies imports are kept as `state.importLists` (no people / companies store); wire them into Records in plan E.
-  - XLSX upload falls back to the sample file (only CSV is parsed).
-  - Not checked: mobile width for the onboarding chat and the new cards; light mode for the onboarding cards.
-- Preview: another chat's dev server may already own port 5175. If `preview_start {name:'raya-app'}` fails, use
-  `preview_start {url:'http://localhost:5175'}` instead. Never start servers from Bash.
-- Where the second account's work lives:
-  - `src/features/onboarding-thread/` (index.jsx: `useOnboarding`, `buildItems`, `PacedReply`, `OnboardingChat`, `SetupMention`;
-    state in `state.onboardingThread`, step order `crm → email → found → import → teammate → done`).
-  - `src/features/agent-blocks/` (`agent-blocks.jsx` registry `BLOCKS`; `rich-blocks.jsx` connect / import / teammate;
-    `chart-blocks.jsx`; `import-reply.jsx` chat import; `examples.js` gallery data, shown at `#/ds` → Agent blocks).
-  - Store additions (`src/store.jsx`): `chatCreate` keeps `kind`; `connectResult` records `connectLast`; `oppRemove`, `sampleLoad`,
-    `sampleRemove`, `importListAdd`, `importListRemove`; import intent in `send` → `kind: 'import'` message.
-  - Thread shell: pinned onboarding row with setup ring and "n of 4" (`thread-shell.tsx`, `App.jsx`); sample-data strip in `App.jsx`.
+**State:** branch `raya-chat-shell`, last code commit `df7112c`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+(never commit). Plans A to D done; **plan E is mostly done** (below); the client (via Shyam) sent 4 more rounds of feedback during
+plan E. Everything they asked for is in sections 2 (items 18 to 24) and 7 (plans E2, K, L, M, N). **Do the "Next, in order" list.**
 
----
+**Done this session (commits, oldest first):**
+- `9f53c45` Raya's reply starts beside the avatar in the thread shell (the reply grid was scoped to `[data-raya-shell]`, the legacy
+  shell's attribute; now `:is([data-raya-shell], [data-thread-shell])` in `src/features/conversations/conversation.css`).
+- `f377c43` Records cluster: sidebar group (Deals `/pipeline`, Companies `/accounts`, People `/accounts?tab=people`, Leads
+  `/accounts?tab=leads`, Meetings `/meetings`, Events `/events`, custom objects from `customObjectsList()` via `listPathOf`),
+  remembers open (`raya:thread-shell:records`), opens itself on a record page; rail = one Records icon with a flyout. Every record
+  list defaults to **Table** in the thread shell (`records-list.tsx`, `Events.jsx`).
+- `dc35412` Quiet record toolbar (thread shell only, `RecordToolbar` in `record-toolbar.tsx` → `quietBar` + `ViewMenu`): search
+  alone on the left (no "/" keycap); right side = saved-view pill (`SavedViewPicker quiet`), Filter, one vertical ⋮ holding Table /
+  Board (Lucide `Table2` / `SquareKanban`), Customize (same panel, anchored to ⋮ via `PopoverAnchor`), Add AI column, Export CSV,
+  Save / Save as / Rename / Pin / Delete view. Page headings have no icon tile; hairline under record headers; module tab row
+  hidden (`[data-workspace-tabs]`); "Raya found deals in email" line neutral. Sidebar: icons on Records sub-rows, a "Threads" title
+  above the day groups, hairline above the thread list. Onboarding's first line beside the character
+  (`data-answer-layout="inline"`).
+- `df7112c` Footer v2: setup strip (`ThreadShell` prop `setup`, `[data-ts-setup]`: ring, "Getting started", yellow "n of 4" tag,
+  thin progress bar) on top of the profile row; profile row = bigger green avatar, name on one line, one `ChevronDown`
+  (`UserMenu` prop `named`). Rail shows only the ring above the avatar. **Not browser-checked yet**: check it first.
+  Also `docs/onboarding-script.md` (onboarding v2 script and flow, read it before plan K).
+
+**Verified in the browser this session:** reply beside avatar; Records group, flyout, active row per type; Table default on all six
+types; ⋮ menu Board switch; quiet toolbar order; hairline. Lint: stylelint clean on changed CSS; `tsc` clean; one existing ESLint
+error (`record-search-field` unknown class, `better-tailwindcss/no-unknown-classes`) on the SearchField className, not new.
+
+**Next, in order:**
+1. Check footer v2 in the browser (expanded and rail, dark and light). Fix the rail if the ring and avatar crowd each other.
+2. Plan E2 (records finish), then K (onboarding v2), L (agent beside every page), M (sidebar sections), F, G, H, I, N, J.
+3. Usage: check `get_usage` after each commit; write this file up again before the 5-hour limit hits ~85% (Shyam's rule now).
+
+**Open questions for Shyam (ask once, then proceed with the default in brackets):**
+- Events has 2 tabs (Events, Attendance). Keep both? [keep; Attendance is a real list]
+- Deals saved views: pill dropdown (built) or a tab row like Events? [pill; client dislikes tab rows]
+- "Sales cycle" button on Deals: keep as a tonal button, or move into ⋮? [keep tonal for now]
 
 ## 0. Start here in 5 minutes
 
@@ -114,6 +125,29 @@ the chat; everything else (records, artifacts, settings) is quiet and secondary.
     for "No CRM" and "Later" so the user still tries something; app logos next to Salesforce, HubSpot, Zoho, etc.; Records cluster is
     still missing.
 17. **This message:** make this handoff a full compact conversation plus a complete, exact plan of everything left.
+18. **Round 7 (third session):** Raya's reply text must start on the avatar's line (fixed). Records: Table is the best view; hide
+    options; only search (left), Filter and one **vertical** ⋮ at the far right; ⋮ holds Customize, Filter and a Table / Board
+    segmented switch with distinct icons; no "/" hint; no stray ⋯ beside search; nested Records sub-rows need their own icons;
+    page headings without icons (plain, like Artifacts); profile footer like Claude (name, status, chevron); fewer options, only
+    the ones worth it. Study Claude, Codex, Grok, Perplexity (agents, loading, chat, generated UI cards) and zero.inc; reverse
+    engineer and curate; put the reference into a context doc (`docs/context.md`, section 15 here).
+19. **Round 8:** onboarding first line also beside the character; **suggestion chips always present** under the latest Raya
+    message (or above the composer) when the user has not acted; **no pre-made "Getting started" thread or header**: the user
+    chats first, the thread is created on the first action; sidebar sections separated (dividers / spacing) with a **"Threads"**
+    title, like Claude / Copilot. Write a better onboarding script: what a CRM agent needs to work, how it gets there, where the
+    setup steps live, chats that start other chats, smooth import (see `docs/onboarding-script.md`).
+20. **Round 9:** saved-view dropdown belongs next to Filter, not left; search alone on the left; Sales cycle stays tonal; align
+    sections; subtle hairline under record headers (like Events' tab line); Renewals showed a broken module-tab row (hidden).
+21. **Round 10:** footer: name visible on one line, bigger avatar with bigger initials (green is fine), one down chevron; a setup
+    strip attached on top of the footer ("Getting started" with a progress bar and a yellow tag); collapsed rail shows only the
+    progress ring above the avatar.
+22. **Round 11:** from **any page** (records, artifacts, connectors, settings) the user must reach the agent instantly: opening a
+    chat slides the page to the right and the chat opens **between the sidebar and the page** (chat left, object right, the
+    Claude layout from the review call), narrowing the page. Connectors page must be as minimal as Claude's / Codex's. Artifacts
+    page still says "New app" and uses boxy template cards (plan F).
+23. **Round 12:** stop building; make this file 100% context so another agent or account can continue without this chat.
+24. **Standing:** never lose a feature; thread-shell only (`threadShell` flag); legacy shell untouched.
+
 
 ---
 
@@ -139,7 +173,7 @@ the chat; everything else (records, artifacts, settings) is quiet and secondary.
   (`[data-ts-sidebar]`, `[data-ts-body]`). Radix menus and dialogs portal to `<body>`, outside that scope.
 - Log every decision in `docs/frontend-foundation/build/USER-RULES.md` (dated lines at the bottom).
 - Completeness rule (section 2, item 8) applies to every flow.
-- Usage: check `get_usage` after each commit; finish this file before the 5-hour limit hits 95%.
+- Usage: check `get_usage` after each commit; write this file up before the 5-hour limit hits ~85% (Shyam, 9 Dec 2026).
 - Verify every UI change in the preview browser (screenshot, computed styles, console) before committing.
 
 ---
@@ -190,6 +224,10 @@ the chat; everything else (records, artifacts, settings) is quiet and secondary.
 | 9abb804 | **Plan C leftovers**: inline connect card in onboarding, import from chat / + menu / home tile, real CSV and paste parsing |
 | 0a59b2b | **Plan D**: `docs/agent-card-spec.md` |
 | 1f9eb24 | **Plan D**: chart blocks (trend, bars, funnel, table) with hover, source line, screen-reader tables; gallery examples |
+| 9f53c45 | Reply text beside the avatar in the thread shell |
+| f377c43 | **Plan E**: Records sidebar group + rail flyout, Table default everywhere |
+| dc35412 | **Plan E round 2**: quiet toolbar with one ⋮, plain headings, Threads title, Records icons, onboarding first line inline |
+| df7112c | Footer v2 (setup strip, named profile row), `docs/onboarding-script.md` |
 
 Verified in the browser: desktop, rail, mobile drawer; a real chat turn (Running → Today); project create; legacy flag; + menu;
 neutral colours; onboarding end to end as a new user (Salesforce Allow → email Later → stats → teammate create / undo / recreate →
@@ -206,7 +244,7 @@ Start using Raya → CRM-only starters); pill inputs; thread header; artifacts e
 4. ~~FIXED (plan C)~~ Import card path (CRM none / later) not tested in the browser; `/import` is the legacy page (still used by the legacy shell).
 5. ~~FIXED~~ "Meetings this week" in the found stats counts bookings even without a calendar.
 6. ~~FIXED (plan B)~~ Connect rows have no app logos.
-7. Records: sidebar "Records" opens Deals only (`/pipeline`, Board default). No cluster.
+7. ~~FIXED (plan E)~~ Records: sidebar "Records" opens Deals only (`/pipeline`, Board default). No cluster.
 8. Inbox is a page, not a tray. Plugins (`/connectors`) is the legacy boxy page. Connectors list not Claude-like yet.
 9. Portaled menus / dialogs sit outside the neutral palette scope (some still use old colours, green buttons).
 10. Violet / gradient leftovers: the "Run: …" job suggestion under the composer while typing; thinking "Writing…" shimmer; character
@@ -337,7 +375,7 @@ create teammate, show analytics, explain why, show sources, run steps). Note tha
 and how partial blocks render (skeleton per block). Add chart blocks: `trend` (line), `bars`, `funnel`, `table` summary; neutral
 colours, source line; follow the dataviz skill.
 
-### E. Records cluster (client asked twice) — NEXT
+### E. Records cluster (client asked twice) — MOSTLY DONE (third session; finish in E2)
 
 - Sidebar: "Records" becomes a collapsible group (chevron, remembers open state) with Deals (`/pipeline`), Companies (`/accounts`),
   People (`/people` or `/contacts`, check which is current), Leads, Meetings (`/meetings`), Events (`/events`), plus custom objects if
@@ -346,6 +384,59 @@ colours, source line; follow the dataviz skill.
   default** (Board stays available in ⋯); hairline rows, less text per row (name, 2 to 3 key facts, owner, updated); curved corners.
 - Opening a record from chat or the list shows it on the right of the chat where a thread is open (sidebar → chat → object).
 Accept: all six types reachable in two clicks; no legacy feature lost (bulk select, drag on board, filters, saved views, new record).
+
+### E2. Records finish (do first)
+
+- Saved-view pill: remove its remaining border / fill so it reads as quiet text with a chevron (computed border is still
+  `rgba(255,255,255,.15)` from the shadcn `border-input` class; override on `[data-record-table-toolbar][data-quiet]`).
+- Board layout in the thread shell: check the quiet toolbar and ⋮ on Board for all six types (only Deals was checked).
+- Meetings page (`src/features/meetings`): apply the same header rules (no icon tile, hairline, quiet toolbar if it has one; it
+  is its own list with an upcoming / past split, not `RecordToolbar`).
+- Events: its own toolbar (`Events.jsx`) still shows the All / Upcoming / Past segmented control and a ⋮ with only Table / Board;
+  align with the quiet toolbar (timing into the ⋮ or a pill like the saved views).
+- Record detail opened from a list or chat: show on the right of the chat where a thread is open (the global peek
+  `?peek=object:id` in `App.jsx` already renders `RecordPeek` on any route; make chat record links use `showPeek`).
+- Column count: tables show 8+ columns; default to name + 2 to 3 key facts + owner + updated (`defaultColumns` per object in
+  `src/data/crmViews.js` or the table's column config), the rest stays in Customize → Columns.
+- The violet "AI" chips and score bars inside rows (Leads score bar is pink) → neutral ink.
+Accept: six types in two clicks, Table default, no feature lost (bulk select, board drag, filters, saved views, new record, export).
+
+### K. Onboarding v2 (client priority 1, see `docs/onboarding-script.md`)
+
+- Opening turn streams **on the home** (no thread, no header, no sidebar row). The thread is created on the first action
+  (chip, Connect, or typed text) and titled from that action. Change `ensureOnboardingChat` callers in
+  `src/features/onboarding-thread/index.jsx` and `ChatHero` in `src/pages/Workspace.jsx`.
+- Suggestion chips always present under the latest Raya message until the user acts; then above the composer. First chip = next
+  setup step while setup is open.
+- Resume chip above the composer in any thread while setup is open ("Continue setup: connect email").
+- Setup tray (Inbox-tray pattern) opened from the footer setup strip: 4 steps, state, one action each.
+- First finding from the user's own data turns into an approval card (draft follow-up), the "wow".
+- Team-member path (workspace already connected): skip CRM, ask only for their inbox.
+Accept: every branch in the script's section 5 works; refresh resumes; no dead ends.
+
+### L. The agent beside every page (round 11)
+
+- On any non-thread page (Records, Artifacts, Plugins, Projects, Settings) add a quiet "Ask Raya" entry (top-right icon button and
+  ⌘J). Opening it inserts a chat column **between the sidebar and the page** (chat left ~420px min 360, page shifts right and
+  narrows; resizable splitter), the same layout as a thread with an artifact open (plan F canvas, mirrored).
+- The chat is a real thread scoped to the page ("About: Deals, Open deals view" chip in the composer); a row in the sidebar.
+- Selecting a record in the page while the chat is open adds it as context.
+- Close (Esc / ×) restores the full page. Mobile: chat opens full screen with a back to the page.
+- Today `SideChat` is passed as `askPanel` on the right (`App.jsx` → `ThreadShell askPanel`); replace its placement, keep its logic.
+Accept: from every page one click opens chat on the left of the page; the page stays usable; closing restores it.
+
+### M. Sidebar sections (round 8 / 10)
+
+- Done: Threads title, hairline above threads, Records icons, footer v2.
+- Left: order and spacing like Claude: [New thread, Search, Inbox] · [Projects, Artifacts, Plugins, Records] · Pinned · Threads
+  (Running, Today, Yesterday…) · Teammates (plan I) · footer (setup strip + profile). Equal gaps, one hairline between groups.
+- Pinned "Getting started" row goes away with plan K (setup lives in the footer strip and tray).
+
+### N. Plugins / Connectors minimal (round 11, merges with plan I)
+
+- `/connectors` in the thread shell: one plain sorted list like Claude Settings → Connectors: logo, name, status text, ⋮;
+  connected first. "Browse connectors" dialog for adding (search + categories). Per-tool permissions (Always allow / Needs
+  approval / Never) in a row detail. No boxed "Recommended" cards, no hero.
 
 ### F. Artifact canvas and artifacts page
 
@@ -473,3 +564,44 @@ Compact: the client wants cards slightly more compact than the legacy ones. Copy
 - Previous Telegram idea and product explainer: `docs/raya-explained.md` (local only, do not commit) and `docs/session-record-2026-12-08.md`
   (local only). Read them for context on the Telegram / Slack strip and the product story.
 - Memory for Claude in this project: `~/.claude/projects/-Users-shyamsundar-Documents-work-tp-raya-app/memory/` (handoff-before-95% rule).
+
+## 15. Agentic UX reference (what to copy, why)
+
+Curated from the client's examples (Claude, Codex, Grok, Perplexity, zero.inc) and the review call. Verify against the live
+products when building; these are the principles, not pixel specs.
+
+**Core principles**
+1. The thread is the product. Pages (records, artifacts, settings) are places the agent reads from and writes to; they open beside
+   the chat, never instead of it (plans F, L).
+2. Show work, then one decision. A turn = short thinking line ("Thought for 6s", foldable) → a few tool steps with live status →
+   the answer → at most one action card with one primary button. (zero.inc, Codex.)
+3. The agent speaks first and briefly. Character avatar, typing dots, words streamed; the first line starts beside the avatar.
+4. Always a next step. 2 to 3 explanatory chips under the latest answer; never an empty end state (Grok, Perplexity follow-ups).
+5. Minimal surfaces: no top bars, no tab rows, rarely used controls in one ⋮ at the far right, pill inputs, curved corners,
+   neutral greys, whitish primary in dark. One primary per card.
+6. Safe by default: read-only until approved, every change is an approval card, Undo on every resolved card, everything logged.
+7. Value from the user's own data in the first session: connect → read (visible progress) → one real finding → one approval.
+
+**Per product**
+- **Claude:** sidebar New chat / Search / Projects / Artifacts / recents by day; + menu with connector toggles; artifacts in a right
+  canvas, chat narrows, tabs for several; Connectors as a plain list + Browse dialog + per-tool permissions; profile footer with name
+  and a chevron menu; Copy / Retry under each turn; Edit on the last user message.
+- **Codex:** task list with a running state per thread; bare thread header (back, title, ⋯); diffs and artifacts beside the thread;
+  "Waiting on you" when a question is open.
+- **Grok:** minimal first run: greeting, composer, a few suggestion chips; streamed answer with a thinking fold; follow-up chips.
+- **Perplexity:** agents (teammates) listed in the sidebar; "Create your first …" onboarding; answers with sources row and
+  follow-ups; long tasks show a step list with live progress and can run in the background.
+- **zero.inc:** "Thought for 7s", a short list of steps, then one action card; composer reads "Add a follow up"; lots of air.
+
+**Generated UI cards** (spec: `docs/agent-card-spec.md`): header / body / footer anatomy, JSON blocks rendered as they stream
+(A2UI / AG-UI style), skeleton per partial block, a decided card folds to one line with Undo.
+
+## 16. Files touched this session (for orientation)
+
+`src/layouts/thread-shell/thread-shell.tsx` + `.css` (RecordsGroup, RECORDS, recordActive, setup strip, Threads title),
+`src/features/records-list/record-toolbar.tsx` (ViewMenu, CustomizeContent, quietBar, SavedViewPicker `quiet`),
+`src/features/records-list/records-list.tsx` + `.css` (Table default, quiet toolbar CSS), `src/pages/Events.jsx` (Table default,
+view menu), `src/components/Shell.jsx` (`UserMenu` `named`), `src/App.jsx` (`customRecords`, `setup` props, `newId`),
+`src/features/onboarding-thread/index.jsx` (inline first line), `src/features/conversations/conversation.css` (reply grid scope),
+`src/components/icons/line.ts` (Box, Building2, CalendarDays, ChevronDown, ChevronRight, ChevronsUpDown, Handshake, SquareKanban,
+Table2, Ticket, UserPlus, Users), `docs/onboarding-script.md`.
