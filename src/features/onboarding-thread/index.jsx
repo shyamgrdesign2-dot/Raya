@@ -4,6 +4,7 @@
    decided step folds to one line; the thread resumes where it stopped (state.onboardingThread). Connecting uses the real
    ConnectSheet, so cancel, failure and "needs your admin" all come back here as states. */
 import { useEffect, useRef, useState } from 'react'
+import { Logo } from '../../components/ui'
 import { useStore } from '../../store'
 import { AgentReply } from '../agent-blocks/agent-blocks'
 import { Composer } from '../../components/ui'
@@ -378,10 +379,6 @@ function buildItems(state, ob, connecting) {
       read: c.read, can: c.write, never: c.never, skipLabel: 'Other apps', action: { name: 'connect', context: { need, app } } }
   }
   const pickedFor = need => ob.picked?.need === need && ob.step === need
-  // Client (round 11): once an app is connected the card keeps its list. The connected row is green with its logo and a Connected
-  // tag, first; the others stay listed, dimmed, since one CRM (or one inbox) is used at a time.
-  const keptRows = (apps, linked, meta) => [linked, ...apps.filter(a => a !== linked)].map(app => app === linked
-    ? { logo: app, title: app, meta, tone: 'success', tag: { label: 'Connected', tone: 'success' } } : { logo: app, title: app, disabled: true })
   const crmLinked = Boolean(ob.crm) && !['later', 'none', 'admin'].includes(ob.crm)
   const fold = (text, step, key, tone = 'success') => ({ resolved: { text, tone, undo: { name: 'undo', context: { step, key } } } })
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
@@ -429,13 +426,14 @@ function buildItems(state, ob, connecting) {
     ...(ob.crm === 'none' || ob.crm === 'later' ? [(ob.notes || []).some(n => n.step === 'crm' && n.q) ? { type: 'anchor', id: 'crm-choice', anchor: 'crm' }
       : { type: 'user', id: 'crm-choice', anchor: 'crm', text: ob.crm === 'none' ? "I don't use a CRM. Let's start fresh." : "I'll connect my CRM later." }] : [{ type: 'card', id: 'crm', icon: 'connector', title: 'Connect your CRM',
       status: null,
-      blocks: crmLinked ? [{ type: 'rows', items: keptRows(CRMS.includes(ob.crm) ? CRMS : [ob.crm, ...CRMS], ob.crm, ob.crmTeam ? `Connected by ${state.invitedBy || 'your admin'}` : 'Reading your deals, companies and people') }]
-        : ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
+      blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
         .map(app => { const row = appRow(app, 'crm'); return ob.scan === 'done' && app === 'HubSpot' && row.action
           ? { ...row, meta: 'Spotted in your email', action: { ...row.action, kind: 'primary' } } : row }) }],
       // Connected (client, seventh session): the card itself turns green with the app's logo. No Undo: it meant nothing here;
       // disconnecting lives in Connectors.
-      ...(crmLinked ? { ...(ob.crmTeam ? { sub: `${state.invitedBy || 'Your admin'} connected it. You see the team's deals; your own email stays yours.` } : {}) }
+      ...(crmLinked ? { lead: <Logo name={ob.crm} size={24} />, title: ob.crmTeam ? `${ob.crm}, shared by your team` : `${ob.crm} connected`,
+          sub: ob.crmTeam ? `${state.invitedBy || 'Your admin'} connected it. You see the team's deals; your own email stays yours.` : 'Reading your deals, companies and people now.',
+          tone: 'success', status: { label: 'Connected', tone: 'success' } }
         : ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
     ) // No trust line (client: read as filler).
@@ -460,8 +458,7 @@ function buildItems(state, ob, connecting) {
   if (askEmail) items.push({ type: 'text', id: 'email-lead', text: emailLead })
   if (askEmail) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'Start your pipeline' : 'Connect email and calendar',
     status: null,
-    blocks: MAILS.includes(ob.email) ? [{ type: 'rows', items: keptRows(MAILS, ob.email, 'Reading this week\'s meetings and threads') }]
-      : ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
+    blocks: ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
       : pickedFor('email') ? [connectBlock('email')] : [...notice('email'), { type: 'rows', items: [
         ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
         ...(none ? [
@@ -471,7 +468,6 @@ function buildItems(state, ob, connecting) {
       ] }],
     // An import is undone from its own card, which also removes the deals, so this fold carries no second Undo.
     ...(ob.email === 'import' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } }
-      : MAILS.includes(ob.email) ? {}
       : ob.email ? fold(ob.email === 'deal' ? `Started with ${ob.deal?.company}` : label(ob.email), 'email', ob.email === 'deal' ? 'deal' : 'email', ob.email === 'later' || ob.email === 'admin' ? 'warning' : 'success')
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'email-later' }, ...retry('email')] } }) })
 

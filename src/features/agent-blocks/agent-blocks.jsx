@@ -235,7 +235,7 @@ const BLOCKS = {
     {b.copy !== false && <CopyButton label="Copy email" text={[b.subject && `Subject: ${b.subject}`, b.body].filter(Boolean).join('\n\n')} />}
   </div>,
   choice: ChoiceBlock,
-  rows: ({ b, send }) => <ul data-block="rows">{b.items.map((r, i) => <li key={r.id || i} data-tone={r.tone} data-disabled={r.disabled ? '' : undefined} aria-disabled={r.disabled || undefined}>
+  rows: ({ b, send }) => <ul data-block="rows">{b.items.map((r, i) => <li key={r.id || i}>
     {r.logo ? <span data-block-row-logo=""><Logo name={r.logo} size={20} /></span> : r.icon && <span data-block-row-tile=""><Icon name={r.icon} size="sm" variant="bulk" /></span>}
     <span data-block-row-text=""><span>{r.title}</span>{r.meta && <small>{r.meta}</small>}</span>
     {r.tag && <span data-block-tag={tone(r.tag.tone)}>{r.tag.label}</span>}
