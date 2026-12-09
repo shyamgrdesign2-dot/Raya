@@ -3,7 +3,7 @@
 This file is everything a new Claude session needs to continue the work. Read it fully before touching code. The longer history is in `docs/HANDOFF-chat-shell.md` (rounds 1 to 14). This file supersedes it where they differ.
 
 ## Where things are
-- Repo: `~/Documents/work-tp/raya-app`, branch `raya-chat-shell`. All work is committed locally. Nothing is pushed.
+- Repo: `~/Documents/work-tp/raya-app`, branch `design` (was raya-chat-shell). All work is committed locally. Nothing is pushed.
 - Preview: http://localhost:5175. Another chat may own the dev server: do not start a second one. The user also clicks in the preview, so re-check the page state (hash, what is on screen) before acting.
 - Main files:
   - `src/features/onboarding-thread/index.jsx`: the setup thread.
