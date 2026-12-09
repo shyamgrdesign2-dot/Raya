@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
-import { Check, Icon, MoreHorizontal } from '@/components/icons'
+import { Check, Icon, SquareKanban, Table2 } from '@/components/icons'
 import { threadShell } from '@/app/flags'
 import type { IconName } from '@/components/icons'
 import { RecordChip, RecordFilter } from '@/components/patterns/record-controls'
@@ -10,7 +10,7 @@ import type { ViewControls, ViewTabs } from '@/components/RecordViews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -83,8 +83,9 @@ const viewIcons: Record<string, IconName> = {
   v_open: 'pipeline', v_30: 'calendar', v_renew: 'history',
 }
 
-function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onSave, onSaveAs, onRename, onDelete, onAddAi, onExport, deal, resultsId }: SavedViews & { deal: boolean; resultsId: string }) {
-  const mobile = useIsMobile()
+function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onSave, onSaveAs, onRename, onDelete, onAddAi, onExport, deal, resultsId, quiet = false }: SavedViews & { deal: boolean; resultsId: string; quiet?: boolean }) {
+  // Thread shell (plan E): saved views are one pill select, not a tab row; their actions live in the ⋮ view menu.
+  const mobile = useIsMobile() || quiet
   const items = (views as Array<{ id: string; name: string; aiCols?: unknown[] }>).map(item =>
     deal && item.id === 'all' ? { ...item, name: 'All deals' } : item,
   )
@@ -115,7 +116,7 @@ function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onS
         </TabsTrigger>)}
       </TabsList>
     </Tabs>}
-    <DropdownMenu>
+    {!quiet && <DropdownMenu>
       <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label="More view actions">
         <Icon name="more" size="sm" variant="bold" />
       </Button></DropdownMenuTrigger>
@@ -129,25 +130,12 @@ function SavedViewPicker({ views, counts, vid, onPick, pinned, onPin, dirty, onS
         {vid !== 'all' && <><DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}><Icon name="trash" size="sm" variant="bulk" />Delete view</DropdownMenuItem></>}
       </DropdownMenuContent>
-    </DropdownMenu>
+    </DropdownMenu>}
   </div>
 }
 
 /* Table or Board (Dec 2026 review): the same segmented control as the Inbox filters, so every control in the bar is 1 height. */
 function LayoutPicker({ value, onChange }: { value: RecordLayout; onChange: (value: RecordLayout) => void; deal: boolean }) {
-  /* Thread shell (plan E): Table is the default and Board is rarely switched, so the choice sits in a quiet ⋯ view menu, not in view. */
-  if (threadShell) return <span data-record-layout=""><DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button type="button" variant="ghost" size="sm" data-record-view-menu="" aria-label="View options"><MoreHorizontal aria-hidden="true" /></Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      {[...layouts].reverse().map(layout => <DropdownMenuItem key={layout.id} onSelect={() => onChange(layout.id)}
-        aria-checked={value === layout.id} role="menuitemradio">
-        <Icon name={layout.icon} size="sm" />{layout.label}
-        {value === layout.id && <Check aria-hidden="true" data-record-view-check="" />}
-      </DropdownMenuItem>)}
-    </DropdownMenuContent>
-  </DropdownMenu></span>
   return <span data-record-layout="">
     <SegmentedControl label="View layout" value={value} onChange={next => onChange(next as RecordLayout)}
       options={layouts.map(layout => ({ value: layout.id, label: layout.label, icon: layout.icon }))} />
@@ -184,7 +172,19 @@ function Customize({ columns, defaultColumns, groupFields, boardFieldKey, layout
     <PopoverTrigger asChild><Button type="button" size="md" variant="tonal" theme="neutral" aria-label="Customize" title="Customize">
       <Icon name="settings" size="sm" variant={open ? 'bulk' : 'linear'} /><span data-record-toolbar-caption="">Customize</span>
     </Button></PopoverTrigger>
-    <PopoverContent data-record-tools-popover="" data-record-display-popover="" align="end" aria-label="Customize view">
+    <CustomizeContent columns={columns} defaultColumns={defaultColumns} groupFields={groupFields} boardFieldKey={boardFieldKey}
+      layout={layout} deal={deal} view={view} update={update} />
+  </Popover>
+}
+
+function CustomizeContent({ columns, defaultColumns, groupFields, boardFieldKey, layout, deal, view, update }: {
+  columns: ListField[]; defaultColumns: string[] | null; groupFields: ListField[]; boardFieldKey: string | null;
+  layout: RecordLayout; deal: boolean; view: RecordView; update: (value: Partial<RecordView>) => void
+}) {
+  const noGroup = '_no_group'
+  const currentGroup = layout === 'board' ? boardFieldKey : view.groupBy
+  const canUngroup = layout === 'table' || !deal
+  return <PopoverContent data-record-tools-popover="" data-record-display-popover="" align="end" aria-label="Customize view">
       <header data-popover-header=""><Icon name="settings" size="sm" variant="bulk" />Customize view</header>
       <label data-record-display-label="" htmlFor="record-table-group">Group by</label>
       <Select value={currentGroup || noGroup} onValueChange={groupBy => update({ groupBy: groupBy === noGroup ? (layout === 'board' ? '' : null) : groupBy })}>
@@ -204,6 +204,50 @@ function Customize({ columns, defaultColumns, groupFields, boardFieldKey, layout
           onChange={(value: string[] | null) => update({ columns: value })} />
       </details>}
     </PopoverContent>
+}
+
+/* Thread shell view menu (plan E, Shyam 9 Dec 2026): the only control besides search and Filter. One vertical ⋮ at the far right
+   holds the Table / Board switch, Customize (opens the same panel, anchored here) and the saved view's actions. */
+function ViewMenu({ layout, onLayout, customize, savedViews }: {
+  layout: RecordLayout; onLayout: (value: RecordLayout) => void
+  customize: Omit<ComponentProps<typeof CustomizeContent>, 'layout'>; savedViews: SavedViews
+}) {
+  const [customizing, setCustomizing] = useState(false)
+  const { vid, pinned, onPin, onSave, onSaveAs, onRename, onDelete, onAddAi, onExport } = savedViews
+  const layouts: ReadonlyArray<{ id: RecordLayout; label: string; icon: typeof Table2 }> = [
+    { id: 'table', label: 'Table', icon: Table2 }, { id: 'board', label: 'Board', icon: SquareKanban },
+  ]
+  return <Popover open={customizing} onOpenChange={setCustomizing}>
+    <DropdownMenu>
+      <PopoverAnchor asChild>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon-sm" data-record-view-menu="" aria-label="View options" title="View options">
+            <Icon name="more" size="sm" variant="bold" />
+          </Button>
+        </DropdownMenuTrigger>
+      </PopoverAnchor>
+      <DropdownMenuContent align="end" collisionPadding={8} data-record-view-menu-content=""
+        onCloseAutoFocus={event => { if (customizing) event.preventDefault() }}>
+        <div data-record-view-layouts="" role="group" aria-label="Layout">
+          {layouts.map(item => <DropdownMenuItem key={item.id} role="menuitemradio" aria-checked={layout === item.id}
+            data-on={layout === item.id ? '' : undefined} onSelect={() => onLayout(item.id)}>
+            <item.icon aria-hidden="true" />{item.label}
+          </DropdownMenuItem>)}
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => setTimeout(() => setCustomizing(true), 0)}><Icon name="settings" size="sm" />Customize</DropdownMenuItem>
+        {onAddAi && <DropdownMenuItem onSelect={onAddAi}><Icon name="spark" size="sm" />Add AI column</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={onExport}><Icon name="download" size="sm" />Export CSV</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        {vid !== 'all' && <DropdownMenuItem onSelect={onSave}><Icon name="check" size="sm" />Save view</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={onSaveAs}><Icon name="plus" size="sm" />Save as new view</DropdownMenuItem>
+        {vid !== 'all' && <DropdownMenuItem onSelect={onRename}><Icon name="edit" size="sm" />Rename view</DropdownMenuItem>}
+        {onPin && <DropdownMenuItem onSelect={onPin}><Icon name="star" size="sm" />{pinned ? 'Unpin view from the sidebar' : 'Pin view to the sidebar'}</DropdownMenuItem>}
+        {vid !== 'all' && <><DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}><Icon name="trash" size="sm" />Delete view</DropdownMenuItem></>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+    {customizing && <CustomizeContent {...customize} layout={layout} />}
   </Popover>
 }
 
@@ -222,9 +266,21 @@ export function RecordToolbar({ controls, searchLabel, deal, resultsId }: { cont
     <Button type="button" variant="ghost" size="sm" onClick={onExitForm}><Icon name="left" size="sm" />Back to records</Button>
     <span>Intake form</span>
   </div>
+  const customize = { columns, groupFields, defaultColumns, boardFieldKey, deal, view, update }
+  const quietBar = threadShell && <div data-record-table-toolbar="" data-quiet="" role="group" aria-label="Record view controls">
+    <SearchField className="record-search-field" data-record-search="" data-deals-search={deal ? '' : undefined} label={searchLabel}
+      value={search} onChange={onSearch} />
+    <div data-record-toolbar-actions="">
+      {controls.aiChip}
+      {!singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} quiet />}
+      <RecordFilter fields={available} value={filters} onChange={next => update({ filters: next })} />
+      <ViewMenu layout={layout as RecordLayout} onLayout={onLayout} customize={customize} savedViews={savedViews as SavedViews} />
+    </div>
+  </div>
   return <div data-record-table-tools="">
-    {!singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />}
-    <div data-record-table-toolbar="" role="group" aria-label="Record view controls">
+    {quietBar}
+    {!threadShell && !singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />}
+    {!threadShell && <div data-record-table-toolbar="" role="group" aria-label="Record view controls">
       <SearchField className="record-search-field" data-record-search="" data-deals-search={deal ? '' : undefined} label={searchLabel}
         value={search} onChange={onSearch} shortcut="/" />
       <div data-record-toolbar-actions="">
@@ -235,7 +291,7 @@ export function RecordToolbar({ controls, searchLabel, deal, resultsId }: { cont
         {singleView && <SavedViewPicker {...savedViews} deal={deal} resultsId={resultsId} />}
       </div>
       <LayoutPicker value={layout as RecordLayout} onChange={onLayout} deal={deal} />
-    </div>
+    </div>}
     {hasConditions && <FilterBar label="Active filters and sorting" note={viewNote} onClearAll={() => update({ filters: [], sorts: [], groupBy: null })}
       extra={filters.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={() => update({ conj: view.conj === 'or' ? 'and' : 'or' })}>
         {view.conj === 'or' ? 'Match any' : 'Match all'}

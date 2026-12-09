@@ -706,3 +706,36 @@
 
 /* Thread shell view menu (plan E): Table / Board under ⋯, the current one ticked at the end of its row. */
 [data-record-view-check] { width: var(--space-3-5); height: var(--space-3-5); margin-inline-start: auto; }
+
+/* Thread shell (plan E): one quiet row. Saved view pill, search, then Filter and the ⋮ view menu at the far right. */
+[data-record-table-toolbar][data-quiet] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-sm);
+}
+[data-record-table-toolbar][data-quiet] > [data-record-toolbar-views] { border-block-end: 0; flex: none; }
+[data-record-table-toolbar][data-quiet] > [data-record-toolbar-views] > [data-slot="select-trigger"] {
+  inline-size: auto;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+[data-record-table-toolbar][data-quiet] > .record-search-field { flex: 0 1 var(--record-search-max, 22rem); min-inline-size: 0; }
+[data-record-table-toolbar][data-quiet] > [data-record-toolbar-actions] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin-inline-start: auto;
+}
+[data-record-view-layouts] { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2xs); }
+[data-record-view-layouts] [data-on] { background: var(--accent); font-weight: 500; }
+/* The saved view sits beside Filter as a quiet pill; search alone holds the left. */
+[data-record-table-toolbar][data-quiet] [data-record-toolbar-views] { border-block-end: 0; }
+[data-record-table-toolbar][data-quiet] [data-record-toolbar-views] [data-slot="select-trigger"] {
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+}
+[data-record-table-toolbar][data-quiet] [data-record-toolbar-views] [data-slot="select-trigger"]:hover { background: var(--accent); }
+[data-record-table-toolbar][data-quiet] [data-record-view-glyph] { display: none; }

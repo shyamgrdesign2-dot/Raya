@@ -442,7 +442,43 @@
 [data-ts-row][data-active] { background: var(--sidebar-accent); }
 [data-ts-row][data-active] [data-ts-icon] { color: var(--foreground); }
 [data-ts-sublist] { display: flex; flex-direction: column; gap: var(--space-2xs); }
-[data-ts-subrow] { padding-inline-start: calc(var(--space-inline-sm) * 2 + var(--ts-icon)); color: var(--muted-foreground); }
+[data-ts-subrow] { color: var(--muted-foreground); }
 [data-ts-subrow]:hover, [data-ts-subrow][aria-current='page'] { color: var(--foreground); }
 [data-ts-records-menu] [data-active] { font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { [data-ts-chevron] { transition: none; } }
+
+/* Records sub-rows carry their own icon, indented one step under Records. */
+[data-ts-subrow] { padding-inline-start: calc(var(--space-inline-sm) + var(--space-inline-md)); }
+
+/* Sections (Shyam, 9 Dec 2026): a hairline above the thread list, and a "Threads" title above its days. */
+[data-ts-scroll] { border-block-start: var(--stroke-hairline, 1px) solid var(--sidebar-border, var(--border)); padding-block-start: var(--space-inline-md); }
+[data-ts-heading][data-ts-title] { padding-block-end: 0; color: var(--muted-foreground); }
+[data-ts-section] > h3[data-ts-heading] { font-weight: 400; }
+
+/* Page headings are plain titles in the thread shell: no icon tile (Shyam, 9 Dec 2026). */
+[data-ts-main] [data-page-frame="title-tile"] { display: none; }
+
+/* "Raya found deals in email" reads as a quiet neutral line, not a violet AI banner. */
+[data-ts-main] [data-email-discovery] {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+[data-ts-main] [data-email-discovery] :is([data-slot="alert-title"], [data-alert-title]) { color: var(--foreground); }
+[data-ts-main] [data-email-discovery] > svg, [data-ts-main] [data-email-discovery] [data-alert-icon] { color: var(--muted-foreground); }
+
+/* Profile footer: avatar, name and status, chevron at the end; the rail keeps the avatar only. */
+[data-ts-foot] .user-button { display: flex; align-items: center; gap: var(--space-inline-sm); inline-size: 100%; }
+[data-user-named] { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; text-align: start; line-height: 1.2; }
+[data-user-named-name] { overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+[data-user-named-sub] { color: var(--foreground-tertiary); font-size: var(--text-xs); }
+[data-user-named-chev] { flex: none; width: var(--ts-icon); height: var(--ts-icon); color: var(--muted-foreground); }
+[data-ts-sidebar][data-state='closed'] :is([data-user-named], [data-user-named-chev]) { display: none; }
+
+/* Records in the thread shell: the sidebar's Records group is the navigation, so page-level module tabs are not shown. */
+[data-ts-main] [data-record-list-chrome] > [data-workspace-tabs] { display: none; }
+/* A hairline under each record page's title row (Shyam, 9 Dec 2026), the same separation Events gets from its tab row. */
+[data-ts-main] [data-record-list-chrome] > [data-page-frame="header"] {
+  border-block-end: var(--stroke-hairline, 1px) solid var(--border);
+  padding-block-end: var(--space-inline-md);
+}

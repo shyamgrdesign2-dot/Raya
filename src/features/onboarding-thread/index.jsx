@@ -489,7 +489,8 @@ export function OnboardingChat({ chat }) {
   return <div className="chat grok" data-conversation-layout="" data-onboarding-chat="">
     <div className="thread" data-conversation-thread="" role="log" aria-label="Getting started" aria-live="polite">
       <div className="thread-col">
-        <div data-thread-answer="">
+        {/* The first line starts beside Raya's character, as in every reply (inline answer layout). */}
+        <div data-thread-answer="" data-answer-layout="inline">
           <div data-answer-head=""><span data-answer-avatar=""><WorkspaceCharacter size={30} animated /></span></div>
           <div data-answer-body=""><OnboardingThread chat={chat} /></div>
         </div>

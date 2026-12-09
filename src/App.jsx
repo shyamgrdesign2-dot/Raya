@@ -756,7 +756,7 @@ function LegacyApp() {
             openInbox()
           })}
           customRecords={customObjectsList().map(object => ({ id: object.id, label: object.label, href: listPathOf(object.id), match: ['/crm/' + object.id] }))}
-          userMenu={<UserMenu align="left up" compact onSearch={openSearch} />} banner={<>
+          userMenu={<UserMenu align="left up" compact named onSearch={openSearch} />} banner={<>
             <AdminBanner />
             {/* Plan B: sample data is labelled everywhere while it is loaded, with Remove beside the label. */}
             {state.sampleData && <div data-sample-strip="" role="status"><span data-sample-tag="">Sample</span>Demo deals are loaded so you can try Raya.

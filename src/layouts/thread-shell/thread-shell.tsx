@@ -218,6 +218,7 @@ function RecordsGroup({ path, items, expanded, onGo }: {
     {open && <div id="ts-records-list" data-ts-sublist="" role="group" aria-label="Records">
       {items.map(item => <a key={item.id} data-ts-row="" data-ts-subrow="" href={'#' + item.href}
         aria-current={item === active ? 'page' : undefined} onClick={event => routeClick(event, () => onGo(item.href))}>
+        {(() => { const ItemIcon = item.icon ?? Box; return <ItemIcon aria-hidden="true" data-ts-icon="" /> })()}
         <span data-ts-label="">{item.label}</span>
       </a>)}
     </div>}
@@ -302,8 +303,10 @@ export function ThreadShell(props: ThreadShellProps) {
           {running.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)} />)}
         </section>}
+        {/* Threads (Shyam, 9 Dec 2026): one labelled section, its days as quiet sub-headings, like Claude's Recents. */}
+        {groups.length > 0 && <h2 data-ts-heading="" data-ts-title="">Threads</h2>}
         {groups.map(([label, items]) => <section key={label} data-ts-section="" aria-label={label}>
-          <h2 data-ts-heading="">{label}</h2>
+          <h3 data-ts-heading="">{label}</h3>
           {items.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}
             onRename={onRenameThread ? title => onRenameThread(thread.id, title) : undefined}

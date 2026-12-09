@@ -4,6 +4,6 @@
 export {
   ArrowUp, Blocks, Check, Database, FileUp, FolderClosed, Mic, Paperclip, Plug, ScrollText, Settings2, Square, Telescope, Zap,
   Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal, PanelLeft, Pencil, Plus, Search, SquarePen, Trash2, X,
-  Box, Building2, CalendarDays, ChevronRight, Handshake, Ticket, UserPlus, Users,
+  Box, Building2, CalendarDays, ChevronRight, ChevronsUpDown, Handshake, SquareKanban, Table2, Ticket, UserPlus, Users,
 } from 'lucide-react'
 export type { LucideIcon as LineIcon } from 'lucide-react'
