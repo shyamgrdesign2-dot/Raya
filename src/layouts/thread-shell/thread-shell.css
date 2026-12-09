@@ -22,7 +22,6 @@
   gap: var(--space-inline-sm);
   background: var(--sidebar);
   border-inline-end: 1px solid var(--border-soft);
-  transition: width 160ms ease;
 }
 
 [data-ts-sidebar][data-state='closed'] { width: var(--ts-rail); }
