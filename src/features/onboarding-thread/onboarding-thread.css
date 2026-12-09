@@ -50,7 +50,10 @@
 /* All set (seventh session): a new reply from Raya. The character hangs in the same gutter as the thread's first one, so the text
    lines up with every other line, and the asks sit under it. */
 [data-onboarding-allset] { position: relative; display: grid; gap: var(--space-inline-md); margin-block: var(--space-stack-md, 1.5rem) var(--space-inline-md); }
-[data-allset-avatar] { position: absolute; inset-block-start: 0; inset-inline-start: calc(-1 * (var(--thread-avatar, 30px) + var(--space-inline-sm))); }
+/* Round 14: each later Raya turn carries her character in the margin, at the same x as the first and the all-set reply. */
+[data-onboarding-turn] { position: relative; margin-block-start: var(--space-inline-sm); }
+[data-onboarding-turn] > [data-agent-reply] { padding-block-start: calc((var(--thread-avatar, 30px) - var(--thread-reply-line, 20px)) / 2); }
+:is([data-allset-avatar], [data-turn-avatar]) { position: absolute; inset-block-start: 0; inset-inline-start: calc(-1 * (var(--thread-avatar, 30px) + var(--space-inline-sm))); }
 [data-allset-body] { display: grid; gap: var(--space-inline-md); padding-block-start: calc((var(--thread-avatar, 30px) - var(--thread-reply-line, 20px)) / 2); }
 [data-allset-body] > p { margin: 0; color: var(--foreground); font-size: var(--thread-reply-size, var(--text-ui)); line-height: var(--thread-reply-line, 1.45); }
 [data-allset-asks] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
@@ -69,3 +72,39 @@
 }
 [data-thread-shell] [data-onboarding-thread] [data-allset-follow]::-webkit-scrollbar { display: none; }
 [data-thread-shell] [data-onboarding-thread] [data-allset-follow] > [data-thread-suggestion] { flex: none; }
+
+/* Intro (round 14): the character arrives in the centre, the greeting streams in, then the character glides to its avatar spot. */
+[data-onboarding-chat] { position: relative; }
+[data-onboarding-chat] [data-conversation-footer] { transition: opacity 400ms ease; }
+[data-onboarding-chat][data-intro] [data-conversation-footer] { opacity: 0; }
+[data-onboarding-chat][data-intro] [data-answer-head] { visibility: hidden; }
+[data-onboarding-intro] {
+  position: absolute;
+  z-index: var(--z-raised);
+  inset: 0;
+  display: grid;
+  gap: var(--space-inline-md);
+  place-content: center;
+  justify-items: center;
+  pointer-events: none;
+}
+[data-intro-character] { display: grid; }
+[data-intro-character] > span { display: grid; animation: intro-arrive 460ms cubic-bezier(0.2, 0.8, 0.2, 1.15) both; }
+[data-intro-greeting] {
+  display: flex;
+  gap: var(--space-inline-xs);
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-display);
+  font-weight: var(--text-display--font-weight);
+  letter-spacing: var(--text-display--letter-spacing);
+  line-height: var(--text-display--line-height);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+[data-intro-greeting] > span { opacity: 0; filter: blur(4px); transition: opacity 260ms ease, filter 260ms ease; }
+[data-intro-greeting] > span[data-on] { opacity: 1; filter: none; }
+[data-onboarding-intro][data-leaving] [data-intro-greeting] { opacity: 0; transform: translateY(-6px); }
+@keyframes intro-arrive {
+  from { opacity: 0; transform: scale(0.6) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

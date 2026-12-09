@@ -20,6 +20,8 @@
   font: var(--type-subheading-weight) var(--type-body-size) / var(--type-body-line) var(--raya-font-sans);
 }
 [data-agent-card-title] { min-inline-size: 0; overflow-wrap: anywhere; }
+/* A quiet note after the title (round 14: "Your week at a glance · 5s"). */
+[data-agent-card-title-meta] { color: var(--muted-foreground); font-weight: 400; font-variant-numeric: tabular-nums; }
 [data-block-option-tag] {
   display: inline-flex;
   align-items: center;
@@ -1016,6 +1018,8 @@
 [data-block='found'] li[data-tone='warning'] b { color: var(--warning-soft-foreground); }
 [data-block='found'] li span { color: var(--muted-foreground); }
 [data-found-next] { display: flex; gap: var(--space-inline-sm); align-items: center; margin: 0; padding-block-start: var(--space-inline-sm); border-block-start: 1px solid var(--border-soft); }
+/* Inside the first look's own card (round 14): no second box, the findings are the card's body. */
+[data-block='found'][data-bare] { padding: 0; border: 0; border-radius: 0; background: none; }
 
 /* Onboarding rhythm (client): a lead line sits close to its card; each turn has more room above it. */
 [data-onboarding-thread] [data-agent-reply] { row-gap: var(--space-inline-sm); }

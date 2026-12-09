@@ -8,6 +8,7 @@ import { ConnectBlock, TeammateBlock, UploadBlock } from './rich-blocks'
 import { ImportBlock } from './import-block'
 import { PhoneBlock } from './phone-block'
 import { AboutBlock } from './about-block'
+import { WorkLogBlock } from '@/features/conversations/work-log'
 import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
 import './agent-blocks.css'
 
@@ -173,6 +174,9 @@ function LiveBlock({ b }) {
     return () => window.clearInterval(t)
   }, [b.startedAt, total])
   let at = 0
+  // Round 14 (client): once every step is done, a folding list folds into the same "N steps ›" line as a normal thread's work log.
+  if (b.fold && now - b.startedAt >= total) return <WorkLogBlock state="done" label={b.label || `${b.items.length} steps`}
+    steps={b.items.map(x => ({ label: x.text, meta: x.done, state: 'done', icon: 'check' }))} defaultOpen={false} />
   return <ol data-block="live" aria-live="polite">{b.items.map(x => {
     const start = at; at += x.ms
     const gone = now - b.startedAt
@@ -185,8 +189,8 @@ function LiveBlock({ b }) {
 }
 /* Found (onboarding's first look): a highlight with the headline numbers and the next thing, instead of a sentence. */
 function FoundBlock({ b }) {
-  return <section data-block="found" aria-label={b.title}>
-    <p data-found-title=""><Icon name="spark" size="xs" variant="bulk" />{b.title}</p>
+  return <section data-block="found" aria-label={b.title} data-bare={b.bare ? '' : undefined}>
+    {b.title && !b.bare && <p data-found-title=""><Icon name="spark" size="xs" variant="bulk" />{b.title}</p>}
     <ul>{b.items.map(x => <li key={x.label} data-tone={x.tone}><b>{x.value}</b><span>{x.label}</span></li>)}</ul>
     {b.next && <p data-found-next=""><Icon name={b.next.icon} size="sm" variant="bulk" /><span>{b.next.text}</span></p>}
   </section>
@@ -338,6 +342,7 @@ export function AgentCard({ card, onAction }) {
         <h3>
           {card.option != null && <span data-block-option-tag="">Option {card.option}</span>}
           <span data-agent-card-title="">{card.title}</span>
+          {card.titleMeta && <span data-agent-card-title-meta="">· {card.titleMeta}</span>}
           {card.recommended && <span data-block-tag="ai"><Icon name="spark" size="xs" variant="bulk" />Recommended</span>}
           {card.status && <span data-block-tag={tone(card.status.tone)} data-running={card.status.running || undefined}>
             {card.status.running && <span data-block-pulse="" aria-hidden="true" />}{card.status.label}</span>}

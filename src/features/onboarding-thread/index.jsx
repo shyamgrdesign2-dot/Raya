@@ -41,6 +41,7 @@ const SCAN_STEPS = [
   { text: 'Matching people to companies', done: '61 people at 24 companies', ms: 1200 },
   { text: 'Sketching your pipeline', done: '7 open deals worth $412k', ms: 1100 },
 ]
+const FOUND = [{ value: '$412k', label: 'moving across 7 deals', tone: 'success' }, { value: '3', label: 'deals gone quiet', tone: 'warning' }]
 const SCAN_MS = SCAN_STEPS.reduce((n, x) => n + x.ms, 0) + 300
 // The CRM a team admin connected before inviting (prototype: the demo workspace runs on HubSpot).
 const TEAM_CRM = 'HubSpot'
@@ -394,22 +395,20 @@ function buildItems(state, ob, connecting) {
       title: ob.scan === 'running' || (!ob.scan && !needMail) ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : needMail ? 'Connect email and calendar' : 'Take a first look?',
       sub: ob.scan ? undefined : needMail ? 'Read only. Then I look at your calendar and 90 days of email.' : 'Your calendar and 90 days of email, from your Google sign-in. About 5 seconds.',
       status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
-      blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
+      // Round 14 (client): one card for the first look. While it runs it shows the steps; once done the title carries the time,
+      // the steps fold into "4 steps ›" (the same work-log line as any thread) and the findings are the body. No "Done in" footer.
+      ...(ob.scan === 'done' ? { titleMeta: `${Math.round(SCAN_MS / 1000)}s` } : {}),
+      blocks: ob.scan === 'running' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS, fold: true }]
+        : ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS, fold: true }, { type: 'found', bare: true, title: 'What I found', items: FOUND,
+          next: { icon: 'calendar', text: "Helix Health, tomorrow at 10:00. I'll have your brief ready an hour before." } }]
         : needMail && !ob.scan ? [{ type: 'rows', items: MAILS.map(app => appRow(app, 'email')) }] : [],
-      ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds', tone: 'success' } }
+      ...(ob.scan === 'done' ? {}
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
         // It starts by itself (client, seventh session: Google sign-in already allowed it, and a click to begin is one too many).
         // Stop keeps the human in charge while it runs; Take a look is there only if it was stopped before starting.
         : ob.scan === 'running' || (!ob.scan && !needMail) ? { footer: { actions: [{ kind: 'skip', label: 'Stop', name: 'scan-skip' }] } }
         : ob.scan ? {} : needMail ? { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }] } }
         : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
-    ...(ob.scan === 'done' ? [
-      // Findings as one highlight (client: "a better UI card, not normal text"): the headline numbers, then the one thing to do.
-      { type: 'found', id: 'scan-found', title: 'What I found', items: [
-        { value: '$412k', label: 'moving across 7 deals', tone: 'success' },
-        { value: '3', label: 'deals gone quiet', tone: 'warning' },
-      ], next: { icon: 'calendar', text: "Helix Health, tomorrow at 10:00. I'll have your brief ready an hour before." } },
-    ] : []),
   ]
   if (reached('about')) {
     const g = aboutGuess(state, ob), saved = ob.about
@@ -658,13 +657,18 @@ export function OnboardingChat({ chat }) {
   const { send, dispatch } = useStore()
   const closed = Boolean(ob.closedAt)
   const onSend = text => closed ? send(text, chat.id) : reply(text)
-  return <div className="chat grok" data-conversation-layout="" data-onboarding-chat="">
+  // Round 14 intro: only the very first time a new user lands here, and never under reduced motion (the thread then opens at once).
+  const [intro, setIntro] = useState(() => !ob.played && !ob.scan && ob.step === 'scan'
+    && !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
+  const spot = useRef(null)
+  return <div className="chat grok" data-conversation-layout="" data-onboarding-chat="" data-intro={intro ? '' : undefined}>
+    {intro && <OnboardingIntro name={(state.user?.Name || '').split(' ')[0]} target={spot} onDone={() => setIntro(false)} />}
     <div className="thread" data-conversation-thread="" role="log" aria-label="Getting started" aria-live="polite">
       <div className="thread-col">
         {/* The first line starts beside Raya's character, as in every reply (inline answer layout). */}
         <div data-thread-answer="" data-answer-layout="inline">
-          <div data-answer-head=""><span data-answer-avatar=""><WorkspaceCharacter size={30} animated /></span></div>
-          <div data-answer-body=""><OnboardingThread chat={chat} /></div>
+          <div data-answer-head=""><span data-answer-avatar="" ref={spot}><WorkspaceCharacter size={30} animated /></span></div>
+          <div data-answer-body="">{!intro && <OnboardingThread chat={chat} />}</div>
         </div>
       </div>
     </div>
@@ -672,6 +676,34 @@ export function OnboardingChat({ chat }) {
       <Composer onSend={onSend} placeholder={closed ? 'Ask Raya' : 'Reply to Raya, or ask a question'} disabled={chat.pending}
         onStop={() => dispatch({ type: 'chatStop', id: chat.id })} />
     </div>
+  </div>
+}
+
+/* Intro (round 14, client: "like a carousel… so beautiful"). Three short beats on an empty page: Raya's character arrives in the
+   centre, "Hi Ben 👋 I'm Raya" streams in word by word, then the character glides into its avatar spot in the margin and the
+   thread begins beside it. About 1.8s in all. The greeting is decoration (the thread's first line says it again), so it is hidden
+   from screen readers. */
+function OnboardingIntro({ name, target, onDone }) {
+  const char = useRef(null)
+  const words = `Hi${name ? ' ' + name : ''} 👋 I'm Raya`.split(' ')
+  const [shown, setShown] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const timers = words.map((_, i) => window.setTimeout(() => setShown(i + 1), 360 + i * 110))
+    timers.push(window.setTimeout(() => {
+      setLeaving(true)
+      const from = char.current?.getBoundingClientRect(), to = target.current?.getBoundingClientRect()
+      if (!from || !to || !char.current.animate) return onDone()
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2)
+      const glide = char.current.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` }],
+        { duration: 600, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' })
+      glide.onfinish = onDone
+    }, 360 + words.length * 110 + 520))
+    return () => timers.forEach(t => window.clearTimeout(t))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return <div data-onboarding-intro="" data-leaving={leaving ? '' : undefined} aria-hidden="true">
+    <span data-intro-character="" ref={char}><span><WorkspaceCharacter size={72} hero /></span></span>
+    <p data-intro-greeting="">{words.map((w, i) => <span key={i} data-on={i < shown ? '' : undefined}>{w}</span>)}</p>
   </div>
 }
 
@@ -746,11 +778,16 @@ function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
   const visible = items.slice(0, Math.min(shown, total)).map((item, i) =>
     i === shown - 1 && item.type === 'text' && words < count ? { ...item, text: item.text.split(/\s+/).slice(0, words).join(' ') } : item)
   // Group runs of Raya items into one AgentReply; user lines render as the user's bubble.
+  // Round 14 (client): Raya speaking again reads as a new turn. A line after a user line or after a finished step's card starts
+  // its own group, with Raya's character in the margin and a little room above it.
   const groups = []
+  let prev = null
   for (const item of visible) {
+    const last = groups[groups.length - 1]
     if (item.type === 'user' || item.type === 'allset') groups.push(item)
-    else if (Array.isArray(groups[groups.length - 1])) groups[groups.length - 1].push(item)
-    else groups.push([item])
+    else if (Array.isArray(last) && !(item.type === 'text' && prev?.type === 'card')) last.push(item)
+    else groups.push(Object.assign([item], { turn: groups.length > 0 }))
+    prev = item
   }
   const allset = visible.some(i => i.type === 'allset')
   const chips = list => list.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => f.action ? onAction(f.action, f.context) : onAction('ask', { text: f.text })}>
@@ -759,7 +796,10 @@ function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
   </button>)
   return <section data-onboarding-thread="" aria-label="Get started with Raya" aria-busy={typing || shown < total}>
     {groups.map((g, i) => Array.isArray(g)
-      ? <AgentReply key={g[0].id || i} items={g} onAction={onAction} />
+      ? g.turn ? <div key={g[0].id || i} data-onboarding-turn="">
+        <span data-answer-avatar="" data-turn-avatar=""><WorkspaceCharacter size={30} animated /></span>
+        <AgentReply items={g} onAction={onAction} />
+      </div> : <AgentReply key={g[0].id || i} items={g} onAction={onAction} />
       : g.type === 'allset' ? <section key={g.id} data-onboarding-allset="" aria-label="Setup complete">
         {/* A plain agent reply (client, seventh session): Raya on the left, one line, the next asks under it. */}
         <span data-answer-avatar="" data-allset-avatar=""><WorkspaceCharacter size={30} animated /></span>
