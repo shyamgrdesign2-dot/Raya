@@ -9,7 +9,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `be1dc01`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+**State:** branch `raya-chat-shell`, last code commit `6952b1b`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
 (never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
@@ -64,6 +64,11 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   (`[data-collection-body]` inline padding removed), ⋮ after the CTA. x icon scaled 1.3 to match other icons' optical size.
   Client also asked: follow Claude for icon sizes and close-button weight everywhere (check each header).
   Sidebar width `--ts-width` is 14.5rem (client: too wide); thread names truncate with an ellipsis.
+
+- `6952b1b` Inbox in the sidebar opens `/inbox` as a page (client: "like Projects, not a sheet"). Project dialog fields wrapped in
+  `DialogBody`. **Rule (client): every popup/dialog must have proper padding; audit all dialogs** (fields directly inside a form
+  under `DialogContent` touch the edges; wrap them in `DialogBody`). `.impeccable/config.json` (untracked) ignores gradient-text for
+  thread-shell.css only (the client-requested green wordmark).
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
