@@ -995,3 +995,13 @@ New client asks, not started:
    - One sticky footer: the count and Import.
 - Round 9: inset panels in cards use 8px corners (import rows, phone tiles); phone card tiles are one row with a 72px code (card ~205px tall, was ~290px).
 - Round 10: phone card is the hint on the left with two small tiles (code over the app name) on the right; stacks centred when the column is under 460px.
+- Round 11: the client disliked both shorter phone cards (rounds 9 and 10). Reverted to the earlier layout: a centred hint above two tiles, each with the app name over a 104px code. Kept the 8px tile corners. Do not shrink this card again without a new direction; if it changes, make it "beautiful" (the client's word), e.g. Raya's character, "Raya on your phone", one line, then the two codes.
+
+## Pick up here (session stopped at 87% of the 5-hour limit)
+In order:
+1. Check the phone card revert in the browser. The user was mid-setup in the preview, so it was not re-checked after the revert.
+2. CRM card after connecting: keep the list. The connected CRM is green with a Connected tag; the others stay connectable or disabled. The same for email and calendar. See Round 8 above.
+3. Import panel, more minimal: Files, then Check (unmatched columns only, matched ones folded), then Rows, with one sticky footer. See Round 8 above.
+4. Import panel width at 1024px: the clamp() rule did not visibly apply (still 397px). Confirm after a reload.
+5. Google sign-in pop-up: test with real clicks.
+6. Older items: Meetings and Events as simple lists; follow-up chips in ordinary threads.
