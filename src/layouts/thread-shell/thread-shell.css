@@ -356,6 +356,10 @@
 }
 
 /* Thread header (9 Dec 2026): no bar. Back, title text and ⋯ sit on the canvas with no fill, border or blur. */
+/* Bug fix (9 Dec 2026, client): the bar was absolute over the scroller (.thread), so the first message slid under it. It is now a
+   normal row at the top of the page column; the chat takes the rest and scrolls on its own, so nothing can hide behind it. */
+[data-thread-shell] [data-conversation-page] > [data-conversation-bar][data-tc-bar] { position: relative; inset: auto; flex: none; }
+[data-thread-shell] [data-conversation-page]:has(> [data-tc-bar]) > .chat { flex: 1 1 auto; min-block-size: 0; }
 [data-thread-shell] [data-conversation-bar][data-tc-bar] {
   gap: var(--space-inline-sm);
   border: 0;
@@ -546,3 +550,41 @@
 [data-thread-shell][data-theme='light'] :is([data-ts-sidebar], [data-ts-body]) { --ts-setup-ink: var(--warning-600); }
 :root:has([data-thread-shell]) .setup-guide-ring .setup-guide-ring-track { stroke: color-mix(in oklab, var(--ts-setup-ink, var(--warning)) 28%, transparent); }
 :root:has([data-thread-shell]) .setup-guide-ring .setup-guide-ring-progress { stroke: var(--ts-setup-ink, var(--warning)); }
+
+/* E2 (9 Dec 2026): no violet or gradients on Raya-authored surfaces in the thread shell (client: neutral greys). AI notices, Why
+   folds and Raya's read keep their place and copy, but lose the drifting gradient edge, the blurred wash and the gradient title.
+   The icon tile is a quiet grey well; the action stays the whitish button. */
+[data-thread-shell] :is([data-ai-surface], [data-ai-notice])::before,
+[data-thread-shell] :is([data-ai-surface], [data-ai-notice])::after { display: none; }
+[data-thread-shell] [data-ai-notice] { border-color: var(--border-soft); background: var(--card); box-shadow: none; }
+[data-thread-shell] [data-ai-notice] [data-slot='alert-title'] { background-image: none; color: var(--foreground); animation: none; }
+[data-thread-shell] [data-ai-notice] [data-slot='alert-icon'] { background: var(--muted); color: var(--foreground); }
+
+/* Record tables: stage and status pills in neutral ink (the blue / violet tint read as AI). Won (g) and lost / risk (r) keep their
+   meaning. */
+[data-thread-shell] .crm-field-pill:is(.b, .tone, [data-deal-stage]):not(.g, .r) { background: var(--muted); color: var(--foreground); }
+
+/* Saved-view pill: quiet text with a chevron, no border or fill; its wrapper loses the dark backing. */
+[data-thread-shell] [data-record-toolbar-views] { background: transparent; }
+[data-thread-shell] [data-record-toolbar-views] [data-slot='select-trigger'] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+[data-thread-shell] [data-record-toolbar-views] [data-slot='select-trigger']:hover { background: var(--muted); }
+/* Lead score bar: neutral ink fill, not AI pink. */
+[data-thread-shell] [data-score-cell-bar] {
+  background: linear-gradient(90deg, var(--foreground) var(--lead-score-fill), var(--border-strong) var(--lead-score-fill));
+}
+
+/* AI tone, everywhere in the thread shell (9 Dec 2026, client: no violet): AI banners, AI card tiles, AI tags and info status tags
+   read as neutral greys. Meaningful tones (success, warning, error) are untouched. */
+[data-thread-shell] :is(.raya-alert--ai, [data-frame-tone='ai']) {
+  border-color: var(--border-soft);
+  background: var(--card);
+  color: var(--foreground);
+}
+[data-thread-shell] :is(.raya-alert--ai, [data-frame-tone='ai']) :is([data-slot='alert-title'], [data-slot='alert-description'], [data-slot='alert-icon']) { color: inherit; }
+[data-thread-shell] [data-raya-card='ai'] [data-card-tile],
+[data-thread-shell] [data-card-tile]:has([data-icon='spark']) { background: var(--muted); color: var(--foreground); }
+[data-thread-shell] :is([data-block-tag='ai'], [data-header-status='info'], .raya-tag[data-tone='ai']) { background: var(--muted); color: var(--foreground); }

@@ -132,7 +132,7 @@ function viewTitle(state, route) {
     const thread = threadById(state, p1)
     return canAccessThreadChat(thread, state.user?.Id) ? thread.title : 'Team thread'
   }
-  if (p0 === 'accounts') return p1 ? accountById(p1)?.Name || 'Company' : 'Companies'
+  if (p0 === 'accounts') return p1 ? accountById(p1)?.Name || 'Company' : q.tab === 'leads' ? 'Leads' : q.tab === 'people' ? 'People' : 'Companies'
   if (p0 === 'pipeline') return 'Deals'
   if (p0 === 'events') return p1 ? eventOf(state, p1)?.name || 'Event' : 'Events'
   if (p0 === 'signals') return 'Signals'
