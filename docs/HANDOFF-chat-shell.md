@@ -1,8 +1,37 @@
 # Raya chat-first shell: full handoff
 
-Updated 9 Dec 2026, end of the first Claude account's session. Read this whole file before touching code. It is a compact version of
+Updated 9 Dec 2026, end of the second Claude account's session (plans A to D done; **next is plan E**, see "Resume here" below).
+First written at the end of the first account's session. Read this whole file before touching code. It is a compact version of
 the entire conversation: what Raya is, what the client asked for (in order), what was built, what is broken or missing, and an exact
 build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF-chat-shell-log.md` (same content, more raw).
+
+---
+
+## Resume here (second account's state, 9 Dec 2026)
+
+- Last code commit: `1f9eb24` (a handoff-only commit follows it). Working tree clean except `docs/session-record-2026-12-08.md` (untracked, never commit). Nothing pushed.
+- Done: **A** (onboarding is a real pinned "Getting started" chat), **B** (every fallback), **C** (connect / import / teammate cards,
+  inline connect in onboarding, import from chat / + menu / home tile, real CSV and paste parsing), **D** (`docs/agent-card-spec.md`,
+  chart blocks `trend` / `bars` / `funnel` / `table`).
+- **Next: plan E (Records cluster)**, then F to J in order. Check `get_usage` after each commit; write this file up before 95%.
+- Small open items left behind (pick up when convenient, none block E):
+  - Settings → Import (the thread shell has no Settings page of its own yet; do it with gap 14).
+  - Skeleton rendering of half-streamed blocks is spec only (`docs/agent-card-spec.md` §4); onboarding paces whole items instead.
+  - No chat route answers with chart blocks yet; a natural place is an "analytics" intent in `send` (`src/store.jsx` ~1556) that
+    posts a `kind: 'blocks'` message rendered through `AgentReply` (same pattern as `kind: 'import'` → `import-reply.jsx`).
+  - People and companies imports are kept as `state.importLists` (no people / companies store); wire them into Records in plan E.
+  - XLSX upload falls back to the sample file (only CSV is parsed).
+  - Not checked: mobile width for the onboarding chat and the new cards; light mode for the onboarding cards.
+- Preview: another chat's dev server may already own port 5175. If `preview_start {name:'raya-app'}` fails, use
+  `preview_start {url:'http://localhost:5175'}` instead. Never start servers from Bash.
+- Where the second account's work lives:
+  - `src/features/onboarding-thread/` (index.jsx: `useOnboarding`, `buildItems`, `PacedReply`, `OnboardingChat`, `SetupMention`;
+    state in `state.onboardingThread`, step order `crm → email → found → import → teammate → done`).
+  - `src/features/agent-blocks/` (`agent-blocks.jsx` registry `BLOCKS`; `rich-blocks.jsx` connect / import / teammate;
+    `chart-blocks.jsx`; `import-reply.jsx` chat import; `examples.js` gallery data, shown at `#/ds` → Agent blocks).
+  - Store additions (`src/store.jsx`): `chatCreate` keeps `kind`; `connectResult` records `connectLast`; `oppRemove`, `sampleLoad`,
+    `sampleRemove`, `importListAdd`, `importListRemove`; import intent in `send` → `kind: 'import'` message.
+  - Thread shell: pinned onboarding row with setup ring and "n of 4" (`thread-shell.tsx`, `App.jsx`); sample-data strip in `App.jsx`.
 
 ---
 
@@ -155,6 +184,12 @@ the chat; everything else (records, artifacts, settings) is quiet and secondary.
 | c01fbfc | Radius scale defined at runtime (no sharp corners) |
 | 82cf4e0 | Onboarding paced reveal (typing dots, one item at a time), one-line promises, Raya lead-ins, "reading" steps before stats |
 | 4fb7c7b, 5ddbcd7, adac8af, 3d68efa | Handoff updates |
+| 12a137d | **Plan A**: onboarding as a real "Getting started" chat, pinned with a setup ring, streamed Raya lines, composer answers each step |
+| b855e78 | **Plan B**: no-CRM paths, typed deal with Undo, sample data, admin request, failed connect, skipped-step nudges, app logos |
+| 9eae8e2 | **Plan C**: connect, import and teammate agent blocks with all states; in-thread import and teammate in onboarding |
+| 9abb804 | **Plan C leftovers**: inline connect card in onboarding, import from chat / + menu / home tile, real CSV and paste parsing |
+| 0a59b2b | **Plan D**: `docs/agent-card-spec.md` |
+| 1f9eb24 | **Plan D**: chart blocks (trend, bars, funnel, table) with hover, source line, screen-reader tables; gallery examples |
 
 Verified in the browser: desktop, rail, mobile drawer; a real chat turn (Running → Today); project create; legacy flag; + menu;
 neutral colours; onboarding end to end as a new user (Salesforce Allow → email Later → stats → teammate create / undo / recreate →
@@ -167,8 +202,8 @@ Start using Raya → CRM-only starters); pill inputs; thread header; artifacts e
 1. ~~FIXED (plan A)~~ Onboarding is rendered on the home, not as a real chat thread (no `state.chats` entry, no sidebar row, composer replies do not
    answer it). Opening copy is plain text, not streamed; no Raya avatar on the turn.
 2. ~~FIXED (plan B)~~ "No CRM" / "Later" paths just skip ahead; no real fallback that gets the user to try something (see plan B).
-3. Connect is a pop-up (`ConnectSheet`), not an inline card in the chat.
-4. Import card path (CRM none / later) not tested in the browser; `/import` is the legacy page.
+3. ~~FIXED (plan C)~~ Connect is a pop-up (`ConnectSheet`), not an inline card in the chat. (The sheet still opens for the sign-in step.)
+4. ~~FIXED (plan C)~~ Import card path (CRM none / later) not tested in the browser; `/import` is the legacy page (still used by the legacy shell).
 5. ~~FIXED~~ "Meetings this week" in the found stats counts bookings even without a calendar.
 6. ~~FIXED (plan B)~~ Connect rows have no app logos.
 7. Records: sidebar "Records" opens Deals only (`/pipeline`, Board default). No cluster.
@@ -254,7 +289,7 @@ light mode and mobile for these cards.
 Accept: every branch (Allow, Admin, Cancel, Later, None, already connected, undo at each step) ends with the user having done or been
 offered a concrete next action; nothing dead-ends.
 
-### C. Inline connect, import and teammate cards (new agent-block types) — MOSTLY DONE (second account, 9 Dec 2026)
+### C. Inline connect, import and teammate cards (new agent-block types) — DONE (second account, 9 Dec 2026; only Settings → Import open)
 
 Built: `src/features/agent-blocks/rich-blocks.jsx` with `connect` (idle / connecting / connected / admin / failed, read / can /
 never lines, per-tool Always allow / Needs approval / Never), `import` (Upload / Paste / From a connected app, detected column
@@ -302,7 +337,7 @@ create teammate, show analytics, explain why, show sources, run steps). Note tha
 and how partial blocks render (skeleton per block). Add chart blocks: `trend` (line), `bars`, `funnel`, `table` summary; neutral
 colours, source line; follow the dataviz skill.
 
-### E. Records cluster (client asked twice)
+### E. Records cluster (client asked twice) — NEXT
 
 - Sidebar: "Records" becomes a collapsible group (chevron, remembers open state) with Deals (`/pipeline`), Companies (`/accounts`),
   People (`/people` or `/contacts`, check which is current), Leads, Meetings (`/meetings`), Events (`/events`), plus custom objects if
