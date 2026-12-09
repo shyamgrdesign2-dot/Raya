@@ -1052,3 +1052,5 @@ The client was unsure ("I might be wrong also, it's up to you"), so treat this a
 - NOT done: task 7 (Google pop-up real-click test), task 8 (Meetings and Events lists, follow-up chips in ordinary threads), hosted end-to-end check of happy flows and import combinations.
 - Known small bug seen: with "No CRM", the Start your pipeline card shows Google Workspace as "Recommended" even when it is already connected.
 - Deploy: the user will connect the GitHub repo to Vercel themselves. Clean clone of `main` builds. Local Vercel link removed; the empty project `raya-onboarding-prototype` in team-design3 still exists (delete it only if the user asks).
+- First visit signed out (store.jsx load): no saved state → `{ ...freshState('repeat'), session: null }`. Verified: fresh browser lands on Start free; Continue with Google pop-up (account picker, consent, Allow) → setup starts (task 7 covered); reload stays signed in; Repeat user → demo home.
+- Vercel: `.vercelignore` now keeps `docs/frontend-foundation/` (foundations.tsx imports it raw). The user's redeploy of 0012f5e failed because it rebuilt the old commit; deploy `main` (latest).
