@@ -539,3 +539,10 @@
 }
 [data-user-named-name] { font-size: var(--text-sm); }
 [data-ts-sidebar][data-state='closed'] [data-ts-foot] .user-button { justify-content: center; }
+
+/* Setup ring (9 Dec 2026, client): warning orange, not green, wherever it shows in the thread shell (footer strip, rail, pinned
+   row, profile menu). The track is a faint orange; progress is solid warning. Portaled menus are covered by :root:has(). */
+[data-thread-shell] :is([data-ts-sidebar], [data-ts-body]) { --ts-setup-ink: var(--warning-500); }
+[data-thread-shell][data-theme='light'] :is([data-ts-sidebar], [data-ts-body]) { --ts-setup-ink: var(--warning-600); }
+:root:has([data-thread-shell]) .setup-guide-ring .setup-guide-ring-track { stroke: color-mix(in oklab, var(--ts-setup-ink, var(--warning)) 28%, transparent); }
+:root:has([data-thread-shell]) .setup-guide-ring .setup-guide-ring-progress { stroke: var(--ts-setup-ink, var(--warning)); }
