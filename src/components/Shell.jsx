@@ -535,12 +535,14 @@ const SUGGESTIONS_SHOWN = 6
 const iconOk = name => iconNames.includes(name) ? name : 'spark'
 function SuggestionList({ jobs, crm, onRun }) {
   const [all, setAll] = useState(false)
-  const shown = all ? jobs : jobs.slice(0, SUGGESTIONS_SHOWN), hidden = jobs.length - shown.length
+  // Thread shell: 3 next prompts, like Claude and Perplexity; the rest behind Show more.
+  const shown = all ? jobs : jobs.slice(0, threadShell ? 3 : SUGGESTIONS_SHOWN), hidden = jobs.length - shown.length
   return (
     <div data-thread-suggestions="" role="group" aria-label="Suggested next">
       {shown.map(j => <button key={j.id} type="button" data-thread-suggestion="" title={j.title} onClick={() => onRun(j)}>
         <RayaIcon name={iconOk(j.icon)} size="sm" variant="bulk" />
         <span data-suggestion-label="">{JOB_CHIP[j.id] || j.title}{!threadShell && j.id === 'pipeline_risk' && !crm && <small>Sample deals</small>}</span>
+        {threadShell && <span data-suggestion-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>}
       </button>)}
       {hidden > 0 && <button type="button" data-thread-suggestions-more="" onClick={() => setAll(true)}>
         <RayaIcon name="down" size="xs" />Show {hidden} more

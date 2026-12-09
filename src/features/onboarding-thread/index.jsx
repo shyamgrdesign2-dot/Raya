@@ -15,6 +15,7 @@ import { meetingRows } from '../../calendar'
 import { tempId } from '../../model'
 import { STAGES } from '../../data'
 import { consentFor } from '../../components/ConnectSheet'
+import { Icon as RayaIcon } from '@/components/icons'
 import './onboarding-thread.css'
 
 const CRMS = ['Salesforce', 'HubSpot', 'Zoho CRM', 'Pipedrive', 'Attio']
@@ -515,7 +516,7 @@ export function OnboardingThread({ chat }) {
   notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step || i.anchor === n.step)).forEach(n => merged.push(...noteItems(n)))
 
   return <>
-    <PacedReply items={merged} onAction={onAction} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
+    <PacedReply items={merged} onAction={onAction} follow={ob.scan === 'done' ? FOLLOW_UPS : null} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
     {/* After setup the thread is an ordinary chat: what the user asks next lands under it. */}
     {chat?.messages?.length > 0 && <Thread chat={chat} />}
   </>
@@ -570,7 +571,14 @@ export function OnboardingChat({ chat }) {
 /* Paced reply (client rounds 4 and 6): Raya's lines arrive one at a time. Typing dots, then each line streams word by word
    (~25 ms a word); cards fade in after the line that introduces them. A fresh thread plays from the top; on return everything
    already said shows at once and only new lines are paced. Reduced motion shows them at once. User lines show at once. */
-function PacedReply({ items, onAction, fresh, onPlayed }) {
+/* Follow-ups (client, fifth session): after the first look, three next prompts sit at the end of the thread, just above the
+   composer. They ask Raya in this thread. */
+const FOLLOW_UPS = [
+  { icon: 'calendar', label: 'Brief me for Helix Health', text: 'Brief me for my Helix Health meeting tomorrow' },
+  { icon: 'signal', label: 'Show the 3 quiet deals', text: 'Show me the 3 deals that have gone quiet' },
+  { icon: 'mail', label: 'Draft follow-ups', text: 'Draft follow-ups for my quiet deals' },
+]
+function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
   const total = items.length
   const [shown, setShown] = useState(() => fresh ? 0 : total)
   const [words, setWords] = useState(Infinity)
@@ -623,6 +631,12 @@ function PacedReply({ items, onAction, fresh, onPlayed }) {
       ? <AgentReply key={g[0].id || i} items={g} onAction={onAction} />
       : <div key={g.id} data-onboarding-user=""><UserLine m={{ text: g.text }} /></div>)}
     {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
+    {follow && !typing && shown >= total && <div data-thread-suggestions="" data-follow-ups="" role="group" aria-label="Ask next">
+      {follow.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => onAction('ask', { text: f.text })}>
+        <RayaIcon name={f.icon} size="sm" variant="bulk" /><span data-suggestion-label="">{f.label}</span>
+        <span data-suggestion-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>
+      </button>)}
+    </div>}
     <div ref={end} />
   </section>
 }

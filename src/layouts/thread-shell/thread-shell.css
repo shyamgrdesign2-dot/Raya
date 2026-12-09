@@ -1250,3 +1250,10 @@
 [data-conversation-empty] [data-thread-starters] li { display: flex; }
 [data-conversation-empty] [data-thread-starters] button { flex: 1; align-items: center; }
 [data-conversation-empty] [data-thread-starters] :is([data-starter-label], [data-starter-hint]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Follow-up chips (fifth session): icon, label, an arrow that slides in on hover. */
+[data-thread-shell] [data-thread-suggestion] { gap: var(--space-inline-sm); }
+[data-thread-shell] [data-thread-suggestion] [data-suggestion-go] { display: inline-flex; color: var(--muted-foreground); opacity: 0; transform: translateX(-2px); transition: opacity 120ms ease, transform 120ms ease; }
+[data-thread-shell] [data-thread-suggestion]:is(:hover, :focus-visible) [data-suggestion-go] { opacity: 1; transform: none; }
+[data-thread-shell] [data-thread-suggestion]:hover > svg { color: var(--foreground); }
+[data-thread-shell] [data-follow-ups] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); margin-block-start: var(--space-inline-md); }
