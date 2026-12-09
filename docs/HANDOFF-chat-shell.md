@@ -9,7 +9,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `cedd4c6`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+**State:** branch `raya-chat-shell`, last code commit `747056f`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
 (never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
@@ -41,6 +41,16 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   Projects: solid primary "New project" (not tonal), dashed empty panel, header button hidden while empty. Sidebar "Plugins" is now
   "Connectors" (client: the page says Connectors, the sidebar said Plugins).
 
+- `75a4604` Sticky section toolbars at top 0 in the thread shell; closing the chat column and pressing Ask again restores the
+  same thread (`lastAsk` ref in App.jsx).
+- `747056f` **Ask Raya is the glass dock at the bottom** (client: "like the scraped-order version, plain, no grey/tinted gradient"):
+  `AskDock` (`src/features/ask-dock`) rendered inside `ThreadShell` children when `askHere && !sideChat`, positioned absolute in
+  `[data-ts-main]` (centred on the page area), neutral glass, no turning agent edge. The top-right pill is gone (it overlapped
+  "New thread" on /threads). **Artifact card** in replies (`ArtifactLink`, Shell.jsx, thread shell only): one clickable card (icon
+  tile, title, kind) that opens the artifact beside the chat. **File cards get View** (`ReplyBar.jsx` FileCard) → `openCanvas()` from
+  `src/layouts/thread-shell/canvas.tsx` (tiny external store, not persisted; `CanvasPanel` rendered by ThreadShell, closes on route
+  change and Esc): table canvas on the right of the thread with Download and ×. Not yet browser-checked: click View on a run's CSV card.
+
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
    bring it back, not only ×), the divider draggable (done) and visible (done). Chat header and page header should read as one row.
@@ -57,6 +67,16 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 6. Meetings: remove the icon circle backgrounds on "1 to answer" / "2 to handle" (plain icons), avatars of several people overlap with
    different colours, no tonal fills that blend into the page, remove the stray bottom stroke under the tab row.
 7. Telegram / Slack strip for first-time users = plan H (client reminded: "you missed it, pick it").
+8. **Interactive buttons and reply structure** (client, with screenshots of the side chat): buttons inside replies look weak; study
+   how Claude / Codex structure an agent reply (lead sentence, then the result card, then follow-ups) and restructure (plan G).
+9. **Threads page** (`/threads`): the Active / Loops / Archived tab row is cramped and misaligned, rows carry violet spark tiles;
+   make it a plain list like the sidebar (no tiles) with a quiet filter.
+10. **Notifications / Inbox must be more minimal** than before (client: "think how to make it minimal and better"): plan I tray,
+    plain rows, no coloured tiles, one line per item with time on the right.
+11. **Open question for Shyam:** "Clicking on it, why are you taking me into a sidebar rather than opening it in a window, like
+    Deals?" It is unclear which click (likely a thread or an item opened in the left chat column instead of the main area). Ask
+    which element; default: anything that is a page (artifact, record, thread from /threads) opens in the main area, the left
+    column is only the chat.
 
 **Next, in order (after the 7 above):** E2 leftovers (Events toolbar, board check, default columns, chat record links via
 `showPeek`), K (onboarding v2), M (sidebar sections), F, G (activity timeline first, section 17), I, J.
