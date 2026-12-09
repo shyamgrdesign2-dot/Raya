@@ -365,6 +365,21 @@ function LegacyApp() {
      Raya brings the same thread back. */
   const lastAsk = useRef(null)
   useEffect(() => { if (state.sideChat && state.sideChat !== 'new') lastAsk.current = state.sideChat }, [state.sideChat])
+  // Opening something from inside a thread (a company, deal or person link in a reply) keeps the thread beside it, like an
+  // artifact: the chat stays as the left column and the record opens on the right (9 Dec 2026, client). Sidebar navigation
+  // sets sidebarNav first, so it still opens pages full width.
+  const sidebarNav = useRef(false)
+  const prevPath = useRef(route.path)
+  useEffect(() => {
+    const before = prevPath.current
+    prevPath.current = route.path
+    const fromSidebar = sidebarNav.current
+    sidebarNav.current = false
+    if (!threadShell || fromSidebar || state.sideChat) return
+    const m = /^\/chat\/([^/?]+)/.exec(before || '')
+    if (m && !/^\/(chat|home|welcome|signin|signup)(\/|$|\?)/.test(route.path) && (state.chats || []).some(c => c.id === m[1]))
+      dispatch({ type: 'set', key: 'sideChat', value: m[1] })
+  }, [route.path]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!flags.shell || !state.session) return
     const mac = /mac/i.test(navigator.platform)
@@ -746,6 +761,7 @@ function LegacyApp() {
       {announcer}
       <Suspense fallback={<PageSkeleton />}>
         {threadShell ? <ThreadShell path={currentLocation} onNavigate={to => {
+          sidebarNav.current = true
           // Sidebar navigation opens the page full width (9 Dec 2026, client): the chat column belongs only to an item opened from a
           // card inside a chat, like Claude, so it closes when you go somewhere from the sidebar.
           if (state.sideChat) dispatch({ type: 'set', key: 'sideChat', value: null })

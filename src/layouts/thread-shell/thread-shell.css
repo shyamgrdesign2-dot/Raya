@@ -1034,3 +1034,53 @@
 /* Search "/" key: equal inset top, bottom and right. */
 [data-thread-shell] [data-search-field] > [data-search-field-slot] { inset-block: 0; inset-inline-end: var(--space-1-5, 6px); }
 [data-thread-shell] [data-search-field] > [data-search-field-key] kbd { display: inline-grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding: 0; border-radius: var(--radius-sm, 6px); }
+
+/* Inbox tabs: same left edge as the title and toolbar, and sticky with the toolbar (9 Dec 2026, client). */
+[data-thread-shell] main [data-workspace-tabs][aria-label='Inbox sections'] {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  margin-inline: var(--space-4, 16px);
+  padding-top: var(--space-1, 4px);
+  background: var(--background);
+}
+[data-thread-shell] main:has([aria-label='Inbox sections']) [data-section-toolbar] { top: 43px; }
+
+/* "Why this change" is a visible tinted button; its evidence opens in a tinted panel with a left rule (client: "visible
+   gradient, not faded"). Green from the brand, never violet. Applies to Inbox record changes and CRM updates. */
+[data-thread-shell] .suggestion [data-why-head] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5, 6px);
+  padding: var(--space-1, 4px) var(--space-2-5, 10px);
+  border-radius: var(--radius-full, 9999px);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 22%, transparent), color-mix(in oklab, var(--primary) 8%, transparent));
+}
+[data-thread-shell] .suggestion [data-why-head] > b,
+[data-thread-shell] .suggestion [data-why-head] [data-ai-surface-icon] { color: color-mix(in oklab, var(--primary) 70%, var(--foreground)); font-weight: 600; }
+[data-thread-shell] .suggestion [data-why-body] {
+  margin-top: var(--space-2, 8px);
+  padding: var(--space-3, 12px);
+  border-inline-start: 2px solid var(--primary);
+  border-radius: 0 var(--radius-md, 8px) var(--radius-md, 8px) 0;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 16%, transparent), color-mix(in oklab, var(--primary) 4%, transparent));
+}
+[data-thread-shell] .suggestion [data-why-evidence] { border: 0; background: color-mix(in oklab, var(--background) 55%, transparent); }
+[data-thread-shell] .suggestion [data-why-label] { color: color-mix(in oklab, var(--primary) 70%, var(--foreground)); }
+
+/* CRM updates: the same card as record changes (hairline card, quoted change row). */
+[data-thread-shell] .update-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--card);
+  box-shadow: none;
+}
+[data-thread-shell] .update-card .suggestion-head {
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  border-inline-start: 2px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+  border-radius: 0 var(--radius-md, 8px) var(--radius-md, 8px) 0;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+[data-thread-shell] .update-card .suggestion-to { color: var(--foreground); font-weight: 600; }
+[data-thread-shell] .update-card .suggestion-from { color: var(--foreground-tertiary); }
+[data-thread-shell] .update-card .suggestion-icon { background: transparent; color: var(--muted-foreground); }
