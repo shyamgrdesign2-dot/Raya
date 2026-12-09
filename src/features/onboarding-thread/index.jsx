@@ -601,7 +601,10 @@ export function OnboardingThread({ chat }) {
   // after its card (and the trust line under the CRM card), before the next lead line or the user's own words.
   const merged = []
   let open = null
-  const close = () => { if (open) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
+  // Seventh session (client: "is this even copyable?"): Copy, Good and Bad only follow a reply with something in it to keep or
+  // rate, the first look's findings or a stats card. Setup cards (connect, about, import, teammate, phone) are actions: no bar.
+  const worthBar = card => card.id === 'scan' || (card.blocks || []).some(b => b.type === 'stats' || b.type === 'findings')
+  const close = () => { if (open && worthBar(open)) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
   for (const item of items) {
     if ((item.type === 'text' || item.type === 'user') && !String(item.id).startsWith('scan-')) close()
     if (item.type === 'anchor') { close(); notes.filter(n => n.step === item.anchor).forEach(n => merged.push(...noteItems(n))); continue }
