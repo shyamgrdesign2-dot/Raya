@@ -74,6 +74,7 @@ export const SHOWCASE_TURNS = [
   { id: 'destructive', ask: 'Delete my stale leads', show: 'blocks', items: ex('delete') },
   { id: 'connect', ask: 'Connect HubSpot', show: 'blocks', items: [...ex('connect'), ...ex('connect-states')] },
   { id: 'import', ask: 'Import a list of deals', show: 'blocks', items: ex('import') },
+  { id: 'upload', ask: 'Here are the RFP files', show: 'blocks', items: ex('upload') },
   { id: 'teammate', ask: 'Make me a teammate for meeting prep', show: 'blocks', items: ex('teammate') },
   { id: 'analytics', ask: 'How is my pipeline trending?', show: 'blocks', items: [...ex('analytics'), ...ex('charts')] },
   { id: 'file', ask: 'Export my open deals', show: 'file', text: 'Here are your 5 largest open deals. View opens them beside this thread.' },
@@ -98,11 +99,36 @@ function tagged(items, turn) {
 }
 
 // Apply what the user did (chat.showcase[msgId][cardId]) on top of the seeded data.
+/* Run states (client, 9 Dec 2026: "once I click Stop or Pause, how does the status change?"). A running card never folds away:
+     Pause   status Paused (amber), a note says where it stopped and that nothing is lost, footer Stop + Resume.
+     Stop    status Stopped (grey), the live step ends, the rest are skipped, the note says what was kept, footer Start again.
+     Resume / Start again   back to Running.
+   The work log above the card follows the same state (see runLog). */
+const RUN = {
+  paused: card => ({ status: { label: 'Paused', tone: 'warning' },
+    note: { type: 'banner', tone: 'warning', text: `Paused${card.blocks?.some(b => b.type === 'progress') ? ' at 31 of 48' : ' before email 4 of 12'}. Nothing is lost; Resume picks up where it left off.` },
+    actions: [{ label: 'Stop', icon: 'stop', kind: 'danger', name: 'stop' }, { label: 'Resume', icon: 'play', kind: 'primary', name: 'resume' }] }),
+  stopped: () => ({ status: { label: 'Stopped', tone: 'neutral' },
+    note: { type: 'banner', tone: 'neutral', text: 'Stopped by you. What was done is kept, nothing was sent, and nothing else will run.' },
+    actions: [{ label: 'Open the run', icon: 'right', kind: 'neutral', name: 'open' }, { label: 'Start again', icon: 'refresh', kind: 'primary', name: 'resume' }] }),
+}
+const tagRun = (card, id) => ({ ...card, footer: { ...card.footer, actions: card.footer.actions.map(a => ({ ...a, context: { sc: { card: id, label: a.label, kind: a.kind } } })) } })
+const STEP_AFTER = { stopped: { run: 'failed', wait: 'wait' }, paused: { run: 'wait' } }
+export const runLog = (log, run) => !run || !log ? log : {
+  ...log, state: run === 'stopped' ? 'stopped' : 'you', label: run === 'stopped' ? 'Stopped by you · 2 of 4 steps done' : 'Paused · waiting for you',
+  steps: log.steps.map(st => st.state === 'run' ? { ...st, state: run === 'stopped' ? 'stopped' : 'you', items: undefined } : st),
+}
+
 function applied(items, done = {}) {
   const fix = card => {
     const d = done[card.id]
     if (!d) return card
     if (d.cleared) return { ...card, resolved: undefined }
+    if (d.run) {
+      const r = RUN[d.run](card)
+      const blocks = (card.blocks || []).map(b => b.type === 'steps' ? { ...b, items: b.items.map(st => ({ ...st, state: STEP_AFTER[d.run][st.state] || st.state })) } : b)
+      return tagRun({ ...card, status: r.status, blocks: [r.note, ...blocks], footer: { ...card.footer, actions: r.actions } }, card.id)
+    }
     return { ...card, ...(d.resolved ? { resolved: d.resolved } : {}),
       blocks: (card.blocks || []).map((b, bi) => d.blocks?.[bi] ? { ...b, ...d.blocks[bi] } : b) }
   }
@@ -136,6 +162,10 @@ export function ShowcaseReply({ chat, m }) {
       ids.forEach(id => { next[id] = { resolved: { tone: 'success', text: `${verb(name, sc.label)}. Showcase only, nothing was sent.`, undo: { name: 'undo', context: { sc: { card: id } } } } } })
       return dispatch({ type: 'chatPatch', id: chat.id, patch: { showcase: { ...(chat.showcase || {}), [m.id]: next } } })
     }
+    // Run controls change the card's state instead of folding it.
+    if (name === 'pause') return save(sc.card, { run: 'paused' })
+    if (name === 'stop' && (base || []).some(it => it.id === sc.card && it.status?.running || done[sc.card]?.run === 'paused')) return save(sc.card, { run: 'stopped' })
+    if (name === 'resume') return save(sc.card, { cleared: true })
     if (context.op === 'later') return fold('Not now. Ask me again any time.', 'neutral', 'clock')
     if (name === 'connect' && context.op) {
       if (context.op === 'copy') return notify?.('Copied the request for your admin.')
@@ -144,6 +174,7 @@ export function ShowcaseReply({ chat, m }) {
     }
     if (name === 'import' && context.op === 'run') return block({ result: { created: context.file?.rows?.length || 6, merged: context.duplicates === 'merge' ? 1 : 0, skipped: 0 } })
     if (name === 'import' && context.op === 'undo') return block({ result: undefined })
+    if (name === 'upload' && context.op) return block(context.op === 'undo' ? { state: undefined } : { state: context.op === 'send' ? 'sent' : 'saved', count: context.count })
     if (name === 'teammate' && context.op) return block({ state: context.op === 'undo' ? 'draft' : 'created', character: 'raya' })
     if (context.value !== undefined) return fold(`You picked ${[].concat(context.value).map(v => sc.opts?.[v] || v).join(', ')}. I will use that.`)
     if (name === 'open' || name === 'find' || name === 'reconnect' || name === 'edit') return notify?.('In a real thread this opens it. The showcase keeps you here.')
@@ -151,9 +182,10 @@ export function ShowcaseReply({ chat, m }) {
     return fold(`${verb(name, sc.label)}. Showcase only, ${sc.mail ? 'nothing was sent' : 'nothing changed in your CRM'}.`, tone, tone === 'neutral' ? 'x' : undefined)
   }
   const items = base ? applied(base, done) : null
+  const log = runLog(turn.log, Object.values(done).find(d => d.run)?.run)
   return <>
     <span data-showcase-turn={turn.id} hidden />
-    {turn.log && <WorkLogBlock state={turn.log.state} label={turn.log.label} steps={turn.log.steps} defaultOpen={turn.log.state !== 'done'} />}
+    {log && <WorkLogBlock key={log.state} state={log.state} label={log.label} steps={log.steps} defaultOpen={log.state !== 'done'} />}
     {turn.show === 'file' && <FileCard name="Open deals, top 5" rows={EXPORT_ROWS} />}
     {items && <AgentReply items={items} onAction={onAction} />}
   </>
@@ -162,7 +194,7 @@ export function ShowcaseReply({ chat, m }) {
 /* Seed once per user: the thread, its turns, and the dashboard the artifact turn opens. Deleting the thread keeps it gone
    (showcaseSeeded stays set); Start as new user / Switch to repeat user reset state, so each user starts with it. */
 // Bump when the turns change: an existing showcase thread is re-seeded in place (same id, pinned state kept).
-export const SHOWCASE_V = 6
+export const SHOWCASE_V = 7
 export const showcaseStale = state => {
   const c = state.chats.find(x => x.kind === 'showcase')
   return c ? c.showcaseV !== SHOWCASE_V : !state.showcaseSeeded

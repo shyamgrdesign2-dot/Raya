@@ -1113,8 +1113,6 @@
 [data-thread-shell] [data-ts-canvas-close] svg [stroke] { stroke-width: 2; }
 [data-thread-shell] :is([data-solid-close], [data-ts-canvas-close]):hover { background: var(--accent); }
 [data-thread-shell] [data-ts-canvas-action] { border-color: transparent; background: var(--muted); }
-[data-thread-shell] [data-frame-icon-action] { color: var(--muted-foreground); }
-[data-thread-shell] [data-frame-icon-action]:hover { color: var(--foreground); }
 
 /* File card (thread shell): the artifact card's shape, with its actions on the right. The name opens View; it wraps in the chat column. */
 [data-reply-file] { inline-size: min(100%, 30rem); flex-wrap: wrap; cursor: default; }
@@ -1155,3 +1153,6 @@
 }
 [data-reply-file-icon]:hover { background: var(--muted); color: var(--foreground); }
 [data-reply-artifact-icon] svg[data-variant='bulk'] { color: var(--foreground); }
+[data-reply-file-view] { display: inline-flex; gap: var(--space-1-5); align-items: center; }
+[data-reply-artifact-go] { display: grid; place-items: center; margin-inline-start: auto; color: var(--muted-foreground); transition: transform 120ms ease, color 120ms ease; }
+[data-reply-artifact]:hover [data-reply-artifact-go] { color: var(--foreground); transform: translateX(2px); }

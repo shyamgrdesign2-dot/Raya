@@ -135,9 +135,9 @@ export function ImportBlock({ b, send }) {
   }
   if (step === 'source') return <div data-block="import" data-state="source">
     <ul data-import-sources="">
-      <li><label data-import-source=""><Icon name="upload" size="sm" variant="bulk" /><span><b>Upload a file</b><small>CSV or XLSX. It stays in this browser.</small></span>
+      <li><label data-import-source=""><Icon name="upload" size="sm" /><span><b>Upload a file</b><small>CSV or XLSX. It stays in this browser.</small></span>
         <input type="file" accept=".csv,.xlsx,.xls" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label></li>
-      <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="sheet" size="sm" variant="bulk" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
+      <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="copy" size="sm" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
       {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Read only</small></span></button></li>)}
     </ul>
     {paste && <form data-import-paste="" onSubmit={e => { e.preventDefault(); const t = new FormData(e.currentTarget).get('rows'); t ? pasted(String(t)) : pick('paste') }}>
@@ -198,6 +198,45 @@ export function TeammateBlock({ b, send }) {
         <Act kind="neutral" onClick={() => setEditing(v => !v)}>{editing ? 'Done editing' : 'Edit'}</Act>
         <Act kind="primary" onClick={() => emit(send, b, { op: 'create', name, job })}>Create teammate</Act>
       </>}
+    </div>
+  </div>
+}
+
+/* ---------- upload (fifth session) ----------
+   { type:'upload', label?, hint?, accept?, max?, action, saveLabel?, sendLabel?, state?:'sent'|'saved', files? }
+   Several files at once: drop them on the card or Browse. Each file shows its type, size and a remove button. Send gives them to Raya
+   for this thread; Save keeps them in Knowledge for every thread. Nothing leaves the browser in the prototype. */
+const KB = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`
+const fileIcon = name => /\.(png|jpe?g|gif|webp|svg)$/i.test(name) ? 'file' : /\.(csv|xlsx?|tsv)$/i.test(name) ? 'sheet' : 'file'
+export function UploadBlock({ b, send }) {
+  const [files, setFiles] = useState(b.files || [])
+  const [over, setOver] = useState(false)
+  const max = b.max || 10
+  const add = list => setFiles(prev => [...prev, ...[...list].map(f => ({ name: f.name, size: f.size }))]
+    .filter((f, i, all) => all.findIndex(x => x.name === f.name) === i).slice(0, max))
+  if (b.state === 'sent' || b.state === 'saved') return <div data-block="upload" data-state="done">
+    <p data-import-result=""><Icon name="checkCircle" size="sm" variant="bulk" />{b.state === 'sent'
+      ? `Sent ${b.count} file${b.count === 1 ? '' : 's'}. I am reading ${b.count === 1 ? 'it' : 'them'} now.`
+      : `Saved ${b.count} file${b.count === 1 ? '' : 's'} to Knowledge. Every thread can use ${b.count === 1 ? 'it' : 'them'}.`}</p>
+    <div data-block-actions=""><Act kind="neutral" onClick={() => emit(send, b, { op: 'undo' })}><Icon name="undo" size="sm" />Undo</Act></div>
+  </div>
+  return <div data-block="upload">
+    <label data-upload-drop="" data-over={over ? '' : undefined}
+      onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+      onDrop={e => { e.preventDefault(); setOver(false); add(e.dataTransfer.files) }}>
+      <span data-upload-drop-icon="" aria-hidden="true"><Icon name="upload" size="md" /></span>
+      <b>{over ? 'Drop to add' : 'Drop files here, or browse'}</b>
+      <small>{b.hint || `PDF, Word, CSV or images · up to ${max} files`}</small>
+      <input type="file" multiple accept={b.accept} onChange={e => { add(e.target.files); e.target.value = '' }} />
+    </label>
+    {files.length > 0 && <ul data-upload-files="" aria-label="Files to send">{files.map(f => <li key={f.name}>
+      <Icon name={fileIcon(f.name)} size="sm" /><span><b>{f.name}</b><small>{KB(f.size)}</small></span>
+      <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(list => list.filter(x => x.name !== f.name))}><Icon name="x" size="xs" /></button>
+    </li>)}</ul>}
+    <div data-block-actions="">
+      <Act kind="skip" onClick={() => emit(send, b, { op: 'later' })}>Later</Act>
+      <Act kind="neutral" disabled={!files.length} onClick={() => emit(send, b, { op: 'save', count: files.length })}>{b.saveLabel || 'Save to Knowledge'}</Act>
+      <Act kind="primary" disabled={!files.length} onClick={() => emit(send, b, { op: 'send', count: files.length })}>{files.length ? `Send ${files.length} file${files.length === 1 ? '' : 's'}` : (b.sendLabel || 'Send')}</Act>
     </div>
   </div>
 }

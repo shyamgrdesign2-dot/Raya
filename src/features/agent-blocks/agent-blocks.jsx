@@ -3,7 +3,7 @@ import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
 import { Logo } from '@/components/ui'
-import { ConnectBlock, ImportBlock, TeammateBlock } from './rich-blocks'
+import { ConnectBlock, ImportBlock, TeammateBlock, UploadBlock } from './rich-blocks'
 import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
 import './agent-blocks.css'
 
@@ -259,6 +259,7 @@ const BLOCKS = {
   table: TableBlock,
   connect: ConnectBlock,
   import: ImportBlock,
+  upload: UploadBlock,
   teammate: TeammateBlock,
   rule: ({ b }) => <div data-block="rule">
     <span data-block-rule-when="">When</span><p>{b.when}</p>

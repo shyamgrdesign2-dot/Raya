@@ -61,7 +61,8 @@ function FrameButton({ action, variant = 'tonal', theme, size }: {
 }) {
   const style = { variant: action.variant ?? variant, theme: action.theme ?? theme, size }
   if (action.iconOnly && action.icon) {
-    return <Button variant="ghost" theme="neutral" size="icon-sm" type="button" disabled={action.disabled} onClick={action.onSelect}
+    // Tonal icon buttons (client, 9 Dec 2026: "download and refresh as tonal icons, so users can see them").
+    return <Button variant="tonal" theme="neutral" size="icon-sm" type="button" disabled={action.disabled} onClick={action.onSelect}
       aria-label={action.label} title={action.label} data-frame-icon-action="">
       <Icon name={action.icon} size="sm" />
     </Button>

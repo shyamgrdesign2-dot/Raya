@@ -29,7 +29,7 @@ the user never sees two × side by side.
 | Title | 15px semibold, truncates | the object's own name |
 | Status tag | **tonal tag** (neutral) | access or state: "Only you", "Shared", "Draft", "Read only" |
 | Meta line | muted 12px, dot or bar separated | kind · owner · updated |
-| Quiet actions | **ghost, icon only**, muted ink, tooltip = label | at most 2 (Refresh, Download / Copy) |
+| Quiet actions | **tonal, icon only** (muted fill so they are visible), tooltip = label | at most 2 (Refresh, Download / Copy) |
 | Main action | **tonal, with label** | one only: Share (artifact), Download (file canvas), Open in CRM (record) |
 | ⋮ | ghost | everything else (Copy link, Details, Rename, Delete) |
 | × | **solid** beside a thread: filled muted circle, full ink, 2px stroke, 32px | plain ghost × on a full page |

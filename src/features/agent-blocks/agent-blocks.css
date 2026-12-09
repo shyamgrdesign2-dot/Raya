@@ -703,3 +703,32 @@
 [data-chart-legend-list] { flex: 1 1 10rem; flex-direction: column; flex-wrap: nowrap; gap: var(--space-1-5); }
 [data-chart-legend-list] li { display: grid; grid-template-columns: 0.625rem 1fr auto 2.5rem; gap: var(--space-inline-sm); font-size: var(--text-sm); cursor: default; }
 [data-chart-legend-list] li small { color: var(--muted-foreground); font-size: var(--text-xs); text-align: end; font-variant-numeric: tabular-nums; }
+
+/* upload: a dashed drop zone (the one dashed stroke in a card: it marks a target), then the files as tonal rows. */
+[data-block='upload'] { display: grid; gap: var(--space-inline-md); }
+[data-upload-drop] {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-card) var(--space-inline-md);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--tonal-bg);
+  text-align: center;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+[data-upload-drop]:hover, [data-upload-drop][data-over] { border-color: var(--foreground); background: var(--tonal-bg-hover); }
+[data-upload-drop]:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-upload-drop] input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+[data-upload-drop] b { font-size: var(--text-sm); font-weight: 500; }
+[data-upload-drop] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-upload-drop-icon] { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; margin-block-end: var(--space-inline-xs); border-radius: var(--radius-pill); background: var(--background); }
+[data-upload-files] { display: grid; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
+[data-upload-files] li { display: flex; gap: var(--space-inline-sm); align-items: center; padding: var(--space-inline-sm) var(--space-inline-md); border-radius: var(--raya-radius-md); background: var(--tonal-bg); }
+[data-upload-files] li > span { display: grid; flex: 1; min-inline-size: 0; }
+[data-upload-files] b { overflow: hidden; font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+[data-upload-files] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-upload-files] button { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted-foreground); cursor: pointer; }
+[data-upload-files] button:hover { background: var(--muted); color: var(--foreground); }

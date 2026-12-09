@@ -349,6 +349,7 @@ function ArtifactLink({ id }) {
   if (threadShell) return <button type="button" data-reply-artifact="" onClick={open} aria-label={`Open ${a.title}`}>
     <span data-reply-artifact-icon="" aria-hidden="true"><Icon name="artifact" /></span>
     <span data-reply-artifact-text=""><b>{a.title}</b><small>{a.kind ? a.kind[0].toUpperCase() + a.kind.slice(1) : 'Page'} · Click to open</small></span>
+    <span data-reply-artifact-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>
   </button>
   return <div className="artifact-link"><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={open}>Open page</button></div>
 }

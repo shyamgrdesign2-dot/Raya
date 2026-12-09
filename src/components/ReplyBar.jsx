@@ -55,15 +55,16 @@ export function FileCard({ name, rows }) {
     <div data-reply-artifact="" data-reply-file="" role="group" aria-label={name}>
       <span data-reply-artifact-icon="" aria-hidden="true"><RayaIcon name="sheet" size="sm" variant="bulk" /></span>
       <button type="button" data-reply-artifact-text="" data-reply-file-open="" onClick={view}>
-        <b>{name}</b><small>Spreadsheet · CSV · {rows.length} {rows.length === 1 ? 'row' : 'rows'}</small>
+        <b>{name}</b><small>Spreadsheet · CSV · {rows.length} {rows.length === 1 ? 'row' : 'rows'} · Click to view</small>
       </button>
+      {/* Client (9 Dec 2026): View is the last thing on the card, with its arrow, like the artifact card's open arrow. */}
       <span data-reply-file-actions="">
-        <button type="button" data-reply-file-view="" onClick={view}>View</button>
         <Act label="Download CSV"><button type="button" data-reply-file-icon="" aria-label="Download CSV" onClick={download}><RayaIcon name="download" size="sm" /></button></Act>
         <Menu align="right" width={200} items={[
           { label: 'Download CSV', icon: 'download', onClick: download },
           { label: 'Copy as table', icon: 'copy', onClick: copy },
         ]} trigger={({ toggle, open }) => <button type="button" data-reply-file-icon="" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label="More file actions"><RayaIcon name="more" size="sm" /></button>} />
+        <button type="button" data-reply-file-view="" onClick={view}>View<RayaIcon name="arrowR" size="xs" /></button>
       </span>
     </div>
   )

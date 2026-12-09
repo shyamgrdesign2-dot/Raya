@@ -169,6 +169,13 @@ export const AGENT_BLOCK_EXAMPLES = [
   { id: 'connect-states', label: 'Connect: other states', items: ['connecting', 'connected', 'admin', 'failed'].map(state => ({ type: 'card', id: state, icon: 'connector', title: `Salesforce, ${state}`, blocks: [
     { type: 'connect', app: 'Salesforce', state, account: 'ben@raya.ai', read: 'Accounts, contacts, opportunities and activity.', can: 'Suggest updates for your approval.', never: 'Delete records or change permissions.', action: { name: 'connect', context: { app: 'Salesforce' } } },
   ] })) },
+  { id: 'upload', label: 'Upload files', items: [
+    { type: 'text', text: 'Drop the RFP and anything that helps me answer it. I will read them before I start.' },
+    { type: 'card', icon: 'attachment', title: 'Add files', sub: 'For the Northstar security questionnaire', blocks: [
+      { type: 'upload', action: { name: 'upload' }, hint: 'PDF, Word, CSV or images · up to 10 files',
+        files: [{ name: 'Northstar RFP 2027.pdf', size: 2400000 }, { name: 'SOC 2 report 2026.pdf', size: 5100000 }] },
+    ] },
+  ] },
   { id: 'import', label: 'Import a list', items: [
     { type: 'text', text: 'Send me a list and I will map it. Nothing is saved until you press Import.' },
     { type: 'card', icon: 'deal', title: 'Import deals', blocks: [
