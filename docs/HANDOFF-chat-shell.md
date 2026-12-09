@@ -1058,3 +1058,6 @@ The client was unsure ("I might be wrong also, it's up to you"), so treat this a
 - First-time user: no Showcase thread (ensureShowcaseChat seeds only repeat users); Getting started is pinned at the top while setup is open (thread-shell.tsx isPinned); the sidebar footer "Getting started N of 5" button is removed (it showed setup twice). Existing new-user states seeded before this keep their showcase until Start fresh.
 - Sign-in: Telegram logo exempt from the white logo filter (first-run.css), it was a blank white dot.
 - Sign-in Start free tab: 'This browser has your account' note replaced by 'This is a prototype. Start free always begins a new setup.' (Auth.jsx ModernSignIn).
+- Getting started no longer pinned (thread-shell.tsx isPinned): listed under Threads, no Pinned heading for a new user.
+- PhoneStrip: linked users get the same folded "Raya on your phone" strip (folded by default when linked); "Open Raya in" quick links removed.
+- Side chat beside an artifact: `.side-chat-thread .thread-col` gets inline-start padding for the margin avatar (it was clipped).
