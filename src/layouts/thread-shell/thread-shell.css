@@ -13,7 +13,7 @@
 
 /* Thread shell (9 Dec 2026): quiet, Claude / Codex-like. Neutral surfaces, hairline edge, one row height, no gradients. */
 [data-thread-shell] {
-  --ts-width: 16rem;
+  --ts-width: 14.5rem; /* 232px (9 Dec 2026, client: "the sidebar looks too wide"); Claude is about 230 to 260. */
   --ts-rail: 3.25rem;
   --ts-row: 2rem;
   --ts-icon: 1rem;
