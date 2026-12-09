@@ -349,8 +349,8 @@
   line-height: var(--type-body-line);
 }
 
-/* Raya's reply: avatar column, then prose. */
-[data-raya-shell] [data-thread-answer] {
+/* Raya's reply: avatar column, then prose. The thread shell (9 Dec 2026) uses the same grid, so the text starts beside the avatar. */
+:is([data-raya-shell], [data-thread-shell]) [data-thread-answer] {
   display: grid;
   grid-template-columns: var(--thread-avatar) minmax(0, 1fr);
   align-items: start;
@@ -902,9 +902,9 @@ button[data-risk-deal-name]:focus-visible {
   padding-block-start: calc((var(--thread-avatar) - var(--thread-reply-line)) / 2);
 }
 /* Tighter: character to text, text to chips, chips to the action row. */
-[data-raya-shell] [data-thread-answer] { column-gap: var(--space-inline-sm); }
-[data-raya-shell] [data-thread-answer] [data-answer-body] { gap: var(--space-stack-sm); }
-[data-raya-shell] [data-thread-answer] .agent-state-bubble {
+:is([data-raya-shell], [data-thread-shell]) [data-thread-answer] { column-gap: var(--space-inline-sm); }
+:is([data-raya-shell], [data-thread-shell]) [data-thread-answer] [data-answer-body] { gap: var(--space-stack-sm); }
+:is([data-raya-shell], [data-thread-shell]) [data-thread-answer] .agent-state-bubble {
   font-size: var(--thread-reply-size);
   line-height: var(--thread-reply-line);
 }
