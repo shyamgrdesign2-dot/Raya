@@ -1,11 +1,54 @@
 # Raya chat-first shell: full handoff
 
-Updated 9 Dec 2026, end of fourth session (see START HERE: fifth session) (A to D done, E mostly, L first cut; **next: the 7 client items in "Resume here"**).
+Updated 9 Dec 2026, fifth session (see START HERE: sixth session) (A to D done, E mostly, L first cut; **next: the 7 client items in "Resume here"**).
 First written at the end of the first account's session. Read this whole file before touching code. It is a compact version of
 the entire conversation: what Raya is, what the client asked for (in order), what was built, what is broken or missing, and an exact
 build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF-chat-shell-log.md` (same content, more raw).
 
 ---
+
+## START HERE: sixth session (written 9 Dec 2026 at 39% of the 5-hour limit, last code commit `1446e59`)
+
+Branch `raya-chat-shell`, local commits only, never push. Preview: another chat owns the launch, so use
+`preview_start {url: "http://localhost:5175"}`. Never commit `docs/session-record-2026-12-08.md`, `docs/raya-explained.md` or `.impeccable/`.
+
+### Done in the fifth session (verified in the browser, committed, tsc clean)
+- **Showcase** (`src/features/showcase-thread/index.jsx`, doc `docs/showcase-thread.md`). Every card and answer variant, live
+  but safe. **New user:** one pinned "Showcase: every answer" thread that starts with the intro tiles and the first use case;
+  next-step pills under the last answer come from what was just shown (`NEXT`), plus Show all; tiles add a part. **Repeat
+  user:** no pin; the use cases are 8 ordinary dated threads (`THREADS`). Bump `SHOWCASE_V` when turns change.
+- **Run states:** Pause → Paused (amber) + note + Stop/Resume; Stop → Stopped + "what was done is kept" + Start again; the
+  work log follows. A running card never folds away.
+- **Agent faces:** a reply can name its agent (`message.agent`, thread-character.ts `threadCast`), so the animated avatar and
+  hand-off line follow who did the work (Meeting Coordinator, Outbound Prospector, Deal Desk, Forecast Analyst).
+- **Side-panel headers** (`docs/side-panel-headers.md`): kind icon, title, tonal status tag, at most 2 **tonal icon** actions,
+  one tonal labelled action (Share), ⋮, solid × beside a thread; chat column uses Hide chat. Record peek not aligned yet.
+- **Cards:** `highlights` block (outcome tiles) for exciting intros (onboarding first message, Showcase intro); skip CTAs
+  (Later, Not now, Keep them) are **warning tonal**; card header and row icons bulk, but upload/paste/copy stay **linear**;
+  import cards use deal/people/building icons; multi-file **upload** block (drop zone, list with remove, Send N / Save to
+  Knowledge, Undo); import card **More sources** (Drive, Sheets, CRMs with real logos).
+- **File card** = artifact card shape: bulk sheet tile, name, "· Click to view", Download icon, ⋮, **View → last**. Artifact
+  card has a trailing arrow.
+- **Charts:** validated categorical palette `--viz-1..5` + `--viz-other` (blue, orange, aqua, yellow, magenta; no violet; the
+  theme's own `--chart-*` tokens clash, never reuse that name). Multi-series trend, stacked bars, **donut**, legends with hover
+  dimming, screen-reader tables. Progress meters: "31 of 48" on one line, info tone = blue.
+- **Work log** (thread shell): Codex-like, neutral: plain spinner, verb icon per step, done steps muted, waiting amber, failed
+  red, no shimmer. The plan card no longer repeats the timeline's steps.
+- **Composer +** (`thread-composer-tools.jsx`): Add files, **Import a list ▸** (file or paste, Google Drive, Google Sheets,
+  HubSpot, Salesforce, Pipedrive; the ask carries `from`, which the import card lists first), Saved prompts, Skills, Research
+  and each connector as rows with **real logos and a switch on the right**, Manage connectors.
+- **Tool permissions:** a tonal accordion (chevron right, turns), and one segmented-control recipe: padded track
+  (`--segment-pad`), raised selected pill (white in light, lifted surface in dark).
+- **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
+
+### Client feedback still open (in this order)
+1. **End-to-end test not run yet:** onboarding → create a project → agent inside the project → artifact → canvas beside chat →
+   close → Artifacts page. Record the result in `docs/showcase-thread.md` and fix breaks.
+2. **Analytics, componentized and dynamic:** the client will re-share last week's conversation about analytical tables and
+   graphs. Read it, then make chart/table blocks data-driven end to end (agent JSON → block), sorting, filters, more forms.
+3. Apply the segmented-control recipe everywhere a segmented control appears (search `role="radiogroup"`, toggle-group).
+4. Align the record peek header with `docs/side-panel-headers.md`.
+5. The old fifth-session queue items 2 to 8 below (composer audit is partly done by the + menu rebuild).
 
 ## START HERE: fifth session (written at 81% of the 5-hour limit, 9 Dec 2026, last code commit `5522e18`)
 
@@ -54,7 +97,7 @@ Everything below "Resume here (fourth session)" is still true; this block is the
   same data as the assumption query."
 
 ### Client feedback queue, NOT done (in this order)
-1. **Showcase thread + end-to-end test (client, top priority).** For every user (new and repeat), keep ONE pinned thread
+1. **(DONE, fifth session; e2e test still open) Showcase thread + end-to-end test (client, top priority).** For every user (new and repeat), keep ONE pinned thread
    that shows every UI card type and every answer variant the agent can give, so the client can demo them one by one:
    activity timeline, plain answer, table, record card, diff/approve card, email draft, file card with View, artifact card,
    connect card, import card, teammate card, loop/schedule card, error, clarifying question with chips, inline approvals.
