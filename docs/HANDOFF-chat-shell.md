@@ -1056,3 +1056,4 @@ The client was unsure ("I might be wrong also, it's up to you"), so treat this a
 - Vercel: `.vercelignore` now keeps `docs/frontend-foundation/` (foundations.tsx imports it raw). The user's redeploy of 0012f5e failed because it rebuilt the old commit; deploy `main` (latest).
 - First look findings moved into the card footer (`footer.meta` with `[data-first-look-summary]`), under the open step timeline.
 - First-time user: no Showcase thread (ensureShowcaseChat seeds only repeat users); Getting started is pinned at the top while setup is open (thread-shell.tsx isPinned); the sidebar footer "Getting started N of 5" button is removed (it showed setup twice). Existing new-user states seeded before this keep their showcase until Start fresh.
+- Sign-in: Telegram logo exempt from the white logo filter (first-run.css), it was a blank white dot.
