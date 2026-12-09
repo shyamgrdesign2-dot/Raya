@@ -48,6 +48,29 @@ Read this first if you are continuing this work in a new Claude session or accou
 
 4. Home (commit after `bb70238`): in the thread shell the home is greeting, composer and starter chips only. `threadStarters()` / `ThreadStarters` in `src/pages/Workspace.jsx`: nothing connected → Connect your CRM, Connect email and calendar, Import a contact list, "What can you do for my sales team?"; CRM only → day actions + "Connect email to log activity"; CRM + email → `dayChips` (next meeting, changes to review, overdue, deals at risk). Neutral outline pills (`[data-thread-starters]`). "Your day" and its divider are not rendered in the thread shell (they belong in Inbox). Verified with the seeded workspace (all connected); the not-connected chip sets are not yet checked in the browser.
 
+## Standing direction from the user (9 Dec 2026, after the review call)
+
+- **Completeness of the loop.** Every flow we touch must be complete end to end, even as a prototype: every step, every edge case (skip, later, failure, retry, empty, partial, already connected, disconnect), never half done.
+- **Wow factor in the chat.** Onboarding must feel unique to an agentic flow, not a SaaS wizard.
+- **Records cluster.** The sidebar's Records is one entry that opens a cluster: Deals, Companies, People, Leads, Meetings, Events, plus custom objects (like the old sidebar's Records group). Show them as an expandable group in the sidebar or as tabs at the top of one Records page. **Default view is Table, not Board.** Minimal and well sorted; 90% of the action happens in chat, records are mostly for viewing.
+- **More agent-block card types** (`src/features/agent-blocks`), all in the same fixed anatomy: header (icon, title, optional status tag, optional subtext), body (variant), footer (actions; approve green, reject red, skip yellow). Write that architecture down as a spec (like the TatvaPractice AI agent cards). New body variants needed:
+  - Connector card: connect an app from chat (what it reads, what it can do, Connect / Not now; then connected / failed / needs admin states), per-tool permissions (Always allow, Needs approval, Never).
+  - Plugin / skill card: install or run a skill, what it needs, result.
+  - Analytics cards: KPI tiles, trend line, bar comparison, funnel / pipeline by stage, table summary. Neutral, readable, with source line.
+  - Import card: file picked, columns mapped, preview, duplicates found, Import / Fix.
+  - Teammate card: "Create your first teammate" result (name, job, trigger, tools, ask-first rules) with Create / Edit.
+
+## Onboarding thread (in progress)
+
+Plan: when the workspace is new, the home becomes a guided thread instead of forms. Raya greets, states the 4 trust promises once (read only until you approve, you approve every change, undo anything, everything logged), then asks one thing at a time with agent-block cards:
+1. Connect CRM (Salesforce, HubSpot, Zoho, Pipedrive, Attio, "No CRM, start fresh", "Later").
+2. Connect email and calendar (Google Workspace, Outlook, "Later").
+3. Live sync card: what Raya found (companies, people, open deals, meetings this week) as analytics tiles: the wow moment, real numbers from their data.
+4. Import (CSV or a list) offered separately if no CRM.
+5. "Create your first teammate": pick a starting job (follow-ups, meeting prep, pipeline hygiene, event prospecting) → teammate card → Create.
+6. Ends on the normal home with connection-aware starters.
+Every step has Skip / Later; progress lives on the sidebar Setup tag; reopening resumes where it stopped. Existing pieces to reuse: `src/features/first-run-wave` (index.jsx, model.js), `src/pages/Build.jsx`, `src/components/Onboarding.jsx`, `ConnectSheet` (connect flow), `onboardingGuideOf` / `checklistIsDismissed`.
+
 ## Next, in order (re-prioritised after the review call)
 
 1. ~~Thread home~~ done (see Done 4). Remaining: the Raya character above the greeting is still violet; decide with the client whether it stays.
