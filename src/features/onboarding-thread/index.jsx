@@ -25,7 +25,16 @@ const JOBS = [
   { value: 'hygiene', label: 'Pipeline hygiene', sub: 'Flags stale deals and missing next steps every morning', schedule: 'Weekdays at 8:00', needs: ['crm'] },
   { value: 'events', label: 'Event prospecting', sub: 'Who to meet at your next event, from your accounts and lookalikes', schedule: 'Before each event', needs: ['crm'] },
 ]
-const ORDER = ['crm', 'email', 'found', 'import', 'teammate', 'done']
+const ORDER = ['scan', 'crm', 'email', 'found', 'import', 'teammate', 'done']
+/* The first look (client, fifth session: "it should make him say wow"): signed in with Google, Raya offers to read the calendar and
+   the last 90 days of email before asking anything, works while you watch, and shows what it found. Prototype numbers, read only. */
+const SCAN_STEPS = [
+  { text: 'Reading your calendar', done: '9 meetings this week', ms: 900 },
+  { text: 'Reading 90 days of email', done: '1,240 emails', ms: 1500 },
+  { text: 'Finding companies and people', done: '24 companies, 61 people', ms: 1200 },
+  { text: 'Sketching your pipeline', done: '7 active deals, $412k', ms: 1100 },
+]
+const SCAN_MS = SCAN_STEPS.reduce((n, x) => n + x.ms, 0) + 300
 
 export function onboardingThreadOpen(state) {
   return state.stage === 'new' && !state.onboardingThread?.closedAt
@@ -35,7 +44,7 @@ export function onboardingThreadOpen(state) {
 const DECIDED = ['crm', 'email', 'found', 'teammate']
 // Only real outcomes count (plan B): a skipped step stays open in the ring, so it keeps nudging after setup closes.
 export function onboardingProgress(state) {
-  const ob = state.onboardingThread || { step: 'crm' }
+  const ob = state.onboardingThread || { step: 'scan' }
   const at = ORDER.indexOf(ob.step)
   const real = {
     crm: ob.crm && !['later', 'admin'].includes(ob.crm),
@@ -51,17 +60,17 @@ export function onboardingProgress(state) {
 // The id being created, so a second call before the store updates (React's double effects) reuses it instead of making two.
 let creating = null
 export function ensureOnboardingChat(state, dispatch, newId) {
-  const ob = state.onboardingThread || { step: 'crm' }
+  const ob = state.onboardingThread || { step: 'scan' }
   const found = ob.chatId && state.chats.find(c => c.id === ob.chatId)
   if (found) return found.id
   const other = state.chats.find(c => c.kind === 'onboarding')
-  if (other) { dispatch({ type: 'set', key: 'onboardingThread', value: { step: 'crm', ...ob, chatId: other.id } }); return other.id }
+  if (other) { dispatch({ type: 'set', key: 'onboardingThread', value: { step: 'scan', ...ob, chatId: other.id } }); return other.id }
   if (creating) return creating
   const id = newId ? newId('cht') : 'cht_' + Date.now()
   creating = id
   window.setTimeout(() => { creating = null }, 1000)
   dispatch({ type: 'chatCreate', id, title: 'Getting started', kind: 'onboarding' })
-  dispatch({ type: 'set', key: 'onboardingThread', value: { step: 'crm', ...ob, chatId: id } })
+  dispatch({ type: 'set', key: 'onboardingThread', value: { step: 'scan', ...ob, chatId: id } })
   return id
 }
 
@@ -84,7 +93,7 @@ const ABOUT = 'I am an AI teammate for sales. I read your CRM, email and calenda
 function useOnboarding() {
   const store = useStore()
   const { state, dispatch, openConnect, go, notify, newId, send, getState } = store
-  const ob = state.onboardingThread || { step: 'crm' }
+  const ob = state.onboardingThread || { step: 'scan' }
   // Always merge into the latest thread state: a step can move after a delay (reply → act), and a stale copy would drop notes.
   const latest = useRef(ob)
   latest.current = ob
@@ -128,6 +137,13 @@ function useOnboarding() {
     }
     if (action === 'admin-send') { notify?.(`Request sent to your ${ob.adminApp} admin.`); return set({ adminSent: new Date().toISOString() }) }
     if (action === 'admin-approve' && ob.adminApp) return dispatch({ type: 'connectResult', name: ob.adminApp, outcome: 'connected' })
+    if (action === 'scan-go') {
+      set({ scan: 'running', scanAt: Date.now() })
+      // The Google sign-in already covers Gmail and Calendar (simulated consent at sign-in), so the email step is done too.
+      window.setTimeout(() => { dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' }); next('scan', { scan: 'done' }) }, SCAN_MS)
+      return
+    }
+    if (action === 'scan-skip') return next('scan', { scan: 'skipped' })
     if (action === 'crm-none') return next('crm', { crm: 'none' })
     if (action === 'crm-later') return next('crm', { crm: 'later' })
     if (action === 'email-later') return next('email', { email: 'later' })
@@ -178,7 +194,7 @@ function useOnboarding() {
       if (context.key === 'teammate' && ob.teammateId) dispatch({ type: 'agentDelete', id: ob.teammateId })
       if (context.key === 'deal' && ob.dealId) dispatch({ type: 'oppRemove', id: ob.dealId })
       const keep = ORDER.slice(0, ORDER.indexOf(context.step))
-      const cleared = Object.fromEntries(['crm', 'email', 'imported', 'teammate', 'teammateId', ...(context.step === 'crm' ? ['adminApp', 'adminSent', 'dealAsk', 'dealId', 'deal'] : [])].filter(k => !keep.includes(k === 'imported' ? 'import' : k === 'teammateId' ? 'teammate' : k)).map(k => [k, undefined]))
+      const cleared = Object.fromEntries([...(context.step === 'scan' ? ['scan', 'scanAt'] : []), 'crm', 'email', 'imported', 'teammate', 'teammateId', ...(context.step === 'crm' ? ['adminApp', 'adminSent', 'dealAsk', 'dealId', 'deal'] : [])].filter(k => !keep.includes(k === 'imported' ? 'import' : k === 'teammateId' ? 'teammate' : k)).map(k => [k, undefined]))
       // The exchanges about the reopened steps go with them, so the thread reads as one path. Undoing a typed deal says so.
       const from = ORDER.indexOf(context.step)
       const notes = (latest.current.notes || []).filter(n => ORDER.indexOf(n.step === 'admin' ? 'crm' : n.step) < from || n.step === 'email' && context.key === 'deal')
@@ -200,6 +216,11 @@ function useOnboarding() {
     const skipping = /^(skip|later|not now|maybe later|no thanks|no|nope|cancel)\b/i.test(t) || /\b(skip|later)\b/i.test(t) && t.split(/\s+/).length <= 4
     const asking = /\?\s*$/.test(t) || /^(what|how|why|who|can|do|does|is)\b/i.test(t)
     const deal = step === 'email' && ob.dealAsk && !ob.dealId && !skipping && !asking && !app ? parseDeal(t) : null
+    // The first look: yes words start it, skip words pass it.
+    if (step === 'scan' && !ob.scan && !asking && (/\b(yes|yeah|sure|ok|okay|go|go ahead|take a look|look|start|do it)\b/i.test(t) || skipping)) {
+      set({ notes: [...(latest.current.notes || []), { id: 'n' + Date.now(), step, q: t, a: skipping ? 'No problem. I will wait.' : 'On it.' }] })
+      return onAction(skipping ? 'scan-skip' : 'scan-go')
+    }
     if (deal) {
       const id = tempId('Opportunity')
       const close = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
@@ -242,6 +263,7 @@ function useOnboarding() {
 }
 
 const ASK_AGAIN = {
+  scan: 'Want me to take a look at your calendar and email first? Say "take a look", or "not now".',
   crm: 'For now: which CRM do your deals live in? Or say "no CRM".',
   email: 'For now: Google Workspace or Outlook? Or say "later".',
   found: 'Say "continue" when you are ready.',
@@ -300,23 +322,31 @@ function buildItems(state, ob, connecting) {
 
   const items = [
     // Client (fifth session): warmer, with the key words bold.
-    { type: 'text', id: 'hi', text: `👋 Hi${name ? ' ' + name : ''}, I'm **Raya**, your sales teammate.` },
-    // Client (9 Dec 2026, fifth session): the opening was "too texty"; show what connecting gets you, as 3 outcomes, so it excites.
-    // The 4 promises stay as one quiet line under them.
-    // Compact tiles (client: the first cut was too big). The trust line moved to the end of the turn, under the CRM card.
-    { type: 'highlights', id: 'promise', compact: true, title: 'Connect your CRM and in about **2 minutes** I will', items: [
-      { icon: 'record', title: 'Keep deals current', text: 'From email and calls' },
-      { icon: 'mail', title: 'Draft follow-ups', text: 'You approve each one' },
-      { icon: 'signal', title: 'Spot deals at risk', text: 'Before they slip' },
-    ] },
-    { type: 'text', id: 'crm-lead', text: "Let's start with where your deals live." },
+    // Client (fifth session, "too many boxes"): one line of intro with the value in it, then ONE card for the first look. The
+    // card keeps its checked list as the result; the findings are one sentence under it. No tiles, no stat boxes.
+    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋, I'm **Raya**, your sales teammate. I keep your deals current, draft your follow-ups and flag deals at risk. You signed in with Google, so I can start right away.` },
+    { type: 'card', id: 'scan', icon: 'search',
+      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week, at a glance' : 'Want me to take a first look?',
+      sub: ob.scan === 'done' ? 'From your Gmail and Google Calendar. Nothing was saved.' : 'Your calendar and the last 90 days of email. Read only, about 5 seconds.',
+      status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
+      blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }] : [],
+      ...(ob.scan === 'done' ? { resolved: { text: 'Next call: Helix Health, tomorrow at 10:00', tone: 'neutral', icon: 'calendar' } }
+        : ob.scan === 'skipped' ? fold('Not now. Say "take a look" any time', 'scan', 'scan', 'warning')
+        : ob.scan ? {} : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
+    ...(ob.scan === 'done' ? [
+      { type: 'text', id: 'scan-found', text: "**7 deals** worth **$412k** are moving and **3** have gone quiet. I'll have a brief for Helix ready an hour before the call." },
+    ] : []),
+  ]
+  if (reached('crm')) items.push(
+    { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I also spotted **HubSpot** in your inbox. Is that where your deals live? Connect it and I keep both in step.'
+      : ob.scan === 'skipped' ? "Sure. Then let's start with where your deals live." : "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
-      blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: CRMS.map(app => appRow(app, 'crm')) }],
+      blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
+        .map(app => ({ ...appRow(app, 'crm'), ...(ob.scan === 'done' && app === 'HubSpot' ? { meta: 'Spotted in your email' } : {}) })) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
-    ...(ob.crm ? [] : [{ type: 'highlights', id: 'trust', items: [], note: 'Read only until you approve. Undo anything; every step is logged.' }]),
-  ]
+    ...(ob.crm ? [] : [{ type: 'highlights', id: 'trust', items: [], note: 'Read only until you approve. Undo anything; every step is logged.' }]))
   // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
   if (ob.adminApp && (ob.crm === 'admin' || ob.adminApprovedAt)) {
     items.push({ type: 'text', id: 'admin-lead', text: `${ob.adminApp} needs your admin to approve me. I've drafted a request for them.` })
@@ -332,6 +362,7 @@ function buildItems(state, ob, connecting) {
   const emailLead = ob.adminApp ? 'While we wait, connect your email and calendar, so I can see the conversations behind each deal.'
     : none ? 'No problem. I can build your pipeline from your email and calendar, or from a list.'
     : ob.crm === 'later' ? 'Sure. I can still help from your inbox.'
+    : ob.scan === 'done' ? `${ob.crm} is in. Your Google email and calendar are in too, from the look I took.`
     : `${ob.crm} is in. Next, your email and calendar, so I can see the conversations behind each deal.`
   if (reached('email')) items.push({ type: 'text', id: 'email-lead', text: emailLead })
   if (reached('email')) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'How should I start your pipeline?' : 'Connect your email and calendar',
@@ -462,7 +493,7 @@ export function OnboardingThread({ chat }) {
   let open = null
   const close = () => { if (open) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
   for (const item of items) {
-    if (item.type === 'text') close()
+    if (item.type === 'text' && !String(item.id).startsWith('scan-')) close()
     merged.push(item)
     if (item.type === 'card') {
       open = item

@@ -160,7 +160,28 @@ function MiniBar({ text, when }) {
 }
 // **x** in agent text renders bold (the only inline markup agent text supports).
 const bold = text => typeof text !== 'string' || !text.includes('**') ? text : text.split(/\*\*(.+?)\*\*/g).map((part, i) => i % 2 ? <b key={i}>{part}</b> : part)
+/* Live work list (onboarding's first look): each row spins, then checks off with what it found, on its own clock from startedAt. */
+function LiveBlock({ b }) {
+  const [now, setNow] = useState(Date.now())
+  const total = b.items.reduce((n, x) => n + x.ms, 0)
+  useEffect(() => {
+    if (Date.now() - b.startedAt > total) return
+    const t = window.setInterval(() => setNow(Date.now()), 150)
+    return () => window.clearInterval(t)
+  }, [b.startedAt, total])
+  let at = 0
+  return <ol data-block="live" aria-live="polite">{b.items.map(x => {
+    const start = at; at += x.ms
+    const gone = now - b.startedAt
+    const state = gone >= at ? 'done' : gone >= start ? 'running' : 'waiting'
+    return <li key={x.text} data-state={state}>
+      <span data-live-mark="" aria-hidden="true">{state === 'done' ? <Icon name="check" size="xs" /> : state === 'running' ? <i data-live-spin="" /> : null}</span>
+      <span>{x.text}</span>{state === 'done' && <b>{x.done}</b>}
+    </li>
+  })}</ol>
+}
 const BLOCKS = {
+  live: LiveBlock,
   // The end of a Raya turn that is not a chat message (onboarding steps): the same Copy, Good, Bad and time as ReplyBar.
   replyBar: ({ b }) => <MiniBar text={b.text} when={b.when} />,
   text: ({ b }) => b.bar ? <div data-block-text-wrap=""><p data-block="text" data-tone={b.tone}>{bold(b.text)}</p><MiniBar text={b.text} when={b.when} /></div>

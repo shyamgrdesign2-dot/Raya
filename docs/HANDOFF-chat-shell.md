@@ -61,6 +61,15 @@ A. **Onboarding, client's latest ask (do first).**
    - Done: every answer shows Copy, 👍, 👎 and its time (always visible, earlier ones quieter); each onboarding step's
      turn ends with the same bar.
    - **Read `docs/client-feedback-review.md` first**: the client call, item by item, with status and next order.
+   - **New first step `scan` (done, `bd`-commit below):** Raya introduces herself in one line, then ONE card offers to "take a first
+     look" at Google calendar and 90 days of email (the Google sign-in covers it). A live list checks off what it reads, the card
+     ends as "Your week, at a glance" with the next call, then one sentence of findings, then the CRM step with HubSpot first
+     ("Spotted in your email"). Typing yes or "take a look" also starts it; "not now" skips. Numbers are prototype constants
+     (SCAN_STEPS in onboarding-thread). Client said: no tiles, no stat boxes, one card. Not yet checked by hand: the Not now path.
+   - Still open from the client: UAT's 3 sign-up questions. Idea: infer them from the Google look ("You look like an AE at a
+     50-person SaaS company. Right?") instead of asking, with Change opening the choices.
+   - Sidebar: pin or unpin on hover (iconsax pin: linear when not pinned, bulk when pinned); Pinned and Threads headings with
+     icons; no All threads page in the thread shell (#/chats goes home).
 B. **Composer files:** attached files are a sideways strip of tiles (done). Check sent messages show the same tiles.
 0. **Projects are NOT in UAT (`main`).** Added on this branch 9 Dec (`663546c`), copied from Claude's Projects when the
    review call asked for a Claude/Codex sidebar. Only the list and the create dialog exist; **there is no project page**, so
