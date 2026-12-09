@@ -38,6 +38,8 @@ export interface ThreadShellProps {
   onRenameThread?: (id: string, title: string) => void
   onDeleteThread?: (id: string) => void
   userMenu?: ReactNode
+  /** Setup progress shown as a strip on top of the profile footer while setup is open (rail: the ring alone). */
+  setup?: { done: number; total: number; ring: ReactNode; onOpen: () => void }
   /** Custom objects shown in the Records group after the built-in ones (plan E). */
   customRecords?: readonly RecordPlace[]
   banner?: ReactNode
@@ -315,7 +317,16 @@ export function ThreadShell(props: ThreadShellProps) {
         {!threads.length && <p data-ts-empty="">Your threads show up here.</p>}
       </div>}
     </nav>
-    <div data-ts-foot="">{props.userMenu}</div>
+    <div data-ts-foot="">
+      {props.setup && <button type="button" data-ts-setup="" onClick={() => { props.setup?.onOpen(); setDrawer(false) }}
+        aria-label={`Set up Raya, ${props.setup.done} of ${props.setup.total} done`} title="Set up Raya">
+        {props.setup.ring}
+        <span data-ts-label="">Getting started</span>
+        <span data-ts-setup-tag="">{props.setup.done} of {props.setup.total}</span>
+        <span data-ts-setup-bar="" aria-hidden="true"><i style={{ inlineSize: `${Math.round(100 * props.setup.done / Math.max(1, props.setup.total))}%` }} /></span>
+      </button>}
+      {props.userMenu}
+    </div>
   </aside>
 
   return <RayaThemeScope data-thread-shell="" data-sidebar={expanded ? 'open' : 'closed'} data-narrow={narrow ? '' : undefined}>

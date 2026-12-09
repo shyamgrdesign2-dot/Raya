@@ -60,7 +60,7 @@ import { Toast } from '@/components/ui/toast'
 import { skillOf, skillsNow } from './data/skills'
 import { autoOf } from './data/automations'
 import { Ring } from './components/Ring'
-import { onboardingProgress, onboardingThreadOpen } from './features/onboarding-thread'
+import { onboardingProgress, onboardingThreadOpen, openOnboarding } from './features/onboarding-thread'
 // All chats (22 Oct 2026, chat lifecycle): active and archived chats.
 // Sales cycle (22 Oct 2026): days to close, per stage and per deal, before and after Raya.
 
@@ -239,7 +239,7 @@ export default function App() {
 }
 
 function LegacyApp() {
-  const { state, route, go, navigation, persistenceIssue, reloadWorkspace, dispatch, toast, undoLast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, holdToast, agentPending, confirmAsk, askFor } = useStore()
+  const { state, route, go, navigation, persistenceIssue, reloadWorkspace, dispatch, newId, toast, undoLast, connectReq, closeConnect, inviteOpen, setInviteOpen, dismissToast, holdToast, agentPending, confirmAsk, askFor } = useStore()
   // Collapsed (18 Oct 2026): the sidebar shrinks to an icon strip instead of hiding, so nothing floats over the page. Kept per browser.
   const [collapsed, setCollapsedRaw] = useState(() => { try { return localStorage.getItem('raya_side_mini') === '1' } catch { return false } })
   const setCollapsed = v => { setCollapsedRaw(v); try { localStorage.setItem('raya_side_mini', v ? '1' : '0') } catch {} }
@@ -755,6 +755,8 @@ function LegacyApp() {
             inboxFrom.current = { trigger, path: route.path }
             openInbox()
           })}
+          setup={onboardingThreadOpen(state) ? (() => { const p = onboardingProgress(state)
+            return { done: p.done, total: p.total, ring: <Ring n={p.done} total={p.total} size={16} />, onOpen: () => openOnboarding({ state, dispatch, newId, go }) } })() : undefined}
           customRecords={customObjectsList().map(object => ({ id: object.id, label: object.label, href: listPathOf(object.id), match: ['/crm/' + object.id] }))}
           userMenu={<UserMenu align="left up" compact named onSearch={openSearch} />} banner={<>
             <AdminBanner />

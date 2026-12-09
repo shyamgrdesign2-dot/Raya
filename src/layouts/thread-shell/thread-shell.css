@@ -471,7 +471,6 @@
 [data-ts-foot] .user-button { display: flex; align-items: center; gap: var(--space-inline-sm); inline-size: 100%; }
 [data-user-named] { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; text-align: start; line-height: 1.2; }
 [data-user-named-name] { overflow: hidden; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
-[data-user-named-sub] { color: var(--foreground-tertiary); font-size: var(--text-xs); }
 [data-user-named-chev] { flex: none; width: var(--ts-icon); height: var(--ts-icon); color: var(--muted-foreground); }
 [data-ts-sidebar][data-state='closed'] :is([data-user-named], [data-user-named-chev]) { display: none; }
 
@@ -482,3 +481,61 @@
   border-block-end: var(--stroke-hairline, 1px) solid var(--border);
   padding-block-end: var(--space-inline-md);
 }
+
+/* Footer v2 (Shyam, 9 Dec 2026): a setup strip sits on top of the profile row while setup is open; the profile row is a bigger
+   green avatar, the name on one line and one down chevron. The rail keeps the ring above the avatar. */
+[data-ts-foot] { display: flex; flex-direction: column; gap: var(--space-inline-xs); }
+[data-ts-setup] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  min-block-size: var(--ts-row);
+  padding: var(--space-1-5) var(--space-inline-sm) var(--space-2-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--sidebar-accent);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+[data-ts-setup]:hover { background: var(--accent); }
+[data-ts-setup]:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+[data-ts-setup-tag] {
+  padding-inline: var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--warning) 18%, transparent);
+  color: var(--warning);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+[data-ts-setup-bar] {
+  position: absolute;
+  inset-inline: var(--space-inline-sm);
+  inset-block-end: var(--space-1-5);
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+[data-ts-setup-bar] > i { display: block; block-size: 100%; border-radius: inherit; background: var(--warning); }
+[data-ts-sidebar][data-state='closed'] [data-ts-setup] { justify-content: center; padding: 0; background: transparent; }
+[data-ts-sidebar][data-state='closed'] :is([data-ts-setup-tag], [data-ts-setup-bar]) { display: none; }
+
+[data-ts-foot] .user-button .user-avatar {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--success) 22%, transparent);
+  color: var(--success);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+[data-user-named-name] { font-size: var(--text-sm); }
+[data-ts-sidebar][data-state='closed'] [data-ts-foot] .user-button { justify-content: center; }

@@ -41,7 +41,7 @@ import { guideOf } from '../guide'
 import { flags, threadShell } from '../app/flags'
 import { checklistIsDismissed, onboardingGuideOf } from '../features/first-run-wave/model'
 import { ReplyBar } from './ReplyBar'
-import { ChevronsUpDown, Icon as RayaIcon, iconNames } from '@/components/icons'
+import { ChevronDown, Icon as RayaIcon, iconNames } from '@/components/icons'
 import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import { threadCast, threadCharacter } from '@/features/conversations/thread-character'
 import { Bubbles, PendingReply, QuickReplies, TopicChip, isFresh } from './AgentState'
@@ -149,9 +149,8 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
 ].map(it => shellMenu && it && it.icon ? { ...it, icon: undefined, lead: <RayaIcon name={it.icon} size="sm" /> } : it)} trigger={({ toggle, open }) => (
         <button className="user-button" data-topbar-profile={compact ? '' : undefined} onClick={toggle} aria-label={`${state.user.Name}, profile menu${hasNews ? ', new updates' : ''}${setupPending ? `, setup ${g.done} of ${g.total} done` : ''}`} aria-haspopup="menu" aria-expanded={open}><span className="avatar user-avatar">{userInitials(state.user.Name)}{hasNews && !compact && <i className="rail-new" aria-hidden="true" />}</span>{!compact && <><span className="label grow truncate user-name">{state.user.Name}</span><Icon name="chevUp" className="label user-chev" /></>}
           {/* Thread shell (plan E, Claude's footer): name and a quiet status line with an up / down chevron; the rail hides the words. */}
-          {compact && named && <><span data-user-named=""><span data-user-named-name="">{state.user.Name}</span>
-            <span data-user-named-sub="">{threadShell && state.stage === 'new' && g.done < g.total ? `Setup ${g.done} of ${g.total}` : `${planOf(state)?.name || 'Free'} plan`}</span></span>
-            <ChevronsUpDown aria-hidden="true" data-user-named-chev="" /></>}</button>
+          {compact && named && <><span data-user-named=""><span data-user-named-name="">{state.user.Name}</span></span>
+            <ChevronDown aria-hidden="true" data-user-named-chev="" /></>}</button>
       )} />
       {confirm === 'fresh' && createPortal(
         <Modal title="Start as a new user?" onClose={() => setConfirm(null)} size="small" foot={<><span className="grow" /><button className="btn" onClick={() => setConfirm(null)}>Cancel</button><button className="btn primary" onClick={fresh}>Start fresh</button></>}>
