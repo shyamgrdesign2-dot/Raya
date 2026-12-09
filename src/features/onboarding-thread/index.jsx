@@ -504,7 +504,8 @@ function buildItems(state, ob, connecting) {
     const seen = ob.scan === 'done' && !has(state, 'crm')
     if (!nothing && !told && !seen) items.push({ type: 'text', id: 'found-lead', text: 'Reading your tools now.' })
     // The wow moment: Raya visibly reads the user's own tools, then shows what it found.
-    if (!nothing && !told && !seen) items.push({ type: 'steps', id: 'reading', items: [
+    // Round 12 (client): once done the steps fold into one "Worked through 3 steps" line, like the work log in any thread.
+    if (!nothing && !told && !seen) items.push({ type: 'steps', id: 'reading', fold: true, items: [
       has(state, 'crm') && { text: `Reading ${appFor(state, 'crm')}: companies, people, open deals`, state: 'done' },
       has(state, 'email') && { text: `Reading ${appFor(state, 'email')}: this week's meetings and threads`, state: 'done' },
       { text: 'Matching activity to deals', state: 'done' },

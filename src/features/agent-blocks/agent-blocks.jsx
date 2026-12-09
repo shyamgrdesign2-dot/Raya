@@ -246,7 +246,9 @@ const BLOCKS = {
     <span data-block-change-values="">{c.from && <s>{c.from}</s>}{c.from && <Icon name="arrowR" size="xs" />}<b>{c.to}</b></span>
   </li>)}</ul>,
   why: WhyBlock,
-  steps: ({ b }) => <ol data-block="steps">{b.items.map((s, i) => <li key={i} data-state={s.state}>
+  steps: ({ b }) => b.fold && b.items.every(s => s.state === 'done')
+    ? <WorkLogBlock state="done" label={`Worked through ${b.items.length} steps`} steps={b.items.map(s => ({ label: s.text, state: 'done', icon: 'check' }))} defaultOpen={false} />
+    : <ol data-block="steps">{b.items.map((s, i) => <li key={i} data-state={s.state}>
     <span data-block-step-mark="" aria-hidden="true">{s.state === 'done' && <Icon name="check" size="xs" />}{s.state === 'failed' && <Icon name="x" size="xs" />}</span>
     <span>{s.text}</span>
   </li>)}</ol>,
