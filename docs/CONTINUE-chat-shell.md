@@ -70,7 +70,7 @@ This file is everything a new Claude session needs to continue the work. Read it
 Tasks 1 to 6 are DONE (see HANDOFF Round 15). Client changes since: a connected CRM card is the green "connected" header again (no dimmed list); the first look keeps its 4-step timeline open; no Helix Health brief line. One CRM in setup.
 
 ### 0. Deploy (blocked on the user)
-Repo pushed to git@github.com:shyamgrdesign2-dot/Raya.git (`main`). Vercel project `raya-onboarding-prototype` (team-design3) is linked but blocked: the commit author is not in the Vercel team. Once unblocked, deploy and test on the hosted URL, as a new and a repeat user: Google, Slack, Telegram and invite paths; CRM connect, No CRM and Later; import combinations (pdf, empty, messy CSV, duplicates, undo); the all-set suggestions.
+Repo pushed to git@github.com:shyamgrdesign2-dot/Raya.git (`main`). The user deploys the GitHub repo to Vercel themselves (9 Dec). A clean clone builds (npm ci + vite build, Node 26). Once their URL is live, test on the hosted URL, as a new and a repeat user: Google, Slack, Telegram and invite paths; CRM connect, No CRM and Later; import combinations (pdf, empty, messy CSV, duplicates, undo); the all-set suggestions.
 
 ### 7. Google sign-in pop-up
 Test it with real clicks: log out, Start free, Continue with Google. Check that it looks right and the flow continues.
