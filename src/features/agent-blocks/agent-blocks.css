@@ -439,3 +439,100 @@
 [data-block='stats'] span { font-size: var(--text-sm); color: var(--muted-foreground); }
 [data-block='stats'] small { font-size: var(--text-xs); color: var(--foreground-tertiary); }
 [data-block-stats-source] { margin: var(--space-inline-sm) 0 0; font-size: var(--text-xs); color: var(--foreground-tertiary); }
+
+/* Rich blocks (plan C, 9 Dec 2026): connect, import, teammate. Same anatomy as the rest: tonal wells, hairline-free, one primary,
+   actions right aligned with skip far left. */
+:is([data-block='connect'], [data-block='import'], [data-block='teammate']) { display: grid; gap: var(--space-inline-md); }
+[data-block-actions] { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-inline-sm); }
+[data-block-actions] > [data-action-kind='skip'] { margin-inline-end: auto; }
+:is([data-connect-head], [data-teammate-head]) { display: flex; align-items: center; gap: var(--space-inline-md); min-width: 0; }
+:is([data-connect-name], [data-teammate-name]) { display: grid; flex: 1 1 auto; min-width: 0; }
+:is([data-connect-name], [data-teammate-name]) small { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-connect-logo] { display: grid; flex: none; place-items: center; }
+[data-connect-spin] { animation: rich-spin 1s linear infinite; }
+@keyframes rich-spin { to { transform: rotate(360deg); } }
+[data-connect-reason] { margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-block='connect'][data-state='failed'] [data-connect-reason] { color: var(--error-fg, var(--destructive)); }
+[data-connect-promise] {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card-well);
+  font-size: var(--text-sm);
+}
+[data-connect-promise] > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-inline-md); }
+[data-connect-promise] dt { color: var(--muted-foreground); }
+[data-connect-promise] dd { margin: 0; }
+[data-connect-toggle] { display: inline-flex; align-items: center; gap: var(--space-1-5); color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-connect-toggle] small { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+[data-connect-tools] ul { display: grid; gap: var(--space-inline-xs); margin: var(--space-inline-sm) 0 0; padding: 0; list-style: none; }
+[data-connect-tools] li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); font-size: var(--text-sm); }
+/* A small 3-way pill switch (Always allow / Needs approval / Never), like Claude's per-tool permissions. */
+[data-connect-perm] { display: inline-flex; padding: var(--space-2xs); border-radius: var(--radius-pill); background: var(--card-well); }
+[data-connect-perm] button {
+  padding: var(--space-2xs) var(--space-2-5);
+  border-radius: var(--radius-pill);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}
+[data-connect-perm] button[aria-checked='true'] { background: var(--background); color: var(--foreground); }
+
+[data-import-sources] { display: grid; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
+[data-import-source] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  inline-size: 100%;
+  padding: var(--space-2-5) var(--space-inline-md);
+  border-radius: var(--raya-radius-md);
+  background: var(--card-well);
+  text-align: start;
+  cursor: pointer;
+}
+[data-import-source]:hover { background: var(--tonal-bg-hover); }
+[data-import-source] > span { display: grid; }
+[data-import-source] small { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-import-source] input[type='file'] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+[data-import-paste] { display: grid; gap: var(--space-inline-sm); justify-items: end; }
+[data-import-paste] textarea {
+  inline-size: 100%;
+  padding: var(--space-2-5) var(--space-inline-md);
+  border-radius: var(--raya-radius-lg);
+  background: var(--card-well);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+[data-import-file] { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1-5); margin: 0; font-weight: 500; }
+[data-import-file] small { color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 400; }
+[data-import-map], [data-import-preview] table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+:is([data-import-map], [data-import-preview]) th { color: var(--muted-foreground); font-weight: 400; text-align: start; }
+:is([data-import-map], [data-import-preview]) :is(th, td) { padding: var(--space-1-5) var(--space-inline-sm); }
+[data-import-map] select {
+  inline-size: 100%;
+  padding: var(--space-1-5) var(--space-inline-md);
+  border-radius: var(--radius-pill);
+  background: var(--card-well);
+  color: var(--foreground);
+  font: inherit;
+}
+[data-import-preview] { overflow-x: auto; padding: var(--space-inline-xs); border-radius: var(--raya-radius-lg); background: var(--card-well); }
+[data-import-preview] td { white-space: nowrap; }
+[data-import-dupes] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); font-size: var(--text-sm); }
+[data-import-result] { display: flex; align-items: center; gap: var(--space-1-5); margin: 0; }
+
+[data-teammate-edit] { display: grid; flex: 1 1 auto; gap: var(--space-inline-xs); }
+[data-teammate-edit] input {
+  padding: var(--space-1-5) var(--space-inline-md);
+  border-radius: var(--radius-pill);
+  background: var(--card-well);
+  color: var(--foreground);
+  font: inherit;
+}
+[data-teammate-tools] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
+[data-teammate-tools] span { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
+@media (prefers-reduced-motion: reduce) { [data-connect-spin] { animation: none; } }

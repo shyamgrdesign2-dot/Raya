@@ -254,7 +254,18 @@ light mode and mobile for these cards.
 Accept: every branch (Allow, Admin, Cancel, Later, None, already connected, undo at each step) ends with the user having done or been
 offered a concrete next action; nothing dead-ends.
 
-### C. Inline connect, import and teammate cards (new agent-block types)
+### C. Inline connect, import and teammate cards (new agent-block types) — MOSTLY DONE (second account, 9 Dec 2026)
+
+Built: `src/features/agent-blocks/rich-blocks.jsx` with `connect` (idle / connecting / connected / admin / failed, read / can /
+never lines, per-tool Always allow / Needs approval / Never), `import` (Upload / Paste / From a connected app, detected column
+mapping with pill selects, first-5-rows preview, duplicates Merge / Skip, result with Undo) and `teammate` (draft with inline Edit,
+created with character, schedule, tools with logos, asks-before). Registered in `BLOCKS`, documented in the schema comment, 5 new
+gallery examples (#/ds, dark and light checked). App logos on `rows` (done in B). Onboarding uses the import card in-thread (No
+CRM, Two ways, import step) creating real deals with Undo, and the created teammate renders as a teammate block.
+Left for later: the `connect` block is not yet used in onboarding (the CRM card still opens `ConnectSheet`, with inline
+failure / admin states from plan B); import from chat ("import my contacts"), the + menu and Settings → Import not wired; file
+upload uses a sample file (names only, nothing parsed).
+
 
 Add to `agent-blocks.jsx` (and document in its schema comment):
 - `connect` block: app logo + name, "What I read" / "What I can do" / "What I never do" (3 short lines), permission per tool (Always

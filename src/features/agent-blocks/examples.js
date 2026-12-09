@@ -157,4 +157,33 @@ export const AGENT_BLOCK_EXAMPLES = [
       ],
       footer: { actions: [{ label: 'Keep them', kind: 'ghost', name: 'keep' }, { label: 'Archive instead', icon: 'archive', kind: 'neutral', name: 'archive' }, { label: 'Delete 38', icon: 'trash', kind: 'destructive', name: 'delete' }] } },
   ] },
+  // Plan C (9 Dec 2026): rich blocks. Each state is its own example, so every state is reachable from data alone.
+  { id: 'connect', label: 'Connect an app', items: [
+    { type: 'text', text: 'HubSpot is where your deals live. Here is exactly what I get.' },
+    { type: 'card', icon: 'connector', title: 'Connect HubSpot', blocks: [
+      { type: 'connect', app: 'HubSpot', state: 'idle', read: 'Companies, people, open deals and activity.', can: 'Suggest updates. Nothing is written until you approve.', never: 'Delete or merge records, or email anyone on my own.',
+        tools: [{ id: 'read', label: 'Read records', permission: 'always' }, { id: 'update', label: 'Update a deal field', permission: 'ask' }, { id: 'delete', label: 'Delete a record', permission: 'never' }],
+        action: { name: 'connect', context: { app: 'HubSpot' } } },
+    ] },
+  ] },
+  { id: 'connect-states', label: 'Connect: other states', items: ['connecting', 'connected', 'admin', 'failed'].map(state => ({ type: 'card', id: state, icon: 'connector', title: `Salesforce, ${state}`, blocks: [
+    { type: 'connect', app: 'Salesforce', state, account: 'ben@raya.ai', read: 'Accounts, contacts, opportunities and activity.', can: 'Suggest updates for your approval.', never: 'Delete records or change permissions.', action: { name: 'connect', context: { app: 'Salesforce' } } },
+  ] })) },
+  { id: 'import', label: 'Import a list', items: [
+    { type: 'text', text: 'Send me a list and I will map it. Nothing is saved until you press Import.' },
+    { type: 'card', icon: 'up', title: 'Import deals', blocks: [
+      { type: 'import', object: 'deals', apps: ['Google Workspace'], duplicates: 1, fields: [
+        { value: 'account', label: 'Company', match: 'company|account' }, { value: 'name', label: 'Deal name', match: 'deal|name' },
+        { value: 'amount', label: 'Amount', match: 'value|amount' }, { value: 'stage', label: 'Stage', match: 'stage' }, { value: 'owner', label: 'Owner', match: 'owner' },
+      ], action: { name: 'import' } },
+    ] },
+  ] },
+  { id: 'teammate', label: 'Create a teammate', items: [
+    { type: 'card', icon: 'agent', title: 'Your first teammate', blocks: [
+      { type: 'teammate', state: 'draft', name: 'Meeting prep', job: 'A one-page brief before each external meeting', trigger: '30 min before each meeting', tools: ['Google Workspace', 'HubSpot'], asks: ['sending anything', 'changing a deal'], action: { name: 'teammate' } },
+    ] },
+    { type: 'card', icon: 'agent', title: 'Created', blocks: [
+      { type: 'teammate', state: 'created', character: 'raya', name: 'Pipeline hygiene', job: 'Flags stale deals and missing next steps', trigger: 'Weekdays at 8:00', tools: ['HubSpot'], asks: ['changing a deal'], action: { name: 'teammate' } },
+    ] },
+  ] },
 ]

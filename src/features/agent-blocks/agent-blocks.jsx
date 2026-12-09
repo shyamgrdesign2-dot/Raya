@@ -3,6 +3,7 @@ import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
 import { Logo } from '@/components/ui'
+import { ConnectBlock, ImportBlock, TeammateBlock } from './rich-blocks'
 import './agent-blocks.css'
 
 /* Agent blocks (Dec 2026, from the user's "find the pattern across every card the agent makes, and build 1 dynamically
@@ -30,6 +31,8 @@ import './agent-blocks.css'
      compare  { type:'compare', columns:[{label,tag?}], rows:[{ label, values:[], keep?:index }], reason? }
      rule     { type:'rule', when, then, scope? }
      stats    { type:'stats', items:[{ label, value, note? }], source? }   (analytics tiles: 2 to 4 numbers, then where they came from)
+     connect / import / teammate: see rich-blocks.jsx (plan C): an app connection with its states and tool permissions, a file
+              import (source, column mapping, preview, duplicates, result with Undo), and a teammate draft or created teammate.
      carousel { type:'carousel', title, hint?, numbered?, items:[card], actions?:[action] }   (numbered adds Option 1, 2, 3 to each card)
      action   { label, icon?, kind:'primary'|'tonal'|'neutral'|'ghost'|'skip'|'danger'|'destructive', trail?, name, context? }  ->  onAction(name, context)
    House rules the renderer enforces: tonal wells inside a card, never inner strokes; one solid primary per card; linear icons at
@@ -235,6 +238,9 @@ const BLOCKS = {
     <ul>{b.items.map((m, i) => <li key={i}><b>{m.value}</b><span>{m.label}</span>{m.note && <small>{m.note}</small>}</li>)}</ul>
     {b.source && <p data-block-stats-source="">{b.source}</p>}
   </div>,
+  connect: ConnectBlock,
+  import: ImportBlock,
+  teammate: TeammateBlock,
   rule: ({ b }) => <div data-block="rule">
     <span data-block-rule-when="">When</span><p>{b.when}</p>
     <span data-block-rule-when="">Then</span><p>{b.then}</p>

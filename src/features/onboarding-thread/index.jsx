@@ -122,7 +122,30 @@ function useOnboarding() {
     if (action === 'crm-later') return next('crm', { crm: 'later' })
     if (action === 'email-later') return next('email', { email: 'later' })
     if (action === 'found-ok') return next('found')
-    if (action === 'import') return go('/import')
+    // Import runs inside the thread as an import card (plan C), anchored under the card that offered it.
+    if (action === 'import' && !context.op) return set({ importFrom: latest.current.step === 'found' ? 'found' : latest.current.step, importOpen: true })
+    if (action === 'import' && context.op === 'later') return set({ importOpen: false })
+    if (action === 'import' && context.op === 'run') {
+      const f = context.file, col = field => f.columns.findIndex(c => context.mapping[c] === field)
+      const [nameAt, acctAt, amtAt, stageAt] = ['name', 'account', 'amount', 'stage'].map(col)
+      const close = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)
+      const ids = f.rows.map(row => {
+        const id = tempId('Opportunity')
+        const stage = STAGES.find(x => stageAt >= 0 && new RegExp(x.split(/[\s/]/)[0], 'i').test(row[stageAt])) || STAGES[0]
+        dispatch({ type: 'oppCreate', opp: { Id: id, Name: row[nameAt] || row[acctAt] || 'Imported deal', Amount: amtAt >= 0 ? Number(row[amtAt]) || 0 : 0, StageName: stage, CloseDate: close, NextStep: '', imported: true } })
+        return id
+      })
+      const from = latest.current.importFrom
+      if (from === 'email') return next('email', { email: 'import', importIds: ids })
+      if (from === 'import') return next('import', { imported: 'done', importIds: ids })
+      return set({ importIds: ids })
+    }
+    if (action === 'import' && context.op === 'undo') {
+      (latest.current.importIds || []).forEach(id => dispatch({ type: 'oppRemove', id }))
+      const from = latest.current.importFrom
+      return set({ importIds: undefined, ...(from === 'email' || from === 'import' ? { step: from, email: from === 'email' ? undefined : latest.current.email, imported: undefined } : {}) })
+    }
+    if (action === 'teammate' && context.op === 'undo') return onAction('undo', { step: 'teammate', key: 'teammate' })
     if (action === 'import-later') return next('import', { imported: 'later' })
     if (action === 'teammate-create') {
       const job = JOBS.find(j => j.value === context.value)
@@ -292,11 +315,13 @@ function buildItems(state, ob) {
           { icon: 'chat', title: 'Tell me about a deal', meta: 'One line in the chat', action: { label: ob.dealAsk ? 'Asked' : 'Start', name: 'deal-ask' } },
         ] : []),
       ] }],
-    ...(ob.email ? fold(ob.email === 'deal' ? `Started with ${ob.deal?.company}` : label(ob.email), 'email', ob.email === 'deal' ? 'deal' : 'email', ob.email === 'later' || ob.email === 'admin' ? 'warning' : 'success')
+    // An import is undone from its own card, which also removes the deals, so this fold carries no second Undo.
+    ...(ob.email === 'import' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } }
+      : ob.email ? fold(ob.email === 'deal' ? `Started with ${ob.deal?.company}` : label(ob.email), 'email', ob.email === 'deal' ? 'deal' : 'email', ob.email === 'later' || ob.email === 'admin' ? 'warning' : 'success')
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'email-later' }, ...retry('email')] } }) })
 
   if (reached('found')) {
-    const nothing = !has(state, 'crm') && !has(state, 'email') && !ob.dealId
+    const nothing = !has(state, 'crm') && !has(state, 'email') && !ob.dealId && !ob.importIds?.length
     // Nothing to read (plan B): two ways to see value today, a list or sample data, so the user still tries something.
     if (nothing && !ob.sample) {
       items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet, so there is nothing of yours to read. Two ways to see what I do today:' })
@@ -316,12 +341,12 @@ function buildItems(state, ob) {
           : state.sampleData ? { footer: { actions: [{ kind: 'neutral', label: 'Remove sample data', name: 'sample-remove' }] } } : { resolved: { text: 'Sample data removed', tone: 'neutral' } }) })
     }
     // Only a deal the user typed (plan B): show their pipeline so far, without pretending to read tools.
-    const told = !has(state, 'crm') && !has(state, 'email') && ob.dealId
+    const told = !has(state, 'crm') && !has(state, 'email') && (ob.dealId || ob.importIds?.length)
     if (told) {
       const value = deals.reduce((k, o) => k + (o.Amount || 0), 0)
       items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far. Connect email later and I will fill in the conversations behind it.' })
       items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
-        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: 'What you told me' }],
+        blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: ob.importIds?.length ? 'Your import' : 'What you told me' }],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
     }
     if (!nothing && !told) items.push({ type: 'text', id: 'found-lead', text: 'Let me take a look.' })
@@ -345,15 +370,16 @@ function buildItems(state, ob) {
     items.push({ type: 'text', id: 'import-lead', text: 'You can also bring in a list, and I will start from that.' })
     items.push({ type: 'card', id: 'import', icon: 'up', title: 'Bring in a list instead',
       sub: 'A CSV or spreadsheet of companies, people or deals. I map the columns and show duplicates before anything is saved.',
-      ...(ob.imported ? fold('Skipped for now', 'import', 'imported', 'warning')
+      ...(ob.imported ? (ob.imported === 'done' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } } : fold('Skipped for now', 'import', 'imported', 'warning'))
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'import-later' }, { kind: 'primary', label: 'Import a file', name: 'import' }] } }) })
   }
   if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last thing. A teammate is an agent that does one job for you in the background. Pick its first job.' })
   if (reached('teammate')) items.push({ type: 'card', id: 'teammate', icon: 'agent', title: 'Create your first teammate',
     sub: 'Pick one job. It works in the background and asks you before anything goes out.',
     status: ob.teammate ? null : { label: 'Step 4 of 4', tone: 'neutral' },
-    blocks: ob.teammate ? [] : [{ type: 'choice', options: JOBS, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }],
-    ...(ob.teammate ? fold(ob.teammate === 'later' ? 'Skipped for now' : `${JOBS.find(j => j.value === ob.teammate)?.label} teammate created`, 'teammate', 'teammate', ob.teammate === 'later' ? 'warning' : 'success')
+    blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [{ type: 'choice', options: JOBS, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }],
+    ...(ob.teammate === 'later' ? fold('Skipped for now', 'teammate', 'teammate', 'warning')
+      : ob.teammate ? { resolved: { text: `${JOBS.find(j => j.value === ob.teammate)?.label} teammate created`, tone: 'success' } }
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'teammate-later' }] } }) })
   if (reached('done')) {
     const crm = has(state, 'crm'), email = has(state, 'email')
@@ -363,7 +389,27 @@ function buildItems(state, ob) {
     items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything, or try one of these." })
     items.push({ type: 'actions', id: 'done-asks', items: asks.map(text => ({ kind: 'neutral', label: text, name: 'ask', context: { text } })) })
   }
+  // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
+  if (ob.importOpen || ob.importIds?.length) {
+    const at = items.findIndex(i => i.type === 'card' && i.id === ob.importFrom)
+    const card = { type: 'card', id: 'import-run', icon: 'up', title: 'Import deals', sub: 'Mapped for you. Nothing is saved until you press Import.',
+      blocks: [{ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean), duplicates: 1,
+        ...(ob.importIds?.length ? { result: { created: ob.importIds.length, merged: 0, skipped: 0 } } : {}),
+        fields: IMPORT_FIELDS, action: { name: 'import' } }] }
+    items.splice(at >= 0 ? at + 1 : items.length, 0, card)
+  }
   return items
+}
+
+const IMPORT_FIELDS = [
+  { value: 'account', label: 'Company', match: 'company|account' }, { value: 'name', label: 'Deal name', match: 'deal|name' },
+  { value: 'amount', label: 'Amount', match: 'value|amount' }, { value: 'stage', label: 'Stage', match: 'stage' }, { value: 'owner', label: 'Owner', match: 'owner' },
+]
+// The teammate the user just made, drawn as a created teammate block (plan C).
+function teammateBlock(state, ob) {
+  const job = JOBS.find(j => j.value === ob.teammate)
+  const tools = (job?.needs || []).map(n => appFor(state, n === 'calendar' ? 'email' : n)).filter(Boolean)
+  return { type: 'teammate', state: 'created', name: job?.label, job: job?.sub, trigger: job?.schedule, tools, asks: ['sending anything', 'changing a deal'], action: { name: 'teammate' } }
 }
 
 // A note is the user's line and Raya's answer, or Raya alone (a nudge such as an admin approval).
