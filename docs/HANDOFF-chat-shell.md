@@ -60,7 +60,12 @@ Read this first if you are continuing this work in a new Claude session or accou
   - Import card: file picked, columns mapped, preview, duplicates found, Import / Fix.
   - Teammate card: "Create your first teammate" result (name, job, trigger, tools, ask-first rules) with Create / Edit.
 
-## Onboarding thread (in progress)
+## Onboarding thread (built, commit after 5ddbcd7)
+
+Built in `src/features/onboarding-thread/index.jsx` (+ `.css`), mounted in `src/pages/Workspace.jsx` when `threadShell && onboardingThreadOpen(state)` (stage new and `state.onboardingThread.closedAt` unset); starter chips are hidden while it is open. State lives in `state.onboardingThread` `{ step, crm, email, imported, teammate, teammateId, closedAt }`. Connect uses the real ConnectSheet (Allow / Admin approval needed / Cancelled all handled by a `useEffect` on `state.conn`). Undo is real: disconnects the app or deletes the teammate (`agentDelete`) and reopens later steps. "Create teammate" dispatches a real `agentCreate` (kind custom, `fromOnboarding: true`). New agent block `stats` (analytics tiles) in `agent-blocks.jsx/.css`. Verified end to end in the browser as a new user (Salesforce Allow → email Later → found stats → teammate create/undo/recreate → Start using Raya → home starters for CRM-only).
+Gaps: no streaming/typing animation between steps yet (the wow pass); "Meetings this week" counts bookings even with no calendar; the Import card path (CRM none/later) is untested in the browser.
+
+Original plan:
 
 Plan: when the workspace is new, the home becomes a guided thread instead of forms. Raya greets, states the 4 trust promises once (read only until you approve, you approve every change, undo anything, everything logged), then asks one thing at a time with agent-block cards:
 1. Connect CRM (Salesforce, HubSpot, Zoho, Pipedrive, Attio, "No CRM, start fresh", "Later").
@@ -70,6 +75,19 @@ Plan: when the workspace is new, the home becomes a guided thread instead of for
 5. "Create your first teammate": pick a starting job (follow-ups, meeting prep, pipeline hygiene, event prospecting) → teammate card → Create.
 6. Ends on the normal home with connection-aware starters.
 Every step has Skip / Later; progress lives on the sidebar Setup tag; reopening resumes where it stopped. Existing pieces to reuse: `src/features/first-run-wave` (index.jsx, model.js), `src/pages/Build.jsx`, `src/components/Onboarding.jsx`, `ConnectSheet` (connect flow), `onboardingGuideOf` / `checklistIsDismissed`.
+
+## Client feedback round 3 (9 Dec 2026, with screenshots) — not done yet, in this order
+
+1. **Dark-mode buttons:** tonal buttons in dark mode should be whitish tonal, not green tonal (clickability). Solid primary stays. Applies to Connect, New project, New app, chat header actions.
+2. **Collapsed rail footer:** show only the user avatar; the Setup ring goes inside the avatar / profile menu. Setup itself should be driven from chat (the onboarding thread), the profile menu item reopens it.
+3. **Chat header:** no top bar. Like Claude/Codex: back arrow + title text only, extra options in a ⋯; remove the character avatar, Done pill and the two green buttons from the bar (move into ⋯). Refer to Claude, Codex, Microsoft Teams threads.
+4. **Inbox:** clicking Inbox opens a tray/panel next to the sidebar (like a drawer), not a page.
+5. **Projects page:** not good. Minimal like Claude projects but not a copy: plain list rows, no boxed card, no sort select in view (put in ⋯), New project as quiet button.
+6. **Apps (Artifacts) page:** drop the All/Created/Shared/Templates tabs row and the Grid/List segmented toggle from view; put layout + sort in a ⋯ menu. Empty state = just the template gallery (cards to start from), not a box with buttons.
+7. **Plugins page:** rework (connectors, skills, teammates as minimal sorted lists).
+8. **Records:** cluster (Deals, Companies, People, Leads, Meetings, Events, custom), default Table view, minimal.
+9. **Composer alignment:** placeholder "Ask Raya" and the + icon are misaligned; tidy the composer row alignment.
+10. **Chat experience is the most important thing:** handle everything inside threads; more agent-block card variants (connector, plugin/skill, analytics charts, import, teammate) with the fixed header/body/footer anatomy; never lose existing features.
 
 ## Next, in order (re-prioritised after the review call)
 

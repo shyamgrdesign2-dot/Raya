@@ -28,6 +28,7 @@ import './agent-blocks.css'
      sources  { type:'sources', label?, items:[{ icon?, label, meta?, action? }] }
      compare  { type:'compare', columns:[{label,tag?}], rows:[{ label, values:[], keep?:index }], reason? }
      rule     { type:'rule', when, then, scope? }
+     stats    { type:'stats', items:[{ label, value, note? }], source? }   (analytics tiles: 2 to 4 numbers, then where they came from)
      carousel { type:'carousel', title, hint?, numbered?, items:[card], actions?:[action] }   (numbered adds Option 1, 2, 3 to each card)
      action   { label, icon?, kind:'primary'|'tonal'|'neutral'|'ghost'|'skip'|'danger'|'destructive', trail?, name, context? }  ->  onAction(name, context)
    House rules the renderer enforces: tonal wells inside a card, never inner strokes; one solid primary per card; linear icons at
@@ -229,6 +230,10 @@ const BLOCKS = {
     {b.reason && <p data-block-compare-reason=""><Icon name="info" size="xs" />{b.reason}</p>}
   </div>,
   /* Rule: a standing rule proposed from chat. It only saves once confirmed in the app. */
+  stats: ({ b }) => <div data-block="stats">
+    <ul>{b.items.map((m, i) => <li key={i}><b>{m.value}</b><span>{m.label}</span>{m.note && <small>{m.note}</small>}</li>)}</ul>
+    {b.source && <p data-block-stats-source="">{b.source}</p>}
+  </div>,
   rule: ({ b }) => <div data-block="rule">
     <span data-block-rule-when="">When</span><p>{b.when}</p>
     <span data-block-rule-when="">Then</span><p>{b.then}</p>

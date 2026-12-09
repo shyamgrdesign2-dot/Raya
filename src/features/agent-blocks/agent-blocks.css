@@ -412,3 +412,27 @@
   [data-agent-blocks-stage] { grid-template-columns: var(--block-gallery-nav) minmax(0, var(--width-read)) minmax(0, 1fr); }
   [data-agent-blocks-stage] > pre { grid-column: auto; }
 }
+
+/* Stats (9 Dec 2026): analytics tiles inside a card body. Tonal wells, big number, short label; the source line under them. */
+[data-block='stats'] ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-block='stats'] li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-inline-md);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+[data-block='stats'] b { font-size: var(--text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-block='stats'] span { font-size: var(--text-sm); color: var(--muted-foreground); }
+[data-block='stats'] small { font-size: var(--text-xs); color: var(--foreground-tertiary); }
+[data-block-stats-source] { margin: var(--space-inline-sm) 0 0; font-size: var(--text-xs); color: var(--foreground-tertiary); }

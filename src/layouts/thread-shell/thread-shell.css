@@ -319,3 +319,7 @@
 
 [data-thread-starters] button:hover { border-color: var(--border-strong); color: var(--foreground); background: var(--muted); }
 [data-thread-starters] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Rail: the Setup tag shows only its progress ring; the profile avatar sits under it. */
+[data-ts-sidebar][data-state='closed'] [data-ts-foot] { flex-direction: column; align-items: center; gap: var(--space-inline-xs); }
+[data-ts-sidebar][data-state='closed'] [data-ts-foot] .topbar-setup-tag > span { display: none; }

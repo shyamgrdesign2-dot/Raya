@@ -1,0 +1,9 @@
+/* Onboarding thread (9 Dec 2026): reads as a chat turn at reading width under the greeting. */
+[data-onboarding-thread] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  width: min(100%, 42rem);
+  margin: var(--space-stack-xl) auto 0;
+  text-align: start;
+}

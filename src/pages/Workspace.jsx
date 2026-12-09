@@ -33,6 +33,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 import { isTeamGoal } from '../handoff'
 import { YourDay } from './Today'
 import { flags, threadShell } from '../app/flags'
+import { OnboardingThread, onboardingThreadOpen } from '../features/onboarding-thread'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
@@ -269,7 +270,7 @@ function ChatHero({ children, examples, day, overview = false }) {
         {!overview && <p className="home-fall">{FALLIBLE}</p>}
 </div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
-        : threadShell ? <ThreadStarters start={(t, forced) => start(t, forced)} />
+        : threadShell ? (onboardingThreadOpen(state) ? null : <ThreadStarters start={(t, forced) => start(t, forced)} />)
         : overview ? <HomeSuggestions compact={day} items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
         : <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggestions">{(day ? dayChips(state, go, 4) : homeChips(state)).map(c => <li key={c.key}>
@@ -330,7 +331,10 @@ export function Home() {
             <span data-home-mascot="" aria-hidden="true"><WorkspaceCharacter size={72} hero state="idle" /></span>
             <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} meta={summary} />
             {/* 8 Dec 2026 (user): setup progress lives on the avatar and a top-bar tag, not as a button under this card. */}
-            {modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
+            {/* Thread shell (9 Dec 2026): a new workspace gets the onboarding thread (connect, what Raya found, first teammate)
+                instead of the setup cards; the composer stays under it so the user can just ask. */}
+            {threadShell && onboardingThreadOpen(state) ? <OnboardingThread />
+              : modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
             {composer}
           </div>
           {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles
