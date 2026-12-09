@@ -82,6 +82,11 @@
 [data-resolved="success"] [data-agent-card-resolved] > svg { color: var(--success-soft-foreground); }
 [data-resolved="error"] [data-agent-card-resolved] > svg { color: var(--destructive-soft-foreground); }
 [data-resolved="neutral"] [data-agent-card-resolved] > svg { color: var(--muted-foreground); }
+/* The first look's findings as the card footer: the numbers first, coloured by what they mean. */
+[data-first-look-summary] { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs) var(--space-inline-lg); color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-first-look-summary] b { color: var(--foreground); font-size: var(--text-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-first-look-summary] [data-tone='success'] b { color: var(--success-soft-foreground); }
+[data-first-look-summary] [data-tone='warning'] b { color: var(--warning-soft-foreground); }
 [data-agent-card-meta] { flex: 1; min-inline-size: 0; color: var(--muted-foreground); font-size: var(--type-small-size); }
 [data-agent-card-actions], [data-block="actions"] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); margin-inline-start: auto; }
 

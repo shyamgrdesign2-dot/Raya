@@ -400,9 +400,10 @@ function buildItems(state, ob, connecting) {
       // brief promise (client: this is a first-time setup).
       ...(ob.scan === 'done' ? { titleMeta: `${Math.round(SCAN_MS / 1000)}s` } : {}),
       blocks: ob.scan === 'running' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
-        : ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }, { type: 'found', bare: true, title: 'What I found', items: FOUND }]
+        : ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }]
         : needMail && !ob.scan ? [{ type: 'rows', items: MAILS.map(app => appRow(app, 'email')) }] : [],
-      ...(ob.scan === 'done' ? {}
+      // The findings are the card's footer (client, 9 Dec: the summary under the steps did not look right).
+      ...(ob.scan === 'done' ? { footer: { meta: <span data-first-look-summary="">{FOUND.map(f => <span key={f.label} data-tone={f.tone}><b>{f.value}</b> {f.label}</span>)}</span> } }
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
         // It starts by itself (client, seventh session: Google sign-in already allowed it, and a click to begin is one too many).
         // Stop keeps the human in charge while it runs; Take a look is there only if it was stopped before starting.
