@@ -328,3 +328,69 @@ Accept: strip shows only for first-time users; QR encodes the right link; dismis
 3. Dark and light (profile menu → Appearance), desktop and mobile width (`resize_window` mobile; reset to desktop after).
 4. `npx stylelint` on changed CSS; `npx eslint` on changed ts/tsx; `npx tsc --noEmit -p .` for ts.
 5. Screenshot proof, then commit with explicit paths, update this file, check usage.
+
+---
+
+## 9. Never do (client has rejected these)
+
+- No top bar on any page or chat (back + title + ⋯ only on threads). No frosted strips.
+- No Agent / Ask switch, no effort picker (Auto / Fast / Deep), no moving gradient on the composer.
+- No violet, no AI gradients, no gradient loaders or shimmers. Neutral Claude-like greys; primary buttons whitish in dark mode.
+- No boxy containers, no card grids where a list works, no tab rows or Grid/List toggles in view (put rarely used controls in ⋯).
+- No sharp corners anywhere. Composer ~22px; other inputs full pill; rows 10px; tiles/cards 12 to 16px.
+- No forms in onboarding; no pop-ups where an inline chat card can do the job.
+- No half-done flows (completeness rule). No dead ends after Skip / Later / Cancel.
+- Do not remove existing features when restyling; branch on `threadShell` and leave the legacy shell working.
+- Do not show "Your day" or the "Pick up where you left off" band on the thread-shell home.
+
+## 10. Card house rules (agent blocks)
+
+Header / body / footer anatomy. Tonal wells inside a card, never inner strokes. One solid primary per card. Action kinds: primary
+(the decision, solid, last on the right, green inside agent cards), tonal, neutral, ghost, skip (warning ink, far left), danger,
+destructive (arms on first click). Linear icons at rest, bulk when chosen. A decided card folds to one resolved line with Undo.
+Compact: the client wants cards slightly more compact than the legacy ones. Copy: short, plain, no em dashes.
+
+## 11. Open questions to ask Shyam / the client
+
+1. Access to github.com/rayatech01/raya-app (to diff their `main`).
+2. Records: collapsible sidebar group (our default) or tabs on one Records page?
+3. The violet Raya character above the home greeting: keep (characters are on the keep list) or neutralise?
+4. Real Telegram bot and Slack app links for the QR strip.
+5. Is "Try with sample data" acceptable as a fallback for users with nothing to connect?
+6. Artifact kinds to support first (Doc, Slides, Sheet, Dashboard, Design, Whiteboard: all, or a subset?).
+
+## 12. Working with Shyam (how feedback arrives)
+
+- Shyam reviews in the preview browser and sends screenshots plus "selected element" blocks (React component name and source file
+  line). Use the source path to jump straight to the code.
+- Messages are often long voice-typed notes mixing several asks; split them into items, log them in this file, then build.
+- Shyam expects proactive judgement ("think on it"), completeness, and proof in the browser; ask only when a choice really is theirs.
+- Shyam may click around the preview while you work; take a fresh screenshot before clicking by coordinates.
+- Keep the next-step box short; Shyam replies "Continue" or with the next round of feedback.
+
+## 13. Reference patterns (what "like Claude / Codex / Zero" means here)
+
+- **zero.inc:** chat with "Thought for 7s", a short list of steps, then one action card; the follow-up composer reads "Add a follow
+  up". Minimal, lots of air.
+- **Claude:** sidebar (New chat, Search, Projects, Artifacts, recents by day); + menu in the composer with connector toggles;
+  Settings → Connectors list with Browse dialog and per-tool permissions (Always allow / Needs approval / Never); artifacts open in a
+  right panel and the chat narrows; Projects list is plain rows with instructions and files inside.
+- **Codex:** thread list with running state, a bare thread header, diffs/artifacts beside the thread.
+- **Perplexity:** "Create your first teammate" onboarding; teammates listed in the sidebar.
+- **Grok / Gemini / Meta:** minimal first-run, greeting + composer + a few suggestions; rotating composer tips.
+
+## 14. Misc gotchas and keys
+
+- localStorage: `raya_state_v1` (all app state), `raya_shell` (shell flag), `raya:thread-shell:v1` (sidebar collapsed),
+  `raya:composer-effort` (obsolete, effort picker removed). sessionStorage `raya_boot` drives the sign-in boot screen.
+- Shortcuts: ⌘⇧O new thread, ⌘. toggle sidebar, ⌘K search.
+- In the thread shell, `AskDock` is not rendered; `SideChat` is passed as `askPanel`.
+- The `impeccable` design hook scans every written file; it is advisory.
+- Console "500" / "[hmr] Failed to reload ui.jsx" lines marked "(from an earlier page load)" are stale from mid-edit loads; reload.
+- `useStore()` in TS files needs `as unknown as {...}` casts. Unknown ESLint rule names in disable comments break lint.
+- Legacy onboarding pieces still in the repo (keep for legacy shell): `src/features/first-run-wave/`, `src/pages/Build.jsx`,
+  `src/components/Onboarding.jsx`, routes `/get-started`, `/welcome`, `/onboarding`, `/setup`, `/import`.
+- Agent characters live in `src/features/agent-characters/` (`WorkspaceCharacter`, `CharacterStack`); keep them.
+- Previous Telegram idea and product explainer: `docs/raya-explained.md` (local only, do not commit) and `docs/session-record-2026-12-08.md`
+  (local only). Read them for context on the Telegram / Slack strip and the product story.
+- Memory for Claude in this project: `~/.claude/projects/-Users-shyamsundar-Documents-work-tp-raya-app/memory/` (handoff-before-95% rule).
