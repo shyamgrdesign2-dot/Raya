@@ -1018,3 +1018,14 @@ In order:
 5. "Reading your tools now." step list (the `steps` block after connecting a CRM): once done, fold it into a disclosure like the agent-thinking pattern in normal threads ("Worked through 3 steps ›", see Shell.jsx Answer's worked-for row) instead of showing the 3 checked lines up front.
 
 Then the earlier pick-up list (Round 11): CRM card keeps its list after connecting, the simpler import panel, the import panel width at 1024px, the Google pop-up test, plus Meetings and Events lists and follow-up chips in ordinary threads.
+
+## Round 13: alignment of the chat after setup (commit above). VERIFY FIRST in the next session
+The bug: after setup, asking something (e.g. the "Draft follow-ups" chip) renders Shell.jsx's Thread inside the onboarding thread. Its `.thread-col` is nested (margin 0 16px) and its answer has a name row ("Meeting Coordinator is on this"), so the avatar sat inside the column and the text started further right than the setup replies and the composer.
+The fix (thread-shell.css, end of file):
+- A nested `.thread-col` drops its margins and padding.
+- Every `[data-thread-answer]` is one column, and the avatar of answers that aren't inline is absolutely placed in the margin (`inset-inline-end: calc(100% + gap)`).
+NOT checked in the browser: the user was on the sign-in page. To check, finish setup, tap a suggestion, then measure:
+- the composer, every `[data-answer-body]` and the setup cards should share left and right edges (450 and 1154 at the earlier window width);
+- every `[data-answer-avatar]` and `[data-allset-avatar]` should sit at the same x (410);
+- the name row ("Meeting Coordinator is on this · Switch") should start at the text edge.
+Also check a normal thread ("Showcase: every answer") for answers with a "Worked for…" head.
