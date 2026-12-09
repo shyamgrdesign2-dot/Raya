@@ -952,3 +952,19 @@ Open items:
 - **Import block** (import-block.jsx) is committed but not tested end to end. Still to check: multiple files, paste, error cases, the "Review all rows" sheet, run, undo, and the skipped-rows CSV.
 - **Success dialog.** Connecting a CRM still shows a "Connect HubSpot / Done" dialog after Allow access. This is one click too many in onboarding; consider closing it automatically there.
 - **Earlier items.** These remain: the Google sign-in mock, follow-up chips in a normal chat, the 3 sign-up questions, the Telegram/Slack sign-in scenarios, and Meetings and Events as lists.
+
+## Seventh session, round 3 (commit 6b5be0c)
+
+Done and checked in the browser:
+- Import review opens in the canvas beside the thread (new `kind: 'slot'` in src/layouts/thread-shell/canvas.tsx; the card portals into it with `useCanvasSlot`). The chat card shows files, counts, what needs a look, and Start over / Review details / Import. Esc or × hides the canvas.
+- "Try Raya now" is now one card, "Bring in your deals", holding the import itself; "Try sample data" is a footer button. Importing from it moves setup on.
+- Import result plus Undo on one tinted line; the repeated "Imported N deals" footer is gone. The pipeline card keeps the result with Undo.
+- Google sign-in: no "Take a first look?" ask, it starts at once with Stop; stopping still keeps Google Workspace connected, so no email ask later (verified: About → CRM Later → straight to import).
+- "Start fresh" keeps the session's sign-in method (store.jsx reset), so each path can be tried from the profile menu.
+- Phone card: "Raya on your phone", "Scan with your phone to use Raya in Slack or Telegram. Everything you do here works there."
+- Less space above Pinned in the sidebar; review table shows money, no mid-word wraps; "Recommended for an account executive".
+
+Open:
+- Review table inside the canvas: check at narrow widths; skipped-rows CSV download not clicked yet.
+- Google pop-up look after redesign: re-check with real clicks.
+- Meetings and Events as simple lists; follow-up chips in a normal chat.
