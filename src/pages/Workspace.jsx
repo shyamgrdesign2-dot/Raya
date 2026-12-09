@@ -333,7 +333,7 @@ export function Home() {
             {/* 8 Dec 2026 (user): setup progress lives on the avatar and a top-bar tag, not as a button under this card. */}
             {/* Thread shell (9 Dec 2026): a new workspace gets the onboarding thread (connect, what Raya found, first teammate)
                 instead of the setup cards; the composer stays under it so the user can just ask. */}
-            {threadShell && onboardingThreadOpen(state) ? <OnboardingThread />
+            {threadShell ? <><SignInBoot />{onboardingThreadOpen(state) && <OnboardingThread />}</>
               : modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
             {composer}
           </div>

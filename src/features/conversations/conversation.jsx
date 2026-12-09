@@ -4,6 +4,7 @@ import { MoreActions, PageHeader } from '@/components/patterns/page-frames'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 import { CharacterStack } from '@/features/agent-characters/character-stack'
+import { threadShell } from '@/app/flags'
 
 /* Thread bar (8 Dec 2026 chat review): 1 slim frosted row over the thread. Back, the title (truncated, full text on hover), a small
    status, and 1 ⋯ menu that holds every other action (Repeat included). Nothing floats above the conversation.
@@ -25,6 +26,14 @@ function QuickAction({ action }) {
 }
 
 export function ConversationBar({ title, back = '/threads', backLabel = 'All threads', status, character, cast, more = [], quick = QUICK_ACTIONS }) {
+  /* Thread shell (9 Dec 2026, client): no top bar. Like Claude and Codex: a back arrow, the title as plain text, and one ⋯ that holds
+     every action (Repeat and New conversation included). No character, no status pill, no quick buttons, no frosted strip. */
+  if (threadShell) return <header data-conversation-bar="" data-tc-bar="">
+    <a href={'#' + back} aria-label={backLabel} title={backLabel} data-conversation-back=""><Icon name="prev" size="md" /></a>
+    <h1 data-conversation-title="" title={title}>{title}</h1>
+    <span data-conversation-bar-spacer="" />
+    <MoreActions actions={more.map((action, index) => index === 0 ? { ...action, separate: false } : action)} label="More conversation actions" />
+  </header>
   const quickActions = quick.map(id => more.find(action => action.id === id && !action.href)).filter(Boolean)
   const menuActions = more.filter(action => !quickActions.includes(action)).map((action, index) => index === 0 ? { ...action, separate: false } : action)
   return <header data-conversation-bar="">

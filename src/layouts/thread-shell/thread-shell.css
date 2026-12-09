@@ -323,3 +323,36 @@
 /* Rail: the Setup tag shows only its progress ring; the profile avatar sits under it. */
 [data-ts-sidebar][data-state='closed'] [data-ts-foot] { flex-direction: column; align-items: center; gap: var(--space-inline-xs); }
 [data-ts-sidebar][data-state='closed'] [data-ts-foot] .topbar-setup-tag > span { display: none; }
+
+/* Buttons in dark mode (9 Dec 2026, client): whitish, not green, so they read as clickable on the neutral greys. Solid primary is a
+   white pill-ink button (Claude-like); tonal is a white wash. An agent card's one solid decision (Approve, Send) stays green. */
+[data-thread-shell][data-theme='dark'] :is(.raya-button:not([data-tone]), .raya-button[data-tone='primary']):not([data-agent-card] .raya-button--solid) {
+  --button-fill: var(--foreground);
+  --button-on-fill: var(--background);
+  --button-hover: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --button-soft: oklch(1 0 0 / 0.1);
+  --button-ink: var(--foreground);
+}
+
+/* Thread header (9 Dec 2026): no bar. Back, title text and ⋯ sit on the canvas with no fill, border or blur. */
+[data-thread-shell] [data-conversation-bar][data-tc-bar] {
+  gap: var(--space-inline-sm);
+  border: 0;
+  background: var(--background);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+[data-thread-shell] [data-tc-bar] [data-conversation-back] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+[data-thread-shell] [data-tc-bar] [data-conversation-back]:hover { background: var(--muted); color: var(--foreground); }
+[data-thread-shell] [data-tc-bar] [data-conversation-title] { font-size: var(--text-sm); font-weight: 500; }

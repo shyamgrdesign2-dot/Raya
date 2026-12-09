@@ -78,15 +78,15 @@ Every step has Skip / Later; progress lives on the sidebar Setup tag; reopening 
 
 ## Client feedback round 3 (9 Dec 2026, with screenshots) — not done yet, in this order
 
-1. **Dark-mode buttons:** tonal buttons in dark mode should be whitish tonal, not green tonal (clickability). Solid primary stays. Applies to Connect, New project, New app, chat header actions.
-2. **Collapsed rail footer:** show only the user avatar; the Setup ring goes inside the avatar / profile menu. Setup itself should be driven from chat (the onboarding thread), the profile menu item reopens it.
-3. **Chat header:** no top bar. Like Claude/Codex: back arrow + title text only, extra options in a ⋯; remove the character avatar, Done pill and the two green buttons from the bar (move into ⋯). Refer to Claude, Codex, Microsoft Teams threads.
+1. DONE (whitish primary/tonal in `thread-shell.css`; agent-card solid Approve stays green; portaled dialogs still green). **Dark-mode buttons:** tonal buttons in dark mode should be whitish tonal, not green tonal (clickability). Solid primary stays. Applies to Connect, New project, New app, chat header actions.
+2. DONE (`Shell.jsx` UserMenu: setup tag hidden in thread shell, 'Set up Raya' menu item reopens the onboarding thread via `openSetup`). **Collapsed rail footer:** show only the user avatar; the Setup ring goes inside the avatar / profile menu. Setup itself should be driven from chat (the onboarding thread), the profile menu item reopens it.
+3. DONE (`conversation.jsx` ConversationBar thread-shell branch + `[data-tc-bar]` CSS). **Chat header:** no top bar. Like Claude/Codex: back arrow + title text only, extra options in a ⋯; remove the character avatar, Done pill and the two green buttons from the bar (move into ⋯). Refer to Claude, Codex, Microsoft Teams threads.
 4. **Inbox:** clicking Inbox opens a tray/panel next to the sidebar (like a drawer), not a page.
 5. **Projects page:** not good. Minimal like Claude projects but not a copy: plain list rows, no boxed card, no sort select in view (put in ⋯), New project as quiet button.
 6. **Apps (Artifacts) page:** drop the All/Created/Shared/Templates tabs row and the Grid/List segmented toggle from view; put layout + sort in a ⋯ menu. Empty state = just the template gallery (cards to start from), not a box with buttons.
 7. **Plugins page:** rework (connectors, skills, teammates as minimal sorted lists).
 8. **Records:** cluster (Deals, Companies, People, Leads, Meetings, Events, custom), default Table view, minimal.
-9. **Composer alignment:** placeholder "Ask Raya" and the + icon are misaligned; tidy the composer row alignment.
+9. DONE (textarea padding 16/20 matches the tip; toolbar 12px inset). Old orange setup strip no longer renders in thread shell (SignInBoot kept). Still violet: the 'Run: …' job suggestion chip under the composer while typing. **Composer alignment:** placeholder "Ask Raya" and the + icon are misaligned; tidy the composer row alignment.
 10. **Chat experience is the most important thing:** handle everything inside threads; more agent-block card variants (connector, plugin/skill, analytics charts, import, teammate) with the fixed header/body/footer anatomy; never lose existing features.
 
 ## Next, in order (re-prioritised after the review call)

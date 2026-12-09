@@ -38,7 +38,7 @@ import { RecentChats } from './RecentChats'
 import { LoopMark, LoopChanges } from './Loop'
 import { fmtSize } from '../uploads'
 import { guideOf } from '../guide'
-import { flags } from '../app/flags'
+import { flags, threadShell } from '../app/flags'
 import { checklistIsDismissed, onboardingGuideOf } from '../features/first-run-wave/model'
 import { ReplyBar } from './ReplyBar'
 import { Icon as RayaIcon, iconNames } from '@/components/icons'
@@ -102,7 +102,9 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
   }
   const fresh = () => { setConfirm(null); reset('new'); go('/home'); notify('New user started') }
   // Setup progress (8 Dec 2026, user): a tag with a ring beside the avatar until setup is done. No ring on the avatar: the tag already says it.
-  const setupPending = modernSetup && g.done < g.total && !hiddenSetup
+  // Thread shell (9 Dec 2026, client): the sidebar foot is the avatar only; setup lives in this menu and reopens the onboarding thread.
+  const setupPending = !threadShell && modernSetup && g.done < g.total && !hiddenSetup
+  const openSetup = () => { if (threadShell && state.stage === 'new') { dispatch({ type: 'set', key: 'onboardingThread', value: { ...(state.onboardingThread || {}), closedAt: undefined } }); go('/home') } else go('/get-started') }
   const setupLabel = `Set up Raya, ${g.done} of ${g.total} done`
   return (
     <>
@@ -115,7 +117,7 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
         { label: state.user.Name, sub: state.user.Email, lead: <span className={'avatar user-menu-avatar' + (shellMenu ? ' user-avatar' : '')}>{shellMenu ? userInitials(state.user.Name) : state.user.Name[0]}</span>, className: workspaceMenu ? 'raya-profile-identity' : undefined, onClick: () => go('/settings/profile') },
         '-',
         // Setup (Mothi, 22 Oct 2026: moved from the sidebar foot into this menu). Gone when every step is done.
-        ...(g.done < g.total && (!modernSetup || !hiddenSetup) ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: shellMenu ? <Badge variant="neutral">{g.done} of {g.total}</Badge> : `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: () => go('/get-started') }] : []),
+        ...(g.done < g.total && (!modernSetup || !hiddenSetup) ? [{ label: 'Set up Raya', lead: <Ring n={g.done} total={g.total} size={16} />, meta: shellMenu ? <Badge variant="neutral">{g.done} of {g.total}</Badge> : `${g.done} / ${g.total}`, className: 'mi-setup', aria: `Setup, ${g.done} of ${g.total} done`, onClick: openSetup }] : []),
         // 8 Dec 2026 (user): Settings has its own top-bar button, so the shell menu does not repeat it.
         ...(shellMenu ? [] : [{ label: 'Settings', icon: 'gear', onClick: () => go('/settings') }]),
         { label: shellMenu ? 'Plan and credits' : 'Plans and billing', icon: 'wallet', meta: shellMenu ? <Badge variant="warning" className="menu-tag-credits"><CreditCoin />{fmtCredits(creditsOf(state))} {creditsOf(state) === 1 ? 'credit' : 'credits'}</Badge> : `${fmtCredits(creditsOf(state))} ${creditsOf(state) === 1 ? 'credit' : 'credits'}`, onClick: () => go(withFrom('/settings/plans', 'user_menu')) },

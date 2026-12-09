@@ -53,3 +53,14 @@
 
 [data-tc-menu] svg { stroke-width: 1.75; }
 [data-tc-label] { font-size: var(--text-xs); font-weight: 500; color: var(--foreground-tertiary); }
+
+/* Alignment (9 Dec 2026, client): the typed text, the placeholder tip and the + icon share one left edge (20px in). The textarea used
+   to sit at 0 while the tip sat at 20, so text jumped on the first keystroke and + looked off. */
+[data-raya-composer][data-tc-quiet] textarea {
+  box-sizing: border-box;
+  padding: var(--space-card) var(--space-5) 0;
+}
+
+[data-raya-composer][data-tc-quiet] [data-tc-toolbar] {
+  padding: var(--space-1-5) var(--space-inline-md) var(--space-inline-sm);
+}
