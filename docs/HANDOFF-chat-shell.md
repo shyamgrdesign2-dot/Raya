@@ -968,3 +968,5 @@ Open:
 - Review table inside the canvas: check at narrow widths; skipped-rows CSV download not clicked yet.
 - Google pop-up look after redesign: re-check with real clicks.
 - Meetings and Events as simple lists; follow-up chips in a normal chat.
+
+- Round 4 (see git log): all-set reply in the answer gutter with 🎉 and 5 asks; phone card hint above the QR codes; sidebar phone line bold key words.
