@@ -2,6 +2,7 @@
    This file is the only place that imports lucide-react; add an icon here before using it. */
 /* eslint-disable no-restricted-imports */
 export {
-  Blocks, Database, FolderClosed, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal, PanelLeft, Pencil, Plus, Search, SquarePen, Trash2, X,
+  ArrowUp, Blocks, Check, ChevronDown, Database, FolderClosed, Mic, Paperclip, Plug, ScrollText, Settings2, Square, Telescope, Zap,
+  Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal, PanelLeft, Pencil, Plus, Search, SquarePen, Trash2, X,
 } from 'lucide-react'
 export type { LucideIcon as LineIcon } from 'lucide-react'

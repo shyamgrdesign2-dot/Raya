@@ -1,4 +1,6 @@
-import { flags } from '../app/flags'
+import { flags, threadShell } from '../app/flags'
+import { ComposerAdd, EffortPicker, useEffort } from '@/features/composer/thread-composer-tools'
+import { ArrowUp, Mic, Square } from './icons/line'
 import { Icon as RayaIcon } from './icons/index'
 import { OverlayCloseIcon } from './ui/glyphs'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
@@ -530,7 +532,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     const t = v.trim(); if ((!t && !ready.length) || disabled || readOnly || sending.current || recording) return
     sending.current = true; requestAnimationFrame(() => { sending.current = false })
     if (onCommand && t.startsWith('/') && !ready.length) { setV(''); onCommand(t); return }
-    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(modern && mode === 'teammate' && teammate && !ready.length ? { teammateId: teammate.id } : {}), ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
+    onSend(t || (ready.length === 1 ? `Look at ${ready[0].name}` : `Look at these ${ready.length} files`), { mode, ...(quiet ? { effort: research ? 'deep' : effort, research, appsOff } : {}), ...(modern && mode === 'teammate' && teammate && !ready.length ? { teammateId: teammate.id } : {}), ...(ready.length ? { files: ready.map(fileMeta) } : {}) }); setV(''); setFiles([])
   }
   // Upload from the computer, drop on the composer, or paste. Read in the browser (uploads.js); at most MAX_FILES per message.
   const fileIn = useRef(), [drag, setDrag] = useState(false)
@@ -545,6 +547,11 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
     onDrop: e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) } },
   }
   const [mode, setMode] = useState('teammate'), modeLabel = COMPOSER_MODES.find(m => m.id === mode).label
+  // Thread shell (9 Dec 2026): no Agent / Ask switch. One input; the effort picker, Research and per-thread connectors go with it.
+  const quiet = modern && threadShell
+  const [effort, setEffort] = useEffort()
+  const [research, setResearch] = useState(false)
+  const [appsOff, setAppsOff] = useState([])
   // A command with an argument (/disconnect) fills in and waits for it. The rest run at once.
   const pick = c => { if (c[2]) { setV(c[0] + ' '); ref.current?.focus() } else { setV(''); onCommand(c[0]) } }
   const mention = m => {
@@ -568,7 +575,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
   const [focused, setFocused] = useState(false)
   return (
     <div ref={host} className={'composer' + (big ? ' big' : '') + (drag ? ' drop' : '')}
-      data-raya-composer={modern ? '' : undefined}
+      data-raya-composer={modern ? '' : undefined} data-tc-quiet={quiet ? '' : undefined}
       data-composer-state={modern ? (recording ? 'listening' : running ? 'thinking' : 'idle') : undefined}
       onFocus={modern ? () => setFocused(true) : undefined}
       onBlur={modern ? event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) } : undefined}
@@ -580,7 +587,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
           comes in while the box is focused or Raya works. A click on the box sends a pulse round it; while Raya works it flows faster. */}
       {/* Tenth review (8 Dec 2026): at rest the light is calmer (fainter line, softer and fewer swells) so it reads as an edge, not
           smoke; focus and work bring it back to full. */}
-      {modern && <FrameBorder radius={22} lineWidth={1} glow={focused || running ? 0.35 : 0} glowWidth={44} noise={focused || running ? 0.5 : 0.25}
+      {modern && !quiet && <FrameBorder radius={22} lineWidth={1} glow={focused || running ? 0.35 : 0} glowWidth={44} noise={focused || running ? 0.5 : 0.25}
         flowSpeed={running ? 3 : 0.8} idlePulses={running ? 5 : focused ? 2 : 1} idleStrength={running ? 1.4 : focused ? 0.9 : 0.45}
         intensity={focused || running ? 0.9 : 0.55} opacity={focused || running ? 1 : 0.75} />}
       {drag && <div className="composer-drop" aria-hidden="true"><Icon name="up" />Drop files to attach</div>}
@@ -598,7 +605,19 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
       {!readOnly && (!modern || mic !== 'on') && <FileChips files={files} onRemove={id => setFiles(f => f.filter(x => x.id !== id))} />}
       {modern && tips && !v && !recording && <span data-composer-tip="" aria-hidden="true">{tip > 0 && !still && <span key={'out' + tip} data-tip-out="">{tipKeys(tips[(tip - 1) % tips.length])}</span>}<span key={tip}>{tipKeys(shownTip)}</span></span>}
       <textarea ref={ref} rows={1} value={v} placeholder={modern && tips ? '' : shownTip} aria-placeholder={modern && tips ? tips[0] : undefined} aria-label="Message" readOnly={readOnly || recording} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
-      {modern ? <div data-raya-composer-toolbar="">
+      {quiet ? <div data-raya-composer-toolbar="" data-tc-toolbar="">
+        {recording ? <VoiceBar hostRef={host} onDone={dictate} onCancel={cancelDictation} /> : <>
+          <ComposerAdd onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} onInsert={put} tabIndex={tabIndex}
+            research={research} onResearch={setResearch} off={appsOff} onToggleApp={name => setAppsOff(list => list.includes(name) ? list.filter(item => item !== name) : [...list, name])} />
+          {research && <button type="button" data-tc-chip="" onClick={() => setResearch(false)} aria-label="Turn off Research" tabIndex={tabIndex}>Research</button>}
+          <span data-composer-spacer="" />
+          <EffortPicker effort={effort} onEffort={setEffort} tabIndex={tabIndex} />
+          <button type="button" data-tc-button="" aria-label="Dictate" title="Dictate" tabIndex={tabIndex} onClick={dictate}><Mic aria-hidden="true" /></button>
+          {running && onStop
+            ? <button type="button" data-tc-send="" data-stop="" aria-label="Stop Raya" title="Stop" tabIndex={tabIndex} onClick={onStop}><Square aria-hidden="true" /></button>
+            : <button type="button" data-tc-send="" aria-label="Send" title="Send" tabIndex={tabIndex} disabled={(!v.trim() && !ready.length) || disabled} onClick={submit}><ArrowUp aria-hidden="true" /></button>}
+        </>}
+      </div> : modern ? <div data-raya-composer-toolbar="">
         {recording ? <VoiceBar hostRef={host} onDone={dictate} onCancel={cancelDictation} /> : <>
           {/* Second review (8 Dec 2026): 1 inset tray of tactile controls, after the "Describe your task" reference. Add, the mode as a
               segmented control (Agent or Ask, each explained in its tooltip) and, when there are teammates, 1 small button to pick who

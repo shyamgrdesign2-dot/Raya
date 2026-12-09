@@ -8,6 +8,7 @@ import {
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
 import { RayaThemeScope } from '@/app/providers/raya-theme-provider'
+import { BrandMark } from '@/components/icons'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -181,7 +182,7 @@ export function ThreadShell(props: ThreadShellProps) {
 
   const sidebar = <aside data-ts-sidebar="" data-state={expanded ? 'open' : 'closed'} aria-label="Sidebar" inert={narrow && !drawer}>
     <div data-ts-head="">
-      {expanded && <a data-ts-wordmark="" href="#/home" onClick={event => routeClick(event, newThread)}>Raya</a>}
+      {expanded && <a data-ts-wordmark="" href="#/home" aria-label="Raya, new thread" onClick={event => routeClick(event, newThread)}><BrandMark size="sm" data-ts-mark="" />Raya</a>}
       <button type="button" data-ts-icon-button="" aria-label={expanded ? 'Close sidebar' : 'Open sidebar'}
         title={`${expanded ? 'Close' : 'Open'} sidebar (${mac ? '⌘' : 'Ctrl '}.)`}
         onClick={() => narrow ? setDrawer(false) : setOpen(!open)}>
@@ -233,7 +234,7 @@ export function ThreadShell(props: ThreadShellProps) {
         <button type="button" data-ts-icon-button="" aria-label="Open sidebar" aria-expanded={drawer} onClick={() => setDrawer(true)}>
           <Menu aria-hidden="true" />
         </button>
-        <span data-ts-wordmark="">Raya</span>
+        <span data-ts-wordmark=""><BrandMark size="sm" data-ts-mark="" />Raya</span>
         <button type="button" data-ts-icon-button="" aria-label="New thread" onClick={newThread}><SquarePen aria-hidden="true" /></button>
       </header>}
       {props.banner}

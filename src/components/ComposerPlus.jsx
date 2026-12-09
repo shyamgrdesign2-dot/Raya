@@ -73,7 +73,7 @@ function FilePicker({ have, onAdd, onClose }) {
 }
 
 /* The library. A card: title and a 3-line preview. Hover or focus shows edit and delete. A click uses it. */
-function SavedPrompts({ onUse, onClose }) {
+export function SavedPrompts({ onUse, onClose }) {
   const { state, dispatch, notify } = useStore()
   const list = promptsOf(state)
   const [q, setQ] = useState('')
@@ -113,7 +113,7 @@ function SavedPrompts({ onUse, onClose }) {
 }
 
 /* Fill each [part], see the prompt, then put it in the composer. */
-function FillPrompt({ p, onUse, onBack, onClose }) {
+export function FillPrompt({ p, onUse, onBack, onClose }) {
   const keys = placeholdersOf(p.text)
   const [vals, setVals] = useState({})
   const ready = keys.every(k => (vals[k] || '').trim())
@@ -157,7 +157,7 @@ function PromptEdit({ init, onClose }) {
   )
 }
 
-function Skills({ onUse, onClose }) {
+export function Skills({ onUse, onClose }) {
   return (
     <Modal title={<h3 className="row gap8"><Icon name="lightbulb" />Skills</h3>} label="Skills" onClose={onClose} size="medium">
       <p className="muted small">What Raya can do now. Pick one and its prompt goes in the composer.</p>

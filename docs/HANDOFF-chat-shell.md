@@ -39,19 +39,31 @@ Read this first if you are continuing this work in a new Claude session or accou
    - `src/App.jsx`: renders `ThreadShell` instead of `AppShell` when `threadShell`; the glass AskDock is not rendered in the new shell; route `projects`; title "Projects".
    - Verified in the browser: desktop, collapsed rail, phone drawer, Running → Today on a real chat turn, project create, legacy flag. No console errors.
 
-## Next, in order (from the plan's build order)
+3. Composer and colours (commit after `5e50c10`):
+   - `src/features/composer/thread-composer-tools.jsx` + `.css`: Claude-style `+` menu (Add files, Saved prompts, Skills, Research toggle, each connected app as a per-thread toggle, Manage connectors) and the effort picker (Auto, Fast, Deep, kept per browser). `Composer` in `src/components/ui.jsx` uses them when `threadShell` is on (`quiet`): no Agent / Ask switch, no FrameBorder gradient; sends `{ effort, research, appsOff }` with the message (the store does not act on them yet).
+   - `ComposerPlus.jsx` now exports `SavedPrompts`, `Skills`, `FillPrompt`.
+   - Neutral warm-grey palette (Claude-like) declared on `[data-ts-sidebar]` and `[data-ts-body]` in `thread-shell.css` (the theme scope sets variables inline on the root, so overrides go one level down). Home ambient canvas, hero aura and fade hidden; `--workspace-canvas` and `--home-canvas` set to `--background`.
+   - Sidebar wordmark uses the Raya spark mark (`BrandMark`), per USER-RULES ("the Raya mark").
+   - Client requirements distilled from the 1-hour review call: **`docs/review-call-2026-12-09.md`. Read it first.**
 
-1. **Thread home and composer**: remove the Agent / Ask switch from the home and chat composer (`src/pages/Workspace.jsx` Home/Chat, composer components `src/components/ComposerPlus.jsx`), remove the moving gradient border, add the `+` menu (Add files, Connectors toggles, Research) and an Auto picker (Auto, Fast, Deep). Keep greeting + composer + 3 or 4 starters; move "Your day" off the home.
+## Next, in order (re-prioritised after the review call)
+
+1. **Thread home**: greeting + composer + starter chips only. Starter chips must be dynamic from what is connected (no CRM → "Connect your CRM"; CRM + email → deal and follow-up starters). Move "Your day" off the home (it belongs in Inbox). Starter chips currently use violet AI tint: make them neutral outline. The "Pick up where you left off" band is orange: make it neutral. The mascot stays (characters are kept) but small.
+1b. **Onboarding (top client priority)**: chat-led, no forms, Perplexity "Create your first teammate" style. Then a separate Import step (chat + Settings entry points). See `docs/review-call-2026-12-09.md`.
 2. **Chat turn like Claude**: live "Thinking" timer folding to "Thought for Ns" (`src/components/Reasoning.jsx`, `src/features/conversations/work-log.jsx`), compact tool-step list, Stop, Copy / Retry / thumbs under replies. Keep the existing cards and characters.
 3. **Questions in the thread**: a question card (2 to 4 options, recommended first, multi-select, Other, stepper for several). The run shows "Waiting on you" in the sidebar Running group.
 4. **Connectors like Claude**: settings list with status and ⋯, Browse connectors dialog with search and categories, detail view, per-tool permissions (Always allow, Needs approval, Never). Existing code: `src/features/connectors/connector-catalog.jsx`, `Connectors` in `src/pages/Workspace.jsx`.
 5. **Artifacts**: rename visible "Apps" to "Artifacts" in the new shell's page, Claude-like gallery, artifact side panel from a thread (Preview, Data, Copy, Download, Publish). Existing: `src/features/artifacts`, `src/pages/Artifacts.jsx`.
-6. **Records in object + chat layout** (Zero pattern): object left, side chat (`src/components/SideChat.jsx`) docked right.
+6. **Records with chat** — CHANGED after the review call: the layout is sidebar, then chat, then the object or artifact on the right (Claude pattern), not Zero's object-left. Records, meetings and events as simple lists with much less text.
 7. **Plugins page**: one place for Connectors, Skills and Teammates (Claude "Customize" style); "Create your first teammate" guided chat.
 8. **Project detail page** (`/projects/<id>`): instructions, files, threads, and "Move to project" on thread rows.
 9. Remove the legacy shell and dead pages once covered.
 
 ## Known gaps
+
+- No read access to github.com/rayatech01/raya-app (the client's latest `main`): the local `gh` account `devops-tatvacare` gets "repository not found". Ask the user for access or the branch, then diff its flows against this build.
+- Dropdown menus portal to `<body>`, outside the neutral palette scope, so they still use the old theme colours.
+- Connectors and Artifacts pages are still the old boxy versions; the client wants minimal sorted lists with collapsible sections (Claude Settings › Connectors style).
 
 - A chat's `pending` flag clears before a job run finishes ("Working 2 of 3"), so a thread can leave Running early. Running should also include chats with an active job run.
 - Settings is reached through the profile menu only (the old top-bar gear is gone in the new shell).

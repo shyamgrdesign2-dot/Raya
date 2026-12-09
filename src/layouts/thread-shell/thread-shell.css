@@ -243,3 +243,38 @@
   border: 0;
   background: color-mix(in oklab, var(--foreground) 24%, transparent);
 }
+
+/* Neutral palette (9 Dec 2026, review: no violet, no gradients). Warm greys like Claude. The theme scope sets its variables inline on
+   the shell root, so the neutral set is declared one level down, on the sidebar and the body. */
+[data-thread-shell][data-theme='dark'] :is([data-ts-sidebar], [data-ts-body]) {
+  --background: oklch(0.268 0.003 106);
+  --sidebar: oklch(0.232 0.002 67);
+  --sidebar-accent: oklch(0.31 0.003 106);
+  --card: oklch(0.305 0.003 106);
+  --popover: oklch(0.305 0.003 106);
+  --muted: oklch(0.33 0.003 106);
+  --border-soft: oklch(1 0 0 / 0.08);
+  --border-strong: oklch(1 0 0 / 0.18);
+}
+
+[data-thread-shell][data-theme='light'] :is([data-ts-sidebar], [data-ts-body]) {
+  --background: oklch(0.983 0.006 97);
+  --sidebar: oklch(0.962 0.008 98);
+  --sidebar-accent: oklch(0.925 0.008 98);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.945 0.006 98);
+  --border-soft: oklch(0 0 0 / 0.08);
+  --border-strong: oklch(0 0 0 / 0.18);
+}
+
+[data-ts-body] { background: var(--background); }
+
+/* No ambient gradients or glows anywhere in the thread shell. */
+[data-thread-shell] :is([data-home-ambient], [data-character-hero-aura], [data-home-fade]) { display: none; }
+[data-thread-shell] [data-workspace-overview] { background: transparent; }
+
+[data-ts-wordmark] { display: inline-flex; align-items: center; gap: var(--space-1-5); }
+[data-ts-mark] { color: var(--primary); }
+[data-thread-shell] [data-ts-body] { --workspace-canvas: var(--background); }
+[data-thread-shell] [data-overview-part='canvas'] { --home-canvas: var(--background); background: var(--background); }
