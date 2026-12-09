@@ -1038,3 +1038,7 @@ The client was unsure ("I might be wrong also, it's up to you"), so treat this a
 
 ## Round 15 (8th session, 9 Dec 2026)
 - Task 1 DONE: alignment fix b7e58b2 verified in the browser at 1440px. New user (Google path), setup finished, "Draft follow-ups" tapped: composer, every setup card and `[data-answer-body]` share 484 to 1188; every `[data-answer-avatar]` and `[data-allset-avatar]` sits at 444; the "Meeting Coordinator is on this" row starts at 484. Repeat user, "Pipeline review" thread: same edges. No code change needed.
+- Task 2 DONE (8e43429): intro, merged first look, turns.
+  - Intro: `OnboardingIntro` in onboarding-thread/index.jsx. Hero character centred, "Hi Ben 👋 I'm Raya" streams word by word (display size), then the character glides (WAAPI FLIP) to the head avatar; the thread mounts after. Only when `!ob.played && !ob.scan`; skipped under reduced motion. Test: set `onboardingThread = { step: 'scan', chatId }` in localStorage and reload.
+  - First look: one card. `live` block takes `fold: true` and becomes `WorkLogBlock` ("4 steps", same as normal threads) once done; `found` block takes `bare: true`; card `titleMeta` gives "· 5s". "Done in 5 seconds" footer removed.
+  - Turns: `PacedReply` starts a new group when a text follows a card or a user line; it renders with `[data-turn-avatar]` at the margin (x 444 at 1440px, same as the others).
