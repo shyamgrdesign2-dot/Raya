@@ -775,6 +775,9 @@ function LegacyApp() {
           <main className="main" id="main" tabIndex={-1} key={run}><PageError key={automationModule ? '/automations/module' : route.path} resetKey={route.path}>
             <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
           </PageError></main>
+          {/* Ask Raya (9 Dec 2026, client): the glass ask box at the bottom of the page, plain neutral glass in the thread shell.
+              Sending opens the chat column on the left (plan L). */}
+          {askHere && !state.sideChat && !utility && <AskDock />}
         </ThreadShell> : <AppShell nav={nav} path={currentLocation} workspace="Raya workspace"
           onSearch={openSearch} onAsk={modernChat && ['chat', 'team', 'team-thread'].includes(p0) ? undefined : askHere || p0 === 'chat' || p0 === 'team-thread' ? toggleAsk : undefined} activeAsk={!!state.sideChat} onNavigate={go}
           onUtility={toggleUtility} activeUtility={utility} activeInbox={Boolean(route.query.inbox)} onInbox={trigger => guardUtility(() => {

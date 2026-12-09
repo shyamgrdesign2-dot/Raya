@@ -8,7 +8,8 @@ import { useStore } from '../store'
 import Icon from '../icons'
 import { Icon as RayaIcon } from '@/components/icons'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { flags } from '@/app/flags'
+import { flags, threadShell } from '@/app/flags'
+import { openCanvas } from '@/layouts/thread-shell/canvas'
 import { Menu } from './ui'
 import { fmtAgo } from '../time'
 import { accountById } from '../model'
@@ -52,6 +53,8 @@ export function FileCard({ name, rows }) {
       <span className="file-card-thumb" aria-hidden="true"><i /><i><Icon name="sheet" /><svg viewBox="0 0 32 10"><polyline points="1,9 9,5 15,7 23,2 31,4" /></svg></i></span>
       <span className="file-card-text"><b className="truncate">{name}</b><small>Spreadsheet · CSV · {rows.length} {rows.length === 1 ? 'row' : 'rows'}</small></span>
       <span className="file-card-split">
+        {/* Thread shell: View opens the rows as a canvas beside the thread (9 Dec 2026, client). */}
+        {threadShell && <button className="file-card-view" onClick={() => openCanvas({ kind: 'table', title: name, meta: `Spreadsheet · CSV · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`, rows, onDownload: download })}>View</button>}
         <button className="file-card-main" onClick={download}>Download</button>
         <Menu align="right" width={200} items={[
           { label: 'Download CSV', icon: 'download', onClick: download },

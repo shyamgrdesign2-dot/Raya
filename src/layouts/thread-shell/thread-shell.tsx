@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import {
-  Blocks, Box, MessageSquare, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
+  Blocks, Box, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
   PanelLeft, Pencil, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
@@ -13,6 +13,7 @@ import { BrandMark } from '@/components/icons'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { CanvasPanel } from './canvas'
 import './thread-shell.css'
 
 export interface ShellThread {
@@ -374,10 +375,8 @@ export function ThreadShell(props: ThreadShellProps) {
         {props.askOpen && !narrow && <div data-ts-splitter="" role="separator" aria-orientation="vertical" aria-label="Resize chat"
           aria-valuemin={ASK_MIN} aria-valuemax={ASK_MAX} aria-valuenow={askWidth} tabIndex={0} onPointerDown={startResize} onKeyDown={keyResize} />}
         {props.children}
-        {props.onAsk && !props.askOpen && <button type="button" data-ts-ask="" aria-label="Ask Raya about this page" title="Ask Raya (⌘J)" onClick={props.onAsk}>
-          <MessageSquare aria-hidden="true" />Ask Raya<kbd>⌘J</kbd>
-        </button>}
         {props.canvas}
+        <CanvasPanel path={props.path} />
       </div>
     </div>
   </RayaThemeScope>

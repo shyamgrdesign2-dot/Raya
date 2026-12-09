@@ -678,28 +678,18 @@
 [data-ts-splitter]:focus-visible { outline: none; }
 :root[data-resizing] { cursor: col-resize; user-select: none; }
 
-/* The quiet "Ask Raya" button, top right of every non-thread page; page headers leave room for it. */
-[data-ts-ask] {
+/* Ask Raya dock in the thread shell (9 Dec 2026, client: "the liquid glass ask box at the bottom, plain, no tinted gradient"):
+   centred on the page area (not the window), neutral glass with a hairline edge, no turning agent edge or halo. */
+[data-thread-shell] [data-ts-main] > [data-ask-dock] {
   position: absolute;
-  inset-block-start: var(--space-3, 12px);
-  inset-inline-end: var(--space-4, 16px);
-  z-index: var(--z-sticky);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5, 6px);
-  block-size: 32px;
-  padding-inline: var(--space-2-5, 10px) var(--space-1-5, 6px);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-full, 9999px);
-  background: var(--card);
-  color: var(--foreground);
-  font: 500 var(--text-sm) / 1 var(--raya-font-sans);
-  cursor: pointer;
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  box-shadow: var(--shadow-lg);
+  animation: none;
 }
-[data-ts-ask]:hover { border-color: var(--border-strong); background: var(--muted); }
-[data-ts-ask] > svg { inline-size: 15px; block-size: 15px; stroke-width: 1.75; color: var(--muted-foreground); }
-[data-ts-ask] > kbd { padding: var(--space-2xs, 2px) var(--space-1-5, 6px); border-radius: var(--radius-full, 9999px); background: var(--muted); color: var(--muted-foreground); font: inherit; font-size: var(--text-xs); }
-[data-ts-main]:has(> [data-ts-ask]) > main :is(header[data-page-frame='header'], [data-projects-head], [data-artifacts-quiet-head], [data-collection] > header) { padding-inline-end: 136px; }
+[data-thread-shell] [data-ts-main] > [data-ask-dock]::before,
+[data-thread-shell] [data-ts-main] > [data-ask-dock]::after { display: none; }
+[data-thread-shell] [data-ts-main] > [data-ask-dock]:focus-within { border-color: var(--border-strong); }
 
 /* Phones: the chat takes the whole screen; its own close (×) is the way back. */
 [data-thread-shell][data-narrow] [data-ts-main] > .side-chat {
@@ -748,3 +738,105 @@
   z-index: var(--z-sticky);
   background: var(--background);
 }
+
+/* Canvas beside a thread (canvas.tsx): the thread narrows on the left, the canvas takes the right, split by a hairline, like Claude. */
+[data-ts-canvas] {
+  display: flex;
+  flex: 0 0 min(58%, 960px);
+  flex-direction: column;
+  min-inline-size: 0;
+  border-inline-start: var(--stroke-hairline, 1px) solid var(--border);
+  background: var(--card);
+}
+[data-ts-canvas-head] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  block-size: 52px;
+  padding-inline: var(--space-4, 16px) var(--space-2, 8px);
+  border-block-end: var(--stroke-hairline, 1px) solid var(--border);
+}
+[data-ts-canvas-title] { display: flex; flex: 1 1 auto; flex-direction: column; min-inline-size: 0; }
+[data-ts-canvas-title] strong { overflow: hidden; font-size: var(--text-ui); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+[data-ts-canvas-title] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-ts-canvas-action],
+[data-ts-canvas-close] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5, 6px);
+  block-size: 32px;
+  padding-inline: var(--space-2-5, 10px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: var(--foreground);
+  font: 500 var(--text-sm) / 1 var(--raya-font-sans);
+  cursor: pointer;
+}
+[data-ts-canvas-close] { inline-size: 32px; padding: 0; justify-content: center; border-color: transparent; }
+:is([data-ts-canvas-action], [data-ts-canvas-close]):hover { background: var(--muted); }
+:is([data-ts-canvas-action], [data-ts-canvas-close]) > svg { inline-size: 16px; block-size: 16px; stroke-width: 1.75; }
+[data-ts-canvas-body] { flex: 1 1 auto; overflow: auto; }
+[data-ts-canvas-table] { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+[data-ts-canvas-table] th {
+  position: sticky;
+  inset-block-start: 0;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  border-block-end: var(--stroke-hairline, 1px) solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+[data-ts-canvas-table] td { padding: var(--space-2, 8px) var(--space-3, 12px); border-block-end: var(--stroke-hairline, 1px) solid var(--border-soft); vertical-align: top; }
+[data-thread-shell][data-narrow] [data-ts-canvas] { position: fixed; inset: 0; z-index: var(--z-sheet); }
+[data-thread-shell] .file-card .file-card-view {
+  block-size: 32px;
+  margin-inline-end: var(--space-2, 8px);
+  padding-inline: var(--space-3-5, 14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: var(--foreground);
+  font: 500 var(--text-sm) / 1 var(--raya-font-sans);
+  cursor: pointer;
+}
+[data-thread-shell] .file-card .file-card-view:hover { background: var(--muted); }
+
+/* Artifact card in a reply (9 Dec 2026, client: "the chip and Open page button look poor"): one card like Claude's, icon tile,
+   title and kind; the whole card opens the artifact beside the chat. */
+[data-artifact-card] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  inline-size: min(100%, 22rem);
+  margin-block-start: var(--space-2, 8px);
+  padding: var(--space-2-5, 10px) var(--space-3, 12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl, 12px);
+  background: var(--card);
+  color: var(--foreground);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+[data-artifact-card]:hover { border-color: var(--border-strong); background: var(--muted); }
+[data-artifact-card]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-artifact-card-icon] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 40px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md, 8px);
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+[data-artifact-card-icon] [data-icon] { inline-size: 18px; block-size: 18px; }
+[data-artifact-card-text] { display: flex; flex-direction: column; min-inline-size: 0; gap: var(--space-2xs, 2px); }
+[data-artifact-card-text] b { overflow: hidden; font-size: var(--text-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+[data-artifact-card-text] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+[data-thread-shell] [data-ask-dock] [data-ask-dock-action] { background: var(--muted); color: var(--foreground); }
+[data-thread-shell] [data-ask-dock][data-has-text] [data-ask-dock-action='send'] { background: var(--foreground); color: var(--background); }
