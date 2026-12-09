@@ -866,6 +866,8 @@
 /* Onboarding rhythm (client): a lead line sits close to its card; each turn has more room above it. */
 [data-onboarding-thread] [data-agent-reply] { row-gap: var(--space-inline-sm); }
 [data-onboarding-thread] [data-agent-reply] > .reply-bar + [data-block='text'] { margin-block-start: var(--space-stack-lg, 2rem); }
+/* Reply bar hugs its card (client, seventh session): no margin of its own, pulled up so the icons read as the card's footer row. */
+[data-onboarding-thread] [data-agent-reply] > .reply-bar { margin-block-start: calc(-1 * var(--space-inline-xs)); }
 
 /* Row actions line up (client): every row button is the same width as Connect. */
 [data-block='rows'] li > :is(button, a):last-child { min-inline-size: 5.5rem; justify-content: center; }
