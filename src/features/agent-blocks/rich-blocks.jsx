@@ -47,9 +47,10 @@ export function ConnectBlock({ b, send }) {
       <div><dt>What I can do</dt><dd>{b.can}</dd></div>
       <div><dt>What I never do</dt><dd>{b.never}</dd></div>
     </dl>
-    {b.tools?.length > 0 && <div data-connect-tools="">
+    {/* Client (9 Dec 2026): an accordion. The chevron sits on the right and turns; open, the section is its own tonal panel. */}
+    {b.tools?.length > 0 && <div data-connect-tools="" data-open={open ? '' : undefined}>
       <button type="button" data-connect-toggle="" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-        <Icon name={open ? 'up' : 'down'} size="xs" />Tool permissions <small>{b.tools.length}</small>
+        <span>Tool permissions</span><small>{b.tools.length}</small><span data-connect-chevron="" aria-hidden="true"><Icon name="chev" size="xs" /></span>
       </button>
       {open && <ul>{b.tools.map(t => <li key={t.id}>
         <span>{t.label}</span>
@@ -102,12 +103,14 @@ const parseCsv = text => {
 // Detected mapping: a column name to a field by its words.
 const guess = (col, fields) => fields.find(f => new RegExp(f.match || f.label.split(' ')[0], 'i').test(col))?.value || ''
 
+const MORE_SOURCES = ['Google Drive', 'Google Sheets', 'HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM']
 export function ImportBlock({ b, send }) {
   const [step, setStep] = useState(b.state || (b.file ? 'map' : 'source'))
   const [file, setFile] = useState(b.file || null)
   const [mapping, setMapping] = useState(() => b.file ? Object.fromEntries(b.file.columns.map(c => [c, guess(c, b.fields)])) : {})
   const [dupes, setDupes] = useState('merge')
   const [paste, setPaste] = useState(false)
+  const [more, setMore] = useState(false)
   const [error, setError] = useState('')
   const use = f => { setFile(f); setMapping(Object.fromEntries(f.columns.map(c => [c, guess(c, b.fields)]))); setStep('map'); setPaste(false); setError('') }
   // A real CSV is read and mapped; a spreadsheet (XLSX) is not read in the prototype, so its sample stands in, named as the file.
@@ -139,6 +142,11 @@ export function ImportBlock({ b, send }) {
         <input type="file" accept=".csv,.xlsx,.xls" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label></li>
       <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="copy" size="sm" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
       {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Read only</small></span></button></li>)}
+      {/* More sources (client, 9 Dec 2026): Drive, Sheets and the CRMs behind one row, each with its real logo. */}
+      <li><button type="button" data-import-source="" aria-expanded={more} onClick={() => setMore(v => !v)}><Icon name="more" size="sm" />
+        <span><b>More sources</b><small>Google Drive, Google Sheets, your CRM</small></span></button></li>
+      {more && <li data-import-more=""><ul>{MORE_SOURCES.filter(app => !(b.apps || []).includes(app)).map(app => <li key={app}>
+        <button type="button" onClick={() => pick(app)}><Logo name={app} size={16} />{app}</button></li>)}</ul></li>}
     </ul>
     {paste && <form data-import-paste="" onSubmit={e => { e.preventDefault(); const t = new FormData(e.currentTarget).get('rows'); t ? pasted(String(t)) : pick('paste') }}>
       <textarea name="rows" aria-label="Paste rows" rows={4} placeholder="Company, Deal name, Value, Stage" />

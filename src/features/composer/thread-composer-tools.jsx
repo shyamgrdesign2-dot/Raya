@@ -4,13 +4,23 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import {
-  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+  DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu'
-import { FileUp, Paperclip, Plug, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
+import { Switch } from '../../components/ui/switch'
+import { Logo } from '../../components/ui'
+import { FileUp, Paperclip, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
 import { FillPrompt, SavedPrompts, Skills } from '../../components/ComposerPlus'
 import { placeholdersOf } from '../../data/prompts'
 import './thread-composer.css'
+
+const IMPORT_FROM = ['Google Drive', 'Google Sheets', 'HubSpot', 'Salesforce', 'Pipedrive']
+function ToggleRow({ icon, label, checked, onToggle }) {
+  return <DropdownMenuItem data-tc-toggle="" role="menuitemcheckbox" aria-checked={checked} onSelect={event => { event.preventDefault(); onToggle() }}>
+    {icon}<span data-tc-toggle-label="">{label}</span>
+    <Switch size="sm" checked={checked} tabIndex={-1} aria-hidden="true" data-tc-switch="" />
+  </DropdownMenuItem>
+}
 
 export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, off, onToggleApp, tabIndex }) {
   const { state, go } = useStore()
@@ -28,19 +38,26 @@ export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, of
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" data-tc-menu="">
         <DropdownMenuItem disabled={full} onSelect={onUpload}><Paperclip aria-hidden="true" />{full ? 'Add files (5 max)' : 'Add files'}</DropdownMenuItem>
-        {/* Plan C: import a list from any thread. It asks Raya, who answers with the import card. */}
-        <DropdownMenuItem onSelect={() => onInsert?.('Import a list of deals')}><FileUp aria-hidden="true" />Import a list</DropdownMenuItem>
+        {/* Plan C: import a list from any thread. It asks Raya, who answers with the import card. Fifth session (client): the sources
+            sit one level in, so Drive, Sheets or a CRM are a click away, each with its real logo. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger><FileUp aria-hidden="true" />Import a list</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent data-tc-menu="">
+            <DropdownMenuItem onSelect={() => onInsert?.('Import a list of deals')}><FileUp aria-hidden="true" />From a file or pasted rows</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {IMPORT_FROM.map(app => <DropdownMenuItem key={app} onSelect={() => onInsert?.(`Import a list of deals from ${app}`)}>
+              <Logo name={app} size={16} />From {app}</DropdownMenuItem>)}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuItem onSelect={() => setOpen('prompts')}><ScrollText aria-hidden="true" />Saved prompts</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setOpen('skills')}><Zap aria-hidden="true" />Skills</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem checked={research} onCheckedChange={onResearch} onSelect={event => event.preventDefault()}>
-          <Telescope aria-hidden="true" />Research
-        </DropdownMenuCheckboxItem>
+        {/* Toggles read like Claude's and Codex's plugin lists: icon or real logo, name, a switch on the right. The menu stays open. */}
+        <ToggleRow icon={<Telescope aria-hidden="true" />} label="Research" checked={!!research} onToggle={() => onResearch(!research)} />
         {apps.length > 0 && <>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel data-tc-label="">Connectors</DropdownMenuLabel>
-          {apps.map(name => <DropdownMenuCheckboxItem key={name} checked={!off.includes(name)} onCheckedChange={() => onToggleApp(name)}
-            onSelect={event => event.preventDefault()}><Plug aria-hidden="true" />{name}</DropdownMenuCheckboxItem>)}
+          <DropdownMenuLabel data-tc-label="">Connectors in this thread</DropdownMenuLabel>
+          {apps.map(name => <ToggleRow key={name} icon={<Logo name={name} size={16} />} label={name} checked={!off.includes(name)} onToggle={() => onToggleApp(name)} />)}
         </>}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => go('/connectors')}><Settings2 aria-hidden="true" />Manage connectors</DropdownMenuItem>

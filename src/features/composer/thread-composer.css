@@ -64,3 +64,9 @@
 [data-raya-composer][data-tc-quiet] [data-tc-toolbar] {
   padding: var(--space-1-5) var(--space-inline-md) var(--space-inline-sm);
 }
+
+/* + menu toggles (fifth session): label, then the switch at the right edge. Logos sit where icons sit. */
+[data-tc-toggle] { gap: var(--space-inline-sm); }
+[data-tc-toggle-label] { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-tc-switch] { margin-inline-start: var(--space-inline-md); pointer-events: none; }
+[data-tc-menu] .logo-tile { flex: none; }

@@ -266,12 +266,15 @@
 /* Progress meters. */
 [data-block="progress"] { display: grid; gap: var(--space-inline-md); padding: var(--space-inline-md); border-radius: var(--raya-radius-lg); background: var(--card-well); }
 [data-block-meter] { --meter: var(--primary); display: grid; gap: var(--space-inline-xs); }
+[data-block="progress"] { display: grid; gap: var(--space-inline-md); }
 [data-block-meter][data-tone="ai"] { --meter: var(--ai-solid); }
-[data-block-meter][data-tone="info"] { --meter: var(--info-solid); }
+[data-block-meter][data-tone="info"] { --meter: var(--viz-1); }
 [data-block-meter][data-tone="warning"] { --meter: var(--warning-solid); }
 [data-block-meter][data-tone="error"] { --meter: var(--destructive-solid); }
 [data-block-meter-head] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-inline-sm); color: var(--foreground); font-size: var(--type-small-size); }
-[data-block-meter-head] b { font: var(--type-kbd-weight) var(--type-small-size) / 1 var(--raya-font-mono); }
+/* "31 of 48" stays on one line (client, 9 Dec 2026: it broke onto two and pushed the next meter down). Sans, tabular figures. */
+[data-block-meter-head] b { flex: none; font: 600 var(--type-small-size) / 1.2 var(--raya-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-block-meter-head] b small { display: inline; font-size: inherit; }
 [data-block-meter-head] small { color: var(--muted-foreground); font-weight: 400; }
 [data-block-meter-track] { overflow: hidden; block-size: var(--block-meter-h); border-radius: var(--raya-radius-full); background: var(--tonal-bg); }
 [data-block-meter-track] > span { display: block; block-size: 100%; border-radius: inherit; background: var(--meter); transition: inline-size 300ms ease; }
@@ -465,19 +468,67 @@
 [data-connect-promise] > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-inline-md); }
 [data-connect-promise] dt { color: var(--muted-foreground); }
 [data-connect-promise] dd { margin: 0; }
-[data-connect-toggle] { display: inline-flex; align-items: center; gap: var(--space-1-5); color: var(--muted-foreground); font-size: var(--text-sm); }
-[data-connect-toggle] small { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
-[data-connect-tools] ul { display: grid; gap: var(--space-inline-xs); margin: var(--space-inline-sm) 0 0; padding: 0; list-style: none; }
-[data-connect-tools] li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); font-size: var(--text-sm); }
-/* A small 3-way pill switch (Always allow / Needs approval / Never), like Claude's per-tool permissions. */
-[data-connect-perm] { display: inline-flex; padding: var(--space-2xs); border-radius: var(--radius-pill); background: var(--card-well); }
-[data-connect-perm] button {
-  padding: var(--space-2xs) var(--space-2-5);
-  border-radius: var(--radius-pill);
-  color: var(--muted-foreground);
-  font-size: var(--text-xs);
+[data-connect-tools] { border-radius: var(--radius-lg, 12px); transition: background 120ms ease; }
+[data-connect-tools][data-open] { padding: var(--space-inline-xs) var(--space-inline-md) var(--space-inline-md); background: var(--tonal-bg); }
+[data-connect-toggle] {
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
 }
-[data-connect-perm] button[aria-checked='true'] { background: var(--background); color: var(--foreground); }
+[data-connect-tools]:not([data-open]) [data-connect-toggle] { padding-inline: var(--space-inline-md); border-radius: var(--radius-lg, 12px); background: var(--tonal-bg); }
+[data-connect-tools]:not([data-open]) [data-connect-toggle]:hover { background: var(--tonal-bg-hover); }
+[data-connect-toggle] small { padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+[data-connect-chevron] { display: grid; place-items: center; margin-inline-start: auto; color: var(--muted-foreground); transition: transform 160ms ease; }
+[data-connect-tools][data-open] [data-connect-chevron] { transform: rotate(180deg); }
+[data-connect-tools] ul { display: grid; gap: var(--space-inline-sm); margin: var(--space-inline-xs) 0 0; padding: 0; list-style: none; }
+[data-connect-tools] li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); font-size: var(--text-sm); }
+/* Segmented control (fifth session, client: the selected pill "is not looking good"). One recipe for every segmented control in a
+   card: a recessed track with even padding on all 4 sides (--segment-pad), and a raised selected pill (white in light, a lifted
+   surface in dark, a hairline shadow) so the choice reads at a glance. */
+[data-connect-perm] {
+  --segment-pad: 3px;
+  display: inline-flex;
+  gap: var(--space-2xs);
+  padding: var(--segment-pad);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--foreground) 7%, var(--background));
+  outline: 1px solid var(--border-soft);
+  outline-offset: -1px;
+}
+[data-connect-perm] button {
+  min-block-size: 1.625rem;
+  padding: 0 var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+[data-connect-perm] button:hover:not([aria-checked='true']) { color: var(--foreground); }
+[data-connect-perm] button[aria-checked='true'] {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  outline: 1px solid var(--border-soft);
+  outline-offset: -1px;
+}
+:root[data-theme='dark'] [data-connect-perm] { background: oklch(0 0 0 / 0.28); }
+:root[data-theme='dark'] [data-connect-perm] button[aria-checked='true'] { background: color-mix(in oklab, var(--foreground) 16%, var(--card)); }
+[data-connect-perm] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
 [data-import-sources] { display: grid; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
 [data-import-source] {
@@ -732,3 +783,19 @@
 [data-upload-files] small { color: var(--muted-foreground); font-size: var(--text-xs); }
 [data-upload-files] button { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted-foreground); cursor: pointer; }
 [data-upload-files] button:hover { background: var(--muted); color: var(--foreground); }
+[data-import-more] > ul { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
+[data-import-more] button {
+  display: inline-flex;
+  gap: var(--space-inline-xs);
+  align-items: center;
+  block-size: 2rem;
+  padding-inline: var(--space-inline-sm) var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+[data-import-more] button:hover { background: var(--tonal-bg-hover); }

@@ -1582,7 +1582,7 @@ export function StoreProvider({ children, navigation }) {
     else if (!forced && opts.mode !== 'ask' && /\bimport\b/i.test(text) && /\b(list|csv|xlsx|spreadsheet|file|deals?|contacts?|people|leads?|compan(y|ies)|accounts?)\b/i.test(text)) later(() => {
       const object = /\b(contacts?|people|leads?)\b/i.test(text) ? 'people' : /\b(compan(y|ies)|accounts?)\b/i.test(text) ? 'companies' : 'deals'
       dispatch({ type: 'chatPending', chatId: id, pending: false })
-      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, kind: 'import', object, text: `Send me the ${object === 'deals' ? 'deals' : object} and I will map the columns. Nothing is saved until you press Import.` } })
+      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, kind: 'import', object, ...(/from (Google Drive|Google Sheets|HubSpot|Salesforce|Pipedrive)/i.exec(text) ? { from: /from (Google Drive|Google Sheets|HubSpot|Salesforce|Pipedrive)/i.exec(text)[1].replace(/\b\w/g, c => c.toUpperCase()).replace('Hubspot', 'HubSpot') } : {}), text: `Send me the ${object === 'deals' ? 'deals' : object} and I will map the columns. Nothing is saved until you press Import.` } })
     })
     // A page from a conversation (10 Nov 2026, src/artifacts.js): the reply carries the artifact, private to the asker. Never in Ask only.
     else if (!forced && opts.mode !== 'ask' && matchArtifact(text)) later(() => {
