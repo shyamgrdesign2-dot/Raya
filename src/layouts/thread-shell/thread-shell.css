@@ -1322,3 +1322,15 @@
   inset-inline-end: calc(100% + var(--space-inline-sm));
 }
 [data-thread-shell] [data-thread-answer][data-answer-layout="inline"] > [data-answer-body] { grid-column: 1; }
+/* One alignment for every reply (client, seventh session: the chat after setup sat 16px in, with its avatar inside the column).
+   A thread rendered inside the onboarding thread drops its own side margins, and every answer, with a name row or not, keeps its
+   character in the margin so text always starts at the composer's edge. */
+[data-thread-shell] .thread-col .thread-col { inline-size: 100%; max-inline-size: none; margin-inline: 0; padding-inline: 0; }
+[data-thread-shell] [data-thread-answer] { position: relative; grid-template-columns: minmax(0, 1fr); }
+[data-thread-shell] [data-thread-answer] > :is([data-answer-head], [data-answer-body]) { grid-column: 1; }
+[data-thread-shell] [data-thread-answer]:not([data-answer-layout="inline"]) [data-answer-avatar] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + var(--space-inline-sm));
+  margin: 0;
+}
