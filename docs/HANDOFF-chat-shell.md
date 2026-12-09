@@ -621,3 +621,33 @@ view menu), `src/components/Shell.jsx` (`UserMenu` `named`), `src/App.jsx` (`cus
 `src/features/onboarding-thread/index.jsx` (inline first line), `src/features/conversations/conversation.css` (reply grid scope),
 `src/components/icons/line.ts` (Box, Building2, CalendarDays, ChevronDown, ChevronRight, ChevronsUpDown, Handshake, SquareKanban,
 Table2, Ticket, UserPlus, Users), `docs/onboarding-script.md`.
+
+## 17. Codex chat, reverse engineered for Raya (Shyam, 9 Dec 2026)
+
+How a Codex turn reads, and the Raya equivalent. Build plan G's activity timeline from this table.
+
+| Codex shows | What it tells the user | Raya equivalent (verb + object, plain words) |
+|---|---|---|
+| "Thought for 8s" (folded reasoning) | It considered before acting | "Thought for 4s": why these deals, which signal mattered |
+| "Read file src/x.ts" / "Read 4 files" | What it looked at | "Read 3 emails from Acme", "Read Acme Corp's deal and 2 contacts", "Read your calendar for this week" |
+| "Searched for 'foo'" | How it found things | "Searched deals for 'renewal'", "Looked up Helix Data on the web" |
+| "Ran command `npm test`" + output fold | It executed something, result inside | "Ran pipeline check: 3 deals with no next step" (result folds inside the step) |
+| "Edited file" + diff | What changed, reviewable | "Updated Acme renewal: Stage Negotiation → Proposal" with a before / after diff row and Undo |
+| Approval prompt ("Allow command?") | It is waiting on you | "Send email to Dana Whitfield?" approval card; step state "Waiting on you"; sidebar row shows it |
+| "Compacting context" | Housekeeping it did | "Summarised this thread so far" (quiet, muted step) |
+| Plan / todo list updating live | What is left | Multi-step jobs show their steps up front (wait → run → done), like the import and onboarding "reading" steps |
+| Final summary + changed files | What came out | Short answer + "Changed: 2 deals, 1 contact · Drafted: 1 email" line with links that open records beside the chat |
+| Stop button, then "Stopped" | Control | Stop keeps finished steps, marks the current one "Stopped", nothing half-written is saved |
+
+Rules taken from it: one line per action, verb first, past tense when done and present while running; the current step is the only
+animated thing; reads and searches are quiet (muted), writes and sends are prominent and always reviewable; anything that changes
+data shows a diff and Undo; the whole timeline folds to one line when the turn ends.
+
+Use-case scripts to build against (each must render as a timeline + one card):
+1. "Update Acme from my last call" → Read call notes → Found 3 changes → Updated stage, amount, next step (diff, Undo) → Done.
+2. "Follow up with quiet deals" → Searched deals (no reply 10+ days) → Read last thread for 4 deals → Drafted 4 emails → Waiting
+   on you (approve card with pager).
+3. "Prep my 2pm" → Read calendar → Read Helix Data deal, contacts, last 5 emails → Looked up news → Brief (artifact, opens beside
+   the chat).
+4. "Import this sheet" → Read file → Matched 6 columns → Found 12 duplicates → Waiting on you (merge / skip) → Imported 240 (Undo).
+5. Teammate run (scheduled) → same timeline in the teammate's thread; sidebar "Running" until the last step ends.
