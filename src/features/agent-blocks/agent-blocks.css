@@ -1077,3 +1077,13 @@
   [data-block='live'] li { grid-template-columns: 1.25rem minmax(0, 1fr); }
   [data-block='live'] li b { grid-column: 2; }
 }
+/* Softer corners (client, seventh session): inset panels inside a card share one smooth radius instead of 4 to 6px. */
+:is([data-block="import"][data-state="done"], [data-import-files] > li, [data-import-unmatched] > li, [data-import-issues] li, [data-import-dupes], [data-import-paste], [data-import-drop], [data-phone-channel]) { border-radius: var(--raya-radius-lg); }
+[data-import-glance-icon] { border-radius: var(--raya-radius-md); }
+/* Shorter phone card (client, seventh session): each tile is one row, the app on the left and a smaller code on the right. The
+   code still grows on hover for scanning. */
+[data-block='phone'] > li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-md); }
+[data-block='phone'] [data-phone-qr] { padding: var(--space-2xs); }
+[data-block='phone'] [data-phone-qr] [data-qr] { inline-size: 4.5rem; block-size: 4.5rem; }
+[data-block='phone'] [data-phone-qr]:is(:hover, :focus-visible) { transform: scale(1.8); }
+[data-block="phone-wrap"] { gap: var(--space-inline-sm); }
