@@ -61,6 +61,7 @@ import { skillOf, skillsNow } from './data/skills'
 import { autoOf } from './data/automations'
 import { Ring } from './components/Ring'
 import { onboardingProgress, onboardingThreadOpen, openOnboarding } from './features/onboarding-thread'
+import { PhoneStrip } from './features/phone-entry'
 import { ensureShowcaseChat, showcaseStale } from './features/showcase-thread'
 // All chats (22 Oct 2026, chat lifecycle): active and archived chats.
 // Sales cycle (22 Oct 2026): days to close, per stage and per deal, before and after Raya.
@@ -788,6 +789,7 @@ function LegacyApp() {
           setup={onboardingThreadOpen(state) ? (() => { const p = onboardingProgress(state)
             return { done: p.done, total: p.total, ring: <Ring n={p.done} total={p.total} size={16} />, onOpen: () => openOnboarding({ state, dispatch, newId, go }) } })() : undefined}
           customRecords={customObjectsList().map(object => ({ id: object.id, label: object.label, href: listPathOf(object.id), match: ['/crm/' + object.id] }))}
+          phone={<PhoneStrip />}
           userMenu={<UserMenu align="left up" compact named onSearch={openSearch} />} banner={<>
             <AdminBanner />
             {/* Plan B: sample data is labelled everywhere while it is loaded, with Remove beside the label. */}

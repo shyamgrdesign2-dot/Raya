@@ -1,0 +1,76 @@
+/* Raya on your phone, outside the chat (client, seventh session). Quiet: hairline well, muted text, the channel marks carry it. */
+[data-phone-marks] { display: inline-flex; flex: none; }
+[data-phone-marks] > * + * { margin-inline-start: calc(-1 * var(--space-inline-xs)); }
+
+/* Sidebar footer strip, above Getting started. */
+[data-thread-shell] [data-phone-strip] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  margin-block-end: var(--space-inline-xs);
+  padding: 0 var(--space-inline-xs) 0 0;
+}
+[data-phone-strip-open] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-inline-size: 0;
+  padding: var(--space-inline-xs);
+  border: 0;
+  border-radius: var(--raya-radius-sm);
+  background: transparent;
+  color: var(--foreground);
+  text-align: start;
+  cursor: pointer;
+}
+[data-phone-strip-open]:hover { background: var(--accent); }
+[data-phone-strip-text] { overflow: hidden; color: var(--muted-foreground); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+[data-phone-strip-open]:hover [data-phone-strip-text] { color: var(--foreground); }
+:is([data-phone-strip-close], [data-phone-banner-close]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 0;
+  border-radius: var(--raya-radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+:is([data-phone-strip-close], [data-phone-banner-close]):hover { background: var(--accent); color: var(--foreground); }
+[data-ts-sidebar][data-state='closed'] [data-phone-strip] { justify-content: center; border: 0; }
+[data-ts-sidebar][data-state='closed'] :is([data-phone-strip-text], [data-phone-strip-close]) { display: none; }
+
+/* Home banner: a pill under the starters, only while the sidebar is closed (the strip shows when it is open). */
+[data-phone-banner] {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-inline-sm);
+  margin-block-start: var(--space-stack-lg, 2rem);
+  padding: var(--space-inline-xs) var(--space-inline-xs) var(--space-inline-xs) var(--space-inline-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+[data-phone-banner] b { color: var(--foreground); font-weight: 500; }
+[data-phone-banner-go] {
+  padding: var(--space-inline-xs) var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tonal-bg);
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+[data-phone-banner-go]:hover { background: var(--tonal-bg-hover); }
+[data-thread-shell][data-sidebar='open']:not([data-narrow]) [data-phone-banner] { display: none; }
+
+/* The QR popover. */
+[data-phone-pop] { display: grid; gap: var(--space-inline-md); inline-size: min(30rem, calc(100vw - 2rem)); padding: var(--space-inline-md); }
+[data-phone-pop-title] { display: grid; margin: 0; }
+[data-phone-pop-title] small { color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-phone-soon] { display: flex; align-items: center; gap: var(--space-inline-xs); margin: 0; color: var(--muted-foreground); font-size: var(--text-xs); }

@@ -42,6 +42,8 @@ export interface ThreadShellProps {
   userMenu?: ReactNode
   /** Setup progress shown as a strip on top of the profile footer while setup is open (rail: the ring alone). */
   setup?: { done: number; total: number; ring: ReactNode; onOpen: () => void }
+  /** Raya on your phone (client, seventh session): a quiet footer strip above Getting started. */
+  phone?: ReactNode
   /** Custom objects shown in the Records group after the built-in ones (plan E). */
   customRecords?: readonly RecordPlace[]
   banner?: ReactNode
@@ -359,6 +361,7 @@ export function ThreadShell(props: ThreadShellProps) {
       </div>}
     </nav>
     <div data-ts-foot="">
+      {props.phone}
       {props.setup && <button type="button" data-ts-setup="" onClick={() => { props.setup?.onOpen(); setDrawer(false) }}
         aria-label={`Set up Raya, ${props.setup.done} of ${props.setup.total} done`} title="Set up Raya">
         {props.setup.ring}

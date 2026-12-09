@@ -35,6 +35,7 @@ import { YourDay } from './Today'
 import { flags, threadShell } from '../app/flags'
 import { OnboardingChat, ensureOnboardingChat, onboardingProgress, onboardingThreadOpen, openOnboarding } from '../features/onboarding-thread'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
+import { PhoneBanner } from '../features/phone-entry'
 import { onboardingGuideOf } from '../features/first-run-wave/model'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
@@ -227,7 +228,7 @@ function askTips(state) {
    email". CRM and email: the day's own actions (next meeting, changes to review, overdue work, deals at risk). Neutral pills. */
 // Each starter says what it does in a few words (9 Dec 2026, client: "explanatory" chips), so a first-time user knows what to pick.
 const STARTER_HINT = {
-  crm: 'Read only. Nothing changes without you', email: 'Log activity, draft from your address', import: 'A CSV or spreadsheet, mapped for you',
+  crm: 'Your companies, people and deals', email: 'Log activity, draft from your address', import: 'A CSV or spreadsheet, mapped for you',
   what: 'A one-minute tour', prep: 'A brief before your next call', review: 'Changes waiting for your approval', triage: 'What needs a reply today',
   'Research a company': 'News, people and fit in one brief', 'Build pipeline': 'New accounts worth working', 'Save a renewal': 'Renewals that could slip', outbound: 'New accounts worth working', renewal: 'Renewals that could slip', pipeline_risk: 'Deals that could slip',
   setup: 'Pick up where you stopped', research: 'News, people and fit in one brief',
@@ -352,7 +353,7 @@ export function Home() {
     const name = state.user.Name?.trim().split(/\s+/)[0]
     const waiting = updatesOf(state).length + waitingByTeammate(state).reduce((k, r) => k + r.count, 0)
     const due = workItems(state).length
-    const summary = !day ? 'I keep your deals current. Nothing changes until you approve.'
+    const summary = !day ? 'I keep your deals current while you sell.'
       // Emphasis (8 Dec 2026): the counts read in medium weight and the body ink, the rest stays muted. Never bold.
       : waiting || due ? <>{waiting ? <><strong data-emph="">{waiting} {waiting === 1 ? 'thing waits' : 'things wait'}</strong> for your review</> : null}
         {waiting && due ? ' and ' : null}{due ? <><strong data-emph="">{due} {due === 1 ? 'is' : 'are'} due today</strong></> : null}.</>
@@ -370,6 +371,7 @@ export function Home() {
             {threadShell ? <SignInBoot />
               : modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
             {composer}
+            {threadShell && <PhoneBanner />}
           </div>
           {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles
               with a small elastic bounce, in the gap between the suggestions and the Your day label. */}
