@@ -147,18 +147,31 @@ function WhyBlock({ b }) {
   </div>
 }
 
+/* Reply actions for a plain agent line outside a chat message (onboarding answers): Copy, Good, Bad, like ReplyBar. */
+function MiniBar({ text }) {
+  const [fb, setFb] = useState(null)
+  return <div className="reply-bar" role="toolbar" aria-label="Reply actions">
+    <button type="button" className="reply-bar-button" aria-label="Copy" onClick={() => { try { navigator.clipboard?.writeText(text) } catch {} }}><Icon name="copy" size="sm" /></button>
+    <button type="button" className={'reply-bar-button' + (fb === 'up' ? ' on' : '')} aria-label="Good reply" aria-pressed={fb === 'up'} onClick={() => setFb(v => v === 'up' ? null : 'up')}><Icon name="thumbUp" size="sm" variant={fb === 'up' ? 'bulk' : 'linear'} /></button>
+    <button type="button" className={'reply-bar-button' + (fb === 'down' ? ' on' : '')} aria-label="Bad reply" aria-pressed={fb === 'down'} onClick={() => setFb(v => v === 'down' ? null : 'down')}><Icon name="thumbDown" size="sm" variant={fb === 'down' ? 'bulk' : 'linear'} /></button>
+  </div>
+}
+// **x** in agent text renders bold (the only inline markup agent text supports).
+const bold = text => typeof text !== 'string' || !text.includes('**') ? text : text.split(/\*\*(.+?)\*\*/g).map((part, i) => i % 2 ? <b key={i}>{part}</b> : part)
 const BLOCKS = {
-  text: ({ b }) => <p data-block="text" data-tone={b.tone}>{b.text}</p>,
+  text: ({ b }) => b.bar ? <div data-block-text-wrap=""><p data-block="text" data-tone={b.tone}>{bold(b.text)}</p><MiniBar text={b.text} /></div>
+    : <p data-block="text" data-tone={b.tone}>{bold(b.text)}</p>,
   /* highlights { type:'highlights', title?, items:[{ icon, title, text, action? }], note? }: what you get, as 2 to 6 tiles (an opening,
      a welcome, a table of contents). Tiles with an action are buttons. The note is the quiet safety line under them. */
-  highlights: ({ b, send }) => <div data-block="highlights">
-    {b.title && <p data-highlights-title="">{b.title}</p>}
-    <ul data-highlights-count={Math.min(b.items.length, 4)}>{b.items.map(it => {
+  highlights: ({ b, send }) => <div data-block="highlights" data-compact={b.compact ? '' : undefined}>
+    {b.title && <p data-highlights-title="">{bold(b.title)}</p>}
+    {b.items.length > 0 && <ul data-highlights-count={Math.min(b.items.length, 4)}>{b.items.map(it => {
       const body = <><span data-highlights-icon="" aria-hidden="true"><Icon name={it.icon} size="sm" variant="bulk" /></span>
         <b>{it.title}</b>{it.text && <small>{it.text}</small>}</>
       return <li key={it.title}>{it.action ? <button type="button" onClick={() => send?.(it.action)}>{body}</button> : <div>{body}</div>}</li>
-    })}</ul>
-    {b.note && <p data-highlights-note=""><Icon name="lock" size="xs" />{b.note}</p>}
+    })}</ul>}
+    {/* Trust marker (client, fifth session): a shield in a quiet success pill, not a bare lock line. */}
+    {b.note && <p data-highlights-note=""><span data-trust-mark="" aria-hidden="true"><Icon name="shield" size="xs" variant="bulk" /></span>{b.note}</p>}
   </div>,
   banner: ({ b }) => <div data-block="banner" data-tone={tone(b.tone)} role={b.tone === 'error' ? 'alert' : 'status'}>
     <Icon name={b.tone === 'error' || b.tone === 'warning' ? 'warn' : b.tone === 'success' ? 'check' : 'info'} size="sm" variant="bulk" />

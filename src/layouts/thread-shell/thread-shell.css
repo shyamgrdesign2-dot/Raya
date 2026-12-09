@@ -1160,3 +1160,11 @@
 /* Showcase tour: the next-step pills sit under the last answer, just above the composer. */
 [data-tour-next] { margin-block-start: var(--space-stack-md); }
 [data-tour-done] { margin: var(--space-stack-md) 0 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+
+/* User bubbles (client, fifth session): a sharp bottom-right corner points at the sender, and a fill that stands apart from
+   Raya's plain text. Same in every thread, onboarding included. */
+[data-thread-shell] :is(.thread-col, .side-chat-thread) .bubble {
+  border-radius: var(--radius-xl, 16px) var(--radius-xl, 16px) var(--radius-xs, 4px) var(--radius-xl, 16px);
+  background: color-mix(in oklab, var(--foreground) 12%, var(--background));
+}
+[data-thread-shell] [data-onboarding-thread] [data-block='text'] + .bubble, [data-thread-shell] [data-onboarding-thread] [data-block-text-wrap] + .bubble { margin-block-start: var(--space-stack-md); }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { threadShell } from '@/app/flags'
 import Icon from '../icons'
 import { Icon as RayaIcon } from './icons/index'
 import { useStore } from '../store'
@@ -45,6 +46,23 @@ export function PlusMenu({ text, onInsert, files, onFiles, onUpload, full, tabIn
 /* Chips for the picked files, above the composer's text. */
 export function FileChips({ files, onRemove }) {
   if (!files.length) return null
+  /* Thread shell (fifth session, client: "like Claude, a horizontal scroll"): a strip of small file tiles that scrolls sideways.
+     Each tile: the type as a badge, the name on up to 2 lines, the size, and × on hover or focus. No "Raya reads…" note; only a
+     real problem shows, as one line under the strip. */
+  if (threadShell) {
+    const bad = files.find(f => f.error)
+    return <div data-tc-files="">
+      <ul data-tc-files-strip="" aria-label={`${files.length} attached ${files.length === 1 ? 'file' : 'files'}`}>
+        {files.map(f => <li key={f.id} data-tc-file="" data-bad={f.error ? '' : undefined} title={f.error || f.name}>
+          <span data-tc-file-name="">{f.name.replace(/\.[^.]+$/, '')}</span>
+          <span data-tc-file-meta=""><b data-tc-file-ext="">{(f.name.match(/\.([^.]+)$/)?.[1] || 'file').slice(0, 4).toUpperCase()}</b>
+            {typeof f.size === 'number' && <small>{fmtSize(f.size)}</small>}</span>
+          <button type="button" data-tc-file-remove="" aria-label={'Remove ' + f.name} onClick={() => onRemove(f.id)}><Icon name="x" /></button>
+        </li>)}
+      </ul>
+      {bad && <small data-tc-files-error="" role="alert">{bad.error}</small>}
+    </div>
+  }
   return (
     <div className="composer-plus-files">
       {files.map(f => <span key={f.id} className={'composer-plus-file' + (f.error ? ' bad' : '')} title={f.error || (f.readable ? 'Raya reads this file' : 'Name and size only')}><Icon name={f.error ? 'warn' : 'file'} /><span className="truncate">{f.name}</span>{typeof f.size === 'number' && <small className="faint">{fmtSize(f.size)}</small>}<button type="button" className="icon-button sm" aria-label={'Remove ' + f.name} onClick={() => onRemove(f.id)}><Icon name="x" /></button></span>)}

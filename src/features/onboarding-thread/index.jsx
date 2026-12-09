@@ -299,20 +299,23 @@ function buildItems(state, ob, connecting) {
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
 
   const items = [
-    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''}, I'm Raya, your sales teammate.` },
+    // Client (fifth session): warmer, with the key words bold.
+    { type: 'text', id: 'hi', text: `👋 Hi${name ? ' ' + name : ''}, I'm **Raya**, your sales teammate.` },
     // Client (9 Dec 2026, fifth session): the opening was "too texty"; show what connecting gets you, as 3 outcomes, so it excites.
     // The 4 promises stay as one quiet line under them.
-    { type: 'highlights', id: 'promise', title: 'Connect your CRM and in about 2 minutes I will', items: [
-      { icon: 'record', title: 'Keep every deal current', text: 'Stages, amounts and next steps from your email, calls and meetings.' },
-      { icon: 'mail', title: 'Draft your follow-ups', text: 'Written in your voice, ready when you are. You approve each one.' },
-      { icon: 'signal', title: 'Spot deals at risk', text: 'Quiet threads and slipping dates, before they cost you.' },
-    ], note: 'Read only until you approve. Undo anything, every step is logged.' },
+    // Compact tiles (client: the first cut was too big). The trust line moved to the end of the turn, under the CRM card.
+    { type: 'highlights', id: 'promise', compact: true, title: 'Connect your CRM and in about **2 minutes** I will', items: [
+      { icon: 'record', title: 'Keep deals current', text: 'From email and calls' },
+      { icon: 'mail', title: 'Draft follow-ups', text: 'You approve each one' },
+      { icon: 'signal', title: 'Spot deals at risk', text: 'Before they slip' },
+    ] },
     { type: 'text', id: 'crm-lead', text: "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
       blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: CRMS.map(app => appRow(app, 'crm')) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
+    ...(ob.crm ? [] : [{ type: 'highlights', id: 'trust', items: [], note: 'Read only until you approve. Undo anything; every step is logged.' }]),
   ]
   // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
   if (ob.adminApp && (ob.crm === 'admin' || ob.adminApprovedAt)) {
@@ -440,7 +443,7 @@ function teammateBlock(state, ob) {
 }
 
 // A note is the user's line and Raya's answer, or Raya alone (a nudge such as an admin approval).
-const noteItems = n => [...(n.q ? [{ type: 'user', id: n.id + 'q', text: n.q }] : []), { type: 'text', id: n.id + 'a', text: n.a }]
+const noteItems = n => [...(n.q ? [{ type: 'user', id: n.id + 'q', text: n.q }] : []), { type: 'text', id: n.id + 'a', text: n.a, bar: true }]
 
 export function OnboardingThread({ chat }) {
   const { state, ob, onAction } = useOnboarding()
