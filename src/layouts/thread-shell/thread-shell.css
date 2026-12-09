@@ -1168,3 +1168,11 @@
   background: color-mix(in oklab, var(--foreground) 12%, var(--background));
 }
 [data-thread-shell] [data-onboarding-thread] [data-block='text'] + .bubble, [data-thread-shell] [data-onboarding-thread] [data-block-text-wrap] + .bubble { margin-block-start: var(--space-stack-md); }
+
+/* Reply actions on every answer (client, fifth session): Copy, Good, Bad and the time always show, not only on hover or on the
+   last answer; earlier ones sit a little quieter. */
+[data-thread-shell] .thread-col .reply-bar,
+[data-thread-shell] [data-raya-shell] [data-thread-answer] .reply-bar { opacity: 0.75; }
+[data-thread-shell] .thread-col .reply-bar.last,
+[data-thread-shell] .thread-col .answer:hover > .reply-bar,
+[data-thread-shell] .thread-col .reply-bar:focus-within { opacity: 1; }

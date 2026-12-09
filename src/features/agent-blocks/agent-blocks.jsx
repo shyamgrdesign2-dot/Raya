@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
+import { fmtAgo } from '@/time'
 import { Logo } from '@/components/ui'
 import { ConnectBlock, ImportBlock, TeammateBlock, UploadBlock } from './rich-blocks'
 import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
@@ -148,18 +149,21 @@ function WhyBlock({ b }) {
 }
 
 /* Reply actions for a plain agent line outside a chat message (onboarding answers): Copy, Good, Bad, like ReplyBar. */
-function MiniBar({ text }) {
+function MiniBar({ text, when }) {
   const [fb, setFb] = useState(null)
   return <div className="reply-bar" role="toolbar" aria-label="Reply actions">
     <button type="button" className="reply-bar-button" aria-label="Copy" onClick={() => { try { navigator.clipboard?.writeText(text) } catch {} }}><Icon name="copy" size="sm" /></button>
     <button type="button" className={'reply-bar-button' + (fb === 'up' ? ' on' : '')} aria-label="Good reply" aria-pressed={fb === 'up'} onClick={() => setFb(v => v === 'up' ? null : 'up')}><Icon name="thumbUp" size="sm" variant={fb === 'up' ? 'bulk' : 'linear'} /></button>
     <button type="button" className={'reply-bar-button' + (fb === 'down' ? ' on' : '')} aria-label="Bad reply" aria-pressed={fb === 'down'} onClick={() => setFb(v => v === 'down' ? null : 'down')}><Icon name="thumbDown" size="sm" variant={fb === 'down' ? 'bulk' : 'linear'} /></button>
+    {when && <span className="reply-bar-when" title={new Date(when).toLocaleString('en-GB')}>{fmtAgo(when)}</span>}
   </div>
 }
 // **x** in agent text renders bold (the only inline markup agent text supports).
 const bold = text => typeof text !== 'string' || !text.includes('**') ? text : text.split(/\*\*(.+?)\*\*/g).map((part, i) => i % 2 ? <b key={i}>{part}</b> : part)
 const BLOCKS = {
-  text: ({ b }) => b.bar ? <div data-block-text-wrap=""><p data-block="text" data-tone={b.tone}>{bold(b.text)}</p><MiniBar text={b.text} /></div>
+  // The end of a Raya turn that is not a chat message (onboarding steps): the same Copy, Good, Bad and time as ReplyBar.
+  replyBar: ({ b }) => <MiniBar text={b.text} when={b.when} />,
+  text: ({ b }) => b.bar ? <div data-block-text-wrap=""><p data-block="text" data-tone={b.tone}>{bold(b.text)}</p><MiniBar text={b.text} when={b.when} /></div>
     : <p data-block="text" data-tone={b.tone}>{bold(b.text)}</p>,
   /* highlights { type:'highlights', title?, items:[{ icon, title, text, action? }], note? }: what you get, as 2 to 6 tiles (an opening,
      a welcome, a table of contents). Tiles with an action are buttons. The note is the quiet safety line under them. */

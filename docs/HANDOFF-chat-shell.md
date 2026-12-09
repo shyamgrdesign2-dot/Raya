@@ -58,6 +58,9 @@ A. **Onboarding, client's latest ask (do first).**
      "I can help with that once setup is done"; give it a real answer or a next action instead.
    - Done this session: 👋 + bold opener, compact full-width tiles, trust line last with a shield pill, user bubbles with a
      sharp corner, Copy/👍/👎 under onboarding answers, import asks open setup's import card.
+   - Done: every answer shows Copy, 👍, 👎 and its time (always visible, earlier ones quieter); each onboarding step's
+     turn ends with the same bar.
+   - **Read `docs/client-feedback-review.md` first**: the client call, item by item, with status and next order.
 B. **Composer files:** attached files are a sideways strip of tiles (done). Check sent messages show the same tiles.
 0. **Projects are NOT in UAT (`main`).** Added on this branch 9 Dec (`663546c`), copied from Claude's Projects when the
    review call asked for a Claude/Codex sidebar. Only the list and the create dialog exist; **there is no project page**, so

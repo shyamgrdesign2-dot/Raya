@@ -443,7 +443,8 @@ function teammateBlock(state, ob) {
 }
 
 // A note is the user's line and Raya's answer, or Raya alone (a nudge such as an admin approval).
-const noteItems = n => [...(n.q ? [{ type: 'user', id: n.id + 'q', text: n.q }] : []), { type: 'text', id: n.id + 'a', text: n.a, bar: true }]
+const noteWhen = n => { const t = Number(String(n.id).slice(1)); return t > 0 ? new Date(t).toISOString() : undefined }
+const noteItems = n => [...(n.q ? [{ type: 'user', id: n.id + 'q', text: n.q }] : []), { type: 'text', id: n.id + 'a', text: n.a, bar: true, when: noteWhen(n) }]
 
 export function OnboardingThread({ chat }) {
   const { state, ob, onAction } = useOnboarding()
@@ -455,11 +456,21 @@ export function OnboardingThread({ chat }) {
   const items = buildItems(state, ob, connectReq)
   // Free-text exchanges sit after the card of the step they were about.
   const notes = ob.notes || []
+  // Client (fifth session): every Raya turn ends with Copy, Good, Bad and its time, like any chat answer. A step's turn ends
+  // after its card (and the trust line under the CRM card), before the next lead line or the user's own words.
   const merged = []
+  let open = null
+  const close = () => { if (open) merged.push({ type: 'replyBar', id: open.id + '-bar', text: open.title, when: chat?.createdAt }); open = null }
   for (const item of items) {
+    if (item.type === 'text') close()
     merged.push(item)
-    if (item.type === 'card') notes.filter(n => n.step === item.id).forEach(n => merged.push(...noteItems(n)))
+    if (item.type === 'card') {
+      open = item
+      const mine = notes.filter(n => n.step === item.id)
+      if (mine.length) { close(); mine.forEach(n => merged.push(...noteItems(n))) }
+    }
   }
+  close()
   notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step)).forEach(n => merged.push(...noteItems(n)))
 
   return <>

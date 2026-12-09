@@ -818,4 +818,4 @@
 [data-trust-mark] { display: inline-grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; border-radius: var(--radius-pill); background: var(--success-soft); color: var(--success-soft-foreground); }
 [data-highlights-note] { gap: var(--space-inline-sm); }
 [data-block-text-wrap] { display: grid; gap: var(--space-2xs); }
-[data-block-text-wrap] .reply-bar { opacity: 0.7; }
+[data-block-text-wrap] .reply-bar, [data-agent-reply] > .reply-bar { opacity: 0.75; }
