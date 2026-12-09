@@ -1005,3 +1005,16 @@ In order:
 4. Import panel width at 1024px: the clamp() rule did not visibly apply (still 397px). Confirm after a reload.
 5. Google sign-in pop-up: test with real clicks.
 6. Older items: Meetings and Events as simple lists; follow-up chips in ordinary threads.
+
+## Round 12 asks (client, after a fresh run). Only item 1 is done; build the rest next, in this order
+1. DONE: no Copy, Good or Bad bar anywhere in the setup thread. Answers to typed questions keep theirs.
+2. Raya's avatar for each new turn. The thread has one avatar at the top, but later turns ("From your email, here is what I think you do…", "Reading your tools now.") read as new replies without one. Give each Raya turn that follows a user line or a finished step its own gutter avatar, the same way the all-set reply does it (`data-allset-avatar`, hung in the margin, onboarding-thread.css).
+3. About card in Change mode (about-block.jsx and the about CSS in agent-blocks.css):
+   - Make the option pills taller.
+   - The selected pill gets a solid background plus a check icon (icon set, `check`), not just an outline.
+   - Make the Company input larger, the same height as the pills or a little more.
+   - Polish the section overall: spacing between the groups, clearer labels.
+4. After "Looks right" or Save, don't collapse to the one-line header "Account executive at Northwind / 11 to 50 people…". Keep the details readable in the resolved card: the 2-column Role / Company / Team size / Industry layout, read-only, with "Saved. Change it any time in Settings" in the footer. Nobody should have to scroll back to see what was saved.
+5. "Reading your tools now." step list (the `steps` block after connecting a CRM): once done, fold it into a disclosure like the agent-thinking pattern in normal threads ("Worked through 3 steps ›", see Shell.jsx Answer's worked-for row) instead of showing the 3 checked lines up front.
+
+Then the earlier pick-up list (Round 11): CRM card keeps its list after connecting, the simpler import panel, the import panel width at 1024px, the Google pop-up test, plus Meetings and Events lists and follow-up chips in ordinary threads.
