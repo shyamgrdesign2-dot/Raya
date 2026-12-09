@@ -934,3 +934,21 @@ Use-case scripts to build against (each must render as a timeline + one card):
    the chat).
 4. "Import this sheet" → Read file → Matched 6 columns → Found 12 duplicates → Waiting on you (merge / skip) → Imported 240 (Undo).
 5. Teammate run (scheduled) → same timeline in the teammate's thread; sidebar "Running" until the last step ends.
+
+## Seventh session, round 2 (9 Dec 2026, commit d747deb)
+
+Done and checked in the browser as a new user and a repeat user:
+- **Setup strip.** Setup is no longer a starter tile. A thin strip sits on the home composer. It is warning-toned while setup is unfinished and shows the ring, "Next: <step>", "N of 5" and a chevron. It opens Getting started where you left off. Code: `SetupBar` in Workspace.jsx; `onboardingProgress().next`.
+- **First look.** It starts on its own about 1.6 s after the greeting. While it runs there is a Stop button; "Take a look" shows only if it was stopped first.
+- **CRM card.** Once a CRM is connected, the card turns green with the app's logo, title "<App> connected" and a Connected tag. There is no Undo.
+- **Phone card.** The QR codes have the channel logo in the middle. There is no caption and no Open button; clicking a code stands in for a scan. WhatsApp shows as a dashed "Coming soon" row with its logo, from `public/logos/whatsapp.svg`; see SOURCES.md.
+- **Sidebar.**
+  - The client's pin glyph (`tp-pin`) is used everywhere: linear when unpinned, bold when pinned.
+  - The Pinned and Threads headings match the nav row style.
+  - The divider above each heading fades out at both ends.
+- **Follow-up chips.** In the thread shell every chip shows, wrapping onto more lines. The hover arrow takes no space until hover.
+
+Open items:
+- **Import block** (import-block.jsx) is committed but not tested end to end. Still to check: multiple files, paste, error cases, the "Review all rows" sheet, run, undo, and the skipped-rows CSV.
+- **Success dialog.** Connecting a CRM still shows a "Connect HubSpot / Done" dialog after Allow access. This is one click too many in onboarding; consider closing it automatically there.
+- **Earlier items.** These remain: the Google sign-in mock, follow-up chips in a normal chat, the 3 sign-up questions, the Telegram/Slack sign-in scenarios, and Meetings and Events as lists.
