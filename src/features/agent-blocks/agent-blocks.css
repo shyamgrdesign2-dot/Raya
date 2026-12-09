@@ -831,3 +831,38 @@
 @keyframes live-spin { to { transform: rotate(1turn); } }
 @keyframes live-in { from { opacity: 0; transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { [data-live-spin], [data-block='live'] li b { animation: none; } }
+
+/* Live list as a timeline (client): a thin rail joins the marks, rows sit a step apart. */
+[data-block='live'] { gap: 0; }
+[data-block='live'] li { position: relative; padding-block: var(--space-inline-xs); }
+[data-block='live'] li:not(:last-child)::after {
+  position: absolute;
+  inset-block: calc(50% + 0.75rem) calc(-50% + 0.75rem);
+  inset-inline-start: calc(0.625rem - 0.5px);
+  inline-size: 1px;
+  background: var(--border);
+  content: '';
+}
+[data-block='live'] li[data-state='done']:not(:last-child)::after { background: var(--success-line, var(--border)); }
+
+/* Found highlight. */
+[data-block='found'] {
+  display: grid;
+  gap: var(--space-inline-sm);
+  padding: var(--space-inline-md);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl, 16px);
+  background: linear-gradient(180deg, var(--muted), transparent);
+}
+[data-found-title] { display: flex; gap: var(--space-inline-xs); align-items: center; margin: 0; color: var(--muted-foreground); font-size: var(--fs-caption); font-weight: 600; }
+[data-block='found'] ul { display: flex; flex-wrap: wrap; gap: var(--space-inline-lg); margin: 0; padding: 0; list-style: none; }
+[data-block='found'] li { display: flex; gap: var(--space-inline-xs); align-items: baseline; }
+[data-block='found'] li b { font-size: var(--fs-h3); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+[data-block='found'] li[data-tone='success'] b { color: var(--success-soft-foreground); }
+[data-block='found'] li[data-tone='warning'] b { color: var(--warning-soft-foreground); }
+[data-block='found'] li span { color: var(--muted-foreground); }
+[data-found-next] { display: flex; gap: var(--space-inline-sm); align-items: center; margin: 0; padding-block-start: var(--space-inline-sm); border-block-start: 1px solid var(--border-soft); }
+
+/* Onboarding rhythm (client): a lead line sits close to its card; each turn has more room above it. */
+[data-onboarding-thread] [data-agent-reply] { row-gap: var(--space-inline-sm); }
+[data-onboarding-thread] [data-agent-reply] > .reply-bar + [data-block='text'] { margin-block-start: var(--space-stack-lg, 2rem); }

@@ -180,7 +180,16 @@ function LiveBlock({ b }) {
     </li>
   })}</ol>
 }
+/* Found (onboarding's first look): a highlight with the headline numbers and the next thing, instead of a sentence. */
+function FoundBlock({ b }) {
+  return <section data-block="found" aria-label={b.title}>
+    <p data-found-title=""><Icon name="spark" size="xs" variant="bulk" />{b.title}</p>
+    <ul>{b.items.map(x => <li key={x.label} data-tone={x.tone}><b>{x.value}</b><span>{x.label}</span></li>)}</ul>
+    {b.next && <p data-found-next=""><Icon name={b.next.icon} size="sm" variant="bulk" /><span>{b.next.text}</span></p>}
+  </section>
+}
 const BLOCKS = {
+  found: FoundBlock,
   live: LiveBlock,
   // The end of a Raya turn that is not a chat message (onboarding steps): the same Copy, Good, Bad and time as ReplyBar.
   replyBar: ({ b }) => <MiniBar text={b.text} when={b.when} />,

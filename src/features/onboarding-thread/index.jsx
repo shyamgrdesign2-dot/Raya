@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { AgentReply } from '../agent-blocks/agent-blocks'
+import { Icon } from '@/components/icons'
 import { Composer } from '../../components/ui'
 import { UserLine } from '../../components/Assist'
 import { Thread } from '../../components/Shell'
@@ -29,10 +30,10 @@ const ORDER = ['scan', 'crm', 'email', 'found', 'import', 'teammate', 'done']
 /* The first look (client, fifth session: "it should make him say wow"): signed in with Google, Raya offers to read the calendar and
    the last 90 days of email before asking anything, works while you watch, and shows what it found. Prototype numbers, read only. */
 const SCAN_STEPS = [
-  { text: 'Reading your calendar', done: '9 meetings this week', ms: 900 },
-  { text: 'Reading 90 days of email', done: '1,240 emails', ms: 1500 },
-  { text: 'Finding companies and people', done: '24 companies, 61 people', ms: 1200 },
-  { text: 'Sketching your pipeline', done: '7 active deals, $412k', ms: 1100 },
+  { text: 'Checking your calendar', done: '9 meetings this week, 4 with customers', ms: 900 },
+  { text: 'Reading 90 days of email', done: '1,240 emails, 312 with customers', ms: 1500 },
+  { text: 'Matching people to companies', done: '61 people at 24 companies', ms: 1200 },
+  { text: 'Sketching your pipeline', done: '7 open deals worth $412k', ms: 1100 },
 ]
 const SCAN_MS = SCAN_STEPS.reduce((n, x) => n + x.ms, 0) + 300
 
@@ -41,12 +42,13 @@ export function onboardingThreadOpen(state) {
 }
 
 // Setup progress for the sidebar ring and the "Finish setup" tile: the four decisions (CRM, email, what Raya found, teammate).
-const DECIDED = ['crm', 'email', 'found', 'teammate']
+const DECIDED = ['scan', 'crm', 'email', 'found', 'teammate']
 // Only real outcomes count (plan B): a skipped step stays open in the ring, so it keeps nudging after setup closes.
 export function onboardingProgress(state) {
   const ob = state.onboardingThread || { step: 'scan' }
   const at = ORDER.indexOf(ob.step)
   const real = {
+    scan: ob.scan === 'done',
     crm: ob.crm && !['later', 'admin'].includes(ob.crm),
     email: ob.email && !['later', 'admin'].includes(ob.email),
     found: ORDER.indexOf('found') < at,
@@ -324,24 +326,28 @@ function buildItems(state, ob, connecting) {
     // Client (fifth session): warmer, with the key words bold.
     // Client (fifth session, "too many boxes"): one line of intro with the value in it, then ONE card for the first look. The
     // card keeps its checked list as the result; the findings are one sentence under it. No tiles, no stat boxes.
-    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋, I'm **Raya**, your sales teammate. I keep your deals current, draft your follow-ups and flag deals at risk. You signed in with Google, so I can start right away.` },
+    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me show you.` },
     { type: 'card', id: 'scan', icon: 'search',
       title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week, at a glance' : 'Want me to take a first look?',
-      sub: ob.scan === 'done' ? 'From your Gmail and Google Calendar. Nothing was saved.' : 'Your calendar and the last 90 days of email. Read only, about 5 seconds.',
-      status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
+      sub: ob.scan === 'done' ? 'From your Gmail and Google Calendar, read only.' : 'Your calendar and the last 90 days of email. Read only, about 5 seconds.',
+      status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : ob.scan ? null : { label: 'Step 1 of 5', tone: 'neutral' },
       blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }] : [],
-      ...(ob.scan === 'done' ? { resolved: { text: 'Next call: Helix Health, tomorrow at 10:00', tone: 'neutral', icon: 'calendar' } }
+      ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds. Nothing was saved.', tone: 'success' } }
         : ob.scan === 'skipped' ? fold('Not now. Say "take a look" any time', 'scan', 'scan', 'warning')
         : ob.scan ? {} : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
     ...(ob.scan === 'done' ? [
-      { type: 'text', id: 'scan-found', text: "**7 deals** worth **$412k** are moving and **3** have gone quiet. I'll have a brief for Helix ready an hour before the call." },
+      // Findings as one highlight (client: "a better UI card, not normal text"): the headline numbers, then the one thing to do.
+      { type: 'found', id: 'scan-found', title: 'What I found', items: [
+        { value: '$412k', label: 'moving across 7 deals', tone: 'success' },
+        { value: '3', label: 'deals gone quiet', tone: 'warning' },
+      ], next: { icon: 'calendar', text: "Helix Health, tomorrow at 10:00. I'll have your brief ready an hour before." } },
     ] : []),
   ]
   if (reached('crm')) items.push(
     { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I also spotted **HubSpot** in your inbox. Is that where your deals live? Connect it and I keep both in step.'
       : ob.scan === 'skipped' ? "Sure. Then let's start with where your deals live." : "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
-      status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
+      status: ob.crm ? null : { label: 'Step 2 of 5', tone: 'neutral' },
       blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
         .map(app => ({ ...appRow(app, 'crm'), ...(ob.scan === 'done' && app === 'HubSpot' ? { meta: 'Spotted in your email' } : {}) })) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
@@ -367,7 +373,7 @@ function buildItems(state, ob, connecting) {
   if (reached('email')) items.push({ type: 'text', id: 'email-lead', text: emailLead })
   if (reached('email')) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'How should I start your pipeline?' : 'Connect your email and calendar',
     sub: none ? 'Pick one. You can add the others any time.' : 'So I can log activity, prep your meetings and send drafts from your own address.',
-    status: ob.email ? null : { label: 'Step 2 of 4', tone: 'neutral' },
+    status: ob.email ? null : { label: 'Step 3 of 5', tone: 'neutral' },
     blocks: ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
       : pickedFor('email') ? [connectBlock('email')] : [...notice('email'), { type: 'rows', items: [
         ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
@@ -387,7 +393,7 @@ function buildItems(state, ob, connecting) {
     if (nothing && !ob.sample) {
       items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet, so there is nothing of yours to read. Two ways to see what I do today:' })
       items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Two ways to see value today',
-        status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
+        status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
         blocks: ob.step === 'found' ? [{ type: 'rows', items: [
           { icon: 'upload', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
           { icon: 'spark', title: 'Try with sample data', meta: 'Demo deals, clearly marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
@@ -406,7 +412,7 @@ function buildItems(state, ob, connecting) {
     if (told) {
       const value = deals.reduce((k, o) => k + (o.Amount || 0), 0)
       items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far. Connect email later and I will fill in the conversations behind it.' })
-      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
         blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: ob.importIds?.length ? 'Your import' : 'What you told me' }],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
     }
@@ -419,7 +425,7 @@ function buildItems(state, ob, connecting) {
     ].filter(Boolean) })
     if (!nothing && !told) items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found',
       sub: 'From your own data, read only.',
-      status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
+      status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
       blocks: [{ type: 'stats', items: [
         { label: 'Open deals', value: deals.length }, { label: 'Companies', value: companies },
         ...(week === null ? [] : [{ label: 'Meetings this week', value: week }]),
@@ -437,7 +443,7 @@ function buildItems(state, ob, connecting) {
   if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last thing. A teammate is an agent that does one job for you in the background. Pick its first job.' })
   if (reached('teammate')) items.push({ type: 'card', id: 'teammate', icon: 'agent', title: 'Create your first teammate',
     sub: 'Pick one job. It works in the background and asks you before anything goes out.',
-    status: ob.teammate ? null : { label: 'Step 4 of 4', tone: 'neutral' },
+    status: ob.teammate ? null : { label: 'Step 5 of 5', tone: 'neutral' },
     blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [{ type: 'choice', options: JOBS, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }],
     ...(ob.teammate === 'later' ? fold('Skipped for now', 'teammate', 'teammate', 'warning')
       : ob.teammate ? { resolved: { text: `${JOBS.find(j => j.value === ob.teammate)?.label} teammate created`, tone: 'success' } }
@@ -535,12 +541,31 @@ function useAutoAdvance(state, ob, dispatch) {
 
 /* The Getting started chat body (plan A): Raya's turn with her avatar, the paced items, and a composer that answers the open step.
    Once setup is closed, the composer is an ordinary chat composer for this same thread. */
+/* Setup steps (client, fifth session: "a clear onboarding, step by step, so it feels complete"): the 5 steps across the top of
+   Getting started, each done, current or to do. A skipped step reads Skipped and stays open in the count. */
+const STEP_LABEL = { scan: 'First look', crm: 'CRM', email: 'Email and calendar', found: 'Your pipeline', teammate: 'First teammate' }
+function SetupSteps({ ob }) {
+  const at = ORDER.indexOf(ob.step)
+  const skipped = { scan: ob.scan === 'skipped', crm: ob.crm === 'later', email: ob.email === 'later', teammate: ob.teammate === 'later' }
+  const done = id => ORDER.indexOf(id) < at && !skipped[id]
+  const count = DECIDED.filter(done).length
+  return <nav data-setup-steps="" aria-label={`Setup, ${count} of ${DECIDED.length} done`}>
+    <ol>{DECIDED.map((id, i) => {
+      const st = done(id) ? 'done' : skipped[id] && ORDER.indexOf(id) < at ? 'skipped' : id === ob.step || (ob.step === 'import' && id === 'found') ? 'current' : 'todo'
+      return <li key={id} data-state={st} aria-current={st === 'current' ? 'step' : undefined}>
+        <span data-setup-mark="" aria-hidden="true">{st === 'done' ? <Icon name="check" size="xs" /> : i + 1}</span>
+        <span>{STEP_LABEL[id]}</span>{st === 'skipped' && <small>Skipped</small>}
+      </li>
+    })}</ol>
+  </nav>
+}
 export function OnboardingChat({ chat }) {
   const { state, ob, reply } = useOnboarding()
   const { send, dispatch } = useStore()
   const closed = Boolean(ob.closedAt)
   const onSend = text => closed ? send(text, chat.id) : reply(text)
   return <div className="chat grok" data-conversation-layout="" data-onboarding-chat="">
+    {!closed && <SetupSteps ob={ob} />}
     <div className="thread" data-conversation-thread="" role="log" aria-label="Getting started" aria-live="polite">
       <div className="thread-col">
         {/* The first line starts beside Raya's character, as in every reply (inline answer layout). */}
