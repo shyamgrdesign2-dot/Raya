@@ -993,3 +993,4 @@ New client asks, not started:
    - Rows: a simple table, with tabs only when some rows need a look.
    - Drop the separate Needs-a-look list (the table already shows every reason) and duplicate controls unless duplicates exist.
    - One sticky footer: the count and Import.
+- Round 9: inset panels in cards use 8px corners (import rows, phone tiles); phone card tiles are one row with a 72px code (card ~205px tall, was ~290px).
