@@ -361,6 +361,10 @@ function LegacyApp() {
   // Twelfth review (8 Dec 2026): Home is itself the ask box, so the top bar's Ask Raya and the side panel are not offered there.
   const askHere = !['home', 'welcome', 'chat', 'team-thread', 'build', 'setup'].includes(p0) && (!modernChat || p0 !== 'team' || !p1)
   useEffect(() => { if (p0 === 'home' && state.sideChat) dispatch({ type: 'set', key: 'sideChat', value: null }) }, [p0])
+  /* Plan L (9 Dec 2026, client: "collapse the left chat and bring it back, like Claude"): closing the chat column only hides it; Ask
+     Raya brings the same thread back. */
+  const lastAsk = useRef(null)
+  useEffect(() => { if (state.sideChat && state.sideChat !== 'new') lastAsk.current = state.sideChat }, [state.sideChat])
   useEffect(() => {
     if (!flags.shell || !state.session) return
     const mac = /mac/i.test(navigator.platform)
@@ -767,7 +771,7 @@ function LegacyApp() {
               {persistenceIssue.kind === 'conflict' ? 'This workspace changed in another tab.' : 'Raya could not save changes on this device.'}
               {persistenceIssue.kind === 'conflict' && <button className="link-button" onClick={reloadWorkspace}>Reload</button>}
             </div>}
-          </>} askPanel={<SideChat />} onAsk={askHere ? () => dispatch({ type: 'set', key: 'sideChat', value: 'new' }) : undefined} askOpen={askHere && !!state.sideChat}>
+          </>} askPanel={<SideChat />} onAsk={askHere ? () => dispatch({ type: 'set', key: 'sideChat', value: lastAsk.current && (state.chats || []).some(c => c.id === lastAsk.current) ? lastAsk.current : 'new' }) : undefined} askOpen={askHere && !!state.sideChat}>
           <main className="main" id="main" tabIndex={-1} key={run}><PageError key={automationModule ? '/automations/module' : route.path} resetKey={route.path}>
             <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
           </PageError></main>

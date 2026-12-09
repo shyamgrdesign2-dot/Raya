@@ -739,3 +739,12 @@
 [data-thread-shell] [data-ask-card]::before { display: none; }
 [data-thread-shell] [data-ask-card]:hover { border-color: var(--border-strong); background: var(--muted); }
 [data-thread-shell] [data-ask-card] :is(svg, [data-icon]) { color: var(--muted-foreground); }
+
+/* Sticky toolbars (9 Dec 2026, client: "on scroll the filter toolbar should stick to the very top"). The thread shell has no top bar,
+   so section toolbars stick at 0 on the page tone, with a hairline once they float. */
+[data-thread-shell] [data-ts-main] > main :is([data-section-toolbar], [data-apps-sticky], [data-record-toolbar]) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--background);
+}
