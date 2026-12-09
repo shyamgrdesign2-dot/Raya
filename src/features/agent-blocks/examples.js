@@ -179,7 +179,7 @@ export const AGENT_BLOCK_EXAMPLES = [
   { id: 'import', label: 'Import a list', items: [
     { type: 'text', text: 'Send me a list and I will map it. Nothing is saved until you press Import.' },
     { type: 'card', icon: 'deal', title: 'Import deals', blocks: [
-      { type: 'import', object: 'deals', apps: ['Google Workspace'], duplicates: 1, fields: [
+      { type: 'import', object: 'deals', apps: ['HubSpot'], duplicates: 1, fields: [
         { value: 'account', label: 'Company', match: 'company|account' }, { value: 'name', label: 'Deal name', match: 'deal|name' },
         { value: 'amount', label: 'Amount', match: 'value|amount' }, { value: 'stage', label: 'Stage', match: 'stage' }, { value: 'owner', label: 'Owner', match: 'owner' },
       ], action: { name: 'import' } },

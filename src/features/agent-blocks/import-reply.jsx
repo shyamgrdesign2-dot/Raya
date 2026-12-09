@@ -63,8 +63,7 @@ export function ImportReply({ chat, m }) {
     }
   }
   // A connected CRM is offered as a source (read only).
-  // The source named in the ask (+ menu > Import a list > From Google Drive) comes first.
-  const apps = [m.from, appFor(state, 'crm')].filter((a, i, all) => a && all.indexOf(a) === i)
+  const apps = [appFor(state, 'crm')].filter(Boolean)
   const card = { type: 'card', icon: object === 'people' ? 'people' : object === 'companies' ? 'building' : 'deal', title: `Import ${object}`, sub: object === 'deals' ? 'They join your Deals.' : `Kept as an import list of ${object}.`,
     blocks: [{ type: 'import', object, apps, existing: (state.opps || []).map(o => String(o.Name || '').toLowerCase()), fields: FIELDS[object], ...(SAMPLES[object] ? { sampleFile: SAMPLES[object] } : {}),
       ...(done ? { result: { created: done.count, merged: 0, skipped: 0 } } : {}), action: { name: 'import' } }] }

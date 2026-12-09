@@ -103,7 +103,7 @@ const parseCsv = text => {
 // Detected mapping: a column name to a field by its words.
 const guess = (col, fields) => fields.find(f => new RegExp(f.match || f.label.split(' ')[0], 'i').test(col))?.value || ''
 
-const MORE_SOURCES = ['Google Drive', 'Google Sheets', 'HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM']
+const MORE_SOURCES = ['Salesforce', 'HubSpot', 'Pipedrive', 'Zoho CRM']
 export function ImportBlock({ b, send }) {
   const [step, setStep] = useState(b.state || (b.file ? 'map' : 'source'))
   const [file, setFile] = useState(b.file || null)
@@ -142,9 +142,11 @@ export function ImportBlock({ b, send }) {
         <input type="file" accept=".csv,.xlsx,.xls" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label></li>
       <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="copy" size="sm" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
       {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Read only</small></span></button></li>)}
-      {/* More sources (client, 9 Dec 2026): Drive, Sheets and the CRMs behind one row, each with its real logo. */}
-      <li><button type="button" data-import-source="" aria-expanded={more} onClick={() => setMore(v => !v)}><Icon name="more" size="sm" />
-        <span><b>More sources</b><small>Google Drive, Google Sheets, your CRM</small></span></button></li>
+      {/* From another CRM: the same sources as the Import page (#/import): Salesforce, HubSpot, Pipedrive, Zoho. Read only; the
+          demo loads each one's sample. A connected CRM is already listed above. */}
+      <li><button type="button" data-import-source="" aria-expanded={more} onClick={() => setMore(v => !v)}><Icon name="sync" size="sm" />
+        <span><b>From another CRM</b><small>Salesforce, HubSpot, Pipedrive or Zoho. Read only.</small></span>
+        <span data-connect-chevron="" data-open={more ? '' : undefined} aria-hidden="true"><Icon name="chev" size="xs" /></span></button></li>
       {more && <li data-import-more=""><ul>{MORE_SOURCES.filter(app => !(b.apps || []).includes(app)).map(app => <li key={app}>
         <button type="button" onClick={() => pick(app)}><Logo name={app} size={16} />{app}</button></li>)}</ul></li>}
     </ul>

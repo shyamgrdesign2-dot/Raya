@@ -70,3 +70,4 @@
 [data-tc-toggle-label] { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-tc-switch] { margin-inline-start: var(--space-inline-md); pointer-events: none; }
 [data-tc-menu] .logo-tile { flex: none; }
+[data-tc-count] { margin-inline-start: var(--space-inline-md); color: var(--muted-foreground); font-size: var(--text-xs); }

@@ -799,3 +799,5 @@
   cursor: pointer;
 }
 [data-import-more] button:hover { background: var(--tonal-bg-hover); }
+[data-import-source] [data-connect-chevron] { margin-inline-start: auto; }
+[data-import-source] [data-connect-chevron][data-open] { transform: rotate(180deg); }

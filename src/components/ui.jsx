@@ -606,7 +606,7 @@ export function Composer({ onSend, onCommand, placeholder = 'Ask Raya', autoFocu
       <textarea ref={ref} rows={1} value={v} placeholder={modern && tips ? '' : shownTip} aria-placeholder={modern && tips ? tips[0] : undefined} aria-label="Message" readOnly={readOnly || recording} tabIndex={tabIndex} onChange={e => { setV(e.target.value); track(e) }} onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); addFiles(e.clipboardData.files) } }} onKeyDown={onKey} onKeyUp={track} onClick={track} />
       {quiet ? <div data-raya-composer-toolbar="" data-tc-toolbar="">
         {recording ? <VoiceBar hostRef={host} onDone={dictate} onCancel={cancelDictation} /> : <>
-          <ComposerAdd onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} onInsert={put} tabIndex={tabIndex}
+          <ComposerAdd onUpload={() => fileIn.current?.click()} full={files.length >= MAX_FILES} onInsert={put} onSendNow={t => onSend(t, { mode, ...(quiet ? { research, appsOff } : {}) })} tabIndex={tabIndex}
             research={research} onResearch={setResearch} off={appsOff} onToggleApp={name => setAppsOff(list => list.includes(name) ? list.filter(item => item !== name) : [...list, name])} />
           {research && <button type="button" data-tc-chip="" onClick={() => setResearch(false)} aria-label="Turn off Research" tabIndex={tabIndex}>Research</button>}
           <span data-composer-spacer="" />

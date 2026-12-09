@@ -205,7 +205,7 @@ export function ShowcaseReply({ chat, m }) {
                product looks lived in. No showcase pin.
    Bump SHOWCASE_V when turns or threads change: the seeded threads are replaced. Start as new user / Switch to repeat user reset
    state, so each user starts fresh. */
-export const SHOWCASE_V = 10
+export const SHOWCASE_V = 11
 export const TOUR_ORDER = ['timeline', 'drafts', 'running', 'question', 'analytics', 'file', 'artifact', 'progress', 'upload', 'forecast',
   'connect', 'import', 'teammate', 'variants', 'held', 'evidence', 'merge', 'rule', 'failed', 'decided', 'destructive']
 // What to try after each use case: its natural next steps, the way a rep would go on.

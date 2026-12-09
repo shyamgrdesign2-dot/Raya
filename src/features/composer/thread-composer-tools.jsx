@@ -9,12 +9,13 @@ import {
 } from '../../components/ui/dropdown-menu'
 import { Switch } from '../../components/ui/switch'
 import { Logo } from '../../components/ui'
+import { Icon as RayaIcon } from '../../components/icons'
 import { FileUp, Paperclip, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
 import { FillPrompt, SavedPrompts, Skills } from '../../components/ComposerPlus'
 import { placeholdersOf } from '../../data/prompts'
 import './thread-composer.css'
 
-const IMPORT_FROM = ['Google Drive', 'Google Sheets', 'HubSpot', 'Salesforce', 'Pipedrive']
+const IMPORT_WHAT = [['deals', 'deal'], ['companies', 'building'], ['people', 'people']]
 function ToggleRow({ icon, label, checked, onToggle }) {
   return <DropdownMenuItem data-tc-toggle="" role="menuitemcheckbox" aria-checked={checked} onSelect={event => { event.preventDefault(); onToggle() }}>
     {icon}<span data-tc-toggle-label="">{label}</span>
@@ -22,7 +23,7 @@ function ToggleRow({ icon, label, checked, onToggle }) {
   </DropdownMenuItem>
 }
 
-export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, off, onToggleApp, tabIndex }) {
+export function ComposerAdd({ onUpload, full, onInsert, onSendNow, research, onResearch, off, onToggleApp, tabIndex }) {
   const { state, go } = useStore()
   const [open, setOpen] = useState(null)
   const [fill, setFill] = useState(null)
@@ -38,15 +39,14 @@ export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, of
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" data-tc-menu="">
         <DropdownMenuItem disabled={full} onSelect={onUpload}><Paperclip aria-hidden="true" />{full ? 'Add files (5 max)' : 'Add files'}</DropdownMenuItem>
-        {/* Plan C: import a list from any thread. It asks Raya, who answers with the import card. Fifth session (client): the sources
-            sit one level in, so Drive, Sheets or a CRM are a click away, each with its real logo. */}
+        {/* Import a list = the app's Import (#/import): deals, companies or people, from a CSV/XLSX file, pasted rows or another CRM
+            (read only). The submenu picks WHAT to import and sends it at once; Raya answers with the import card, which holds the
+            sources (upload, paste, CRM), the column mapping and Undo. Fifth session, client: send, don't just fill the box. */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger><FileUp aria-hidden="true" />Import a list</DropdownMenuSubTrigger>
           <DropdownMenuSubContent data-tc-menu="">
-            <DropdownMenuItem onSelect={() => onInsert?.('Import a list of deals')}><FileUp aria-hidden="true" />From a file or pasted rows</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {IMPORT_FROM.map(app => <DropdownMenuItem key={app} onSelect={() => onInsert?.(`Import a list of deals from ${app}`)}>
-              <Logo name={app} size={16} />From {app}</DropdownMenuItem>)}
+            {IMPORT_WHAT.map(([what, icon]) => <DropdownMenuItem key={what} onSelect={() => (onSendNow || onInsert)?.(`Import a list of ${what}`)}>
+              <RayaIcon name={icon} size="sm" />{what[0].toUpperCase() + what.slice(1)}</DropdownMenuItem>)}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuItem onSelect={() => setOpen('prompts')}><ScrollText aria-hidden="true" />Saved prompts</DropdownMenuItem>
@@ -54,13 +54,25 @@ export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, of
         <DropdownMenuSeparator />
         {/* Toggles read like Claude's and Codex's plugin lists: icon or real logo, name, a switch on the right. The menu stays open. */}
         <ToggleRow icon={<Telescope aria-hidden="true" />} label="Research" checked={!!research} onToggle={() => onResearch(!research)} />
-        {apps.length > 0 && <>
+        {/* Up to 3 connectors list inline; more fold into a Connectors submenu (count, then the same switch rows), like Claude. */}
+        {apps.length > 0 && apps.length <= 3 && <>
           <DropdownMenuSeparator />
           <DropdownMenuLabel data-tc-label="">Connectors in this thread</DropdownMenuLabel>
           {apps.map(name => <ToggleRow key={name} icon={<Logo name={name} size={16} />} label={name} checked={!off.includes(name)} onToggle={() => onToggleApp(name)} />)}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => go('/connectors')}><Settings2 aria-hidden="true" />Manage connectors</DropdownMenuItem>
         </>}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => go('/connectors')}><Settings2 aria-hidden="true" />Manage connectors</DropdownMenuItem>
+        {apps.length > 3 && <DropdownMenuSub>
+          <DropdownMenuSubTrigger><Settings2 aria-hidden="true" /><span data-tc-toggle-label="">Connectors</span>
+            <small data-tc-count="">{apps.length - apps.filter(a => off.includes(a)).length} on</small></DropdownMenuSubTrigger>
+          <DropdownMenuSubContent data-tc-menu="">
+            {apps.map(name => <ToggleRow key={name} icon={<Logo name={name} size={16} />} label={name} checked={!off.includes(name)} onToggle={() => onToggleApp(name)} />)}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => go('/connectors')}><Settings2 aria-hidden="true" />Manage connectors</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>}
+        {!apps.length && <><DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => go('/connectors')}><Settings2 aria-hidden="true" />Connect an app</DropdownMenuItem></>}
       </DropdownMenuContent>
     </DropdownMenu>
     {open === 'prompts' && <SavedPrompts onUse={insert} onClose={close} />}

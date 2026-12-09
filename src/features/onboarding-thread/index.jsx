@@ -225,6 +225,10 @@ function useOnboarding() {
       const job = JOBS.find(j => new RegExp(j.label.split(' ')[0].slice(0, 6), 'i').test(t))
       answer = `Setting up a ${job.label} teammate.`
       act = () => onAction('teammate-create', { value: job.value })
+    } else if (/\bimport\b/i.test(t) && step !== 'done') {
+      // + menu > Import a list (or typed): open setup's own import card instead of a dead end (fifth session).
+      answer = 'Sure. Send me the list and I will map the columns. Nothing is saved until you press Import.'
+      act = () => onAction('import')
     } else if (/what (is|are) raya|who are you|what (do|can) you do|how does (this|it|raya) work/i.test(t)) {
       answer = ABOUT + ' ' + ASK_AGAIN[step]
     } else {
