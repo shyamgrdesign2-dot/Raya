@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { AgentReply } from '../agent-blocks/agent-blocks'
-import { Icon } from '@/components/icons'
 import { Composer } from '../../components/ui'
 import { UserLine } from '../../components/Assist'
 import { Thread } from '../../components/Shell'
@@ -541,31 +540,12 @@ function useAutoAdvance(state, ob, dispatch) {
 
 /* The Getting started chat body (plan A): Raya's turn with her avatar, the paced items, and a composer that answers the open step.
    Once setup is closed, the composer is an ordinary chat composer for this same thread. */
-/* Setup steps (client, fifth session: "a clear onboarding, step by step, so it feels complete"): the 5 steps across the top of
-   Getting started, each done, current or to do. A skipped step reads Skipped and stays open in the count. */
-const STEP_LABEL = { scan: 'First look', crm: 'CRM', email: 'Email and calendar', found: 'Your pipeline', teammate: 'First teammate' }
-function SetupSteps({ ob }) {
-  const at = ORDER.indexOf(ob.step)
-  const skipped = { scan: ob.scan === 'skipped', crm: ob.crm === 'later', email: ob.email === 'later', teammate: ob.teammate === 'later' }
-  const done = id => ORDER.indexOf(id) < at && !skipped[id]
-  const count = DECIDED.filter(done).length
-  return <nav data-setup-steps="" aria-label={`Setup, ${count} of ${DECIDED.length} done`}>
-    <ol>{DECIDED.map((id, i) => {
-      const st = done(id) ? 'done' : skipped[id] && ORDER.indexOf(id) < at ? 'skipped' : id === ob.step || (ob.step === 'import' && id === 'found') ? 'current' : 'todo'
-      return <li key={id} data-state={st} aria-current={st === 'current' ? 'step' : undefined}>
-        <span data-setup-mark="" aria-hidden="true">{st === 'done' ? <Icon name="check" size="xs" /> : i + 1}</span>
-        <span>{STEP_LABEL[id]}</span>{st === 'skipped' && <small>Skipped</small>}
-      </li>
-    })}</ol>
-  </nav>
-}
 export function OnboardingChat({ chat }) {
   const { state, ob, reply } = useOnboarding()
   const { send, dispatch } = useStore()
   const closed = Boolean(ob.closedAt)
   const onSend = text => closed ? send(text, chat.id) : reply(text)
   return <div className="chat grok" data-conversation-layout="" data-onboarding-chat="">
-    {!closed && <SetupSteps ob={ob} />}
     <div className="thread" data-conversation-thread="" role="log" aria-label="Getting started" aria-live="polite">
       <div className="thread-col">
         {/* The first line starts beside Raya's character, as in every reply (inline answer layout). */}

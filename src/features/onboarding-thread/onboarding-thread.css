@@ -46,24 +46,3 @@
   font-size: var(--text-sm);
 }
 [data-setup-mention] button { color: var(--foreground); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
-
-/* Setup steps across the top of Getting started (fifth session). */
-[data-setup-steps] { padding: var(--space-inline-md) var(--space-page-x, var(--space-inline-lg)) 0; }
-[data-setup-steps] ol {
-  display: flex;
-  gap: var(--space-inline-xs);
-  align-items: center;
-  justify-content: center;
-  max-inline-size: 48rem;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-}
-[data-setup-steps] li { display: flex; flex: none; gap: var(--space-inline-xs); align-items: center; padding: var(--space-2xs) var(--space-inline-sm); border-radius: var(--radius-pill); color: var(--muted-foreground); font-size: var(--fs-caption); }
-[data-setup-steps] li:not(:last-child)::after { inline-size: 1rem; block-size: 1px; margin-inline-start: var(--space-inline-xs); background: var(--border); content: ''; }
-[data-setup-mark] { display: grid; place-items: center; inline-size: 1.125rem; block-size: 1.125rem; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: var(--fs-overline, 10px); font-variant-numeric: tabular-nums; }
-[data-setup-steps] li[data-state='current'] { background: var(--muted); color: var(--foreground); font-weight: 500; }
-[data-setup-steps] li[data-state='current'] [data-setup-mark] { border-color: var(--foreground); }
-[data-setup-steps] li[data-state='done'] [data-setup-mark] { border-color: transparent; background: var(--success-soft); color: var(--success-soft-foreground); }
-[data-setup-steps] li small { color: var(--warning-soft-foreground); }

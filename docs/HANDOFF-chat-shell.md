@@ -77,7 +77,7 @@ A. **Onboarding, client's latest ask (do first).**
    - Done: every answer shows Copy, 👍, 👎 and its time (always visible, earlier ones quieter); each onboarding step's
      turn ends with the same bar.
    - **Read `docs/client-feedback-review.md` first**: the client call, item by item, with status and next order.
-   - Done after that: setup steps across the top (5), shorter intro, timeline list, "What I found" highlight card.
+   - Done after that (a stepper bar was tried and removed: the client asked if it was needed), shorter intro, timeline list, "What I found" highlight card.
    - **New first step `scan` (done):** Raya introduces herself in one line, then ONE card offers to "take a first
      look" at Google calendar and 90 days of email (the Google sign-in covers it). A live list checks off what it reads, the card
      ends as "Your week, at a glance" with the next call, then one sentence of findings, then the CRM step with HubSpot first
