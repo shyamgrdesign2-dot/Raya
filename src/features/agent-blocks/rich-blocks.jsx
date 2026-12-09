@@ -138,17 +138,18 @@ export function ImportBlock({ b, send }) {
   }
   if (step === 'source') return <div data-block="import" data-state="source">
     <ul data-import-sources="">
-      <li><label data-import-source=""><Icon name="upload" size="sm" /><span><b>Upload a file</b><small>CSV or XLSX. It stays in this browser.</small></span>
+      <li><label data-import-source=""><Icon name="upload" size="sm" /><span><b>Upload a file</b><small>CSV or XLSX</small></span>
         <input type="file" accept=".csv,.xlsx,.xls" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label></li>
       <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="copy" size="sm" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
-      {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Read only</small></span></button></li>)}
+      {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Your deals and contacts</small></span></button></li>)}
       {/* From another CRM: the same sources as the Import page (#/import): Salesforce, HubSpot, Pipedrive, Zoho. Read only; the
           demo loads each one's sample. A connected CRM is already listed above. */}
-      <li><button type="button" data-import-source="" aria-expanded={more} onClick={() => setMore(v => !v)}><Icon name="sync" size="sm" />
-        <span><b>From another CRM</b><small>Salesforce, HubSpot, Pipedrive or Zoho. Read only.</small></span>
-        <span data-connect-chevron="" data-open={more ? '' : undefined} aria-hidden="true"><Icon name="chev" size="xs" /></span></button></li>
-      {more && <li data-import-more=""><ul>{MORE_SOURCES.filter(app => !(b.apps || []).includes(app)).map(app => <li key={app}>
-        <button type="button" onClick={() => pick(app)}><Logo name={app} size={16} />{app}</button></li>)}</ul></li>}
+      {/* Client (seventh session): the CRMs open inside this tile as square app tiles, so each reads as something to press. */}
+      <li data-import-group="" data-open={more ? '' : undefined}><button type="button" data-import-source="" aria-expanded={more} onClick={() => setMore(v => !v)}><Icon name="sync" size="sm" />
+        <span><b>From another CRM</b><small>Salesforce, HubSpot, Pipedrive or Zoho</small></span>
+        <span data-connect-chevron="" data-open={more ? '' : undefined} aria-hidden="true"><Icon name="chev" size="xs" /></span></button>
+        {more && <ul data-import-more="">{MORE_SOURCES.filter(app => !(b.apps || []).includes(app)).map(app => <li key={app}>
+          <button type="button" onClick={() => pick(app)}><Logo name={app} size={28} /><span>{app}</span></button></li>)}</ul>}</li>
     </ul>
     {paste && <form data-import-paste="" onSubmit={e => { e.preventDefault(); const t = new FormData(e.currentTarget).get('rows'); t ? pasted(String(t)) : pick('paste') }}>
       <textarea name="rows" aria-label="Paste rows" rows={4} placeholder="Company, Deal name, Value, Stage" />

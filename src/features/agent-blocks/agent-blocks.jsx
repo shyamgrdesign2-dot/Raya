@@ -5,6 +5,7 @@ import { useStore } from '@/store'
 import { fmtAgo } from '@/time'
 import { Logo } from '@/components/ui'
 import { ConnectBlock, ImportBlock, TeammateBlock, UploadBlock } from './rich-blocks'
+import { PhoneBlock } from './phone-block'
 import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
 import './agent-blocks.css'
 
@@ -190,6 +191,7 @@ function FoundBlock({ b }) {
 }
 const BLOCKS = {
   found: FoundBlock,
+  phone: PhoneBlock,
   live: LiveBlock,
   // The end of a Raya turn that is not a chat message (onboarding steps): the same Copy, Good, Bad and time as ReplyBar.
   replyBar: ({ b }) => <MiniBar text={b.text} when={b.when} />,

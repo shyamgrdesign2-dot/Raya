@@ -364,7 +364,6 @@ export function ThreadShell(props: ThreadShellProps) {
         {props.setup.ring}
         <span data-ts-label="">Getting started</span>
         <span data-ts-setup-tag="">{props.setup.done} of {props.setup.total}</span>
-        <span data-ts-setup-bar="" aria-hidden="true"><i style={{ inlineSize: `${Math.round(100 * props.setup.done / Math.max(1, props.setup.total))}%` }} /></span>
       </button>}
       {props.userMenu}
     </div>

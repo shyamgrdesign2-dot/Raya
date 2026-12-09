@@ -106,13 +106,17 @@ function useOnboarding() {
     // Import only matters when no CRM came in and email is connected; with nothing connected, the found step already offers
     // Import and Sample data (plan B), so it is not asked twice.
     const now = getState ? getState() : state
+    // Email already in from the first look (client, seventh session): no step to ask, straight to what Raya found.
+    if (ORDER[at] === 'email' && has(now, 'email')) { patch = { ...patch, email: appFor(now, 'email'), emailAuto: true }; at += 1 }
+    if (ORDER[at] === 'found' && hasData(now, { ...latest.current, ...patch })) at += 1
     if (ORDER[at] === 'import' && (crm && crm !== 'none' && crm !== 'later' || !has(now, 'email'))) at += 1
     // Reaching the end closes setup (plan A): the home stops nudging, the thread stays in the sidebar.
     set({ ...patch, step: ORDER[at], ...(ORDER[at] === 'done' ? { closedAt: new Date().toISOString() } : {}) })
   }
   const onAction = (action, context = {}) => {
     // Plan C: picking an app opens its connect card inline; the card's Connect opens the sign-in, Not now goes back to the list.
-    if (action === 'pick') return set({ picked: { need: context.need, app: context.app }, cleared: state.connectLast?.at })
+    // One click (client, seventh session): a row's Connect opens the sign-in at once; the inline card follows its state.
+    if (action === 'pick') { set({ picked: { need: context.need, app: context.app }, cleared: state.connectLast?.at }); return onAction('connect', context) }
     if (action === 'connect' && context.op) {
       const p = latest.current.picked
       if (context.op === 'later') return set({ picked: undefined, cleared: state.connectLast?.at })
@@ -152,7 +156,7 @@ function useOnboarding() {
     if (action === 'found-ok') return next('found')
     // Import runs inside the thread as an import card (plan C), anchored under the card that offered it.
     if (action === 'import' && !context.op) return set({ importFrom: latest.current.step === 'found' ? 'found' : latest.current.step, importOpen: true })
-    if (action === 'import' && context.op === 'later') return set({ importOpen: false })
+    if (action === 'import' && context.op === 'later') return latest.current.step === 'import' && !latest.current.importOpen ? next('import', { imported: 'later' }) : set({ importOpen: false })
     if (action === 'import' && context.op === 'run') {
       const f = context.file, col = field => f.columns.findIndex(c => context.mapping[c] === field)
       const [nameAt, acctAt, amtAt, stageAt] = ['name', 'account', 'amount', 'stage'].map(col)
@@ -163,14 +167,14 @@ function useOnboarding() {
         dispatch({ type: 'oppCreate', opp: { Id: id, Name: row[nameAt] || row[acctAt] || 'Imported deal', Amount: amtAt >= 0 ? Number(row[amtAt]) || 0 : 0, StageName: stage, CloseDate: close, NextStep: '', imported: true } })
         return id
       })
-      const from = latest.current.importFrom
+      const from = latest.current.importFrom || (latest.current.step === 'import' || latest.current.imported ? 'import' : undefined)
       if (from === 'email') return next('email', { email: 'import', importIds: ids })
       if (from === 'import') return next('import', { imported: 'done', importIds: ids })
       return set({ importIds: ids })
     }
     if (action === 'import' && context.op === 'undo') {
       (latest.current.importIds || []).forEach(id => dispatch({ type: 'oppRemove', id }))
-      const from = latest.current.importFrom
+      const from = latest.current.importFrom || (latest.current.step === 'import' || latest.current.imported ? 'import' : undefined)
       return set({ importIds: undefined, ...(from === 'email' || from === 'import' ? { step: from, email: from === 'email' ? undefined : latest.current.email, imported: undefined } : {}) })
     }
     if (action === 'teammate' && context.op === 'undo') return onAction('undo', { step: 'teammate', key: 'teammate' })
@@ -287,6 +291,8 @@ function parseDeal(text) {
   return { company, amount, stage }
 }
 
+// Real data to show (connected tools, a typed deal or an import): the found card reads it out and the thread moves on by itself.
+const hasData = (state, ob) => has(state, 'crm') || has(state, 'email') || Boolean(ob.dealId || ob.importIds?.length)
 const adminRequest = (app, state) => `Hi, could you approve Raya for ${app}? It reads companies, people and deals, and changes nothing without approval. Requested by ${state.user?.Name || 'me'}.`
 
 function buildItems(state, ob, connecting) {
@@ -328,12 +334,12 @@ function buildItems(state, ob, connecting) {
     // card keeps its checked list as the result; the findings are one sentence under it. No tiles, no stat boxes.
     { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me show you.` },
     { type: 'card', id: 'scan', icon: 'search',
-      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week, at a glance' : 'Want me to take a first look?',
-      sub: ob.scan === 'done' ? 'From your Gmail and Google Calendar, read only.' : 'Your calendar and the last 90 days of email. Read only, about 5 seconds.',
-      status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : ob.scan ? null : { label: 'Step 1 of 5', tone: 'neutral' },
+      title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : 'Take a first look?',
+      sub: ob.scan ? undefined : 'Your calendar and 90 days of email. About 5 seconds.',
+      status: ob.scan === 'running' ? { label: 'Working', tone: 'info' } : null,
       blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }] : [],
-      ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds. Nothing was saved.', tone: 'success' } }
-        : ob.scan === 'skipped' ? fold('Not now. Say "take a look" any time', 'scan', 'scan', 'warning')
+      ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds', tone: 'success' } }
+        : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
         : ob.scan ? {} : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
     ...(ob.scan === 'done' ? [
       // Findings as one highlight (client: "a better UI card, not normal text"): the headline numbers, then the one thing to do.
@@ -344,15 +350,16 @@ function buildItems(state, ob, connecting) {
     ] : []),
   ]
   if (reached('crm')) items.push(
-    { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I also spotted **HubSpot** in your inbox. Is that where your deals live? Connect it and I keep both in step.'
-      : ob.scan === 'skipped' ? "Sure. Then let's start with where your deals live." : "Let's start with where your deals live." },
+    { type: 'text', id: 'crm-lead', text: ob.scan === 'done' ? 'I spotted **HubSpot** in your inbox. Is that where your deals live?'
+      : "Sure. Where do your deals live?" },
     // No CRM or Later (client, fifth session): the choice reads as the user's own message, and Raya carries on from it. No folded
     // stub card. The anchor keeps typed exchanges about this step in place.
     ...(ob.crm === 'none' || ob.crm === 'later' ? [(ob.notes || []).some(n => n.step === 'crm' && n.q) ? { type: 'anchor', id: 'crm-choice', anchor: 'crm' }
-      : { type: 'user', id: 'crm-choice', anchor: 'crm', text: ob.crm === 'none' ? "I don't use a CRM. Let's start fresh." : "I'll connect my CRM later." }] : [{ type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
-      status: ob.crm ? null : { label: 'Step 2 of 5', tone: 'neutral' },
+      : { type: 'user', id: 'crm-choice', anchor: 'crm', text: ob.crm === 'none' ? "I don't use a CRM. Let's start fresh." : "I'll connect my CRM later." }] : [{ type: 'card', id: 'crm', icon: 'connector', title: 'Connect your CRM',
+      status: null,
       blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
-        .map(app => ({ ...appRow(app, 'crm'), ...(ob.scan === 'done' && app === 'HubSpot' ? { meta: 'Spotted in your email' } : {}) })) }],
+        .map(app => { const row = appRow(app, 'crm'); return ob.scan === 'done' && app === 'HubSpot' && row.action
+          ? { ...row, meta: 'Spotted in your email', action: { ...row.action, kind: 'primary' } } : row }) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
     ) // No trust line (client: read as filler).
@@ -368,15 +375,15 @@ function buildItems(state, ob, connecting) {
           : [{ kind: 'neutral', icon: 'copy', label: 'Copy', name: 'admin-copy' }, { kind: 'primary', label: 'Send to admin', name: 'admin-send' }] } }) })
   }
   const none = ob.crm === 'none'
-  const emailLead = ob.adminApp ? 'While we wait, connect your email and calendar, so I can see the conversations behind each deal.'
-    : none ? 'No problem. I can build your pipeline from your email and calendar, or from a list.'
-    : ob.crm === 'later' ? 'Sure. I can still help from your inbox.'
-    : ob.scan === 'done' ? `${ob.crm} is in. Your Google email and calendar are in too, from the look I took.`
-    : `${ob.crm} is in. Next, your email and calendar, so I can see the conversations behind each deal.`
-  if (reached('email')) items.push({ type: 'text', id: 'email-lead', text: emailLead })
-  if (reached('email')) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'How should I start your pipeline?' : 'Connect your email and calendar',
-    sub: none ? 'Pick one. You can add the others any time.' : 'So I can log activity, prep your meetings and send drafts from your own address.',
-    status: ob.email ? null : { label: 'Step 3 of 5', tone: 'neutral' },
+  const emailLead = ob.adminApp ? 'While we wait, connect your email and calendar.'
+    : none ? 'No problem. I can start your pipeline from your inbox or a list.'
+    : ob.crm === 'later' ? "Sure. Let's start from your email and calendar."
+    : ob.scan === 'done' ? `**${ob.crm}** is in. Your email and calendar are already connected.`
+    : `**${ob.crm}** is in. Now your email and calendar.`
+  const askEmail = reached('email') && !ob.emailAuto
+  if (askEmail) items.push({ type: 'text', id: 'email-lead', text: emailLead })
+  if (askEmail) items.push({ type: 'card', id: 'email', icon: none ? 'spark' : 'mail', title: none ? 'Start your pipeline' : 'Connect email and calendar',
+    status: null,
     blocks: ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
       : pickedFor('email') ? [connectBlock('email')] : [...notice('email'), { type: 'rows', items: [
         ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
@@ -394,17 +401,17 @@ function buildItems(state, ob, connecting) {
     const nothing = !has(state, 'crm') && !has(state, 'email') && !ob.dealId && !ob.importIds?.length
     // Nothing to read (plan B): two ways to see value today, a list or sample data, so the user still tries something.
     if (nothing && !ob.sample) {
-      items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet, so there is nothing of yours to read. Two ways to see what I do today:' })
-      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Two ways to see value today',
-        status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
+      items.push({ type: 'text', id: 'found-lead', text: 'Nothing is connected yet. Two ways to see what I do today:' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Try Raya now',
+        status: null,
         blocks: ob.step === 'found' ? [{ type: 'rows', items: [
           { icon: 'upload', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
-          { icon: 'spark', title: 'Try with sample data', meta: 'Demo deals, clearly marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
+          { icon: 'spark', title: 'Try with sample data', meta: 'Marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
         ] }] : [],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'found-ok' }] } } : { resolved: { text: 'Skipped for now', tone: 'warning' } }) })
     } else if (nothing && ob.sample) {
-      items.push({ type: 'text', id: 'found-lead', text: 'Loaded sample deals. Everything I show from them is marked Sample.' })
-      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found in the sample', sub: 'Sample data, not yours. Remove it any time.',
+      items.push({ type: 'text', id: 'found-lead', text: 'Sample deals loaded.' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'What I found in the sample',
         status: { label: 'Sample', tone: 'warning' },
         blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Companies', value: companies }], source: 'Sample data' }],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'neutral', label: 'Remove sample data', name: 'sample-remove' }, { kind: 'primary', label: 'Continue', name: 'found-ok' }] } }
@@ -414,64 +421,66 @@ function buildItems(state, ob, connecting) {
     const told = !has(state, 'crm') && !has(state, 'email') && (ob.dealId || ob.importIds?.length)
     if (told) {
       const value = deals.reduce((k, o) => k + (o.Amount || 0), 0)
-      items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far. Connect email later and I will fill in the conversations behind it.' })
-      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
+      items.push({ type: 'text', id: 'found-lead', text: 'Here is your pipeline so far.' })
+      items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Your pipeline so far', status: null,
         blocks: [{ type: 'stats', items: [{ label: 'Open deals', value: deals.length }, { label: 'Pipeline', value: money(value) }], source: ob.importIds?.length ? 'Your import' : 'What you told me' }],
-        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
+        ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : {}) })
     }
-    if (!nothing && !told) items.push({ type: 'text', id: 'found-lead', text: 'Let me take a look.' })
+    // The first look already showed the inbox (client, seventh session): with no CRM after it, no second summary that reads 0 deals.
+    const seen = ob.scan === 'done' && !has(state, 'crm')
+    if (!nothing && !told && !seen) items.push({ type: 'text', id: 'found-lead', text: 'Reading your tools now.' })
     // The wow moment: Raya visibly reads the user's own tools, then shows what it found.
-    if (!nothing && !told) items.push({ type: 'steps', id: 'reading', items: [
+    if (!nothing && !told && !seen) items.push({ type: 'steps', id: 'reading', items: [
       has(state, 'crm') && { text: `Reading ${appFor(state, 'crm')}: companies, people, open deals`, state: 'done' },
       has(state, 'email') && { text: `Reading ${appFor(state, 'email')}: this week's meetings and threads`, state: 'done' },
       { text: 'Matching activity to deals', state: 'done' },
     ].filter(Boolean) })
-    if (!nothing && !told) items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found',
-      sub: 'From your own data, read only.',
-      status: ob.step === 'found' ? { label: 'Step 4 of 5', tone: 'neutral' } : null,
+    if (!nothing && !told && !seen) items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Here is what I found',
+      status: null,
       blocks: [{ type: 'stats', items: [
         { label: 'Open deals', value: deals.length }, { label: 'Companies', value: companies },
         ...(week === null ? [] : [{ label: 'Meetings this week', value: week }]),
-      ], source: [has(state, 'crm') && appFor(state, 'crm'), has(state, 'email') && appFor(state, 'email')].filter(Boolean).join(' and ') }],
-      ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : { resolved: { text: 'Seen', tone: 'neutral' } }) })
+      ], source: [has(state, 'crm') && appFor(state, 'crm'), has(state, 'email') && appFor(state, 'email')].filter(Boolean).join(' and ') },
+        // No CRM yet: one quiet nudge (the spotted CRM first), so the full picture is one click away.
+        ...(!has(state, 'crm') && ob.crm !== 'none' ? [{ type: 'rows', items: [{ ...appRow(ob.scan === 'done' ? 'HubSpot' : 'Salesforce', 'crm'),
+          title: 'Connect your CRM for the full picture', meta: ob.scan === 'done' ? 'HubSpot, spotted in your email' : 'Deal stages, owners and amounts' }] }] : [])],
+      ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'primary', label: 'Continue', name: 'found-ok' }] } } : {}) })
   }
   // Only when the import step was actually asked (it is skipped when found already offered Import).
   if ((ob.step === 'import' || ob.imported) && ob.crm && ['none', 'later'].includes(ob.crm)) {
-    items.push({ type: 'text', id: 'import-lead', text: 'You can also bring in a list, and I will start from that.' })
-    items.push({ type: 'card', id: 'import', icon: 'upload', title: 'Bring in a list instead',
-      sub: 'A CSV or spreadsheet of companies, people or deals. I map the columns and show duplicates before anything is saved.',
+    items.push({ type: 'text', id: 'import-lead', text: ob.scan === 'done' ? "No problem. I'll work from your inbox for now. Got your deals in a spreadsheet? Drop it here and I'll fill in the rest." : 'Or bring in a list and I start from that.' })
+    items.push({ type: 'card', id: 'import', icon: 'upload', title: 'Import a list',
+      // The import itself sits in this card (client, seventh session): no "Import a file" button that opens a second card.
+      blocks: ob.imported === 'later' ? [] : [importBlock(state, ob)],
       ...(ob.imported ? (ob.imported === 'done' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } } : fold('Skipped for now', 'import', 'imported', 'warning'))
-        : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'import-later' }, { kind: 'primary', label: 'Import a file', name: 'import' }] } }) })
+        : {}) })
   }
-  if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last thing. A teammate is an agent that does one job for you in the background. Pick its first job.' })
+  if (reached('teammate')) items.push({ type: 'text', id: 'teammate-lead', text: 'Last step. Give your first teammate a job. It works in the background and asks before anything goes out.' })
   if (reached('teammate')) items.push({ type: 'card', id: 'teammate', icon: 'agent', title: 'Create your first teammate',
-    sub: 'Pick one job. It works in the background and asks you before anything goes out.',
-    status: ob.teammate ? null : { label: 'Step 5 of 5', tone: 'neutral' },
+    status: null,
     blocks: ob.teammate && ob.teammate !== 'later' ? [teammateBlock(state, ob)] : ob.teammate ? [] : [{ type: 'choice', options: JOBS, label: 'First job', submit: { label: 'Create teammate' }, action: { name: 'teammate-create' } }],
     ...(ob.teammate === 'later' ? fold('Skipped for now', 'teammate', 'teammate', 'warning')
       : ob.teammate ? { resolved: { text: `${JOBS.find(j => j.value === ob.teammate)?.label} teammate created`, tone: 'success' } }
       : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'teammate-later' }] } }) })
   if (reached('done')) {
-    const crm = has(state, 'crm'), email = has(state, 'email')
-    const asks = crm || email
-      ? [crm && 'Which deals need attention this week?', email && 'Prep me for my next meeting', crm && !email && 'Which deals have no next step?', 'What can you do for my sales team?'].filter(Boolean).slice(0, 3)
-      : ['What can you do for my sales team?', 'How do I connect my CRM later?', 'Show me an example with sample data']
-    // One set of suggestions only (client): after a first look, the sticky follow-up chips carry them; otherwise these buttons do.
-    items.push({ type: 'text', id: 'done-lead', text: ob.scan === 'done' ? "You're set up. Ask me anything." : "You're set up. Ask me anything, or try one of these." })
-    if (ob.scan !== 'done') items.push({ type: 'actions', id: 'done-asks', items: asks.map(text => ({ kind: 'neutral', label: text, name: 'ask', context: { text } })) })
+    // One set of suggestions only (client): the follow-up chips above the composer carry them (followUps below), never buttons here.
+    // Raya on your phone (client, seventh session; plan H): the last card, nothing to press unless they want it.
+    items.push({ type: 'text', id: 'phone-lead', text: 'One more thing. I also work in **Slack** and **Telegram**. Scan to take me with you.' })
+    items.push({ type: 'card', id: 'phone', icon: 'chat', title: 'Raya on your phone', blocks: [{ type: 'phone' }] })
+    items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything." })
   }
   // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
-  if (ob.importOpen || ob.importIds?.length) {
+  if ((ob.importOpen || ob.importIds?.length) && ob.importFrom && ob.importFrom !== 'import') {
     const at = items.findIndex(i => i.type === 'card' && i.id === ob.importFrom)
-    const card = { type: 'card', id: 'import-run', icon: 'deal', title: 'Import deals', sub: 'Mapped for you. Nothing is saved until you press Import.',
-      blocks: [{ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean), existing: (state.opps || []).filter(o => !o.imported).map(o => String(o.Name || '').toLowerCase()),
-        ...(ob.importIds?.length ? { result: { created: ob.importIds.length, merged: 0, skipped: 0 } } : {}),
-        fields: IMPORT_FIELDS, action: { name: 'import' } }] }
+    const card = { type: 'card', id: 'import-run', icon: 'deal', title: 'Import deals', sub: 'Nothing is saved until you press Import.', blocks: [importBlock(state, ob)] }
     items.splice(at >= 0 ? at + 1 : items.length, 0, card)
   }
   return items
 }
 
+const importBlock = (state, ob) => ({ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean),
+  existing: (state.opps || []).filter(o => !o.imported).map(o => String(o.Name || '').toLowerCase()),
+  ...(ob.importIds?.length ? { result: { created: ob.importIds.length, merged: 0, skipped: 0 } } : {}), fields: IMPORT_FIELDS, action: { name: 'import' } })
 const IMPORT_FIELDS = [
   { value: 'account', label: 'Company', match: 'company|account' }, { value: 'name', label: 'Deal name', match: 'deal|name' },
   { value: 'amount', label: 'Amount', match: 'value|amount' }, { value: 'stage', label: 'Stage', match: 'stage' }, { value: 'owner', label: 'Owner', match: 'owner' },
@@ -517,7 +526,7 @@ export function OnboardingThread({ chat }) {
   notes.filter(n => !items.some(i => i.type === 'card' && i.id === n.step || i.anchor === n.step)).forEach(n => merged.push(...noteItems(n)))
 
   return <>
-    <PacedReply items={merged} onAction={onAction} follow={ob.scan === 'done' ? FOLLOW_UPS : null} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
+    <PacedReply items={merged} onAction={onAction} follow={followUps(state, ob)} fresh={!ob.played} onPlayed={() => !ob.played && dispatch({ type: 'set', key: 'onboardingThread', value: { ...ob, played: true } })} />
     {/* After setup the thread is an ordinary chat: what the user asks next lands under it. */}
     {chat?.messages?.length > 0 && <Thread chat={chat} />}
   </>
@@ -530,6 +539,8 @@ function useAutoAdvance(state, ob, dispatch) {
     const after = (from, patch) => {
       let at = ORDER.indexOf(from) + 1
       const crm = patch.crm || ob.crm
+      if (ORDER[at] === 'email' && has(state, 'email')) { patch = { ...patch, email: appFor(state, 'email'), emailAuto: true }; at += 1 }
+      if (ORDER[at] === 'found' && hasData(state, { ...ob, ...patch })) at += 1
       if (ORDER[at] === 'import' && crm && crm !== 'none' && crm !== 'later') at += 1
       set({ ...patch, step: ORDER[at] })
     }
@@ -574,6 +585,24 @@ export function OnboardingChat({ chat }) {
    already said shows at once and only new lines are paced. Reduced motion shows them at once. User lines show at once. */
 /* Follow-ups (client, fifth session): after the first look, three next prompts sit at the end of the thread, just above the
    composer. They ask Raya in this thread. */
+// The one set of suggestions at the end of setup: the first look's findings when it ran, else asks that fit what is connected.
+function followUps(state, ob) {
+  // While a step card waits, the card is the next action; chips come once setup is done (one set at a time).
+  if (ORDER.indexOf(ob.step) < ORDER.indexOf('done')) return null
+  // No CRM yet: the last chip keeps the nudge (client: keep hooking them to connect it for better data).
+  if (ob.scan === 'done') return has(state, 'crm') ? FOLLOW_UPS : [...FOLLOW_UPS.slice(0, 2), { icon: 'connector', label: 'Connect HubSpot for the full picture', action: 'connect', context: { need: 'crm', app: 'HubSpot' } }]
+  const crm = has(state, 'crm'), email = has(state, 'email')
+  return crm || email ? [
+    crm && { icon: 'signal', label: 'Deals that need me this week', text: 'Which deals need attention this week?' },
+    email && { icon: 'calendar', label: 'Prep my next meeting', text: 'Prep me for my next meeting' },
+    crm && !email && { icon: 'flag', label: 'Deals with no next step', text: 'Which deals have no next step?' },
+    { icon: 'spark', label: 'What you can do for my team', text: 'What can you do for my sales team?' },
+  ].filter(Boolean).slice(0, 3) : [
+    { icon: 'spark', label: 'What you can do for my team', text: 'What can you do for my sales team?' },
+    { icon: 'connector', label: 'Connect my CRM', action: 'connect', context: { need: 'crm', app: 'HubSpot' } },
+    { icon: 'upload', label: 'Import a list', text: 'Import my deals' },
+  ]
+}
 const FOLLOW_UPS = [
   { icon: 'calendar', label: 'Brief me for Helix Health', text: 'Brief me for my Helix Health meeting tomorrow' },
   { icon: 'signal', label: 'Show the 3 quiet deals', text: 'Show me the 3 deals that have gone quiet' },
@@ -633,7 +662,7 @@ function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
       : <div key={g.id} data-onboarding-user=""><UserLine m={{ text: g.text }} /></div>)}
     {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
     {follow && !typing && shown >= total && <div data-thread-suggestions="" data-follow-ups="" role="group" aria-label="Ask next">
-      {follow.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => onAction('ask', { text: f.text })}>
+      {follow.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => f.action ? onAction(f.action, f.context) : onAction('ask', { text: f.text })}>
         <RayaIcon name={f.icon} size="sm" variant="bulk" /><span data-suggestion-label="">{f.label}</span>
         <span data-suggestion-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>
       </button>)}

@@ -506,7 +506,7 @@
   gap: var(--space-inline-sm);
   inline-size: 100%;
   min-block-size: var(--ts-row);
-  padding: var(--space-1-5) var(--space-inline-sm) var(--space-2-5);
+  padding: var(--space-1-5) var(--space-inline-sm);
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--sidebar-accent);
@@ -527,18 +527,8 @@
   font-weight: 500;
   line-height: 1.25rem;
 }
-[data-ts-setup-bar] {
-  position: absolute;
-  inset-inline: var(--space-inline-sm);
-  inset-block-end: var(--space-1-5);
-  block-size: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-  overflow: hidden;
-}
-[data-ts-setup-bar] > i { display: block; block-size: 100%; border-radius: inherit; background: var(--warning); }
 [data-ts-sidebar][data-state='closed'] [data-ts-setup] { justify-content: center; padding: 0; background: transparent; }
-[data-ts-sidebar][data-state='closed'] :is([data-ts-setup-tag], [data-ts-setup-bar]) { display: none; }
+[data-ts-sidebar][data-state='closed'] [data-ts-setup-tag] { display: none; }
 
 [data-ts-foot] .user-button .user-avatar {
   display: inline-grid;
@@ -716,18 +706,16 @@
   min-inline-size: 0;
 }
 
-/* Wordmark in a brand green gradient (9 Dec 2026, client). Brand colour only, never the AI palette (USER-RULES). Text clipped to the
-   gradient, so the pixel-doubling shadow is dropped. */
+/* Wordmark in a silver gradient (client, seventh session; was brand green): bright ink to a soft grey and back, clipped to the text.
+   The spark mark takes the same bright ink, so the pair reads as one silver lockup. */
 [data-thread-shell] [data-ts-wordmark] {
-  background: linear-gradient(100deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--success, var(--primary))) 55%, color-mix(in oklab, var(--primary) 70%, white));
+  background: linear-gradient(100deg, var(--foreground), color-mix(in oklab, var(--foreground) 20%, var(--muted-foreground)) 55%, color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground)));
   background-clip: text;
   color: transparent;
   text-shadow: none;
   -webkit-text-fill-color: transparent;
 }
-[data-thread-shell][data-theme='light'] [data-ts-wordmark] {
-  background-image: linear-gradient(100deg, color-mix(in oklab, var(--primary) 80%, black), var(--primary) 55%, color-mix(in oklab, var(--primary) 75%, white));
-}
+[data-thread-shell] [data-ts-wordmark] [data-ts-mark] { color: color-mix(in oklab, var(--foreground) 85%, var(--muted-foreground)); }
 
 /* Split view chrome (9 Dec 2026, client: "the chat header and the page header should line up, with a divider"). The chat column's
    header is one 52px row with a hairline under it, the same height as the page title row beside it, so one line runs across both. Its

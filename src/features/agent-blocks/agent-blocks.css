@@ -783,22 +783,39 @@
 [data-upload-files] small { color: var(--muted-foreground); font-size: var(--text-xs); }
 [data-upload-files] button { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted-foreground); cursor: pointer; }
 [data-upload-files] button:hover { background: var(--muted); color: var(--foreground); }
-[data-import-more] > ul { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
+/* From another CRM (client, seventh session): one well holding the header row and, when open, a grid of square app tiles. */
+[data-import-group] { border-radius: var(--raya-radius-md); background: var(--card-well); }
+[data-import-group] > [data-import-source] { background: transparent; }
+[data-import-group] > [data-import-source]:hover { background: var(--tonal-bg-hover); }
+[data-import-group][data-open] > [data-import-source] { border-end-start-radius: 0; border-end-end-radius: 0; }
+[data-import-more] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: 0 var(--space-inline-md) var(--space-inline-md);
+  list-style: none;
+}
 [data-import-more] button {
-  display: inline-flex;
-  gap: var(--space-inline-xs);
-  align-items: center;
-  block-size: 2rem;
-  padding-inline: var(--space-inline-sm) var(--space-inline-md);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--tonal-bg);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-inline-sm);
+  inline-size: 100%;
+  aspect-ratio: 1.4;
+  padding: var(--space-inline-md) var(--space-inline-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--raya-radius-md);
+  background: var(--card);
   color: var(--foreground);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
-[data-import-more] button:hover { background: var(--tonal-bg-hover); }
+[data-import-more] button:hover { border-color: var(--ring); background: var(--tonal-bg-hover); transform: translateY(-1px); }
+[data-import-more] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { [data-import-more] button:hover { transform: none; } }
 [data-import-source] [data-connect-chevron] { margin-inline-start: auto; }
 [data-import-source] [data-connect-chevron][data-open] { transform: rotate(180deg); }
 /* Compact highlights (onboarding opener): one row per tile, small icon, title and a short line; 3 across when there is room. */
@@ -871,3 +888,15 @@
 
 /* Row actions line up (client): every row button is the same width as Connect. */
 [data-block='rows'] li > :is(button, a):last-child { min-inline-size: 5.5rem; justify-content: center; }
+
+/* Raya on your phone (client, seventh session; plan H): two channel tiles side by side, each a QR that enlarges on hover. */
+[data-block='phone'] { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-inline-sm); margin: 0; padding: 0; list-style: none; }
+[data-block='phone'] > li { display: grid; justify-items: center; gap: var(--space-inline-sm); padding: var(--space-inline-md); border-radius: var(--raya-radius-md); background: var(--card-well); text-align: center; }
+[data-phone-head] { display: flex; gap: var(--space-inline-sm); align-items: center; justify-self: stretch; }
+[data-phone-head] [data-block-tag] { margin-inline-start: auto; }
+[data-phone-qr] { padding: var(--space-inline-sm); border: 0; border-radius: var(--raya-radius-md); background: var(--foreground); color: var(--background); cursor: zoom-in; transition: transform 200ms ease; }
+[data-phone-qr]:is(:hover, :focus-visible) { transform: scale(1.35); position: relative; z-index: var(--z-raised); }
+[data-phone-qr]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-qr] { display: block; inline-size: 6.5rem; block-size: 6.5rem; }
+[data-block='phone'] small { color: var(--muted-foreground); font-size: var(--text-xs); }
+@media (prefers-reduced-motion: reduce) { [data-phone-qr] { transition: none; } }
