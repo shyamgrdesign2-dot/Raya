@@ -34,15 +34,23 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
   dimming, screen-reader tables. Progress meters: "31 of 48" on one line, info tone = blue.
 - **Work log** (thread shell): Codex-like, neutral: plain spinner, verb icon per step, done steps muted, waiting amber, failed
   red, no shimmer. The plan card no longer repeats the timeline's steps.
-- **Composer +** (`thread-composer-tools.jsx`): Add files, **Import a list ▸** (file or paste, Google Drive, Google Sheets,
-  HubSpot, Salesforce, Pipedrive; the ask carries `from`, which the import card lists first), Saved prompts, Skills, Research
-  and each connector as rows with **real logos and a switch on the right**, Manage connectors.
+- **Composer +** (`thread-composer-tools.jsx`): Add files, **Import a list ▸ Deals / Companies / People** (sends at once;
+  Raya answers with the import card), Saved prompts, Skills, Research, connectors as rows with **real logos and a switch on
+  the right** (more than 3 fold into a **Connectors ▸** submenu with "N on"), Manage connectors / Connect an app.
+- **What Import is (UAT, `src/pages/Import.jsx` on main):** deals, companies or people, Source → Map → Dry run → Import; sources
+  are upload CSV/XLSX, paste a table, or another CRM (Salesforce, HubSpot, Pipedrive, Zoho; read only, sample in the demo).
+  The chat import card mirrors exactly that (Google Drive/Sheets were invented and removed). During setup an import ask
+  opens setup's own import card (was a dead end).
 - **Tool permissions:** a tonal accordion (chevron right, turns), and one segmented-control recipe: padded track
   (`--segment-pad`), raised selected pill (white in light, lifted surface in dark).
 - **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
 
 ### Client feedback still open (in this order)
-1. **End-to-end test not run yet:** onboarding → create a project → agent inside the project → artifact → canvas beside chat →
+0. **Projects are NOT in UAT (`main`).** Added on this branch 9 Dec (`663546c`), copied from Claude's Projects when the
+   review call asked for a Claude/Codex sidebar. Only the list and the create dialog exist; **there is no project page**, so
+   `#/projects/<id>` shows the list (the e2e test stops at step 2). Ask the client whether Projects stays; if yes, build the
+   page (its threads, files, instructions, and a composer that starts a thread inside it).
+1. **End-to-end test, blocked at "open the project":** onboarding → create a project → agent inside the project → artifact → canvas beside chat →
    close → Artifacts page. Record the result in `docs/showcase-thread.md` and fix breaks.
 2. **Analytics, componentized and dynamic:** the client will re-share last week's conversation about analytical tables and
    graphs. Read it, then make chart/table blocks data-driven end to end (agent JSON → block), sorting, filters, more forms.
