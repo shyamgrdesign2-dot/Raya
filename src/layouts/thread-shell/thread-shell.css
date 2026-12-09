@@ -293,3 +293,29 @@
 
 /* Recent threads live in the sidebar (Claude pattern), so the home "Pick up where you left off" band is not shown in this shell. */
 [data-thread-shell] .home-continue { display: none; }
+
+/* Starter chips (9 Dec 2026): neutral outline pills under the composer, no AI tint. */
+[data-thread-starters] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  margin: var(--space-stack-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-thread-starters] button {
+  min-height: 2rem;
+  padding-inline: var(--space-inline-md);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+[data-thread-starters] button:hover { border-color: var(--border-strong); color: var(--foreground); background: var(--muted); }
+[data-thread-starters] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

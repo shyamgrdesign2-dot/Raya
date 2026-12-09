@@ -32,7 +32,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 // Team threads (Proposed): a multi-step goal on Home goes to a thread of teammates (handoff.js). Today shows who hands to whom.
 import { isTeamGoal } from '../handoff'
 import { YourDay } from './Today'
-import { flags } from '../app/flags'
+import { flags, threadShell } from '../app/flags'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
@@ -220,6 +220,31 @@ function askTips(state) {
   ]
 }
 
+/* Thread starters (9 Dec 2026, review call): what to ask next depends on what is connected, and the chat guides setup. Nothing
+   connected: connect the CRM, connect email and calendar, import a list, or ask what Raya does. CRM only: CRM work plus "connect
+   email". CRM and email: the day's own actions (next meeting, changes to review, overdue work, deals at risk). Neutral pills. */
+function threadStarters(state, go, start) {
+  const crm = has(state, 'crm'), email = has(state, 'email')
+  if (!crm && !email) return [
+    { key: 'crm', label: 'Connect your CRM', go: () => go('/connectors?cat=crm') },
+    { key: 'email', label: 'Connect email and calendar', go: () => go('/connectors?cat=email') },
+    { key: 'import', label: 'Import a contact list', go: () => go('/import') },
+    { key: 'what', label: 'What can you do for my sales team?', run: 'What can you do for my sales team?' },
+  ]
+  const day = dayChips(state, go, 4).map(c => ({ key: c.key, label: c.label, go: c.go, run: c.go ? null : c.text, job: c.job }))
+  if (crm && !email) return [...day.slice(0, 3), { key: 'email', label: 'Connect email to log activity', go: () => go('/connectors?cat=email') }]
+  return day
+}
+
+function ThreadStarters({ start }) {
+  const { state, go } = useStore()
+  return <ul data-thread-starters="" aria-label="Suggestions">
+    {threadStarters(state, go, start).map(c => <li key={c.key}>
+      <button type="button" onClick={() => c.go ? c.go() : start(c.run, c.job ? { job: c.job } : undefined)}>{c.label}</button>
+    </li>)}
+  </ul>
+}
+
 function ChatHero({ children, examples, day, overview = false }) {
   const { state, send, go, command, startThread, teammateAsk } = useStore()
   const [text, setText] = useState('')
@@ -244,6 +269,7 @@ function ChatHero({ children, examples, day, overview = false }) {
         {!overview && <p className="home-fall">{FALLIBLE}</p>}
 </div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
+        : threadShell ? <ThreadStarters start={(t, forced) => start(t, forced)} />
         : overview ? <HomeSuggestions compact={day} items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
         : <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggestions">{(day ? dayChips(state, go, 4) : homeChips(state)).map(c => <li key={c.key}>
@@ -309,9 +335,10 @@ export function Home() {
           </div>
           {/* Twelfth review: the user's animated chevron (a Lottie, rebuilt in CSS): it dips, trims toward its middle, and settles
               with a small elastic bounce, in the gap between the suggestions and the Your day label. */}
-          {day && <span data-home-day-cue="" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path pathLength="100" d="M4.8 9.6 10.7 15.5Q12 16.7 13.3 15.5L19.2 9.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
-          {day && <div data-home-divider="" role="separator"><span data-home-divider-tag="">Your day</span></div>}
-          {content}
+          {day && !threadShell && <span data-home-day-cue="" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path pathLength="100" d="M4.8 9.6 10.7 15.5Q12 16.7 13.3 15.5L19.2 9.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+          {day && !threadShell && <div data-home-divider="" role="separator"><span data-home-divider-tag="">Your day</span></div>}
+          {/* Thread shell (9 Dec 2026): Your day lives in Inbox; the home is greeting, composer and starters only. */}
+          {!threadShell && content}
         </div>
         {/* The bottom fade: sticks to the bottom of the view so lower cards fade out, and lands in its own space at the end. */}
         {/* Twelfth review: the safety note lives in the fade, tiny, so it stays in view while you scroll. */}

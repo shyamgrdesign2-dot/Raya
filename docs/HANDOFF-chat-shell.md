@@ -46,9 +46,12 @@ Read this first if you are continuing this work in a new Claude session or accou
    - Sidebar wordmark uses the Raya spark mark (`BrandMark`), per USER-RULES ("the Raya mark").
    - Client requirements distilled from the 1-hour review call: **`docs/review-call-2026-12-09.md`. Read it first.**
 
+4. Home (commit after `bb70238`): in the thread shell the home is greeting, composer and starter chips only. `threadStarters()` / `ThreadStarters` in `src/pages/Workspace.jsx`: nothing connected → Connect your CRM, Connect email and calendar, Import a contact list, "What can you do for my sales team?"; CRM only → day actions + "Connect email to log activity"; CRM + email → `dayChips` (next meeting, changes to review, overdue, deals at risk). Neutral outline pills (`[data-thread-starters]`). "Your day" and its divider are not rendered in the thread shell (they belong in Inbox). Verified with the seeded workspace (all connected); the not-connected chip sets are not yet checked in the browser.
+
 ## Next, in order (re-prioritised after the review call)
 
-1. **Thread home**: greeting + composer + starter chips only. Starter chips must be dynamic from what is connected (no CRM → "Connect your CRM"; CRM + email → deal and follow-up starters). Move "Your day" off the home (it belongs in Inbox). Starter chips currently use violet AI tint: make them neutral outline. The "Pick up where you left off" band is orange: make it neutral. The mascot stays (characters are kept) but small.
+1. ~~Thread home~~ done (see Done 4). Remaining: the Raya character above the greeting is still violet; decide with the client whether it stays.
+   Old note: greeting + composer + starter chips only. Starter chips must be dynamic from what is connected (no CRM → "Connect your CRM"; CRM + email → deal and follow-up starters). Move "Your day" off the home (it belongs in Inbox). Starter chips currently use violet AI tint: make them neutral outline. The "Pick up where you left off" band is orange: make it neutral. The mascot stays (characters are kept) but small.
 1b. **Onboarding (top client priority)**: chat-led, no forms, Perplexity "Create your first teammate" style. Then a separate Import step (chat + Settings entry points). See `docs/review-call-2026-12-09.md`.
 2. **Chat turn like Claude**: live "Thinking" timer folding to "Thought for Ns" (`src/components/Reasoning.jsx`, `src/features/conversations/work-log.jsx`), compact tool-step list, Stop, Copy / Retry / thumbs under replies. Keep the existing cards and characters.
 3. **Questions in the thread**: a question card (2 to 4 options, recommended first, multi-select, Other, stepper for several). The run shows "Waiting on you" in the sidebar Running group.

@@ -774,3 +774,4 @@ These supersede the older lines in rules 59 and 60 where they disagree.
 - Inputs (9 Dec 2026, client): the chat composer keeps its soft 22px curve (--raya-radius-composer); every other single-line input, search field and select is fully rounded (--radius-pill). Note --radius-full is not defined at runtime; use --radius-pill.
 - No effort picker (Auto, Fast, Deep) in the composer (9 Dec 2026): one input, Raya decides how deep to go. Research in the + menu is the only explicit "go deeper" switch.
 - Home in the thread shell does not show the "Pick up where you left off" band: recent threads live in the sidebar, as in Claude (9 Dec 2026).
+- Thread-shell home (9 Dec 2026): greeting, composer and up to 4 neutral starter chips that follow what is connected (nothing connected: connect CRM, connect email and calendar, import a list, ask what Raya does). Your day is not on the home; it lives in Inbox.
