@@ -9,7 +9,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `747056f`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+**State:** branch `raya-chat-shell`, last code commit `c4f1db4`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
 (never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
@@ -50,6 +50,11 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   tile, title, kind) that opens the artifact beside the chat. **File cards get View** (`ReplyBar.jsx` FileCard) → `openCanvas()` from
   `src/layouts/thread-shell/canvas.tsx` (tiny external store, not persisted; `CanvasPanel` rendered by ThreadShell, closes on route
   change and Esc): table canvas on the right of the thread with Download and ×. Not yet browser-checked: click View on a run's CSV card.
+
+- `c4f1db4` Chat column ⋮ = full thread menu (`MoreMenu` + `chatActions` + `NameModal` + `LoopSheet` in SideChat.jsx). Artifact
+  detail in the thread shell has × (`CloseArtifact`, artifacts/index.jsx): opened from a thread → back to that thread full width.
+  Reply artifact card attribute is `data-reply-artifact` (NOT `data-artifact-card`, which the Artifacts page cards use).
+  Impeccable flags the wordmark gradient text: it is a client-requested exception, keep it.
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
