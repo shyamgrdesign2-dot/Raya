@@ -9,7 +9,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `c4f1db4`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+**State:** branch `raya-chat-shell`, last code commit `be1dc01`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
 (never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
@@ -56,6 +56,13 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   Reply artifact card attribute is `data-reply-artifact` (NOT `data-artifact-card`, which the Artifacts page cards use).
   Impeccable flags the wordmark gradient text: it is a client-requested exception, keep it.
   Icons in buttons are 1.6px stroke in the thread shell (client: actions were invisible at 1px); artifact × is at the far right.
+
+- `be1dc01` **Navigation rule (client, firm):** the chat column appears ONLY when you open something from a card inside a
+  chat (artifact card, file View) or press Ask on a page; any sidebar navigation opens the page full width and closes the column
+  (`onNavigate` wrapper in App.jsx). The thread page itself never shrinks into the column. Ask dock: subtle light band turning
+  round its edge (6s), page-aware placeholders (added apps, projects, events, inbox). Artifacts page full width, one left edge
+  (`[data-collection-body]` inline padding removed), ⋮ after the CTA. x icon scaled 1.3 to match other icons' optical size.
+  Client also asked: follow Claude for icon sizes and close-button weight everywhere (check each header).
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
