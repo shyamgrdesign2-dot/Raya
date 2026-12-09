@@ -686,8 +686,8 @@ function followUps(state, ob) {
   // No CRM yet: the last chip keeps the nudge (client: keep hooking them to connect it for better data).
   // All set (client, seventh session): 4 or 5 asks that fit what Raya can read now, the CRM nudge last when there is none.
   const crm = has(state, 'crm'), email = has(state, 'email'), deals = ob.importIds?.length || ob.dealId || ob.sample
-  const nudge = !crm && { icon: 'connector', label: 'Connect HubSpot for the full picture', action: 'connect', context: { need: 'crm', app: 'HubSpot' } }
-  if (ob.scan === 'done') return [...FOLLOW_UPS, { icon: 'pipeline', label: 'How is my pipeline this quarter?', text: 'How is my pipeline looking this quarter?' }, nudge].filter(Boolean).slice(0, 5)
+  const nudge = !crm && { icon: 'connector', label: 'Connect HubSpot', action: 'connect', context: { need: 'crm', app: 'HubSpot' } }
+  if (ob.scan === 'done') return [...FOLLOW_UPS, { icon: 'pipeline', label: 'Pipeline this quarter', text: 'How is my pipeline looking this quarter?' }].slice(0, nudge ? 3 : 4).concat(nudge || [])
   return [
     crm && { icon: 'signal', label: 'Deals that need me this week', text: 'Which deals need attention this week?' },
     crm && { icon: 'flag', label: 'Deals with no next step', text: 'Which deals have no next step?' },
@@ -696,12 +696,11 @@ function followUps(state, ob) {
     !crm && deals && { icon: 'metrics', label: 'Summarise my deals', text: 'Summarise the deals I have so far' },
     { icon: 'spark', label: 'What you can do for my team', text: 'What can you do for my sales team?' },
     !crm && !deals && { icon: 'upload', label: 'Import a list', text: 'Import my deals' },
-    nudge,
-  ].filter(Boolean).slice(0, 5)
+  ].filter(Boolean).slice(0, nudge ? 3 : 4).concat(nudge || [])
 }
 const FOLLOW_UPS = [
-  { icon: 'calendar', label: 'Brief me for Helix Health', text: 'Brief me for my Helix Health meeting tomorrow' },
-  { icon: 'signal', label: 'Show the 3 quiet deals', text: 'Show me the 3 deals that have gone quiet' },
+  { icon: 'calendar', label: 'Prep Helix Health', text: 'Brief me for my Helix Health meeting tomorrow' },
+  { icon: 'signal', label: 'Show quiet deals', text: 'Show me the 3 deals that have gone quiet' },
   { icon: 'mail', label: 'Draft follow-ups', text: 'Draft follow-ups for my quiet deals' },
 ]
 function PacedReply({ items, onAction, follow, fresh, onPlayed }) {

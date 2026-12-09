@@ -57,4 +57,15 @@
 /* Setup cards end without a reply bar (seventh session), so the next line of Raya's needs the space the bar used to give. */
 [data-onboarding-thread] [data-agent-card] + :is([data-block="text"], [data-block-text-wrap], [data-agent-card]) { margin-block-start: var(--space-stack-md, 1.5rem); }
 /* The asks after the all-set line start under its text, not under the character. */
-[data-onboarding-allset] + [data-allset-follow] { margin-block-start: 0; }
+/* All set, round 7 (client): more room above it so the new reply reads as its own section; the asks sit close under the line and
+   stay one row that scrolls sideways, also while pinned above the composer. */
+[data-onboarding-thread] [data-onboarding-allset] { margin-block: calc(2 * var(--space-stack-md, 1.5rem)) 0; }
+[data-thread-shell] [data-onboarding-thread] [data-allset-follow] {
+  flex-wrap: nowrap;
+  margin-block-start: 0;
+  padding-inline-start: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-thread-shell] [data-onboarding-thread] [data-allset-follow]::-webkit-scrollbar { display: none; }
+[data-thread-shell] [data-onboarding-thread] [data-allset-follow] > [data-thread-suggestion] { flex: none; }

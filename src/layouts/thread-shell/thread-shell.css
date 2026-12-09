@@ -1308,3 +1308,16 @@
 /* The first heading under the nav needs no extra space: the scroll area already starts below the nav. */
 [data-thread-shell] [data-ts-scroll] { margin-block-start: 0; padding-block-start: var(--space-inline-xs); }
 [data-thread-shell] [data-ts-scroll] > [data-ts-heading][data-ts-title]:first-child { margin-block-start: 0; }
+
+/* Thread width = composer width (client, seventh session: "this div should be centre-aligned with the input box and share its
+   width"). The column takes the composer's inner width, and in the inline answer layout Raya's character hangs in the margin to its
+   left, so text, cards and the user's bubbles line up with the composer's edges. */
+[data-thread-shell] [data-conversation-page] .thread-col,
+[data-thread-shell] [data-onboarding-chat] .thread-col { max-inline-size: calc(min(100%, 46rem) - 2 * var(--space-page-x, 1rem)); }
+[data-thread-shell] [data-thread-answer][data-answer-layout="inline"] { position: relative; grid-template-columns: minmax(0, 1fr); }
+[data-thread-shell] [data-thread-answer][data-answer-layout="inline"] > [data-answer-head] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + var(--space-inline-sm));
+}
+[data-thread-shell] [data-thread-answer][data-answer-layout="inline"] > [data-answer-body] { grid-column: 1; }
