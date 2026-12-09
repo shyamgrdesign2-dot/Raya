@@ -9,7 +9,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ## Resume here (fourth session, 9 Dec 2026, read this first)
 
-**State:** branch `raya-chat-shell`, last code commit `6952b1b`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
+**State:** branch `raya-chat-shell`, last code commit `1ba54d0`, nothing pushed. Untracked `docs/session-record-2026-12-08.md`
 (never commit). Footer v2 checked. E2 partly done, **L done in its first cut**, many client fixes this session (below).
 
 **Done this session (commits, oldest first):**
@@ -69,6 +69,14 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   `DialogBody`. **Rule (client): every popup/dialog must have proper padding; audit all dialogs** (fields directly inside a form
   under `DialogContent` touch the edges; wrap them in `DialogBody`). `.impeccable/config.json` (untracked) ignores gradient-text for
   thread-shell.css only (the client-requested green wordmark).
+
+- `f5a1569`, `1ba54d0` **Plan N first pass done (CSS only):** Connectors sections are plain headings over one bordered list, each
+  connector a row (logo+name, description, status, action). Still to do for N: Browse dialog, per-tool permissions. Inbox
+  sections (Needs you / Updates / Decided) styled as the segmented tab; client wants our real Tabs component used there (swap
+  the `<nav data-workspace-tabs>` in Review.jsx). Suggestion cards: the change (new value) leads in bold, "Why this change" is a
+  quiet muted line, Skip is a ghost button (client: "highlight the action, not the why"). Legacy `.overlay > .modal` (portaled
+  outside the shell; scoped with `:root:has([data-thread-shell])`) gets a neutral surface and 20px padding. Remaining modal work:
+  the Manage body still mixes bold "Used by:" lines and a demo link; restructure into one key-value list.
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
