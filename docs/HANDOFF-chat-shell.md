@@ -46,7 +46,7 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
 - **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
 
 ### Client feedback still open (in this order)
-**PLAN FOR THE NEXT SESSION (written at 77% usage, last commit `a46d9c9`). Do these in order; verify each as a new user.**
+**PLAN FOR THE NEXT SESSION (updated at 86% usage, last commit `92a640b`; items 1 and 2 done, start at item 3). Do these in order; verify each as a new user.**
 Read `docs/onboarding-scenarios.md` and `docs/client-feedback-review.md` first.
 1. **DONE (`see git log`)** No CRM / Later now post the user's choice as their message and Raya answers; row buttons all 5.5rem. Was: clicking it should post the user's choice as a prompt ("I don't use a CRM")
    and Raya should start from it. Today the CRM card folds into a dummy-looking one-line card with an arrow; make the fold
