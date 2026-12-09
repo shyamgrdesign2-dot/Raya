@@ -2,5 +2,7 @@ node_modules
 dist
 .backup
 tests
-docs
+# docs stay out of the deploy, except the foundations page the design-system screen imports as raw HTML
+docs/*
+!docs/frontend-foundation/
 .claude
