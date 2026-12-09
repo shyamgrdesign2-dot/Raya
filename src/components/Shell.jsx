@@ -49,6 +49,7 @@ import { Ring } from './Ring'
 import { THEMES, setTheme } from '../theme'
 import { useBrowserTheme } from '../features/settings-wave/use-browser-theme'
 import { OptionChip } from './OutputCard'
+import { openOnboarding, onboardingProgress, onboardingThreadOpen } from '../features/onboarding-thread'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
    them. Signal plays became a sequence's Start when tab. */
@@ -75,7 +76,7 @@ const CreditCoin = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="n
 </svg>
 const THEME_ICON = { system: 'monitor', light: 'sun', dark: 'moon' }
 export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, compact = false }) {
-  const { state, go, dispatch, notify, reset, signOut } = useStore()
+  const { state, go, dispatch, notify, reset, signOut, newId } = useStore()
   const [confirm, setConfirm] = useState(null)
   const [panel, setPanel] = useState(null)
   const [compactNewsUnseen, setCompactNewsUnseen] = useState(newsUnseen)
@@ -85,7 +86,9 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
   const workspaceMenu = compact && flags.shell
   const shellMenu = flags.shell // 8 Dec 2026: the profile menu changes apply wherever the shell renders it
   const modernSetup = workspaceMenu && flags.pages.onboarding
-  const g = modernSetup ? onboardingGuideOf(state) : guideOf(state)
+  // Thread shell (plan A): setup progress is the Getting started thread's own (4 decisions); done once that thread closes.
+  const g = threadShell && state.stage === 'new' ? (onboardingThreadOpen(state) ? onboardingProgress(state) : { done: 4, total: 4 })
+    : modernSetup ? onboardingGuideOf(state) : guideOf(state)
   const hiddenSetup = modernSetup ? checklistIsDismissed(state) : state.gettingStartedHidden
   const openNews = workspaceMenu ? () => {
     markNewsSeen()
@@ -104,7 +107,7 @@ export function UserMenu({ align = 'left up', onNews, onHelp, onSearch, unseen, 
   // Setup progress (8 Dec 2026, user): a tag with a ring beside the avatar until setup is done. No ring on the avatar: the tag already says it.
   // Thread shell (9 Dec 2026, client): the sidebar foot is the avatar only; setup lives in this menu and reopens the onboarding thread.
   const setupPending = !threadShell && modernSetup && g.done < g.total && !hiddenSetup
-  const openSetup = () => { if (threadShell && state.stage === 'new') { dispatch({ type: 'set', key: 'onboardingThread', value: { ...(state.onboardingThread || {}), closedAt: undefined } }); go('/home') } else go('/get-started') }
+  const openSetup = () => { if (threadShell && state.stage === 'new') openOnboarding({ state, dispatch, newId, go }); else go('/get-started') }
   const setupLabel = `Set up Raya, ${g.done} of ${g.total} done`
   return (
     <>

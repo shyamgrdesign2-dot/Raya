@@ -19,6 +19,12 @@ export interface ShellThread {
   title?: string
   createdAt?: number | string
   pending?: boolean
+  /** 'onboarding' pins the thread at the top of the list (plan A). */
+  kind?: string
+  /** A small lead before the title, such as the setup ring. */
+  lead?: ReactNode
+  /** Quiet text after the title, such as "2 of 4". */
+  meta?: string
 }
 
 export interface ThreadShellProps {
@@ -128,8 +134,9 @@ function ThreadRow({ thread, active, onGo, onRename, onDelete }: {
   return <div data-ts-thread="" data-active={active ? '' : undefined}>
     <a data-ts-row="" href={'#/chat/' + thread.id} aria-current={active ? 'page' : undefined} title={title}
       onClick={event => routeClick(event, onGo)}>
-      {thread.pending && <Loader2 aria-label="Working" data-ts-spin="" />}
+      {thread.pending ? <Loader2 aria-label="Working" data-ts-spin="" /> : thread.lead}
       <span data-ts-label="">{title}</span>
+      {thread.meta && <span data-ts-meta="">{thread.meta}</span>}
     </a>
     {(onRename || onDelete) && <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -176,8 +183,10 @@ export function ThreadShell(props: ThreadShellProps) {
 
   const current = pathOnly(path)
   const activeThread = current.startsWith('/chat/') ? current.slice(6) : null
-  const running = threads.filter(thread => thread.pending)
-  const groups = groupByDay(threads.filter(thread => !thread.pending))
+  const pinned = threads.filter(thread => thread.kind === 'onboarding')
+  const rest = threads.filter(thread => thread.kind !== 'onboarding')
+  const running = rest.filter(thread => thread.pending)
+  const groups = groupByDay(rest.filter(thread => !thread.pending))
   const expanded = narrow ? drawer : open
 
   const sidebar = <aside data-ts-sidebar="" data-state={expanded ? 'open' : 'closed'} aria-label="Sidebar" inert={narrow && !drawer}>
@@ -208,6 +217,12 @@ export function ThreadShell(props: ThreadShellProps) {
           active={matches(path, place.match)} onGo={() => go(place.href)} title={place.label} />)}
       </div>
       {expanded && <div data-ts-scroll="">
+        {/* Plan A: the Getting started thread stays pinned on top, with its setup ring, until the user deletes it. */}
+        {pinned.length > 0 && <section data-ts-section="" data-ts-pinned="" aria-label="Pinned">
+          {pinned.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
+            onGo={() => go('/chat/' + thread.id)}
+            onDelete={onDeleteThread ? () => onDeleteThread(thread.id) : undefined} />)}
+        </section>}
         {running.length > 0 && <section data-ts-section="" aria-label="Running">
           <h2 data-ts-heading="">Running</h2>
           {running.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}

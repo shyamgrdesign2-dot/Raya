@@ -394,3 +394,16 @@
 [data-artifacts-quiet-lede] { margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
 [data-thread-shell] [data-app-template-icon] { background: var(--muted); color: var(--foreground); }
 [data-thread-shell] [data-app-template] { border-color: var(--border-soft); box-shadow: none; }
+
+/* Plan A (9 Dec 2026): the pinned Getting started thread. Its setup ring leads the row, "2 of 4" trails it, both quiet. */
+[data-ts-pinned] { padding-bottom: var(--space-inline-xs); }
+[data-ts-thread] .setup-guide-ring { flex: none; }
+[data-ts-thread] .setup-guide-ring-track { fill: none; stroke: color-mix(in oklab, currentColor 20%, transparent); stroke-width: 2; }
+[data-ts-thread] .setup-guide-ring-progress { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+[data-ts-meta] { flex: none; color: var(--muted-foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+
+/* The Getting started chat: the onboarding turn sits in the thread column like any Raya reply. */
+[data-onboarding-chat] [data-onboarding-thread] { width: 100%; margin: 0; }
+[data-onboarding-user] { display: flex; justify-content: flex-end; }
+/* The Getting started turn opens the thread (no user bubble above it), so it clears the bare thread header. */
+[data-onboarding-chat] [data-conversation-thread] > .thread-col { padding-top: var(--space-12); }

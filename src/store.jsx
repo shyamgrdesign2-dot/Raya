@@ -959,7 +959,7 @@ function core(s, a) {
     })
     case 'threadAddMate': return mapThread(s, a.id, z => z.memberIds.includes(a.tid) ? z : { ...z, memberIds: [...z.memberIds, a.tid], messages: [...z.messages, tmsg({ role: 'system', text: `You added {@${a.tid}} to this thread.` })] })
     case 'threadDelete': return { ...s, threads: threadsOf(s).filter(t => t.id !== a.id) }
-    case 'chatCreate': return { ...s, chats: [{ id: a.id, title: a.title, createdAt: now(), ownerId: s.user.Id, messages: [] }, ...s.chats] }
+    case 'chatCreate': return { ...s, chats: [{ id: a.id, title: a.title, createdAt: now(), ownerId: s.user.Id, messages: [], ...(a.kind ? { kind: a.kind } : {}) }, ...s.chats] }
     // { name, outcome: 'connected' | 'admin' | 'cancelled', replace }. replace: the pick-1 peer this connection takes over from.
     // Admin merges into the existing record, so a reconnect that waits on an admin keeps its account, date and write-back.
     case 'connectResult': {

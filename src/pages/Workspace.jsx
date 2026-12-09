@@ -33,7 +33,7 @@ import { SalesforceReadOnly, byAdmin } from './Admin'
 import { isTeamGoal } from '../handoff'
 import { YourDay } from './Today'
 import { flags, threadShell } from '../app/flags'
-import { OnboardingThread, onboardingThreadOpen } from '../features/onboarding-thread'
+import { OnboardingChat, ensureOnboardingChat, onboardingProgress, onboardingThreadOpen, openOnboarding } from '../features/onboarding-thread'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
 import { onboardingGuideOf } from '../features/first-run-wave/model'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
@@ -236,7 +236,8 @@ const STARTER_HINT = {
 function threadStarters(state, go, start, reopenSetup) {
   const crm = has(state, 'crm'), email = has(state, 'email')
   // Setup pending: the first chip always offers to finish it, and reopens the onboarding thread where it stopped.
-  const g = state.stage === 'new' ? onboardingGuideOf(state) : null
+  // Thread shell (plan A): the tile follows the Getting started thread and opens it where it stopped.
+  const g = state.stage !== 'new' ? null : threadShell ? (onboardingThreadOpen(state) ? onboardingProgress(state) : null) : onboardingGuideOf(state)
   const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, go: reopenSetup }] : []
   let list
   if (!crm && !email) list = [
@@ -253,8 +254,9 @@ function threadStarters(state, go, start, reopenSetup) {
 }
 
 function ThreadStarters({ start }) {
-  const { state, go, dispatch } = useStore()
-  const reopenSetup = () => dispatch({ type: 'set', key: 'onboardingThread', value: { ...(state.onboardingThread || {}), closedAt: undefined } })
+  const { state, go, dispatch, newId } = useStore()
+  const reopenSetup = () => threadShell ? openOnboarding({ state, dispatch, newId, go })
+    : dispatch({ type: 'set', key: 'onboardingThread', value: { ...(state.onboardingThread || {}), closedAt: undefined } })
   return <ul data-thread-starters="" aria-label="Suggestions">
     {threadStarters(state, go, start, reopenSetup).map(c => <li key={c.key}>
       <button type="button" data-starter={c.key} onClick={() => c.go ? c.go() : start(c.run, c.job ? { job: c.job } : undefined)}>
@@ -288,7 +290,7 @@ function ChatHero({ children, examples, day, overview = false }) {
         {!overview && <p className="home-fall">{FALLIBLE}</p>}
 </div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />
-        : threadShell ? (onboardingThreadOpen(state) ? null : <ThreadStarters start={(t, forced) => start(t, forced)} />)
+        : threadShell ? <ThreadStarters start={(t, forced) => start(t, forced)} />
         : overview ? <HomeSuggestions compact={day} items={homeSuggestions(state, go, (t, forced) => start(t, forced), !day)} />
         : examples ? <HomeCards start={start} />
         : <div data-ask-starters="" data-home-ask=""><ul aria-label="Suggestions">{(day ? dayChips(state, go, 4) : homeChips(state)).map(c => <li key={c.key}>
@@ -307,12 +309,17 @@ function ChatHero({ children, examples, day, overview = false }) {
    Signals, a broken connection and low credits are 1 line each, only when they apply. A new user sees the greeting, the composer,
    4 chips and the Getting started pill. #/home?job=<id> shows that job's card under the composer (its company field focused). */
 export function Home() {
-  const { route, state } = useStore()
+  const { route, state, dispatch, newId, go } = useStore()
+  /* Plan A (9 Dec 2026): a brand-new workspace lands in its Getting started thread, a real chat. Only the first time: once the
+     thread exists, the home is greeting, composer and starters, with Finish setup first. The sign-in boot plays in the thread. */
+  const firstLanding = threadShell && onboardingThreadOpen(state) && !(state.onboardingThread?.chatId && state.chats.some(c => c.id === state.onboardingThread.chatId)) && !state.onboardingThread?.played
+  useEffect(() => { if (firstLanding) go('/chat/' + ensureOnboardingChat(state, dispatch, newId)) }, [firstLanding])
   const job = route.query.job && jobFor(route.query.job) ? route.query.job : null
   // A brand-new workspace connects first (components/Sync.jsx): sample cards and Getting started wait until Google or the CRM is in, or the user skips.
   const first = !state.sync?.skipped && !has(state, 'email') && !has(state, 'crm')
   // Someone who typed an ask on the landing page gets that ask first: Home opens with it in the box, as before.
   const [asked] = useState(() => { try { return !!sessionStorage.getItem('raya_hero_prompt') } catch { return false } })
+  if (firstLanding) return null
   /* A new workspace starts by saying how it runs (11 Nov 2026, Mothi: "Yes, on Home", after first.new and the call with Suraj Sharma):
      the onboarding (pages/Build.jsx) is Home until it is built or skipped. Then Home is the page below, as before. */
   const modernOnboarding = flags.shell && flags.pages.onboarding
@@ -351,7 +358,7 @@ export function Home() {
             {/* 8 Dec 2026 (user): setup progress lives on the avatar and a top-bar tag, not as a button under this card. */}
             {/* Thread shell (9 Dec 2026): a new workspace gets the onboarding thread (connect, what Raya found, first teammate)
                 instead of the setup cards; the composer stays under it so the user can just ask. */}
-            {threadShell ? <><SignInBoot />{onboardingThreadOpen(state) && <OnboardingThread />}</>
+            {threadShell ? <SignInBoot />
               : modernOnboarding && <><SignInBoot /><FirstRunCard /><SetupStrip /></>}
             {composer}
           </div>
@@ -443,7 +450,8 @@ export function Chat({ id }) {
       {repeating && chat && <LoopSheet chat={chat} onClose={() => setRepeating(false)} />}
       {renaming && chat && <NameModal title="Rename chat" initial={chat.title} action="Rename"
         onDone={title => dispatch({ type: 'chatPatch', id: chat.id, patch: { title } })} onClose={() => setRenaming(false)} />}
-      <div className="chat grok" data-conversation-layout="">
+      {/* Plan A: the Getting started thread renders the onboarding conversation and its own composer. */}
+      {chat?.kind === 'onboarding' ? <><SignInBoot /><OnboardingChat chat={chat} /></> : <div className="chat grok" data-conversation-layout="">
         {chat ? <>
           <LoopBar chat={chat} />
           <div className="thread" data-conversation-thread="" role="log" aria-label="Conversation" aria-live="polite"><Thread chat={chat} /></div>
@@ -453,7 +461,7 @@ export function Chat({ id }) {
             running={chatRunning(chat)} onStop={() => dispatch({ type: 'chatStop', id: chat.id })} mentions={mentionList(state)} />
           <FallibleNote />
         </div>
-      </div>
+      </div>}
     </section>
   }
   // A link to a chat that is gone opens the composer with an explanation.

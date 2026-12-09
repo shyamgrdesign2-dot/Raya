@@ -59,6 +59,8 @@ import { Toast } from '@/components/ui/toast'
 // Unique page titles per view (a11y, WCAG 2.4.2): skill and automation names.
 import { skillOf, skillsNow } from './data/skills'
 import { autoOf } from './data/automations'
+import { Ring } from './components/Ring'
+import { onboardingProgress, onboardingThreadOpen } from './features/onboarding-thread'
 // All chats (22 Oct 2026, chat lifecycle): active and archived chats.
 // Sales cycle (22 Oct 2026): days to close, per stage and per deal, before and after Raya.
 
@@ -740,7 +742,11 @@ function LegacyApp() {
       {announcer}
       <Suspense fallback={<PageSkeleton />}>
         {threadShell ? <ThreadShell path={currentLocation} onNavigate={go} onSearch={openSearch}
-          threads={state.chats.filter(chat => canAccessThreadChat(chat, state.user?.Id))}
+          threads={state.chats.filter(chat => canAccessThreadChat(chat, state.user?.Id)).map(chat => chat.kind !== 'onboarding' ? chat : (() => {
+            // Plan A: the Getting started thread carries its setup ring and "2 of 4" while setup is open.
+            const open = onboardingThreadOpen(state), p = onboardingProgress(state)
+            return { ...chat, lead: open ? <Ring n={p.done} total={p.total} size={16} /> : null, meta: open ? `${p.done} of ${p.total}` : undefined }
+          })())}
           onRenameThread={(id, title) => dispatch({ type: 'chatPatch', id, patch: { title } })}
           onDeleteThread={id => { dispatch({ type: 'chatDelete', id }); if (p0 === 'chat' && p1 === id) go('/home') }}
           inboxCount={nav.find(item => item.id === 'inbox')?.badge ?? 0}

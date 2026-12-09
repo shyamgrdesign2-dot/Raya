@@ -164,12 +164,12 @@ Start using Raya → CRM-only starters); pill inputs; thread header; artifacts e
 
 ## 6. Known gaps and bugs (fix as part of the plan)
 
-1. Onboarding is rendered on the home, not as a real chat thread (no `state.chats` entry, no sidebar row, composer replies do not
+1. ~~FIXED (plan A)~~ Onboarding is rendered on the home, not as a real chat thread (no `state.chats` entry, no sidebar row, composer replies do not
    answer it). Opening copy is plain text, not streamed; no Raya avatar on the turn.
 2. "No CRM" / "Later" paths just skip ahead; no real fallback that gets the user to try something (see plan B).
 3. Connect is a pop-up (`ConnectSheet`), not an inline card in the chat.
 4. Import card path (CRM none / later) not tested in the browser; `/import` is the legacy page.
-5. "Meetings this week" in the found stats counts bookings even without a calendar.
+5. ~~FIXED~~ "Meetings this week" in the found stats counts bookings even without a calendar.
 6. Connect rows have no app logos.
 7. Records: sidebar "Records" opens Deals only (`/pipeline`, Board default). No cluster.
 8. Inbox is a page, not a tray. Plugins (`/connectors`) is the legacy boxy page. Connectors list not Claude-like yet.
@@ -193,7 +193,15 @@ Start using Raya → CRM-only starters); pill inputs; thread header; artifacts e
 Each item lists what to build, where, and the acceptance checks. Keep every existing feature; when replacing a page in the thread
 shell, branch on `threadShell` so the legacy shell is untouched.
 
-### A. Onboarding as a real agent conversation (client priority 1)
+### A. Onboarding as a real agent conversation (client priority 1) — DONE (second account, 9 Dec 2026)
+
+Built: `chat.kind = 'onboarding'` "Getting started" chat created on a new user's first landing (`ensureOnboardingChat`, idempotent),
+pinned at the top of the sidebar with ring + "n of 4"; `OnboardingChat` renders Raya's avatar, typing dots, word-streamed lines,
+cards after their lead-in; composer answers the open step (app names open connect, "skip/later", "no CRM", "continue", job names,
+"what is Raya?"), exchanges kept in `ob.notes`; reaching done writes `closedAt` and offers 3 starter pills that ask in the same
+thread; refresh resumes at the end; profile menu and "Finish setup" tile reopen it (`openOnboarding`). Meetings stat only with a
+calendar/email connection. Not yet: Raya's avatar only leads the first turn (not each reply after a user line).
+
 
 Build:
 - On first sign-in of a new workspace (`state.stage === 'new'` and no `state.onboardingThread`), create a real chat via `chatCreate`
