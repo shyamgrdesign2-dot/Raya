@@ -64,7 +64,7 @@ export function ImportReply({ chat, m }) {
   }
   // A connected CRM is offered as a source (read only).
   const apps = [appFor(state, 'crm')].filter(Boolean)
-  const card = { type: 'card', icon: 'up', title: `Import ${object}`, sub: object === 'deals' ? 'They join your Deals.' : `Kept as an import list of ${object}.`,
+  const card = { type: 'card', icon: object === 'people' ? 'people' : object === 'companies' ? 'building' : 'deal', title: `Import ${object}`, sub: object === 'deals' ? 'They join your Deals.' : `Kept as an import list of ${object}.`,
     blocks: [{ type: 'import', object, apps, existing: (state.opps || []).map(o => String(o.Name || '').toLowerCase()), fields: FIELDS[object], ...(SAMPLES[object] ? { sampleFile: SAMPLES[object] } : {}),
       ...(done ? { result: { created: done.count, merged: 0, skipped: 0 } } : {}), action: { name: 'import' } }] }
   return <AgentReply items={[card]} onAction={onAction} />

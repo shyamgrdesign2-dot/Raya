@@ -48,6 +48,25 @@ export function FileCard({ name, rows }) {
     track('reply_file_downloaded', { rows: rows.length })
   }
   const copy = () => { try { navigator.clipboard?.writeText(tsvOf(rows)) } catch {} notify('Copied. Paste it into a sheet.') }
+  const view = () => openCanvas({ kind: 'table', title: name, meta: `Spreadsheet · CSV · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`, rows, onDownload: download })
+  /* Thread shell (client, 9 Dec 2026: the split View | Download | ⌄ overlapped and did not follow the card system): the same card
+     as the artifact card. Icon tile (bulk), name and kind, one tonal View, a quiet Download icon, ⋮ for the rest. */
+  if (threadShell) return (
+    <div data-reply-artifact="" data-reply-file="" role="group" aria-label={name}>
+      <span data-reply-artifact-icon="" aria-hidden="true"><RayaIcon name="sheet" size="sm" variant="bulk" /></span>
+      <button type="button" data-reply-artifact-text="" data-reply-file-open="" onClick={view}>
+        <b>{name}</b><small>Spreadsheet · CSV · {rows.length} {rows.length === 1 ? 'row' : 'rows'}</small>
+      </button>
+      <span data-reply-file-actions="">
+        <button type="button" data-reply-file-view="" onClick={view}>View</button>
+        <Act label="Download CSV"><button type="button" data-reply-file-icon="" aria-label="Download CSV" onClick={download}><RayaIcon name="download" size="sm" /></button></Act>
+        <Menu align="right" width={200} items={[
+          { label: 'Download CSV', icon: 'download', onClick: download },
+          { label: 'Copy as table', icon: 'copy', onClick: copy },
+        ]} trigger={({ toggle, open }) => <button type="button" data-reply-file-icon="" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label="More file actions"><RayaIcon name="more" size="sm" /></button>} />
+      </span>
+    </div>
+  )
   return (
     <div className="file-card">
       <span className="file-card-thumb" aria-hidden="true"><i /><i><Icon name="sheet" /><svg viewBox="0 0 32 10"><polyline points="1,9 9,5 15,7 23,2 31,4" /></svg></i></span>

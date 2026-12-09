@@ -295,9 +295,14 @@ function buildItems(state, ob, connecting) {
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
 
   const items = [
-    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''}, I'm Raya. I keep your CRM current from your email, calls and meetings, so you never update it by hand.` },
-    // The 4 promises as one quiet line (client round 4: minimal), not 4 big rows.
-    { type: 'text', id: 'promise', tone: 'muted', text: 'Nothing changes without your OK. You can undo anything, and every step is logged.' },
+    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''}, I'm Raya, your sales teammate.` },
+    // Client (9 Dec 2026, fifth session): the opening was "too texty"; show what connecting gets you, as 3 outcomes, so it excites.
+    // The 4 promises stay as one quiet line under them.
+    { type: 'highlights', id: 'promise', title: 'Connect your CRM and in about 2 minutes I will', items: [
+      { icon: 'record', title: 'Keep every deal current', text: 'Stages, amounts and next steps from your email, calls and meetings.' },
+      { icon: 'mail', title: 'Draft your follow-ups', text: 'Written in your voice, ready when you are. You approve each one.' },
+      { icon: 'signal', title: 'Spot deals at risk', text: 'Quiet threads and slipping dates, before they cost you.' },
+    ], note: 'Read only until you approve. Undo anything, every step is logged.' },
     { type: 'text', id: 'crm-lead', text: "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
@@ -329,7 +334,7 @@ function buildItems(state, ob, connecting) {
       : pickedFor('email') ? [connectBlock('email')] : [...notice('email'), { type: 'rows', items: [
         ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
         ...(none ? [
-          { icon: 'up', title: 'Import a file', meta: 'CSV or spreadsheet', action: { label: 'Import', name: 'import' } },
+          { icon: 'upload', title: 'Import a file', meta: 'CSV or spreadsheet', action: { label: 'Import', name: 'import' } },
           { icon: 'chat', title: 'Tell me about a deal', meta: 'One line in the chat', action: { label: ob.dealAsk ? 'Asked' : 'Start', name: 'deal-ask' } },
         ] : []),
       ] }],
@@ -346,7 +351,7 @@ function buildItems(state, ob, connecting) {
       items.push({ type: 'card', id: 'found', icon: 'spark', title: 'Two ways to see value today',
         status: ob.step === 'found' ? { label: 'Step 3 of 4', tone: 'neutral' } : null,
         blocks: ob.step === 'found' ? [{ type: 'rows', items: [
-          { icon: 'up', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
+          { icon: 'upload', title: 'Import a list', meta: 'Your own companies, people or deals', action: { label: 'Import', name: 'import' } },
           { icon: 'spark', title: 'Try with sample data', meta: 'Demo deals, clearly marked Sample. Remove any time.', action: { label: 'Load sample', name: 'sample-load' } },
         ] }] : [],
         ...(ob.step === 'found' ? { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'found-ok' }] } } : { resolved: { text: 'Skipped for now', tone: 'warning' } }) })
@@ -386,7 +391,7 @@ function buildItems(state, ob, connecting) {
   // Only when the import step was actually asked (it is skipped when found already offered Import).
   if ((ob.step === 'import' || ob.imported) && ob.crm && ['none', 'later'].includes(ob.crm)) {
     items.push({ type: 'text', id: 'import-lead', text: 'You can also bring in a list, and I will start from that.' })
-    items.push({ type: 'card', id: 'import', icon: 'up', title: 'Bring in a list instead',
+    items.push({ type: 'card', id: 'import', icon: 'upload', title: 'Bring in a list instead',
       sub: 'A CSV or spreadsheet of companies, people or deals. I map the columns and show duplicates before anything is saved.',
       ...(ob.imported ? (ob.imported === 'done' ? { resolved: { text: `Imported ${ob.importIds?.length || 0} deals`, tone: 'success' } } : fold('Skipped for now', 'import', 'imported', 'warning'))
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'import-later' }, { kind: 'primary', label: 'Import a file', name: 'import' }] } }) })
@@ -410,7 +415,7 @@ function buildItems(state, ob, connecting) {
   // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
   if (ob.importOpen || ob.importIds?.length) {
     const at = items.findIndex(i => i.type === 'card' && i.id === ob.importFrom)
-    const card = { type: 'card', id: 'import-run', icon: 'up', title: 'Import deals', sub: 'Mapped for you. Nothing is saved until you press Import.',
+    const card = { type: 'card', id: 'import-run', icon: 'deal', title: 'Import deals', sub: 'Mapped for you. Nothing is saved until you press Import.',
       blocks: [{ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean), existing: (state.opps || []).filter(o => !o.imported).map(o => String(o.Name || '').toLowerCase()),
         ...(ob.importIds?.length ? { result: { created: ob.importIds.length, merged: 0, skipped: 0 } } : {}),
         fields: IMPORT_FIELDS, action: { name: 'import' } }] }

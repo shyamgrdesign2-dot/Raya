@@ -286,11 +286,12 @@ export function ThreadShell(props: ThreadShellProps) {
 
   const current = pathOnly(path)
   const activeThread = current.startsWith('/chat/') ? current.slice(6) : null
-  // Pinned: the Getting started thread plus any thread the user pinned from its menu (9 Dec 2026: pins were ignored here).
-  const isPinned = (thread: ShellThread) => thread.kind === 'onboarding' || !!(thread as ShellThread & { pinned?: boolean }).pinned
-  // Getting started first while it exists (setup comes before the Showcase thread), then pins in list order.
-  const pinned = threads.filter(isPinned).sort((a, b) => Number(b.kind === 'onboarding') - Number(a.kind === 'onboarding'))
-  const rest = threads.filter(thread => !isPinned(thread))
+  // Pinned: threads the user pinned (and the Showcase). Getting started is not listed while setup is open: the footer strip is its
+  // one entry (client, 9 Dec 2026: "showing it twice is confusing"). Once setup is done it is an ordinary thread.
+  const listed = props.setup ? threads.filter(thread => thread.kind !== 'onboarding') : threads
+  const isPinned = (thread: ShellThread) => !!(thread as ShellThread & { pinned?: boolean }).pinned
+  const pinned = listed.filter(isPinned)
+  const rest = listed.filter(thread => !isPinned(thread))
   const running = rest.filter(thread => thread.pending)
   const groups = groupByDay(rest.filter(thread => !thread.pending))
   const expanded = narrow ? drawer : open
@@ -325,6 +326,7 @@ export function ThreadShell(props: ThreadShellProps) {
       </div>
       {expanded && <div data-ts-scroll="">
         {/* Plan A: the Getting started thread stays pinned on top, with its setup ring, until the user deletes it. */}
+        {pinned.length > 0 && <h2 data-ts-heading="" data-ts-title="">Pinned</h2>}
         {pinned.length > 0 && <section data-ts-section="" data-ts-pinned="" aria-label="Pinned">
           {pinned.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}

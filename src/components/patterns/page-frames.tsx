@@ -41,6 +41,8 @@ export interface FrameAction {
   separate?: boolean
   variant?: ButtonProps['variant']
   theme?: ButtonTheme
+  /** Icon-only ghost button (side-panel headers, docs/side-panel-headers.md); the label becomes its accessible name and tooltip. */
+  iconOnly?: boolean
 }
 
 function ActionLabel({ action, menu = false }: { action: FrameAction; menu?: boolean }) {
@@ -58,6 +60,12 @@ function FrameButton({ action, variant = 'tonal', theme, size }: {
   size?: ButtonProps['size']
 }) {
   const style = { variant: action.variant ?? variant, theme: action.theme ?? theme, size }
+  if (action.iconOnly && action.icon) {
+    return <Button variant="ghost" theme="neutral" size="icon-sm" type="button" disabled={action.disabled} onClick={action.onSelect}
+      aria-label={action.label} title={action.label} data-frame-icon-action="">
+      <Icon name={action.icon} size="sm" />
+    </Button>
+  }
   if (action.href && !action.disabled) {
     return <Button {...style} asChild>
       <a href={action.href} onClick={action.onSelect}><ActionLabel action={action} /></a>

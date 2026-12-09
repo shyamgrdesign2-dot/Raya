@@ -63,7 +63,7 @@ const greetingNow = () => { const h = new Date().getHours(); return h >= 5 && h 
 function AskPanelAction({ label, icon, onClick, ...props }) {
   return <Tooltip>
     <TooltipTrigger asChild>
-      <Button type="button" variant="tonal" theme="neutral" size="icon-sm" aria-label={label} onClick={onClick} {...props}>
+      <Button type="button" variant="ghost" theme="neutral" size="icon-sm" aria-label={label} onClick={onClick} {...props}>
         <RayaIcon name={icon} size="sm" />
       </Button>
     </TooltipTrigger>
@@ -173,7 +173,8 @@ export function SideChat() {
             '-',
             ...chatActions(chat, { ...store, onRename: () => setRenaming(true) }),
           ]} />}
-          <AskPanelAction label="Close chat" icon="x" onClick={close} />
+          {/* Beside a page the chat hides (sidebar icon), so the only × on screen is the page's own close (docs/side-panel-headers.md). */}
+          <AskPanelAction label="Hide chat" icon="sidebar" onClick={close} variant="ghost" />
         </div>
       </header> : <header className="side-chat-head">
         <h2 className="grow truncate">{chat?.title || 'New chat'}</h2>

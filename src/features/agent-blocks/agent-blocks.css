@@ -602,3 +602,52 @@
 [data-chart-table] th { color: var(--muted-foreground); font-weight: 400; }
 [data-chart-table] [data-num] { font-variant-numeric: tabular-nums; }
 [data-block='funnel'] [data-chart-bars] li { grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 7rem; }
+
+/* highlights: 2 to 6 outcome tiles in tonal wells (no inner strokes), 3 across on a wide thread, 2 in the chat column. */
+[data-block='highlights'] { display: grid; gap: var(--space-inline-md); }
+[data-highlights-title] { margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-block='highlights'] ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-block='highlights'] li > :is(div, button) {
+  display: grid;
+  gap: var(--space-2xs);
+  align-content: start;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+[data-block='highlights'] li > button { cursor: pointer; }
+[data-block='highlights'] li > button:hover { background: var(--accent); }
+[data-block='highlights'] li > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[data-highlights-icon] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-block-end: var(--space-inline-xs);
+  border-radius: var(--radius-pill);
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-block='highlights'] b { font-size: var(--text-sm); font-weight: 600; }
+[data-block='highlights'] small { color: var(--muted-foreground); font-size: var(--text-xs); line-height: 1.45; }
+[data-highlights-note] {
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+}

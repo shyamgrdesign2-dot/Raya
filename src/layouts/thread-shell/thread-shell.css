@@ -464,7 +464,8 @@
 [data-ts-subrow] { padding-inline-start: calc(var(--space-inline-sm) + var(--space-inline-md)); }
 
 /* Sections (Shyam, 9 Dec 2026): a hairline above the thread list, and a "Threads" title above its days. */
-[data-ts-scroll] { border-block-start: var(--stroke-hairline, 1px) solid var(--sidebar-border, var(--border)); padding-block-start: var(--space-inline-md); }
+/* No hairline above the lists (client, 9 Dec 2026): the Pinned / Threads headings separate them from the places. */
+[data-ts-scroll] { padding-block-start: var(--space-inline-md); }
 [data-ts-heading][data-ts-title] { padding-block-end: 0; color: var(--muted-foreground); }
 [data-ts-section] > h3[data-ts-heading] { font-weight: 400; }
 
@@ -1097,3 +1098,60 @@
 }
 [data-thread-shell] .side-chat .file-card-thumb { display: none; }
 [data-thread-shell] .side-chat .file-card-text { flex: 1 1 100%; }
+
+/* Side-panel headers (docs/side-panel-headers.md). Beside a thread, the panel's × is solid: filled muted circle, full ink, heavier
+   stroke, so it is clearly "close this panel". Quiet actions are icon-only ghosts; one tonal action carries the label. */
+[data-thread-shell] [data-solid-close],
+[data-thread-shell] [data-ts-canvas-close] {
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  color: var(--foreground);
+}
+[data-thread-shell] :is([data-solid-close], [data-ts-canvas-close]) svg { stroke-width: 2; }
+[data-thread-shell] :is([data-solid-close], [data-ts-canvas-close]).raya-button svg[data-variant='linear'] [stroke],
+[data-thread-shell] [data-ts-canvas-close] svg [stroke] { stroke-width: 2; }
+[data-thread-shell] :is([data-solid-close], [data-ts-canvas-close]):hover { background: var(--accent); }
+[data-thread-shell] [data-ts-canvas-action] { border-color: transparent; background: var(--muted); }
+[data-thread-shell] [data-frame-icon-action] { color: var(--muted-foreground); }
+[data-thread-shell] [data-frame-icon-action]:hover { color: var(--foreground); }
+
+/* File card (thread shell): the artifact card's shape, with its actions on the right. The name opens View; it wraps in the chat column. */
+[data-reply-file] { inline-size: min(100%, 30rem); flex-wrap: wrap; cursor: default; }
+[data-reply-file]:hover { border-color: var(--border); background: var(--card); }
+[data-reply-file-open] {
+  flex: 1 1 10rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+[data-reply-file-open]:hover b { text-decoration: underline; text-underline-offset: 3px; }
+[data-reply-file-actions] { display: flex; flex: none; gap: var(--space-inline-xs); align-items: center; margin-inline-start: auto; }
+[data-reply-file-view] {
+  block-size: 32px;
+  padding-inline: var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  color: var(--foreground);
+  font: 500 var(--text-sm) / 1 var(--raya-font-sans);
+  cursor: pointer;
+}
+[data-reply-file-view]:hover { background: var(--accent); }
+[data-reply-file-icon] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+[data-reply-file-icon]:hover { background: var(--muted); color: var(--foreground); }
+[data-reply-artifact-icon] svg[data-variant='bulk'] { color: var(--foreground); }

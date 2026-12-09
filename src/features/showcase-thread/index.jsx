@@ -27,9 +27,17 @@ const EXPORT_ROWS = [
 
 /* The turns, in demo order. `id` is stable (docs/showcase-thread.md uses it). show: 'blocks' | 'log' | 'file' | 'artifact'. */
 export const SHOWCASE_TURNS = [
+  // Client (9 Dec 2026): not a wall of text. A table of contents: each tile jumps to its turn.
   { id: 'intro', ask: 'What can you show me here?', show: 'blocks', items: [
-    { type: 'text', text: 'This thread holds every kind of answer I can give, one per turn, so you can walk through them.' },
-    { type: 'text', text: 'Buttons work here, but nothing changes your real deals. Decisions fold with Undo, and you can ask me anything below.', tone: 'muted' },
+    { type: 'text', text: 'Everything I can show you, in one thread. Pick a part, or scroll through.' },
+    { type: 'highlights', items: [
+      { icon: 'check', title: 'Approvals', text: 'Record changes, email drafts, Approve all', action: { name: 'jump', context: { turn: 'timeline' } } },
+      { icon: 'chat', title: 'Questions', text: 'Pick one, pick many, variants', action: { name: 'jump', context: { turn: 'question' } } },
+      { icon: 'metrics', title: 'Charts and numbers', text: 'Trend, bars, funnel, table, forecast', action: { name: 'jump', context: { turn: 'analytics' } } },
+      { icon: 'connector', title: 'Setup cards', text: 'Connect, import, teammate, rules', action: { name: 'jump', context: { turn: 'connect' } } },
+      { icon: 'warn', title: 'When things fail', text: 'Errors, retries, destructive actions', action: { name: 'jump', context: { turn: 'failed' } } },
+      { icon: 'artifact', title: 'Files and pages', text: 'A sheet to view, a dashboard beside the chat', action: { name: 'jump', context: { turn: 'file' } } },
+    ], note: 'Buttons work, but nothing here changes your real deals. Decisions fold with Undo.' },
   ] },
   // The first 2 asks pick the thread's face (thread-character.ts); they hold no teammate keywords, so Raya answers throughout.
   { id: 'timeline', ask: "Update Northstar from Maya's email", show: 'log', log: { state: 'done', label: 'Worked for 9s · 4 steps', steps: [
@@ -113,6 +121,7 @@ export function ShowcaseReply({ chat, m }) {
   const base = turn.items ? tagged(turn.items, turn.id) : null
   const save = (card, value) => dispatch({ type: 'chatPatch', id: chat.id, patch: { showcase: { ...(chat.showcase || {}), [m.id]: { ...done, [card]: value } } } })
   const onAction = (name, context = {}) => {
+    if (name === 'jump') return document.querySelector(`[data-showcase-turn="${context.turn}"]`)?.closest('.answer')?.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const sc = context.sc
     if (!sc) return
     const prev = done[sc.card] || {}
@@ -142,6 +151,7 @@ export function ShowcaseReply({ chat, m }) {
   }
   const items = base ? applied(base, done) : null
   return <>
+    <span data-showcase-turn={turn.id} hidden />
     {turn.log && <WorkLogBlock state={turn.log.state} label={turn.log.label} steps={turn.log.steps} defaultOpen={turn.log.state !== 'done'} />}
     {turn.show === 'file' && <FileCard name="Open deals, top 5" rows={EXPORT_ROWS} />}
     {items && <AgentReply items={items} onAction={onAction} />}
@@ -151,7 +161,7 @@ export function ShowcaseReply({ chat, m }) {
 /* Seed once per user: the thread, its turns, and the dashboard the artifact turn opens. Deleting the thread keeps it gone
    (showcaseSeeded stays set); Start as new user / Switch to repeat user reset state, so each user starts with it. */
 // Bump when the turns change: an existing showcase thread is re-seeded in place (same id, pinned state kept).
-export const SHOWCASE_V = 3
+export const SHOWCASE_V = 4
 export const showcaseStale = state => {
   const c = state.chats.find(x => x.kind === 'showcase')
   return c ? c.showcaseV !== SHOWCASE_V : !state.showcaseSeeded

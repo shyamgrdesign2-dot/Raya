@@ -243,14 +243,16 @@ function CloseArtifact() {
   const { state, dispatch, go } = useStore()
   const thread = state.sideChat && state.sideChat !== 'new' ? state.sideChat : null
   const close = () => { if (thread) { dispatch({ type: 'set', key: 'sideChat', value: null }); go('/chat/' + thread) } else go('/apps') }
-  return <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" theme="neutral" aria-label="Close" data-artifact-back="" onClick={close}>
+  // Beside a thread the × is solid (docs/side-panel-headers.md): it closes this panel, and must not read like the chat's controls.
+  return <Tooltip><TooltipTrigger asChild><Button variant={thread ? 'tonal' : 'ghost'} size="icon-sm" theme="neutral" aria-label="Close" data-artifact-back="" data-solid-close={thread ? '' : undefined} onClick={close}>
     <Icon name="x" size="sm" />
   </Button></TooltipTrigger><TooltipContent>{thread ? 'Close and return to the thread' : 'Close'}</TooltipContent></Tooltip>
 }
 const VISIBLE = ['refresh', 'download']
 export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
   const owner = userName(state, artifact.byId)
-  const shown = actions.filter(action => VISIBLE.includes(action.id)).map(({ separate, ...action }) => ({ ...action, label: action.id === 'download' ? 'Download' : action.label }))
+  // Thread shell header rule: Refresh and Download are quiet icon buttons, Share is the one tonal action, the rest live in ⋮.
+  const shown = actions.filter(action => VISIBLE.includes(action.id)).map(({ separate, ...action }) => ({ ...action, label: action.id === 'download' ? 'Download' : action.label, ...(threadShell ? { iconOnly: true } : {}) }))
   const more = actions.filter(action => !VISIBLE.includes(action.id))
   return <div data-collection="artifact-detail" data-artifact-detail-top="" data-artifact-detail-row="">
     {threadShell ? <CloseArtifact /> : <Tooltip><TooltipTrigger asChild><Button asChild variant="ghost" size="icon-sm" theme="neutral">
@@ -263,7 +265,7 @@ export function ArtifactDetailHeader({ artifact, state, actions, onShare }) {
         { key: 'update', text: updated(artifact) },
       ]}
       status={{ label: accessLabel(artifact), tone: 'neutral' }}
-      primary={onShare ? { id: 'share', label: 'Share', icon: 'people', variant: 'solid', onSelect: onShare } : undefined}
+      primary={onShare ? { id: 'share', label: 'Share', icon: 'people', variant: threadShell ? 'tonal' : 'solid', onSelect: onShare } : undefined}
       actions={shown} more={more} moreLabel="More app actions" />
   </div>
 }

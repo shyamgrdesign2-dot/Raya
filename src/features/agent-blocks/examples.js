@@ -155,7 +155,7 @@ export const AGENT_BLOCK_EXAMPLES = [
       blocks: [
         { type: 'fields', items: [{ label: 'Leads', value: '38', mono: true }, { label: 'Owner', value: 'Unassigned' }, { label: 'Undo', value: 'Not possible', flag: { label: 'Permanent', tone: 'error' } }] },
       ],
-      footer: { actions: [{ label: 'Keep them', kind: 'ghost', name: 'keep' }, { label: 'Archive instead', icon: 'archive', kind: 'neutral', name: 'archive' }, { label: 'Delete 38', icon: 'trash', kind: 'destructive', name: 'delete' }] } },
+      footer: { actions: [{ label: 'Keep them', kind: 'skip', name: 'keep' }, { label: 'Archive instead', icon: 'archive', kind: 'neutral', name: 'archive' }, { label: 'Delete 38', icon: 'trash', kind: 'destructive', name: 'delete' }] } },
   ] },
   // Plan C (9 Dec 2026): rich blocks. Each state is its own example, so every state is reachable from data alone.
   { id: 'connect', label: 'Connect an app', items: [
@@ -171,7 +171,7 @@ export const AGENT_BLOCK_EXAMPLES = [
   ] })) },
   { id: 'import', label: 'Import a list', items: [
     { type: 'text', text: 'Send me a list and I will map it. Nothing is saved until you press Import.' },
-    { type: 'card', icon: 'up', title: 'Import deals', blocks: [
+    { type: 'card', icon: 'deal', title: 'Import deals', blocks: [
       { type: 'import', object: 'deals', apps: ['Google Workspace'], duplicates: 1, fields: [
         { value: 'account', label: 'Company', match: 'company|account' }, { value: 'name', label: 'Deal name', match: 'deal|name' },
         { value: 'amount', label: 'Amount', match: 'value|amount' }, { value: 'stage', label: 'Stage', match: 'stage' }, { value: 'owner', label: 'Owner', match: 'owner' },

@@ -54,7 +54,8 @@ const tone = value => TONES.includes(value) ? value : 'neutral'
    Direction icons (right, arrowR, chev) trail the label; every icon is linear at rest. */
 const ACTION_LOOK = {
   primary: ['solid', 'primary'], tonal: ['tonal', 'primary'], neutral: ['tonal', 'neutral'], ghost: ['ghost', 'neutral'],
-  skip: ['ghost', 'neutral'], danger: ['tonal', 'error'], destructive: ['solid', 'error'],
+  // skip (Later, Not now, Keep them) is warning tonal (client, 9 Dec 2026): a real choice, never plain text that reads as a dead end.
+  skip: ['tonal', 'warning'], danger: ['tonal', 'error'], destructive: ['solid', 'error'],
 }
 const ACTION_ORDER = { skip: 0, ghost: 1, danger: 2, neutral: 3, tonal: 4, primary: 5, destructive: 5 }
 const TRAILING = new Set(['right', 'arrowR', 'chev'])
@@ -148,6 +149,17 @@ function WhyBlock({ b }) {
 
 const BLOCKS = {
   text: ({ b }) => <p data-block="text" data-tone={b.tone}>{b.text}</p>,
+  /* highlights { type:'highlights', title?, items:[{ icon, title, text, action? }], note? }: what you get, as 2 to 6 tiles (an opening,
+     a welcome, a table of contents). Tiles with an action are buttons. The note is the quiet safety line under them. */
+  highlights: ({ b, send }) => <div data-block="highlights">
+    {b.title && <p data-highlights-title="">{b.title}</p>}
+    <ul data-highlights-count={Math.min(b.items.length, 4)}>{b.items.map(it => {
+      const body = <><span data-highlights-icon="" aria-hidden="true"><Icon name={it.icon} size="sm" variant="bulk" /></span>
+        <b>{it.title}</b>{it.text && <small>{it.text}</small>}</>
+      return <li key={it.title}>{it.action ? <button type="button" onClick={() => send?.(it.action)}>{body}</button> : <div>{body}</div>}</li>
+    })}</ul>
+    {b.note && <p data-highlights-note=""><Icon name="lock" size="xs" />{b.note}</p>}
+  </div>,
   banner: ({ b }) => <div data-block="banner" data-tone={tone(b.tone)} role={b.tone === 'error' ? 'alert' : 'status'}>
     <Icon name={b.tone === 'error' || b.tone === 'warning' ? 'warn' : b.tone === 'success' ? 'check' : 'info'} size="sm" variant="bulk" />
     <p>{b.title && <b>{b.title} </b>}{b.text}</p>
@@ -168,7 +180,7 @@ const BLOCKS = {
   </div>,
   choice: ChoiceBlock,
   rows: ({ b, send }) => <ul data-block="rows">{b.items.map((r, i) => <li key={r.id || i}>
-    {r.logo ? <span data-block-row-logo=""><Logo name={r.logo} size={20} /></span> : r.icon && <span data-block-row-tile=""><Icon name={r.icon} size="sm" /></span>}
+    {r.logo ? <span data-block-row-logo=""><Logo name={r.logo} size={20} /></span> : r.icon && <span data-block-row-tile=""><Icon name={r.icon} size="sm" variant="bulk" /></span>}
     <span data-block-row-text=""><span>{r.title}</span>{r.meta && <small>{r.meta}</small>}</span>
     {r.tag && <span data-block-tag={tone(r.tag.tone)}>{r.tag.label}</span>}
     {r.action && <ActionButton a={{ kind: 'tonal', ...r.action }} send={send} size="sm" />}
@@ -267,7 +279,7 @@ export function AgentCard({ card, onAction }) {
   const t = tone(card.tone)
   return <section data-raya-card={t} data-agent-card="" aria-label={card.title}>
     <header data-card-zone="header">
-      {card.option == null && (card.icon || card.lead) && <span data-card-tile="" aria-hidden="true">{card.lead || <Icon name={card.icon} size="sm" />}</span>}
+      {card.option == null && (card.icon || card.lead) && <span data-card-tile="" aria-hidden="true">{card.lead || <Icon name={card.icon} size="sm" variant="bulk" />}</span>}
       <div data-agent-card-heading="">
         <h3>
           {card.option != null && <span data-block-option-tag="">Option {card.option}</span>}

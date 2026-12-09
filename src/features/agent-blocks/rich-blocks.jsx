@@ -19,7 +19,7 @@ import { Logo } from '@/components/ui'
 import { WorkspaceCharacter } from '@/features/agent-characters/workspace-character'
 
 const Act = ({ kind = 'neutral', children, ...rest }) => {
-  const look = { primary: ['solid', 'primary'], neutral: ['tonal', 'neutral'], skip: ['ghost', 'neutral'], danger: ['tonal', 'error'] }[kind]
+  const look = { primary: ['solid', 'primary'], neutral: ['tonal', 'neutral'], skip: ['tonal', 'warning'], danger: ['tonal', 'error'] }[kind]
   return <Button type="button" size="sm" variant={look[0]} theme={look[1]} data-action-kind={kind} {...rest}>{children}</Button>
 }
 const emit = (send, b, context) => send?.({ ...b.action, context: { ...(b.action?.context || {}), ...context } })
@@ -135,9 +135,9 @@ export function ImportBlock({ b, send }) {
   }
   if (step === 'source') return <div data-block="import" data-state="source">
     <ul data-import-sources="">
-      <li><label data-import-source=""><Icon name="up" size="sm" /><span><b>Upload a file</b><small>CSV or XLSX. It stays in this browser.</small></span>
+      <li><label data-import-source=""><Icon name="upload" size="sm" variant="bulk" /><span><b>Upload a file</b><small>CSV or XLSX. It stays in this browser.</small></span>
         <input type="file" accept=".csv,.xlsx,.xls" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label></li>
-      <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="copy" size="sm" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
+      <li><button type="button" data-import-source="" onClick={() => setPaste(v => !v)}><Icon name="sheet" size="sm" variant="bulk" /><span><b>Paste rows</b><small>From a spreadsheet, with a header row</small></span></button></li>
       {(b.apps || []).map(app => <li key={app}><button type="button" data-import-source="" onClick={() => pick(app)}><Logo name={app} size={18} /><span><b>From {app}</b><small>Read only</small></span></button></li>)}
     </ul>
     {paste && <form data-import-paste="" onSubmit={e => { e.preventDefault(); const t = new FormData(e.currentTarget).get('rows'); t ? pasted(String(t)) : pick('paste') }}>
