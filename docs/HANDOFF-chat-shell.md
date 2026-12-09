@@ -975,3 +975,4 @@ Open:
 ### Still open after round 5
 - Not tested live: skipped-rows CSV button after an import; the import canvas at narrow widths (around 1024px and below); the redesigned Google sign-in pop-up with real clicks.
 - Older open items: Meetings and Events as simple lists; follow-up chips in an ordinary chat thread.
+- Round 6: all-set suggestions use the sticky follow-up row (pinned above the composer on scroll); spacing restored after setup cards that lost their reply bar.
