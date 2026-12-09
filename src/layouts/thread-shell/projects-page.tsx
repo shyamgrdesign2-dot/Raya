@@ -6,7 +6,7 @@ import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogBody, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
@@ -98,6 +98,8 @@ export function ProjectsPage() {
           <DialogDescription>Threads in a project share its instructions and files.</DialogDescription>
         </DialogHeader>
         <form data-projects-form="" onSubmit={event => { event.preventDefault(); create() }}>
+          {/* Fields sit in the dialog body so they get its padding (9 Dec 2026, client: "popups break without padding"). */}
+          <DialogBody data-projects-fields="">
           <label>
             <span>What are you working on?</span>
             <Input autoFocus value={name} onChange={event => setName(event.target.value)} placeholder="Name your project" />
@@ -107,6 +109,7 @@ export function ProjectsPage() {
             <textarea value={goal} onChange={event => setGoal(event.target.value)} rows={3}
               placeholder="Describe the goal, the accounts involved, and what good looks like" />
           </label>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setCreating(false)}>Cancel</Button>
             <Button type="submit" disabled={!name.trim()}>Create project</Button>

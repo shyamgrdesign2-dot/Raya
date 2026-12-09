@@ -759,11 +759,8 @@ function LegacyApp() {
           onRenameThread={(id, title) => dispatch({ type: 'chatPatch', id, patch: { title } })}
           onDeleteThread={id => { dispatch({ type: 'chatDelete', id }); if (p0 === 'chat' && p1 === id) go('/home') }}
           inboxCount={nav.find(item => item.id === 'inbox')?.badge ?? 0}
-          onInbox={trigger => guardUtility(() => {
-            setUtility(null)
-            inboxFrom.current = { trigger, path: route.path }
-            openInbox()
-          })}
+          // Inbox is a page in the main area, like Projects (9 Dec 2026, client: "not a sheet").
+          onInbox={() => { if (state.sideChat) dispatch({ type: 'set', key: 'sideChat', value: null }); setUtility(null); go('/inbox') }}
           setup={onboardingThreadOpen(state) ? (() => { const p = onboardingProgress(state)
             return { done: p.done, total: p.total, ring: <Ring n={p.done} total={p.total} size={16} />, onOpen: () => openOnboarding({ state, dispatch, newId, go }) } })() : undefined}
           customRecords={customObjectsList().map(object => ({ id: object.id, label: object.label, href: listPathOf(object.id), match: ['/crm/' + object.id] }))}
