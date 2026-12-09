@@ -55,6 +55,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
   detail in the thread shell has × (`CloseArtifact`, artifacts/index.jsx): opened from a thread → back to that thread full width.
   Reply artifact card attribute is `data-reply-artifact` (NOT `data-artifact-card`, which the Artifacts page cards use).
   Impeccable flags the wordmark gradient text: it is a client-requested exception, keep it.
+  Icons in buttons are 1.6px stroke in the thread shell (client: actions were invisible at 1px); artifact × is at the far right.
 
 **New client feedback this session, NOT done yet (do these first, in this order):**
 1. **Split view like Claude, end to end** (dark and light): the chat column must be collapsible (a control to hide the left chat and
