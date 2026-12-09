@@ -1,4 +1,4 @@
-import { flags } from './app/flags'
+import { flags, threadShell } from './app/flags'
 import { dirtyForms } from './lib/unsaved'
 import { ConfirmDialog } from './components/patterns/page-frames'
 import { buildNav } from './app/nav/nav.config'
@@ -134,6 +134,7 @@ function viewTitle(state, route) {
   if (p0 === 'pipeline') return 'Deals'
   if (p0 === 'events') return p1 ? eventOf(state, p1)?.name || 'Event' : 'Events'
   if (p0 === 'signals') return 'Signals'
+  if (p0 === 'projects') return 'Projects'
   if (p0 === 'connectors') return 'Connectors'
   if (p0 === 'artifacts' || p0 === 'apps') {
     if (!p1) return 'Apps'
@@ -217,6 +218,9 @@ const DesignSystem = lazy(() => import('./features/ds/design-system'))
 const RecordPeek = lazy(() => import('./layouts/shell/record-peek'))
 const CommandPalette = lazy(() => import('./layouts/shell/command-palette'))
 const AppShell = lazy(() => import('./layouts/shell/app-shell').then(module => ({ default: module.AppShell })))
+// Chat-first thread shell (9 Dec 2026): the default; the old AppShell stays behind ?shell=legacy.
+const ThreadShell = lazy(() => import('./layouts/thread-shell/thread-shell').then(module => ({ default: module.ThreadShell })))
+const Projects = lazy(() => import('./layouts/thread-shell/projects-page').then(module => ({ default: module.ProjectsPage })))
 const WorkspaceDrawers = lazy(() => import('./layouts/shell/workspace-drawers'))
 const Foundations = lazy(() => import('./features/ds/foundations'))
 const CharacterStudio = lazy(() => import('./features/agent-characters/studio'))
@@ -666,6 +670,7 @@ function LegacyApp() {
     id={p1} section={p2} query={route.query} navigation={navigation} modern={modernAutomations} />
   else if (p0 === 'import') page = <Import query={route.query} modern={flags.shell && flags.pages.import} />
   else if (p0 === 'chats') page = <Chats />
+  else if (p0 === 'projects') page = <Projects />
   else if (p0 === 'threads') page = modernThreads && !p2 && (!p1 || p1 === 'loops' || p1 === 'archived')
     ? <Chats section={p1} modern /> : <NotFound onSearch={openSearch} />
   else if (p0 === 'cycle') page = <Cycle />
@@ -734,7 +739,27 @@ function LegacyApp() {
       <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to main content</a>
       {announcer}
       <Suspense fallback={<PageSkeleton />}>
-        <AppShell nav={nav} path={currentLocation} workspace="Raya workspace"
+        {threadShell ? <ThreadShell path={currentLocation} onNavigate={go} onSearch={openSearch}
+          threads={state.chats.filter(chat => canAccessThreadChat(chat, state.user?.Id))}
+          onRenameThread={(id, title) => dispatch({ type: 'chatPatch', id, patch: { title } })}
+          onDeleteThread={id => { dispatch({ type: 'chatDelete', id }); if (p0 === 'chat' && p1 === id) go('/home') }}
+          inboxCount={nav.find(item => item.id === 'inbox')?.badge ?? 0}
+          onInbox={trigger => guardUtility(() => {
+            setUtility(null)
+            inboxFrom.current = { trigger, path: route.path }
+            openInbox()
+          })}
+          userMenu={<UserMenu align="left up" compact onSearch={openSearch} />} banner={<>
+            <AdminBanner />
+            {persistenceIssue && <div data-shell-offline="" role="status">
+              {persistenceIssue.kind === 'conflict' ? 'This workspace changed in another tab.' : 'Raya could not save changes on this device.'}
+              {persistenceIssue.kind === 'conflict' && <button className="link-button" onClick={reloadWorkspace}>Reload</button>}
+            </div>}
+          </>} askPanel={<SideChat />}>
+          <main className="main" id="main" tabIndex={-1} key={run}><PageError key={automationModule ? '/automations/module' : route.path} resetKey={route.path}>
+            <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
+          </PageError></main>
+        </ThreadShell> : <AppShell nav={nav} path={currentLocation} workspace="Raya workspace"
           onSearch={openSearch} onAsk={modernChat && ['chat', 'team', 'team-thread'].includes(p0) ? undefined : askHere || p0 === 'chat' || p0 === 'team-thread' ? toggleAsk : undefined} activeAsk={!!state.sideChat} onNavigate={go}
           onUtility={toggleUtility} activeUtility={utility} activeInbox={Boolean(route.query.inbox)} onInbox={trigger => guardUtility(() => {
             setUtility(null)
@@ -753,7 +778,7 @@ function LegacyApp() {
           </PageError></main>
           {/* Ask Raya lives in a page-aware glass ask box at the bottom (user, 8 Dec 2026), not a top-bar button. */}
           {askHere && !utility && <AskDock />}
-        </AppShell>
+        </AppShell>}
       </Suspense>
       {!modernOnboarding && p0 === 'welcome' && <Suspense fallback={null}><Welcome /></Suspense>}
       <Suspense fallback={null}>

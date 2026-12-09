@@ -38,3 +38,23 @@ export function getFlags() {
 }
 
 export const flags = getFlags()
+
+/* Thread shell (9 Dec 2026, docs/chat-first-shell-plan.md): the chat-first shell is the default. ?shell=legacy brings back the old
+   sidebar and top bar (kept per browser), ?shell=thread returns to the new one. */
+export function resolveThreadShell(search = '', stored = '') {
+  const query = new URLSearchParams(search).get('shell')
+  return (query ?? stored) !== 'legacy'
+}
+
+function readThreadShell() {
+  if (typeof window === 'undefined') return true
+  const query = new URLSearchParams(window.location.search).get('shell')
+  try {
+    if (query === 'legacy' || query === 'thread') window.localStorage.setItem('raya_shell', query)
+    return resolveThreadShell(window.location.search, window.localStorage.getItem('raya_shell') ?? '')
+  } catch {
+    return resolveThreadShell(window.location.search)
+  }
+}
+
+export const threadShell = readThreadShell()

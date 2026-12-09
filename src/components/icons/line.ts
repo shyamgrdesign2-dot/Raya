@@ -1,0 +1,7 @@
+/* Line icons (9 Dec 2026, docs/chat-first-shell-plan.md): the chat-first shell uses one plain line family, Lucide, at 1.75 stroke.
+   This file is the only place that imports lucide-react; add an icon here before using it. */
+/* eslint-disable no-restricted-imports */
+export {
+  Blocks, Database, FolderClosed, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal, PanelLeft, Pencil, Plus, Search, SquarePen, Trash2, X,
+} from 'lucide-react'
+export type { LucideIcon as LineIcon } from 'lucide-react'
