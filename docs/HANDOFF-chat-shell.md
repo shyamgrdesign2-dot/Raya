@@ -7,6 +7,54 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ---
 
+## START HERE FIRST: seventh session (written 9 Dec 2026 at 95% of the 5-hour limit, last commit: see `git log -1`)
+
+Branch `raya-chat-shell`, local commits only, never push. Preview: `preview_start {url: "http://localhost:5175"}`. Rules further
+down still hold (thread shell only, tokens only, no em dashes, verify as new and repeat user, commit with explicit paths, update this
+file and copy it to ~/Desktop/HANDOFF-chat-shell.md after each stage, stop at ~90% usage).
+
+### Done since the last plan (all committed)
+- No back arrow in the conversation bar. Empty conversation uses the home starter tiles (one line, equal height).
+- No CRM / Later post the user's own message and Raya carries on; row buttons all 5.5rem wide.
+- Google sign-in mock (Auth.jsx `GoogleMock`): account picker, consent, sign-in. **Not yet seen in the browser** (needs a manual
+  sign-out: profile menu, sign out, Start free, Continue with Google).
+- Follow-up chips after the first look (`FOLLOW_UPS` in onboarding-thread/index.jsx), sticky right above the composer.
+  Chat-thread follow-ups capped at 3 with a hover arrow (Shell.jsx `SuggestionList`), **not yet seen in a normal chat**.
+- Connectors header: a visible close × (`onClose` prop on `PageHeader` in page-frames.tsx), never in the ⋯ menu.
+
+### Client feedback, latest round (NOT done yet; do these first, in this order)
+1. **Reply bar closer to its card.** The copy / thumbs / time row sits too far below the card in Getting started. Pull it up
+   (`[data-onboarding-thread] .reply-bar` margin, and the `replyBar` item spacing in agent-blocks.css).
+2. **One set of suggestions, not two.** Getting started ends with "You're set up. Ask me anything, or try one of these." plus tonal
+   action buttons (an `actions` block in the `done` step of buildItems), AND the sticky follow-up chips below. Remove the static
+   `actions` buttons; keep only the follow-up chips, styled better (icon, label, hover arrow; same family as the starter tiles). Rule
+   for every thread: at the end of each Raya message, show 2-3 contextual suggestions, one set only.
+3. **Remove the trust lines.** "Read only until you approve. Undo anything; every step is logged.", "Your data with us", "Undo it
+   anytime" and similar shield notes read as filler. Remove them everywhere in the thread shell (highlights `note` with
+   `[data-trust-mark]` in onboarding buildItems `trust` items; search the repo for "Undo anything", "Your data", "logged").
+4. **Pin icon = the client's own icon.** Use these exact SVGs (TatvaPractice icon set, "pin-2"):
+   linear (not pinned): https://pmdoctorportal.tatvacare.in/tp-icons/rounded/linear/essential/pin-2.svg
+   bold (pinned): https://pmdoctorportal.tatvacare.in/tp-icons/rounded/bold/essential/pin-2.svg
+   Fetch them, add as a custom icon (e.g. `pinTP`) in the icon set, use it for the row pin button (linear / bold) in
+   thread-shell.tsx `ThreadRow`. Today 'pin' maps to iconsax Bookmark2, which the client rejected.
+5. **Sidebar section headings (Pinned, Threads).** Icons must be the normal linear icons, the same as the nav items above (not bulk,
+   not grey tiles). Then give the headings a better place: e.g. a quiet caption row with more top spacing and a hairline above, so they
+   read as group labels, not rows. Designer's call; keep it calm.
+6. **Onboarding: the big piece. Spend real time here.** Goals in the client's words: beautify it, make it delightful, make it
+   seamless so the user understands at a glance "rather than giving it too much explanation". Concretely:
+   - Cut copy everywhere: one short line per Raya turn, no paragraphs, no subtitles that repeat the title.
+   - Fewer visible controls per card; the obvious next action is primary, the rest quiet.
+   - Motion: the first-look timeline and the found card should feel alive (stagger, count-up numbers), with reduced motion respected.
+   - Check every path end to end as a new user: Take a look / Not now; CRM connect / Later / No CRM; email; import; teammate; done.
+   - Reference: Claude, Perplexity, Grok onboarding and follow-ups; docs/onboarding-scenarios.md for sign-in variants.
+7. Then the old plan below from item 5 on: sidebar "Raya on your phone" tile with Telegram/Slack QR; Telegram and Slack sign-in
+   scenarios; infer UAT's 3 sign-up questions from the first look; import as its own step; Meetings and Events as simple lists.
+
+### Still unverified
+- Google sign-in mock (needs manual sign-out). Follow-up chips in a normal chat. Undo on the first look's "Not now".
+
+---
+
 ## START HERE: sixth session (written 9 Dec 2026, updated at ~50% of the 5-hour limit, last code commit `bf01585`)
 
 Branch `raya-chat-shell`, local commits only, never push. Preview: another chat owns the launch, so use
