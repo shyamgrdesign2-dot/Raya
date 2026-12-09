@@ -32,6 +32,22 @@ Everything below "Resume here (fourth session)" is still true; this block is the
 - Sidebar now shows user-pinned threads (`thread.pinned`) in the Pinned section. **Not verified:** the sidebar thread row ⋮ may
   not offer Pin; check `ThreadRow`'s menu and add Pin/Unpin (RecentChats.jsx `chatActions` has it).
 
+### Latest (after the fifth-session block was written; last code commit is the one after `59db3a8`)
+- Records opened from inside a thread (company/deal/person links, e.g. `data-risk-deal-name` in Outputs.jsx) now keep the
+  thread as the left column (effect in App.jsx using `prevPath` + `sidebarNav` refs). Sidebar links still open full width.
+  Verified: chat → /opportunities shows `.side-chat`; sidebar → Projects closes it.
+- Inbox tabs share the title's left edge and stick to the top with the toolbar (toolbar `top: 43px` under the tabs).
+  Client said "open the sidebar, many things are breaking": recheck the Inbox with the chat column open and the sidebar open.
+- "Why this change" is a green tinted pill; its evidence opens in a green gradient panel with a left rule (client: visible, not
+  faded). CRM updates (`.update-card`) now match the record-change cards. **Not visually verified** (screenshot was cut short).
+- **Showcase thread NOT started.** Client asked (top priority): one pinned thread per user with every card and answer variant
+  (see block types in `docs/agent-card-spec.md` §2: text, banner, fields, message, choice, rows, change, why, steps, actions,
+  progress, range, quote, sources, compare, rule, stats, trend, bars, funnel, table, plus artifact and file cards). Seed it like
+  the Getting started thread (`dispatch({ type: 'chatCreate', ..., kind: 'onboarding' })` in
+  `src/features/onboarding-thread/index.jsx:63`); pin it (sidebar now honours `pinned`). Also write `docs/showcase-thread.md`
+  listing each variant, what it demos and how to show it. Then the end-to-end test: onboarding → project → agent in project →
+  artifact → canvas → close.
+
 ### Client feedback queue, NOT done (in this order)
 1. **Showcase thread + end-to-end test (client, top priority).** For every user (new and repeat), keep ONE pinned thread
    that shows every UI card type and every answer variant the agent can give, so the client can demo them one by one:
