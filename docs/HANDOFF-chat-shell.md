@@ -970,3 +970,8 @@ Open:
 - Meetings and Events as simple lists; follow-up chips in a normal chat.
 
 - Round 4 (see git log): all-set reply in the answer gutter with 🎉 and 5 asks; phone card hint above the QR codes; sidebar phone line bold key words.
+- Round 5: reply bar (Copy, Good, Bad, time) only after content replies (first look, stats cards, typed answers); setup cards have none.
+
+### Still open after round 5
+- Not tested live: skipped-rows CSV button after an import; the import canvas at narrow widths (around 1024px and below); the redesigned Google sign-in pop-up with real clicks.
+- Older open items: Meetings and Events as simple lists; follow-up chips in an ordinary chat thread.
