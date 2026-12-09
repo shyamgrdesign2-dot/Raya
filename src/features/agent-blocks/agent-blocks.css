@@ -536,3 +536,6 @@
 [data-teammate-tools] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
 [data-teammate-tools] span { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
 @media (prefers-reduced-motion: reduce) { [data-connect-spin] { animation: none; } }
+
+/* A card inside a chat answer takes the answer's full width (the answer body aligns its children to the start). */
+[data-answer-body] > [data-agent-reply] { align-self: stretch; }

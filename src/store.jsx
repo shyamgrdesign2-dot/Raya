@@ -1061,6 +1061,10 @@ function core(s, a) {
     // { opp: { Id (tempId('Opportunity')), Name, AccountId, Amount, CloseDate, StageName, NextStep } }. The rest is filled here, with
     // 1 logged 'created' change (a Raya Change, model.js newChange), so the morning brief lists it as a pipeline movement.
     // { id }: removes a deal the user just added (onboarding Undo, plan B).
+    // { id, object, rows, columns, mapping }: a people or companies list imported from chat (plan C). Kept as a list until those records
+    // have their own store; Undo removes it.
+    case 'importListAdd': return { ...s, importLists: [...(s.importLists || []), { id: a.id, object: a.object, rows: a.rows, columns: a.columns, mapping: a.mapping, at: now() }] }
+    case 'importListRemove': return { ...s, importLists: (s.importLists || []).filter(x => x.id !== a.id) }
     case 'oppRemove': return { ...s, opps: s.opps.filter(o => o.Id !== a.id) }
     /* Sample data (plan B, 9 Dec 2026): a user with nothing to connect can try Raya on the seeded demo deals, each marked sample, with
        state.sampleData set so the app can label it and offer Remove. Removing takes only the sample deals away. */
@@ -1574,6 +1578,12 @@ export function StoreProvider({ children, navigation }) {
       dispatch({ type: 'chatPending', chatId: id, pending: false })
       dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, text: 'Ask only is on, so I changed nothing. Switch the mode to Agent and send it again to have me do this.' } })
     }, 700)
+    // Import from chat (plan C, 9 Dec 2026): "import my contacts" answers with the import card; nothing is saved until Import.
+    else if (!forced && opts.mode !== 'ask' && /\bimport\b/i.test(text) && /\b(list|csv|xlsx|spreadsheet|file|deals?|contacts?|people|leads?|compan(y|ies)|accounts?)\b/i.test(text)) later(() => {
+      const object = /\b(contacts?|people|leads?)\b/i.test(text) ? 'people' : /\b(compan(y|ies)|accounts?)\b/i.test(text) ? 'companies' : 'deals'
+      dispatch({ type: 'chatPending', chatId: id, pending: false })
+      dispatch({ type: 'chatMessage', chatId: id, message: { role: 'assistant', demo: true, kind: 'import', object, text: `Send me the ${object === 'deals' ? 'deals' : object} and I will map the columns. Nothing is saved until you press Import.` } })
+    })
     // A page from a conversation (10 Nov 2026, src/artifacts.js): the reply carries the artifact, private to the asker. Never in Ask only.
     else if (!forced && opts.mode !== 'ask' && matchArtifact(text)) later(() => {
       const st = getState(), hit = matchArtifact(text)

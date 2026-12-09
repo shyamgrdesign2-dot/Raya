@@ -49,6 +49,7 @@ import { Ring } from './Ring'
 import { THEMES, setTheme } from '../theme'
 import { useBrowserTheme } from '../features/settings-wave/use-browser-theme'
 import { OptionChip } from './OutputCard'
+import { ImportReply } from '../features/agent-blocks/import-reply'
 import { SetupMention, openOnboarding, onboardingProgress } from '../features/onboarding-thread'
 
 /* Plays show only on the Growth plan, id team (18 Oct 2026): shared plays hand work from a leader to reps, so a solo workspace has no use for
@@ -399,6 +400,7 @@ export function Thread({ chat }) {
           {m.kind === 'skillAsk' && <SkillAskReply chat={chat} m={m} />}
           {m.kind === 'jobs' && <JobsReply chat={chat} />}
           {m.kind === 'connect' && <ConnectReply chat={chat} m={m} />}
+          {m.kind === 'import' && <ImportReply chat={chat} m={m} />}
           {m.card?.kind === 'outbound' && (
             <div className="plan-card">
               <div className="row gap8 faint small"><Face teammate={TEAMMATE.sachin} size={24} dot={false} />Outbound Prospector · Outbound</div>

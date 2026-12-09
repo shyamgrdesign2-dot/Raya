@@ -218,7 +218,7 @@ export function ConnectSheet({ req, onClose }) {
    A CRM with write-back on writes what you approve: notes, tasks, deal updates and the leads an approved outbound batch emailed. */
 const WRITE_BACK = 'Notes, tasks and the updates you approve: deal stage, close date, contact roles and new leads.'
 // Only needs with a CONSENT entry: a single-app need (HubSpot for HubSpot Admin) has none, so HubSpot shows the CRM consent once.
-function consentFor(app, c) {
+export function consentFor(app, c) {
   const ns = needsOf(app).filter(n => CONSENT[n])
   const pick = k => { const v = [...new Set(ns.map(n => CONSENT[n][k]))]; return (v.length > 1 ? v.filter(x => x !== 'Nothing.') : v).join(' ') }
   return { read: pick('read'), write: ns.includes('crm') && c?.writeBack ? WRITE_BACK : pick('write'), never: pick('never') }

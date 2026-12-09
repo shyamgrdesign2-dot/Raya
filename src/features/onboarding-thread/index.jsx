@@ -14,6 +14,7 @@ import { appFor, has } from '../../connect'
 import { meetingRows } from '../../calendar'
 import { tempId } from '../../model'
 import { STAGES } from '../../data'
+import { consentFor } from '../../components/ConnectSheet'
 import './onboarding-thread.css'
 
 const CRMS = ['Salesforce', 'HubSpot', 'Zoho CRM', 'Pipedrive', 'Attio']
@@ -99,13 +100,22 @@ function useOnboarding() {
     set({ ...patch, step: ORDER[at], ...(ORDER[at] === 'done' ? { closedAt: new Date().toISOString() } : {}) })
   }
   const onAction = (action, context = {}) => {
+    // Plan C: picking an app opens its connect card inline; the card's Connect opens the sign-in, Not now goes back to the list.
+    if (action === 'pick') return set({ picked: { need: context.need, app: context.app }, cleared: state.connectLast?.at })
+    if (action === 'connect' && context.op) {
+      const p = latest.current.picked
+      if (context.op === 'later') return set({ picked: undefined, cleared: state.connectLast?.at })
+      if (context.op === 'copy') return onAction('admin-copy')
+      if (context.op === 'connect' || context.op === 'retry') return onAction('connect', { need: p?.need || context.need, app: p?.app || context.app })
+      return
+    }
     if (action === 'connect') {
       // Remember what was tried, so a cancelled or failed sign-in can show in this step with Try again (plan B).
       set({ tried: { need: context.need, app: context.app, at: Date.now() } })
       return openConnect({ need: context.need, app: context.app, origin: 'onboarding' })
     }
     if (action === 'retry' && latest.current.tried) return onAction('connect', latest.current.tried)
-    if (action === 'pick-other') return set({ cleared: state.connectLast?.at })
+    if (action === 'pick-other') return set({ cleared: state.connectLast?.at, picked: undefined })
     // No CRM (plan B): tell me about a deal, in one line, and I add it.
     // Raya's ask is a note, so it lands in order with what the user types back.
     if (action === 'deal-ask') return latest.current.dealAsk ? undefined : set({ dealAsk: true, notes: [...(latest.current.notes || []), { id: 'n' + Date.now(), step: 'email', a: DEAL_ASK }] })
@@ -204,7 +214,7 @@ function useOnboarding() {
       act = later && (() => onAction(later))
     } else if (app && (step === app[2] || step === 'crm' || step === 'email')) {
       answer = `Opening ${app[1]}. You sign in there; I only get read access until you approve more.`
-      act = () => onAction('connect', { need: app[2], app: app[1] })
+      act = () => { onAction('pick', { need: app[2], app: app[1] }); onAction('connect', { need: app[2], app: app[1] }) }
     } else if (step === 'crm' && /\b(no crm|don'?t have|do not have|none|spreadsheet|excel|sheets?)\b/i.test(t)) {
       answer = 'No problem. We can start without a CRM.'
       act = () => onAction('crm-none')
@@ -251,7 +261,7 @@ function parseDeal(text) {
 
 const adminRequest = (app, state) => `Hi, could you approve Raya for ${app}? It reads companies, people and deals, and changes nothing without approval. Requested by ${state.user?.Name || 'me'}.`
 
-function buildItems(state, ob) {
+function buildItems(state, ob, connecting) {
   const at = ORDER.indexOf(ob.step)
   const reached = id => ORDER.indexOf(id) <= at
   const name = (state.user?.Name || '').split(' ')[0]
@@ -266,13 +276,21 @@ function buildItems(state, ob) {
   const failedHere = need => ob.tried?.need === need && last && last.name === ob.tried.app && last.at >= ob.tried.at && last.at !== ob.cleared && ob.step === need
   const notice = need => failedHere(need) ? [{ type: 'banner', tone: last.outcome === 'failed' ? 'error' : 'warning',
     text: last.outcome === 'failed' ? last.reason || `${last.name} did not respond. Nothing was shared.` : `${last.name} was not connected. You closed the sign-in, so nothing was shared.` }] : []
-  const retry = need => failedHere(need) ? [{ kind: 'neutral', label: 'Pick another app', name: 'pick-other' }, { kind: 'tonal', label: 'Try again', name: 'retry' }] : []
+  const retry = need => failedHere(need) && !(ob.picked?.need === need) ? [{ kind: 'neutral', label: 'Pick another app', name: 'pick-other' }, { kind: 'tonal', label: 'Try again', name: 'retry' }] : []
   // An app already connected reads Connected with a check; one waiting on an admin reads Requested.
   const appRow = (app, need) => {
     const st = state.conn?.[app]?.status
     return { logo: app, title: app, ...(st === 'connected' ? { tag: { label: 'Connected', tone: 'success' } }
-      : { action: { label: st === 'admin' ? 'Requested' : 'Connect', name: 'connect', context: { need, app } } }) }
+      : { action: { label: st === 'admin' ? 'Requested' : 'Connect', name: 'pick', context: { need, app } } }) }
   }
+  // The picked app's inline connect card (plan C), its state read from the sign-in sheet, the last result and the connection.
+  const connectBlock = need => {
+    const app = ob.picked.app, c = consentFor(app) || {}, st = state.conn?.[app]?.status
+    const stateOf = connecting && connecting.app === app ? 'connecting' : st === 'admin' ? 'admin' : failedHere(need) ? 'failed' : st === 'connected' ? 'connected' : 'idle'
+    return { type: 'connect', app, state: stateOf, account: state.user?.Email, reason: stateOf === 'failed' && last.outcome === 'cancelled' ? `You closed the ${app} sign-in, so nothing was shared.` : last?.reason,
+      read: c.read, can: c.write, never: c.never, skipLabel: 'Other apps', action: { name: 'connect', context: { need, app } } }
+  }
+  const pickedFor = need => ob.picked?.need === need && ob.step === need
   const fold = (text, step, key, tone = 'success') => ({ resolved: { text, tone, undo: { name: 'undo', context: { step, key } } } })
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
 
@@ -283,7 +301,7 @@ function buildItems(state, ob) {
     { type: 'text', id: 'crm-lead', text: "Let's start with where your deals live." },
     { type: 'card', id: 'crm', icon: 'connector', title: 'Where do your deals live?', sub: 'Connect your CRM and I will read your companies, people and deals.',
       status: ob.crm ? null : { label: 'Step 1 of 4', tone: 'neutral' },
-      blocks: ob.crm ? [] : [...notice('crm'), { type: 'rows', items: CRMS.map(app => appRow(app, 'crm')) }],
+      blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: CRMS.map(app => appRow(app, 'crm')) }],
       ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) },
   ]
@@ -308,7 +326,7 @@ function buildItems(state, ob) {
     sub: none ? 'Pick one. You can add the others any time.' : 'So I can log activity, prep your meetings and send drafts from your own address.',
     status: ob.email ? null : { label: 'Step 2 of 4', tone: 'neutral' },
     blocks: ob.email ? (ob.deal ? [{ type: 'fields', items: [{ label: 'Company', value: ob.deal.company }, { label: 'Stage', value: ob.deal.stage }, ...(ob.deal.amount ? [{ label: 'Amount', value: money(ob.deal.amount) }] : [])] }] : [])
-      : [...notice('email'), { type: 'rows', items: [
+      : pickedFor('email') ? [connectBlock('email')] : [...notice('email'), { type: 'rows', items: [
         ...MAILS.map((app, i) => ({ ...appRow(app, 'email'), ...(none && i === 0 ? { tag: { label: 'Recommended', tone: 'success' } } : {}) })),
         ...(none ? [
           { icon: 'up', title: 'Import a file', meta: 'CSV or spreadsheet', action: { label: 'Import', name: 'import' } },
@@ -393,7 +411,7 @@ function buildItems(state, ob) {
   if (ob.importOpen || ob.importIds?.length) {
     const at = items.findIndex(i => i.type === 'card' && i.id === ob.importFrom)
     const card = { type: 'card', id: 'import-run', icon: 'up', title: 'Import deals', sub: 'Mapped for you. Nothing is saved until you press Import.',
-      blocks: [{ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean), duplicates: 1,
+      blocks: [{ type: 'import', object: 'deals', apps: [has(state, 'crm') && appFor(state, 'crm')].filter(Boolean), existing: (state.opps || []).filter(o => !o.imported).map(o => String(o.Name || '').toLowerCase()),
         ...(ob.importIds?.length ? { result: { created: ob.importIds.length, merged: 0, skipped: 0 } } : {}),
         fields: IMPORT_FIELDS, action: { name: 'import' } }] }
     items.splice(at >= 0 ? at + 1 : items.length, 0, card)
@@ -421,7 +439,8 @@ export function OnboardingThread({ chat }) {
   // A connection made in the ConnectSheet moves the thread on by itself; "needs your admin" moves on too, marked as waiting.
   useAutoAdvance(state, ob, dispatch)
 
-  const items = buildItems(state, ob)
+  const { connectReq } = useStore()
+  const items = buildItems(state, ob, connectReq)
   // Free-text exchanges sit after the card of the step they were about.
   const notes = ob.notes || []
   const merged = []

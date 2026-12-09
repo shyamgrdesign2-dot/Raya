@@ -244,7 +244,8 @@ function threadStarters(state, go, start, reopenSetup) {
     // Plan B: a skipped CRM step comes back as the first tile, saying what it unlocks.
     { key: 'crm', label: 'Connect your CRM to see your deals', go: () => go('/connectors?cat=crm') },
     { key: 'email', label: 'Connect email and calendar', go: () => go('/connectors?cat=email') },
-    { key: 'import', label: 'Import a contact list', go: () => go('/import') },
+    // Plan C: import happens in a thread, as an import card.
+    { key: 'import', label: 'Import a contact list', run: 'Import my contacts' },
     { key: 'what', label: 'What can you do for my sales team?', run: 'What can you do for my sales team?' },
   ]
   else {

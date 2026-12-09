@@ -262,9 +262,13 @@ mapping with pill selects, first-5-rows preview, duplicates Merge / Skip, result
 created with character, schedule, tools with logos, asks-before). Registered in `BLOCKS`, documented in the schema comment, 5 new
 gallery examples (#/ds, dark and light checked). App logos on `rows` (done in B). Onboarding uses the import card in-thread (No
 CRM, Two ways, import step) creating real deals with Undo, and the created teammate renders as a teammate block.
-Left for later: the `connect` block is not yet used in onboarding (the CRM card still opens `ConnectSheet`, with inline
-failure / admin states from plan B); import from chat ("import my contacts"), the + menu and Settings → Import not wired; file
-upload uses a sample file (names only, nothing parsed).
+Leftovers finished (same day): picking an app in onboarding's CRM / email card (or typing its name) shows the inline `connect`
+card (idle → connecting while the sheet is open → failed / admin / connected, "Other apps" goes back to the list);
+"import my contacts / deals / companies" in any chat, the + menu's "Import a list" and the home's "Import a contact list" tile
+answer with an import card (`import-reply.jsx`, `m.kind === 'import'`): deals become real deals, people and companies are kept as
+`state.importLists` (no people store yet), result kept on `chat.imports`, Undo removes them. CSV upload and pasted rows (comma or
+tab) are parsed in the browser; XLSX still falls back to the sample file. Duplicates are counted against existing deal names.
+Agent cards inside chat answers now take full width. Still open: Settings → Import (no thread-shell Settings page yet).
 
 
 Add to `agent-blocks.jsx` (and document in its schema comment):

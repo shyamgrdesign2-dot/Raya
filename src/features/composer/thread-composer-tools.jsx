@@ -7,7 +7,7 @@ import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu'
-import { Paperclip, Plug, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
+import { FileUp, Paperclip, Plug, Plus, ScrollText, Settings2, Telescope, Zap } from '../../components/icons'
 import { FillPrompt, SavedPrompts, Skills } from '../../components/ComposerPlus'
 import { placeholdersOf } from '../../data/prompts'
 import './thread-composer.css'
@@ -28,6 +28,8 @@ export function ComposerAdd({ onUpload, full, onInsert, research, onResearch, of
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" data-tc-menu="">
         <DropdownMenuItem disabled={full} onSelect={onUpload}><Paperclip aria-hidden="true" />{full ? 'Add files (5 max)' : 'Add files'}</DropdownMenuItem>
+        {/* Plan C: import a list from any thread. It asks Raya, who answers with the import card. */}
+        <DropdownMenuItem onSelect={() => onInsert?.('Import a list of deals')}><FileUp aria-hidden="true" />Import a list</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setOpen('prompts')}><ScrollText aria-hidden="true" />Saved prompts</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setOpen('skills')}><Zap aria-hidden="true" />Skills</DropdownMenuItem>
         <DropdownMenuSeparator />
