@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon as RayaIcon } from '@/components/icons'
 import { ShimmerStatus } from '@/components/ui/shimmer-status'
+import { threadShell } from '@/app/flags'
 
 /* The work log (chat structure review, 8 Dec 2026, after Claude's collapsed reasoning and tool calls).
    Every reply that does work reads in 1 order: who (the answer head), how (this log, 1 line, collapsed), what (the answer itself).
@@ -26,12 +27,20 @@ export function WorkLogToggle({ state, label, open, onToggle }) {
   const lead = LEAD[state]
   return (
     <button type="button" className="tool-call-head" data-work-log-toggle="" data-run-disclosure={state} aria-expanded={open} onClick={onToggle}>
-      {lead ? <RayaIcon name={lead} size="xs" /> : <i data-work-log-pulse="" aria-hidden="true" />}
-      {state === 'run' ? <ShimmerStatus label={label} announce={false} /> : <span>{label}</span>}
+      {/* Thread shell (client, 9 Dec 2026, "like Codex / Perplexity"): a plain spinner and plain words while it works, no shimmer. */}
+      {lead ? <RayaIcon name={lead} size="xs" /> : <i data-work-log-pulse="" data-work-log-spin={threadShell ? '' : undefined} aria-hidden="true" />}
+      {state === 'run' && !threadShell ? <ShimmerStatus label={label} announce={false} /> : <span>{label}</span>}
       <RayaIcon name="chev" size="xs" data-run-chev="" />
     </button>
   )
 }
+
+/* A verb icon per step (thread shell), read from the step's first word unless the step names one: reads and searches are quiet,
+   writes and waits stand out. */
+const VERB = [[/^(read|reading|pulled|opened|looked)/i, 'file'], [/^(search|searched|found|finding|checked|checking|tested|matched)/i, 'search'],
+  [/^(draft|drafted|writing|wrote|write)/i, 'edit'], [/^(update|updated|prepared|changed|imported|created)/i, 'record'],
+  [/^(approve|wait|waiting)/i, 'hourglass'], [/^(sent|send|sending)/i, 'mail']]
+const verbIcon = s => s.icon || VERB.find(([re]) => re.test(s.label))?.[1] || 'checklist'
 
 /* The steps on a rail. steps: [{ label, state, meta?, items?: node[] }]. Items are WorkLogNote and WorkLogTool, in the order they happened. */
 export function WorkLog({ steps, label = 'Steps' }) {
@@ -39,7 +48,9 @@ export function WorkLog({ steps, label = 'Steps' }) {
     <ol data-work-log="" aria-label={label}>
       {steps.map((s, i) => (
         <li key={i} data-work-log-step={s.state}>
-          <span data-work-log-marker="" aria-hidden="true">{MARK[s.state] ? <RayaIcon name={MARK[s.state]} size="xs" /> : <i />}</span>
+          <span data-work-log-marker="" aria-hidden="true">{threadShell
+            ? (s.state === 'run' ? <i data-work-log-spin="" /> : <RayaIcon name={s.state === 'failed' ? 'warn' : s.state === 'you' ? 'hourglass' : verbIcon(s)} size="xs" />)
+            : MARK[s.state] ? <RayaIcon name={MARK[s.state]} size="xs" /> : <i />}</span>
           <div data-work-log-main="">
             <p data-work-log-line="">
               <span data-work-log-label="">{s.label}</span>

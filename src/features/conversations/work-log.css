@@ -116,3 +116,29 @@
 [data-work-log-tool-state] { flex: none; margin-inline-start: auto; color: var(--muted-foreground); }
 [data-work-log-tool="done"] [data-work-log-tool-state] { color: var(--success-soft-foreground); }
 [data-work-log-tool="run"] [data-work-log-tool-state] { color: var(--agent-ink); }
+
+/* Thread shell (fifth session, client: "handle the processing like Codex, Perplexity, Grok"). Neutral greys only: a plain spinner
+   for the live step, a verb icon per step, finished steps quiet, the current step in full ink, waiting in amber, failed in red. */
+[data-thread-shell] [data-work-log-toggle] { color: var(--muted-foreground); }
+[data-thread-shell] [data-work-log-toggle][data-run-disclosure="run"] { color: var(--foreground); }
+[data-thread-shell] [data-work-log-toggle][data-run-disclosure="failed"] { color: var(--destructive-soft-foreground); }
+[data-thread-shell] [data-work-log-spin] {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1.5px solid var(--border-strong);
+  border-block-start-color: var(--foreground);
+  border-radius: var(--radius-pill);
+  background: none;
+  animation: work-log-spin 0.8s linear infinite;
+}
+@keyframes work-log-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { [data-thread-shell] [data-work-log-spin] { animation: none; } }
+[data-thread-shell] [data-work-log-step] [data-work-log-marker] { background: none; color: var(--muted-foreground); }
+[data-thread-shell] [data-work-log-step="done"] [data-work-log-line] { color: var(--muted-foreground); }
+[data-thread-shell] [data-work-log-step="run"] [data-work-log-line] { color: var(--foreground); font-weight: 500; }
+[data-thread-shell] [data-work-log-step="you"] :is([data-work-log-marker], [data-work-log-line]) { color: var(--warning-soft-foreground); }
+[data-thread-shell] [data-work-log-step="failed"] :is([data-work-log-marker], [data-work-log-line]) { color: var(--destructive-soft-foreground); }
+[data-thread-shell] [data-work-log-step="wait"] [data-work-log-marker],
+[data-thread-shell] [data-work-log-step="skipped"] [data-work-log-marker] { opacity: 0.5; }
+[data-thread-shell] [data-work-log-tool="run"] [data-work-log-tool-state] { color: var(--foreground); }
+[data-thread-shell] [data-work-log-tool="done"] [data-work-log-tool-state] { color: var(--muted-foreground); }

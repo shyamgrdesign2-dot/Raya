@@ -59,7 +59,8 @@ export const SHOWCASE_TURNS = [
     { label: 'Found 40 companies', state: 'done' }, { label: 'Checked fit for 40', state: 'done' },
     { label: 'Writing 12 emails', state: 'run', items: [<WorkLogTool key="t" name="Draft email" detail="Quill Labs, Maya Chen" state="run" />] },
     { label: 'Wait for your approval', state: 'wait' },
-  ] }, items: ex('plan') },
+  ] }, // The timeline above already lists the steps, so the plan card keeps only its settings (no duplicate steps list).
+  items: ex('plan').map(c => ({ ...c, blocks: c.blocks.filter(b => b.type !== 'steps') })) },
   { id: 'progress', ask: 'How far along is the RFP?', show: 'blocks', items: ex('rfp') },
   { id: 'forecast', ask: 'What will we close this quarter?', show: 'blocks', items: ex('forecast') },
   { id: 'evidence', ask: 'Why do you think Helix is at risk?', show: 'blocks', items: ex('evidence') },
@@ -161,7 +162,7 @@ export function ShowcaseReply({ chat, m }) {
 /* Seed once per user: the thread, its turns, and the dashboard the artifact turn opens. Deleting the thread keeps it gone
    (showcaseSeeded stays set); Start as new user / Switch to repeat user reset state, so each user starts with it. */
 // Bump when the turns change: an existing showcase thread is re-seeded in place (same id, pinned state kept).
-export const SHOWCASE_V = 4
+export const SHOWCASE_V = 6
 export const showcaseStale = state => {
   const c = state.chats.find(x => x.kind === 'showcase')
   return c ? c.showcaseV !== SHOWCASE_V : !state.showcaseSeeded

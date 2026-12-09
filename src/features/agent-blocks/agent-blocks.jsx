@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
 import { Logo } from '@/components/ui'
 import { ConnectBlock, ImportBlock, TeammateBlock } from './rich-blocks'
-import { BarsBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
+import { BarsBlock, DonutBlock, FunnelBlock, TableBlock, TrendBlock } from './chart-blocks'
 import './agent-blocks.css'
 
 /* Agent blocks (Dec 2026, from the user's "find the pattern across every card the agent makes, and build 1 dynamically
@@ -255,6 +255,7 @@ const BLOCKS = {
   trend: TrendBlock,
   bars: BarsBlock,
   funnel: FunnelBlock,
+  donut: DonutBlock,
   table: TableBlock,
   connect: ConnectBlock,
   import: ImportBlock,
