@@ -25,6 +25,8 @@ const MAP = {
   'X': [['x'], 'x'], 'Reddit': [['reddit-icon'], 'reddit'],
   // Not a connector: a channel Raya reaches the user on (account.js CHANNELS).
   'Telegram': [['telegram'], 'telegram'],
+  // A channel to come (seventh session: shown as Coming soon beside Slack and Telegram).
+  'WhatsApp': [['whatsapp-icon'], 'whatsapp'],
   // Google Workspace: the Google G (the Workspace mark in the pack is a wordmark, skipped). Its scope chips use the product marks below.
   'Google Workspace': [['google-icon'], 'google'],
   'Google Drive': [['google-drive'], 'googledrive'], 'Google Docs': [[], 'googledocs'], 'Google Sheets': [[], 'googlesheets'],
@@ -44,7 +46,7 @@ const simple = s => { const i = s && Object.values(si).find(x => x.slug === s); 
 // Every connector named in the APPS list.
 const src = readFileSync(new URL('../src/data.js', import.meta.url), 'utf8')
 // Plus the channel brands that are not connectors (Telegram), and the Google product marks on Google Workspace's scope chips.
-const names = [...[...src.split('export const APPS')[1].split('\n]')[0].matchAll(/name: '([^']+)'/g)].map(m => m[1]), 'Telegram', 'Google Drive', 'Google Docs', 'Google Sheets', 'Google Tasks', 'Google Meet']
+const names = [...[...src.split('export const APPS')[1].split('\n]')[0].matchAll(/name: '([^']+)'/g)].map(m => m[1]), 'Telegram', 'WhatsApp', 'Google Drive', 'Google Docs', 'Google Sheets', 'Google Tasks', 'Google Meet']
 
 const OFFICIAL_ONLY = true
 const out = {}, report = { override: [], original: [], mono: [], none: [] }

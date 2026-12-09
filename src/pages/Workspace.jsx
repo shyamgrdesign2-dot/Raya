@@ -36,6 +36,7 @@ import { flags, threadShell } from '../app/flags'
 import { OnboardingChat, ensureOnboardingChat, onboardingProgress, onboardingThreadOpen, openOnboarding } from '../features/onboarding-thread'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
 import { PhoneBanner } from '../features/phone-entry'
+import { Ring } from '../components/Ring'
 import { onboardingGuideOf } from '../features/first-run-wave/model'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
@@ -239,7 +240,8 @@ function threadStarters(state, go, start, reopenSetup) {
   // Setup pending: the first chip always offers to finish it, and reopens the onboarding thread where it stopped.
   // Thread shell (plan A): the tile follows the Getting started thread and opens it where it stopped.
   const g = state.stage !== 'new' ? null : threadShell ? (onboardingThreadOpen(state) ? onboardingProgress(state) : null) : onboardingGuideOf(state)
-  const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, progress: g, go: reopenSetup }] : []
+  // Thread shell (seventh session): setup lives in a strip on top of the composer (SetupBar), not as a tile among the starters.
+  const setup = !threadShell && g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, progress: g, go: reopenSetup }] : []
   let list
   if (!crm && !email) list = [
     // Plan B: a skipped CRM step comes back as the first tile, saying what it unlocks.
@@ -276,6 +278,22 @@ function ThreadStarters({ start }) {
   </ul>
 }
 
+/* Setup strip (client, seventh session): attached to the top of the composer while setup is open, in the warning tone because it is
+   unfinished. The ring and "2 of 5" say how far; the line names the next step; the whole strip reopens Getting started there. */
+function SetupBar() {
+  const { state, go, dispatch, newId } = useStore()
+  if (!threadShell || state.stage !== 'new' || !onboardingThreadOpen(state)) return null
+  const p = onboardingProgress(state)
+  if (p.done >= p.total) return null
+  return <button type="button" data-setup-bar="" onClick={() => openOnboarding({ state, dispatch, newId, go })} aria-label={`Finish setup, ${p.done} of ${p.total} done. Next: ${p.next}`}>
+    <Ring n={p.done} total={p.total} size={16} />
+    <span data-setup-bar-label="">Finish setup</span>
+    <span data-setup-bar-next="">Next: {p.next}</span>
+    <span data-setup-bar-count="">{p.done} of {p.total}</span>
+    <RayaIcon name="right" size="xs" />
+  </button>
+}
+
 function ChatHero({ children, examples, day, overview = false }) {
   const { state, send, go, command, startThread, teammateAsk } = useStore()
   const [text, setText] = useState('')
@@ -296,7 +314,7 @@ function ChatHero({ children, examples, day, overview = false }) {
       {/* Simplified 10 Nov 2026 (Attio's home, at Mothi's ask): the greeting alone. A new workspace keeps the line that says what Raya does. */}
       {!overview && <h1>{greeting()}{name ? `, ${name}` : ''}.</h1>}
       {examples !== false && !day && <p className="home-what">Raya keeps your deals up to date from your email and meetings. Nothing changes until you approve.</p>}
-      <div className="home-compose">{day && !overview && <RecentChatLine />}{day && overview && <RecentChatTag />}<Composer big autoFocus={!overview || Boolean(heroPrompt)} initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder={overview ? askTips(state) : 'Ask Raya'} mentions={mentionList(state)} teammates={teammates} />
+      <div className="home-compose">{threadShell && <SetupBar />}{day && !overview && <RecentChatLine />}{day && overview && <RecentChatTag />}<Composer big autoFocus={!overview || Boolean(heroPrompt)} initial={heroPrompt} onSend={(t, o) => start(t, undefined, o)} onCommand={t => command(t)} onText={setText} placeholder={overview ? askTips(state) : 'Ask Raya'} mentions={mentionList(state)} teammates={teammates} />
         {!overview && <p className="home-fall">{FALLIBLE}</p>}
 </div>
       {text.trim() && jobsIn(text).length ? <JobSuggest text={text} onRun={id => start(text.trim(), { job: id, whatId: accountIn(text) })} />

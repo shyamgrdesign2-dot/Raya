@@ -118,7 +118,7 @@ export const iconManifest = {
   people: 'Profile2User',
   person: 'Profile2User',
   personAdd: 'UserAdd',
-  pin: 'Bookmark2',
+  pin: 'tp-pin',
   pipeline: 'Kanban',
   plan: 'Crown1',
   play: 'Play',
@@ -188,7 +188,7 @@ export const iconFallbackNotes = {
   linkedin: 'The legacy social-action name maps to Share. Use the brand logo asset for a LinkedIn identity.',
   more: 'Raya uses three freestanding vertical dots.',
   news: 'Gift is the closest release or update cue in the approved set.',
-  pin: 'The free set lacks a thumbtack. Confirm the bookmark fallback in the Pro review.',
+  pin: 'The client pin (pin-2, TatvaPractice icon set), drawn as a local glyph.',
   spark: 'Raya supplies its two-spark brand geometry. Render it through BrandMark.',
   x: 'Dismiss uses a plain X. Close-square is the dedicated overlay control.',
 } as const;

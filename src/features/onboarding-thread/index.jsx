@@ -4,6 +4,7 @@
    decided step folds to one line; the thread resumes where it stopped (state.onboardingThread). Connecting uses the real
    ConnectSheet, so cancel, failure and "needs your admin" all come back here as states. */
 import { useEffect, useRef, useState } from 'react'
+import { Logo } from '../../components/ui'
 import { useStore } from '../../store'
 import { AgentReply } from '../agent-blocks/agent-blocks'
 import { Composer } from '../../components/ui'
@@ -54,8 +55,11 @@ export function onboardingProgress(state) {
     found: ORDER.indexOf('found') < at,
     teammate: ob.teammate && ob.teammate !== 'later',
   }
-  return { done: DECIDED.filter(id => real[id]).length, total: DECIDED.length }
+  // The next step still open, named for the home setup strip (seventh session).
+  const next = DECIDED.find(id => !real[id])
+  return { done: DECIDED.filter(id => real[id]).length, total: DECIDED.length, next: next && NEXT_LABEL[next] }
 }
+const NEXT_LABEL = { scan: 'Take a first look', crm: 'Connect your CRM', email: 'Connect email and calendar', found: 'See what I found', teammate: 'Create your first teammate' }
 
 /* The Getting started thread (plan A, 9 Dec 2026): onboarding is a real chat in state.chats (kind 'onboarding'), pinned at the top
    of the sidebar. It is created once per workspace; if the user deleted it, opening setup makes it again. Returns its id. */
@@ -146,7 +150,10 @@ function useOnboarding() {
     if (action === 'scan-go') {
       set({ scan: 'running', scanAt: Date.now() })
       // The Google sign-in already covers Gmail and Calendar (simulated consent at sign-in), so the email step is done too.
-      window.setTimeout(() => { dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' }); next('scan', { scan: 'done' }) }, SCAN_MS)
+      window.setTimeout(() => {
+        if (latest.current.scan !== 'running') return // stopped while it ran
+        dispatch({ type: 'connectResult', name: 'Google Workspace', outcome: 'connected' }); next('scan', { scan: 'done' })
+      }, SCAN_MS)
       return
     }
     if (action === 'scan-skip') return next('scan', { scan: 'skipped' })
@@ -325,6 +332,7 @@ function buildItems(state, ob, connecting) {
       read: c.read, can: c.write, never: c.never, skipLabel: 'Other apps', action: { name: 'connect', context: { need, app } } }
   }
   const pickedFor = need => ob.picked?.need === need && ob.step === need
+  const crmLinked = Boolean(ob.crm) && !['later', 'none', 'admin'].includes(ob.crm)
   const fold = (text, step, key, tone = 'success') => ({ resolved: { text, tone, undo: { name: 'undo', context: { step, key } } } })
   const label = v => v === 'later' ? 'Skipped for now' : v === 'none' ? 'Starting without a CRM' : v === 'admin' ? 'Waiting for your admin' : `${v} connected`
 
@@ -332,7 +340,7 @@ function buildItems(state, ob, connecting) {
     // Client (fifth session): warmer, with the key words bold.
     // Client (fifth session, "too many boxes"): one line of intro with the value in it, then ONE card for the first look. The
     // card keeps its checked list as the result; the findings are one sentence under it. No tiles, no stat boxes.
-    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me show you.` },
+    { type: 'text', id: 'hi', text: `Hi${name ? ' ' + name : ''} 👋 I'm **Raya**. I keep your pipeline moving while you sell. Let me take a quick look at your week.` },
     { type: 'card', id: 'scan', icon: 'search',
       title: ob.scan === 'running' ? 'Taking a first look' : ob.scan === 'done' ? 'Your week at a glance' : 'Take a first look?',
       sub: ob.scan ? undefined : 'Your calendar and 90 days of email. About 5 seconds.',
@@ -340,6 +348,9 @@ function buildItems(state, ob, connecting) {
       blocks: ob.scan === 'running' || ob.scan === 'done' ? [{ type: 'live', startedAt: ob.scanAt, items: SCAN_STEPS }] : [],
       ...(ob.scan === 'done' ? { resolved: { text: 'Done in 5 seconds', tone: 'success' } }
         : ob.scan === 'skipped' ? fold('Skipped. Say "take a look" any time', 'scan', 'scan', 'warning')
+        // It starts by itself (client, seventh session: Google sign-in already allowed it, and a click to begin is one too many).
+        // Stop keeps the human in charge while it runs; Take a look is there only if it was stopped before starting.
+        : ob.scan === 'running' ? { footer: { actions: [{ kind: 'skip', label: 'Stop', name: 'scan-skip' }] } }
         : ob.scan ? {} : { footer: { actions: [{ kind: 'skip', label: 'Not now', name: 'scan-skip' }, { kind: 'primary', label: 'Take a look', name: 'scan-go' }] } }) },
     ...(ob.scan === 'done' ? [
       // Findings as one highlight (client: "a better UI card, not normal text"): the headline numbers, then the one thing to do.
@@ -360,7 +371,11 @@ function buildItems(state, ob, connecting) {
       blocks: ob.crm ? [] : pickedFor('crm') ? [connectBlock('crm')] : [...notice('crm'), { type: 'rows', items: (ob.scan === 'done' ? ['HubSpot', ...CRMS.filter(a => a !== 'HubSpot')] : CRMS)
         .map(app => { const row = appRow(app, 'crm'); return ob.scan === 'done' && app === 'HubSpot' && row.action
           ? { ...row, meta: 'Spotted in your email', action: { ...row.action, kind: 'primary' } } : row }) }],
-      ...(ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
+      // Connected (client, seventh session): the card itself turns green with the app's logo. No Undo: it meant nothing here;
+      // disconnecting lives in Connectors.
+      ...(crmLinked ? { lead: <Logo name={ob.crm} size={24} />, title: `${ob.crm} connected`, sub: 'Reading your deals, companies and people now.',
+          tone: 'success', status: { label: 'Connected', tone: 'success' } }
+        : ob.crm ? fold(label(ob.crm), 'crm', 'crm', ob.crm === 'later' || ob.crm === 'admin' ? 'warning' : 'success')
         : { footer: { actions: [{ kind: 'skip', label: 'Later', name: 'crm-later' }, ...retry('crm'), { kind: 'neutral', label: 'No CRM, start fresh', name: 'crm-none' }] } }) }]),
     ) // No trust line (client: read as filler).
   // Admin approval needed (plan B): a drafted request, Copy or Send, then the thread goes on while it waits.
@@ -501,6 +516,14 @@ export function OnboardingThread({ chat }) {
   const { dispatch } = useStore()
   // A connection made in the ConnectSheet moves the thread on by itself; "needs your admin" moves on too, marked as waiting.
   useAutoAdvance(state, ob, dispatch)
+  // The first look starts on its own once Raya's opening line has played (reduced motion: at once). Once only.
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current || ob.scan || ob.step !== 'scan') return
+    started.current = true
+    const t = window.setTimeout(() => onAction('scan-go'), ob.played ? 300 : 1600)
+    return () => { window.clearTimeout(t); started.current = false }
+  }, [ob.scan, ob.step]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { connectReq } = useStore()
   const items = buildItems(state, ob, connectReq)

@@ -6,18 +6,19 @@
 import { useMemo } from 'react'
 import QRCode from 'qrcode'
 import { Logo } from '@/components/ui'
-import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
 import { CHANNELS, CHANNEL_LINK, channelOf } from '@/account'
 
-export function Qr({ text, label }) {
+// With a logo the code uses high error correction (30% can be covered), so the mark in the middle never breaks a scan.
+export function Qr({ text, label, logo }) {
   const { size, path } = useMemo(() => {
-    const m = QRCode.create(text, { errorCorrectionLevel: 'M' }).modules
+    const m = QRCode.create(text, { errorCorrectionLevel: logo ? 'H' : 'M' }).modules
     let d = ''
     for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(x, y)) d += `M${x} ${y}h1v1h-1z`
     return { size: m.size, path: d }
-  }, [text])
-  return <svg data-qr="" viewBox={`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={path} fill="currentColor" /></svg>
+  }, [text, logo])
+  const svg = <svg data-qr="" viewBox={`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={path} fill="currentColor" /></svg>
+  return logo ? <span data-qr-wrap="">{svg}<span data-qr-logo="" aria-hidden="true"><Logo name={logo} size={20} /></span></span> : svg
 }
 
 export function PhoneBlock({ b }) {
@@ -27,11 +28,10 @@ export function PhoneBlock({ b }) {
     const linked = channelOf(state, c.id).linked
     return <li key={c.id} data-phone-channel={c.id}>
       <div data-phone-head=""><Logo name={c.logo} size={20} /><b>{c.label}</b>{linked && <span data-block-tag="success">Linked</span>}</div>
-      <button type="button" data-phone-qr="" aria-label={`QR code for Raya on ${c.label}. Scan with your phone camera.`}><Qr text={CHANNEL_LINK[c.id]} label={`QR code for ${c.label}`} /></button>
-      <small>Scan with your phone camera</small>
-      <Button size="sm" variant={linked ? 'tonal' : 'solid'} theme={linked ? 'neutral' : 'primary'} data-action-kind={linked ? 'neutral' : 'primary'}
+      {/* Seventh session (client): the code alone, no caption or Open button. Clicking it stands in for a scan in the prototype. */}
+      <button type="button" data-phone-qr="" aria-label={`QR code for Raya on ${c.label}`}
         onClick={() => { dispatch({ type: 'channelHi', ch: c.id }); notify?.(`${linked ? 'Opened' : 'Linked'} ${c.label}. Raya said hi there. Messages are simulated.`) }}>
-        {linked ? `Open ${c.label}` : 'Open on this device'}</Button>
+        <Qr text={CHANNEL_LINK[c.id]} label={`QR code for ${c.label}`} logo={c.logo} /></button>
     </li>
   })}</ul>
 }

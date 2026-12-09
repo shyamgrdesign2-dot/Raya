@@ -535,8 +535,8 @@ const SUGGESTIONS_SHOWN = 6
 const iconOk = name => iconNames.includes(name) ? name : 'spark'
 function SuggestionList({ jobs, crm, onRun }) {
   const [all, setAll] = useState(false)
-  // Thread shell: 3 next prompts, like Claude and Perplexity; the rest behind Show more.
-  const shown = all ? jobs : jobs.slice(0, threadShell ? 3 : SUGGESTIONS_SHOWN), hidden = jobs.length - shown.length
+  // Thread shell (client, seventh session): every next prompt shows, wrapping onto a second line, never behind Show more.
+  const shown = all || threadShell ? jobs : jobs.slice(0, SUGGESTIONS_SHOWN), hidden = jobs.length - shown.length
   return (
     <div data-thread-suggestions="" role="group" aria-label="Suggested next">
       {shown.map(j => <button key={j.id} type="button" data-thread-suggestion="" title={j.title} onClick={() => onRun(j)}>

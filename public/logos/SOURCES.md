@@ -46,3 +46,5 @@ The build no longer falls back to community icon sets (scripts/build-logos.mjs O
 
 Not yet: Fireflies and Otter. Both sites are blocked on the Cashfree network ("Non-compliant action"), so they show a letter tile until
 their official files are added here. Meeting bot is Raya's own recorder and uses Raya's mark (components/ui.jsx Logo).
+
+- WhatsApp (whatsapp.svg): the WhatsApp glyph as published in the Iconify logos set (logos:whatsapp-icon), added 9 Dec 2026 for the "Coming soon" channel tile. Replace with the file from the WhatsApp brand resources when the channel ships.

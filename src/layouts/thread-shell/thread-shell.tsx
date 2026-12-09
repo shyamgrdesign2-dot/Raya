@@ -187,13 +187,13 @@ function ThreadRow({ thread, active, onGo, onRename, onDelete, onPin }: {
     </a>
     {/* Pin or unpin in one click (client, fifth session): shows on hover, and stays shown on a pinned row's hover as Unpin. */}
     {onPin && <button type="button" data-ts-pin="" data-on={pinned ? '' : undefined} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${title}`}
-      title={pinned ? 'Unpin' : 'Pin'} onClick={() => onPin(!pinned)}><SetIcon name="pin" size="sm" variant={pinned ? 'bulk' : 'linear'} /></button>}
+      title={pinned ? 'Unpin' : 'Pin'} onClick={() => onPin(!pinned)}><SetIcon name="pin" size="sm" variant={pinned ? 'bold' : 'linear'} /></button>}
     {(onRename || onDelete) && <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" data-ts-more="" aria-label={`More for ${title}`}><MoreHorizontal aria-hidden="true" /></button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="right">
-        {onPin && <DropdownMenuItem onSelect={() => onPin(!pinned)}><SetIcon name="pin" size="sm" variant={pinned ? 'linear' : 'bulk'} />{pinned ? 'Unpin' : 'Pin'}</DropdownMenuItem>}
+        {onPin && <DropdownMenuItem onSelect={() => onPin(!pinned)}><SetIcon name="pin" size="sm" variant={pinned ? 'linear' : 'bold'} />{pinned ? 'Unpin' : 'Pin'}</DropdownMenuItem>}
         {onRename && <DropdownMenuItem onSelect={() => setEditing(true)}><Pencil aria-hidden="true" />Rename</DropdownMenuItem>}
         {onRename && onDelete && <DropdownMenuSeparator />}
         {onDelete && <DropdownMenuItem variant="destructive" onSelect={onDelete}><Trash2 aria-hidden="true" />Delete</DropdownMenuItem>}
@@ -335,7 +335,7 @@ export function ThreadShell(props: ThreadShellProps) {
       </div>
       {expanded && <div data-ts-scroll="">
         {/* Plan A: the Getting started thread stays pinned on top, with its setup ring, until the user deletes it. */}
-        {pinned.length > 0 && <h2 data-ts-heading="" data-ts-title=""><SetIcon name="pin" size="sm" variant="bulk" />Pinned</h2>}
+        {pinned.length > 0 && <h2 data-ts-heading="" data-ts-title=""><SetIcon name="pin" size="sm" variant="linear" />Pinned</h2>}
         {pinned.length > 0 && <section data-ts-section="" data-ts-pinned="" aria-label="Pinned">
           {pinned.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}
             onGo={() => go('/chat/' + thread.id)}
@@ -348,7 +348,7 @@ export function ThreadShell(props: ThreadShellProps) {
             onGo={() => go('/chat/' + thread.id)} />)}
         </section>}
         {/* Threads (Shyam, 9 Dec 2026): one labelled section, its days as quiet sub-headings, like Claude's Recents. */}
-        {groups.length > 0 && <h2 data-ts-heading="" data-ts-title=""><SetIcon name="threads" size="sm" variant="bulk" />Threads</h2>}
+        {groups.length > 0 && <h2 data-ts-heading="" data-ts-title=""><SetIcon name="threads" size="sm" variant="linear" />Threads</h2>}
         {groups.map(([label, items]) => <section key={label} data-ts-section="" aria-label={label}>
           <h3 data-ts-heading="">{label}</h3>
           {items.map(thread => <ThreadRow key={thread.id} thread={thread} active={thread.id === activeThread}

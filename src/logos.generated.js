@@ -34,6 +34,7 @@ export const LOGOS = {
   "Crunchbase": { src: "/logos/crunchbase.tile.png", kind: 'tile' },
   "G2": { src: "/logos/g2.png", kind: 'override' },
   "Telegram": { src: "/logos/telegram.png", kind: 'override' },
+  "WhatsApp": { src: "/logos/whatsapp.svg", kind: 'override' },
   "Google Drive": { src: "/logos/google-drive.png", kind: 'override' },
   "Google Docs": { src: "/logos/google-docs.png", kind: 'override' },
   "Google Sheets": { src: "/logos/google-sheets.png", kind: 'override' },
