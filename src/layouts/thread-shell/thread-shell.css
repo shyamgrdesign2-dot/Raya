@@ -588,3 +588,13 @@
 [data-thread-shell] [data-raya-card='ai'] [data-card-tile],
 [data-thread-shell] [data-card-tile]:has([data-icon='spark']) { background: var(--muted); color: var(--foreground); }
 [data-thread-shell] :is([data-block-tag='ai'], [data-header-status='info'], .raya-tag[data-tone='ai']) { background: var(--muted); color: var(--foreground); }
+
+/* Follow-up and starter chips inside threads (9 Dec 2026, client: no violet): neutral outline pills, the icon as plain ink. */
+[data-thread-shell] :is([data-conversation-starter], [data-thread-suggestion]) {
+  padding-inline: var(--space-2-5, 10px) var(--space-3-5, 14px);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+[data-thread-shell] :is([data-conversation-starter], [data-thread-suggestion]):hover { border-color: var(--border-strong); background: var(--muted); }
+[data-thread-shell] [data-thread-suggestion] :is(svg, [data-thread-suggestion-icon]) { background: transparent; color: var(--muted-foreground); }

@@ -94,6 +94,43 @@ export function SignInBoot() {
   </div></RayaThemeScope>, document.body)
 }
 
+/* App boot (9 Dec 2026, client): every fresh page load opens on Raya's own character turning and morphing (the CharacterLoader),
+   with one line below sliding through what it is doing, like the sign-in boot. It takes over from the static first paint in
+   index.html (same place, same first line), then fades. Skipped when the sign-in boot is about to play, and under reduced motion
+   it is shorter. Holds the welcome dialog back while live (setBoot). */
+// Set only once the boot has played (not in a state initializer: StrictMode calls those twice in dev and would skip it).
+let appBootDone = false
+export function AppBoot({ enabled = true }) {
+  const [skip] = useState(() => { if (!enabled || appBootDone) return true; try { return !!sessionStorage.getItem('raya_boot') } catch { return false } })
+  // The static first paint (index.html, outside #root) stays until this mounts, so there is never a blank frame between the two.
+  useEffect(() => { document.getElementById('raya-preboot')?.remove() }, [])
+  const [tick, setTick] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const [gone, setGone] = useState(skip)
+  useEffect(() => {
+    if (skip) return
+    setBoot(true)
+    const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const step = fast ? 250 : 800
+    const timers = [1, 2].map(n => window.setTimeout(() => setTick(n), step * n))
+    timers.push(window.setTimeout(() => setLeaving(true), step * 3))
+    timers.push(window.setTimeout(() => { appBootDone = true; setGone(true); setBoot(false) }, step * 3 + 420))
+    return () => { timers.forEach(window.clearTimeout); setBoot(false) }
+  }, [skip])
+  if (gone) return null
+  const lines = ['Opening your workspace', 'Checking your connections', 'Catching up on messages']
+  const at = Math.min(tick, lines.length - 1)
+  const pose = ['thinking', 'searching', 'writing'][at]
+  return createPortal(<RayaThemeScope><div className="raya-boot" data-app-boot="" data-leaving={leaving || undefined} role="status" aria-live="polite">
+    <div className="raya-boot-center">
+      <span className="raya-boot-character"><CharacterLoader size={88} step={pose} /></span>
+      <div className="raya-boot-carousel" aria-label={lines[at]}>
+        <ul style={{ '--at': at }} aria-hidden="true">{lines.map((line, i) => <li key={line} data-on={i === at || undefined}>{line}<span className="raya-boot-dots"><i /><i /><i /></span></li>)}</ul>
+      </div>
+    </div>
+  </div></RayaThemeScope>, document.body)
+}
+
 /* Confetti for the welcome dialog: 40 pieces in brand and agent colours, 1 burst, none with reduced motion. */
 const CONFETTI_TONES = ['var(--primary)', 'var(--agent-1)', 'var(--agent-3)', 'var(--agent-glow-1)', 'var(--warning)', 'var(--info)']
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({

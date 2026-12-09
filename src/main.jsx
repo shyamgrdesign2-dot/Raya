@@ -2,7 +2,8 @@ import React from 'react'
 import './theme' // first: sets data-theme on <html> before anything paints
 import { createRoot } from 'react-dom/client'
 import { RayaThemeProvider } from './app/providers/raya-theme-provider'
-import { flags } from './app/flags'
+import { flags, threadShell } from './app/flags'
+import { AppBoot } from './features/first-run-wave'
 import './app/styles/index.css'
 import App from './App'
 import { StoreProvider } from './store'
@@ -50,6 +51,9 @@ const renderApp = navigation => <StoreProvider navigation={navigation}><App /></
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <RayaThemeProvider>
+      {/* Top level so it always mounts and always clears the static first paint (index.html); it plays only in the thread shell and
+          not on sign-in or the design system pages. */}
+      <AppBoot enabled={threadShell && !/^#\/(signin|signup|ds|design-system|demo)/.test(location.hash)} />
       {flags.shell ? <React.Suspense fallback={null}><HashRouter render={renderApp} /></React.Suspense> : renderApp()}
     </RayaThemeProvider>
   </React.StrictMode>

@@ -8,31 +8,32 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <!-- First paint (user, 8 Dec 2026): before the app bundle loads, show a Raya loader instead of an empty page.
-         React replaces it on first render. Tokens are not loaded yet, so it carries its own small palette. -->
+    <!-- First paint (user, 8 Dec 2026; reworked 9 Dec 2026, client). Before the bundle loads, show Raya's resting character and the
+         first line of the boot carousel ("Opening your workspace") in the same place the live boot (AppBoot: the character turning
+         and morphing, the carousel sliding through its lines) takes over, so the hand-off is seamless. No rotating blob. Tokens are
+         not loaded yet, so it carries its own small palette. -->
     <style>
-      .raya-preboot { position: fixed; inset: 0; display: grid; place-items: center; background: #09090b; color: #e5e5e5;
-        font: 600 18px/1.5 "Manrope Variable", Manrope, system-ui, sans-serif; }
+      .raya-preboot { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: #0f0f10; color: #f4f4f5;
+        font: 600 20px/1.5 "Manrope Variable", Manrope, system-ui, sans-serif; }
       @media (prefers-color-scheme: light) { .raya-preboot { background: #fafafa; color: #18181b; } }
-      .raya-preboot-c { display: grid; justify-items: center; gap: 28px; }
-      .raya-preboot-blob { width: 72px; height: 72px; background: linear-gradient(160deg, #c9bcff, #9a82ff 55%, #5b45e0);
-        border-radius: 32%; animation: raya-preboot-morph 2.4s ease-in-out infinite; box-shadow: 0 12px 40px rgb(154 130 255 / .35); }
-      @keyframes raya-preboot-morph {
-        0% { border-radius: 32%; transform: rotate(0deg); }
-        33% { border-radius: 50% 38% 50% 38%; transform: rotate(120deg) scale(1.04); }
-        66% { border-radius: 40% 50% 40% 50%; transform: rotate(240deg) scale(.97); }
-        100% { border-radius: 32%; transform: rotate(360deg); } }
+      .raya-preboot-c { display: grid; justify-items: center; gap: 24px; }
+      .raya-preboot-char { position: relative; width: 88px; height: 88px; border-radius: 34%;
+        background: linear-gradient(160deg, #cdbfff, #9a82ff 55%, #6d55ea); animation: raya-preboot-float 2.4s ease-in-out infinite; }
+      .raya-preboot-char i { position: absolute; top: 38%; width: 9px; height: 15px; border-radius: 6px; background: #1b1730; }
+      .raya-preboot-char i:first-child { left: 34%; } .raya-preboot-char i:last-child { right: 34%; }
+      @keyframes raya-preboot-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
       .raya-preboot-t { display: flex; align-items: center; gap: 8px; }
       .raya-preboot-d { display: inline-flex; gap: 4px; }
-      .raya-preboot-d i { width: 6px; height: 6px; border-radius: 50%; background: #95e3a8; animation: raya-preboot-dot 1s ease-in-out infinite; }
+      .raya-preboot-d i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .4; animation: raya-preboot-dot 1s ease-in-out infinite; }
       .raya-preboot-d i:nth-child(2) { animation-delay: .15s; } .raya-preboot-d i:nth-child(3) { animation-delay: .3s; }
       @keyframes raya-preboot-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) { .raya-preboot-blob, .raya-preboot-d i { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .raya-preboot-char, .raya-preboot-d i { animation: none; } }
     </style>
-    <div id="root"><div class="raya-preboot" role="status" aria-live="polite"><div class="raya-preboot-c">
-      <span class="raya-preboot-blob" aria-hidden="true"></span>
-      <span class="raya-preboot-t">Opening Raya<span class="raya-preboot-d" aria-hidden="true"><i></i><i></i><i></i></span></span>
-    </div></div></div>
+    <div id="root"></div>
+    <div class="raya-preboot" id="raya-preboot" role="status" aria-live="polite"><div class="raya-preboot-c">
+      <span class="raya-preboot-char" aria-hidden="true"><i></i><i></i></span>
+      <span class="raya-preboot-t">Opening your workspace<span class="raya-preboot-d" aria-hidden="true"><i></i><i></i><i></i></span></span>
+    </div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
