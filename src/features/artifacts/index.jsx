@@ -6,7 +6,8 @@ import { PageHeader } from '@/components/patterns/page-frames'
 import { RecordChip } from '@/components/patterns/record-controls'
 import { SectionToolbar, SegmentMenu, SegmentedControl } from '@/components/patterns/section-toolbar'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { threadShell } from '@/app/flags'
 import { TabsContent } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { accessLabel, typeOf } from '@/artifacts'
@@ -149,6 +150,51 @@ export function ArtifactsCollection({ state, artifacts, items, templates = [], a
       <NewArtifact items={items} />
       {templates.length > 0 && <Button type="button" variant="tonal" theme="neutral" onClick={() => setView('templates')}>Browse templates</Button>}
     </CollectionEmpty>
+  }
+
+  /* Thread shell (9 Dec 2026, client): a quiet list. Title and New on one line; search only once there is something to search; the
+     rarely used controls (which apps, sort, layout, templates) sit in one ⋯ menu. With no apps, the page is the template gallery. */
+  if (threadShell) {
+    const nothing = artifacts.length === 0
+    const showTemplates = nothing || view === 'templates'
+    return <section data-collection="artifacts" data-artifacts-quiet="" aria-labelledby="artifacts-heading">
+      <header data-artifacts-quiet-head="">
+        <h1 id="artifacts-heading">{showTemplates && !nothing ? 'Templates' : 'Artifacts'}</h1>
+        <span data-artifacts-quiet-spacer="" />
+        {!nothing && <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="ghost" size="icon-sm" theme="neutral" aria-label="View options"><Icon name="more" size="sm" /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" data-artifacts-view-menu="">
+            <DropdownMenuLabel>Show</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={view} onValueChange={setView}>
+              <DropdownMenuRadioItem value="all">All artifacts</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="mine">Created by me</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="shared">Shared with me</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="templates">Templates</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Sort</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+              {sorts.map(o => <DropdownMenuRadioItem key={o.value} value={o.value}>{o.label}</DropdownMenuRadioItem>)}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Layout</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={layout} onValueChange={setLayout}>
+              {layouts.map(o => <DropdownMenuRadioItem key={o.value} value={o.value}>{o.label}</DropdownMenuRadioItem>)}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>}
+        <NewArtifact items={items} />
+      </header>
+      {nothing && <p data-artifacts-quiet-lede="">Start from a template, or ask Raya in any thread for a dashboard, a report or a brief.</p>}
+      {!nothing && <SectionToolbar search={{ label: showTemplates ? 'Search templates' : 'Search artifacts', value: search, onChange: setSearch }} />}
+      <div data-collection-body="">
+        {showTemplates
+          ? (shownTemplates.length ? <TemplateGrid templates={shownTemplates} /> : <CollectionEmpty title="No matching templates" detail="Try another search." />)
+          : rows.length ? (layout === 'grid' ? <ArtifactGrid artifacts={rows} state={state} actionsOf={actionsOf} /> : <ArtifactList artifacts={rows} state={state} />) : empty()}
+      </div>
+    </section>
   }
 
   return <section data-collection="artifacts" aria-labelledby="artifacts-heading">

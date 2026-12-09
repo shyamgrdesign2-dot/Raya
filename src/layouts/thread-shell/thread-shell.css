@@ -356,3 +356,20 @@
 
 [data-thread-shell] [data-tc-bar] [data-conversation-back]:hover { background: var(--muted); color: var(--foreground); }
 [data-thread-shell] [data-tc-bar] [data-conversation-title] { font-size: var(--text-sm); font-weight: 500; }
+
+/* Artifacts (9 Dec 2026, client): title row, optional search, then the grid; nothing boxed. */
+[data-artifacts-quiet] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-card);
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: var(--space-stack-xl) var(--space-stack-xl) var(--space-12);
+}
+
+[data-artifacts-quiet-head] { display: flex; align-items: center; gap: var(--space-inline-sm); }
+[data-artifacts-quiet-head] h1 { margin: 0; font-size: var(--text-title); font-weight: 600; }
+[data-artifacts-quiet-spacer] { flex: 1; }
+[data-artifacts-quiet-lede] { margin: 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+[data-thread-shell] [data-app-template-icon] { background: var(--muted); color: var(--foreground); }
+[data-thread-shell] [data-app-template] { border-color: var(--border-soft); box-shadow: none; }
