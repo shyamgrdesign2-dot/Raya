@@ -9,6 +9,9 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { CollectionEmpty } from '@/features/collections/collection-controls'
 import { Logo } from '@/components/ui'
 import { rel } from '@/time'
+import { threadShell } from '@/app/flags'
+
+const closePage = () => { if (window.history.length > 1) window.history.back(); else window.location.hash = '#/home' }
 
 export const CONNECTED_GROUPS = [
   { id: 'team', title: 'Team', detail: 'Shared across your workspace. Set up once for everyone.', icon: 'people' },
@@ -139,7 +142,9 @@ export function ConnectorCatalog({
   ] }
 
   return <section data-collection="connectors" aria-labelledby={embedded ? undefined : 'connectors-heading'} aria-label={embedded ? 'Connectors' : undefined}>
-    {!embedded && <PageHeader title="Connectors" titleId="connectors-heading" icon="connector" variant="section" />}
+    {/* Thread shell (client): a close × that returns to where you came from (home if Connectors was opened directly). */}
+    {!embedded && <PageHeader title="Connectors" titleId="connectors-heading" icon="connector" variant="section"
+      onClose={threadShell ? closePage : undefined} />}
     <div data-collection-body="" data-connector-catalog="">
       <ConnectorToolbar search={search} onSearch={setSearch} segments={segments}>
         <NativeSelect size="sm" value={category || ''} aria-label={categoryLabel} data-connector-select="" onChange={event => onCategory(event.target.value)}>

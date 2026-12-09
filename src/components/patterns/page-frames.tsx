@@ -122,6 +122,8 @@ export interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title' 
   actions?: readonly FrameAction[]
   more?: readonly FrameAction[]
   moreLabel?: string
+  /** A close × at the end of the header, always visible (never folded into ⋯). */
+  onClose?: () => void
   /* section: the landing page of a sidebar section (Inbox, Agents, Deals...). A compact masthead band with the section's icon,
      pinned to the top of the page while the content scrolls; tabs right after it pin under it. Detail pages keep the plain header. */
   variant?: 'page' | 'section'
@@ -129,7 +131,7 @@ export interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title' 
 
 export function PageHeader({
   title, titleId, titleElement: Title = 'h1', count, meta, facts, status, icon,
-  primary, actions = [], more = [], moreLabel = 'More page actions', variant = 'page', ...header
+  primary, actions = [], more = [], moreLabel = 'More page actions', variant = 'page', onClose, ...header
 }: PageHeaderProps) {
   const ref = useRef<HTMLElement>(null)
   const [compact, setCompact] = useState(false)
@@ -188,11 +190,14 @@ export function PageHeader({
         </div>}
       </div>
     </div>
-    {(visible.length > 0 || inline.length > 0 || primary || overflow.length > 0) && <div data-page-frame="header-actions">
+    {(visible.length > 0 || inline.length > 0 || primary || overflow.length > 0 || onClose) && <div data-page-frame="header-actions">
       {visible.map(action => <FrameButton key={action.id} action={action} theme="neutral" />)}
       {inline.map(action => <FrameButton key={action.id} action={action} variant="tonal" theme="neutral" />)}
       {primary && <FrameButton action={primary} variant="tonal" theme="primary" />}
       <MoreActions actions={overflow} label={moreLabel} />
+      {onClose && <Button variant="ghost" theme="neutral" size="icon-sm" type="button" onClick={onClose} aria-label="Close" title="Close" data-page-close="">
+        <Icon name="x" size="md" />
+      </Button>}
     </div>}
   </header>
 }
