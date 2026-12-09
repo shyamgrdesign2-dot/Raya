@@ -968,3 +968,22 @@
   [data-thread-shell] [data-collection='connectors'] [data-connector-card] .raya-base-card { flex-wrap: wrap; }
   [data-thread-shell] [data-collection='connectors'] [data-connector-card] .raya-base-card__header { flex: 1 1 100%; }
 }
+
+/* Legacy modals (connector Manage and the rest) are portaled outside the shell, so they are scoped by :has. Neutral surface like
+   the shell's dialogs, 20px padding, one heading style, settings grouped in one hairline box, footer divided (9 Dec 2026, client:
+   "make these popups better"). */
+:root:has([data-thread-shell]) .overlay > .modal {
+  border: 1px solid oklch(1 0 0 / 0.1);
+  border-radius: var(--radius-xl, 16px);
+  background: oklch(0.235 0.002 264);
+  box-shadow: var(--shadow-xl, 0 24px 64px oklch(0 0 0 / 0.45));
+}
+:root[data-theme='light']:has([data-thread-shell]) .overlay > .modal { border-color: oklch(0 0 0 / 0.08); background: oklch(1 0 0); box-shadow: var(--shadow-xl, 0 24px 64px oklch(0 0 0 / 0.16)); }
+:root:has([data-thread-shell]) .overlay > .modal > .modal-head { padding: var(--space-5, 20px) var(--space-5, 20px) var(--space-1, 4px); }
+:root:has([data-thread-shell]) .overlay > .modal > .modal-body { padding: var(--space-2, 8px) var(--space-5, 20px) var(--space-5, 20px); }
+:root:has([data-thread-shell]) .overlay > .modal > .modal-foot { padding: var(--space-3, 12px) var(--space-5, 20px); border-top: 1px solid oklch(0.5 0 0 / 0.18); }
+:root:has([data-thread-shell]) .overlay > .modal .drawer-heading { margin: var(--space-5, 20px) 0 var(--space-2, 8px); font-size: var(--text-xs, 12px); font-weight: 500; letter-spacing: 0.02em; opacity: 0.7; }
+:root:has([data-thread-shell]) .overlay > .modal :is(.key-value-box, .drawer-write) { border-color: oklch(0.5 0 0 / 0.22); border-radius: var(--radius-lg, 12px); background: transparent; }
+:root:has([data-thread-shell]) .overlay > .modal .scope-chips .chip { border-color: oklch(0.5 0 0 / 0.25); background: transparent; }
+:root:has([data-thread-shell]) .overlay > .modal .modal-body > p b { font-weight: 500; opacity: 0.7; }
+:root:has([data-thread-shell]) .overlay > .modal .drawer-demo { opacity: 0.6; font-size: var(--text-xs, 12px); }
