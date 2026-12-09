@@ -632,3 +632,90 @@
 [data-thread-shell] :is(.thread-col, .side-chat-thread) .bubble { background: var(--ts-bubble); color: var(--foreground); }
 [data-thread-shell] .agent-state-bubble { padding-inline: 0; background: transparent; box-shadow: none; }
 [data-thread-shell] :is([data-conversation-starter], [data-thread-suggestion]) { box-shadow: none; }
+/* Raya's avatar and her first line share one top edge (9 Dec 2026, client: "not aligned"): no top padding on the plain reply, and a
+   small nudge so the 30px avatar centres on the first 22px line. */
+[data-thread-shell] .agent-state-bubble { padding-block: var(--space-1, 4px) 0; }
+
+/* Plan L, the agent beside every page (9 Dec 2026, client: "the bot comes between the sidebar and the page, like Claude"). The chat
+   column opens on the left of the page at --ts-ask-w (420px default, 360px least, set by the splitter); the page narrows to its right
+   and stays usable. No glass texture or wash: the column is the plain page tone with a hairline on its right. */
+[data-thread-shell] [data-ts-main] > .side-chat {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex: none;
+  inline-size: var(--ts-ask-w, 420px);
+  min-inline-size: 360px;
+  max-inline-size: 60%;
+  border-inline: 0 var(--stroke-hairline, 1px) solid var(--border-soft);
+  background: var(--background);
+}
+[data-thread-shell] [data-ts-main] > .side-chat::before,
+[data-thread-shell] [data-ts-main] > .side-chat::after { display: none; }
+[data-thread-shell] [data-ts-main] > :is(main, [data-ts-canvas]) { flex: 1 1 0; min-inline-size: 0; }
+
+[data-ts-splitter] {
+  position: relative;
+  z-index: var(--z-raised);
+  flex: none;
+  inline-size: 8px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+[data-ts-splitter]::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 3px;
+  inline-size: 2px;
+  background: transparent;
+  content: "";
+  transition: background 120ms ease;
+}
+[data-ts-splitter]:is(:hover, :focus-visible)::after,
+:root[data-resizing] [data-ts-splitter]::after { background: var(--border-strong); }
+[data-ts-splitter]:focus-visible { outline: none; }
+:root[data-resizing] { cursor: col-resize; user-select: none; }
+
+/* The quiet "Ask Raya" button, top right of every non-thread page; page headers leave room for it. */
+[data-ts-ask] {
+  position: absolute;
+  inset-block-start: var(--space-3, 12px);
+  inset-inline-end: var(--space-3, 12px);
+  z-index: var(--z-sticky);
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--card);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+[data-ts-ask]:hover { border-color: var(--border-strong); color: var(--foreground); }
+[data-ts-ask] > svg { inline-size: 16px; block-size: 16px; stroke-width: 1.75; }
+[data-ts-main]:has(> [data-ts-ask]) > main header[data-page-frame='header'] { padding-inline-end: calc(var(--space-3, 12px) + 44px); }
+
+/* Phones: the chat takes the whole screen; its own close (×) is the way back. */
+[data-thread-shell][data-narrow] [data-ts-main] > .side-chat {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  inline-size: 100%;
+  max-inline-size: none;
+  min-inline-size: 0;
+}
+
+/* Wordmark in a brand green gradient (9 Dec 2026, client). Brand colour only, never the AI palette (USER-RULES). Text clipped to the
+   gradient, so the pixel-doubling shadow is dropped. */
+[data-thread-shell] [data-ts-wordmark] {
+  background: linear-gradient(100deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--success, var(--primary))) 55%, color-mix(in oklab, var(--primary) 70%, white));
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  -webkit-text-fill-color: transparent;
+}
+[data-thread-shell][data-theme='light'] [data-ts-wordmark] {
+  background-image: linear-gradient(100deg, color-mix(in oklab, var(--primary) 80%, black), var(--primary) 55%, color-mix(in oklab, var(--primary) 75%, white));
+}

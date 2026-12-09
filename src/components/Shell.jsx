@@ -334,9 +334,16 @@ function FilesReply({ m }) {
 /* Chat thread. A job run renders as a RunCard, an outbound run as OutboundRunLive; the success strip sits under the output that earned this run's first win.
    Routed replies (Proposed): 'pick' asks for a company, 'jobs' lists what Raya can run, 'connect' asks for the 1 app a job needs. */
 function ArtifactLink({ id }) {
-  const { state, go } = useStore()
+  const { state, go, dispatch } = useStore()
   const a = (state.published || {})[id]
-  return <div className="artifact-link">{a ? <><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={() => go('/artifacts/' + id)}>Open page</button></> : <span className="muted small">This page was deleted.</span>}</div>
+  /* Thread shell (plan L, 9 Dec 2026, client: "open it like Claude's canvas"): opening a page from a thread keeps the same thread
+     open in the chat column on the left and shows the page to its right. */
+  const open = () => {
+    const m = threadShell && /^#\/chat\/([^?/]+)/.exec(location.hash)
+    go('/artifacts/' + id)
+    if (m) dispatch({ type: 'set', key: 'sideChat', value: m[1] })
+  }
+  return <div className="artifact-link">{a ? <><span className="chip"><Icon name="artifact" />{a.title}</span><button className="btn sm" onClick={open}>Open page</button></> : <span className="muted small">This page was deleted.</span>}</div>
 }
 export function Thread({ chat }) {
   const { state, go } = useStore()

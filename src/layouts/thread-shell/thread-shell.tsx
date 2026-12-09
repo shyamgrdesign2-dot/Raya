@@ -2,9 +2,9 @@
    Claude / Codex anatomy: a quiet sidebar (New thread, Search, places, Running, Threads by day, profile), the thread or object in
    the middle, the side chat docked right when an object is open. The old shell stays behind ?shell=legacy until this covers it. */
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import {
-  Blocks, Box, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
+  Blocks, Box, MessageSquare, Building2, CalendarDays, ChevronRight, Database, FolderClosed, Handshake, Inbox, LayoutGrid, Loader2, Menu, MoreHorizontal,
   PanelLeft, Pencil, Search, SquarePen, Ticket, Trash2, UserPlus, Users, X,
 } from '@/components/icons'
 import type { LineIcon as LucideIcon } from '@/components/icons'
@@ -44,8 +44,18 @@ export interface ThreadShellProps {
   customRecords?: readonly RecordPlace[]
   banner?: ReactNode
   askPanel?: ReactNode
+  /** Plan L: opens the chat column beside the current page (the "Ask Raya" button, top right). Leave out where asking is the page. */
+  onAsk?: () => void
+  /** True while the chat column is open (the page sits to its right). */
+  askOpen?: boolean
+  /** Canvas beside a thread (an artifact or a file opened from a card), shown to the right of the chat. */
+  canvas?: ReactNode
   children: ReactNode
 }
+
+// Plan L chat column width: 420px by default, 360px at least, remembered per browser.
+const ASK_KEY = 'raya_ask_width', ASK_MIN = 360, ASK_MAX = 720
+const readAskWidth = () => { try { const v = Number(localStorage.getItem(ASK_KEY)); return v >= ASK_MIN && v <= ASK_MAX ? v : 420 } catch { return 420 } }
 
 interface Place { id: string; label: string; icon: LucideIcon; href: string; match: readonly string[] }
 
@@ -232,6 +242,22 @@ export function ThreadShell(props: ThreadShellProps) {
   const [open, setOpenRaw] = useState(readOpen)
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 47.99rem)').matches)
   const [drawer, setDrawer] = useState(false)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const [askWidth, setAskWidth] = useState(readAskWidth)
+  const commitAsk = (w: number) => { const v = Math.round(Math.min(ASK_MAX, Math.max(ASK_MIN, w))); setAskWidth(v); try { localStorage.setItem(ASK_KEY, String(v)) } catch { /* private mode */ } }
+  const startResize = (e: PointerEvent<HTMLDivElement>) => {
+    const left = mainRef.current?.getBoundingClientRect().left ?? 0
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const move = (ev: globalThis.PointerEvent) => commitAsk(ev.clientX - left)
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); document.documentElement.removeAttribute('data-resizing') }
+    document.documentElement.setAttribute('data-resizing', '')
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+  const keyResize = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); commitAsk(askWidth - 24) }
+    if (e.key === 'ArrowRight') { e.preventDefault(); commitAsk(askWidth + 24) }
+  }
   useEffect(() => {
     const media = matchMedia('(max-width: 47.99rem)')
     const update = () => { setNarrow(media.matches); setDrawer(false) }
@@ -341,9 +367,17 @@ export function ThreadShell(props: ThreadShellProps) {
         <button type="button" data-ts-icon-button="" aria-label="New thread" onClick={newThread}><SquarePen aria-hidden="true" /></button>
       </header>}
       {props.banner}
-      <div data-ts-main="" data-shell-main="">
-        {props.children}
+      <div data-ts-main="" data-shell-main="" ref={mainRef} data-ask-open={props.askOpen ? '' : undefined} data-canvas-open={props.canvas ? '' : undefined}
+        style={{ '--ts-ask-w': askWidth + 'px' } as CSSProperties}>
+        {/* Plan L: the chat column sits between the sidebar and the page; a splitter between them resizes it. */}
         {props.askPanel}
+        {props.askOpen && !narrow && <div data-ts-splitter="" role="separator" aria-orientation="vertical" aria-label="Resize chat"
+          aria-valuemin={ASK_MIN} aria-valuemax={ASK_MAX} aria-valuenow={askWidth} tabIndex={0} onPointerDown={startResize} onKeyDown={keyResize} />}
+        {props.children}
+        {props.onAsk && !props.askOpen && <button type="button" data-ts-ask="" aria-label="Ask Raya about this page" title="Ask Raya (⌘J)" onClick={props.onAsk}>
+          <MessageSquare aria-hidden="true" />
+        </button>}
+        {props.canvas}
       </div>
     </div>
   </RayaThemeScope>

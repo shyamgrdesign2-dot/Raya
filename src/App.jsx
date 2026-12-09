@@ -767,7 +767,7 @@ function LegacyApp() {
               {persistenceIssue.kind === 'conflict' ? 'This workspace changed in another tab.' : 'Raya could not save changes on this device.'}
               {persistenceIssue.kind === 'conflict' && <button className="link-button" onClick={reloadWorkspace}>Reload</button>}
             </div>}
-          </>} askPanel={<SideChat />}>
+          </>} askPanel={<SideChat />} onAsk={askHere ? () => dispatch({ type: 'set', key: 'sideChat', value: 'new' }) : undefined} askOpen={askHere && !!state.sideChat}>
           <main className="main" id="main" tabIndex={-1} key={run}><PageError key={automationModule ? '/automations/module' : route.path} resetKey={route.path}>
             <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
           </PageError></main>
