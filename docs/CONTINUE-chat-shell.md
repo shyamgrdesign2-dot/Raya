@@ -66,54 +66,11 @@ This file is everything a new Claude session needs to continue the work. Read it
 - Toasts at the top.
 - The Google sign-in opens as a pop-up.
 
-## Tasks, in order (user feedback in quotes)
+## Tasks, in order (updated 9 Dec, 8th session)
+Tasks 1 to 6 are DONE (see HANDOFF Round 15). Client changes since: a connected CRM card is the green "connected" header again (no dimmed list); the first look keeps its 4-step timeline open; no Helix Health brief line. One CRM in setup.
 
-### 1. Verify the alignment fix (commit b7e58b2), not yet seen in a browser
-"The actual chat happens, and the agent and everything is aligned differently… this was a huge bug."
-- Finish a setup, tap a suggestion (for example "Draft follow-ups"), then measure. The composer, every `[data-answer-body]` and the setup cards should share the same left and right edges. Every `[data-answer-avatar]` and `[data-allset-avatar]` should sit at the same x, in the margin.
-- The name row ("Meeting Coordinator is on this · Switch") should start at the text edge.
-- Also check a normal thread ("Showcase: every answer").
-- Fix anything that's off.
-
-### 2. Intro and first look feel human (round 14; the user said "it's up to you", so shape it)
-- **Intro:** start on an empty page. Raya's character appears in the centre and "Hi Ben 👋 I'm Raya" streams in, then the character glides to the thread's avatar spot as the chat begins. The user said "like a carousel": 2 or 3 short beats, about a second, "so beautiful". Under reduced motion, show the greeting at once.
-- **Merge** "Your week at a glance" and "What I found" into one card:
-  - while running, it shows the steps;
-  - when done, the header reads "Your week at a glance · 5s" and the steps fold into a "4 steps ›" disclosure;
-  - the body shows the findings;
-  - remove the "Done in 5 seconds" footer.
-- **Turns:** each new Raya turn after a user line or a finished step ("From your email, here is what I think you do…", "Reading your tools now.") gets its own avatar in the margin and a little space, so it reads as Raya speaking again.
-
-### 3. About card (round 12)
-- In Change mode:
-  - taller pills;
-  - the selected pill gets a solid background plus a check icon;
-  - a bigger Company input;
-  - cleaner group spacing.
-- After "Looks right" or Save, don't shrink the card to a one-line header. Keep a read-only 2-column Role / Company / Team size / Industry layout, with "Saved. Change it any time in Settings" in the footer, so nobody has to scroll back.
-
-### 4. "Reading your tools" steps (round 12)
-After the CRM connects, the 3 checked step lines should fold into a "Worked through 3 steps ›" disclosure once done, like the agent-thinking row in normal threads (Shell.jsx Answer).
-
-### 5. CRM card after connecting
-"You are directly changing that connected piece into 'I have connected' rather than that card, which should remain as is."
-- Keep the list of CRMs.
-- The connected one is green with a Connected tag and its logo.
-- The others stay connectable, or shown disabled.
-- The email and calendar card works the same way.
-
-### 6. Import side panel: "more minimal and easier to understand"
-Three plain parts:
-- **Files:** the list plus an Add link.
-- **Check:** one count line. Show only the unmatched columns, each with a picker. Matched columns fold into "7 columns matched · Edit".
-- **Rows:** a simple table, with tabs only when some rows need a look.
-
-Also:
-- Drop the separate Needs-a-look list.
-- Show duplicate controls only when duplicates exist.
-- Put the count and Import in one sticky footer.
-
-At 1024px wide, the chat beside the panel got too narrow. A `clamp()` flex-basis was added for `[data-ts-canvas]` but measured unchanged (397px): confirm after a reload and fix.
+### 0. Deploy (blocked on the user)
+Repo pushed to git@github.com:shyamgrdesign2-dot/Raya.git (`main`). Vercel project `raya-onboarding-prototype` (team-design3) is linked but blocked: the commit author is not in the Vercel team. Once unblocked, deploy and test on the hosted URL, as a new and a repeat user: Google, Slack, Telegram and invite paths; CRM connect, No CRM and Later; import combinations (pdf, empty, messy CSV, duplicates, undo); the all-set suggestions.
 
 ### 7. Google sign-in pop-up
 Test it with real clicks: log out, Start free, Continue with Google. Check that it looks right and the flow continues.
