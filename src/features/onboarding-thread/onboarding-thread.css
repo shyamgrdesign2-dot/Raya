@@ -46,3 +46,11 @@
   font-size: var(--text-sm);
 }
 [data-setup-mention] button { color: var(--foreground); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* All set (seventh session): a new reply from Raya. The character hangs in the same gutter as the thread's first one, so the text
+   lines up with every other line, and the asks sit under it. */
+[data-onboarding-allset] { position: relative; display: grid; gap: var(--space-inline-md); margin-block: var(--space-stack-md, 1.5rem) var(--space-inline-md); }
+[data-allset-avatar] { position: absolute; inset-block-start: 0; inset-inline-start: calc(-1 * (var(--thread-avatar, 30px) + var(--space-inline-sm))); }
+[data-allset-body] { display: grid; gap: var(--space-inline-md); padding-block-start: calc((var(--thread-avatar, 30px) - var(--thread-reply-line, 20px)) / 2); }
+[data-allset-body] > p { margin: 0; color: var(--foreground); font-size: var(--thread-reply-size, var(--text-ui)); line-height: var(--thread-reply-line, 1.45); }
+[data-allset-asks] { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }

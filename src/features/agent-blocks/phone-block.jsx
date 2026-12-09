@@ -24,7 +24,8 @@ export function Qr({ text, label, logo }) {
 export function PhoneBlock({ b }) {
   const { state, dispatch, notify } = useStore()
   const list = CHANNELS.filter(c => !b.channels || b.channels.includes(c.id))
-  return <ul data-block="phone">{list.map(c => {
+  // A one-line hint above the codes (client, seventh session), so a QR code never reads as decoration.
+  return <div data-block="phone-wrap">{b.hint && <p data-phone-hint="">{b.hint}</p>}<ul data-block="phone">{list.map(c => {
     const linked = channelOf(state, c.id).linked
     return <li key={c.id} data-phone-channel={c.id}>
       <div data-phone-head=""><Logo name={c.logo} size={20} /><b>{c.label}</b>{linked && <span data-block-tag="success">Linked</span>}</div>
@@ -33,5 +34,5 @@ export function PhoneBlock({ b }) {
         onClick={() => { dispatch({ type: 'channelHi', ch: c.id }); notify?.(`${linked ? 'Opened' : 'Linked'} ${c.label}. Raya said hi there. Messages are simulated.`) }}>
         <Qr text={CHANNEL_LINK[c.id]} label={`QR code for ${c.label}`} logo={c.logo} /></button>
     </li>
-  })}</ul>
+  })}</ul></div>
 }

@@ -111,3 +111,6 @@
 /* Open card (seventh session): the QR codes carry the logos, so the header is the title alone, on one line. */
 [data-phone-strip][data-open] > header [data-phone-marks] { display: none; }
 [data-phone-strip][data-open] > header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Key words in the line read brighter, in the regular colour (client, seventh session). */
+[data-phone-strip] > p b { color: var(--foreground); font-weight: 500; }

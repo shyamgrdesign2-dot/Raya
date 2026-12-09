@@ -1068,3 +1068,5 @@
 [data-block="import"][data-state="done"] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding: var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-md); border-radius: var(--raya-radius-sm); background: var(--tonal-bg); }
 [data-block="import"][data-state="done"] > [data-import-result] { margin: 0; }
 [data-block="import"][data-state="done"] > [data-block-actions] { margin: 0; padding: 0; border: 0; }
+[data-block="phone-wrap"] { display: grid; gap: var(--space-inline-md); }
+[data-phone-hint] { margin: 0; color: var(--muted-foreground); font-size: var(--text-ui); text-align: center; }

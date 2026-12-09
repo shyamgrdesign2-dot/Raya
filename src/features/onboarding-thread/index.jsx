@@ -546,8 +546,10 @@ function buildItems(state, ob, connecting) {
     // One set of suggestions only (client): the follow-up chips above the composer carry them (followUps below), never buttons here.
     // Raya on your phone (client, seventh session; plan H): the last card, nothing to press unless they want it.
     items.push({ type: 'text', id: 'phone-lead', text: CHANNEL_NAME[viaOf(state)] && channelOf(state, viaOf(state)).linked ? `One more thing. You're on **${CHANNEL_NAME[viaOf(state)]}** already. Scan to add the other one too.` : 'One more thing. I also work in **Slack** and **Telegram**. Scan to take me with you.' })
-    items.push({ type: 'card', id: 'phone', icon: 'chat', title: 'Raya on your phone', blocks: [{ type: 'phone' }] })
-    items.push({ type: 'text', id: 'done-lead', text: "You're set up. Ask me anything." })
+    items.push({ type: 'card', id: 'phone', icon: 'chat', title: 'Raya on your phone', blocks: [{ type: 'phone', hint: 'Scan with your phone camera to chat with me there.' }] })
+    // All set (client, seventh session): setup ends and the thread turns into a plain chat with Raya. A divider, Raya's character,
+    // a congrats line and the next asks, like a new chat starting under the setup above.
+    items.push({ type: 'allset', id: 'done-lead', name: (state.user?.Name || '').split(' ')[0] })
   }
   // The import card sits under the card that offered it (plan C). It stays after a run, showing the result with Undo.
   if ((ob.importOpen || ob.importIds?.length) && ob.importFrom && !['import', 'found'].includes(ob.importFrom)) {
@@ -679,18 +681,20 @@ function followUps(state, ob) {
   // While a step card waits, the card is the next action; chips come once setup is done (one set at a time).
   if (ORDER.indexOf(ob.step) < ORDER.indexOf('done')) return null
   // No CRM yet: the last chip keeps the nudge (client: keep hooking them to connect it for better data).
-  if (ob.scan === 'done') return has(state, 'crm') ? FOLLOW_UPS : [...FOLLOW_UPS.slice(0, 2), { icon: 'connector', label: 'Connect HubSpot for the full picture', action: 'connect', context: { need: 'crm', app: 'HubSpot' } }]
-  const crm = has(state, 'crm'), email = has(state, 'email')
-  return crm || email ? [
+  // All set (client, seventh session): 4 or 5 asks that fit what Raya can read now, the CRM nudge last when there is none.
+  const crm = has(state, 'crm'), email = has(state, 'email'), deals = ob.importIds?.length || ob.dealId || ob.sample
+  const nudge = !crm && { icon: 'connector', label: 'Connect HubSpot for the full picture', action: 'connect', context: { need: 'crm', app: 'HubSpot' } }
+  if (ob.scan === 'done') return [...FOLLOW_UPS, { icon: 'pipeline', label: 'How is my pipeline this quarter?', text: 'How is my pipeline looking this quarter?' }, nudge].filter(Boolean).slice(0, 5)
+  return [
     crm && { icon: 'signal', label: 'Deals that need me this week', text: 'Which deals need attention this week?' },
+    crm && { icon: 'flag', label: 'Deals with no next step', text: 'Which deals have no next step?' },
     email && { icon: 'calendar', label: 'Prep my next meeting', text: 'Prep me for my next meeting' },
-    crm && !email && { icon: 'flag', label: 'Deals with no next step', text: 'Which deals have no next step?' },
+    email && { icon: 'mail', label: 'Who have I not replied to?', text: 'Which customer emails have I not replied to?' },
+    !crm && deals && { icon: 'metrics', label: 'Summarise my deals', text: 'Summarise the deals I have so far' },
     { icon: 'spark', label: 'What you can do for my team', text: 'What can you do for my sales team?' },
-  ].filter(Boolean).slice(0, 3) : [
-    { icon: 'spark', label: 'What you can do for my team', text: 'What can you do for my sales team?' },
-    { icon: 'connector', label: 'Connect my CRM', action: 'connect', context: { need: 'crm', app: 'HubSpot' } },
-    { icon: 'upload', label: 'Import a list', text: 'Import my deals' },
-  ]
+    !crm && !deals && { icon: 'upload', label: 'Import a list', text: 'Import my deals' },
+    nudge,
+  ].filter(Boolean).slice(0, 5)
 }
 const FOLLOW_UPS = [
   { icon: 'calendar', label: 'Brief me for Helix Health', text: 'Brief me for my Helix Health meeting tomorrow' },
@@ -741,21 +745,29 @@ function PacedReply({ items, onAction, follow, fresh, onPlayed }) {
   // Group runs of Raya items into one AgentReply; user lines render as the user's bubble.
   const groups = []
   for (const item of visible) {
-    if (item.type === 'user') groups.push(item)
+    if (item.type === 'user' || item.type === 'allset') groups.push(item)
     else if (Array.isArray(groups[groups.length - 1])) groups[groups.length - 1].push(item)
     else groups.push([item])
   }
+  const allset = visible.some(i => i.type === 'allset')
+  const chips = list => list.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => f.action ? onAction(f.action, f.context) : onAction('ask', { text: f.text })}>
+    <RayaIcon name={f.icon} size="sm" variant="bulk" /><span data-suggestion-label="">{f.label}</span>
+    <span data-suggestion-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>
+  </button>)
   return <section data-onboarding-thread="" aria-label="Get started with Raya" aria-busy={typing || shown < total}>
     {groups.map((g, i) => Array.isArray(g)
       ? <AgentReply key={g[0].id || i} items={g} onAction={onAction} />
+      : g.type === 'allset' ? <section key={g.id} data-onboarding-allset="" aria-label="Setup complete">
+        {/* A plain agent reply (client, seventh session): Raya on the left, one line, the next asks under it. */}
+        <span data-answer-avatar="" data-allset-avatar=""><WorkspaceCharacter size={30} animated /></span>
+        <div data-allset-body="">
+          <p>You're all set{g.name ? `, ${g.name}` : ''} 🎉 Here's what I can do for you next.</p>
+          {follow && !typing && shown >= total && <div data-allset-asks="" role="group" aria-label="Try asking">{chips(follow)}</div>}
+        </div>
+      </section>
       : <div key={g.id} data-onboarding-user=""><UserLine m={{ text: g.text }} /></div>)}
     {typing && <span data-onboarding-typing="" role="status" aria-label="Raya is typing"><i /><i /><i /></span>}
-    {follow && !typing && shown >= total && <div data-thread-suggestions="" data-follow-ups="" role="group" aria-label="Ask next">
-      {follow.map(f => <button key={f.label} type="button" data-thread-suggestion="" onClick={() => f.action ? onAction(f.action, f.context) : onAction('ask', { text: f.text })}>
-        <RayaIcon name={f.icon} size="sm" variant="bulk" /><span data-suggestion-label="">{f.label}</span>
-        <span data-suggestion-go="" aria-hidden="true"><RayaIcon name="arrowR" size="xs" /></span>
-      </button>)}
-    </div>}
+    {follow && !allset && !typing && shown >= total && <div data-thread-suggestions="" data-follow-ups="" role="group" aria-label="Ask next">{chips(follow)}</div>}
     <div ref={end} />
   </section>
 }

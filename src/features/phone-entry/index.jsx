@@ -56,7 +56,7 @@ export function PhoneStrip() {
       <Marks /><b>Raya on your phone</b>
       <button type="button" data-phone-strip-fold="" aria-label="Collapse Raya on your phone" aria-expanded="true" onClick={() => fold(true)}><Icon name="chev" size="xs" /></button>
     </header>
-    <p>Scan with your phone to use Raya in Slack or Telegram. Everything you do here works there.</p>
+    <p><b>Scan</b> with your <b>phone</b> to use Raya in <b>Slack</b> or <b>Telegram</b>. Everything you do here works there.</p>
     <ul data-phone-mini="">{CHANNELS.map(c => <li key={c.id}>
       <PhonePopover><button type="button" aria-label={`Show the ${c.label} QR code larger`}><Qr text={CHANNEL_LINK[c.id]} label={`QR code for ${c.label}`} logo={c.logo} /></button></PhonePopover>
       <span>{c.label}</span>
