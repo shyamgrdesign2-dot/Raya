@@ -48,6 +48,11 @@ Everything below "Resume here (fourth session)" is still true; this block is the
   listing each variant, what it demos and how to show it. Then the end-to-end test: onboarding → project → agent in project →
   artifact → canvas → close.
 
+- **Repeat-user home is missing the diary/agenda section** (client: today's meetings and due items under the suggestion
+  chips). Check whether it exists in Workspace.jsx Home and was hidden by the thread shell; restore it in the new style.
+- Unclear client note, ask before acting: "Find the address node. It should have a right and left side. That should have the
+  same data as the assumption query."
+
 ### Client feedback queue, NOT done (in this order)
 1. **Showcase thread + end-to-end test (client, top priority).** For every user (new and repeat), keep ONE pinned thread
    that shows every UI card type and every answer variant the agent can give, so the client can demo them one by one:
