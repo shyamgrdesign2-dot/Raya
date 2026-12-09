@@ -71,9 +71,9 @@ export function ConversationHeader({ title, meta, icon = 'ai-mark', back = '/thr
 }
 
 const starters = [
-  { label: 'Prepare for my next meeting', prompt: 'Help me prepare for my next meeting', icon: 'calendar' },
-  { label: 'Find deals at risk', prompt: 'Which of my deals are at risk?', icon: 'pipeline' },
-  { label: 'Summarize my priorities', prompt: 'What should I prioritize today?', icon: 'checklist' },
+  { label: 'Prep my next meeting', prompt: 'Help me prepare for my next meeting', icon: 'calendar', hint: 'A brief before the call' },
+  { label: 'Deals at risk', prompt: 'Which of my deals are at risk?', icon: 'signal', hint: 'Quiet or slipping' },
+  { label: 'Today\'s priorities', prompt: 'What should I prioritize today?', icon: 'checklist', hint: 'What needs you first' },
 ]
 
 export function ConversationStart({ unavailable, onPrompt }) {
@@ -81,12 +81,21 @@ export function ConversationStart({ unavailable, onPrompt }) {
     <span data-conversation-mark=""><WorkspaceCharacter id="raya" size={60} animated /></span>
     <h2>What would you like to work on?</h2>
     {unavailable && <p role="status">This conversation is unavailable. Start a new one below.</p>}
-    <ul aria-label="Suggested prompts">
+    {/* Thread shell (fifth session, "pills are really bad"): the same tiles as the home page, so both empty states match. */}
+    {threadShell ? <ul data-thread-starters="" data-starters-3="" aria-label="Suggested prompts">
+      {starters.map(item => <li key={item.label}>
+        <button type="button" onClick={() => onPrompt(item.prompt)}>
+          <span data-starter-icon="" aria-hidden="true"><Icon name={item.icon} size="sm" variant="bulk" /></span>
+          <span data-starter-text=""><span data-starter-label="">{item.label}</span><span data-starter-hint="">{item.hint}</span></span>
+          <span data-starter-go="" aria-hidden="true"><Icon name="arrowR" size="sm" /></span>
+        </button>
+      </li>)}
+    </ul> : <ul aria-label="Suggested prompts">
       {starters.map(item => <li key={item.label}>
         <button type="button" data-conversation-starter="" onClick={() => onPrompt(item.prompt)}>
           <Icon name={item.icon} size="sm" />{item.label}
         </button>
       </li>)}
-    </ul>
+    </ul>}
   </div>
 }

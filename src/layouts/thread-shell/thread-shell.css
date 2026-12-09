@@ -1242,3 +1242,11 @@
 [data-starter-meter] i { flex: 1; max-inline-size: 2rem; block-size: 3px; border-radius: var(--radius-pill); background: var(--border); }
 [data-starter-meter] i[data-on] { background: var(--success); }
 @media (prefers-reduced-motion: reduce) { [data-thread-starters] button:hover { transform: none; } }
+
+/* Empty conversation starters reuse the home tiles; 3 across, full width of the column. */
+[data-conversation-empty] [data-thread-starters] { inline-size: min(100%, 48rem); }
+[data-conversation-empty] [data-thread-starters][data-starters-3] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (width <= 47.99rem) { [data-conversation-empty] [data-thread-starters][data-starters-3] { grid-template-columns: minmax(0, 1fr); } }
+[data-conversation-empty] [data-thread-starters] li { display: flex; }
+[data-conversation-empty] [data-thread-starters] button { flex: 1; align-items: center; }
+[data-conversation-empty] [data-thread-starters] :is([data-starter-label], [data-starter-hint]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
