@@ -666,9 +666,9 @@ function load() {
       }
     }
     migrateSideKeys(saved?.idRemap)
-    // A first visit straight to #/signin (a link from the website) starts signed out, so Start free is the first thing it sees.
-    // Sign in (returning) then brings back the demo account. Any other first visit opens the demo account signed in, as before.
-    if (!saved) return /^#\/signin/.test(window.location.hash) ? { ...freshState('repeat'), session: null } : freshState('repeat')
+    // Every first visit starts signed out (client, 9 Dec: the shared prototype link should open on sign-in, not inside the
+    // product). Start free runs the new-user setup; Sign in (returning) brings back the demo account.
+    if (!saved) return { ...freshState('repeat'), session: null }
     if (saved.schemaVersion !== SCHEMA_VERSION) { saveBlocked = true; return freshState('repeat') }
     // Seed refresh first (once per SEED_VERSION), then re-anchor seeded close dates (every load).
     const s = reanchor(refreshSeed(saved))
