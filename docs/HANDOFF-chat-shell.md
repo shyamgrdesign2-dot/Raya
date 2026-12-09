@@ -7,7 +7,7 @@ build plan with acceptance checks. Older step-by-step notes are in `docs/HANDOFF
 
 ---
 
-## START HERE: sixth session (written 9 Dec 2026 at 39% of the 5-hour limit, last code commit `1446e59`)
+## START HERE: sixth session (written 9 Dec 2026, updated at ~50% of the 5-hour limit, last code commit `bf01585`)
 
 Branch `raya-chat-shell`, local commits only, never push. Preview: another chat owns the launch, so use
 `preview_start {url: "http://localhost:5175"}`. Never commit `docs/session-record-2026-12-08.md`, `docs/raya-explained.md` or `.impeccable/`.
@@ -46,6 +46,19 @@ Branch `raya-chat-shell`, local commits only, never push. Preview: another chat 
 - **Sidebar:** Getting started only in the footer strip while setup is open (never twice); "Pinned" heading; no divider.
 
 ### Client feedback still open (in this order)
+A. **Onboarding, client's latest ask (do first).**
+   - **UAT asks 3 steps before setup** (`src/pages/Welcome.jsx` on main, after Pipedrive): About you (role, where customers
+     live), Your company (name, size, industry, seats, how you win), Your goals. The thread shell skips them:
+     `App.jsx:550` sends `/welcome` to `/home`. Ask these **in the Getting started chat** as the first questions (choice
+     cards), save to `state.onboarding` like Welcome does, then the CRM step.
+   - **Google sign-in mock:** clicking Google (or any connect) must play a believable mock: account picker, consent screen
+     listing Gmail, Calendar and Drive scopes, then back in the thread with what was read (e.g. "Found 14 meetings this week").
+   - **Define every branch:** Later on the CRM step and "No CRM, start fresh" must each say what happens next and show the
+     next card (email and calendar, import, or sample data). Free text during setup that is not a step answer still says
+     "I can help with that once setup is done"; give it a real answer or a next action instead.
+   - Done this session: 👋 + bold opener, compact full-width tiles, trust line last with a shield pill, user bubbles with a
+     sharp corner, Copy/👍/👎 under onboarding answers, import asks open setup's import card.
+B. **Composer files:** attached files are a sideways strip of tiles (done). Check sent messages show the same tiles.
 0. **Projects are NOT in UAT (`main`).** Added on this branch 9 Dec (`663546c`), copied from Claude's Projects when the
    review call asked for a Claude/Codex sidebar. Only the list and the create dialog exist; **there is no project page**, so
    `#/projects/<id>` shows the list (the e2e test stops at step 2). Ask the client whether Projects stays; if yes, build the
