@@ -35,6 +35,7 @@ import { YourDay } from './Today'
 import { flags, threadShell } from '../app/flags'
 import { OnboardingThread, onboardingThreadOpen } from '../features/onboarding-thread'
 import { FirstRunCard, SetupStrip, SignInBoot } from '../features/first-run-wave'
+import { onboardingGuideOf } from '../features/first-run-wave/model'
 import { PageHeader, StateBanner } from '../components/patterns/page-frames'
 import { ConnectorCatalog } from '../features/connectors/connector-catalog'
 import { ConversationBar, ConversationStart } from '../features/conversations/conversation'
@@ -224,24 +225,41 @@ function askTips(state) {
 /* Thread starters (9 Dec 2026, review call): what to ask next depends on what is connected, and the chat guides setup. Nothing
    connected: connect the CRM, connect email and calendar, import a list, or ask what Raya does. CRM only: CRM work plus "connect
    email". CRM and email: the day's own actions (next meeting, changes to review, overdue work, deals at risk). Neutral pills. */
-function threadStarters(state, go, start) {
+// Each starter says what it does in a few words (9 Dec 2026, client: "explanatory" chips), so a first-time user knows what to pick.
+const STARTER_HINT = {
+  crm: 'Read only. Nothing changes without you', email: 'Log activity, draft from your address', import: 'A CSV or spreadsheet, mapped for you',
+  what: 'A one-minute tour', prep: 'A brief before your next call', review: 'Changes waiting for your approval', triage: 'What needs a reply today',
+  'Research a company': 'News, people and fit in one brief', 'Build pipeline': 'New accounts worth working', 'Save a renewal': 'Renewals that could slip', outbound: 'New accounts worth working', renewal: 'Renewals that could slip', pipeline_risk: 'Deals that could slip',
+  setup: 'Pick up where you stopped', research: 'News, people and fit in one brief',
+}
+
+function threadStarters(state, go, start, reopenSetup) {
   const crm = has(state, 'crm'), email = has(state, 'email')
-  if (!crm && !email) return [
+  // Setup pending: the first chip always offers to finish it, and reopens the onboarding thread where it stopped.
+  const g = state.stage === 'new' ? onboardingGuideOf(state) : null
+  const setup = g && g.done < g.total ? [{ key: 'setup', label: `Finish setup (${g.done} of ${g.total})`, go: reopenSetup }] : []
+  let list
+  if (!crm && !email) list = [
     { key: 'crm', label: 'Connect your CRM', go: () => go('/connectors?cat=crm') },
     { key: 'email', label: 'Connect email and calendar', go: () => go('/connectors?cat=email') },
     { key: 'import', label: 'Import a contact list', go: () => go('/import') },
     { key: 'what', label: 'What can you do for my sales team?', run: 'What can you do for my sales team?' },
   ]
-  const day = dayChips(state, go, 4).map(c => ({ key: c.key, label: c.label, go: c.go, run: c.go ? null : c.text, job: c.job }))
-  if (crm && !email) return [...day.slice(0, 3), { key: 'email', label: 'Connect email to log activity', go: () => go('/connectors?cat=email') }]
-  return day
+  else {
+    const day = dayChips(state, go, 4).map(c => ({ key: c.job || c.key, label: c.label, go: c.go, run: c.go ? null : c.text, job: c.job }))
+    list = crm && !email ? [...day.slice(0, 3), { key: 'email', label: 'Connect email to log activity', go: () => go('/connectors?cat=email') }] : day
+  }
+  return [...setup, ...list].slice(0, 4).map(c => ({ ...c, hint: STARTER_HINT[c.label] || STARTER_HINT[c.key] }))
 }
 
 function ThreadStarters({ start }) {
-  const { state, go } = useStore()
+  const { state, go, dispatch } = useStore()
+  const reopenSetup = () => dispatch({ type: 'set', key: 'onboardingThread', value: { ...(state.onboardingThread || {}), closedAt: undefined } })
   return <ul data-thread-starters="" aria-label="Suggestions">
-    {threadStarters(state, go, start).map(c => <li key={c.key}>
-      <button type="button" onClick={() => c.go ? c.go() : start(c.run, c.job ? { job: c.job } : undefined)}>{c.label}</button>
+    {threadStarters(state, go, start, reopenSetup).map(c => <li key={c.key}>
+      <button type="button" data-starter={c.key} onClick={() => c.go ? c.go() : start(c.run, c.job ? { job: c.job } : undefined)}>
+        <span data-starter-label="">{c.label}</span>{c.hint && <span data-starter-hint="">{c.hint}</span>}
+      </button>
     </li>)}
   </ul>
 }

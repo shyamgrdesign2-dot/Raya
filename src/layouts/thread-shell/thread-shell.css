@@ -294,11 +294,11 @@
 /* Recent threads live in the sidebar (Claude pattern), so the home "Pick up where you left off" band is not shown in this shell. */
 [data-thread-shell] .home-continue { display: none; }
 
-/* Starter chips (9 Dec 2026): neutral outline pills under the composer, no AI tint. */
+/* Starter chips (9 Dec 2026, client round 4): explanatory. A 2 by 2 grid of quiet tiles: what to do, then why in a few words.
+   No icons, no AI tint. The setup chip, when shown, comes first. */
 [data-thread-starters] {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-inline-sm);
   margin: var(--space-stack-md) 0 0;
   padding: 0;
@@ -306,18 +306,26 @@
 }
 
 [data-thread-starters] button {
-  min-height: 2rem;
-  padding-inline: var(--space-inline-md);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  width: 100%;
+  padding: var(--space-2-5) var(--space-3-5);
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xl);
   background: transparent;
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font: inherit;
-  font-size: var(--text-sm);
+  text-align: start;
   cursor: pointer;
 }
 
-[data-thread-starters] button:hover { border-color: var(--border-strong); color: var(--foreground); background: var(--muted); }
+[data-starter-label] { font-size: var(--text-sm); font-weight: 500; }
+[data-starter-hint] { font-size: var(--text-xs); color: var(--muted-foreground); }
+[data-thread-starters] button:hover { border-color: var(--border-strong); background: var(--muted); }
+[data-thread-starters] [data-starter='setup'] { border-color: var(--border-strong); }
+@media (width <= 47.99rem) { [data-thread-starters] { grid-template-columns: minmax(0, 1fr); } }
 [data-thread-starters] button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Rail: the Setup tag shows only its progress ring; the profile avatar sits under it. */
